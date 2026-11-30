@@ -42,13 +42,23 @@
 - **`<STREAM>` 예외**: VOTable의 BINARY / BINARY2 / FITS 직렬화는 행을 `<STREAM>`에 싣고 `<TR>`이 없다. 그런 표는 남긴다(시험). astroquery는 TABLEDATA를 받으므로 방어용이다.
 - **기록**: 요청 기록 줄에 ` plain`과 ` empty N`(잘라 낸 표 수)을 적는다. 탐침과 사후 분석이 형식과 빈 표를 셀 수 있다.
 
-### 2.3 스위치, 기본값은 mini
+### 2.3 스위치, 기본값은 plain (검토 세션 결정 (a))
 
-- `V2_VIZIER_FORM=mini|plain`이다. 기본 `mini`는 2.62.19와 같은 요청이다.
-- 기본값을 바꾸기 전에 탐침(3절)이 두 가지를 보여야 한다.
+- `V2_VIZIER_FORM=plain|mini`이다. `mini`는 2.62.19와 같은 요청이다. 다른 값은 plain으로 읽는다.
+- 처음 판은 기본값을 mini로 두었다. 기본값을 바꾸기 전에 탐침(3절)이 두 가지를 보여야 했다.
   - 행이 같다. 형식이 열 구성(추가 열, 열 순서, 단위)을 바꿀 수 있다.
   - 요청이 줄어든다.
-- 기본값을 바꾸는 것은 출력이 같으면 PATCH이지만, 검토 세션과 정한다.
+- 두 탐침 뒤 검토 세션에 (a) 이 판에서 plain으로, (b) mini로 두고 다음 판에서를 물었다. 검토 세션은 **(a)**를 골랐다. 근거는 264/264 일치, 요청 −31%, 빈 원뿔 −48%, 그리고 표 없는 답이 존재 탐침으로 가서 틀린 답이 나오는 길이 없다는 것이다.
+- 출력이 같으므로 PATCH다.
+- 검토 세션의 조건 넷:
+  1. 병합 뒤 main의 교차검증 push 실행에서 바뀐 객체가 0이어야 한다. 코드 해시가 바뀌므로(`throttle.py`) 변화가 있으면 CHANGED로 커밋된다. 1개라도 나오면 그 커밋을 기준으로 받아들이지 않고 원인(수집기·열)을 먼저 보고하고, 필요하면 mini로 되돌린다(5절).
+  2. push 실행은 PULSAR·SN을 돌지 않는다. 그 두 조각의 확인은 다음 전체 실행(12-03 예약)이다. ESA 복귀와 겹치므로 Gaia 쪽 변화와 다른 변화를 갈라 적는다(5절).
+  3. 재지 않은 경로가 plain의 영향을 받는지 코드로 확인하고, 받으면 출력 동일성을 한 번 보인다(3.5).
+  4. ESA의 "maintenance" 답으로 생기는 DEGRADED는 ESA 복귀 전에는 정상으로 읽는다(정보).
+- **시험**:
+  - 2.54.0 확인 요청의 시험 넷은 mini에서 돈다(`mini_form` 고정물). 확인 요청은 mini만 쓰기 때문이다. 같은 장면의 plain 시험은 파일 끝의 2.62.20 시험이다.
+  - 카탈로그 기억(2.60.2)과 보유 카탈로그의 빈 원뿔 시험은 두 형식 모두 돈다. plain은 확인 요청 하나가 적다.
+  - 2026-11-15의 CfA 경우(mini는 표 없음, mini가 아니면 행)를 기본 형식으로 시험한다. 첫 답이 행을 가진다.
 
 ## 3. 결과 (탐침)
 
@@ -150,6 +160,24 @@
 - 빈 원뿔: 요청 −48.6%(두 번 모두), 수집기 초 −47.4%, −47.6%. 요청대로 반이다.
 - 필드 전체 시간: −25%에서 −32%다. 은면 필드가 가장 많이 준다(빈 카탈로그 16개).
 
+### 3.5 다른 VizieR 경로 (검토 세션 조건 3)
+
+**코드로 본 영향.** plain은 `throttle._with_mirrors`가 감싼 요청 가운데 본문에 astroquery의 `-out.form=mini`가 있는 것에만 적용된다. 그러니 throttle을 설치한 프로세스의 astroquery VizieR 요청은 모두 받는다. throttle은 `Get_data/_catalog_utils.py`가 import될 때 설치되므로, 수집기를 부르는 프로세스는 모두 해당한다.
+
+| 경로 | 요청 | throttle | plain의 영향 | 확인 |
+|---|---|---|---|---|
+| 교차검증 `validate_independent_truth_sets.py` | 객체마다 수집기의 원뿔(같은 프로세스에서 load) | `_catalog_utils` | 받는다. 요청 종류는 controller와 같은 원뿔이다. 다중 위치 묶음은 쓰지 않는다. | 병합 뒤 push 실행의 객체 단위 비교(조건 1) |
+| `Classifier/validate_real_samples.py` (교차검증 aggregate의 이름 있는 천체 9개) | 수집기의 원뿔 + 파이프라인 | `main()` | 받는다 | 탐침 `--real-samples` |
+| WD HR-gates 재수집 `wd_hr_gates_gaia.py collect` → `collect_star_gaia._vizier_blocks` | CDS XMatch가 안 되면 VizieR 다중 위치 묶음(I/355/gaiadr3) | `_vizier_blocks` | 재수집 때만 받는다. 기본 경로는 커밋된 표를 읽어 요청이 없다(2.62.18). | 탐침 `--batch 150` |
+| `collect_star_gaia.py` 직접 실행(STAR 쪽 Gaia 표), `benchmark/collect_catalog_truth.py`의 `vizier_multi`(수동 실행 Build Catalog Truth Features)와 정답 목록 도구들 | 다중 위치 묶음, 원뿔 | 각 도구 | 받는다 | 같은 종류의 요청이므로 묶음 탐침과 필드 탐침으로 대신한다 |
+
+- 검토 세션 메시지의 "교차 검증 묶음 요청"은 코드로 보면 교차검증이 아니라 WD HR-gates 재수집과 정답 목록 도구의 요청이다. 2.62.12의 미러별 한도(CfA 50)도 그 요청에 대한 것이다.
+- **탐침**(`probe_vizier_form.py --real-samples --batch 150`, 형식마다 한 번, 캐시 끔):
+  - `--real-samples`: `validate_real_samples.py`를 형식마다 돌린다. `real_sample_validation.csv`를 천체마다 비교하되 `resolve_note`는 뺀다. SIMBAD가 내려가 있는 동안의 오류 글이고, VizieR 답과 관계없이 실행마다 다르다.
+  - `--batch 150`: WD HR-gates 정답 목록 셋의 앞 150개 위치와, 그 가운데 10개를 북쪽으로 0.5° 옮긴 위치(행이 거의 없거나 없음)를 `_vizier_blocks` 그대로 50개씩(CfA 한도) 묶어 묻는다. 게이트가 읽는 XMatch 모양의 행을 부분마다 비교한다.
+
+(결과는 탐침 실행 뒤 채운다.)
+
 ## 4. 한계
 
 - **CfA에서만 쟀다.** 두 실행 내내 Strasbourg는 404였고, 모든 VizieR 답은 CfA가 했다. 다른 미러(IDIA, NAOJ 등)의 plain 답은 이 탐침에서 보지 못했다.
@@ -157,5 +185,16 @@
   - 어떤 미러가 plain 빈 원뿔에 표 없이 답하더라도 틀린 답은 나오지 않는다. 존재 탐침으로 가서 빈 원뿔인지 가린다. 줄어드는 요청이 없을 뿐이다.
 - **Strasbourg가 돌아오면 이득이 거의 없다.** Strasbourg(첫 미러)의 표 없는 답은 원래 확인 없이 받는다(2.47.0). 그래서 mini도 빈 원뿔 하나에 요청 하나다. 이 판의 이득은 Strasbourg가 아닌 미러가 답하는 동안의 것이다. 적어도 2026-11-28부터 지금까지가 그렇다.
 - **존재 탐침 경로(plain의 표 없는 답)는 실제로 돌지 않았다.** 두 실행 모두 0번이다. 시험으로만 확인했다(`test_vizier_mirrors.py`의 `test_a_plain_answer_without_any_table_goes_to_the_existence_probe_not_to_a_confirmation`과 그 다음 시험).
-- **controller의 수집기만 쟀다.** VizieR를 쓰는 다른 경로가 있다: 교차검증의 다중 위치 묶음 요청, WD HR-gates 수집, `validate_real_samples.py`. 기본값이 mini인 동안은 바뀌지 않는다. 기본값을 바꾸면 main의 교차검증 push 실행이 객체 단위 비교로 그 확인을 한다.
-- **기본값은 mini다.** 이 판만으로는 실제 실행의 요청이 줄지 않는다. 기본값을 바꾸는 것은 검토 세션과 정한다(2.3).
+- **다른 경로는 한 번씩 쟀다(3.5).** 실사용 세 필드처럼 두 라운드를 돌지 않았다.
+- **PULSAR·SN 조각은 병합 뒤 push 실행에서 돌지 않는다.** 그 확인은 12-03 전체 실행이고, ESA 복귀와 겹친다(5절).
+
+## 5. 병합 뒤 할 일 (검토 세션 조건 1, 2)
+
+- **조건 1**: 병합 뒤 첫 main push 교차검증 실행의 `changed_objects`를 본다.
+  - 0이면 끝이다.
+  - 1 이상이면 그 커밋을 기준으로 받아들이지 않는다. `changed_objects.csv`의 바뀐 열과 그 객체의 수집기 기록으로 원인(어느 수집기, 어느 열)을 검토 세션에 먼저 보고한다. plain 형식 때문이면 기본값을 mini로 되돌리는 판을 낸다.
+  - 이 실행은 코드 해시가 다르다(`throttle.py`). 그래서 변화가 있으면 CHANGED로 자동 커밋된다. 받아들이지 않는다는 것은 다음 판에서 되돌리거나 고친다는 뜻이다.
+- **조건 2**: 12-03 예약 작업(ESA 복귀 뒤 전체 실행)의 프롬프트에 더했다.
+  - 바뀐 객체를 (i) Gaia 열이나 Gaia로 정해지는 상태의 변화와 (ii) 다른 열의 변화(VizieR 수집기, plain 형식의 영향일 수 있음)로 가른다. 클래스별로 적고, PULSAR·SN은 따로 보인다.
+  - 가져온 PULSAR·SN 행은 해시를 모르는 코드가 계산했으므로, 그 변화는 CHANGED로 세어져 자동 커밋될 수 있다. 상태와 관계없이 그 구분을 먼저 보고한다.
+  - (ii)가 하나라도 있으면 수집기와 열을 보고하고, mini로 되돌릴지 의견을 적는다.
