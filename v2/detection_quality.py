@@ -96,6 +96,16 @@ Z_ONLY_MIN_MAG = 20.0
 OTHER_BAND_SNR = 3.0
 
 
+def _ls_bands():
+    import importlib.util as ilu
+    from pathlib import Path as _P
+
+    spec = ilu.spec_from_file_location("v2_ls_bands_dq", _P(__file__).resolve().parent / "Preprocess" / "ls_bands.py")
+    mod = ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def flag_ls_z_only(out: pd.DataFrame) -> pd.Series:
     """Rows that are Legacy Surveys z-only detections seen by no other survey."""
     res = pd.Series(False, index=out.index)
@@ -117,6 +127,11 @@ def flag_ls_z_only(out: pd.DataFrame) -> pd.Series:
         & zmag.ge(Z_ONLY_MIN_MAG)
         & ~other
     )
+    if "zonly_independent" in _ls_bands().options():
+        # V2_LS_BANDS=zonly_independent (2.62.18): also a row whose g, r, i were NOT OBSERVED (flux_ivar 0: DR10 has no imaging there) that only Legacy Surveys and AllWISE see.
+        # AllWISE W1, W2 are the same WISE imaging as the Legacy Surveys forced photometry, so the pair is one detection, in z.
+        bands = _ls_bands()
+        res |= pd.Series(bands.z_only(out), index=out.index) & zmag.ge(Z_ONLY_MIN_MAG) & cats.map(lambda c: c <= frozenset({LS, "AllWISE"}))
     if "parent_object_id" in out:  # a part of a galaxy is already grouped under it
         res &= out.parent_object_id.isna()
     return res.fillna(False).astype(bool)
@@ -132,7 +147,8 @@ def apply(out: pd.DataFrame) -> pd.DataFrame:
         if "primary_provenance" in out:
             out.loc[z, "primary_provenance"] = "NONE"
         out.loc[z, "unknown_reason"] = (
-            "Legacy Surveys z only (r measured but not detected), no other survey: in COSMOS most such "
+            "Legacy Surveys z only (r measured but not detected, or g, r, i not observed), no other survey "
+            "(AllWISE counts as the same WISE imaging): in COSMOS most such "
             "sources have no COSMOS2020 counterpart, likely noise or a piece of another object"
         )
     f = flag(out)
