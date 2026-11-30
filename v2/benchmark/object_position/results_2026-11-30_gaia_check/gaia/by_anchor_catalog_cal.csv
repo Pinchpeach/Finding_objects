@@ -1,0 +1,121 @@
+variant,anchor_catalog,objects,M_anchor_pct,M_variant_pct,median_anchor,median_variant
+best_ext_0.05,2MASS PSC,81,37.037,37.037,0.2254,0.2254
+best_ext_0.05,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_ext_0.05,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_ext_0.05,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_ext_0.05,NVSS,1,100.0,100.0,2.389,2.389
+best_ext_0.05,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.541,0.0112,0.0113
+best_ext_0.05,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_ext_0.05,VLASS,17,0.0,0.0,0.1684,0.1684
+best_ext_0.1,2MASS PSC,81,37.037,37.037,0.2254,0.2254
+best_ext_0.1,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_ext_0.1,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_ext_0.1,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_ext_0.1,NVSS,1,100.0,100.0,2.389,2.389
+best_ext_0.1,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.42,0.0112,0.0113
+best_ext_0.1,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_ext_0.1,VLASS,17,0.0,0.0,0.1684,0.1684
+best_ext_0.2,2MASS PSC,81,37.037,37.037,0.2254,0.2254
+best_ext_0.2,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_ext_0.2,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_ext_0.2,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_ext_0.2,NVSS,1,100.0,100.0,2.389,2.389
+best_ext_0.2,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.247,0.0112,0.0113
+best_ext_0.2,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_ext_0.2,VLASS,17,0.0,0.0,0.1684,0.1684
+best_floor_0,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_floor_0,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_floor_0,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_floor_0,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_floor_0,NVSS,1,100.0,100.0,2.389,2.389
+best_floor_0,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.038,0.0112,0.0112
+best_floor_0,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_floor_0,VLASS,17,0.0,0.0,0.1684,0.1684
+best_floor_0.3,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_floor_0.3,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_floor_0.3,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_floor_0.3,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_floor_0.3,NVSS,1,100.0,100.0,2.389,2.389
+best_floor_0.3,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.047,0.0112,0.0111
+best_floor_0.3,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_floor_0.3,VLASS,17,0.0,0.0,0.1684,0.1684
+best_floor_0.45,2MASS PSC,81,37.037,37.037,0.2254,0.2254
+best_floor_0.45,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_floor_0.45,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_floor_0.45,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_floor_0.45,NVSS,1,100.0,100.0,2.389,2.389
+best_floor_0.45,Pan-STARRS1 DR2 MeanObject,58934,1.038,6.935,0.0112,0.0272
+best_floor_0.45,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_floor_0.45,VLASS,17,0.0,0.0,0.1684,0.1684
+best_floor_0.6,2MASS PSC,81,37.037,37.037,0.2254,0.2254
+best_floor_0.6,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_floor_0.6,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_floor_0.6,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_floor_0.6,NVSS,1,100.0,100.0,2.389,2.389
+best_floor_0.6,Pan-STARRS1 DR2 MeanObject,58934,1.038,7.027,0.0112,0.0272
+best_floor_0.6,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_floor_0.6,VLASS,17,0.0,0.0,0.1684,0.1684
+best_floor_0.8,2MASS PSC,81,37.037,37.037,0.2254,0.2254
+best_floor_0.8,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_floor_0.8,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_floor_0.8,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_floor_0.8,NVSS,1,100.0,100.0,2.389,2.389
+best_floor_0.8,Pan-STARRS1 DR2 MeanObject,58934,1.038,7.188,0.0112,0.0371
+best_floor_0.8,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_floor_0.8,VLASS,17,0.0,0.0,0.1684,0.1684
+best_ls_first,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_ls_first,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_ls_first,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_ls_first,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_ls_first,NVSS,1,100.0,100.0,2.389,2.389
+best_ls_first,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.052,0.0112,0.0111
+best_ls_first,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_ls_first,VLASS,17,0.0,0.0,0.1684,0.1684
+best_mag_model,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_mag_model,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_mag_model,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_mag_model,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_mag_model,NVSS,1,100.0,100.0,2.389,2.389
+best_mag_model,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.038,0.0112,0.0111
+best_mag_model,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_mag_model,VLASS,17,0.0,0.0,0.1684,0.1684
+best_step_i20,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_step_i20,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_step_i20,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_step_i20,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_step_i20,NVSS,1,100.0,100.0,2.389,2.389
+best_step_i20,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.038,0.0112,0.0111
+best_step_i20,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_step_i20,VLASS,17,0.0,0.0,0.1684,0.1684
+best_step_i20.5,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_step_i20.5,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_step_i20.5,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_step_i20.5,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_step_i20.5,NVSS,1,100.0,100.0,2.389,2.389
+best_step_i20.5,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.037,0.0112,0.0111
+best_step_i20.5,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_step_i20.5,VLASS,17,0.0,0.0,0.1684,0.1684
+best_step_i21,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_step_i21,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_step_i21,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_step_i21,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_step_i21,NVSS,1,100.0,100.0,2.389,2.389
+best_step_i21,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.037,0.0112,0.0112
+best_step_i21,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_step_i21,VLASS,17,0.0,0.0,0.1684,0.1684
+best_step_i21.5,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_step_i21.5,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_step_i21.5,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_step_i21.5,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_step_i21.5,NVSS,1,100.0,100.0,2.389,2.389
+best_step_i21.5,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.037,0.0112,0.0112
+best_step_i21.5,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_step_i21.5,VLASS,17,0.0,0.0,0.1684,0.1684
+best_step_i22,2MASS PSC,81,37.037,43.21,0.2254,0.2557
+best_step_i22,AllWISE,29,89.655,86.207,0.9144,0.9144
+best_step_i22,DESI Legacy Surveys DR10,3201,0.0,0.0,0.0,0.0
+best_step_i22,GALEX AIS,7,100.0,100.0,1.2698,1.2698
+best_step_i22,NVSS,1,100.0,100.0,2.389,2.389
+best_step_i22,Pan-STARRS1 DR2 MeanObject,58934,1.038,1.037,0.0112,0.0112
+best_step_i22,SDSS DR18 PhotoObj,51,17.647,17.647,0.1097,0.1097
+best_step_i22,VLASS,17,0.0,0.0,0.1684,0.1684

@@ -1,0 +1,16 @@
+variant,diff_vs_anchor_pp,ci_lo,ci_hi
+best_floor_0,0.006,-0.007,0.019
+best_floor_0.3,0.014,0.0,0.031
+best_floor_0.45,5.574,5.132,6.047
+best_floor_0.6,5.661,5.214,6.141
+best_floor_0.8,5.813,5.342,6.326
+best_step_i20,0.006,-0.008,0.021
+best_step_i20.5,0.005,-0.008,0.018
+best_step_i21,0.005,-0.008,0.018
+best_step_i21.5,0.005,-0.008,0.018
+best_step_i22,0.005,-0.008,0.018
+best_ext_0.05,0.473,0.413,0.533
+best_ext_0.1,0.359,0.303,0.416
+best_ext_0.2,0.196,0.156,0.238
+best_ls_first,0.019,0.002,0.039
+best_mag_model,0.006,-0.007,0.02

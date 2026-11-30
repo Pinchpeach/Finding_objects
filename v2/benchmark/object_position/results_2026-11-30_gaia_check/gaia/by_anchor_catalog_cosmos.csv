@@ -1,0 +1,76 @@
+variant,anchor_catalog,objects,M_anchor_pct,M_variant_pct,median_anchor,median_variant
+best_ext_0.05,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_ext_0.05,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_ext_0.05,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_ext_0.05,Pan-STARRS1 DR2 MeanObject,401,1.247,4.239,0.0257,0.0184
+best_ext_0.05,VLASS,1,0.0,0.0,0.1227,0.1227
+best_ext_0.1,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_ext_0.1,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_ext_0.1,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_ext_0.1,Pan-STARRS1 DR2 MeanObject,401,1.247,4.239,0.0257,0.0188
+best_ext_0.1,VLASS,1,0.0,0.0,0.1227,0.1227
+best_ext_0.2,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_ext_0.2,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_ext_0.2,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_ext_0.2,Pan-STARRS1 DR2 MeanObject,401,1.247,4.239,0.0257,0.0195
+best_ext_0.2,VLASS,1,0.0,0.0,0.1227,0.1227
+best_floor_0,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_floor_0,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_floor_0,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_floor_0,Pan-STARRS1 DR2 MeanObject,401,1.247,1.247,0.0257,0.0226
+best_floor_0,VLASS,1,0.0,0.0,0.1227,0.1227
+best_floor_0.3,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_floor_0.3,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_floor_0.3,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_floor_0.3,Pan-STARRS1 DR2 MeanObject,401,1.247,0.998,0.0257,0.0054
+best_floor_0.3,VLASS,1,0.0,0.0,0.1227,0.1227
+best_floor_0.45,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_floor_0.45,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_floor_0.45,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_floor_0.45,Pan-STARRS1 DR2 MeanObject,401,1.247,4.239,0.0257,0.0054
+best_floor_0.45,VLASS,1,0.0,0.0,0.1227,0.1227
+best_floor_0.6,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_floor_0.6,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_floor_0.6,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_floor_0.6,Pan-STARRS1 DR2 MeanObject,401,1.247,4.489,0.0257,0.0
+best_floor_0.6,VLASS,1,0.0,0.0,0.1227,0.1227
+best_floor_0.8,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_floor_0.8,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_floor_0.8,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_floor_0.8,Pan-STARRS1 DR2 MeanObject,401,1.247,4.489,0.0257,0.0
+best_floor_0.8,VLASS,1,0.0,0.0,0.1227,0.1227
+best_ls_first,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_ls_first,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_ls_first,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_ls_first,Pan-STARRS1 DR2 MeanObject,401,1.247,3.99,0.0257,0.0
+best_ls_first,VLASS,1,0.0,0.0,0.1227,0.1227
+best_mag_model,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_mag_model,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_mag_model,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_mag_model,Pan-STARRS1 DR2 MeanObject,401,1.247,0.748,0.0257,0.0069
+best_mag_model,VLASS,1,0.0,0.0,0.1227,0.1227
+best_step_i20,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_step_i20,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_step_i20,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_step_i20,Pan-STARRS1 DR2 MeanObject,401,1.247,1.247,0.0257,0.008
+best_step_i20,VLASS,1,0.0,0.0,0.1227,0.1227
+best_step_i20.5,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_step_i20.5,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_step_i20.5,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_step_i20.5,Pan-STARRS1 DR2 MeanObject,401,1.247,1.247,0.0257,0.0198
+best_step_i20.5,VLASS,1,0.0,0.0,0.1227,0.1227
+best_step_i21,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_step_i21,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_step_i21,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_step_i21,Pan-STARRS1 DR2 MeanObject,401,1.247,1.247,0.0257,0.0225
+best_step_i21,VLASS,1,0.0,0.0,0.1227,0.1227
+best_step_i21.5,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_step_i21.5,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_step_i21.5,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_step_i21.5,Pan-STARRS1 DR2 MeanObject,401,1.247,1.247,0.0257,0.0226
+best_step_i21.5,VLASS,1,0.0,0.0,0.1227,0.1227
+best_step_i22,AllWISE,1,100.0,100.0,0.3512,0.3512
+best_step_i22,Chandra CSC 2.0,1,0.0,0.0,0.256,0.256
+best_step_i22,DESI Legacy Surveys DR10,2761,0.181,0.181,0.0,0.0
+best_step_i22,Pan-STARRS1 DR2 MeanObject,401,1.247,1.247,0.0257,0.0226
+best_step_i22,VLASS,1,0.0,0.0,0.1227,0.1227
