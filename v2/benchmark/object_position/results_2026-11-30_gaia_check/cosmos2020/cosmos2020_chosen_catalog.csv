@@ -1,0 +1,147 @@
+variant,source,objects
+anchor,2MASS PSC,1
+anchor,AllWISE,2620
+anchor,Chandra CSC 2.0,243
+anchor,DESI Legacy Surveys DR10,112900
+anchor,Gaia DR3,2500
+anchor,Galaxy Zoo DESI,45
+anchor,Pan-STARRS1 DR2 MeanObject,17736
+anchor,SDSS DR18 PhotoObj,732
+anchor,SGA-2020,5
+anchor,VLASS,37
+anchor,XMM 4XMM-DR13,1
+best_ext_0.05,2MASS PSC,9
+best_ext_0.05,Chandra CSC 2.0,437
+best_ext_0.05,DESI Legacy Surveys DR10,130211
+best_ext_0.05,Gaia DR3,3031
+best_ext_0.05,Galaxy Zoo DESI,234
+best_ext_0.05,Pan-STARRS1 DR2 MeanObject,2124
+best_ext_0.05,SDSS DR18 PhotoObj,732
+best_ext_0.05,SGA-2020,5
+best_ext_0.05,VLASS,37
+best_ext_0.1,2MASS PSC,9
+best_ext_0.1,Chandra CSC 2.0,431
+best_ext_0.1,DESI Legacy Surveys DR10,129787
+best_ext_0.1,Gaia DR3,3031
+best_ext_0.1,Galaxy Zoo DESI,234
+best_ext_0.1,Pan-STARRS1 DR2 MeanObject,2554
+best_ext_0.1,SDSS DR18 PhotoObj,732
+best_ext_0.1,SGA-2020,5
+best_ext_0.1,VLASS,37
+best_ext_0.2,2MASS PSC,9
+best_ext_0.2,Chandra CSC 2.0,400
+best_ext_0.2,DESI Legacy Surveys DR10,128597
+best_ext_0.2,Gaia DR3,3031
+best_ext_0.2,Galaxy Zoo DESI,234
+best_ext_0.2,Pan-STARRS1 DR2 MeanObject,3775
+best_ext_0.2,SDSS DR18 PhotoObj,732
+best_ext_0.2,SGA-2020,5
+best_ext_0.2,VLASS,37
+best_floor_0,2MASS PSC,1
+best_floor_0,Chandra CSC 2.0,251
+best_floor_0,DESI Legacy Surveys DR10,115333
+best_floor_0,Gaia DR3,3031
+best_floor_0,Galaxy Zoo DESI,234
+best_floor_0,Pan-STARRS1 DR2 MeanObject,17196
+best_floor_0,SDSS DR18 PhotoObj,732
+best_floor_0,SGA-2020,5
+best_floor_0,VLASS,37
+best_floor_0.3,2MASS PSC,1
+best_floor_0.3,Chandra CSC 2.0,251
+best_floor_0.3,DESI Legacy Surveys DR10,115637
+best_floor_0.3,Gaia DR3,3031
+best_floor_0.3,Galaxy Zoo DESI,234
+best_floor_0.3,Pan-STARRS1 DR2 MeanObject,16892
+best_floor_0.3,SDSS DR18 PhotoObj,732
+best_floor_0.3,SGA-2020,5
+best_floor_0.3,VLASS,37
+best_floor_0.45,2MASS PSC,10
+best_floor_0.45,Chandra CSC 2.0,403
+best_floor_0.45,DESI Legacy Surveys DR10,115637
+best_floor_0.45,Gaia DR3,3031
+best_floor_0.45,Galaxy Zoo DESI,234
+best_floor_0.45,Pan-STARRS1 DR2 MeanObject,16731
+best_floor_0.45,SDSS DR18 PhotoObj,732
+best_floor_0.45,SGA-2020,5
+best_floor_0.45,VLASS,37
+best_floor_0.6,2MASS PSC,10
+best_floor_0.6,Chandra CSC 2.0,459
+best_floor_0.6,DESI Legacy Surveys DR10,131392
+best_floor_0.6,Gaia DR3,3031
+best_floor_0.6,Galaxy Zoo DESI,234
+best_floor_0.6,Pan-STARRS1 DR2 MeanObject,920
+best_floor_0.6,SDSS DR18 PhotoObj,732
+best_floor_0.6,SGA-2020,5
+best_floor_0.6,VLASS,37
+best_floor_0.8,2MASS PSC,10
+best_floor_0.8,Chandra CSC 2.0,459
+best_floor_0.8,DESI Legacy Surveys DR10,131392
+best_floor_0.8,Gaia DR3,3031
+best_floor_0.8,Galaxy Zoo DESI,234
+best_floor_0.8,Pan-STARRS1 DR2 MeanObject,899
+best_floor_0.8,SDSS DR18 PhotoObj,753
+best_floor_0.8,SGA-2020,5
+best_floor_0.8,VLASS,37
+best_ls_first,2MASS PSC,8
+best_ls_first,Chandra CSC 2.0,453
+best_ls_first,DESI Legacy Surveys DR10,131392
+best_ls_first,Gaia DR3,3031
+best_ls_first,Galaxy Zoo DESI,234
+best_ls_first,Pan-STARRS1 DR2 MeanObject,928
+best_ls_first,SDSS DR18 PhotoObj,732
+best_ls_first,SGA-2020,5
+best_ls_first,VLASS,37
+best_mag_model,2MASS PSC,1
+best_mag_model,Chandra CSC 2.0,287
+best_mag_model,DESI Legacy Surveys DR10,121794
+best_mag_model,Gaia DR3,3031
+best_mag_model,Galaxy Zoo DESI,234
+best_mag_model,Pan-STARRS1 DR2 MeanObject,10699
+best_mag_model,SDSS DR18 PhotoObj,732
+best_mag_model,SGA-2020,5
+best_mag_model,VLASS,37
+best_step_i20,2MASS PSC,1
+best_step_i20,Chandra CSC 2.0,441
+best_step_i20,DESI Legacy Surveys DR10,130981
+best_step_i20,Gaia DR3,3031
+best_step_i20,Galaxy Zoo DESI,234
+best_step_i20,Pan-STARRS1 DR2 MeanObject,1358
+best_step_i20,SDSS DR18 PhotoObj,732
+best_step_i20,SGA-2020,5
+best_step_i20,VLASS,37
+best_step_i20.5,2MASS PSC,1
+best_step_i20.5,Chandra CSC 2.0,424
+best_step_i20.5,DESI Legacy Surveys DR10,130316
+best_step_i20.5,Gaia DR3,3031
+best_step_i20.5,Galaxy Zoo DESI,234
+best_step_i20.5,Pan-STARRS1 DR2 MeanObject,2040
+best_step_i20.5,SDSS DR18 PhotoObj,732
+best_step_i20.5,SGA-2020,5
+best_step_i20.5,VLASS,37
+best_step_i21,2MASS PSC,1
+best_step_i21,Chandra CSC 2.0,401
+best_step_i21,DESI Legacy Surveys DR10,129107
+best_step_i21,Gaia DR3,3031
+best_step_i21,Galaxy Zoo DESI,234
+best_step_i21,Pan-STARRS1 DR2 MeanObject,3272
+best_step_i21,SDSS DR18 PhotoObj,732
+best_step_i21,SGA-2020,5
+best_step_i21,VLASS,37
+best_step_i21.5,2MASS PSC,1
+best_step_i21.5,Chandra CSC 2.0,347
+best_step_i21.5,DESI Legacy Surveys DR10,126104
+best_step_i21.5,Gaia DR3,3031
+best_step_i21.5,Galaxy Zoo DESI,234
+best_step_i21.5,Pan-STARRS1 DR2 MeanObject,6329
+best_step_i21.5,SDSS DR18 PhotoObj,732
+best_step_i21.5,SGA-2020,5
+best_step_i21.5,VLASS,37
+best_step_i22,2MASS PSC,1
+best_step_i22,Chandra CSC 2.0,288
+best_step_i22,DESI Legacy Surveys DR10,121883
+best_step_i22,Gaia DR3,3031
+best_step_i22,Galaxy Zoo DESI,234
+best_step_i22,Pan-STARRS1 DR2 MeanObject,10609
+best_step_i22,SDSS DR18 PhotoObj,732
+best_step_i22,SGA-2020,5
+best_step_i22,VLASS,37

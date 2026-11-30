@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "commit": "fa20230f7873f6b1fde7e14605dd3dcaaa58259f",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 4,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T07:05:29Z",
+  "finished_utc": "2026-11-30T07:06:48Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/dt26/base",
+      "kind": "directory",
+      "sha256": "2fb9deff87c9ebe120d889495cb0e58a3c8e2c016d260f10968a1865ebef1100",
+      "n_files": 27,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/a4/truth_flux_635",
+      "kind": "directory",
+      "sha256": "9d8d88ffadc77011e44e82be5ff6e8af0ccf1683d4b5a0fed349036e14d4daa9",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/gz/cosmos_ps1",
+      "kind": "directory",
+      "sha256": "317939f4114738db83a7d53a2edd31edcf28e95b13c371fab4e52a1a02342789",
+      "n_files": 104,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "benchmark/object_position/cosmos2020_floor_check.py",
+    "--stage1",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/dt26/base",
+    "--truth-flux",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/a4/truth_flux_635",
+    "--ps1",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/gz/cosmos_ps1",
+    "--a-mag-model",
+    "0.0150",
+    "--step-ic",
+    "20",
+    "20.5",
+    "21",
+    "21.5",
+    "22",
+    "--ext-delta",
+    "0.05",
+    "0.1",
+    "0.2",
+    "--ls-first",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/gz/out_cosmos2020"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

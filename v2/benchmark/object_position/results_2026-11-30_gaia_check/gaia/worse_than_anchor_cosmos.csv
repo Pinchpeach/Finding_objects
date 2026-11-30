@@ -1,0 +1,16 @@
+variant,objects,worse_by_gt_0p1_pct,better_by_gt_0p1_pct,identical_position_pct
+best_ext_0.05,3165,0.727,0.316,92.32
+best_ext_0.1,3165,0.664,0.284,92.67
+best_ext_0.2,3165,0.632,0.284,93.21
+best_floor_0,3165,0.063,0.0,95.17
+best_floor_0.3,3165,0.126,0.537,90.08
+best_floor_0.45,3165,0.758,0.537,89.38
+best_floor_0.6,3165,0.79,0.727,87.52
+best_floor_0.8,3165,0.79,0.727,87.52
+best_ls_first,3165,0.695,0.727,87.61
+best_mag_model,3165,0.095,0.442,90.74
+best_step_i20,3165,0.158,0.221,91.22
+best_step_i20.5,3165,0.063,0.0,94.06
+best_step_i21,3165,0.063,0.0,95.13
+best_step_i21.5,3165,0.063,0.0,95.17
+best_step_i22,3165,0.063,0.0,95.17
