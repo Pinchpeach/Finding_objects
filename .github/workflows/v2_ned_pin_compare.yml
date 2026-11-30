@@ -7,6 +7,8 @@ name: v2 NED pin comparison (legacy NED vs N36.1 on the practical fields)
 # (ned.fetch with its N36.1 column mapping).  The objects are matched one-to-one by position and every change of primary class, status,
 # provenance, basis, secondary class, subclass, subclass tags and host redshift is printed.  It also prints NED's own definitions of the redshift
 # flag codes (About NED, database guide) for the open question of photometric NED redshifts read as spectroscopic.  Nothing is committed.
+# 2.62.30: every field is classified under V2_SPEC_Z = (default), ned, "ned,warnings", secure (Preprocess/spec_z.py), so the effect of the redshift-flag
+# fix alone (stored NED, default vs ned) and the N36.1 content difference after the fix (ned, stored vs N36.1) are measured apart.
 on:
   workflow_dispatch:
     inputs:
@@ -72,7 +74,7 @@ jobs:
         run: |
           pip install -q pandas numpy scipy requests astropy pyvo "astroquery<0.4.12"
           python -m venv /tmp/aq412 && /tmp/aq412/bin/pip install -q pandas numpy requests astropy pyvo "astroquery==0.4.12"
-      - name: Classify each field twice (stored NED / N36.1 NED)
+      - name: Classify each field (stored NED / N36.1 NED) under three readings of V2_SPEC_Z
         run: |
           set -e
           for f in data/practical_probe/$PROBE_RUN/*_raw.tar.gz; do
@@ -95,10 +97,15 @@ jobs:
           PY
             )
             echo "$name: stored NED rows $(($(wc -l < /tmp/A/$name/$field/$(basename $nedB)) - 1)), N36.1 rows $(($(wc -l < $nedB) - 1))"
-            python -u code/v2/pipeline.py --raw-dir "/tmp/A/$name/$field" --work "/tmp/outA/$name" 2>&1 | grep -E "^\[pipeline\] [0-9]+ objects|primary classes" | tail -2
-            python -u code/v2/pipeline.py --raw-dir "/tmp/B/$name/$field" --work "/tmp/outB/$name" 2>&1 | grep -E "^\[pipeline\] [0-9]+ objects|primary classes" | tail -2
+            # 2.62.30: each NED answer under three readings of "spectroscopic redshift" (V2_SPEC_Z: default, ned, secure)
+            for mode in legacy ned ned_warnings secure; do
+              for side in A B; do
+                V2_SPEC_Z=$(case $mode in legacy) echo "";; ned_warnings) echo "ned,warnings";; *) echo $mode;; esac) python -u code/v2/pipeline.py --raw-dir "/tmp/$side/$name/$field" \
+                  --work "/tmp/out_${side}_${mode}/$name" 2>&1 | grep -E "^\[pipeline\] [0-9]+ objects" | tail -1 | sed "s/^/$side $mode: /"
+              done
+            done
           done
-      - name: Object-by-object comparison
+      - name: Object-by-object comparisons
         run: |
           python -u - <<'PY'
           from pathlib import Path
@@ -106,91 +113,95 @@ jobs:
           import pandas as pd
           COLS = ["primary_class", "classification_status", "primary_provenance", "classification_basis", "secondary_class", "subclass", "subclass_tags", "host_redshift", "n_components"]
           NED = ["ned__Object Name", "ned__Type", "ned__Redshift", "ned__Redshift Flag", "std_z_spec", "std_z_spec_source"]
-          show = lambda x: "" if x is None or (isinstance(x, float) and x != x) else str(x)
+          show = lambda x: "" if x is None or (isinstance(x, float) and x != x) or x is pd.NA else str(x)
           pd.set_option("display.width", 400); pd.set_option("display.max_colwidth", 90); pd.set_option("display.max_rows", 2000)
-          total, rows, audit = {}, [], []
           def unit(c):
               return np.c_[np.cos(c[:, 1]) * np.cos(c[:, 0]), np.cos(c[:, 1]) * np.sin(c[:, 0]), np.sin(c[:, 1])]
-          def flag_audit(field, side, C):
-              # NED redshift flag = technique letter + method (About NED): S spectroscopic, P photometric, M modelled, ... .
-              # Preprocess/units.py std_z_spec and Classifier/subclass.spectroscopic_z read an NED redshift as spectroscopic unless the flag
-              # contains PHOT or PZ, which NED's three-letter flags never do.
+          def flag_audit(field, side, C, audit):
+              # NED redshift flag = technique letter + method + quality (About NED): S spectroscopic, P photometric, ... ; "?" uncertain
               if "ned__Redshift" not in C:
                   return
               z = pd.to_numeric(C["ned__Redshift"], errors="coerce")
               f = C.get("ned__Redshift Flag", pd.Series("", index=C.index)).map(show).str.strip().str.upper()
               has = z.notna()
-              used = C.get("std_z_spec_source", pd.Series("", index=C.index)).map(show).eq("NED")
+              src = C.get("std_z_spec_source", pd.Series("", index=C.index)).map(show)
+              used = src.eq("NED")
               audit.append({"field": field, "side": side, "classified_rows": len(C), "ned_z": int(has.sum()),
-                            **{f"ned_z_flag_{k}": int((has & f.str[:1].eq(k)).sum()) for k in "SPMIU"},
-                            "ned_z_flag_blank": int((has & f.eq("")).sum()),
-                            "std_z_spec_from_ned": int(used.sum()),
+                            **{f"ned_z_flag_{k}": int((has & f.str[:1].eq(k)).sum()) for k in "SPMLIU"},
+                            "ned_z_flag_blank": int((has & f.eq("")).sum()), "ned_z_uncertain": int((has & f.str.contains("?", regex=False)).sum()),
+                            "std_z_spec": int(src.ne("").sum()), "std_z_spec_from_ned": int(used.sum()),
                             "std_z_spec_from_ned_flag_P": int((used & f.str[:1].eq("P")).sum()),
-                            "std_z_spec_from_ned_flag_not_S": int((used & ~f.str[:1].eq("S")).sum()),
+                            "std_z_spec_from_ned_not_S_or_uncertain": int((used & (~f.str[:1].eq("S") | f.str.contains("?", regex=False))).sum()),
+                            "std_z_spec_by_source": "; ".join(f"{k} {v}" for k, v in src[src.ne("")].value_counts().items()),
                             "flags_top": "; ".join(f"{k or '(blank)'} {v}" for k, v in f[has].value_counts().head(12).items())})
-          for a in sorted(Path("/tmp/outA").iterdir()):
-              b = Path("/tmp/outB") / a.name
-              A, B = pd.read_csv(a / "objects_summary.csv", low_memory=False), pd.read_csv(b / "objects_summary.csv", low_memory=False)
-              CA, CB = pd.read_csv(a / "classified_objects.csv", low_memory=False), pd.read_csv(b / "classified_objects.csv", low_memory=False)
-              flag_audit(a.name, "stored (legacy NED)", CA); flag_audit(a.name, "N36.1 NED", CB)
-              na_ = {k: v for k, v in zip(CA["object_id"], CA.reindex(columns=NED).to_dict("records"))}
-              nb_ = {k: v for k, v in zip(CB["object_id"], CB.reindex(columns=NED).to_dict("records"))}
-              # one-to-one by position: mutual nearest neighbours within 0.3 arcsec
-              ua, ub = unit(np.radians(A[["ra", "dec"]].to_numpy(float))), unit(np.radians(B[["ra", "dec"]].to_numpy(float)))
-              d = np.degrees(np.arccos(np.clip(ua @ ub.T, -1, 1))) * 3600
-              ia, ib = d.argmin(axis=1), d.argmin(axis=0)
-              pairs = [(i, j) for i, j in enumerate(ia) if ib[j] == i and d[i, j] <= 0.3]
-              pa, pb = [i for i, _ in pairs], [j for _, j in pairs]
-              M = A.iloc[pa].reset_index(drop=True).join(B.iloc[pb].reset_index(drop=True), rsuffix="_b")
-              print(f"\n== {a.name}: summary objects stored-NED {len(A)}, N36.1-NED {len(B)}, matched {len(M)}, only stored {len(A) - len(M)}, only N36.1 {len(B) - len(M)}; classified rows {len(CA)} / {len(CB)}")
-              for name, X, idx in (("only stored", A, sorted(set(range(len(A))) - set(pa))), ("only N36.1", B, sorted(set(range(len(B))) - set(pb)))):
-                  for k in idx:
-                      r = X.iloc[k]
-                      rows.append({"field": a.name, "match": name, "designation": show(r.get("designation")), "ra": r.ra, "dec": r.dec,
-                                   "changed": "object present on one side only", **{f"{c}_stored" if name == "only stored" else f"{c}_n36": show(r.get(c)) for c in COLS}})
-              for c in COLS:
-                  if c not in M or c + "_b" not in M:
-                      continue
-                  x, y = M[c].map(show), M[c + "_b"].map(show)
-                  diff = x != y
-                  total[c] = total.get(c, 0) + int(diff.sum())
-                  if diff.any():
-                      print(f"   {c}: {int(diff.sum())} of {len(M)} changed")
-                      for txt, n in (x[diff] + "  ->  " + y[diff]).value_counts().head(8).items():
-                          print(f"      {n:4d}  {txt}")
-              for _, r in M.iterrows():
-                  ch = [c for c in COLS if c in M and show(r[c]) != show(r[c + "_b"])]
-                  if not ch:
-                      continue
-                  row = {"field": a.name, "match": "matched", "designation": show(r["designation"]), "ra": r["ra"], "dec": r["dec"], "changed": ",".join(ch)}
+          def compare(label, da, db, tag_a, tag_b, rows, totals):
+              total = totals.setdefault(label, {})
+              for a in sorted(Path(da).iterdir()):
+                  b = Path(db) / a.name
+                  A, B = pd.read_csv(a / "objects_summary.csv", low_memory=False), pd.read_csv(b / "objects_summary.csv", low_memory=False)
+                  CA, CB = pd.read_csv(a / "classified_objects.csv", low_memory=False), pd.read_csv(b / "classified_objects.csv", low_memory=False)
+                  na_ = {k: v for k, v in zip(CA["object_id"], CA.reindex(columns=NED).to_dict("records"))}
+                  nb_ = {k: v for k, v in zip(CB["object_id"], CB.reindex(columns=NED).to_dict("records"))}
+                  ua, ub = unit(np.radians(A[["ra", "dec"]].to_numpy(float))), unit(np.radians(B[["ra", "dec"]].to_numpy(float)))
+                  d = np.degrees(np.arccos(np.clip(ua @ ub.T, -1, 1))) * 3600
+                  ia, ib = d.argmin(axis=1), d.argmin(axis=0)
+                  pairs = [(i, j) for i, j in enumerate(ia) if ib[j] == i and d[i, j] <= 0.3]
+                  pa, pb = [i for i, _ in pairs], [j for _, j in pairs]
+                  M = A.iloc[pa].reset_index(drop=True).join(B.iloc[pb].reset_index(drop=True), rsuffix="_b")
+                  print(f"\n== [{label}] {a.name}: objects {tag_a} {len(A)}, {tag_b} {len(B)}, matched {len(M)}, only {tag_a} {len(A) - len(M)}, only {tag_b} {len(B) - len(M)}")
+                  for name, X, idx in ((f"only {tag_a}", A, sorted(set(range(len(A))) - set(pa))), (f"only {tag_b}", B, sorted(set(range(len(B))) - set(pb)))):
+                      for k in idx:
+                          r = X.iloc[k]
+                          rows.append({"comparison": label, "field": a.name, "match": name, "designation": show(r.get("designation")), "ra": r.ra, "dec": r.dec, "changed": "one side only"})
                   for c in COLS:
-                      row[f"{c}_stored"], row[f"{c}_n36"] = show(r[c]), show(r[c + "_b"])
-                  for k in NED:
-                      row[f"{k}_stored"] = show(na_.get(r["object_id"], {}).get(k))
-                      row[f"{k}_n36"] = show(nb_.get(r["object_id_b"], {}).get(k))
-                  rows.append(row)
-              lit_a = a / "literature_only_entries.csv"; lit_b = b / "literature_only_entries.csv"
-              na = len(pd.read_csv(lit_a)) if lit_a.exists() and lit_a.stat().st_size else 0
-              nb = len(pd.read_csv(lit_b)) if lit_b.exists() and lit_b.stat().st_size else 0
-              print(f"   literature-only entries: stored {na}, N36.1 {nb}")
-              print("   primary classes stored:", A.primary_class.value_counts().to_dict())
-              print("   primary classes N36.1: ", B.primary_class.value_counts().to_dict())
-          print("\n== changes over the three fields:", total)
-          T = pd.DataFrame(rows)
-          T.to_csv("/tmp/cmp/per_object_changes.csv", index=False)
+                      if c not in M or c + "_b" not in M:
+                          continue
+                      x, y = M[c].map(show), M[c + "_b"].map(show)
+                      diff = x != y
+                      total[c] = total.get(c, 0) + int(diff.sum())
+                      if diff.any():
+                          print(f"   {c}: {int(diff.sum())} of {len(M)} changed")
+                          for txt, n in (x[diff] + "  ->  " + y[diff]).value_counts().head(6).items():
+                              print(f"      {n:4d}  {txt}")
+                  for _, r in M.iterrows():
+                      ch = [c for c in COLS if c in M and show(r[c]) != show(r[c + "_b"])]
+                      if not ch:
+                          continue
+                      row = {"comparison": label, "field": a.name, "match": "matched", "designation": show(r["designation"]), "ra": r["ra"], "dec": r["dec"], "changed": ",".join(ch)}
+                      for c in COLS:
+                          row[f"{c}_1"], row[f"{c}_2"] = show(r[c]), show(r[c + "_b"])
+                      for k in NED:
+                          row[f"{k}_1"] = show(na_.get(r["object_id"], {}).get(k))
+                          row[f"{k}_2"] = show(nb_.get(r["object_id_b"], {}).get(k))
+                      rows.append(row)
+                  print(f"   primary classes {tag_a}:", A.primary_class.value_counts().to_dict())
+                  print(f"   primary classes {tag_b}:", B.primary_class.value_counts().to_dict())
+          rows, totals, audit = [], {}, []
+          for side, nm in (("A", "stored NED"), ("B", "N36.1 NED")):
+              for mode in ("legacy", "ned", "ned_warnings", "secure"):
+                  for a in sorted(Path(f"/tmp/out_{side}_{mode}").iterdir()):
+                      flag_audit(a.name, f"{nm}, V2_SPEC_Z={mode}", pd.read_csv(a / "classified_objects.csv", low_memory=False), audit)
+          PAIRS = [
+              ("N36.1 content, old reading (2.62.29)", "/tmp/out_A_legacy", "/tmp/out_B_legacy", "stored", "N36.1"),
+              ("fix alone (ned), stored NED", "/tmp/out_A_legacy", "/tmp/out_A_ned", "legacy", "ned"),
+              ("ned + warnings, stored NED", "/tmp/out_A_legacy", "/tmp/out_A_ned_warnings", "legacy", "ned,warnings"),
+              ("all corrections (secure), stored NED", "/tmp/out_A_legacy", "/tmp/out_A_secure", "legacy", "secure"),
+              ("N36.1 content after the fix (ned)", "/tmp/out_A_ned", "/tmp/out_B_ned", "stored", "N36.1"),
+              ("N36.1 content after ned + warnings", "/tmp/out_A_ned_warnings", "/tmp/out_B_ned_warnings", "stored", "N36.1"),
+              ("N36.1 content after all corrections (secure)", "/tmp/out_A_secure", "/tmp/out_B_secure", "stored", "N36.1"),
+          ]
+          for p in PAIRS:
+              compare(*p, rows, totals)
+          print("\n== changes per comparison (matched objects, three fields):")
+          for k, v in totals.items():
+              print(f"   {k}: {v}")
           U = pd.DataFrame(audit)
-          U.to_csv("/tmp/cmp/ned_redshift_flag_audit.csv", index=False)
-          print("\n== NED redshift flag audit (classified rows; the first letter of the flag is NED's technique code)")
+          print("\n== NED redshift flag audit (classified rows)")
           print(U.to_string(index=False))
-          if len(T):
-              core = ["field", "designation", "changed", "primary_class_stored", "primary_class_n36", "primary_provenance_stored", "primary_provenance_n36",
-                      "subclass_stored", "subclass_n36", "ned__Redshift_stored", "ned__Redshift Flag_stored", "ned__Redshift_n36", "ned__Redshift Flag_n36",
-                      "ned__Type_stored", "ned__Type_n36"]
-              print(f"\n== per-object changes ({len(T)} rows; all columns in the artifact per_object_changes.csv)")
-              print(T.reindex(columns=core).to_string(index=False))
-              # the artifact store may be out of reach for the reader; the full table goes to the log as CSV too
-              print("\n== BEGIN per_object_changes.csv"); print(T.to_csv(index=False), end=""); print("== END per_object_changes.csv")
+          T = pd.DataFrame(rows)
+          print(f"\n== BEGIN per_object_changes.csv ({len(T)} rows)"); print(T.to_csv(index=False), end=""); print("== END per_object_changes.csv")
           print("\n== BEGIN ned_redshift_flag_audit.csv"); print(U.to_csv(index=False), end=""); print("== END ned_redshift_flag_audit.csv")
+          Path("/tmp/cmp").mkdir(exist_ok=True); T.to_csv("/tmp/cmp/per_object_changes.csv", index=False); U.to_csv("/tmp/cmp/ned_redshift_flag_audit.csv", index=False)
           PY
       - name: Keep the tables (artifact)
         if: always()

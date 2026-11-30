@@ -89,6 +89,11 @@ try:
 except Exception as exc:
     out["association_model"] = "not readable: " + type(exc).__name__
 try:
+    import spec_z as sz
+    out["SPEC_Z"] = sorted(sz.options())
+except Exception as exc:
+    out["spec_z"] = "not readable: " + type(exc).__name__
+try:
     import lowlat_qso as ll
     out["LOWLAT_QSO"] = sorted(ll.options())
     out["LOWLAT_QSO_ABSB"] = ll.max_abs_b()
