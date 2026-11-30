@@ -45,3 +45,22 @@
 ## 4. 다음
 
 과제 어(저위도 LS 깊이 원뿔의 surveys2 뒤 QSO 라벨 335 deg⁻² 해부).
+
+## 병합 전 검토 (2.62.15로 병합)
+
+- **반영 방식**: e3822f9는 2.62.13·2.62.14를 품은 가지다. main에는 둘이 스쿼시(#107, #108, 각 검토 수정 포함)로 들어가 있어서, 겹치는 파일은 main 판을 쓰고 서의 변경만 얹었다.
+- **직접 확인**:
+  - **0개 이동**: `freeze_splits.py --verify`를 다시 돌렸다. 다섯 표 17,046개 모두 옛 규칙과 같은 분할이고, 커밋된 `frozen_vs_old_rule.csv`와 셀 단위로 같다.
+  - **산출물 동일**: CLAUDE.md의 coarse 벤치마크 첫 단계(`validate_catalog_truth.py`, SDSS 정답·보존된 특징)를 옛 코드(main c068942)와 새 코드로 돌렸다. 산출물 5개(`benchmark_manifest.csv`, `catalog_validation.csv`, `model_validation_catalogs.json`, `split_counts.csv`, `validation_summary.json`)가 바이트 그대로 같다.
+  - **별·WD 학습 결과 동일**(검토 세션의 "그쪽 판단" 항목): `Validate STAR WD Classifier` 워크플로를 두 실행끼리 비교했다.
+    - 옛 분할 코드: main 1afaf878, run 46370393877.
+    - 새 분할 코드: 작업 가지 6137984, run 46372754540.
+    - 두 실행 모두 Gaia 특징을 처음부터 다시 수집했다. `metrics.json`의 값 43개가 모두 같았다(시험 행 194, 정확도 0.9175, WD 정밀도 0.978 / 재현율 0.864 등).
+- **고친 것**: 정수 키가 실수로 읽힌 프레임을 거부한다(`key_strings`).
+  - DESI targetid는 2⁵³(약 9.0×10¹⁵)을 넘는다. 커밋된 4,795개 중 4,199개가 실수를 거치면 다른 수가 된다.
+  - 그렇게 바뀐 키는 동결 파일에서 못 찾고, 조용히 다른 키의 해시 규칙으로 간다.
+  - 지금 표는 정수로 읽혀서 문제가 없었다. 그러나 실수 열로 들어온 프레임은 반올림하지 않고 멈추게 했다.
+  - SDSS specobjid는 비트 배치 때문에 우연히 실수를 거쳐도 그대로다.
+  - 시험 `test_an_integer_key_read_as_float_is_refused_not_rounded`.
+- **검토 세션 요청: 특징 파일의 안정 키 열**: `split_key/README.md` "후속" 절과 `build-catalog-truth-features.yml` 머리의 TODO로 남겼다(수동 실행 전용이라 바꿔도 돌지 않는다). `collect_star_gaia.py`는 2.62.18(WD HR-gates 교차 매칭 결과의 커밋)에서 이 열을 넘기게 한다.
+- 시험: 전체 739개 통과(서 가지 + 검토 1).

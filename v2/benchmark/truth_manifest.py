@@ -69,6 +69,11 @@ TABLES: dict[str, dict] = {
                               paired=["benchmark/catalog_features"], group="deterministic", survey=None),
     "star_truth": dict(files=["Classifier/star_truth.csv"], id="benchmark_id", builder="Classifier/build_star_truth.py", workflow="build-star-branch-truth.yml", paired=[],
                        group="deterministic", survey=None),
+    # 2.62.18: the Gaia DR3 crossmatch of the three WD HR-gates truth lists (rows in truth order, the nearest Gaia DR3 row within 2″: fixed while the lists and DR3 are);
+    # evaluate-wd-hr-gates.yml reads these and rebuilds them only with recollect=true, into a side directory (Classifier/wd_hr_gates_gaia/README.md)
+    "wd_hr_gates_gaia": dict(files=["Classifier/wd_hr_gates_gaia/sdss_star.csv.gz", "Classifier/wd_hr_gates_gaia/lamost_star.csv.gz",
+                                    "Classifier/wd_hr_gates_gaia/sdss_mixed.csv.gz"], id="benchmark_id", builder="Classifier/wd_hr_gates_gaia.py",
+                             workflow="evaluate-wd-hr-gates.yml", paired=[], group="deterministic", survey=None),
 }
 
 

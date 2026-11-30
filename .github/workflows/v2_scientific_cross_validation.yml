@@ -3,6 +3,13 @@ name: v2 scientific cross validation
 # 2.61.9 (WORK_REPORT_2026-11-27g.md): the truth list is a committed, hash-checked file (v2/Classifier/truth/fixed), not "the first rows an archive
 # answers"; a run that met an archive error is DEGRADED and commits nothing; the calibration (models.json) is no longer committed by this workflow:
 # a refit is an explicit run (refit_calibration) whose result is an artifact for a human to commit with a version number.
+#
+# 2.62.19 (v2/Classifier/validation/reproducibility/BASELINE_RUNS_2026-11-30.md): three baselines gave the same 2,203 predictions; the PULSAR
+# shard took 49-55 of their 54-60 minutes.  A push run now leaves out the PULSAR and SN shards (the summary says "PULSAR·SN 빠짐" and their rows are
+# carried over from the committed run); a dispatch (before a release) and the weekly run validate every class.  The predictions are compared
+# object by object with the committed ones.  A run without archive errors whose predictions differ is CHANGED when the code changed since the
+# compared run (committed: the new reference, with the list of the changed objects) and DRIFTED when the code hash is the same (the archives
+# answered otherwise: not committed, uploaded with a warning, as DEGRADED).
 
 on:
   workflow_dispatch:
@@ -16,9 +23,11 @@ on:
         type: boolean
         default: false
       commit_degraded:
-        description: 'Commit the validation products although the run is DEGRADED (archive errors); normally they are only uploaded'
+        description: 'Commit the validation products although the run is DEGRADED (archive errors) or DRIFTED (same code, other predictions: accept a lasting archive change as the new reference, BASELINE_RUNS_2026-11-30.md section 5); normally they are only uploaded'
         type: boolean
         default: false
+  schedule:
+    - cron: "41 4 * * 1"  # weekly, Monday 04:41 UTC: every class, PULSAR and SN included
   push:
     branches: [main]
     paths:
@@ -52,6 +61,8 @@ jobs:
     timeout-minutes: 60
     outputs:
       frozen: ${{ steps.truth.outputs.frozen }}
+      shards: ${{ steps.shards.outputs.shards }}
+      excluded: ${{ steps.shards.outputs.excluded }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -94,6 +105,24 @@ jobs:
               echo "::warning::$msg"
               { echo "### SKIPPED_UNFROZEN"; echo; echo "$msg"; } >> "$GITHUB_STEP_SUMMARY" ;;
           esac
+      - name: Shards of this run (a push leaves out PULSAR and SN; a dispatch and the weekly run validate every class)
+        id: shards
+        env:
+          EVENT: ${{ github.event_name }}
+          ALL: >-
+            [{"key": "physical-rgb", "axis": "physical", "class": "RGB"}, {"key": "physical-agb", "axis": "physical", "class": "AGB"},
+             {"key": "variability-rr", "axis": "variability", "class": "RR_LYRAE"}, {"key": "variability-cepheid", "axis": "variability", "class": "CEPHEID"},
+             {"key": "variability-mira", "axis": "variability", "class": "MIRA"}, {"key": "variability-lpv", "axis": "variability", "class": "LPV"},
+             {"key": "compact-pulsar", "axis": "compact", "class": "PULSAR"}, {"key": "phenomenon-pn", "axis": "phenomenon", "class": "PN"},
+             {"key": "phenomenon-sn", "axis": "phenomenon", "class": "SN"}]
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          shards = json.loads(os.environ["ALL"])
+          slow = {"PULSAR", "SN"} if os.environ["EVENT"] == "push" else set()
+          print("shards=" + json.dumps([s for s in shards if s["class"] not in slow]))
+          print("excluded=" + " ".join(f"{s['axis']}|{s['class']}" for s in shards if s["class"] in slow))
+          PY
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.freeze_truth && steps.truth.outputs.frozen != 'skip' }}
         with:
@@ -114,16 +143,7 @@ jobs:
       fail-fast: false
       max-parallel: 9
       matrix:
-        include:
-          - {key: physical-rgb, axis: physical, class: RGB}
-          - {key: physical-agb, axis: physical, class: AGB}
-          - {key: variability-rr, axis: variability, class: RR_LYRAE}
-          - {key: variability-cepheid, axis: variability, class: CEPHEID}
-          - {key: variability-mira, axis: variability, class: MIRA}
-          - {key: variability-lpv, axis: variability, class: LPV}
-          - {key: compact-pulsar, axis: compact, class: PULSAR}
-          - {key: phenomenon-pn, axis: phenomenon, class: PN}
-          - {key: phenomenon-sn, axis: phenomenon, class: SN}
+        include: ${{ fromJSON(needs.prepare.outputs.shards) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -169,17 +189,23 @@ jobs:
         with:
           name: independent-truth-sets
           path: v2/Classifier/truth/work
-      - name: Merge shard predictions and decide OK / DEGRADED
+      - name: Merge shard predictions, compare them with the committed run, decide OK / CHANGED / DRIFTED / DEGRADED
         id: merge
         env:
           FROZEN: ${{ needs.prepare.outputs.frozen }}
+          EXCLUDED: ${{ needs.prepare.outputs.excluded }}
         run: |
           set -euo pipefail
+          out=v2/Classifier/validation/independent_truth
+          # the committed run (the trigger commit's files) is copied before this run writes over it
+          mkdir -p "$RUNNER_TEMP/previous" && cp "$out/independent_truth_predictions.csv" "$out/validation_status.json" "$RUNNER_TEMP/previous/" 2>/dev/null || true
           python v2/Classifier/aggregate_independent_truth.py --shards v2/Classifier/validation/shards --truth-dir v2/Classifier/truth/work \
-            --out v2/Classifier/validation/independent_truth --frozen "$FROZEN" --fitted-on-out "$RUNNER_TEMP/fitted_on.json" \
+            --out "$out" --frozen "$FROZEN" --fitted-on-out "$RUNNER_TEMP/fitted_on.json" \
+            --previous "$RUNNER_TEMP/previous/independent_truth_predictions.csv" --previous-status "$RUNNER_TEMP/previous/validation_status.json" \
+            --exclude "$EXCLUDED" --summary-md "$RUNNER_TEMP/summary.md" \
             --baseline v2/Classifier/truth/fixed/baseline_coverage.json --write-baseline "$RUNNER_TEMP/baseline_coverage_candidate.json" 2> "$RUNNER_TEMP/status.txt" | tee -a "$GITHUB_OUTPUT"
           mkdir -p baseline-candidate && cp "$RUNNER_TEMP/baseline_coverage_candidate.json" baseline-candidate/
-          { echo '### Cross validation'; echo '```json'; cat "$RUNNER_TEMP/status.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { cat "$RUNNER_TEMP/summary.md"; echo; echo '```json'; cat "$RUNNER_TEMP/status.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: baseline-coverage-candidate
@@ -202,24 +228,33 @@ jobs:
           retention-days: 30
       - name: Run named-source blind validation
         run: python -u v2/Classifier/validate_real_samples.py --out-dir v2/Classifier/validation --max-workers 4
-      - name: Commit validation products (only an OK run; models.json is never committed here)
-        if: ${{ steps.merge.outputs.state == 'OK' || inputs.commit_degraded }}
+      - name: Commit validation products (an OK or CHANGED run; models.json is never committed here)
+        # CHANGED (other code than the compared run) is committed: the classifier's answer of this commit, the next run compares with it; the
+        # changed objects are in changed_objects.csv and in the commit message.  DRIFTED (the same code, other predictions) is not (2.62.19)
+        if: ${{ steps.merge.outputs.state == 'OK' || steps.merge.outputs.state == 'CHANGED' || inputs.commit_degraded }}
+        env:
+          STATE: ${{ steps.merge.outputs.state }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add v2/Classifier/validation/independent_truth v2/Classifier/validation/REAL_SAMPLE_VALIDATION.md v2/Classifier/validation/real_sample_validation.csv
           if ! git diff --cached --quiet; then
-            git commit -m "Update sharded scientific validation products"
+            n="$(python -c 'import json; print(json.load(open("v2/Classifier/validation/independent_truth/validation_status.json"))["changed_objects"])')"
+            git commit -m "Update sharded scientific validation products ($STATE, $n changed object(s))"
             # every product of this run, also those that came out as in the trigger commit, replaces the remote's (push_with_retry.sh)
             PUSH_PREFER=ours PUSH_PATHS="v2/Classifier/validation/independent_truth v2/Classifier/validation/REAL_SAMPLE_VALIDATION.md v2/Classifier/validation/real_sample_validation.csv" \
               bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"
           fi
       - name: DEGRADED run - products are uploaded, not committed
-        if: ${{ steps.merge.outputs.state != 'OK' && !inputs.commit_degraded }}
+        if: ${{ steps.merge.outputs.state == 'DEGRADED' && !inputs.commit_degraded }}
         run: |
           echo "::warning::DEGRADED run (archive errors after the retry) - the products are in the artifact degraded-validation-products and the committed numbers are untouched"
+      - name: DRIFTED run - the same code gave other predictions; products are uploaded, not committed
+        if: ${{ steps.merge.outputs.state == 'DRIFTED' && !inputs.commit_degraded }}
+        run: |
+          echo "::warning::DRIFTED run - the code hash is the one of the committed run but objects changed (changed_objects.csv): the archives answered otherwise. The products are in the artifact degraded-validation-products; the committed reference is untouched"
       - uses: actions/upload-artifact@v4
-        if: ${{ steps.merge.outputs.state != 'OK' && !inputs.commit_degraded }}
+        if: ${{ (steps.merge.outputs.state == 'DEGRADED' || steps.merge.outputs.state == 'DRIFTED') && !inputs.commit_degraded }}
         with:
           name: degraded-validation-products
           path: |

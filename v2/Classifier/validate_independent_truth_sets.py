@@ -351,8 +351,75 @@ def retry_errors(rows, truth, radius, max_workers, attempts, evaluate=None):
     return rows, repeated
 
 
-def write_report(rows, out, status=None):
+PREDICTION_KEY = ["axis", "truth_class", "truth_id"]
+# The columns of a prediction that a comparison of two runs reads (2.62.19): the outcome, its score and the separation of the object it used.
+# ``collectors`` is not compared: it holds the seconds of every query, which differ from run to run.
+COMPARED_TEXT = ["predicted_class", "status"]
+COMPARED_FLAGS = ["classified", "match", "family_match"]
+COMPARED_NUMBERS = ["raw_score", "sep_arcsec"]
+
+
+def sort_predictions(rows: pd.DataFrame) -> pd.DataFrame:
+    """The predictions in the order (axis, class, truth id), as text, whatever order the shards and the workers finished in (2.62.19).  Two runs
+    with the same results then differ only in the seconds of the ``collectors`` logs: the three baselines of 2026-11-28 / 30 had the same 2,203
+    predictions in other row orders, and sorted they are the same file but for those seconds."""
+    if rows.empty:
+        return rows
+    k = rows[PREDICTION_KEY].astype(str)
+    order = k.sort_values(PREDICTION_KEY, kind="mergesort").index
+    return rows.loc[order].reset_index(drop=True)
+
+
+def _flag(v) -> bool | None:
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return None
+    return str(v).strip().lower() in ("true", "1", "1.0")
+
+
+def _same_number(a, b) -> bool:
+    a, b = pd.to_numeric(a, errors="coerce"), pd.to_numeric(b, errors="coerce")
+    if pd.isna(a) and pd.isna(b):
+        return True
+    if pd.isna(a) or pd.isna(b):
+        return False
+    return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-9)
+
+
+def compare_predictions(old: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
+    """The objects whose prediction differs between two runs, one row each: ``change`` = changed / added / removed, ``columns`` = the compared
+    columns that differ (``changed_columns``), and the old and new class and status.  Empty when every object of both has the same outcome, score and separation."""
+    cols = ["axis", "truth_class", "truth_id", "change", "changed_columns", "old_predicted_class", "new_predicted_class", "old_status", "new_status"]
+    if old is None:
+        return pd.DataFrame(columns=cols)
+
+    def keyed(d):
+        d = d.copy()
+        d.index = pd.MultiIndex.from_frame(d[PREDICTION_KEY].astype(str))
+        return d[~d.index.duplicated(keep="last")]
+
+    a, b = keyed(old), keyed(new)
+    out = []
+    for k in sorted(set(a.index) | set(b.index)):
+        ra = a.loc[k] if k in a.index else None
+        rb = b.loc[k] if k in b.index else None
+        if ra is None or rb is None:
+            diff, change = [], "added" if ra is None else "removed"
+        else:
+            diff = [c for c in COMPARED_TEXT if str(ra.get(c)) != str(rb.get(c))]
+            diff += [c for c in COMPARED_FLAGS if _flag(ra.get(c)) != _flag(rb.get(c))]
+            diff += [c for c in COMPARED_NUMBERS if not _same_number(ra.get(c), rb.get(c))]
+            change = "changed"
+            if not diff:
+                continue
+        out.append(dict(zip(PREDICTION_KEY, k), change=change, changed_columns=" ".join(diff),
+                        old_predicted_class=None if ra is None else ra.get("predicted_class"), new_predicted_class=None if rb is None else rb.get("predicted_class"),
+                        old_status=None if ra is None else ra.get("status"), new_status=None if rb is None else rb.get("status")))  # fmt: skip
+    return pd.DataFrame(out, columns=cols)
+
+
+def write_report(rows, out, status=None, changes: pd.DataFrame | None = None):
     out.mkdir(parents=True, exist_ok=True)
+    rows = sort_predictions(rows)
     rows.to_csv(out / "independent_truth_predictions.csv", index=False)
     summary = []
     if not rows.empty:
@@ -381,11 +448,37 @@ def write_report(rows, out, status=None):
         "# Independent truth-set cross-validation",
         "",
     ]
-    if status and status.get("status") != "OK":
+    if status and status.get("status") == "DEGRADED":
         lines += [
             f"> **DEGRADED RUN** ({status['archive_error_rows']} rows met an archive error, {status['evaluation_error_rows']} crashed; collectors {status['errors_by_collector']}; classes {status['affected_classes']}; "
             f"coverage below the baseline: {[(d['class'], d['baseline'], d['observed']) for d in status.get('coverage_drops', [])]}).",
             "> The numbers below are not comparable with other runs and must not be read as a change of the classifier.",
+            "",
+        ]
+    if status and status.get("status") in ("CHANGED", "DRIFTED"):
+        cw = status.get("compared_with") or {}
+        what = ("the code that makes the predictions changed since that run (or its hash is unknown): this run is the new reference"
+                if status["status"] == "CHANGED" else
+                "the code is the same as that run's: the archives answered otherwise. Not committed; the reference stays the committed run")  # fmt: skip
+        lines += [
+            f"> **{status['status']}**: {status.get('changed_objects')} object(s) have another prediction than the committed run (source commit "
+            f"{str(cw.get('source_commit') or '?')[:12]}); code {status.get('code_version', '?')} at {str(status.get('source_commit') or '?')[:12]}, "
+            f"code hash {status.get('code_compared', 'unknown')}. No archive error; {what}. The objects are in `changed_objects.csv`.",
+            "",
+        ]
+        if changes is not None and len(changes):
+            lines += ["| axis | class | truth id | change | columns | old | new |", "|---|---|---|---|---|---|---|"]
+            for _, c in changes.head(40).iterrows():
+                lines.append(f"| {c.axis} | {c.truth_class} | {c.truth_id} | {c.change} | {c.changed_columns} | {c.old_predicted_class} / {c.old_status} | {c.new_predicted_class} / {c.new_status} |")
+            if len(changes) > 40:
+                lines.append(f"| ... | | | {len(changes) - 40} more in changed_objects.csv | | | |")
+            lines.append("")
+    carried = (status or {}).get("carried_over")
+    if carried:
+        lines += [
+            f"> **{'·'.join(c.split('|')[1] for c in carried['classes'])} 빠짐**: this run (a push) did not validate {', '.join(carried['classes'])}; their "
+            f"{carried['rows']} rows below are those of the last run that did (source commit {str(carried.get('from_source_commit') or '?')[:12]}). "
+            "A dispatch (before a release) and the weekly run validate every class.",
             "",
         ]
     if status and status.get("truth_list_frozen") is False:

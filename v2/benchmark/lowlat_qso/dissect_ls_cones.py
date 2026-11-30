@@ -96,16 +96,32 @@ def sample_ids(objects: pd.DataFrame, truth: pd.DataFrame, ra: float, dec: float
     return ids
 
 
+def _read(path: Path) -> pd.DataFrame:
+    """Identifier columns as text (``Preprocess/table_io.read_table``): a column with empty cells is read as float64 otherwise, and DR10 ``ls_id`` values are above 2**53, so two
+    different ids can become the same number and the join of ``ls_columns`` attaches another object's type and counts (Codex review of 2.62.16)."""
+    pre = str(Path(__file__).resolve().parents[2] / "Preprocess")
+    if pre not in sys.path:
+        sys.path.insert(0, pre)
+    import table_io  # noqa: E402
+
+    return table_io.read_table(path)
+
+
 def read_classified(folder: Path) -> pd.DataFrame:
-    return pd.read_csv(folder / "classified_objects.csv", low_memory=False)
+    return _read(folder / "classified_objects.csv")
+
+
+def top_level(c: pd.DataFrame) -> pd.DataFrame:
+    """The independent objects: rows that are not a fragment attached to a parent (``parent_object_id`` empty), as ``faint_cost.py`` and ``score_lowlat_qso.score_regions`` count them
+    on the COSMOS side (Codex review of 2.62.16: a child row keeps its LS r and was counted in the cone denominators only)."""
+    return c[c.parent_object_id.isna()] if "parent_object_id" in c else c
 
 
 def ls_raw(work: Path) -> pd.DataFrame:
     f = sorted((work / "raw").glob("*/desi_legacy_*.csv"))
     if not f:
         return pd.DataFrame()
-    d = pd.read_csv(f[0], low_memory=False)
-    return d
+    return _read(f[0])
 
 
 def ls_columns(c: pd.DataFrame, raw: pd.DataFrame) -> pd.DataFrame:
@@ -175,7 +191,7 @@ def reading(r: pd.Series) -> str:
 def cone_tables(root: Path, region, truth, committed, spectra_root) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     name = region.name
     base_dir, s2_dir = root / "work" / name, root / "work_s2" / name
-    c0, c2 = read_classified(base_dir), read_classified(s2_dir)
+    c0, c2 = top_level(read_classified(base_dir)), top_level(read_classified(s2_dir))
     samples0 = sample_ids(c0, truth, region.ra, region.dec, 3.0)
     samples2 = sample_ids(c2, truth, region.ra, region.dec, 3.0)
     lab0 = c0[(c0.primary_class == "QSO") & ~c0.object_id.astype(str).isin(samples0)]

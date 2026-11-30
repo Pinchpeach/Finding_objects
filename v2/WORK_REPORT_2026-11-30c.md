@@ -54,3 +54,42 @@ COSMOS 표는 LS r 구간으로 나뉜 것이라(`faint_cost.py`) 저위도 쪽�
 ## 5. 다음
 
 계획 세션의 순서 재측정 → 결정표 → 버 → 서 → 어를 모두 마쳤다. 남은 사용자 결정: `V2_OBJECT_POSITION=best` 기본 승격(MINOR), 그리고 이번 결과를 본 뒤의 변형을 시작할지(새 예측 문서부터).
+
+## 병합 전 검토 (2.62.16으로 병합)
+
+- **반영 방식**: dbb7260은 2.62.13–2.62.15를 품은 가지다. main에는 셋이 스쿼시(#107–#109, 각 검토 수정 포함)로 들어가 있어서, 겹치는 파일은 main 판을 쓰고 어의 변경(ALGORITHM 한 문단과 새 파일 40개)만 얹었다.
+- **직접 확인**(커밋된 표에서):
+  - 남은 46개 중 z 밴드만 가진 LS 행이 **31개(0.674)**다(`summary_by_bands.csv`).
+  - 짝 시험에서 g·r·i를 0으로 만들면 `surveys2` 10 → 57, base 15 → 165다(`mask_test.csv`, 원뿔 5개 5,813개).
+  - 다시 모은 14개 원뿔의 라벨 수는 커밋된 값과 같다(`reproduction.csv`).
+  - 도구는 보정 원뿔만 읽는다(확인 세트는 열지 않았다).
+- **고친 것: 무작위 하늘 표본의 밴드 세기**(`ls_band_coverage_sky.bands`).
+  - `row.get(flux, 0) != 0`은 빈 칸(NaN)도 "밴드 있음"으로 셌다(`NaN != 0`은 참). 해부 도구 `dissect_ls_cones.ls_bands`는 빈 칸을 0으로 채워 "없음"으로 센다. 그래서 두 도구의 규칙이 달랐다.
+  - 이제 둘 다 빈 칸을 "없음"으로 센다. 시험을 더했다(옛 코드에서 실패).
+  - **영향**: |b| > 45° 무작위 원뿔 24개의 "z-only 0개"(`coverage_total.csv`)는 옛 규칙으로 센 값이다. 원자료가 저장소에 없어 다시 셀 수 없다. 그 원뿔들의 LS 행에 빈 플럭스 칸이 있었다면 z-only가 과소 집계됐을 수 있다.
+  - 그러나 결론(z-only 행이 저위도 원뿔에 몰려 있다)은 저위도 쪽 31/46 집계에 기대고, 그쪽은 해부 도구의 규칙으로 셌다.
+  - 작업 세션의 다음 과제(z-only 하늘 범위 지도)에서는 고친 규칙으로 다시 센다.
+- **검토 세션 의견 전달**:
+  - 짝 시험에서 base 라벨이 11배가 됐다. 그래서 광학 밴드가 빠진 LS 행은 저위도만이 아니라 **기본 분류기의 결함일 가능성이 크다**(두 색 kNN + r 없는 등급 사전 1.0).
+  - 작업 세션의 최우선 과제로 넘어갔다.
+- 시험: 전체 752개 통과(어 가지 751 + 검토 1).
+- **Codex 검토(P2 3건, 받아들여 고침)**:
+  1. **`ls_id`를 실수로 읽음**(`dissect_ls_cones.py`). LS 짝이 없는 객체의 빈 칸 때문에 `ls_id` 열이 float64로 읽혔다. DR10 id는 2⁵³을 넘으므로 서로 다른 id가 같은 수가 될 수 있다.
+     - 그 값으로 원자료와 이어 붙여 `ls_type`·`shape_r`·`nobs_*` 등을 가져왔다.
+     - 이제 분류 표와 원자료를 `Preprocess/table_io.read_table`(식별자 열은 텍스트)로 읽는다.
+     - **영향**: 커밋된 `objects.csv`의 94개 LS id 중 반올림 뒤 겹치는 것이 2개다. 그래서 그 객체들(최대 4개)의 형태·관측 횟수 열과, 그것을 쓰는 `summary_by_ls_type.csv`·`summary_by_reading.csv`가 다를 수 있다.
+     - 밴드(`ls_bands`, 분류 표의 플럭스 열)와 31/46, 짝 시험(원자료의 `ls_id`는 빈 칸이 없어 정수로 왕복)은 영향이 없다.
+  2. **조각(자식 행)을 독립 객체로 셈**: `allr`(등급 구간별 분모)에 `parent_object_id`가 있는 행이 들어 있었다. COSMOS 쪽(`faint_cost.py`, `score_lowlat_qso.score_regions`)은 최상위 객체만 센다.
+     - 이제 원뿔 쪽도 최상위 객체만 센다(`top_level`).
+     - **영향**: `by_r.csv`, `compare_cosmos.csv`와 밴드·색 구간 표의 분모가 조금 줄 수 있다. 라벨 수는 재현 표에서 커밋값과 같았으므로(QSO 라벨이 붙은 자식 행이 없다) 바뀌지 않는다.
+  3. **실패한 하늘 지점을 완료로 표시함**(`ls_band_coverage_sky.py collect`). 수집기가 실패해도 `controller.py`는 0으로 끝나는데, 그래도 `done`을 써서 그 지점을 다시 묻지 않았다. 또 `tally`는 CSV가 없는 지점을 말없이 뺐다.
+     - 이제 `collection_summary_*.csv`의 Legacy Surveys 상태가 `ok`·`empty`·`outside_footprint`일 때만 `done`을 쓴다.
+     - `tally`는 수집됐으나 행이 없는 지점(`no LS row`)과 수집 안 된 지점(`not collected`)을 행으로 적는다.
+     - **영향**: 커밋된 표에는 24개 지점이 모두 있어 빠진 지점은 없었다.
+  - 1·2의 영향을 받은 표는 원자료(작업 세션 환경)로 다시 만들어야 한다. 작업 세션에 전한다.
+  - 시험 2개를 더했다(옛 코드에서 둘 다 실패).
+- **CI 수정(main에서 넘어온 실패)**: `Test Preprocess Pipeline`이 2.62.15(main acbd5eee)부터 실패한다.
+  - 원인: `test_frozen_split.py::test_the_classifier_scripts_split_the_committed_tables_as_before`가 별·WD 학습 스크립트를 불러오는데, 그 스크립트는 맨 위에서 `joblib`·`sklearn`을 가져온다. 이 워크플로는 둘을 설치하지 않았다(`ModuleNotFoundError: No module named 'joblib'`, run 46377386608).
+  - `Unit tests` 워크플로는 scikit-learn을 설치해서 통과했다.
+  - 고침: `test-preprocess.yml`이 `scikit-learn joblib`을 설치한다. 시험을 건너뛰게 하지 않고, 시험이 필요한 것을 설치했다.
+- **Codex 2차 검토(P2 1건, 받아들여 고침)**: 소스가 0개인 성공 질의도 수집기는 머리글만 있는 CSV를 쓴다. `tally`는 그 파일이 있으면 행이 0개인 채로 넘어가 그 지점이 표에서 빠졌다(모든 지점이 비면 `bands` 열도 없었다). 이제 그런 지점도 `no LS row`, 0행으로 적는다. 시험을 더했다.

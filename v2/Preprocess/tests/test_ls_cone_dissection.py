@@ -134,3 +134,43 @@ def test_the_mask_test_and_the_sky_tally_hold_the_numbers_of_the_readme():
     assert (m.original_base, m.original_surveys2, m.masked_base, m.masked_surveys2, m.masked_surveys2_without_magnitude_prior) == (15, 10, 165, 57, 55)
     sky = pd.read_csv(RES / "sky_coverage" / "coverage_total.csv").set_index("bands")
     assert int(sky.ls_rows.sum()) == 25363 and "z" not in sky.index  # no z-only row at |b| > 45 deg in the 24 random cones
+
+
+def test_the_sky_tally_does_not_count_a_missing_flux_as_a_band():
+    """2.62.16 review: ``NaN != 0`` is true; the sky tally counted an empty flux cell as a detection, unlike ``dissect_ls_cones.ls_bands`` (which fills it with 0)."""
+    row = pd.Series({"flux_g": np.nan, "flux_r": np.nan, "flux_i": np.nan, "flux_z": 12.0})
+    assert SKY.bands(row) == "z"
+    assert SKY.bands(pd.Series({"flux_g": 0.0, "flux_r": 3.0, "flux_z": 4.0})) == "rz" and SKY.bands(pd.Series({"flux_g": np.nan})) == "none"
+
+
+def test_a_sky_point_whose_legacy_surveys_request_failed_stays_retryable_and_is_reported(tmp_path):
+    """Codex review of 2.62.16: the controller returns 0 also when a collector failed; ``done`` was written anyway and ``tally`` dropped the point without a word."""
+    ok, bad, empty = tmp_path / "p00", tmp_path / "p01", tmp_path / "p02"
+    for d, status in ((ok, "ok"), (bad, "timeout"), (empty, "empty")):
+        d.mkdir()
+        pd.DataFrame({"collector": ["desi_legacy"], "status": [status]}).to_csv(d / "collection_summary_x.csv", index=False)
+    assert SKY.ls_status(ok) == "ok" and SKY.ls_status(bad) == "timeout" and SKY.ls_status(tmp_path) is None
+    pd.DataFrame({"flux_g": [1.0], "flux_r": [1.0], "flux_z": [1.0], "release": [10000]}).to_csv(ok / "desi_legacy_x.csv", index=False)
+    (ok / "done").write_text("ok")
+    (empty / "done").write_text("empty")  # p01 (timeout) is not marked done
+    t = SKY.tally(tmp_path, [(10.0, -50.0), (20.0, -50.0), (30.0, -50.0)]).set_index("point")
+    assert t.loc[0, "bands"] == "grz" and t.loc[1, "bands"] == "not collected" and t.loc[2, "bands"] == "no LS row"
+
+
+def test_the_dissection_reads_ls_ids_exactly_and_counts_only_top_level_objects(tmp_path):
+    """Codex review of 2.62.16: an ls_id column with empty cells was read as float (DR10 ids are above 2**53); fragment children were counted as independent objects."""
+    ids = ["10995116277760001", "10995116277760003", ""]
+    pd.DataFrame({"object_id": ["O1", "O2", "O3"], "ls_id": ids, "parent_object_id": ["", "", "O1"], "primary_class": ["QSO", "STAR", "GALAXY"]}).to_csv(tmp_path / "classified_objects.csv", index=False)
+    c = DS.read_classified(tmp_path)
+    assert list(c.ls_id[:2]) == ids[:2]  # exact, not 1.0995116277760002e+16
+    assert list(DS.top_level(c).object_id) == ["O1", "O2"]
+
+
+def test_a_sky_point_with_a_header_only_catalogue_is_kept_with_zero_rows(tmp_path):
+    """Codex review of 2.62.16: a successful empty query writes a header-only CSV; the point disappeared from the tally (and an all-empty sample had no ``bands`` column)."""
+    d = tmp_path / "p00"
+    d.mkdir()
+    pd.DataFrame(columns=["flux_g", "flux_r", "flux_z", "release"]).to_csv(d / "desi_legacy_x.csv", index=False)
+    (d / "done").write_text("empty")
+    t = SKY.tally(tmp_path, [(10.0, -50.0)])
+    assert list(t.bands) == ["no LS row"] and list(t.ls_rows) == [0]

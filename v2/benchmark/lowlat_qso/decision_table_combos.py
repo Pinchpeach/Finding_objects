@@ -74,7 +74,7 @@ def frac(k, n) -> str:
     return f"{int(k)}/{int(n)}"
 
 
-POSITION_COLUMNS = ["position_median_arcsec", "position_p99_arcsec", "position_beyond_0p5_pct", "position_beyond_1p0_pct", "position_label_rows_changed_deep26", "position_exists_fixed_broken",
+POSITION_COLUMNS = ["position_median_arcsec", "position_p99_arcsec", "position_beyond_0p5_pct", "position_beyond_1p0_pct", "position_label_rows_changed_deep26", "position_exists_fixed_broken_position_effect",
                     "position_exists_both_near_fixed_broken"]  # fmt: skip
 
 
@@ -94,7 +94,9 @@ def position_cols(folder: Path | None, name: str) -> dict:
     ex = sc[sc.reading == "exists"][["fixed", "broken"]].sum()
     nb = sc[sc.reading == "exists_both_near"][["fixed", "broken"]].sum()
     out["position_label_rows_changed_deep26"] = f"{int(inv.label_rows_changed.sum())}/{int(inv.rows_anchor.sum())}"
-    out["position_exists_fixed_broken"] = f"{int(ex.fixed)} fixed / {int(ex.broken)} broken"
+    # the ``exists`` reading moves with the PRINTED position (an object comes within 0.5'' of a truth source): it is the effect of the position, not of the labels, and two runs that differ in
+    # V2_OBJECT_POSITION are not compared from it (METRICS.md 6; the column name says so, 2.62.14 review); the label effect is ``exists_both_near``
+    out["position_exists_fixed_broken_position_effect"] = f"{int(ex.fixed)} fixed / {int(ex.broken)} broken"
     out["position_exists_both_near_fixed_broken"] = f"{int(nb.fixed)} fixed / {int(nb.broken)} broken"
     return out
 

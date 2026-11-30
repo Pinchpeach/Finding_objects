@@ -51,10 +51,12 @@ and the new `position_*` columns, read from `../../object_position/results_2026-
 | 99th percentile | 1.485'' | 0.531'' |
 | beyond 0.5'' | 4.51 % | **1.35 %** |
 | beyond 1.0'' | 1.94 % | 0.23 % |
-| scoring of STAR / GALAXY truth sources, `exists` reading | | 2,721 fixed / 41 broken |
+| scoring of STAR / GALAXY truth sources, `exists` reading (`position_exists_fixed_broken_position_effect`: the effect of the printed position, **not for comparing the two runs**, METRICS.md 6) | | 2,721 fixed / 41 broken |
 | `exists_both_near` (class only, objects within 0.5'' in both runs) | | 3 fixed / 1 broken |
 
 Turning it on is the user's decision; the default stays `anchor`.  The other rows have no `position_*` values: their association switches also move the anchor, and the position was not measured for them.
+
+**Correction (2.62.17, 2026-11-30).** The 4.51 → 1.35 % above is measured on the data the PS1 floor of 0.6'' was chosen on (deep COSMOS against COSMOS2020).  With Gaia left out of the candidates and used as the truth (`../../object_position/results_2026-11-30_gaia_check/README.md`), `best` with that floor puts 6.76 % of the 62,321 Gaia objects of the 169 low-latitude calibration cones more than 0.3'' off, against 1.10 % for the anchor (about six times worse).  The row stays as measured; read it as a COSMOS2020-only value.  `best` is no longer a candidate of the bundled MINOR.
 
 ## Reproduce
 
@@ -66,3 +68,9 @@ python decision_table_combos.py --inputs results_2026-11-30/inputs --assoc resul
 
 `recount/` itself: `python v2/benchmark/association_truth/right_object_recount.py --root ROOT --variants base same_nearest fixed_same_nearest --out recount`, where `ROOT/meas_<variant>/` are the outputs of
 `measure_association.py` on the Stage 1 tables of the 26 deep COSMOS fields (`run_variant.py`; `fixed_same_nearest` = `V2_POSERR_UNITS=fixed` and `V2_ASSOC_AMBIG=same,nearest`).
+
+## Review notes (2.62.14)
+
+* `position_exists_fixed_broken` is renamed `position_exists_fixed_broken_position_effect`. The `exists` reading counts a truth source as right when an object of its class lies within 0.5'', so a run that only moves the printed positions "fixes" 2,721 sources without changing a label. Two runs that differ in `V2_OBJECT_POSITION` are compared from `exists_both_near` (3 fixed / 1 broken) and the position residual (`association_truth/METRICS.md`, section 6).
+* `V2_ASSOC_ORDER_KEY=floored` is **dropped as a candidate**. Measured with the fixed T(O), it still costs AllWISE `right_object` −126 rows (−1.09 points, 95 % interval −1.50 to −0.63, both halves negative) and adds `displaced` +126. Its position gain is what `V2_OBJECT_POSITION=best` gives without touching the association.
+* The bundled MINOR's "no wrong new joins" is now a `_legacy` column (`assoc_new_joins_false_*_legacy`, anchor dependent). The anchor independent reading is `wrong_object`: AllWISE 2.42 / 1.95 % unchanged, GALEX 3.10 → 3.02 and 4.40 → 4.40 %.

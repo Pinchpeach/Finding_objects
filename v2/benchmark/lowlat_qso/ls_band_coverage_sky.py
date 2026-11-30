@@ -6,7 +6,7 @@
     python ls_band_coverage_sky.py tally --work WORK --points OUT/points.json --out OUT
 
 ``draw`` takes positions at random on the sphere with Dec in [-60, +30] deg and |b| > ``--min-abs-b``; ``collect`` runs ``Get_data/controller.py`` for the Legacy Surveys collector alone
-(``V2_SKIP_COLLECTORS`` = every other collector); ``tally`` counts the rows by the optical bands with imaging (``flux_ivar > 0``; since the 2026-11-30 review an empty cell is no band, the first version counted it as present) (``z`` = a row of the DR10 Tractor catalogue that only the z band and
+(``V2_SKIP_COLLECTORS`` = every other collector); ``tally`` counts the rows by the optical bands with a non-zero flux (``z`` = a row of the DR10 Tractor catalogue that only the z band and
 the WISE forced photometry cover) and writes ``coverage_by_point.csv`` and ``coverage_total.csv``.
 """
 
@@ -46,18 +46,23 @@ def draw(n: int, seed: int, min_abs_b: float) -> list:
 
 
 def bands(row: pd.Series) -> str:
-    """The optical bands the row has imaging in: flux_ivar > 0 (a band without imaging is flux = flux_ivar = nobs = 0).  An empty cell (NaN) is NOT a band (2026-11-30 review: the first
-    version asked ``flux != 0`` and NaN != 0 is True, so a missing cell counted as "present")."""
+    """The optical bands of one Legacy Surveys row: a flux that is not zero.  A missing flux (NaN, an empty cell) is NOT a detection, as in ``dissect_ls_cones.ls_bands`` (2.62.16
+    review: ``NaN != 0`` is true, so a z-only row with empty g / r cells would have been tallied as ``grz``)."""
     def has(b):
-        iv, f = pd.to_numeric(row.get(f"flux_ivar_{b}"), errors="coerce"), pd.to_numeric(row.get(f"flux_{b}"), errors="coerce")
-        return bool(np.isfinite(iv) and iv > 0 and np.isfinite(f))
-
+        v = pd.to_numeric(pd.Series([row.get(f"flux_{b}", 0)]), errors="coerce").iloc[0]
+        return pd.notna(v) and v != 0
     return "".join(b for b in "griz" if has(b)) or "none"
 
 
-def bands_old_rule(row: pd.Series) -> str:
-    """The rule of the first version (kept to show how many rows differ): NaN counted as present."""
-    return "".join(b for b in "griz" if row.get(f"flux_{b}", 0) != 0) or "none"
+def ls_status(out: Path) -> str | None:
+    """The status ``Get_data/controller.py`` recorded for the Legacy Surveys collector in ``collection_summary_*.csv`` (``ok``, ``empty``, ``outside_footprint``, ``error``,
+    ``timeout``), or ``None`` without a summary: the controller returns 0 also when a collector failed."""
+    for f in sorted(out.glob("collection_summary_*.csv")):
+        t = pd.read_csv(f)
+        row = t[t.collector.astype(str) == "desi_legacy"]
+        if len(row):
+            return str(row.status.iloc[0])
+    return None
 
 
 def tally(work: Path, pts: list) -> pd.DataFrame:
@@ -65,12 +70,17 @@ def tally(work: Path, pts: list) -> pd.DataFrame:
     for i, (ra, dec) in enumerate(pts):
         f = glob.glob(str(work / f"p{i:02d}" / "desi_legacy_*.csv"))
         if not f:
+            # a point is never dropped silently: collected without rows (empty, outside the footprint) or not collected (failed: retry ``collect``) is written as such
+            done = (work / f"p{i:02d}" / "done").exists()
+            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands="no LS row" if done else "not collected", ls_rows=0, release=""))
             continue
         d = pd.read_csv(f[0], low_memory=False)
-        b = d.apply(bands, axis=1) if len(d) else pd.Series(dtype=object)
-        old = d.apply(bands_old_rule, axis=1) if len(d) else pd.Series(dtype=object)
+        if not len(d):  # a successful query without sources: the collector still writes a header-only file (Codex review of 2.62.16); the point is in the sample with 0 rows
+            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands="no LS row", ls_rows=0, release=""))
+            continue
+        b = d.apply(bands, axis=1)
         for k, v in b.value_counts().items():
-            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands=k, ls_rows=int(v), rows_where_the_old_rule_differs=int(((b == k) & (old != b)).sum()), release=";".join(map(str, sorted(d.release.unique()))) if "release" in d else ""))
+            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands=k, ls_rows=int(v), release=";".join(map(str, sorted(d.release.unique()))) if "release" in d else ""))
     return pd.DataFrame(rows)
 
 
@@ -100,13 +110,17 @@ def main() -> int:
                 continue
             r = subprocess.run([sys.executable, str(V2 / "Get_data" / "controller.py"), "--ra", str(ra), "--dec", str(dec), "--radius", "3", "--out-dir", str(out)], env=env, capture_output=True, text=True, timeout=900)
             out.mkdir(parents=True, exist_ok=True)
-            (out / "done").write_text(str(r.returncode))
+            status = ls_status(out)
+            if r.returncode == 0 and status in ("ok", "empty", "outside_footprint"):
+                (out / "done").write_text(status)
+            else:  # a failed or timed-out Legacy Surveys request is left retryable, not counted as a point without rows (Codex review of 2.62.16)
+                print(f"point {i}: Legacy Surveys {status or 'no summary'} (exit {r.returncode}); not marked done", file=sys.stderr)
         return 0
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
     t = tally(a.work, pts)
     t.to_csv(a.out / "coverage_by_point.csv", index=False)
-    tot = t.groupby("bands").agg(ls_rows=("ls_rows", "sum"), old_rule_differs=("rows_where_the_old_rule_differs", "sum")).reset_index().sort_values("ls_rows", ascending=False)
+    tot = t.groupby("bands").ls_rows.sum().rename("ls_rows").reset_index().sort_values("ls_rows", ascending=False)
     tot["share"] = (tot.ls_rows / tot.ls_rows.sum()).round(5)
     tot.to_csv(a.out / "coverage_total.csv", index=False)
     print(f"{t.point.nunique()} points, {int(t.ls_rows.sum())} Legacy Surveys rows\n{tot.to_string(index=False)}")
