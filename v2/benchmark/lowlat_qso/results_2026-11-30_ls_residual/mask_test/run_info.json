@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "commit": "179846462a20b7f1df7ff655c3c3969704da2992",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 3,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T05:30:50Z",
+  "finished_utc": "2026-11-30T05:32:52Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo",
+      "kind": "directory",
+      "sha256": "560293e5be4c1fa39d36e8c37d2b58a8c246f70c3395ee33f01f21b60cba339f",
+      "n_files": 1275,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/fields_ls14.csv",
+      "kind": "file",
+      "sha256": "d4ca74e8828894319e116bcc8830a9d3f945b2407cc2e9a6c48fbdb191fdb9bd",
+      "size": 1413
+    },
+    {
+      "path": "lowlat_truth.csv.gz",
+      "kind": "file",
+      "sha256": "35955f978cf6d10bdf9da20bf7ffb6226999fd57ec5e0c3ffc3df0df42d0ea89",
+      "size": 77850
+    }
+  ],
+  "argv": [
+    "mask_ls_bands.py",
+    "--root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo",
+    "--regions",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/fields_ls14.csv",
+    "--truth",
+    "lowlat_truth.csv.gz",
+    "--names",
+    "lq3_001",
+    "lq3_007",
+    "lq3_013",
+    "lq3_029",
+    "lq3_039",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/mask2",
+    "--out",
+    "results_2026-11-30_ls_residual/mask_test"
+  ],
+  "python": "3.13.18",
+  "note": "masked columns: flux_g flux_r flux_i flux_ivar_g flux_ivar_r flux_ivar_i nobs_g nobs_r nobs_i fiberflux_r fracflux_g fracflux_r"
+}

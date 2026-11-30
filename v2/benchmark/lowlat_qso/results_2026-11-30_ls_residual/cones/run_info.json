@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "commit": "c9ac18f4e45d433be5acbfb19d73d3dcfdc3be89",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T05:33:09Z",
+  "finished_utc": "2026-11-30T05:33:17Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo",
+      "kind": "directory",
+      "sha256": "77b88961b624f8eaf1eefc0609ac0ab56146340edbb591ea72a9f11e0572a0df",
+      "n_files": 1276,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/fields_ls14.csv",
+      "kind": "file",
+      "sha256": "d4ca74e8828894319e116bcc8830a9d3f945b2407cc2e9a6c48fbdb191fdb9bd",
+      "size": 1413
+    },
+    {
+      "path": "lowlat_truth.csv.gz",
+      "kind": "file",
+      "sha256": "35955f978cf6d10bdf9da20bf7ffb6226999fd57ec5e0c3ffc3df0df42d0ea89",
+      "size": 77850
+    },
+    {
+      "path": "results_2026-11-27b/calibration/qso_labelled_not_sample_by_variant.csv.gz",
+      "kind": "file",
+      "sha256": "d712e43986eebe077786bf747044b5ed185c08d27c518aeeec50b29578760c27",
+      "size": 8014
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/spectra",
+      "kind": "directory",
+      "sha256": "6b3e4b8e8fa2a17b621ea9e427ac2715d94db70140a19c68940e9955322553be",
+      "n_files": 76,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "results_2026-11-30/inputs",
+      "kind": "directory",
+      "sha256": "51a98111c53e8d0b014074982f0c61c476b4e9cedc7d29c793ee19c6e6abe4c4",
+      "n_files": 27,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "dissect_ls_cones.py",
+    "--root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo",
+    "--regions",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/fields_ls14.csv",
+    "--truth",
+    "lowlat_truth.csv.gz",
+    "--committed",
+    "results_2026-11-27b/calibration/qso_labelled_not_sample_by_variant.csv.gz",
+    "--spectra",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/spectra",
+    "--cosmos",
+    "results_2026-11-30/inputs",
+    "--out",
+    "results_2026-11-30_ls_residual/cones"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}
