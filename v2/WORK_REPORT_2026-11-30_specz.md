@@ -14,7 +14,7 @@
 | 고침 | 규칙 | 근거 |
 |---|---|---|
 | `ned` | NED 적색이동은 기법 글자가 S이고 품질이 `?`가 아닐 때만 분광으로 친다. | About NED 원문: P = PHOT "a photometric redshift estimate", `?` = "an uncertain (questionable, tentative, noisy) value as indicated by the authors" |
-| `warnings` | SDSS는 `zwarning` = 0, DESI는 `ZWARN` = 0이고 `DELTACHI2` ≥ 25일 때만 분광으로 친다. | 파이프라인의 Stage 3 신뢰도 정의(03_extract_features.py). SDSS: Bolton et al. 2012, AJ 144, 144. DESI DR1 신뢰 적색이동 기준: DESI Collaboration 2025, arXiv:2503.14745 |
+| `warnings` | SDSS는 `zwarning` = 0, DESI는 `ZWARN` = 0일 때만 분광으로 친다. | SDSS: Bolton et al. 2012, AJ 144, 144(ZWARNING 비트마스크). DESI 원문(아래 "DESI 기준")은 `literature-excerpts.yml` 실행 46527503369에서 읽었다. |
 | `simbad` | host_groups가 SIMBAD `rvz_redshift`를 쓰지 않는다. | 수집기가 측정 방법(분광/측광)을 싣지 않는다. subclass는 이미 쓰지 않는다(COSMOS에서 불가능한 광도가 나왔기 때문). |
 | `secure` | 위 셋을 모두 켠다. | |
 
@@ -50,6 +50,19 @@
 - **P(측광) 값**: 분광 근거로는 쓰지 않는다. `spec_z.ned_photometric`으로 가려낼 수 있게만 두었다.
   - 측광 z를 따로 보여 주는 출력(예: "Photometric z = …" 꼬리표)은 이번에 만들지 않았다. 필요하면 다음 작업으로 제안한다.
 - **LAMOST**: 수집한 열에 적색이동 경고가 없어 그대로 두었다.
+- **DESI 기준**(검토 세션 질문: 종류마다 문턱이 다르지 않나): 원문은 다음과 같다.
+  - DR1(arXiv:2503.14745): "a value of ZWARN=0 indicates that there are no known problems with either the input spectroscopic data nor with the corresponding redshift fit". Δχ² 25는 "the best fit is 5σ "better" than the next best fit"라는 설명일 뿐 기준이 아니다.
+  - EDR(arXiv:2306.06308): "Most analyses should require ZWARN==0 to obtain good quality results, which implicitly include the requirement that DELTACHI2 > 9".
+  - 종류별 기준(DESI 2024 II, arXiv:2411.12020)
+    - BGS: "Spectroscopic success: ZWARN==0, ∆χ2 > 40"
+    - ELG: "log10(S[OII]) + 0.2 log10(∆χ2) > 0.9"
+    - QSO: Redrock·MgII·QuasarNET 가운데 하나라도 QSO로 판정하면 성공
+    - LRG: Δχ² > 15(검색 결과; 이번 발췌에는 없음)
+  - 우리 DESI 수집 열(VizieR V/161)에는 표적 종류 비트도 [OII] S/N도 없어 종류별 기준을 적용할 수 없다.
+  - 하나의 Δχ² 문턱은 DESI의 권고가 아니다. 또 [OII] 이중선만 보이는 고적색이동 ELG의 맞는 z를 버린다(Raichoor et al. 2023).
+  - 그래서 DESI가 일반 권고로 내는 ZWARN = 0 하나로 둔다. 초안의 Δχ² ≥ 25는 지웠다.
+  - 한계: BGS·LRG처럼 더 엄격한 순도가 필요한 쓰임에는 이 기준이 느슨하다.
+- **SIMBAD**: `rvz_type`(v/z/c), `rvz_qual`(A–E), `rvz_nature` 열이 있다는 것까지만 확인했다(검색). 탐침(`v2_simbad_rvz_probe.yml`, 46527503576)은 CDS 404·Harvard 504로 열 설명도 분포도 받지 못했다. 그래서 `simbad`(전부 제외)는 스위치로만 두고, 2.64.0 기본값에는 넣지 않는다(§5).
 
 ## 3. 전수 조사: 적색이동을 "분광"으로 판정하는 곳
 
@@ -65,6 +78,61 @@
 
 `Preprocess/04_build_evidence.py`, `05_likelihood_vectors.py`, `03_extract_features.py`에는 적색이동을 분광으로 판정하는 곳이 없었다. 분광 *분류 라벨*의 경고 처리만 있다.
 
-## 4. 측정
+## 4. 측정 (`v2_ned_pin_compare.yml`, 실행 46536129635)
 
-(작성 중)
+**방법**
+
+- 실사용 3개 영역(cosmos 2′, ngc4522 2′, plane_l30_bm2 1′)의 같은 원자료를 쓴다(`validation-data` `practical_probe/46494872563`).
+- NED 답 두 가지(저장된 옛 NED / N36.1) × `V2_SPEC_Z` 네 가지(기본, `ned`, `ned,warnings`, `secure`)로 분류했다.
+- 천체를 1:1로 맞춘 뒤(0.3″) 바뀐 열을 셌다.
+- 표: `benchmark/ned_pin_compare/spec_z_per_object_changes.csv`(비교별 객체 행), `spec_z_redshift_source_audit.csv`(분광 z 출처별 수).
+
+**바뀐 천체 수 (세 영역 합, 맞춘 천체 1,956개 중)**
+
+| 비교 | 1차 라벨 | 출처 | 상태·근거·2차 | 하위 분류 | 꼬리표 | 조각 수 | 숙주 z |
+|---|---|---|---|---|---|---|---|
+| (a) 결함 수정만: 옛 NED, 기본 → `ned` | **0** | 0 | 0 | 330 | 481 | 0 | 0 |
+| 옛 NED, 기본 → `ned,warnings` | 0 | 0 | 0 | 331 | 483 | 0 | 0 |
+| 옛 NED, 기본 → `secure` | 0 | 0 | 0 | 331 | 483 | 0 | 0 |
+| N36.1 내용, 옛 판정(2.62.29와 같음) | 5 | 4 | 0 | 131 | 174 | 26 | 0 |
+| (b) N36.1 내용, 수정 뒤(`ned`) | 5 | 4 | 0 | 44 | 50 | 26 | 0 |
+| (b) N36.1 내용, `ned,warnings` / `secure` 뒤 | 5 | 4 | 0 | 45 | 51 | 26 | 0 |
+
+**(a) 결함 수정만의 효과**
+
+- 1차 라벨은 하나도 바뀌지 않는다. 하위 분류 330개가 바뀐다.
+  - 328개: "Spectroscopic z = …" → 하위 분류 없음.
+  - 2개: → "X-ray source".
+- 바뀐 행의 NED 표시는 P 472, U 8이다. 모두 측광이거나 불명인 z였다.
+- QSO 하위 분류의 변화는 0이다.
+- COSMOS의 `std_z_spec`은 1,118개에서 353개로 줄고, 그중 NED 출처는 1,082개에서 317개로 준다(P 740개가 빠짐). ngc4522는 6개에서 5개다.
+- `warnings`를 더하면 COSMOS에서 경고 붙은 DESI z 3개가 더 빠진다(DESI 35 → 32). 그중 하나는 다음 출처(NED S)의 z로 값만 바뀐다.
+- 숙주 적색이동(`host_redshift`) 변화는 0이다. 세 영역에서 숙주 시험에 걸린 측광 z가 없었다.
+
+**(b) 수정 뒤에 남는 N36.1 내용 차이**
+
+- 1차 라벨 5개(STAR → GALAXY)는 그대로 남는다. NED 유형이 VisS/IrS에서 G로 바뀐 데서 온다.
+- 하위 분류 변화는 131개에서 44–45개로 준다. 옛 판정에서 보이던 변화의 3분의 2가 측광 z 때문이었다.
+- 남는 하위 분류 변화
+  - 새 NED 항목이 조각으로 접혀 "(large, resolved)"가 붙은 것: 11개
+  - N36.1에서 새로 생긴 분광 z: 10개
+  - N36.1에서 분광 z가 사라진 것: 12개
+  - 분광 z 값이 바뀐 것: 7개
+  - 별 → 은하: 3개
+  - "X-ray source": 2개
+
+**세트 C**
+
+- 블라인드 채점은 분광·문헌 목록(`ned_*`, `sdss_spectroscopy_*`, `desi_spectroscopy_*` 등)을 빼고 분류한다. 그래서 `V2_SPEC_Z`도 NED 고정 해제도 세트 C 블라인드 점수에는 나타나지 않는다.
+
+## 5. 2.64.0 기본값 제안
+
+- **`ned,warnings`**
+  - `ned`는 결함 수정이다. 1차 라벨은 바뀌지 않고, 측광 z에 붙던 "Spectroscopic z" 라벨 328개가 사라진다.
+  - `warnings`는 DESI가 스스로 권하는 ZWARN = 0과 SDSS ZWARNING = 0만 분광 z로 인정한다. 효과는 작다(COSMOS에서 DESI 3개).
+- **`simbad`는 넣지 않는다.** SIMBAD가 오늘 응답하지 않아(CDS 404, Harvard 504; 탐침 46527503576) `rvz_nature`·`rvz_qual`로 측광을 가를 수 있는지 확인하지 못했다. 숙주 판정의 근거를 줄이는 쪽이라 확인 없이 기본값에 넣지 않는다(검토 세션 동의). 확인되면 `simbad`나 품질별 규칙을 따로 제안한다.
+
+## 6. 시험
+
+- 로컬 전체 시험(CLAUDE.md 명령): 879개 통과(새 `test_spec_z.py` 9개 포함).
+- 스위치가 비어 있을 때 main과 출력이 같다. 로컬 COSMOS·NGC 4522 원자료에서 결과 파일 전부가 바이트 단위로 같았고, 다른 것은 `pipeline_summary.csv`의 단계별 소요 시간뿐이었다.

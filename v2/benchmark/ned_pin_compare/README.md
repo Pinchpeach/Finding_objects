@@ -13,6 +13,8 @@
 |---|---|
 | `per_object_changes.csv` | 바뀐 천체 188개(cosmos 187, ngc4522 1). 열마다 `_stored`(옛 NED)와 `_n36`(N36.1)을 둔다. |
 | `ned_redshift_flag_audit.csv` | 영역·쪽별 NED 적색이동 표시 첫 글자(기법 코드) 분포. `std_z_spec`이 NED에서 온 행 가운데 P(측광) 표시인 수. |
+| `spec_z_per_object_changes.csv` | 2.62.30: 같은 원자료를 (옛 NED / N36.1) × `V2_SPEC_Z`(기본, `ned`, `ned,warnings`, `secure`)로 분류해 비교한 객체 행. `comparison` 열이 비교 이름이고 `_1`/`_2`가 앞/뒤다(실행 46536129635). |
+| `spec_z_redshift_source_audit.csv` | 2.62.30: 영역·NED 답·판정별 `std_z_spec` 수와 출처(NED, DESI, SDSS, LAMOST), NED 출처 중 P 표시 수. |
 | `ned_redshift_flags_about_ned.txt` | NED "About NED" 데이터베이스 안내의 적색이동 표시 코드 표와 기준 적색이동 선택 규칙 원문. |
 
 **세트 C와의 관계**: 세트 C 블라인드 채점(`score_independent_fields.py --which blind`)은 `ned_*` 파일을 빼고 분류한 표(`objects_blind`)를 쓴다(`v2_locked_set_c.yml`, `v2_independent_truth.yml`의 blind 단계). 그래서 NED 내용이 바뀌어도 세트 C 블라인드 점수에는 **나타나지 않는다**. NED 변화는 이 표처럼 NED를 넣은 연습 영역에서만 보인다.
