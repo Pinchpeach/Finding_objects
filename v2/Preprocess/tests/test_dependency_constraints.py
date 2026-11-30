@@ -139,6 +139,11 @@ def test_canary_installs_without_the_constraints():
     assert cron[4] not in ("1", "MON", "*"), f"the canary must not run on Monday (cross-validation and smokes): {cron}"
     job = w["jobs"]["latest"]
     assert (w.get("env") or {}).get("PIP_CONSTRAINT") is None and (job.get("env") or {}).get("PIP_CONSTRAINT") == ""
+    # the unit tests run as in unit-tests.yml: V2_CACHE=0 for the whole job switched the archive cache off and failed 13 cache tests
+    # (first canary run, 46520802663); only the networked smoke step turns the cache off
+    assert "V2_CACHE" not in (w.get("env") or {}) and "V2_CACHE" not in (job.get("env") or {})
+    tests = next(s for s in job["steps"] if "pytest" in (s.get("run") or ""))
+    assert "V2_CACHE" not in (tests.get("env") or {})
     install = "\n".join(_pip_lines(s) and s["run"] or "" for s in job["steps"])
     assert "sed '/^-c /d' v2/app/requirements.txt" in install and "--upgrade" in install
 

@@ -185,3 +185,21 @@
   - 새 강제 시험 11개를 포함한다.
   - 로컬 수집 수는 Preprocess 709 + Classifier 144 + app 17 = 870이다. CI 목록(`ci_test_inventory.csv`)을 다시 만들었고, 시험 874개 모두 CI가 돌린다.
 - push로 도는 워크플로 27개(이번에 파일이 바뀐 것)의 결과는 PR에 적는다. 모두 `PIP_CONSTRAINT` 아래에서 설치한다. 카나리아 첫 실행도 여기에 들어간다.
+
+### 카나리아 첫 실행(46520802663)과 고친 것
+
+- 첫 실행이 상한을 넘은 판으로 나열한 것은 `astroquery 0.4.12`뿐이다. 다른 9개는 상한 안이다.
+- 네트워크 스모크는 0.4.12로 NED 206행, AllWISE 42행을 받았다. 2.62.28의 N36.1 대응이 최신 판에서도 돈다.
+- **단위 시험 13개 실패는 카나리아 설정 잘못이었다.**
+  - 원인: 작업(job) 전체에 `V2_CACHE=0`을 걸어 수집 캐시와 실패 기억이 꺼졌다. 그래서 `test_archive_cache.py` 5개, `test_collector_waits.py` 6개, `test_incomplete_run_and_retry.py` 2개가 깨졌다.
+  - 로컬에서 `V2_CACHE=0`으로 같은 13개가 재현됐다. 새 판 때문이 아니다.
+  - 고침: `V2_CACHE=0`은 네트워크 스모크 단계에만 건다(캐시된 답이 아니라 서비스에 묻기 위해).
+  - 강제 시험이 카나리아의 작업·시험 단계에 `V2_CACHE`가 없는지도 확인한다.
+- 참고로 `V2_CACHE=0`을 셸에 켜 둔 채 CLAUDE.md 시험 명령을 돌리면 같은 13개가 깨진다(시험이 기본 캐시 설정을 가정함). 이 PATCH에서는 바꾸지 않는다.
+
+### push로 돈 워크플로 중 실패한 것
+
+- `v2 real-field end-to-end validation`(46520802625)은 "Compare with DESI DR1 spectroscopy in the field" 단계에서 실패했다. 이 PR 때문이 아니다.
+  - 영역이 RA 245°, Dec 43°로 DR9 North 쪽이다. Legacy Surveys Data Lab TAP이 시간 초과(246 s, `TapTimeout`)됐다.
+  - main에서도 같은 원인으로 이미 실패한다(46494487991, 2026-11-30 19:22, `desi_legacy timeout 246.179`).
+  - 북쪽 영역의 viewer 대체 경로(작업 #74, 다음 순서)가 이 실패를 고칠 것이다.

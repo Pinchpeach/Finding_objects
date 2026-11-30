@@ -27,8 +27,7 @@ jobs:
     timeout-minutes: 40
     env:
       PIP_CONSTRAINT: ""  # deliberately unconstrained
-      V2_CACHE: "0"
-      QT_QPA_PLATFORM: offscreen  # as unit-tests.yml: the runner has no display
+      QT_QPA_PLATFORM: offscreen  # as unit-tests.yml: the runner has no display (V2_CACHE stays unset here: the cache tests need the default)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -73,6 +72,8 @@ jobs:
       - name: Networked smoke (NED and a VizieR cone through the collectors)
         if: always()
         working-directory: v2/Get_data
+        env:
+          V2_CACHE: "0"  # ask the services, not a cached answer
         run: |
           python - <<'PY'
           import astroquery
