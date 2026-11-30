@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "commit": "fe76aab2684999de29f08d317d088641f64b68ab",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 2,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T15:00:00Z",
+  "finished_utc": "2026-11-30T15:00:07Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/lowlat_qso/results_2026-11-30_ls_residual/sky_coverage/points.json",
+      "kind": "file",
+      "sha256": "636b1736748a0744c168557e6f87cabbc8a1aa809f39e52a79ac71752c3089c0",
+      "size": 453
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/hl",
+      "kind": "directory",
+      "sha256": "a54e095f6825a90a3e2d75449eb732536feb3130ed26ad53ff4d47ccbf651a3c",
+      "n_files": 120,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "benchmark/lowlat_qso/ls_band_coverage_sky.py",
+    "tally",
+    "--work",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/eo/hl",
+    "--points",
+    "benchmark/lowlat_qso/results_2026-11-30_ls_residual/sky_coverage/points.json",
+    "--out",
+    "benchmark/lowlat_qso/results_2026-11-30_ls_bands/sky_rows_recount"
+  ],
+  "python": "3.13.18",
+  "note": "",
+  "previous": [
+    {
+      "commit": "6b6f70d0a08097b437316f44f92bd095b9052a97",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T08:07:12Z",
+      "finished_utc": "2026-11-30T08:07:14Z",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "mixed": true
+}

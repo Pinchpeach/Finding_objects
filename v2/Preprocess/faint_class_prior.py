@@ -77,6 +77,15 @@ UNDETECTED_Z_MIN = 20.0
 OTHER_BRIGHT = ("gaia_dr3__phot_g_mean_mag", "std_mag__ps1_r", "std_mag__sdss_r")
 
 
+def _ls_bands():
+    import importlib.util as ilu
+
+    m = ilu.spec_from_file_location("v2_ls_bands_fcp", Path(__file__).resolve().parent / "ls_bands.py")
+    mod = ilu.module_from_spec(m)
+    m.loader.exec_module(mod)
+    return mod
+
+
 def undetected_mode() -> str:
     v = os.environ.get("V2_FAINT_PRIOR_UNDETECTED", "limit").strip().lower() or "limit"
     if v not in ("limit", "off"):
@@ -102,7 +111,15 @@ def r_magnitude(df: pd.DataFrame) -> np.ndarray:
     undetected = (
         ~np.isfinite(r) & np.isfinite(f) & (f <= 0) & np.isfinite(lim) & (zmag >= UNDETECTED_Z_MIN) & ~seen_elsewhere
     )
-    return np.where(undetected, lim, r)
+    r = np.where(undetected, lim, r)
+    if _ls_bands().options() & {"prior_z", "prior_z_sg"}:
+        # V2_LS_BANDS=prior_z (2.62.22): r not observed (flux_ivar_r = 0) -> the observed AB z magnitude of the same row stands in for r
+        n_r = num(LS + "flux_ivar_r")
+        with np.errstate(divide="ignore", invalid="ignore"):
+            zobs = np.where(fz > 0, 22.5 - 2.5 * np.log10(fz), np.nan)
+        # only where no survey measures the object (Gaia G, PS1 r, SDSS r: ``seen_elsewhere``), as the switch says (Codex review of 2.62.22)
+        r = np.where(np.isfinite(r) | (n_r > 0) | seen_elsewhere, r, zobs)
+    return r
 
 
 R_EDGES = np.arange(16, 25.5, 0.5)

@@ -1,0 +1,21 @@
+latitude,group,bricks,area_deg2,area_pct,tractor_sources_pct
+|b| > 45,"complete (griz south, grz north)",162396,10126.3,83.816,88.5
+|b| > 45,z only,26,1.6,0.013,0.006
+|b| > 45,no r,9850,614.6,5.087,3.367
+|b| > 45,no optical band,2,0.1,0.001,0.0
+|b| > 45,partial (not complete),31334,1955.3,16.184,11.5
+|b| 20-45,"complete (griz south, grz north)",165003,10269.3,73.884,77.027
+|b| 20-45,z only,1183,73.8,0.531,0.275
+|b| 20-45,no r,16833,1050.1,7.555,6.514
+|b| 20-45,no optical band,508,31.4,0.226,0.058
+|b| 20-45,partial (not complete),58201,3629.8,26.116,22.973
+|b| < 20,"complete (griz south, grz north)",6262,390.0,23.524,21.962
+|b| < 20,z only,2487,155.2,9.362,6.883
+|b| < 20,no r,14724,916.9,55.305,58.548
+|b| < 20,no optical band,2836,176.7,10.656,2.258
+|b| < 20,partial (not complete),20353,1267.9,76.476,78.038
+all,"complete (griz south, grz north)",333661,20785.6,75.205,78.773
+all,z only,3696,230.6,0.834,0.545
+all,no r,41407,2581.6,9.34,8.194
+all,no optical band,3346,208.2,0.753,0.162
+all,partial (not complete),109888,6853.0,24.795,21.227

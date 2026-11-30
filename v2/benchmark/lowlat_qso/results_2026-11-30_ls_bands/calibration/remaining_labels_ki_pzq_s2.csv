@@ -1,0 +1,18 @@
+region,bands,catalogs
+lq2_031,i,AllWISE|DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject
+lq3_000,gr,AllWISE|DESI Legacy Surveys DR10|Gaia DR3|Pan-STARRS1 DR2 MeanObject
+lq3_001,grz,AllWISE|DESI Legacy Surveys DR10|Gaia DR3|Pan-STARRS1 DR2 MeanObject
+lq3_003,z,AllWISE|DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject
+lq3_003,z,AllWISE|DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject
+lq3_007,grz,AllWISE|DESI Legacy Surveys DR10
+lq3_007,grz,AllWISE|DESI Legacy Surveys DR10
+lq3_013,grz,AllWISE|DESI Legacy Surveys DR10
+lq3_013,grz,AllWISE|DESI Legacy Surveys DR10|GALEX AIS|Pan-STARRS1 DR2 MeanObject|SDSS DR18 PhotoObj
+lq3_020,z,AllWISE|DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject
+lq3_029,grz,AllWISE|DESI Legacy Surveys DR10|Gaia DR3|Pan-STARRS1 DR2 MeanObject|SDSS DR18 PhotoObj
+lq3_035,grz,DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject|SDSS DR18 PhotoObj
+lq3_036,z,AllWISE|DESI Legacy Surveys DR10|Gaia DR3|Pan-STARRS1 DR2 MeanObject|SDSS DR18 PhotoObj
+lq3_039,grz,AllWISE|DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject
+lq3_039,grz,AllWISE|DESI Legacy Surveys DR10
+lq3_039,grz,AllWISE|DESI Legacy Surveys DR10|Gaia DR3|Pan-STARRS1 DR2 MeanObject
+lq3_039,grz,AllWISE|DESI Legacy Surveys DR10

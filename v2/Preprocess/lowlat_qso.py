@@ -69,6 +69,19 @@ PM_LOG10_CUT = -4.0  # Fu et al. 2021, Sec. 5.3
 PM_K, PM_SIGMA_BRIGHT, PM_SIGMA_FAINT = 1.08, 0.032, 0.066  # mas/yr (Lindegren et al. 2018 external uncertainty, as Fu et al.)
 
 
+def _ls_bands():
+    import importlib.util as ilu
+    import sys as _sys
+
+    m = _sys.modules.get("v2_ls_bands_lowlat")
+    if m is None:
+        spec = ilu.spec_from_file_location("v2_ls_bands_lowlat", __import__("pathlib").Path(__file__).resolve().parent / "ls_bands.py")
+        m = ilu.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        _sys.modules["v2_ls_bands_lowlat"] = m
+    return m
+
+
 def options() -> frozenset:
     raw = os.environ.get("V2_LOWLAT_QSO", "").strip()
     got = [t.strip() for t in raw.split(",") if t.strip()]
@@ -110,11 +123,19 @@ def low_latitude(df: pd.DataFrame) -> np.ndarray:
         return np.isfinite(ra) & np.isfinite(dec) & (np.abs(galactic_latitude(ra, dec)) < max_abs_b())
 
 
-def n_surveys(catalogs: pd.Series) -> np.ndarray:
-    """Number of different surveys measuring each object (annotation catalogues excluded, same-measurement catalogues once)."""
+def n_surveys(catalogs: pd.Series, df: pd.DataFrame | None = None) -> np.ndarray:
+    """Number of different surveys measuring each object (annotation catalogues excluded, same-measurement catalogues once).
+
+    With ``V2_LS_BANDS=zonly_independent`` and the object table ``df`` (2.62.22) a Legacy Surveys row that has no g, r, i imaging (z only) does not count: it is not an independent optical
+    detection (its W1, W2 are forced photometry of the same WISE imaging as AllWISE)."""
     out = []
-    for c in catalogs.fillna("").astype(str):
+    drop = np.zeros(len(catalogs), bool)
+    if df is not None and "zonly_independent" in _ls_bands().options():
+        drop = _ls_bands().z_only(df)
+    for i, c in enumerate(catalogs.fillna("").astype(str)):
         names = {SURVEY_OF.get(x, x) for x in c.split("|") if x and x not in ANNOTATION}
+        if drop[i]:
+            names.discard(_ls_bands().LS_CATALOG)
         out.append(len(names))
     return np.array(out, dtype=int)
 
@@ -179,7 +200,7 @@ def hold_details(df: pd.DataFrame) -> list[str]:
     need = 3 if "surveys3" in opts else (2 if "surveys2" in opts else 0)
     if need:
         cats = df["catalogs"] if "catalogs" in df else pd.Series("", index=df.index)
-        n = n_surveys(cats)
+        n = n_surveys(cats, df)
     f = log10_fpm0(df) if "pm" in opts else np.full(len(df), np.nan)
     for i in np.flatnonzero(low):
         why = []

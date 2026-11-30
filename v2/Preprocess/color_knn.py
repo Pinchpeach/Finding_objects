@@ -17,9 +17,14 @@ the k nearest neighbours; Stage 5 learns how much to trust it.
 """
 
 from __future__ import annotations
+import importlib.util as _ilu
 from pathlib import Path
 import numpy as np
 import pandas as pd
+
+_lbs = _ilu.spec_from_file_location("v2_ls_bands_knn", Path(__file__).resolve().parent / "ls_bands.py")
+LS_BANDS = _ilu.module_from_spec(_lbs)  # V2_LS_BANDS (2.62.22)
+_lbs.loader.exec_module(LS_BANDS)
 
 # The dereddened r magnitude (scaled: 4 mag of r count like 1 mag of colour)
 # is a kNN coordinate too, so a faint object is compared with reference
@@ -36,6 +41,7 @@ COLORS = ("ls_g_r_color", "ls_r_z_color", "ls_z_w1_color", "ls_w1_w2_color", "ls
 # no extinction, so this set is less reliable at low Galactic latitude.
 PS1_COLORS = ("ps1_g_r_color", "ps1_r_i_color", "ps1_i_z_color", "ps1_z_y_color")
 COLOR_SETS = {"LS-CKNN-001": COLORS, "PS1-CKNN-001": PS1_COLORS}
+OPTICAL_COLORS = ("ls_g_r_color", "ls_r_z_color")  # the optical colours of the Legacy Surveys set (z-W1 and W1-W2 are infrared)
 # A colour enters only if its propagated error (``<colour>_err``) is at most this.
 MAX_COLOR_ERR = 0.2
 CLASSES = ("STAR", "GALAXY", "QSO")
@@ -88,8 +94,18 @@ def class_fractions(df: pd.DataFrame, ref: pd.DataFrame, k: int = K, ids=None, c
     present = ~np.isnan(X)
     patterns = {}
     is_colour = np.array([c not in MAG_DIMS for c in colors])
+    # V2_LS_BANDS=knn_optical (2.62.22): the Legacy Surveys set needs an optical colour besides the infrared ones (a z-only row has only z-W1, W1-W2)
+    is_optical = np.array([c in OPTICAL_COLORS for c in colors])
+    need_optical = bool(is_optical.any()) and "knn_optical" in LS_BANDS.options()
+    # V2_LS_BANDS=knn_imaged (2.62.22): only a row with no optical imaging at all (z only) is held back, the colours' own precision is not asked
+    opts = LS_BANDS.options()
+    unimaged = LS_BANDS.z_only(df) if is_optical.any() and "knn_imaged" in opts else np.zeros(len(df), bool)
+    if is_optical.any() and "knn_robserved" in opts:  # V2_LS_BANDS=knn_robserved: no r imaging -> no optical colour can exist in the reference's sense
+        unimaged = unimaged | ~LS_BANDS.observed(df, "r")
     for i, p in enumerate(map(tuple, present)):
-        if int(np.sum(np.array(p) & is_colour)) >= MIN_COLORS:
+        if unimaged[i]:
+            continue
+        if int(np.sum(np.array(p) & is_colour)) >= MIN_COLORS and (not need_optical or np.any(np.array(p) & is_optical)):
             patterns.setdefault(p, []).append(i)
     for p, rows in patterns.items():
         cols = np.array(p)
