@@ -34,18 +34,6 @@ CONTROL_MIN_SEP_DEG = 0.3  # a control brick is not a neighbour of an r-less bri
 CONTROL_MAX_ZERO_FRAC_R = 0.05
 
 
-def labels_by_id(c0: pd.DataFrame, c1: pd.DataFrame) -> np.ndarray:
-    """The ``primary_class`` of ``c1`` for every row of ``c0``, matched on ``object_id``.  The variants of a cone are classified from the same raw files, so the association (and with it the
-    ids and the positions) is the same; a join on the rounded position (``ra.round(6)``, as 2.62.27 had it) mixes up two independent objects that share a rounded position (13 objects of the
-    spectroscopic check, 18 of the density check; none of the 18 carried a QSO label; the check's QSO count of the candidate arm A was 584 and is 583) and dropped one of them from the
-    counts (task "do", 2026-11-30)."""
-    ids0, ids1 = c0.object_id.astype(str).to_numpy(), c1.object_id.astype(str).to_numpy()
-    s = pd.Series(c1.primary_class.to_numpy(), index=ids1)
-    if not s.index.is_unique or set(ids1) != set(ids0):
-        raise SystemExit(f"the object ids of the two variants differ ({len(set(ids0))} against {len(set(ids1))} ids)")
-    return s.reindex(ids0).to_numpy()
-
-
 def galactic_absb(ra, dec):
     r, d = np.radians(ra), np.radians(dec)
     x, y, z = np.cos(d) * np.cos(r), np.cos(d) * np.sin(r), np.sin(d)
@@ -334,10 +322,10 @@ def score(a) -> int:
         if v == "none":
             continue
         for r in arms.itertuples():
-            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["object_id", "primary_class"]]
-            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))[["object_id", "primary_class"]]
-            lab1 = labels_by_id(c0, c1)
-            ch.append(dict(arm=r.arm, region=r.region, pattern=r.pattern, variant=v, objects=len(c0), changed=int((c0.primary_class.to_numpy() != lab1).sum()), qso_default=int((c0.primary_class == "QSO").sum()), qso_variant=int((lab1 == "QSO").sum())))
+            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))
+            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))
+            j = pd.DataFrame(dict(a=c0.primary_class.to_numpy(object), b=variant_labels(c0, c1))).dropna(subset=["b"])
+            ch.append(dict(arm=r.arm, region=r.region, pattern=r.pattern, variant=v, objects=len(j), changed=int((j.a != j.b).sum()), qso_default=int((j.a == "QSO").sum()), qso_variant=int((j.b == "QSO").sum())))
     ch = pd.DataFrame(ch)
     ch.to_csv(a.out / "label_changes_by_brick.csv", index=False)
     tot = ch.groupby(["arm", "variant"])[["objects", "changed", "qso_default", "qso_variant"]].sum().reset_index()
@@ -360,9 +348,9 @@ def explore(a) -> int:
     area = np.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2 * len(arms[arms.arm == "A_rless"])  # deg^2 per arm (60 cones of 4')
     frames = []
     for r in arms.itertuples():
-        c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["object_id", "ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
-        c1 = D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region))[["object_id", "primary_class"]]
-        c0["cand"] = labels_by_id(c0, c1)
+        full0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))
+        c0 = full0[["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
+        c0["cand"] = variant_labels(full0, D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region)))
         c0["arm"], c0["region"], c0["pattern"] = r.arm, r.region, r.pattern
         c0["flux_z"] = pd.to_numeric(c0.flux_z, errors="coerce")
         c0["flux_ivar_r"] = pd.to_numeric(c0.flux_ivar_r, errors="coerce")
@@ -468,6 +456,10 @@ def reach(a) -> int:
 # ------------------------------------------------------------------------------------------------------------------------------ task "go": QSO-label density (pre-registered)
 DENSITY_Z_LIMIT = 22.7  # dereddened Legacy Surveys AB z; r < 23 for a quasar with r - z ~ 0.3 (the median of the control-arm QSO labels with measured colours; PREREG_RLESS_DENSITY_2026-11-30.md)
 DENSITY_LITERATURE = 304.0  # deg^-2 quasars to r < 23, Palanque-Delabrouille et al. 2016, A&A 587, A41, Sect. 6 (model mean; Table 5: 311 PLE, 296 PLE+LEDE)
+# ls_w1_w2_color is AB (03_extract_features.py: 22.5 - 2.5 log10 of the dereddened Legacy Surveys fluxes); the W1 - W2 quasar cuts of the
+# literature (Stern+2012 >= 0.8, Assef+2018) are Vega.  (W1 - W2)_Vega = (W1 - W2)_AB + (W2_AB_VEGA - W1_AB_VEGA) = AB + 0.640
+# (Preprocess/qso_options.py W1_AB_VEGA 2.699, W2_AB_VEGA 3.339).  Codex review of 2.62.27: the descriptors compared AB values with Vega cuts.
+W1W2_AB_TO_VEGA = 3.339 - 2.699
 RULE = dict(k_default=3.0, k_candidate=1.5, m_relative=2.5, control_lo=0.4, control_hi=1.5, control_changed_frac=0.001, control_qso_lost_frac=0.05)  # the pre-registered thresholds
 LS_TYPES = ("PSF", "REX", "EXP", "DEV", "SER")
 
@@ -508,6 +500,35 @@ def select_density(a) -> int:
     return 0
 
 
+def _pos_key(c: pd.DataFrame) -> pd.Series:
+    return c.ra.round(6).astype(str) + "," + c.dec.round(6).astype(str)
+
+
+def variant_labels(c0: pd.DataFrame, c1: pd.DataFrame) -> np.ndarray:
+    """The variant's ``primary_class`` for every row of the default output ``c0`` (NaN where the variant output has no such object).
+
+    Matched on ``object_id`` when both outputs carry unique ids: Stage 1 (association) does not read the classification switches, so the same
+    raw data give the same ids, and two objects at one rounded position stay apart.  A matched id whose position differs by more than 1e-5 deg
+    means the association differed between the runs and stops the measurement.  Without ids, the position rounded to 1e-6 deg is the key and a
+    position shared by two objects in either output is left unmatched (NaN) instead of handing one object's class to the other.
+    Codex review of 2.62.27: the density sample has 42 such pairs (e.g. ``dB_3146m220``: a GALAXY and a STAR both read STAR); the earlier
+    position match also explains the 85,289 / 85,334 counts of task "teo" (README 3)."""
+    if "object_id" in c0 and "object_id" in c1:
+        i0, i1 = pd.Index(c0.object_id.astype(str).to_numpy(object)), pd.Index(c1.object_id.astype(str).to_numpy(object))
+        if not i0.duplicated().any() and not i1.duplicated().any():
+            p1 = pd.DataFrame({"ra": c1.ra.to_numpy(float), "dec": c1.dec.to_numpy(float)}, index=i1).reindex(i0)
+            off = np.hypot((p1.ra.to_numpy(float) - c0.ra.to_numpy(float)) * np.cos(np.radians(c0.dec.to_numpy(float))), p1.dec.to_numpy(float) - c0.dec.to_numpy(float))
+            if np.nanmax(off, initial=0.0) > 1e-5:
+                raise ValueError("object_id matches objects at different positions: the association differed between the two runs")
+            return pd.Series(c1.primary_class.to_numpy(object), index=i1).reindex(i0).to_numpy(object)
+    k0, k1 = pd.Index(_pos_key(c0).to_numpy(object)), pd.Index(_pos_key(c1).to_numpy(object))
+    s1 = pd.Series(c1.primary_class.to_numpy(object), index=k1)
+    s1 = s1[~s1.index.duplicated(keep=False)]
+    out = s1.reindex(k0).to_numpy(object)
+    out[k0.duplicated(keep=False)] = np.nan
+    return out
+
+
 def density_verdict(T: pd.DataFrame, cand0: str) -> pd.DataFrame:
     """The pre-registered rules R0-R4 of ``PREREG_RLESS_DENSITY_2026-11-30.md`` on the table of ``density`` (rows: arm x variant)."""
     g = lambda arm, v: T[(T.arm == arm) & (T.variant == v)].iloc[0]  # noqa: E731
@@ -523,6 +544,7 @@ def density_verdict(T: pd.DataFrame, cand0: str) -> pd.DataFrame:
     ]
     V = pd.DataFrame(ver, columns=["rule", "measured", "threshold", "pass"])
     V["pass"] = V["pass"].astype(bool)
+    V["measured"] = V["measured"].astype(float).round(2)  # display only: "pass" was decided on the unrounded value
     return V
 
 
@@ -540,8 +562,7 @@ def density(a) -> int:
         for v in a.variants:
             if v == "none":
                 continue
-            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))
-            c0[f"label_{v}"] = labels_by_id(c0, c1)
+            c0[f"label_{v}"] = variant_labels(c0, D.top_level(D.read_classified(a.scratch / v / r.region)))
         for col in ("flux_z", "desi_legacy_surveys_dr10__mw_transmission_z", "ls_w1_w2_color", "ls_zw1_excess", "ls_z_w1_color", "flux_ivar_r"):
             if col in c0:
                 c0[col] = pd.to_numeric(c0[col], errors="coerce")
@@ -551,24 +572,35 @@ def density(a) -> int:
         c0["arm"], c0["region"], c0["pattern"], c0["dec_brick"] = r.arm, r.region, r.pattern, r.dec
         frames.append(c0)
     Q = pd.concat(frames, ignore_index=True)
+    T = density_table(Q, arms, a.variants, area_each)
+    DENSITY_COLS = ["qso_per_deg2", "qso_z_lt_limit_per_deg2", "qso_z_lt_22p3_per_deg2", "qso_z_lt_23p0_per_deg2"]
+    T.assign(**{c: T[c].round() for c in DENSITY_COLS}).to_csv(a.out / "density_by_arm_variant.csv", index=False)  # rounded for display only
+    cand0 = [x for x in a.variants if x != "none"][0]
+    V = density_verdict(T, cand0)  # the rules see the unrounded densities (Codex review of 2.62.27: 456.4 must not pass "<= 456")
+    V.to_csv(a.out / "verdict.csv", index=False)
+    print(V.to_string(index=False))
+    print("PASS" if V["pass"].all() else ("INVALID (control not sane)" if not V["pass"].iloc[0] else "NOT PASSED"))
+    return _density_tables(a, Q, T, arms, area_each, t0)
+
+
+def density_table(Q: pd.DataFrame, arms: pd.DataFrame, variants, area_each: float) -> pd.DataFrame:
+    """Densities (unrounded) and label changes per arm and variant; ``Q`` holds the default ``primary_class`` and ``label_<variant>``."""
     rows = []
     for arm, d in Q.groupby("arm"):
         n_cones = int((arms.arm == arm).sum())
         area = area_each * n_cones
-        for v in ["none"] + [x for x in a.variants if x != "none"]:
+        for v in ["none"] + [x for x in variants if x != "none"]:
             lab = d["primary_class"] if v == "none" else d[f"label_{v}"]
             q = lab == "QSO"
-            rows.append(dict(arm=arm, variant=v, cones=n_cones, area_deg2=round(area, 3), objects=len(d), qso_labels=int(q.sum()), qso_per_deg2=round(q.sum() / area), qso_z_lt_limit=int((q & (d.z_ab < DENSITY_Z_LIMIT)).sum()), qso_z_lt_limit_per_deg2=round((q & (d.z_ab < DENSITY_Z_LIMIT)).sum() / area),
-                             qso_z_lt_22p3_per_deg2=round((q & (d.z_ab < 22.3)).sum() / area), qso_z_lt_23p0_per_deg2=round((q & (d.z_ab < 23.0)).sum() / area),
+            rows.append(dict(arm=arm, variant=v, cones=n_cones, area_deg2=round(area, 3), objects=len(d), qso_labels=int(q.sum()), qso_per_deg2=q.sum() / area, qso_z_lt_limit=int((q & (d.z_ab < DENSITY_Z_LIMIT)).sum()), qso_z_lt_limit_per_deg2=(q & (d.z_ab < DENSITY_Z_LIMIT)).sum() / area,
+                             qso_z_lt_22p3_per_deg2=(q & (d.z_ab < 22.3)).sum() / area, qso_z_lt_23p0_per_deg2=(q & (d.z_ab < 23.0)).sum() / area,
                              changed_vs_default=0 if v == "none" else int((d[f"label_{v}"] != d.primary_class).sum()),
                              qso_lost=0 if v == "none" else int(((d.primary_class == "QSO") & (d[f"label_{v}"] != "QSO")).sum())))
-    T = pd.DataFrame(rows)
-    T.to_csv(a.out / "density_by_arm_variant.csv", index=False)
-    cand0 = [x for x in a.variants if x != "none"][0]
-    V = density_verdict(T, cand0)
-    V.to_csv(a.out / "verdict.csv", index=False)
-    print(V.to_string(index=False))
-    print("PASS" if V["pass"].all() else ("INVALID (control not sane)" if not V["pass"].iloc[0] else "NOT PASSED"))
+    return pd.DataFrame(rows)
+
+
+def _density_tables(a, Q: pd.DataFrame, T: pd.DataFrame, arms: pd.DataFrame, area_each: float, t0) -> int:
+    """The descriptive tables of ``density`` (not used by the verdict)."""
     # by Pan-STARRS1 coverage (Dec > -30) in arm A and by brick pattern
     parts = []
     for (arm, grp), d in Q.assign(ps1=np.where(Q.dec_brick > -30, "PS1 (Dec > -30)", "no PS1 (Dec <= -30)")).groupby(["arm", "ps1"]):
@@ -603,7 +635,9 @@ def density(a) -> int:
         typ = g.get("desi_legacy_surveys_dr10__type", pd.Series("", index=g.index)).astype(str).str.upper().str.strip()
         row = dict(group=name, n=len(g), z_median=round(g.z_ab.median(), 2), z_p10=round(g.z_ab.quantile(0.1), 2), z_p90=round(g.z_ab.quantile(0.9), 2), w1_w2_median=round(g.ls_w1_w2_color.median(), 2) if "ls_w1_w2_color" in g else np.nan,
                    z_w1_median=round(g.ls_z_w1_color.median(), 2) if "ls_z_w1_color" in g else np.nan, n_w1_w2_measured=int(g.ls_w1_w2_color.notna().sum()) if "ls_w1_w2_color" in g else 0,
-                   w1_w2_ge_0p5_pct_of_measured=round(100 * (g.ls_w1_w2_color.dropna() > 0.5).mean(), 1) if "ls_w1_w2_color" in g else np.nan)
+                   w1_w2_ge_0p5_pct_of_measured=round(100 * (g.ls_w1_w2_color.dropna() > 0.5).mean(), 1) if "ls_w1_w2_color" in g else np.nan,
+                   w1_w2_vega_median=round(g.ls_w1_w2_color.median() + W1W2_AB_TO_VEGA, 2) if "ls_w1_w2_color" in g else np.nan,
+                   w1_w2_vega_ge_0p8_pct_of_measured=round(100 * (g.ls_w1_w2_color.dropna() + W1W2_AB_TO_VEGA >= 0.8).mean(), 1) if "ls_w1_w2_color" in g else np.nan)
         for t in LS_TYPES:
             row[f"type_{t}_pct"] = round(100 * (typ == t).mean(), 1)
         desc.append(row)

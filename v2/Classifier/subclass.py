@@ -54,6 +54,15 @@ _s.loader.exec_module(ROW)
 OTYPES = ROW.OTYPES
 LETTERS = "OBAFGKMLTY"
 
+import sys as _sys
+
+_SPEC_Z = _sys.modules.get("v2_spec_z")
+if _SPEC_Z is None:  # 2.62.30: the shared rule for spectroscopic redshifts (Preprocess/spec_z.py, switch V2_SPEC_Z)
+    _sz = _ilu.spec_from_file_location("v2_spec_z", ROOT.parent / "Preprocess" / "spec_z.py")
+    _SPEC_Z = _ilu.module_from_spec(_sz)
+    _sys.modules["v2_spec_z"] = _SPEC_Z
+    _sz.loader.exec_module(_SPEC_Z)
+
 
 # Measured on the spectroscopic benchmark (evaluate_subclass.py); see
 # LITERATURE_SUBCLASS.md.  Used as the reported confidence of each rule.
@@ -1782,7 +1791,13 @@ def spectroscopic_z(row):
     """Redshift measured from a spectrum: SDSS / DESI / LAMOST, or an NED
     redshift not flagged photometric.  SIMBAD rvz_redshift is not used: its
     source (spectroscopic or photometric) is not carried by the collector,
-    and in COSMOS it produced impossible luminosities (M_B ~ -5)."""
+    and in COSMOS it produced impossible luminosities (M_B ~ -5).
+
+    2.62.30: with corrections in ``V2_SPEC_Z`` (Preprocess/spec_z.py) the redshift is ``spec_z.row_spec_z``, the
+    rule ``units.std_z_spec`` uses too (NED technique S, survey warnings), never a raw survey or NED value that rule
+    rejected; without them (the default) the code below is unchanged."""
+    if _SPEC_Z.options():
+        return _SPEC_Z.row_spec_z(row)[0]
     z = _num(row, "std_z_spec", "sdss_dr18_spectroscopy__z", "desi_dr1_spectroscopy__z", "lamost_dr_catalog__z")
     if z is not None:
         return z

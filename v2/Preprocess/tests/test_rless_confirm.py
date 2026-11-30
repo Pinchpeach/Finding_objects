@@ -71,12 +71,36 @@ def test_density_verdict_passes_only_when_every_pre_registered_rule_holds():
     assert not RC.density_verdict(_density_table(2500, 400, 250, 240, b_lost=30), "ki_pzq")["pass"].iloc[5]  # R4b: more than 5 % of the control QSO labels
 
 
-def test_variant_labels_are_matched_on_object_id_not_on_the_rounded_position():
-    """Task "do": two independent objects that share ra.round(6), dec.round(6) must each get their own label of the other variant (a position key took the first and dropped the second)."""
-    c0 = pd.DataFrame({"object_id": ["a", "b", "c"], "primary_class": ["QSO", "STAR", "GALAXY"]})
-    c1 = pd.DataFrame({"object_id": ["c", "a", "b"], "primary_class": ["GALAXY", "UNKNOWN", "STAR"]})  # another row order
-    assert RC.labels_by_id(c0, c1).tolist() == ["UNKNOWN", "STAR", "GALAXY"]
-    import pytest
+def test_variant_labels_keep_two_objects_at_one_position_apart():
+    """Codex review of 2.62.27: two objects at one rounded position (dB_3146m220: a GALAXY and a STAR) must not share one class."""
+    c0 = pd.DataFrame({"object_id": ["OBJ1", "OBJ2", "OBJ3"], "ra": [314.705422, 314.705422, 10.0], "dec": [-21.978401, -21.978401, 1.0],
+                       "primary_class": ["GALAXY", "STAR", "QSO"]})  # fmt: skip
+    c1 = c0.iloc[[1, 0, 2]].assign(primary_class=["STAR", "GALAXY", "STAR"])  # another row order, the QSO changed
+    assert list(RC.variant_labels(c0, c1)) == ["GALAXY", "STAR", "STAR"]
+    # without ids the shared position is left unmatched rather than broadcast
+    out = RC.variant_labels(c0.drop(columns="object_id"), c1.drop(columns="object_id"))
+    assert pd.isna(out[0]) and pd.isna(out[1]) and out[2] == "STAR"
+    # an id at another position means the association differed between the runs
+    moved = c1.assign(ra=c1.ra + 0.01)
+    try:
+        RC.variant_labels(c0, moved)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an id at another position must stop the measurement")
 
-    with pytest.raises(SystemExit):
-        RC.labels_by_id(c0, c1.iloc[:2])  # the variants must hold the same objects
+
+def test_density_rules_see_the_unrounded_density():
+    """Codex review of 2.62.27: 59 cones and 376 candidate QSO labels are 456.4 per deg^2, which must not pass "<= 456"."""
+    arms = pd.DataFrame({"arm": ["A_rless"] * 59 + ["B_control"] * 60})
+    area_each = np.pi * (RC.CONE_RADIUS_ARCMIN / 60.0) ** 2
+    n_a, n_b = 20000, 30000
+    A = pd.DataFrame({"arm": "A_rless", "primary_class": ["QSO"] * 3000 + ["STAR"] * (n_a - 3000), "z_ab": 21.0})
+    A["label_ki_pzq"] = ["QSO"] * 376 + ["STAR"] * (n_a - 376)
+    B = pd.DataFrame({"arm": "B_control", "primary_class": ["QSO"] * 250 + ["STAR"] * (n_b - 250), "z_ab": 21.0})
+    B["label_ki_pzq"] = B.primary_class
+    T = RC.density_table(pd.concat([A, B], ignore_index=True), arms, ["none", "ki_pzq"], area_each)
+    a1 = T[(T.arm == "A_rless") & (T.variant == "ki_pzq")].iloc[0]
+    assert 456.0 < a1.qso_z_lt_limit_per_deg2 < 457.0
+    V = RC.density_verdict(T, "ki_pzq").set_index("rule")
+    assert not V.loc[[r for r in V.index if r.startswith("R2")][0], "pass"]

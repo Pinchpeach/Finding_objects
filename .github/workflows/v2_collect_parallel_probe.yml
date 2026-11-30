@@ -14,6 +14,10 @@ concurrency:
   group: v2-collect-parallel-probe-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -23,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy requests astropy astroquery pyvo
       - name: Sequential
         run: python -u v2/Get_data/controller.py --ra 188.4155 --dec 9.1751 --radius 0.5 --out-dir /tmp/seq --workers 1
       - name: Parallel (6)

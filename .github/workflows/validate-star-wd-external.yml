@@ -8,6 +8,10 @@ on:
       - v2/Classifier/validate_star_wd_external.py
       - .github/workflows/validate-star-wd-external.yml
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   # Uses committed external truth for reproducible cross-domain evaluation.
   validate:
@@ -19,7 +23,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scikit-learn joblib astropy "astroquery<0.4.12"
+        run: pip install pandas numpy scikit-learn joblib astropy astroquery
       - name: Crossmatch SDSS training truth to Gaia
         run: python v2/Classifier/collect_star_gaia.py --truth v2/Classifier/star_truth.csv --out v2/Classifier/star_gaia_features.csv
       - name: Crossmatch LAMOST external truth to Gaia

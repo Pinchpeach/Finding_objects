@@ -1,0 +1,7 @@
+field,side,classified_rows,ned_z,ned_z_flag_S,ned_z_flag_P,ned_z_flag_M,ned_z_flag_I,ned_z_flag_U,ned_z_flag_blank,std_z_spec_from_ned,std_z_spec_from_ned_flag_P,std_z_spec_from_ned_flag_not_S,flags_top
+cosmos,stored (legacy NED),1771,1117,358,742,0,0,17,0,1082,740,757,PUN 722; S1L 127; SLS 111; SUN 68; SST 44; PSE 19; UUN 17; S1L? 5; SUN? 3; PST 1
+cosmos,N36.1 NED,1843,1192,362,807,0,0,23,0,1157,806,829,PUN 772; S1L 126; SLS 122; SUN 63; SST 36; PSE 34; UUN 22; SLS? 8; S1L? 4; SUN? 3; UUN? 1; PST 1
+ngc4522,stored (legacy NED),673,2,1,1,0,0,0,0,2,1,1,PUN 1; S1L 1
+ngc4522,N36.1 NED,674,2,1,1,0,0,0,0,2,1,1,PUN 1; S1L 1
+plane_l30_bm2,stored (legacy NED),722,0,0,0,0,0,0,0,0,0,0,
+plane_l30_bm2,N36.1 NED,722,0,0,0,0,0,0,0,0,0,0,

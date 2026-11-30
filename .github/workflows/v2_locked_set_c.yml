@@ -14,6 +14,8 @@ concurrency:
   group: locked-set-c-${{ github.ref }}
   cancel-in-progress: false
 env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
   LOCK_SHA256: 21c42406ce3700ce7c271f2773a81297484e4f7543a821aaa05cf521f378b7e4
 
 jobs:
@@ -38,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - run: python -u .github/scripts/archive_health.py
   field:
     needs: [lock, health]
@@ -118,7 +120,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - name: Independent truth within 40' and the densest truth cone (as set B)
         run: |
           python -u .github/scripts/independent_truth_field.py truth $RA0 $DEC0 40 /tmp/truth

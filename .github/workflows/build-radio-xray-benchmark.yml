@@ -4,6 +4,10 @@ name: Build Radio X-ray Benchmark
 # DESI benchmark with a partial re-collection on 2026-10-14).
 on:
   workflow_dispatch:
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   truth:
     runs-on: ubuntu-latest
@@ -14,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas astropy "astroquery<0.4.12"
+      - run: pip install pandas astropy astroquery
       - name: Build radio/X-ray selected spectroscopy truth
         run: python v2/benchmark/build_radio_xray_truth.py --total 1000
       - name: Validate truth

@@ -1,0 +1,24 @@
+{
+ "2503.14745": [
+  "ZWARN",
+  "DELTACHI2|\\\\Delta ?\\\\chi\\^?2|Δ ?χ ?2",
+  "(?:good|reliable|secure) redshift"
+ ],
+ "2411.12020": [
+  "ZWARN",
+  "DELTACHI2|\\\\Delta ?\\\\chi\\^?2|Δ ?χ ?2",
+  "OII.{0,40}(?:0\\.9|0\\.2)|(?:0\\.9|0\\.2).{0,40}OII",
+  "QuasarNet|MgII afterburner|Mg ?II afterburner"
+ ],
+ "2306.06308": [
+  "ZWARN",
+  "DELTACHI2|\\\\Delta ?\\\\chi\\^?2|Δ ?χ ?2"
+ ],
+ "2208.08513": [
+  "DELTACHI2|\\\\Delta ?\\\\chi\\^?2|Δ ?χ ?2"
+ ],
+ "1207.7326": [
+  "ZWARNING",
+  "(?:confident|reliable|secure).{0,40}redshift"
+ ]
+}

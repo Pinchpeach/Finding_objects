@@ -55,6 +55,10 @@ concurrency:
   # it: the commit step therefore lets this run's regenerated products win a conflict (PUSH_PREFER=ours).
   cancel-in-progress: false
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -70,7 +74,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy "astroquery<0.4.12" requests scikit-learn pytest
+      - run: pip install pandas numpy astropy astroquery requests scikit-learn pytest
       - name: Compile validation harness
         run: python -m py_compile v2/Classifier/validate_independent_truth_sets.py v2/Classifier/validate_real_samples.py
       - name: Unit tests
@@ -153,7 +157,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy "astroquery<0.4.12" requests scikit-learn
+      - run: pip install pandas numpy astropy astroquery requests scikit-learn
       - uses: actions/download-artifact@v4
         with:
           name: independent-truth-sets
@@ -180,7 +184,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy "astroquery<0.4.12" requests scikit-learn
+      - run: pip install pandas numpy astropy astroquery requests scikit-learn
       - uses: actions/download-artifact@v4
         with:
           pattern: truth-shard-*
