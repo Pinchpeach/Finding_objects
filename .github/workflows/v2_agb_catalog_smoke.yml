@@ -30,6 +30,11 @@ jobs:
           import importlib.util
           import sys
           from pathlib import Path
+          # 2.62.24: the seed query asked Strasbourg directly and failed with its 404 on every run since 2026-11-24; with throttle installed it
+          # goes through the VizieR mirror failover, as the collectors do (Get_data/throttle.py)
+          sys.path.insert(0, str(Path("v2/Get_data").resolve()))
+          import throttle
+          throttle.install()
           from astroquery.vizier import Vizier
 
           # Seed the test from an actual catalogue row instead of assuming a

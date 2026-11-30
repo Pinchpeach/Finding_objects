@@ -20,5 +20,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      # 2.62.24: physical.py loads Classifier/subclass.py, which imports numpy; the job installed nothing and failed with
+      # ModuleNotFoundError on every run since 2026-11-10 (it runs only when these paths change on main, so it went unseen)
+      - name: Install dependencies
+        run: pip install numpy pandas
       - name: Run physical-axis smoke test
         run: python -u v2/Classifier/tests/test_physical_axis.py
