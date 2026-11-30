@@ -1,0 +1,140 @@
+name: v2 NED pin comparison (legacy NED vs N36.1 on the practical fields)
+
+# Review session decision after 2.62.28: lifting astroquery<0.4.12 moves the NED collector from the legacy NED interface (frozen since January
+# 2026, NED's own notice) to the N36.1 API, which changes NED content and therefore evidence.  Before the pin is lifted (a MINOR), this measures
+# what it changes: the raw catalogues of the three practical fields (validation-data, practical_probe/<run>/, collected with astroquery 0.4.11)
+# are classified twice with the same pipeline, once as stored and once with only the NED file replaced by a fresh astroquery 0.4.12 answer
+# (ned.fetch with its N36.1 column mapping).  The objects are matched one-to-one by position and every change of primary class, status,
+# provenance, basis, secondary class, subclass, subclass tags and host redshift is printed.  It also prints NED's own definitions of the redshift
+# flag codes (About NED, database guide) for the open question of photometric NED redshifts read as spectroscopic.  Nothing is committed.
+on:
+  workflow_dispatch:
+    inputs:
+      probe_run:
+        description: "practical-probe run id on validation-data that holds the raw catalogues"
+        default: "46494872563"
+  push:
+    paths:
+      - .github/workflows/v2_ned_pin_compare.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-ned-pin-compare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PROBE_RUN: ${{ inputs.probe_run || '46494872563' }}
+      V2_CACHE: "0"
+    steps:
+      - name: NED redshift flag definitions (About NED, database guide)
+        run: |
+          curl -sSL --max-time 60 "https://ned.ipac.caltech.edu/Documents/Guides/Database" -o about.html || { echo "fetch failed"; exit 0; }
+          python3 - <<'PY'
+          import html, re
+          t = open("about.html", encoding="utf-8", errors="replace").read()
+          t = re.sub(r"(?is)<(script|style).*?</\1>", " ", t)
+          t = html.unescape(re.sub(r"(?s)<[^>]+>", "\n", t))
+          lines = [re.sub(r"\s+", " ", l).strip() for l in t.splitlines()]
+          lines = [l for l in lines if l]
+          keys = re.compile(r"(?i)(redshift flag|technique|\bSPEC\b|\bPHOT\b|\b1LIN\b|\bmethod\b|z_qual|qualit|\bUN\b|unknown|\bLS\b|\b1L\b|\bSN\b|\bTO\b|\bMOD\b|photometric|spectroscopic)")
+          hits = [i for i, l in enumerate(lines) if keys.search(l)]
+          shown = set()
+          for i in hits:
+              for j in range(max(0, i - 1), min(len(lines), i + 2)):
+                  if j not in shown:
+                      shown.add(j)
+                      print(lines[j][:300])
+          PY
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with:
+          ref: validation-data
+          path: data
+          fetch-depth: 1
+          sparse-checkout: practical_probe/${{ inputs.probe_run || '46494872563' }}
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (pipeline on astroquery 0.4.11; a separate 0.4.12 environment for the NED answer only)
+        run: |
+          pip install -q pandas numpy scipy requests astropy pyvo "astroquery<0.4.12"
+          python -m venv /tmp/aq412 && /tmp/aq412/bin/pip install -q pandas numpy requests astropy pyvo "astroquery==0.4.12"
+      - name: Classify each field twice (stored NED / N36.1 NED)
+        run: |
+          set -e
+          for f in data/practical_probe/$PROBE_RUN/*_raw.tar.gz; do
+            name=$(basename "$f" _raw.tar.gz)
+            mkdir -p "/tmp/A/$name" "/tmp/B/$name"
+            tar -xzf "$f" -C "/tmp/A/$name"; tar -xzf "$f" -C "/tmp/B/$name"
+            field=$(ls "/tmp/A/$name")
+            nedB=$(ls /tmp/B/$name/$field/ned_*.csv)
+            ( cd code/v2/Get_data && /tmp/aq412/bin/python - "/tmp/B/$name/$field" "$nedB" <<'PY'
+          import json, sys
+          import astroquery, ned
+          raw, out = sys.argv[1], sys.argv[2]
+          s = json.load(open(f"{raw}/search.json"))
+          ra, dec, r = (s.get(k) for k in ("ra", "dec", "radius_arcmin"))
+          if r is None:
+              r = s.get("radius")
+          df = ned.fetch(float(ra), float(dec), float(r))
+          ned.save(df, out)
+          print(f"astroquery {astroquery.__version__}: NED N36.1 rows {len(df)} -> {out}")
+          PY
+            )
+            echo "$name: stored NED rows $(($(wc -l < /tmp/A/$name/$field/$(basename $nedB)) - 1)), N36.1 rows $(($(wc -l < $nedB) - 1))"
+            python -u code/v2/pipeline.py --raw-dir "/tmp/A/$name/$field" --work "/tmp/outA/$name" 2>&1 | grep -E "^\[pipeline\] [0-9]+ objects|primary classes" | tail -2
+            python -u code/v2/pipeline.py --raw-dir "/tmp/B/$name/$field" --work "/tmp/outB/$name" 2>&1 | grep -E "^\[pipeline\] [0-9]+ objects|primary classes" | tail -2
+          done
+      - name: Object-by-object comparison
+        run: |
+          python -u - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          import pandas as pd
+          COLS = ["primary_class", "classification_status", "primary_provenance", "classification_basis", "secondary_class", "subclass", "subclass_tags", "host_redshift"]
+          show = lambda x: "" if x is None or (isinstance(x, float) and x != x) else str(x)
+          total = {}
+          for a in sorted(Path("/tmp/outA").iterdir()):
+              b = Path("/tmp/outB") / a.name
+              A, B = pd.read_csv(a / "objects_summary.csv", low_memory=False), pd.read_csv(b / "objects_summary.csv", low_memory=False)
+              # one-to-one by position: mutual nearest neighbours within 0.3 arcsec
+              ca = np.radians(A[["ra", "dec"]].to_numpy(float)); cb = np.radians(B[["ra", "dec"]].to_numpy(float))
+              def unit(c):
+                  return np.c_[np.cos(c[:, 1]) * np.cos(c[:, 0]), np.cos(c[:, 1]) * np.sin(c[:, 0]), np.sin(c[:, 1])]
+              ua, ub = unit(ca), unit(cb)
+              d = np.degrees(np.arccos(np.clip(ua @ ub.T, -1, 1))) * 3600
+              ia, ib = d.argmin(axis=1), d.argmin(axis=0)
+              pairs = [(i, j) for i, j in enumerate(ia) if ib[j] == i and d[i, j] <= 0.3]
+              pa, pb = [i for i, _ in pairs], [j for _, j in pairs]
+              M = A.iloc[pa].reset_index(drop=True).join(B.iloc[pb].reset_index(drop=True), rsuffix="_b")
+              print(f"\n== {a.name}: objects stored-NED {len(A)}, N36.1-NED {len(B)}, matched {len(M)}, only stored {len(A) - len(M)}, only N36.1 {len(B) - len(M)}")
+              for name, X, idx in (("only stored", A, sorted(set(range(len(A))) - set(pa))), ("only N36.1", B, sorted(set(range(len(B))) - set(pb)))):
+                  for k in idx[:8]:
+                      r = X.iloc[k]
+                      print(f"   {name}: {show(r.get('designation'))} {r.ra:.6f} {r.dec:.6f} {show(r.get('primary_class'))} | {show(r.get('catalogs'))[:80]}")
+              for c in COLS:
+                  if c not in M or c + "_b" not in M:
+                      continue
+                  x, y = M[c].map(show), M[c + "_b"].map(show)
+                  diff = x != y
+                  total[c] = total.get(c, 0) + int(diff.sum())
+                  if diff.any():
+                      print(f"   {c}: {int(diff.sum())} of {len(M)} changed")
+                      for txt, n in (x[diff] + "  ->  " + y[diff]).value_counts().head(12).items():
+                          print(f"      {n:4d}  {txt}")
+              lit_a = a / "literature_only_entries.csv"; lit_b = b / "literature_only_entries.csv"
+              na = len(pd.read_csv(lit_a)) if lit_a.exists() and lit_a.stat().st_size else 0
+              nb = len(pd.read_csv(lit_b)) if lit_b.exists() and lit_b.stat().st_size else 0
+              print(f"   literature-only entries: stored {na}, N36.1 {nb}")
+              print("   primary classes stored:", A.primary_class.value_counts().to_dict())
+              print("   primary classes N36.1: ", B.primary_class.value_counts().to_dict())
+          print("\n== changes over the three fields:", total)
+          PY
