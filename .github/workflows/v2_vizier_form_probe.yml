@@ -1,0 +1,73 @@
+name: v2 VizieR form probe
+
+# 2.62.20 (review plan 3): an empty VizieR cone on a mirror other than Strasbourg costs two requests and two 3-5 s pauses (the mini-form answer
+# and its confirmation; practical-use probe 46104914883: 11 of 25 VizieR collectors on NGC 4522).  This probe runs the VizieR collectors of the
+# three practical-use fields with V2_VIZIER_FORM=mini and =plain (cache off, every request logged; two rounds in the order mini, plain, plain,
+# mini) and compares their raw catalogues collector by collector, with the requests and seconds of each.  The raw catalogues stay in the
+# artifact; the comparison tables are printed and uploaded.
+# 2.62.20, review condition 3 of the default switch to plain: the other VizieR paths, validate_real_samples.py (cones through the collectors)
+# and the multi-target Gaia DR3 batches of collect_star_gaia.py (WD HR-gates recollection), once per form.  A push runs the paths only (the
+# fields were measured twice: 46410892969, 46421066584; the real samples twice: 46424038098, 46427442037); a dispatch chooses with `what`.
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "rounds per field (each runs both forms; the second round in the other order)"
+        default: "2"
+      what:
+        description: "fields (the three practical-use fields), paths (validate_real_samples and the multi-target Gaia batches) or both"
+        default: "both"
+  push:
+    branches: [claude/code-review-7ox8zn]
+    paths:
+      - .github/workflows/v2_vizier_form_probe.yml
+      - v2/Get_data/probe_vizier_form.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-vizier-form-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo scikit-learn
+      - name: Mini against plain on the three practical-use fields
+        if: inputs.what == 'fields' || inputs.what == 'both'
+        run: |
+          python -u v2/Get_data/probe_vizier_form.py --rounds "${{ inputs.rounds || '2' }}" --out /tmp/vf \
+            --field ngc4522 188.4155 9.1751 2 --field cosmos 150.1191 2.2058 2 --field plane_l30_bm2 283.3044 -3.5206 1
+      - name: Raw multi-target Gaia answers per mirror and form (structure, what the empty-table cut leaves)
+        if: inputs.what != 'fields'
+        run: python -u v2/Get_data/probe_vizier_form.py --batch-raw --out /tmp/vf_raw
+      - name: Mini against plain on the other VizieR paths (multi-target Gaia batches; real samples on dispatch)
+        if: inputs.what != 'fields'
+        run: python -u v2/Get_data/probe_vizier_form.py ${{ (inputs.what == 'paths' || inputs.what == 'both') && '--real-samples' || '' }} --batch 150 --out /tmp/vf_paths
+      - name: Collectors whose catalogues differ, and the request counts
+        if: always()
+        run: |
+          [ -f /tmp/vf/compare.csv ] || exit 0
+          python - <<'PY'
+          import pandas as pd
+          c = pd.read_csv("/tmp/vf/compare.csv")
+          with pd.option_context("display.width", 250, "display.max_rows", 500):
+              print(c[~c.identical].to_string(index=False) if (~c.identical).any() else "every collector identical")
+              print(c.groupby(["field", "round"])[["requests_mini", "requests_plain", "confirmations_mini", "confirmations_plain", "probes_mini", "probes_plain", "seconds_mini", "seconds_plain"]].sum().to_string())
+              print(pd.read_csv("/tmp/vf/summary.csv").to_string(index=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vizier-form-probe
+          path: |
+            /tmp/vf
+            /tmp/vf_paths
+            /tmp/vf_raw
+          retention-days: 14

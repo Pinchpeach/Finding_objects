@@ -126,3 +126,22 @@
   - YAML 식(`fromJSON` 행렬)은 GitHub에서만 검증된다. 병합 뒤 첫 실행을 보고 보고한다.
 - **해시 범위는 파일 이름 규칙이다.** 예측 경로가 새로 읽게 되는 자료를 빠진 폴더(예: `star_diverse_validation`)에 두면, 그 자료의 변경이 DRIFTED로 나온다. 안전한 방향의 오류이고, 그때 범위를 고친다.
 - **DRIFTED의 원인은 알려 주지 않는다.** 바뀐 객체와 열만 알린다. 어느 보관소가 다르게 답했는지는 `collectors` 기록을 사람이 본다(기준선 보고서 5절 1).
+
+## 4. 병합 뒤 확인 (2.62.20에서 덧붙임)
+
+2.62.19 병합(89509f6) 뒤 첫 push 실행은 run 46410468702다. 같은 concurrency 그룹의 앞 실행(46407994116, 2.62.18 병합)이 끝나기를 40분 기다렸고, 그 뒤 돌았다.
+
+| 실행 | 판 | 샤드 | 작업 시간(prepare 시작 → aggregate 끝) | 가장 긴 샤드 | 상태 |
+|---|---|---:|---:|---|---|
+| 46407994116 | 2.62.18 (모든 클래스) | 9 | 55.5분 | PULSAR 50.3분 | DEGRADED (커밋 안 함) |
+| 46410468702 | 2.62.19 (push: PULSAR·SN 빠짐) | 7 | **25.6분** | AGB 20.5분 | **OK**, 커밋 4df9830 |
+
+- **시간**: 1.2의 예상(25–36분)의 아래 끝이다. prepare 49초, AGB 20.5분, aggregate 4.2분이다.
+- **`fromJSON` 행렬**: prepare가 낸 7개 샤드(LPV, CEPHEID, MIRA, AGB, RR_LYRAE, RGB, PN)만 돌았다. 로그의 `EXCLUDED: compact|PULSAR phenomenon|SN`과 맞다.
+- **상태 JSON**(4df9830의 `validation_status.json`):
+  - `status` OK, `compared_rows` 1,703, `changed_objects` 0, `drifted_objects` 0.
+  - `code_compared` unknown: 비교한 커밋된 실행(1afaf87, 2.62.12)의 상태에는 해시가 없다. 예상한 첫 실행의 모양이다.
+  - `carried_over`: PULSAR·SN 500행, `from_source_commit` 1afaf87, `code_sha256` null(같은 이유).
+  - 예측 파일은 이번에 처음 정렬되어 써졌다. 그래서 커밋의 줄 변경이 크다(1,838 / 1,819). 객체 단위 변화는 0이다.
+- **앞 실행이 DEGRADED였던 이유**: PULSAR 샤드에서 ESA Gaia 보관소가 "Archive down for maintenance"(DR4 준비)로 326번 답했다. 이 판의 push 실행은 그 샤드를 돌지 않아 OK로 커밋되었다. ESA가 돌아오기 전의 dispatch·주간 실행은 PULSAR 샤드 때문에 DEGRADED가 될 수 있다.
+- 다음 push 실행(2.62.20 병합 뒤)은 `throttle.py`가 바뀌므로 코드 해시가 다르다. 기본 형식은 mini 그대로라 예측 변화는 예상하지 않는다. 바뀐 객체가 있으면 CHANGED로 커밋된다.
