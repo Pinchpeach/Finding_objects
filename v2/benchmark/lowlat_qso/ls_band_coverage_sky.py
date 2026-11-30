@@ -46,7 +46,12 @@ def draw(n: int, seed: int, min_abs_b: float) -> list:
 
 
 def bands(row: pd.Series) -> str:
-    return "".join(b for b in "griz" if row.get(f"flux_{b}", 0) != 0) or "none"
+    """The optical bands of one Legacy Surveys row: a flux that is not zero.  A missing flux (NaN, an empty cell) is NOT a detection, as in ``dissect_ls_cones.ls_bands`` (2.62.16
+    review: ``NaN != 0`` is true, so a z-only row with empty g / r cells would have been tallied as ``grz``)."""
+    def has(b):
+        v = pd.to_numeric(pd.Series([row.get(f"flux_{b}", 0)]), errors="coerce").iloc[0]
+        return pd.notna(v) and v != 0
+    return "".join(b for b in "griz" if has(b)) or "none"
 
 
 def tally(work: Path, pts: list) -> pd.DataFrame:

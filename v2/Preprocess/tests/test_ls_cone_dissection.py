@@ -134,3 +134,10 @@ def test_the_mask_test_and_the_sky_tally_hold_the_numbers_of_the_readme():
     assert (m.original_base, m.original_surveys2, m.masked_base, m.masked_surveys2, m.masked_surveys2_without_magnitude_prior) == (15, 10, 165, 57, 55)
     sky = pd.read_csv(RES / "sky_coverage" / "coverage_total.csv").set_index("bands")
     assert int(sky.ls_rows.sum()) == 25363 and "z" not in sky.index  # no z-only row at |b| > 45 deg in the 24 random cones
+
+
+def test_the_sky_tally_does_not_count_a_missing_flux_as_a_band():
+    """2.62.16 review: ``NaN != 0`` is true; the sky tally counted an empty flux cell as a detection, unlike ``dissect_ls_cones.ls_bands`` (which fills it with 0)."""
+    row = pd.Series({"flux_g": np.nan, "flux_r": np.nan, "flux_i": np.nan, "flux_z": 12.0})
+    assert SKY.bands(row) == "z"
+    assert SKY.bands(pd.Series({"flux_g": 0.0, "flux_r": 3.0, "flux_z": 4.0})) == "rz" and SKY.bands(pd.Series({"flux_g": np.nan})) == "none"
