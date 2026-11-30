@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - name: Sequential
         run: python -u v2/Get_data/controller.py --ra 188.4155 --dec 9.1751 --radius 0.5 --out-dir /tmp/seq --workers 1
       - name: Parallel (6)

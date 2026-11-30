@@ -4,5 +4,7 @@ numpy
 scipy
 requests
 astropy
-astroquery
+# 2.62.25: astroquery 0.4.12 (2026-11-30) moved NED to the new DBR service (other parameters, unverified answers) and the VizieR parser into the client;
+# the collectors are verified on 0.4.11.  Lift the pin after a networked check of the NED collector on 0.4.12.
+astroquery<0.4.12
 pyvo

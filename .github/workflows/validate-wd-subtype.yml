@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scipy scikit-learn astropy astroquery
+        run: pip install pandas numpy scipy scikit-learn astropy "astroquery<0.4.12"
       - name: Build pure DA DB truth
         run: python v2/Classifier/build_wd_subtype_truth.py --per-class 150
       - name: Crossmatch subtype truth to Gaia

@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scikit-learn joblib astropy astroquery
+        run: pip install pandas numpy scikit-learn joblib astropy "astroquery<0.4.12"
       - name: Crossmatch SDSS training truth to Gaia
         run: python v2/Classifier/collect_star_gaia.py --truth v2/Classifier/star_truth.csv --out v2/Classifier/star_gaia_features.csv
       - name: Crossmatch LAMOST external truth to Gaia

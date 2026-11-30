@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12"
       - run: python -u .github/scripts/collect_u_band.py v2/benchmark/u_band
         timeout-minutes: 80
         continue-on-error: true  # commit whatever arrived

@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install pandas astropy astroquery
+        run: pip install pandas astropy "astroquery<0.4.12"
       - name: Query neutron star and validate route
         run: |
           python - <<'PY'

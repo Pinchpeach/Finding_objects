@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas astropy astroquery
+      - run: pip install pandas astropy "astroquery<0.4.12"
       - name: DR3 (must pass)
         run: python -u v2/Get_data/check_gaia_release.py --release DR3
       - name: Requested release

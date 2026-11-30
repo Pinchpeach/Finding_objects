@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install pandas astropy astroquery
+        run: pip install pandas astropy "astroquery<0.4.12"
       - name: Round-trip a real Suh 2021 AGB catalogue row
         run: |
           python - <<'PY'

@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy astroquery requests scikit-learn pytest
+      - run: pip install pandas numpy astropy "astroquery<0.4.12" requests scikit-learn pytest
       - name: Compile validation harness
         run: python -m py_compile v2/Classifier/validate_independent_truth_sets.py v2/Classifier/validate_real_samples.py
       - name: Unit tests
@@ -153,7 +153,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy astroquery requests scikit-learn
+      - run: pip install pandas numpy astropy "astroquery<0.4.12" requests scikit-learn
       - uses: actions/download-artifact@v4
         with:
           name: independent-truth-sets
@@ -180,7 +180,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy astroquery requests scikit-learn
+      - run: pip install pandas numpy astropy "astroquery<0.4.12" requests scikit-learn
       - uses: actions/download-artifact@v4
         with:
           pattern: truth-shard-*

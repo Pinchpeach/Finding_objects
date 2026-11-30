@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - name: Coordinate-format probe
         if: ${{ github.event.inputs.probe == 'coords' }}
         run: python -u .github/scripts/probe_coord_format.py
