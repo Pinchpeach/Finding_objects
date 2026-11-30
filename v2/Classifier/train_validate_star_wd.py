@@ -10,6 +10,7 @@ Learned model: HistGradientBoosting + held-out sigmoid calibration.
 
 from __future__ import annotations
 import argparse, hashlib, json
+import sys
 from pathlib import Path
 import joblib
 import numpy as np
@@ -34,10 +35,18 @@ from sklearn.metrics import (
 
 CLASSES = ["NORMAL_STAR", "WHITE_DWARF"]
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmark" / "split_key"))
+import frozen_split as FS  # noqa: E402
+
 
 def split_for(bid: str) -> str:
+    """The plain hash split of an id that is ALREADY a stable identifier (``DIVERSE_<hash>`` of the star diversity set).  The row-number ``STARTRD`` ids of ``star_truth.csv`` go through
+    ``split_frozen`` (2.62.15: looked up by ``specobjid``, so that renumbering the list does not move objects between splits; ``benchmark/split_key/frozen_split.py``)."""
     x = int(hashlib.sha256(("star-wd:" + str(bid)).encode()).hexdigest()[:8], 16) % 10
     return "train" if x < 6 else ("calibration" if x < 8 else "test")
+
+
+split_frozen = FS.lazy_splitter("star_truth")
 
 
 def num(d, c):
@@ -100,7 +109,7 @@ def main():
         raise ValueError("STAR truth must contain WHITE_DWARF and NORMAL_STAR")
     x = prepare(raw)
     data = raw[["benchmark_id", "star_truth_class"]].merge(x, on="benchmark_id")
-    data["split"] = data.benchmark_id.map(split_for)
+    data["split"] = data.benchmark_id.map(split_frozen)
 
     # Interpretable literature baseline. Objects lacking usable parallax/color
     # default to NORMAL_STAR for full-coverage evaluation; coverage is also reported.

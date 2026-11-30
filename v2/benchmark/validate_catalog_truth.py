@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, hashlib, json
+import argparse, json
 from pathlib import Path
 import numpy as np, pandas as pd
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "split_key"))
+import frozen_split as FS  # noqa: E402
 
 CLASSES = ("STAR", "GALAXY", "QSO")
 
 
 def split_for(bid: str) -> str:
-    x = int(hashlib.sha256(bid.encode()).hexdigest()[:8], 16) % 10
-    return "train" if x < 6 else ("calibration" if x < 8 else "test")
+    """The plain hash split of a string (``cell:<n>`` of the sky benchmark).  NOT for the row-number ``benchmark_id`` of a truth table since 2.62.15: ``split_key/frozen_split.py`` looks the
+    split of those up by the object's stable key (``--split-table``), so that renumbering a list does not move objects between splits."""
+    return FS.hash_split(bid)
 
 
 def main():
@@ -26,6 +31,9 @@ def main():
     # land in the same split, so neighbouring objects -- same plate, depth and
     # extinction -- never sit on both sides (Roberts et al. 2017, Ecography 40, 913).
     p.add_argument("--split-column", default=None)
+    # 2.62.15: the split by stable object key (benchmark/split_key/split_frozen.csv).  Default: the registered table whose truth file this is; ``legacy`` = the old SHA-256 of the
+    # row-number benchmark_id (a truth file the registry does not know, e.g. a synthetic one in a test).
+    p.add_argument("--split-table", default=None, choices=(*FS.TABLES, "legacy"))
     a = p.parse_args()
     truth = pd.read_csv(a.truth)
     a.out.mkdir(parents=True, exist_ok=True)
@@ -47,7 +55,12 @@ def main():
     elif a.split_column:
         manifest["split"] = truth[a.split_column].astype(str).map(lambda v: split_for(f"cell:{v}"))
     else:
-        manifest["split"] = manifest.benchmark_id.map(split_for)
+        table = a.split_table or FS.table_for_path(a.truth) or "legacy"
+        if table == "legacy":
+            print(f"split: {a.truth} is not a registered truth table: SHA-256 of the row-number benchmark_id (split_key/frozen_split.py)", file=sys.stderr)
+            manifest["split"] = manifest.benchmark_id.map(split_for)  # legacy: only for a truth file that is not a registered table (see the message above)
+        else:
+            manifest["split"] = FS.assign(truth, table)  # the frozen split of the object's stable key; a new object gets the hash of its key
     reports = []
     files = sorted([*a.catalog_root.rglob("*_trd.csv"), *a.catalog_root.rglob("*_trd.csv.gz")])
     for f in files:

@@ -45,7 +45,7 @@ def main():
     if len(xp) != 110:
         raise ValueError(f"expected 110 Gaia XP coefficients, found {len(xp)}")
     core = load_core()
-    d["split"] = d.benchmark_id.map(core.split_for)
+    d["split"] = d.benchmark_id.map(core.split_frozen)
     cal = d.split.eq("calibration")
     train = ~cal
     if min(d.loc[cal, "star_truth_class"].value_counts().reindex(["DA", "DB"], fill_value=0)) < 8:

@@ -74,7 +74,7 @@ def main():
         raise ValueError(f"expected common 110 XP coefficient features; found train={len(xp)}")
 
     core = load_internal()
-    train["split"] = train.benchmark_id.map(core.split_for)
+    train["split"] = train.benchmark_id.map(core.split_frozen)
     tr = train.split.eq("train")
     ca = train.split.eq("calibration")
     ytr = train.loc[tr, "star_truth_class"]
