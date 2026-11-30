@@ -1,0 +1,3 @@
+variant,n,acc,unknown,fixed,broken,truth_with_fragments,truth_with_fragments_top,top_level_objects_in_fields,recall_STAR,recall_GALAXY,recall_QSO,n_fields,bal_acc,acc_lo,acc_hi,bal_lo,bal_hi,precision_STAR,precision_GALAXY,precision_QSO,baseline_majority,baseline_dsc,ours_on_dsc,dsc_coverage,unmatched_truth_pct,mcnemar_p,only_variant_right,only_base_right,w1_changed,w1_median_abs_diff
+base,3428,99.096,10,0,0,881,205,1130249,99.75,96.41,96.0,78,97.38,98.68,99.45,95.17,98.93,99.64,99.49,85.71,STAR 80.69,97.67,99.7,88.9,2.0,,,,,
+lsbki_pzq,3428,99.096,10,0,0,881,205,1130249,99.75,96.41,96.0,78,97.38,98.68,99.45,95.17,98.93,99.64,99.49,85.71,STAR 80.69,97.67,99.7,88.9,2.0,1.0,0.0,0.0,0.0,0.0
