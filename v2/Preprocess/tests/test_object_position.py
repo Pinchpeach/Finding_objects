@@ -140,6 +140,9 @@ def test_the_pipeline_with_the_switch_equals_the_default_run_in_every_other_colu
             continue
         assert ((a[c].isna() & b[c].isna()) | (a[c] == b[c])).all(), f"column {c} changed"
     assert (b.position_shift_arcsec.fillna(0) < 5.0).all() and (b.position_shift_arcsec > 0).any()
+    # the Stage 1 table is the only input of the association readings of METRICS.md (right_object, wrong_object, unidentified, shared, displaced, shifted_any_pct): with the REAL switch on it is the
+    # same file byte for byte, so the five readings cannot move (task "저", 2026-11-30; the synthetic version of the same rule is test_association_metric_invariance.py)
+    assert (tmp_path / "a" / "source_association.csv").read_bytes() == (tmp_path / "b" / "source_association.csv").read_bytes()
     s = pd.read_csv(tmp_path / "b" / "objects_summary.csv")
     assert "position_source" in s and "position_source" not in pd.read_csv(tmp_path / "a" / "objects_summary.csv")
 
