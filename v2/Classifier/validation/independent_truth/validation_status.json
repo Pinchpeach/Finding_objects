@@ -2,12 +2,37 @@
   "affected_classes": [],
   "archive_error_rows": 0,
   "baseline_mismatch": null,
+  "carried_over": {
+    "classes": [
+      "compact|PULSAR",
+      "phenomenon|SN"
+    ],
+    "code_sha256": null,
+    "from_source_commit": "1afaf878703162f4b9147519aa653c4a3d852977",
+    "rows": 500
+  },
+  "changed_objects": 0,
+  "code_compared": "unknown",
+  "code_compared_carried": null,
+  "code_sha256": "08c823ccff4d3b4b99cab23478f94a052f55e748f80ec497ed5c5e78708f22c5",
+  "code_version": "2.62.19",
+  "compared_rows": 1703,
+  "compared_with": {
+    "code_sha256": null,
+    "rows": 1703,
+    "source_commit": "1afaf878703162f4b9147519aa653c4a3d852977"
+  },
   "coverage_baseline": false,
   "coverage_drops": [],
+  "drifted_objects": 0,
   "errors_by_collector": {},
   "evaluation_error_rows": 0,
-  "rows": 2203,
-  "source_commit": "1afaf878703162f4b9147519aa653c4a3d852977",
+  "excluded_classes": [
+    "compact|PULSAR",
+    "phenomenon|SN"
+  ],
+  "rows": 1703,
+  "source_commit": "89509f650762615ae20e524fc5d881a6354be082",
   "status": "OK",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"
