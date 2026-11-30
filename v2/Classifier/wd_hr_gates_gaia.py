@@ -105,6 +105,11 @@ def features(root: Path = COMMITTED) -> list[str]:
     return [f"{s['label']}={table(name, root)}" for name, s in SETS.items()]
 
 
+def truth_inputs(only: list[str] | None = None, v2: Path = V2) -> list[Path]:
+    """The truth lists a collection reads, for ``run_info.json`` (their SHA-256 is also in each table's provenance; the 2.62.18 collection run recorded none)."""
+    return [v2 / s["truth"] for name, s in SETS.items() if not only or name in only]
+
+
 def collect(out: Path, cache: Path, only: list[str] | None = None, v2: Path = V2) -> dict:
     """Crossmatch the lists into ``out`` (one ``<set>.csv.gz`` and ``<set>.provenance.json`` each).  The provenance names the truth list as it
     is in the repository (path and SHA-256); for the mixed list, which is derived, also the rule and the SHA-256 of the derived file."""
@@ -178,7 +183,7 @@ def main() -> int:
         ap.error("collect needs --out and --batch-cache")
     t0 = RI.start()
     collect(a.out, a.batch_cache, a.only)
-    RI.write_args(a, (), t0=t0, note="Gaia DR3 crossmatch of the WD HR-gates truth lists")
+    RI.write(a.out, truth_inputs(a.only), t0=t0, note="Gaia DR3 crossmatch of the WD HR-gates truth lists")
     return 0
 
 

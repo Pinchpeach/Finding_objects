@@ -232,6 +232,12 @@ def test_collected_tables_pass_the_check_until_a_truth_list_or_a_table_changes(W
     assert any(p.startswith("sdss_star:") and "not the table its provenance describes" in p for p in problems)
 
 
+def test_the_run_record_names_the_truth_lists_that_were_read(W):
+    w, root = W
+    assert w.truth_inputs(v2=root) == [root / s["truth"] for s in w.SETS.values()]
+    assert w.truth_inputs(["lamost_star"], v2=root) == [root / "Classifier/lamost_star_external_truth.csv"]
+
+
 def test_a_missing_table_is_reported_not_skipped(W, tmp_path):
     w, root = W
     problems = w.check(tmp_path / "nothing", v2=root)

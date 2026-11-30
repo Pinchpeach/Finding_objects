@@ -2,11 +2,14 @@
 
 `evaluate-wd-hr-gates.yml`이 읽는 표다. 세 정답 목록을 Gaia DR3에 교차 매칭했다.
 
-| 표 | 정답 목록 | 평가 이름 |
-|---|---|---|
-| `sdss_star.csv.gz` | `Classifier/star_truth.csv` (SDSS STAR 1,000) | `sdss_star` |
-| `lamost_star.csv.gz` | `Classifier/lamost_star_external_truth.csv` (LAMOST 1,000) | `lamost_external` |
-| `sdss_mixed.csv.gz` | `benchmark/truth_data/ground_truth.csv`에서 만든 혼합 목록 (SDSS STAR/GALAXY/QSO 9,999) | `sdss_mixed_classes` |
+| 표 | 정답 목록 | 평가 이름 | 대응 행 | 크기 (바이트) |
+|---|---|---|---:|---:|
+| `sdss_star.csv.gz` | `Classifier/star_truth.csv` (SDSS STAR 1,000) | `sdss_star` | 974 | 87,570 |
+| `lamost_star.csv.gz` | `Classifier/lamost_star_external_truth.csv` (LAMOST 1,000) | `lamost_external` | 977 | 81,613 |
+| `sdss_mixed.csv.gz` | `benchmark/truth_data/ground_truth.csv`에서 만든 혼합 목록 (SDSS STAR/GALAXY/QSO 9,999) | `sdss_mixed_classes` | 8,736 | 720,500 |
+
+- 수집: 실행 46386851026(2026-11-30 09:06–11:07 UTC). XMatch가 시간 초과여서 모든 행을 VizieR I/355 IDIA 미러가 답했다.
+- 같은 폴더의 `wd_hr_gates.json`은 이 표들로 낸 평가다. 마지막 외부 질의 실행(43582951066, 2026-11-14)과 27개 (목록, 게이트) 행이 모두 같다(`WORK_REPORT_2026-11-30_wd_gaia.md` 1.3).
 
 ## 왜 커밋했나
 
