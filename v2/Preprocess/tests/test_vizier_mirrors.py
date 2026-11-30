@@ -974,3 +974,48 @@ def test_by_default_an_answer_with_rows_is_taken_where_the_mini_form_had_no_tabl
         None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
     assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"]
     assert "<TR>" in r.text
+
+
+def test_a_multi_target_request_keeps_the_mini_form_by_default():
+    """Without the mini form VizieR answers a multi-target list with one table per target, which astroquery stacks with the integer columns
+    as floats (Gaia source_id 2679476512239443328 -> 2.6794765122394435e+18, paths probe 46427442037): such a request keeps the mini form,
+    and its table-less answer the 2.54.0 confirmation."""
+    seen = []
+    cfa = lambda data: "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>" if "-out.form=mini" in data else EMPTY_PLAIN  # noqa: E731
+    throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=_multi(3))  # fmt: skip
+    assert "-out.form=mini" in seen[0][1] and "-out.form=mini" in seen[1][1]  # the request as astroquery made it
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu"]  # and its confirmation
+    assert throttle._has_target_list(_multi(1)) and throttle._has_target_list(_multi(2).encode()) and not throttle._has_target_list(MINI)
+
+
+def _per_target(first_rows: str, second_rows: str) -> str:
+    """The plain-form answer to a multi-target list: one table per target, the first declaring the columns and the second ``ref`` to it."""
+    return ("<VOTABLE><RESOURCE><TABLE ID='I_355_gaiadr3' name='I/355/gaiadr3'><FIELD name='_q' datatype='int'/><FIELD name='Source' datatype='long'/>"
+            f"<DATA><TABLEDATA>{first_rows}</TABLEDATA></DATA></TABLE>"
+            f"<TABLE ref='I_355_gaiadr3'><DATA><TABLEDATA>{second_rows}</TABLEDATA></DATA></TABLE>"
+            "<TABLE ID='other'><FIELD name='x'/><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>")  # fmt: skip
+
+
+def test_a_table_that_other_tables_refer_to_is_not_cut():
+    """The paths probe (46427442037): the first target of a moved block had no row, its table was cut, and the second target's row lost its
+    columns.  The referenced table stays; an empty table nobody refers to is still cut."""
+    import requests
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = _per_target("", "<TR><TD>2</TD><TD>3834105382310810752</TD></TR>").encode()
+    assert throttle._drop_empty_tables(r) == 1
+    assert "ID='I_355_gaiadr3'" in r.text and "ref='I_355_gaiadr3'" in r.text and "ID='other'" not in r.text
+
+
+def test_the_rows_of_a_table_that_refers_to_a_kept_empty_one_are_read_by_astroquery():
+    import requests
+    from astroquery.vizier.core import _parse_vizier_votable
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = _per_target("", "<TR><TD>2</TD><TD>3834105382310810752</TD></TR>").encode()
+    throttle._drop_empty_tables(r)
+    t = _parse_vizier_votable(r.content)[0]
+    assert len(t) == 1 and int(t["Source"][0]) == 3834105382310810752

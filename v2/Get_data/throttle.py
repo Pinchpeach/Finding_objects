@@ -59,7 +59,9 @@ Strasbourg a second request and a second 3-5 s pause: the practical-use probe of
 confirmation's form) the first request already tells an empty cone (an empty <TABLE>) from a mirror without the catalogue (no table), so
 with ``plain`` the first request drops astroquery's mini form: an answer with tables is accepted at once, its tables without rows are cut
 out of the body (astroquery then sees what the mini form gave: no table for a catalogue without rows), and an answer without any table goes
-straight to the existence probe (its confirmation would be the same request again).  ``plain`` is the default: in two probe runs on the
+straight to the existence probe (its confirmation would be the same request again).  A multi-target list keeps the mini form: without it
+VizieR answers with one table per target, which astroquery stacks with the integer columns as floats (Gaia source_id loses digits).
+``plain`` is the default: in two probe runs on the
 three practical-use fields (46410892969, 46421066584) all 264 (field, round, collector) outputs were the same in both forms, with 31 %
 fewer requests and half the requests of an empty cone.  ``mini`` keeps the requests of 2.62.19.
 
@@ -265,6 +267,13 @@ def _lacking(catalog: str | None) -> set:
 _TARGET_LIST = re.compile(r"-c=<<====(\S+)\n(.*?)\n====\1", re.S)
 
 
+def _has_target_list(data) -> bool:
+    """A multi-target list (``-c=<<====AstroqueryList ... ====AstroqueryList``, astroquery), whatever its length."""
+    if isinstance(data, bytes):
+        data = data.decode(errors="replace")
+    return isinstance(data, str) and _TARGET_LIST.search(data) is not None
+
+
 def _targets(data) -> int:
     """Positions of a VizieR request: the lines of a multi-target list (``-c=<<====AstroqueryList ... ====AstroqueryList``, astroquery), else 1."""
     if isinstance(data, bytes):
@@ -341,14 +350,30 @@ def _plain_form(data):
 _EMPTY_TABLE = re.compile(r"<TABLE\b(?:(?!<TR\b|<STREAM\b|</TABLE>).)*</TABLE>", re.S | re.I)
 
 
+_TABLE_REF = re.compile(r"<TABLE\b[^>]*\bref=[\"']([^\"']+)[\"']", re.I)
+_TABLE_ID = re.compile(r"<TABLE\b[^>]*\bID=[\"']([^\"']+)[\"']", re.I)
+
+
 def _drop_empty_tables(resp) -> int:
     """Cut the tables without rows out of a plain-form answer, in place; the number cut.  A catalogue without rows in the cone then has no
-    table, as in the mini-form answer astroquery asked for, so the callers see the same TableList (``vizier_cone``: None, not an empty frame)."""
+    table, as in the mini-form answer astroquery asked for, so the callers see the same TableList (``vizier_cone``: None, not an empty frame).
+
+    A table that another table names in ``ref`` is never cut: it holds their FIELD declarations.  Without the mini form VizieR answers a
+    multi-target request with one table per target, the first declaring the columns and the others ``ref`` to it; cutting the first when its
+    target had no row left the others without columns, and their rows were lost (paths probe 46427442037, 2.62.20).  Multi-target requests
+    keep the mini form anyway (``_with_mirrors``); this guards any other answer of that shape."""
     try:
         text = resp.text or ""
     except Exception:
         return 0
-    new, n = _EMPTY_TABLE.subn("", text)
+    referenced = set(_TABLE_REF.findall(text))
+
+    def cut(m):
+        ident = _TABLE_ID.match(m.group(0))
+        return m.group(0) if ident and ident.group(1) in referenced else ""
+
+    new = _EMPTY_TABLE.sub(cut, text)
+    n = len(_EMPTY_TABLE.findall(text)) - len(_EMPTY_TABLE.findall(new))
     if not n:
         return 0
     if hasattr(resp, "_content"):  # requests.Response: .text and .content are read from _content
@@ -570,8 +595,11 @@ def _with_mirrors(send):
         _local.last_host = None
         catalog = _catalog_of(str(url), kwargs.get("data"))
         hosts = _within_limits(_vizier_order(parts.hostname, catalog), _targets(kwargs.get("data")))
-        plain = vizier_form() == "plain" and _has_mini_form(kwargs.get("data"))
-        if plain:  # 2.62.20: the first request tells an empty cone from a missing catalogue
+        # 2.62.20: the first request tells an empty cone from a missing catalogue.  Not for a multi-target list: without the mini form VizieR
+        # answers it with one table per target, which astroquery stacks back into one with the integer columns as floats (Gaia source_id
+        # 2679476512239443328 -> 2.6794765122394435e+18, paths probe 46427442037); such a request keeps astroquery's mini form.
+        plain = vizier_form() == "plain" and _has_mini_form(kwargs.get("data")) and not _has_target_list(kwargs.get("data"))
+        if plain:
             kwargs["data"] = _plain_form(kwargs["data"])
         read = kwargs.get("timeout")
         read = read[1] if isinstance(read, tuple) else read
