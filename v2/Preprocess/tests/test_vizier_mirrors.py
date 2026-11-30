@@ -828,3 +828,108 @@ def test_a_mirror_over_its_limit_is_still_asked_when_every_other_mirror_fails():
     req = throttle._with_mirrors(_send({h: "refuse" for h in throttle.VIZIER_HOSTS if h != "vizier.cfa.harvard.edu"}, seen))
     assert req(None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=_multi(500)).status_code == 200
     assert "vizier.cfa.harvard.edu" in seen[-1] and len(seen) == len(throttle.VIZIER_HOSTS)
+
+
+# -- 2.62.20: the plain form first (V2_VIZIER_FORM=plain) ---------------------------------------------------------------------------------------
+
+EMPTY_PLAIN = "<VOTABLE><RESOURCE><TABLE name='t'><FIELD name='_RAJ2000'/><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>"
+ROWS_PLAIN = "<VOTABLE><RESOURCE><TABLE name='t'><FIELD name='_RAJ2000'/><DATA><TABLEDATA><TR><TD>1</TD></TR></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>"
+
+
+def _plain_send(answers, seen):
+    """``answers``: host -> body for the plain form (``Resp`` code for an error); a request that still has the mini form fails the test."""
+
+    def send(self, method, url, *a, data=None, **k):
+        host = url.split("/")[2]
+        seen.append((host, data))
+        a_ = answers.get(host, ROWS_PLAIN)
+        if isinstance(a_, int):
+            return Resp(a_)
+        if callable(a_):
+            return _V(a_(data))
+        return _V(a_)
+
+    return send
+
+
+def test_the_vizier_form_is_mini_unless_plain_is_asked_for(monkeypatch):
+    monkeypatch.delenv("V2_VIZIER_FORM", raising=False)
+    assert throttle.vizier_form() == "mini"
+    monkeypatch.setenv("V2_VIZIER_FORM", "Plain ")
+    assert throttle.vizier_form() == "plain"
+    monkeypatch.setenv("V2_VIZIER_FORM", "other")
+    assert throttle.vizier_form() == "mini"
+
+
+def test_the_plain_body_drops_only_the_mini_form():
+    plain = throttle._plain_form(MINI)
+    assert "-out.form=mini" not in plain and "-out.max=unlimited" in plain and "-c.rs=2.0" in plain and "-oc.form=d" in plain
+    assert throttle._has_mini_form(MINI) and not throttle._has_mini_form(plain)
+    assert throttle._plain_form(MINI.encode()) == plain.encode()
+    assert throttle._plain_form({"-source": "x", "-out.form": "mini"}) == {"-source": "x"}
+
+
+def test_an_empty_cone_costs_one_request_in_the_plain_form(monkeypatch):
+    """The practical-use probe of 2026-11-28: 11 of 25 VizieR collectors paid a confirmation for an empty cone on CfA (Strasbourg at 404)."""
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    seen = []
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": EMPTY_PLAIN}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"]  # no confirmation request
+    assert all("-out.form=mini" not in d for _, d in seen)
+    assert "<TABLE" not in r.text.upper().replace("<TABLEDATA", "")  # as the mini form: no table for a catalogue without rows
+    assert throttle._preferred["host"] == "vizier.cfa.harvard.edu" and throttle.last_host() == "vizier.cfa.harvard.edu"
+
+
+def test_a_plain_answer_keeps_its_tables_with_rows_and_loses_the_empty_ones(monkeypatch):
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    two = ("<VOTABLE><RESOURCE><TABLE name='a'><DATA><TABLEDATA><TR><TD>1</TD></TR></TABLEDATA></DATA></TABLE></RESOURCE>"
+           "<RESOURCE><TABLE name='b'><FIELD name='x'/><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>")  # fmt: skip
+    seen = []
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": two}, seen))(None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)
+    assert r.text.count("<TABLE ") == 1 and "name='a'" in r.text and "name='b'" not in r.text and "<TR>" in r.text
+    assert len(seen) == 1
+
+
+def test_a_plain_answer_without_any_table_goes_to_the_existence_probe_not_to_a_confirmation(monkeypatch):
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    seen = []
+    nothing = "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>"
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": nothing}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    # Strasbourg 404, CfA no table, CfA's existence probe (no cone, one row: no table either: it lacks the catalogue), the next mirror's rows
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu", "vizier.nao.ac.jp"]
+    assert "-c=" not in seen[2][1] and seen[2][1].endswith("-out.max=1")
+    assert "<TR>" in r.text
+
+
+def test_a_plain_answer_without_a_table_from_a_mirror_that_holds_the_catalogue_is_an_empty_cone(monkeypatch):
+    """CfA answers no table for an empty cone of some tables it holds, also in the plain form (2.60.2): the probe finds a row, the cone is empty."""
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    seen = []
+    cfa = lambda data: ROWS_PLAIN if "-c=" not in data else "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>"  # noqa: E731
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu"]
+    assert "<TABLE" not in r.text
+
+
+def test_the_mini_form_is_still_confirmed_by_default(monkeypatch):
+    monkeypatch.delenv("V2_VIZIER_FORM", raising=False)
+    seen = []
+    cfa = lambda data: "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>" if "-out.form=mini" in data else EMPTY_PLAIN  # noqa: E731
+    throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu"]  # the 2.54.0 confirmation
+
+
+def test_dropping_the_empty_tables_of_a_requests_response_changes_its_text_and_content():
+    import requests
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = ("<VOTABLE><RESOURCE><TABLE name='e'><DATA><TABLEDATA></TABLEDATA></DATA></TABLE>"
+                  "<TABLE name='f'><DATA><TABLEDATA><TR><TD>é</TD></TR></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>").encode()  # fmt: skip
+    assert throttle._drop_empty_tables(r) == 1
+    assert "name='e'" not in r.text and "name='f'" in r.text and "é".encode() in r.content
+    assert throttle._drop_empty_tables(r) == 0

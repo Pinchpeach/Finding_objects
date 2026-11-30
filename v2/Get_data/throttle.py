@@ -53,6 +53,14 @@ asked, the mirror is tried last for MIRROR_STICKY_S, and a request that every mi
 ``ChunkedEncodingError`` instead of returning half a table.  ``distrust_last_mirror()`` lets a caller whose parser
 rejected an answer (a body that is complete but wrong) do the same, so that its own retry starts at another mirror.
 
+The plain form first (2.62.20, ``V2_VIZIER_FORM=plain``).  The confirmation above costs every empty cone on a mirror other than
+Strasbourg a second request and a second 3-5 s pause: the practical-use probe of 2026-11-28 (run 46104914883, NGC 4522 2', Strasbourg at
+404) shows ``200 tablelessx1,confirm 200 empty tablex1`` for 11 of the 25 VizieR collectors.  Asked without ``-out.form=mini`` (the
+confirmation's form) the first request already tells an empty cone (an empty <TABLE>) from a mirror without the catalogue (no table), so
+with ``plain`` the first request drops astroquery's mini form: an answer with tables is accepted at once, its tables without rows are cut
+out of the body (astroquery then sees what the mini form gave: no table for a catalogue without rows), and an answer without any table goes
+straight to the existence probe (its confirmation would be the same request again).  ``mini`` (default) keeps the requests of 2.62.19.
+
 Connect timeout (2.44.0): a VizieR request waits at most CONNECT_TIMEOUT_S
 for the TCP connection (the read timeout the client asked for is kept).  On
 2026-10-30 the Strasbourg server stopped accepting connections; each request
@@ -298,6 +306,54 @@ def _without_mini_form(data):
     return None
 
 
+def vizier_form() -> str:
+    """``V2_VIZIER_FORM``: ``mini`` (default; astroquery's request, a table-less answer confirmed by a second one) or ``plain`` (2.62.20)."""
+    v = os.environ.get("V2_VIZIER_FORM", "mini").strip().lower()
+    return v if v in ("mini", "plain") else "mini"
+
+
+def _has_mini_form(data) -> bool:
+    if isinstance(data, bytes):
+        return _has_mini_form(data.decode(errors="replace"))
+    if isinstance(data, str):
+        return any(l.strip() == "-out.form=mini" for l in data.splitlines())
+    if isinstance(data, dict):
+        return str(data.get("-out.form", "")).strip() == "mini"
+    return False
+
+
+def _plain_form(data):
+    """The request body without astroquery's ``-out.form=mini`` (everything else, ``-out.max`` included, kept)."""
+    if isinstance(data, bytes):
+        return _plain_form(data.decode()).encode()
+    if isinstance(data, str):
+        return "\n".join(l for l in data.splitlines() if l.strip() != "-out.form=mini")
+    if isinstance(data, dict):
+        return {k: v for k, v in data.items() if not (k == "-out.form" and str(v).strip() == "mini")}
+    return data
+
+
+# a <TABLE> element without any <TR> (``<TABLEDATA>`` does not match ``<TABLE\b``)
+_EMPTY_TABLE = re.compile(r"<TABLE\b(?:(?!<TR\b|</TABLE>).)*</TABLE>", re.S | re.I)
+
+
+def _drop_empty_tables(resp) -> int:
+    """Cut the tables without rows out of a plain-form answer, in place; the number cut.  A catalogue without rows in the cone then has no
+    table, as in the mini-form answer astroquery asked for, so the callers see the same TableList (``vizier_cone``: None, not an empty frame)."""
+    try:
+        text = resp.text or ""
+    except Exception:
+        return 0
+    new, n = _EMPTY_TABLE.subn("", text)
+    if not n:
+        return 0
+    if hasattr(resp, "_content"):  # requests.Response: .text and .content are read from _content
+        resp._content = new.encode(resp.encoding or "utf-8")
+    else:
+        resp.text = new
+    return n
+
+
 def _confirm_status(send, session, method, target, args, kwargs) -> str:
     """Ask the mirror again without the mini form: "empty table" means the catalogue is there and the cone has no
     rows; "rows" the first answer was wrong; "no table" an answer without table and without error; "not found" the
@@ -510,6 +566,9 @@ def _with_mirrors(send):
         _local.last_host = None
         catalog = _catalog_of(str(url), kwargs.get("data"))
         hosts = _within_limits(_vizier_order(parts.hostname, catalog), _targets(kwargs.get("data")))
+        plain = vizier_form() == "plain" and _has_mini_form(kwargs.get("data"))
+        if plain:  # 2.62.20: the first request tells an empty cone from a missing catalogue
+            kwargs["data"] = _plain_form(kwargs["data"])
         read = kwargs.get("timeout")
         read = read[1] if isinstance(read, tuple) else read
         kwargs["timeout"] = (CONNECT_TIMEOUT_S, read)
@@ -554,11 +613,15 @@ def _with_mirrors(send):
                 continue
             tableless = _tableless_votable(resp)
             reason = _answer_error(resp) if tableless else None
+            dropped = _drop_empty_tables(resp) if plain and not tableless and resp.status_code == 200 else 0
             _log(
                 host,
-                f"{resp.status_code}{' tableless' if tableless else ''}{' error: ' + reason[:60] if reason else ''}",
+                f"{resp.status_code}{' plain' if plain else ''}{' tableless' if tableless else ''}{f' empty {dropped}' if dropped else ''}"
+                f"{' error: ' + reason[:60] if reason else ''}",
                 t0,
             )
+            if dropped:
+                _lacks(host, catalog, ok=True)  # an empty table: the mirror holds the catalogue (the cone is empty)
             if resp.status_code in RETRY_STATUS or (reason is not None and _error_kind(reason) == "backend"):
                 _remember(host, False)
             elif reason is None:
@@ -592,7 +655,8 @@ def _with_mirrors(send):
             # reference-object runs came back empty.  Such an answer is kept
             # only if no other mirror returns a table.
             if host != VIZIER_HOSTS[0] and tableless and reason is None:
-                what = _confirm_status(send, self, method, target, args, kwargs)
+                # a plain-form answer without any table: the confirmation would be the same request (2.62.20); the probe decides
+                what = "no table" if plain else _confirm_status(send, self, method, target, args, kwargs)
                 probe = None
                 if what == "no table":
                     # an empty cone of a catalogue the mirror holds (CfA) or a mirror without the catalogue: the
