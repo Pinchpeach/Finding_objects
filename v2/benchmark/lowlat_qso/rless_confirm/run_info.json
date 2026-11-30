@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "commit": "4f853a6a90a88652c66dacf59306dab385d9ab1a",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T16:26:24Z",
+  "finished_utc": "2026-11-30T16:27:01Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_south_slim.csv.gz",
+      "kind": "file",
+      "sha256": "954298b0a1eac0e1a1764be4059646e67b705cd8b59afa672c015b915689a1eb",
+      "size": 28751432
+    },
+    {
+      "path": "../../Get_data/desi_dr1_tiles.csv.gz",
+      "kind": "file",
+      "sha256": "0659fe595dd27ff26b704a2d33ddfb31baa9c606ff69aa6a91f3206bc2bc16e9",
+      "size": 26920
+    }
+  ],
+  "argv": [
+    "rless_confirm.py",
+    "select",
+    "--bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_south_slim.csv.gz",
+    "--tiles",
+    "../../Get_data/desi_dr1_tiles.csv.gz",
+    "--out",
+    "rless_confirm"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}
