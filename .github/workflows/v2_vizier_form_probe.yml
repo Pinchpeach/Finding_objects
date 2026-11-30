@@ -7,7 +7,7 @@ name: v2 VizieR form probe
 # artifact; the comparison tables are printed and uploaded.
 # 2.62.20, review condition 3 of the default switch to plain: the other VizieR paths, validate_real_samples.py (cones through the collectors)
 # and the multi-target Gaia DR3 batches of collect_star_gaia.py (WD HR-gates recollection), once per form.  A push runs the paths only (the
-# fields were measured twice: 46410892969, 46421066584); a dispatch chooses with `what`.
+# fields were measured twice: 46410892969, 46421066584; the real samples twice: 46424038098, 46427442037); a dispatch chooses with `what`.
 on:
   workflow_dispatch:
     inputs:
@@ -44,9 +44,12 @@ jobs:
         run: |
           python -u v2/Get_data/probe_vizier_form.py --rounds "${{ inputs.rounds || '2' }}" --out /tmp/vf \
             --field ngc4522 188.4155 9.1751 2 --field cosmos 150.1191 2.2058 2 --field plane_l30_bm2 283.3044 -3.5206 1
-      - name: Mini against plain on the other VizieR paths (real samples, multi-target Gaia batches)
+      - name: Raw multi-target Gaia answers per mirror and form (structure, what the empty-table cut leaves)
         if: inputs.what != 'fields'
-        run: python -u v2/Get_data/probe_vizier_form.py --real-samples --batch 150 --out /tmp/vf_paths
+        run: python -u v2/Get_data/probe_vizier_form.py --batch-raw --out /tmp/vf_raw
+      - name: Mini against plain on the other VizieR paths (multi-target Gaia batches; real samples on dispatch)
+        if: inputs.what != 'fields'
+        run: python -u v2/Get_data/probe_vizier_form.py ${{ (inputs.what == 'paths' || inputs.what == 'both') && '--real-samples' || '' }} --batch 150 --out /tmp/vf_paths
       - name: Collectors whose catalogues differ, and the request counts
         if: always()
         run: |
@@ -66,4 +69,5 @@ jobs:
           path: |
             /tmp/vf
             /tmp/vf_paths
+            /tmp/vf_raw
           retention-days: 14

@@ -196,18 +196,88 @@ def compare_runs(mini: Path, plain: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def batch_raw(n: int = 10, hosts=("vizier.idia.ac.za", "vizier.cfa.harvard.edu")) -> int:
+    """The same multi-target Gaia DR3 request (the first ``n`` positions of the SDSS STAR list, then the same moved 0.5 deg north), asked
+    straight of each mirror in both forms (no throttle, a 4 s pause between requests): the structure of each answer (tables, rows, streams,
+    the FIELD declarations of a few columns) and what ``_drop_empty_tables`` leaves, parsed as astroquery parses it.  For a difference of the
+    batch comparison that the rows alone do not explain (2.62.20, paths probe 46427442037)."""
+    import io
+
+    import requests
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    from astropy.io.votable import parse
+    from astroquery.vizier import Vizier
+
+    sys.path.insert(0, str(HERE))
+    import throttle
+
+    pos = batch_positions(n)
+    v = Vizier(columns=["**"], row_limit=-1)
+    for part in ("sdss_star", "sdss_star_moved"):
+        t = pos[pos.part == part].head(n)
+        coords = SkyCoord(t.ra.to_numpy(float) * u.deg, t.dec.to_numpy(float) * u.deg)
+        body = v.query_region(coords, radius=12 * u.arcsec, catalog="I/355/gaiadr3", get_query_payload=True)
+        body = body if isinstance(body, str) else "\n".join(f"{k}={x}" for k, x in body.items())
+        for host in hosts:
+            for form, data in (("mini", body), ("plain", throttle._plain_form(body))):
+                time.sleep(4)
+                try:
+                    r = requests.post(f"https://{host}/viz-bin/votable", data=data, timeout=120)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[raw] {part} {host} {form}: {type(exc).__name__}", flush=True)
+                    continue
+                text = r.text
+                fields = re.findall(r"<FIELD [^>]*>", text)
+                pick = [f for f in fields if re.search(r'name="(_q|RA_ICRS|Source|SolID|RandomI|Gmag)"', f)]
+                print(f"[raw] {part} {host} {form}: HTTP {r.status_code}, {len(text)} chars, TABLE {text.count('<TABLE')}, TR {text.count('<TR')}, "
+                      f"STREAM {text.count('<STREAM')}, FIELD {len(fields)}", flush=True)  # fmt: skip
+                for f in pick:
+                    print(f"[raw]    {f}", flush=True)
+                for inf in re.findall(r"<INFO [^>]*>", text)[:6]:
+                    print(f"[raw]    {inf[:200]}", flush=True)
+                if form == "plain":
+                    resp = requests.Response()
+                    resp.status_code, resp.encoding, resp._content = r.status_code, r.encoding or "utf-8", r.content
+                    cut = throttle._drop_empty_tables(resp)
+                    text = resp.text
+                    print(f"[raw]    after _drop_empty_tables: {cut} cut, TABLE {text.count('<TABLE')}, TR {text.count('<TR')}", flush=True)
+                try:
+                    vot = parse(io.BytesIO(text.encode("utf-8")))
+                    for tab in vot.iter_tables():
+                        a = tab.to_table()
+                        cols = [c for c in ("_q", "Source", "SolID", "RA_ICRS", "Gmag") if c in a.colnames]
+                        first = {c: (str(a[c].dtype), str(a[c][0]) if len(a) else "") for c in cols}
+                        print(f"[raw]    table {tab.ID or tab.name}: {len(a)} rows, {len(a.colnames)} columns, {first}", flush=True)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[raw]    parse: {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+    return 0
+
+
+def batch_differences(a: pd.DataFrame, b: pd.DataFrame, k: str, cols=("benchmark_id", "angDist", "RA_ICRS", "DE_ICRS", "Source", "SolID", "Gmag")) -> str:
+    """A few rows of part ``k`` in both forms, side by side, for a part whose rows differ."""
+    x, y = (f[f.part == k] for f in (a, b))
+    c = [col for col in cols if col in x.columns]
+    srt = [col for col in ("benchmark_id", "angDist") if col in x.columns]
+    return (f"--- {k}: columns {'the same' if list(x.columns) == list(y.columns) else 'differ'} ({len(x.columns)} / {len(y.columns)})\n"
+            f"mini:\n{x.sort_values(srt)[c].head(4).to_string(index=False)}\nplain:\n{y.sort_values(srt)[c].head(4).to_string(index=False) if len(y) else '(no rows)'}")  # fmt: skip
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--field", nargs=4, action="append", default=[], metavar=("NAME", "RA", "DEC", "RADIUS_ARCMIN"))
     ap.add_argument("--real-samples", action="store_true", help="compare validate_real_samples.py in both forms")
     ap.add_argument("--batch", type=int, default=0, metavar="N", help="compare the multi-target Gaia batches of N positions per WD truth list")
     ap.add_argument("--batch-worker", type=Path, help=argparse.SUPPRESS)  # internal: one form's batches, in its own process
+    ap.add_argument("--batch-raw", action="store_true", help="print the structure of one multi-target answer per mirror and form")
     ap.add_argument("--forms", nargs=2, default=["mini", "plain"])
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     if a.batch_worker:
         return batch_worker(a.batch_worker, a.batch)
+    if a.batch_raw:
+        return batch_raw()
     if not (a.field or a.real_samples or a.batch):
         ap.error("nothing to compare: give --field, --real-samples or --batch")
     t0 = RI.start()
@@ -252,8 +322,12 @@ def main() -> int:
             print(summ[-1], flush=True)
         c = compare_paths(runs[a.forms[0]], runs[a.forms[1]], what)
         paths.append(c)
-        with pd.option_context("display.width", 250, "display.max_rows", 500):
+        with pd.option_context("display.width", 250, "display.max_rows", 500, "display.max_colwidth", 80):
             print(c.to_string(index=False), flush=True)
+            if what == "batch" and (~c.identical).any():
+                ra, rb = (pd.read_csv(runs[f] / "batch_rows.csv", dtype=str, keep_default_na=False) for f in a.forms)
+                for k in c.part[~c.identical]:
+                    print(batch_differences(ra, rb, k), flush=True)
     if comp:
         compare = pd.concat(comp, ignore_index=True)
         compare.to_csv(a.out / "compare.csv", index=False)
