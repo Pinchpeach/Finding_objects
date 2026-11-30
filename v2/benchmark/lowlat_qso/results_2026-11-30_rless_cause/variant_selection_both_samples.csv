@@ -1,0 +1,15 @@
+variant,all_pass,A1,A2,A3,A4,tokens,qso_A_density_max
+default,False,False,True,True,False,0,4703
+candidate,False,False,True,True,False,2,803
+pz,False,False,True,True,False,1,816
+pz_rc,False,True,True,True,False,2,326
+rc,False,False,True,True,False,1,4647
+hold,False,True,True,True,False,1,245
+hold_ls,False,True,True,True,False,1,245
+ki_pz_rc,False,True,True,True,False,3,321
+kr_pz_rc,False,True,True,True,False,3,112
+cand_rc,False,True,True,True,False,3,321
+emu_imaged,False,False,True,True,False,2,803
+pzr_rc,False,True,True,True,False,2,224
+ki_pzr_rc,False,True,True,True,False,3,222
+kr_pzr_rc,False,True,True,True,False,3,101
