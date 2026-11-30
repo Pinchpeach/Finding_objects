@@ -10,7 +10,7 @@ rA_0098m187,A_rless,0,0,0,0
 rA_0101m182,A_rless,5,5,5,0
 rA_0101m185,A_rless,0,0,0,0
 rA_0103m182,A_rless,5,5,5,0
-rA_0236p307,A_rless,45,31,29,0
+rA_0236p307,A_rless,45,31,9,0
 rA_0456p040,A_rless,6,5,4,0
 rA_0477p045,A_rless,8,8,7,0
 rA_0480p045,A_rless,7,5,5,0
@@ -55,7 +55,7 @@ rA_3292p275,A_rless,11,11,9,0
 rA_3293p277,A_rless,2,2,2,0
 rA_3450p342,A_rless,13,13,11,0
 rA_3454p340,A_rless,11,11,8,0
-rA_3469p340,A_rless,16,14,14,0
+rA_3469p340,A_rless,16,14,13,0
 rA_3472p337,A_rless,20,19,15,0
 rA_3472p340,A_rless,11,11,9,0
 rA_3499p335,A_rless,9,7,6,0
@@ -79,7 +79,7 @@ rB_0496p020,B_control,13,11,11,0
 rB_0496p017,B_control,32,23,23,0
 rB_0496p015,B_control,35,31,30,0
 rB_0498p015,B_control,21,17,17,0
-rB_0661p012,B_control,7,4,4,0
+rB_0661p012,B_control,7,4,3,0
 rB_0661p015,B_control,7,7,7,0
 rB_0671p010,B_control,22,11,11,0
 rB_0673p015,B_control,10,10,10,0
@@ -114,8 +114,8 @@ rB_3290p270,B_control,19,11,11,0
 rB_3293p270,B_control,19,19,18,0
 rB_3287p270,B_control,25,24,23,0
 rB_3477p192,B_control,22,18,18,0
-rB_3479p192,B_control,31,25,22,0
+rB_3479p192,B_control,31,25,21,0
 rB_3485p192,B_control,25,21,19,0
 rB_3474p190,B_control,16,11,8,0
 rB_3477p190,B_control,15,12,12,0
-rB_3487p190,B_control,18,13,13,0
+rB_3487p190,B_control,18,13,11,0

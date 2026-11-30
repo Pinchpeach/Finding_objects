@@ -1,8 +1,8 @@
-pattern,ls_objects,qso_labels,qso_after_prior_z,qso_after_knn_optical,changed_by_prior_z,changed_by_knn_optical,qso_labels_per_1000
-griz,21932,54,54,51,0,8,2.5
-giz,1437,64,6,24,1142,61,44.5
-gi,982,37,37,37,0,0,37.7
-grz,958,6,6,6,0,0,6.3
-i,44,4,4,4,0,0,90.9
-none,4,0,0,0,0,0,0.0
+pattern,ls_objects,qso_labels,qso_after_prior_z,changed_by_prior_z,qso_after_knn_optical,changed_by_knn_optical,qso_labels_per_1000
+griz,21898,54,54,0,51,8,2.5
+giz,1437,64,6,1142,24,61,44.5
+gi,982,37,37,0,37,0,37.7
+grz,957,6,6,0,6,0,6.3
+i,44,4,4,0,4,0,90.9
+none,3,0,0,1,0,1,0.0
 riz,3,0,0,0,0,0,0.0

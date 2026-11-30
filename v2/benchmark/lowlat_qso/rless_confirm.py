@@ -24,6 +24,9 @@ V2 = HERE.parents[1]
 sys.path.insert(0, str(V2 / "benchmark"))
 import run_info as RI  # noqa: E402
 
+sys.path.insert(0, str(HERE))
+import dissect_ls_cones as D  # noqa: E402  (top_level, read_classified: independent objects only, identifier columns as text)
+
 TILE_RADIUS_DEG = 1.6  # DESI DR1 tile radius used for the arms: 1.7 deg holds every object (Get_data/footprint.py); 1.6 deg keeps the brick centre well inside
 MIN_ABSB = 20.0
 CONE_RADIUS_ARCMIN = 4.0  # the brick is 15' wide: a 4' cone around its centre lies inside it
@@ -174,7 +177,7 @@ def truth_table(a) -> pd.DataFrame:
     arms = pd.read_csv(a.arms)
     rows, notes = [], []
     for r in arms.itertuples():
-        c = pd.read_csv(a.scratch / "none" / r.region / "classified_objects.csv", low_memory=False, usecols=["object_id", "ra", "dec", "primary_class"])
+        c = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["object_id", "ra", "dec", "primary_class"]]
         t = read_truth(a.scratch / "spectra", r.region)
         n_all = len(t)
         t = t[t.ok].copy()
@@ -235,7 +238,7 @@ def mcnemar_exact(b, c):
 
 def labels_of(a, variant: str, region: str, S: pd.DataFrame) -> pd.Series:
     """The primary label of every sampled truth object of a region in one variant (nearest classified object within MATCH_ARCSEC of the default run's position)."""
-    c = pd.read_csv(a.scratch / variant / region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+    c = D.top_level(D.read_classified(a.scratch / variant / region))[["ra", "dec", "primary_class"]]
     i, sep = nearest(S.ra.values, S.dec.values, c.ra.values, c.dec.values)
     lab = np.where(sep <= MATCH_ARCSEC, c.primary_class.values[i], "NO_ROW")
     return pd.Series(lab, index=S.index)
@@ -318,8 +321,8 @@ def score(a) -> int:
         if v == "none":
             continue
         for r in arms.itertuples():
-            c0 = pd.read_csv(a.scratch / "none" / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
-            c1 = pd.read_csv(a.scratch / v / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["ra", "dec", "primary_class"]]
+            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))[["ra", "dec", "primary_class"]]
             k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
             k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
             s0, s1 = pd.Series(c0.primary_class.values, index=k0.values), pd.Series(c1.primary_class.values, index=k1.values)
@@ -348,14 +351,16 @@ def explore(a) -> int:
     area = np.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2 * len(arms[arms.arm == "A_rless"])  # deg^2 per arm (60 cones of 4')
     frames = []
     for r in arms.itertuples():
-        c0 = pd.read_csv(a.scratch / "none" / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"])
-        c1 = pd.read_csv(a.scratch / "ki_pzq" / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+        c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
+        c1 = D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region))[["ra", "dec", "primary_class"]]
         k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
         k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
         m = pd.Series(c1.primary_class.values, index=k1.values)
         m = m[~m.index.duplicated()]
         c0["cand"] = m.reindex(k0.values).values
         c0["arm"], c0["region"], c0["pattern"] = r.arm, r.region, r.pattern
+        c0["flux_z"] = pd.to_numeric(c0.flux_z, errors="coerce")
+        c0["flux_ivar_r"] = pd.to_numeric(c0.flux_ivar_r, errors="coerce")
         c0["z"] = 22.5 - 2.5 * np.log10(c0.flux_z.where(c0.flux_z > 0))
         frames.append(c0)
     Q = pd.concat(frames, ignore_index=True)
@@ -376,7 +381,8 @@ def explore(a) -> int:
     for v in ("none", "ki_pzq"):
         res = []
         for region, g in T.groupby("region"):
-            c = pd.read_csv(a.scratch / v / region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class", "flux_z"])
+            c = D.top_level(D.read_classified(a.scratch / v / region))[["ra", "dec", "primary_class", "flux_z"]]
+            c = c.assign(flux_z=pd.to_numeric(c.flux_z, errors="coerce"))
             i, sep = nearest(g.ra.values, g.dec.values, c.ra.values, c.dec.values)
             z = 22.5 - 2.5 * np.log10(pd.Series(c.flux_z.values[i]).where(lambda s: s > 0))
             res.append(pd.DataFrame(dict(l=np.where(sep <= MATCH_ARCSEC, c.primary_class.values[i], "NO_ROW"), z=z.values), index=g.index))
@@ -397,6 +403,63 @@ def explore(a) -> int:
     return 0
 
 
+def reach(a) -> int:
+    """How many spectroscopic objects the candidate can reach (the review of set B, 2026-11-30): ``prior_z_qso`` changes the QSO magnitude prior only where NO survey gives an r magnitude (Legacy Surveys,
+    Pan-STARRS1, SDSS, Gaia G, in the order of ``qso_options.MAG_COLUMNS``) and r was not observed in the Legacy Surveys row; ``knn_imaged`` only where g, r and i are all unobserved (z only).  Counted on the
+    independent objects of the default run, for every classified object and for the matched spectroscopic objects."""
+    import importlib.util
+    import os
+
+    t0 = RI.start()
+    os.environ.pop("V2_LS_BANDS", None)
+    spec = importlib.util.spec_from_file_location("qso_options_reach", V2 / "Preprocess" / "qso_options.py")
+    QO = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(QO)
+    lsb = importlib.util.spec_from_file_location("ls_bands_reach", V2 / "Preprocess" / "ls_bands.py")
+    LB = importlib.util.module_from_spec(lsb)
+    lsb.loader.exec_module(LB)
+    arms = pd.read_csv(a.arms)
+    T = pd.read_csv(a.out / "truth_objects_all.csv")
+    pop, sp = [], []
+    for r in arms.itertuples():
+        c = D.top_level(D.read_classified(a.scratch / "none" / r.region)).copy()
+        num = lambda col: pd.to_numeric(c[col], errors="coerce") if col in c else pd.Series(np.nan, index=c.index)  # noqa: E731
+        for col in list(c.columns):
+            if col.startswith("desi_legacy_surveys_dr10__") or col in QO.MAG_COLUMNS:
+                c[col] = pd.to_numeric(c[col], errors="coerce")
+        r_default = QO.r_mag(c)
+        zm = QO._ls_ab(c, "z")
+        r_observed = LB.observed(c, "r")
+        reach_prior = ~np.isfinite(r_default) & ~np.asarray(r_observed, bool) & np.isfinite(zm)
+        reach_knn = np.asarray(LB.z_only(c), bool)
+        c["reach_prior_z_qso"], c["reach_knn_imaged"] = reach_prior, reach_knn
+        c["reach_any"] = reach_prior | reach_knn
+        c["has_ls"] = c.get("catalogs", pd.Series("", index=c.index)).astype(str).str.contains("Legacy Surveys", regex=False)
+        c["arm"], c["region"] = r.arm, r.region
+        pop.append(c[["arm", "region", "ra", "dec", "primary_class", "has_ls", "reach_prior_z_qso", "reach_knn_imaged", "reach_any"]])
+        g = T[T.region == r.region]
+        if len(g):
+            i, sep = nearest(g.ra.values, g.dec.values, c.ra.values, c.dec.values)
+            sp.append(g.assign(has_ls=c.has_ls.values[i], reach_prior_z_qso=reach_prior[i], reach_knn_imaged=reach_knn[i], reach_any=(reach_prior | reach_knn)[i]))
+    P = pd.concat(pop, ignore_index=True)
+    S = pd.concat(sp, ignore_index=True)
+    rows = []
+    for arm, d in P.groupby("arm"):
+        rows.append(dict(arm=arm, kind="all objects", cls="all", n=len(d), n_with_ls_row=int(d.has_ls.sum()), reach_prior_z_qso=int(d.reach_prior_z_qso.sum()), reach_knn_imaged=int(d.reach_knn_imaged.sum()), reach_any=int(d.reach_any.sum())))
+        q = d[d.primary_class == "QSO"]
+        rows.append(dict(arm=arm, kind="default QSO labels", cls="QSO", n=len(q), n_with_ls_row=int(q.has_ls.sum()), reach_prior_z_qso=int(q.reach_prior_z_qso.sum()), reach_knn_imaged=int(q.reach_knn_imaged.sum()), reach_any=int(q.reach_any.sum())))
+    for (arm, cls), d in S.groupby(["arm", "truth"]):
+        rows.append(dict(arm=arm, kind="matched spectroscopic objects", cls=cls, n=len(d), n_with_ls_row=int(d.has_ls.sum()), reach_prior_z_qso=int(d.reach_prior_z_qso.sum()), reach_knn_imaged=int(d.reach_knn_imaged.sum()), reach_any=int(d.reach_any.sum())))
+    R = pd.DataFrame(rows)
+    R.to_csv(a.out / "candidate_reach.csv", index=False)
+    S.to_csv(a.out / "truth_objects_reach_flags.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_columns", 30):
+        print(R.to_string(index=False))
+    a.out = a.out / "reach"
+    RI.write_args(a, ("arms",), t0=t0)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -410,6 +473,10 @@ def main() -> int:
     sc.add_argument("--scratch", type=Path, required=True)
     sc.add_argument("--out", type=Path, required=True)
     sc.add_argument("--variants", nargs="+", default=["none", "ki_pzq"])
+    rc = sub.add_parser("reach")
+    rc.add_argument("--arms", type=Path, required=True)
+    rc.add_argument("--scratch", type=Path, required=True)
+    rc.add_argument("--out", type=Path, required=True)
     ex = sub.add_parser("explore")
     ex.add_argument("--arms", type=Path, required=True)
     ex.add_argument("--scratch", type=Path, required=True)
@@ -419,7 +486,7 @@ def main() -> int:
     s.add_argument("--tiles", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    return {"select": select, "collect": collect, "score": score, "explore": explore}[a.cmd](a)
+    return {"select": select, "collect": collect, "score": score, "explore": explore, "reach": reach}[a.cmd](a)
 
 
 if __name__ == "__main__":

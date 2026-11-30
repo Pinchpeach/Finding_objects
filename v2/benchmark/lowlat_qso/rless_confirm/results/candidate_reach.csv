@@ -1,0 +1,11 @@
+arm,kind,cls,n,n_with_ls_row,reach_prior_z_qso,reach_knn_imaged,reach_any
+A_rless,all objects,all,85334,67303,35710,6721,38468
+A_rless,default QSO labels,QSO,3054,3028,2790,499,2808
+B_control,all objects,all,111236,97309,346,8,348
+B_control,default QSO labels,QSO,428,409,14,0,14
+A_rless,matched spectroscopic objects,GALAXY,54,53,1,6,7
+A_rless,matched spectroscopic objects,QSO,10,9,0,1,1
+A_rless,matched spectroscopic objects,STAR,192,182,0,66,66
+B_control,matched spectroscopic objects,GALAXY,458,457,0,0,0
+B_control,matched spectroscopic objects,QSO,67,67,0,0,0
+B_control,matched spectroscopic objects,STAR,226,224,0,0,0

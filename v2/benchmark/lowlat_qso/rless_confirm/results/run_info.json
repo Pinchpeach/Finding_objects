@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "6474a5112af991205901d7d9952766954e4e2df5",
+  "commit": "3d75ec67161580c1d477d4134a2993d7580e6c95",
   "branch": "ccr-68f28268-l0opfu",
   "dirty": true,
-  "dirty_files": 2,
+  "dirty_files": 50,
   "env": {},
   "effective": {
     "POSERR_UNITS": "legacy",
@@ -13,8 +13,8 @@
     "LOWLAT_QSO": [],
     "LOWLAT_QSO_ABSB": 20.0
   },
-  "started_utc": "2026-11-30T18:01:51Z",
-  "finished_utc": "2026-11-30T18:02:30Z",
+  "started_utc": "2026-11-30T18:36:24Z",
+  "finished_utc": "2026-11-30T18:38:37Z",
   "status": "ok",
   "inputs": [
     {
@@ -35,5 +35,25 @@
     "rless_confirm/results"
   ],
   "python": "3.13.18",
-  "note": ""
+  "note": "",
+  "previous": [
+    {
+      "commit": "6474a5112af991205901d7d9952766954e4e2df5",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T18:01:51Z",
+      "finished_utc": "2026-11-30T18:02:30Z",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "mixed": true
 }
