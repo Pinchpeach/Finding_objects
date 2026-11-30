@@ -32,24 +32,29 @@ jobs:
       PROBE_RUN: ${{ inputs.probe_run || '46494872563' }}
       V2_CACHE: "0"
     steps:
-      - name: NED redshift flag definitions (About NED, database guide)
+      - name: NED redshift flag definitions (About NED, database guide), verbatim
         run: |
+          mkdir -p /tmp/cmp
           curl -sSL --max-time 60 "https://ned.ipac.caltech.edu/Documents/Guides/Database" -o about.html || { echo "fetch failed"; exit 0; }
           python3 - <<'PY'
           import html, re
           t = open("about.html", encoding="utf-8", errors="replace").read()
           t = re.sub(r"(?is)<(script|style).*?</\1>", " ", t)
-          t = html.unescape(re.sub(r"(?s)<[^>]+>", "\n", t))
+          # table cells and rows on one line each, so a code, its name and its description stay together
+          t = re.sub(r"(?i)</t[dh]>", " | ", t)
+          t = re.sub(r"(?i)</tr>|<br\s*/?>|</p>|</li>|</h\d>", "\n", t)
+          t = html.unescape(re.sub(r"(?s)<[^>]+>", "", t))
           lines = [re.sub(r"\s+", " ", l).strip() for l in t.splitlines()]
-          lines = [l for l in lines if l]
-          keys = re.compile(r"(?i)(redshift flag|technique|\bSPEC\b|\bPHOT\b|\b1LIN\b|\bmethod\b|z_qual|qualit|\bUN\b|unknown|\bLS\b|\b1L\b|\bSN\b|\bTO\b|\bMOD\b|photometric|spectroscopic)")
-          hits = [i for i, l in enumerate(lines) if keys.search(l)]
-          shown = set()
-          for i in hits:
-              for j in range(max(0, i - 1), min(len(lines), i + 2)):
-                  if j not in shown:
-                      shown.add(j)
-                      print(lines[j][:300])
+          lines = [l for l in lines if l.strip(" |")]
+          start = next((i for i, l in enumerate(lines) if "spectroscopic or photometric" in l), None)
+          if start is None:
+              print("redshift question not found on the page"); raise SystemExit(0)
+          # the redshift answer and the next answer (how the preferred redshift is chosen): up to the second following question
+          qs = [i for i, l in enumerate(lines) if i > start and l.startswith("Q:")]
+          end = qs[1] if len(qs) > 1 else min(len(lines), start + 120)
+          block = "\n".join(lines[start:end])
+          print(block)
+          open("/tmp/cmp/ned_redshift_flags_about_ned.txt", "w").write("https://ned.ipac.caltech.edu/Documents/Guides/Database\n\n" + block + "\n")
           PY
       - uses: actions/checkout@v4
         with: {path: code}
@@ -100,26 +105,49 @@ jobs:
           import numpy as np
           import pandas as pd
           COLS = ["primary_class", "classification_status", "primary_provenance", "classification_basis", "secondary_class", "subclass", "subclass_tags", "host_redshift"]
+          NED = ["ned__Object Name", "ned__Type", "ned__Redshift", "ned__Redshift Flag", "std_z_spec", "std_z_spec_source"]
           show = lambda x: "" if x is None or (isinstance(x, float) and x != x) else str(x)
-          total = {}
+          pd.set_option("display.width", 400); pd.set_option("display.max_colwidth", 90); pd.set_option("display.max_rows", 2000)
+          total, rows, audit = {}, [], []
+          def unit(c):
+              return np.c_[np.cos(c[:, 1]) * np.cos(c[:, 0]), np.cos(c[:, 1]) * np.sin(c[:, 0]), np.sin(c[:, 1])]
+          def flag_audit(field, side, C):
+              # NED redshift flag = technique letter + method (About NED): S spectroscopic, P photometric, M modelled, ... .
+              # Preprocess/units.py std_z_spec and Classifier/subclass.spectroscopic_z read an NED redshift as spectroscopic unless the flag
+              # contains PHOT or PZ, which NED's three-letter flags never do.
+              if "ned__Redshift" not in C:
+                  return
+              z = pd.to_numeric(C["ned__Redshift"], errors="coerce")
+              f = C.get("ned__Redshift Flag", pd.Series("", index=C.index)).map(show).str.strip().str.upper()
+              has = z.notna()
+              used = C.get("std_z_spec_source", pd.Series("", index=C.index)).map(show).eq("NED")
+              audit.append({"field": field, "side": side, "classified_rows": len(C), "ned_z": int(has.sum()),
+                            **{f"ned_z_flag_{k}": int((has & f.str[:1].eq(k)).sum()) for k in "SPMIU"},
+                            "ned_z_flag_blank": int((has & f.eq("")).sum()),
+                            "std_z_spec_from_ned": int(used.sum()),
+                            "std_z_spec_from_ned_flag_P": int((used & f.str[:1].eq("P")).sum()),
+                            "std_z_spec_from_ned_flag_not_S": int((used & ~f.str[:1].eq("S")).sum()),
+                            "flags_top": "; ".join(f"{k or '(blank)'} {v}" for k, v in f[has].value_counts().head(12).items())})
           for a in sorted(Path("/tmp/outA").iterdir()):
               b = Path("/tmp/outB") / a.name
               A, B = pd.read_csv(a / "objects_summary.csv", low_memory=False), pd.read_csv(b / "objects_summary.csv", low_memory=False)
+              CA, CB = pd.read_csv(a / "classified_objects.csv", low_memory=False), pd.read_csv(b / "classified_objects.csv", low_memory=False)
+              flag_audit(a.name, "stored (legacy NED)", CA); flag_audit(a.name, "N36.1 NED", CB)
+              na_ = {k: v for k, v in zip(CA["object_id"], CA.reindex(columns=NED).to_dict("records"))}
+              nb_ = {k: v for k, v in zip(CB["object_id"], CB.reindex(columns=NED).to_dict("records"))}
               # one-to-one by position: mutual nearest neighbours within 0.3 arcsec
-              ca = np.radians(A[["ra", "dec"]].to_numpy(float)); cb = np.radians(B[["ra", "dec"]].to_numpy(float))
-              def unit(c):
-                  return np.c_[np.cos(c[:, 1]) * np.cos(c[:, 0]), np.cos(c[:, 1]) * np.sin(c[:, 0]), np.sin(c[:, 1])]
-              ua, ub = unit(ca), unit(cb)
+              ua, ub = unit(np.radians(A[["ra", "dec"]].to_numpy(float))), unit(np.radians(B[["ra", "dec"]].to_numpy(float)))
               d = np.degrees(np.arccos(np.clip(ua @ ub.T, -1, 1))) * 3600
               ia, ib = d.argmin(axis=1), d.argmin(axis=0)
               pairs = [(i, j) for i, j in enumerate(ia) if ib[j] == i and d[i, j] <= 0.3]
               pa, pb = [i for i, _ in pairs], [j for _, j in pairs]
               M = A.iloc[pa].reset_index(drop=True).join(B.iloc[pb].reset_index(drop=True), rsuffix="_b")
-              print(f"\n== {a.name}: objects stored-NED {len(A)}, N36.1-NED {len(B)}, matched {len(M)}, only stored {len(A) - len(M)}, only N36.1 {len(B) - len(M)}")
+              print(f"\n== {a.name}: summary objects stored-NED {len(A)}, N36.1-NED {len(B)}, matched {len(M)}, only stored {len(A) - len(M)}, only N36.1 {len(B) - len(M)}; classified rows {len(CA)} / {len(CB)}")
               for name, X, idx in (("only stored", A, sorted(set(range(len(A))) - set(pa))), ("only N36.1", B, sorted(set(range(len(B))) - set(pb)))):
-                  for k in idx[:8]:
+                  for k in idx:
                       r = X.iloc[k]
-                      print(f"   {name}: {show(r.get('designation'))} {r.ra:.6f} {r.dec:.6f} {show(r.get('primary_class'))} | {show(r.get('catalogs'))[:80]}")
+                      rows.append({"field": a.name, "match": name, "designation": show(r.get("designation")), "ra": r.ra, "dec": r.dec,
+                                   "changed": "object present on one side only", **{f"{c}_stored" if name == "only stored" else f"{c}_n36": show(r.get(c)) for c in COLS}})
               for c in COLS:
                   if c not in M or c + "_b" not in M:
                       continue
@@ -128,8 +156,19 @@ jobs:
                   total[c] = total.get(c, 0) + int(diff.sum())
                   if diff.any():
                       print(f"   {c}: {int(diff.sum())} of {len(M)} changed")
-                      for txt, n in (x[diff] + "  ->  " + y[diff]).value_counts().head(12).items():
+                      for txt, n in (x[diff] + "  ->  " + y[diff]).value_counts().head(8).items():
                           print(f"      {n:4d}  {txt}")
+              for _, r in M.iterrows():
+                  ch = [c for c in COLS if c in M and show(r[c]) != show(r[c + "_b"])]
+                  if not ch:
+                      continue
+                  row = {"field": a.name, "match": "matched", "designation": show(r["designation"]), "ra": r["ra"], "dec": r["dec"], "changed": ",".join(ch)}
+                  for c in COLS:
+                      row[f"{c}_stored"], row[f"{c}_n36"] = show(r[c]), show(r[c + "_b"])
+                  for k in NED:
+                      row[f"{k}_stored"] = show(na_.get(r["object_id"], {}).get(k))
+                      row[f"{k}_n36"] = show(nb_.get(r["object_id_b"], {}).get(k))
+                  rows.append(row)
               lit_a = a / "literature_only_entries.csv"; lit_b = b / "literature_only_entries.csv"
               na = len(pd.read_csv(lit_a)) if lit_a.exists() and lit_a.stat().st_size else 0
               nb = len(pd.read_csv(lit_b)) if lit_b.exists() and lit_b.stat().st_size else 0
@@ -137,4 +176,23 @@ jobs:
               print("   primary classes stored:", A.primary_class.value_counts().to_dict())
               print("   primary classes N36.1: ", B.primary_class.value_counts().to_dict())
           print("\n== changes over the three fields:", total)
+          T = pd.DataFrame(rows)
+          T.to_csv("/tmp/cmp/per_object_changes.csv", index=False)
+          U = pd.DataFrame(audit)
+          U.to_csv("/tmp/cmp/ned_redshift_flag_audit.csv", index=False)
+          print("\n== NED redshift flag audit (classified rows; the first letter of the flag is NED's technique code)")
+          print(U.to_string(index=False))
+          if len(T):
+              core = ["field", "designation", "changed", "primary_class_stored", "primary_class_n36", "primary_provenance_stored", "primary_provenance_n36",
+                      "subclass_stored", "subclass_n36", "ned__Redshift_stored", "ned__Redshift Flag_stored", "ned__Redshift_n36", "ned__Redshift Flag_n36",
+                      "ned__Type_stored", "ned__Type_n36"]
+              print(f"\n== per-object changes ({len(T)} rows; all columns in the artifact per_object_changes.csv)")
+              print(T.reindex(columns=core).to_string(index=False))
           PY
+      - name: Keep the tables (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ned-pin-compare
+          path: /tmp/cmp/
+          retention-days: 30
