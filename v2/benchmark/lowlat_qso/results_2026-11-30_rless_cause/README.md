@@ -87,3 +87,14 @@ python dissect_rless_labels.py vtables  --out DIR --slim rless_confirm=rless_con
 python stand_in_offsets.py --cones … --arms … --out DIR
 ```
 `SCR/<task>/var/{none,ki_pzq}/<구역>/classified_objects.csv`와 `SCR/<task>/work/<구역>/raw`는 `v2/benchmark/_raw_transfer/`의 원자료에서 `ls_bands_variants.py classify`로 다시 만든다.
+
+## 9. `surveys2`와의 겹침 (계획 세션 요청: 2.64.0 기본값 묶음에 `surveys2 + lit_keep`가 들어가므로)
+`surveys2`(QSO 라벨은 서로 다른 탐사 둘 이상의 측정이 필요; 저위도 |b| < 20°에서만 작동)는 이 과제의 보정·확인 표본(|b| > 20°)에는 작동하지 않는다. 작동하는 곳에서 겹침을 재려고 과제 어의 저위도 LS 원뿔 14개(3′, 0.11 deg², |b| 10–20°; 원자료는 `eo/work`에 남아 있었다)를 **현재 코드(2.62.30 기본값: `surveys2` 꺼짐)**의 실제 파이프라인으로 여섯 번 분류했다(`lowlat_surveys2_overlap.csv`):
+| 변형 | QSO 라벨 | LS 행인데 r 없음 | 그 밖 | deg⁻² |
+|---|---|---|---|---|
+| 기본 | 113 | 83 | 30 | 1,028 |
+| 기본 + `surveys2` | 60 | 40 | 20 | 546 |
+| `pzr_rc` | 41 | 11 | 30 | 373 |
+| **`pzr_rc` + `surveys2`** | **31** | 11 | 20 | **282** |
+| `hold` / `hold + surveys2` | 40 / 35 | 15 / 15 | 25 / 20 | 364 / 318 |
+기본 QSO 라벨 113개 중 `surveys2`가 지우는 것 53개(전부 UNKNOWN), `pzr_rc`가 지우는 것 72개(GALAXY 61, UNKNOWN 6, STAR 5), **둘 다 지우는 것 43개**(`pzr_rc`가 지우는 72개의 60 %), 둘 중 하나만: `surveys2`만 10, `pzr_rc`만 29. 즉 겹치지만 대체 관계는 아니고 `pzr_rc`는 `surveys2`가 못 잡는 "탐사 둘이 있는데 r이 없는" 행을 GALAXY로 돌린다. 둘을 함께 쓴 뒤에도 31개(282 deg⁻²)가 남는다(r이 있는 행의 라벨 등). **2.64.0이 병합되면 그 기본값 위에서 `rchain_clean`·`prior_zr`·`hold_rless`를 한 번 더 재야 한다**: 이 표는 원뿔 14개·0.11 deg²의 좁은 표본이라 방향만 본 것이다.
