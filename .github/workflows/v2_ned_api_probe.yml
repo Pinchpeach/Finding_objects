@@ -7,6 +7,7 @@ name: v2 NED API probe (astroquery 0.4.11 vs 0.4.12)
 # rows, the columns and the values.  Nothing is committed; the comparison is in the log of the "compare" job.
 # It runs on a push of this file (workflow_dispatch needs the file on the default branch first).
 # Round 2: ned.fetch maps the N36.1 column names to the legacy ones (the first round failed with KeyError('DEC') on 0.4.12).
+# Round 3: crosstabs of the legacy Type against the N36.1 Phys Type and EM Region, and of the redshift flags, over the matched objects.
 on:
   workflow_dispatch:
   push:
@@ -136,6 +137,7 @@ jobs:
           import pandas as pd
           a, b = Path("ned_out/ned-0.4.11"), Path("ned_out/ned-0.4.12")
           ma, mb = (json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {} for d in (a, b))
+          pairs = []
           for name in sorted(set(ma) | set(mb)):
               x, y = ma.get(name, {}), mb.get(name, {})
               print(f"\n== {name}: rows 0.4.11={x.get('rows')} 0.4.12={y.get('rows')}; outside cone {x.get('outside_cone')} / {y.get('outside_cone')}; "
@@ -170,4 +172,24 @@ jobs:
                       if diff:
                           ex = j.loc[va.astype(str) != vb.astype(str), [c + "_a", c + "_b"]].head(3).values.tolist()
                           print(f"   {c}: {diff} of {len(j)} differ (text), e.g. {ex}")
+              j["cone"] = name
+              pairs.append(j)
+          if pairs:
+              P = pd.concat(pairs, ignore_index=True)
+              show = lambda x: "<empty>" if (x is None or (isinstance(x, float) and x != x) or str(x).strip() == "") else str(x).strip()
+              print("\n== legacy Type (0.4.11) x N36.1 Phys Type | EM Region (0.4.12), matched objects of all cones")
+              t = (P["Type_a"].map(show) + "  ->  " + P["Type_b"].map(show) + " | " + (P["EM Region_b"] if "EM Region_b" in P else P.get("EM Region", pd.Series("", index=P.index))).map(show))
+              print(t.value_counts().head(60).to_string())
+              print("\n== legacy Redshift Flag x N36.1 z flag")
+              print((P["Redshift Flag_a"].map(repr) + "  ->  " + P["Redshift Flag_b"].map(repr)).value_counts().head(30).to_string())
+              print("\n== N36.1 EM Region values (all 0.4.12 rows)")
+              allb = pd.concat([pd.read_csv(f, low_memory=False) for f in sorted(b.glob("*.csv"))], ignore_index=True)
+              print(allb["EM Region"].map(show).value_counts().head(30).to_string())
+              print("\n== N36.1 Type (Phys Type) values (all 0.4.12 rows)")
+              print(allb["Type"].map(show).value_counts().head(30).to_string())
+              print("\n== N36.1 z flag values (all 0.4.12 rows)")
+              print(allb["Redshift Flag"].map(repr).value_counts().head(20).to_string())
+              both = P["Redshift_a"].notna() & P["Redshift_b"].notna()
+              dz = (pd.to_numeric(P.loc[both, "Redshift_a"], errors="coerce") - pd.to_numeric(P.loc[both, "Redshift_b"], errors="coerce")).abs()
+              print(f"\n== Redshift: both present {int(both.sum())}, |dz| > 1e-4: {int((dz > 1e-4).sum())}; only legacy {int((P.Redshift_a.notna() & P.Redshift_b.isna()).sum())}; only N36.1 {int((P.Redshift_a.isna() & P.Redshift_b.notna()).sum())}")
           PY
