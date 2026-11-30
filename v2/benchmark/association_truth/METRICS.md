@@ -65,6 +65,20 @@
 4. 같은 정답(COSMOS2020)에 대한 비교만 한다. 정답 자체의 위치·플럭스 오차는 변형 사이의 차이에는 대부분 상쇄되지만 절대값의 근거는 아니다.
 5. 새 지표는 이 문서에 정의와 "앵커/고른 객체에 속는가"를 먼저 적은 뒤 쓴다.
 
+## 6. 출력 좌표를 바꾸는 변형 (`V2_OBJECT_POSITION=best`, 2.62.13 검토)
+
+출력 좌표 스위치는 1단계의 표(`source_association.csv`)를 건드리지 않고, 최종 표(`classified_objects.csv`, `objects_summary.csv`)의 `ra`·`dec`만 바꾼다(`object_position.py`). 그래서 이 문서의 지표는 둘로 나뉜다.
+
+| 무엇을 읽나 | 지표 | 출력 좌표가 바뀌면 |
+|---|---|---|
+| 1단계 표(`measure_field`) | `right_object`, `wrong_object`, `unidentified`, `shared`, `displaced`, `shifted_any_pct`, 병합, 그리고 참고 열 전부 | **그대로**(`test_object_position.py`의 `test_the_association_metrics_do_not_see_the_printed_position`) |
+| 최종 표의 `ra`·`dec` | `pick`, `exists`, `every`, `exists_both_near`, 조각(`fragments`, `objects_summary.csv`), 위치 잔차 | **움직인다**: 깊은 COSMOS 26개 영역에서 `pick` +661, `exists` +2,680, 라벨은 0개 바뀜(`WORK_REPORT_2026-11-28g.md`) |
+
+규칙:
+1. `best`를 켠 실행과 끈 실행은 **`pick`·`exists`·`every`·조각으로 비교하지 않는다.** 그 차이는 정답 원천 근처에 객체가 오고 가는 것(위치의 효과)이지 라벨의 효과가 아니다.
+2. 라벨 효과는 `exists_both_near`로 보고, 위치 효과는 위치 잔차로 본다.
+3. 연관 변형을 비교할 때는 두 실행의 출력 좌표 모드가 같아야 한다(둘 다 `anchor` 또는 둘 다 `best`). 그래야 위 둘째 줄의 읽기가 연관의 효과만 담는다.
+
 ## 5. 정의가 바뀌면 같은 변형이 어떻게 달라 보이는가 (깊은 COSMOS 26개 영역 실측, `results_2026-11-28d/`, AllWISE 기본값 대비; **잠정**: 2.62.10 검토 전의 T(O) 대체 규칙(앵커 위치)으로 잰 값, 1절)
 
 | 변형 | 옛 읽기 | 앵커 무관 읽기 | 무슨 일인가 |
