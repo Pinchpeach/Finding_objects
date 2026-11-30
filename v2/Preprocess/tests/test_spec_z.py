@@ -68,7 +68,7 @@ def _table():
         ("sdss_ok", 0.10, 0, nan, nan, nan, nan, 0.11, "SLS"),
         ("sdss_warned", 0.20, 4, 0.21, 0, 100.0, nan, nan, ""),  # falls through to DESI with warnings
         ("desi_warned", nan, nan, 0.30, 4, 100.0, nan, 0.31, "PUN"),  # nothing secure with ned+warnings
-        ("desi_low_dchi2", nan, nan, 0.40, 0, 9.0, 0.41, nan, ""),  # falls through to LAMOST
+        ("desi_low_dchi2", nan, nan, 0.40, 0, 9.0, 0.41, nan, ""),  # ZWARN = 0 is enough (no DELTACHI2 cut; see spec_z.py)
         ("ned_spec", nan, nan, nan, nan, nan, nan, 0.50, "S1L"),
         ("ned_phot", nan, nan, nan, nan, nan, nan, 0.60, "PUN"),
         ("ned_uncertain", nan, nan, nan, nan, nan, nan, 0.70, "SUN?"),
@@ -86,7 +86,7 @@ EXPECTED = {
          "ned_phot": 0.60, "ned_uncertain": 0.70, "ned_unknown": 0.80, "none": None},
     "ned": {"sdss_ok": 0.10, "sdss_warned": 0.20, "desi_warned": 0.30, "desi_low_dchi2": 0.40, "ned_spec": 0.50,
             "ned_phot": None, "ned_uncertain": None, "ned_unknown": None, "none": None},
-    "secure": {"sdss_ok": 0.10, "sdss_warned": 0.21, "desi_warned": None, "desi_low_dchi2": 0.41, "ned_spec": 0.50,
+    "secure": {"sdss_ok": 0.10, "sdss_warned": 0.21, "desi_warned": None, "desi_low_dchi2": 0.40, "ned_spec": 0.50,
                "ned_phot": None, "ned_uncertain": None, "ned_unknown": None, "none": None},
 }  # fmt: skip
 
@@ -109,7 +109,7 @@ def test_units_subclass_and_host_groups_agree(mode, monkeypatch):
             assert (None if hz is None else round(hz, 6)) == want[name], (mode, name, hz)
     # sources
     if mode == "secure":
-        assert h.loc["sdss_warned", "std_z_spec_source"] == "DESI" and h.loc["desi_low_dchi2", "std_z_spec_source"] == "LAMOST"
+        assert h.loc["sdss_warned", "std_z_spec_source"] == "DESI" and h.loc["desi_low_dchi2", "std_z_spec_source"] == "DESI"
 
 
 def test_host_groups_default_is_unchanged_and_simbad_only_leaves_with_its_token(monkeypatch):
@@ -159,5 +159,5 @@ def test_an_inherited_survey_redshift_brings_its_warning_under_the_warnings_corr
     out = table()
     hg._inherit(out)
     assert out.loc[0, "sdss_dr18_spectroscopy__z"] == 0.05 and out.loc[0, "sdss_dr18_spectroscopy__zwarning"] == 0.0
-    assert out.loc[0, "desi_dr1_spectroscopy__ZWARN"] == 0.0 and out.loc[0, "desi_dr1_spectroscopy__delChi2"] == 300.0
+    assert out.loc[0, "desi_dr1_spectroscopy__ZWARN"] == 0.0
     assert spec_z.row_spec_z(out.loc[0].to_dict(), frozenset({"warnings"})) == (0.05, "SDSS")

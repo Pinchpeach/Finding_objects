@@ -21,8 +21,7 @@ The 2.62.30 survey of every such place found two more of the same kind:
 
 * SDSS ``zwarning`` != 0 and DESI ``ZWARN`` != 0 redshifts enter ``std_z_spec`` and the host test unchecked, although
   the pipeline already treats such spectra as less reliable for their *class* (Stage 3, 03_extract_features.py:
-  SDSS ZWARNING = 0 -> 1.0 else 0.5, Bolton et al. 2012, AJ 144, 144; DESI ZWARN = 0 and DELTACHI2 >= 25 -> 1.0,
-  the DR1 reliable-redshift cut, DESI Collaboration 2025, arXiv:2503.14745);
+  SDSS ZWARNING = 0 -> 1.0 else 0.5, Bolton et al. 2012, AJ 144, 144);
 * ``host_groups`` takes SIMBAD ``rvz_redshift``, whose method (spectroscopic or photometric) the collector does not
   carry; ``subclass.spectroscopic_z`` has excluded it since it gave impossible luminosities in COSMOS.
 
@@ -32,8 +31,18 @@ The 2.62.30 survey of every such place found two more of the same kind:
   like a pipeline warning: the authors themselves call the value uncertain, and a warned SDSS/DESI redshift is not a
   secure one either (``warnings``).  P stays available as a photometric redshift (``ned_photometric``) but is never
   spectroscopic evidence.
-* ``warnings``: SDSS redshifts need ``zwarning`` == 0, DESI redshifts ``ZWARN`` == 0 and ``DELTACHI2`` >= 25 (the
-  Stage-3 reliability definitions above).  LAMOST carries no per-redshift warning in the collected columns: unchanged.
+* ``warnings``: SDSS redshifts need ``zwarning`` == 0 (Bolton et al. 2012: the ZWARNING bitmask flags a redshift the
+  pipeline could not determine confidently), DESI redshifts ``ZWARN`` == 0.  DESI's own words (literature-excerpts.yml,
+  .github/literature/spec_z_2026-11-30.json): "a value of ZWARN=0 indicates that there are no known problems with either
+  the input spectroscopic data nor with the corresponding redshift fit" (DR1, arXiv:2503.14745), and "Most analyses
+  should require ZWARN==0 to obtain good quality results, which implicitly include the requirement that DELTACHI2 > 9"
+  (EDR, arXiv:2306.06308).  Purer samples use per-tracer cuts (DESI 2024 II, arXiv:2411.12020): BGS "ZWARN==0,
+  Delta chi2 > 40", LRG Delta chi2 > 15, ELG "log10(S[OII]) + 0.2 log10(Delta chi2) > 0.9", QSO a Redrock, MgII or
+  QuasarNET identification.  The collected DESI columns carry neither the target class bits nor the [OII] S/N, so no
+  per-tracer cut can be applied; a single DELTACHI2 cut (the earlier draft took 25, which DR1 only quotes as "5 sigma
+  better than the next best fit") would drop good high-z ELG redshifts whose [OII] doublet is the only feature
+  (Raichoor et al. 2023) and is not a DESI recommendation.  ZWARN == 0 is.  LAMOST carries no per-redshift warning in
+  the collected columns: unchanged.
 * ``simbad``: host_groups no longer takes SIMBAD ``rvz_redshift`` (method unknown), as subclass already does not.
 * ``secure``: all three.
 """
@@ -50,7 +59,6 @@ ENV = "V2_SPEC_Z"
 TOKENS = ("ned", "warnings", "simbad")
 ALIASES = {"secure": TOKENS, "legacy": ()}
 C_KMS = 299792.458
-DESI_MIN_DELTACHI2 = 25.0
 
 
 def options(raw: str | None = None) -> frozenset:
@@ -110,11 +118,10 @@ def sdss_ok(zwarning, opts=None) -> bool:
     return _num(zwarning) == 0.0
 
 
-def desi_ok(zwarn, deltachi2, opts=None) -> bool:
+def desi_ok(zwarn, opts=None) -> bool:
     if "warnings" not in (options() if opts is None else opts):
         return True
-    d = _num(deltachi2)
-    return _num(zwarn) == 0.0 and d is not None and d >= DESI_MIN_DELTACHI2
+    return _num(zwarn) == 0.0
 
 
 def survey_ok_masks(df: pd.DataFrame, opts=None) -> tuple[pd.Series, pd.Series]:
@@ -127,9 +134,7 @@ def survey_ok_masks(df: pd.DataFrame, opts=None) -> tuple[pd.Series, pd.Series]:
     def col(name):
         return pd.to_numeric(df[name], errors="coerce") if name in df else pd.Series(np.nan, index=df.index)
 
-    sd = col("sdss_dr18_spectroscopy__zwarning").eq(0)
-    de = col("desi_dr1_spectroscopy__ZWARN").eq(0) & col("desi_dr1_spectroscopy__delChi2").ge(DESI_MIN_DELTACHI2)
-    return sd, de
+    return col("sdss_dr18_spectroscopy__zwarning").eq(0), col("desi_dr1_spectroscopy__ZWARN").eq(0)
 
 
 def row_spec_z(row, opts=None):
@@ -141,7 +146,7 @@ def row_spec_z(row, opts=None):
     if z is not None and sdss_ok(get("sdss_dr18_spectroscopy__zwarning"), opts):
         return z, "SDSS"
     z = _num(get("desi_dr1_spectroscopy__z"))
-    if z is not None and desi_ok(get("desi_dr1_spectroscopy__ZWARN"), get("desi_dr1_spectroscopy__delChi2"), opts):
+    if z is not None and desi_ok(get("desi_dr1_spectroscopy__ZWARN"), opts):
         return z, "DESI"
     z = _num(get("lamost_dr_catalog__z"))
     if z is not None:

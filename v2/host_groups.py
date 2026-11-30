@@ -238,7 +238,7 @@ INHERITED = (
 # columns (Preprocess/spec_z.py), so an inherited redshift brings them along from the same member row.
 Z_WARNINGS = {
     "sdss_dr18_spectroscopy__z": ("sdss_dr18_spectroscopy__zwarning",),
-    "desi_dr1_spectroscopy__z": ("desi_dr1_spectroscopy__ZWARN", "desi_dr1_spectroscopy__delChi2"),
+    "desi_dr1_spectroscopy__z": ("desi_dr1_spectroscopy__ZWARN",),
 }
 
 

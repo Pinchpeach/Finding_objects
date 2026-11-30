@@ -7,7 +7,7 @@ name: v2 NED pin comparison (legacy NED vs N36.1 on the practical fields)
 # (ned.fetch with its N36.1 column mapping).  The objects are matched one-to-one by position and every change of primary class, status,
 # provenance, basis, secondary class, subclass, subclass tags and host redshift is printed.  It also prints NED's own definitions of the redshift
 # flag codes (About NED, database guide) for the open question of photometric NED redshifts read as spectroscopic.  Nothing is committed.
-# 2.62.30: every field is classified under V2_SPEC_Z = (default), ned, secure (Preprocess/spec_z.py), so the effect of the redshift-flag
+# 2.62.30: every field is classified under V2_SPEC_Z = (default), ned, "ned,warnings", secure (Preprocess/spec_z.py), so the effect of the redshift-flag
 # fix alone (stored NED, default vs ned) and the N36.1 content difference after the fix (ned, stored vs N36.1) are measured apart.
 on:
   workflow_dispatch:
@@ -98,9 +98,9 @@ jobs:
             )
             echo "$name: stored NED rows $(($(wc -l < /tmp/A/$name/$field/$(basename $nedB)) - 1)), N36.1 rows $(($(wc -l < $nedB) - 1))"
             # 2.62.30: each NED answer under three readings of "spectroscopic redshift" (V2_SPEC_Z: default, ned, secure)
-            for mode in legacy ned secure; do
+            for mode in legacy ned ned_warnings secure; do
               for side in A B; do
-                V2_SPEC_Z=$([ $mode = legacy ] && echo "" || echo $mode) python -u code/v2/pipeline.py --raw-dir "/tmp/$side/$name/$field" \
+                V2_SPEC_Z=$(case $mode in legacy) echo "";; ned_warnings) echo "ned,warnings";; *) echo $mode;; esac) python -u code/v2/pipeline.py --raw-dir "/tmp/$side/$name/$field" \
                   --work "/tmp/out_${side}_${mode}/$name" 2>&1 | grep -E "^\[pipeline\] [0-9]+ objects" | tail -1 | sed "s/^/$side $mode: /"
               done
             done
@@ -178,14 +178,16 @@ jobs:
                   print(f"   primary classes {tag_b}:", B.primary_class.value_counts().to_dict())
           rows, totals, audit = [], {}, []
           for side, nm in (("A", "stored NED"), ("B", "N36.1 NED")):
-              for mode in ("legacy", "ned", "secure"):
+              for mode in ("legacy", "ned", "ned_warnings", "secure"):
                   for a in sorted(Path(f"/tmp/out_{side}_{mode}").iterdir()):
                       flag_audit(a.name, f"{nm}, V2_SPEC_Z={mode}", pd.read_csv(a / "classified_objects.csv", low_memory=False), audit)
           PAIRS = [
               ("N36.1 content, old reading (2.62.29)", "/tmp/out_A_legacy", "/tmp/out_B_legacy", "stored", "N36.1"),
               ("fix alone (ned), stored NED", "/tmp/out_A_legacy", "/tmp/out_A_ned", "legacy", "ned"),
+              ("ned + warnings, stored NED", "/tmp/out_A_legacy", "/tmp/out_A_ned_warnings", "legacy", "ned,warnings"),
               ("all corrections (secure), stored NED", "/tmp/out_A_legacy", "/tmp/out_A_secure", "legacy", "secure"),
               ("N36.1 content after the fix (ned)", "/tmp/out_A_ned", "/tmp/out_B_ned", "stored", "N36.1"),
+              ("N36.1 content after ned + warnings", "/tmp/out_A_ned_warnings", "/tmp/out_B_ned_warnings", "stored", "N36.1"),
               ("N36.1 content after all corrections (secure)", "/tmp/out_A_secure", "/tmp/out_B_secure", "stored", "N36.1"),
           ]
           for p in PAIRS:
