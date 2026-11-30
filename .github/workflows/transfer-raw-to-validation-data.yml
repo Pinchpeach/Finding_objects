@@ -62,7 +62,9 @@ jobs:
           from pathlib import Path
           d = Path("src/v2/benchmark/_raw_transfer") / os.environ["TASK"]
           MANIFESTS = ("SHA256SUMS", "README.md", "README.txt", "README")
-          files = {str(f.relative_to(d)): f for f in sorted(d.rglob("*")) if f.is_file() and f.name not in MANIFESTS}
+          # only the manifests at the task root are read, so only they are exempt; a README in a subfolder is a data file and is checked
+          # (Codex review of 2.62.28)
+          files = {str(f.relative_to(d)): f for f in sorted(d.rglob("*")) if f.is_file() and str(f.relative_to(d)) not in MANIFESTS}
           # Each manifest line is read as one entry: exactly one 64-hex SHA-256 and exactly one token equal to a file's full path relative to
           # the task folder (backticks, quotes, a leading "*" or "./" stripped).  A basename alone matches only a file at the top of the folder,
           # so two files of the same name in different subfolders cannot take each other's hash (Codex review of 2.62.28).
