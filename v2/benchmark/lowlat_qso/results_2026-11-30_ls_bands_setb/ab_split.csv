@@ -1,0 +1,11 @@
+group,variant,n,acc,qso_labels,true_qso,qso_precision,qso_recall,labels_changed,probs_changed,qso_prior_changed,mcnemar_p,only_variant_right,only_base_right
+all,base,3428,99.096,56,50,85.71,96.0,,,,,,
+all,lsbki_pzq,3428,99.096,56,50,85.71,96.0,0.0,47.0,0.0,1.0,0.0,0.0
+r_observed,base,1746,99.026,48,43,85.42,95.35,,,,,,
+r_observed,lsbki_pzq,1746,99.026,48,43,85.42,95.35,0.0,0.0,0.0,1.0,0.0,0.0
+no_r_imaging (incl. z_only),base,268,98.134,5,4,80.0,100.0,,,,,,
+no_r_imaging (incl. z_only),lsbki_pzq,268,98.134,5,4,80.0,100.0,0.0,47.0,0.0,1.0,0.0,0.0
+no_r_imaging_z_only,base,47,100.0,0,0,,,,,,,,
+no_r_imaging_z_only,lsbki_pzq,47,100.0,0,0,,,0.0,47.0,0.0,1.0,0.0,0.0
+no_ls_row,base,1414,99.364,3,3,100.0,100.0,,,,,,
+no_ls_row,lsbki_pzq,1414,99.364,3,3,100.0,100.0,0.0,0.0,0.0,1.0,0.0,0.0

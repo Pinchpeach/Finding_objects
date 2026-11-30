@@ -96,6 +96,17 @@ Z_ONLY_MIN_MAG = 20.0
 OTHER_BAND_SNR = 3.0
 
 
+Z_ONLY_REASON = (
+    "Legacy Surveys z only (r measured but not detected), no other survey: in COSMOS most such "
+    "sources have no COSMOS2020 counterpart, likely noise or a piece of another object"
+)
+Z_ONLY_REASON_INDEPENDENT = (
+    "Legacy Surveys z only (r measured but not detected, or g, r, i not observed), no other survey "
+    "(AllWISE counts as the same WISE imaging): in COSMOS most such "
+    "sources have no COSMOS2020 counterpart, likely noise or a piece of another object"
+)
+
+
 def _ls_bands():
     import importlib.util as ilu
     from pathlib import Path as _P
@@ -146,11 +157,9 @@ def apply(out: pd.DataFrame) -> pd.DataFrame:
         out.loc[z, "classification_status"] = "UNCONFIRMED"
         if "primary_provenance" in out:
             out.loc[z, "primary_provenance"] = "NONE"
-        out.loc[z, "unknown_reason"] = (
-            "Legacy Surveys z only (r measured but not detected, or g, r, i not observed), no other survey "
-            "(AllWISE counts as the same WISE imaging): in COSMOS most such "
-            "sources have no COSMOS2020 counterpart, likely noise or a piece of another object"
-        )
+        # the reason names the rule that held the row: with V2_LS_BANDS=zonly_independent also the unobserved g, r, i and the AllWISE pair; without it the
+        # text of 2.55.0, so that the default output stays byte-identical (review of 2.62.22: the new text had reached 56 default COSMOS objects)
+        out.loc[z, "unknown_reason"] = Z_ONLY_REASON_INDEPENDENT if "zonly_independent" in _ls_bands().options() else Z_ONLY_REASON
     f = flag(out)
     if not f.any():
         return out

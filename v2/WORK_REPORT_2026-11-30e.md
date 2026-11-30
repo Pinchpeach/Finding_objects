@@ -61,3 +61,42 @@
 8. **`prior_z`는 문헌에 근거가 없다**(z 등급 퀘이사 수 밀도 문헌 없음): 후보의 `prior_z_qso`는 QSO 사전의 r 자리에 z를 넣은 경험적 대용이고, 저위도 보정·확인 두 곳 외에는 확인하지 않았다.
 9. **프로그램별(DECaLS / DES / DELVE) 지도와 은하면 실사용 1′ 영역의 비율은 없다.**
 10. **일반화**: 후보는 저위도 LS 원뿔 14개에서 정하고 확인 20개에서 한 번 확인했으며, 고위도 영향은 24개 원뿔의 라벨 수 변화(정답 없음)로만 봤다. 하늘 전체에 적용할 근거는 세트 C와 같은 독립 표본이 필요하다(세트 C는 이 변형으로 돌리지 않았다; 밴드 다 있는 영역이라 변화 0이 예상된다 — 예측일 뿐).
+
+## 검토와 병합 (2.62.22, PR #116)
+
+검토 세션의 요청: 스위치를 끈 출력이 옛 코드와 같은지 실사용 3개 영역의 1단계·분류 출력에서 바이트 비교를 한 번 한다(작업 세션은 하지 않았다).
+
+**방법**:
+- 원자료: 2026-11-28 실사용 탐침 46104914883의 세 영역 원자료(`validation-data` 가지의 `practical_probe/46104914883/`). NGC 4522 2′, COSMOS 2′, 은면 l=30° b=−2° 1′이다.
+- 옛 코드: main 2.62.21(dd45658)의 작업 트리.
+- 새 코드: 이 판(main + 이 과제의 파일).
+- 두 코드로 `python v2/pipeline.py --raw-dir … --work …`를 돌렸다. 환경 변수는 비웠다(`env -i`, `V2_*` 없음).
+- 출력 파일 11개를 바이트로 비교했다.
+
+**결과**:
+
+| 영역 | 같은 파일 | 다른 파일 |
+|---|---|---|
+| NGC 4522 | 10 | `pipeline_summary.csv`(단계 초만) |
+| COSMOS(처음) | 8 | `classified_objects.csv`, `objects_summary.csv`(`unknown_reason` 56개), `pipeline_summary.csv` |
+| COSMOS(고친 뒤) | 10 | `pipeline_summary.csv`(단계 초만) |
+| 은면 | 10 | `pipeline_summary.csv`(단계 초만) |
+
+**검토에서 고친 것**:
+- `detection_quality.apply`의 z-only 보류 이유 문구를 이 과제가 스위치와 상관없이 바꿨다("…or g, r, i not observed… AllWISE counts as the same WISE imaging"). 그래서 스위치를 끈 COSMOS에서 56개 천체의 `unknown_reason` 글이 바뀌었다. 라벨은 같다.
+- 새 문구는 `zonly_independent`의 규칙을 말하므로, 그 스위치가 켜졌을 때만 쓴다(`Z_ONLY_REASON_INDEPENDENT`). 꺼져 있으면 2.55.0의 문구(`Z_ONLY_REASON`)다.
+- 시험 `test_the_reason_of_a_held_z_only_row_is_the_2_55_0_text_unless_the_switch_is_on`은 고치기 전 코드에서 실패한다.
+- 고친 뒤 세 영역 모두 `pipeline_summary.csv`의 단계 초 말고는 바이트 단위로 같다.
+
+**이 판에 넣지 않은 것**:
+- 작업 세션 가지에는 과제 처(거성)의 측정 전 준비가 함께 있었다: `Classifier/axes/physical.py`의 `V2_GIANT_EVIDENCE=teff_colour`, `benchmark/giants/`, 시험.
+- 이 과제의 보고서와 CHANGELOG 행이 다루지 않고, 생산 코드(`physical.py`)를 바꾸므로 2.62.22에서 뺐다. 처의 판(2.62.23 후보)에서 따로 검토한다.
+- 그래서 전체 시험은 840개 통과다. 작업 세션의 842에서 처의 시험 5개가 빠지고, 위의 이유 문구 시험 1개와 아래 Codex 고침의 시험 2개가 더해졌다. `ci_test_inventory.csv`: 존재 844 = CI 844.
+
+**작은 지적(고치지 않음)**: `ls_bands.py`의 `prior_z` 설명은 "어느 탐사에도 r 등급이 없을 때"라고 쓴다. 그런데 `faint_class_prior.r_magnitude`(`prior_z`, `prior_z_sg`)는 원래 LS r만 읽으므로, PS1 r이 있고 LS r이 관측되지 않은 행에도 z를 넣는다. 후보 `prior_z_qso`는 여러 탐사의 r을 보는 `qso_options.r_mag`만 바꾸므로 해당하지 않는다.
+
+**Codex 검토(병합 전, P2 넷, 모두 고침)**: 자세한 것은 `benchmark/lowlat_qso/results_2026-11-30_ls_bands/README.md`의 마지막 절에 있다. 각 고침에는 고치기 전 코드에서 실패하는 시험이 있다(①은 다시 만든 표).
+1. `ls_dr10_band_map.py`는 `none`을 `no_r`에 이어 한 번 더 뺐다. `samples_by_pattern.csv`의 `other`를 다시 만들었다(저위도 보정 0 → 3 등).
+2. `ls_bands_variants.py tables`는 부모에 묶인 성분 행도 천체로 셌다. 이제 최상위 천체만 센다. **커밋된 변형 표(보정·확인·마스크·고위도·COSMOS 1–9)는 고치기 전에 센 것이다.** 원뿔의 분류 출력이 저장소에 없어서 여기서 다시 세지 못했다. 작업 세션이 고친 도구로 다시 세야 한다. 인용된 46 → 17, 51 → 15 등은 모든 행의 수다.
+3. `faint_class_prior.r_magnitude`의 `prior_z`·`prior_z_sg`는 다른 탐사(Gaia G, PS1 r, SDSS r)가 재는 천체에도 z를 넣었다. 설명대로 그 천체는 r 없이 둔다. 위 "작은 지적"과 같다. `prior_z`, `prior_z_sg`, `all3` 표는 고치기 전에 잰 것이다. 후보의 `prior_z_qso`는 해당하지 않는다.
+4. `ls_bands_coarse.py`가 읽는 예측 파일 이름을 평가 도구가 실제로 쓰는 이름으로 고쳤다. 커밋된 결과(test 분할)는 영향이 없다.

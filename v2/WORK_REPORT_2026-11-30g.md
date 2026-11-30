@@ -1,6 +1,6 @@
 # 작업 보고서 2026-11-30g — 과제 터: r이 없는 LS DR10 브릭의 분광 정답으로 후보 확인
 
-버전 제안 **2.62.24 (PATCH)**: 측정 도구(`benchmark/lowlat_qso/rless_confirm.py`)와 결과만 더했고 분류 코드와 기본값은 그대로다. 사전 등록 `benchmark/lowlat_qso/PREREG_RLESS_CONFIRM_2026-11-30.md`(수집 전 커밋 6474a51), 결과 `benchmark/lowlat_qso/rless_confirm/results/README.md`. 이 보고서는 **왜 그렇게 짰는지**를 적는다.
+버전 제안 **2.62.25 (PATCH)**: 측정 도구(`benchmark/lowlat_qso/rless_confirm.py`)와 결과만 더했고 분류 코드와 기본값은 그대로다. 사전 등록 `benchmark/lowlat_qso/PREREG_RLESS_CONFIRM_2026-11-30.md`(수집 전 커밋 6474a51), 결과 `benchmark/lowlat_qso/rless_confirm/results/README.md`. 이 보고서는 **왜 그렇게 짰는지**를 적는다.
 
 ## 0. 내가 이해한 요청
 후보 `knn_imaged,prior_z_qso`는 사후 토큰과 사후 타이브레이크로 골랐고 정답이 있는 독립 확인이 없었다(METRICS 규칙 10). 그래서 ① 수집 전에 표본 규칙·판정·채택 기준·후보 하나·예측을 커밋하고 ② r이 있는 브릭에서 같은 수를 뽑아 후보가 거기서 아무것도 바꾸지 않음을 정답으로 확인하고 ③ 분광 목록은 정답에만 쓰고 분류 입력에서는 뺀 채(블라인드) ④ 한 번 수집하고 ⑤ 표본이 작으면 그대로 적는다. 다른 조합은 참고로만. 기본값은 안 바꾼다.

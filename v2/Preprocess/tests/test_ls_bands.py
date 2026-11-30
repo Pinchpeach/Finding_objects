@@ -190,3 +190,56 @@ def test_default_behaviour_of_every_changed_function_is_the_old_one():
     d["primary_class"], d["classification_status"] = "QSO", "CLASSIFIED"
     out = DQ.apply(d)
     assert out["primary_class"].tolist() == ["QSO", "QSO", "UNKNOWN"]  # only the 2.55.0 row (r observed, undetected) is held without the switch
+
+
+def test_the_reason_of_a_held_z_only_row_is_the_2_55_0_text_unless_the_switch_is_on(monkeypatch):
+    """Review of 2.62.22: the new reason text had reached the default output (56 COSMOS objects of the practical-use field); the default keeps
+    the 2.55.0 text byte for byte, and only V2_LS_BANDS=zonly_independent, whose rule the new text describes, writes it."""
+    d = ls_rows()
+    d["primary_class"], d["classification_status"] = "QSO", "CLASSIFIED"
+    monkeypatch.delenv("V2_LS_BANDS", raising=False)
+    out = DQ.apply(d)
+    assert out.loc[out.primary_class == "UNKNOWN", "unknown_reason"].tolist() == [
+        "Legacy Surveys z only (r measured but not detected), no other survey: in COSMOS most such "
+        "sources have no COSMOS2020 counterpart, likely noise or a piece of another object"
+    ]
+    monkeypatch.setenv("V2_LS_BANDS", "zonly_independent")
+    on = DQ.apply(d)
+    assert set(on.loc[on.primary_class == "UNKNOWN", "unknown_reason"]) == {DQ.Z_ONLY_REASON_INDEPENDENT}
+
+
+def test_prior_z_in_the_faint_star_galaxy_prior_leaves_an_object_another_survey_measures(monkeypatch):
+    """Codex review of 2.62.22: ``faint_class_prior.r_magnitude`` gave the z stand-in also to an object that Gaia, PS1 or SDSS measures; the switch
+    is for an r that no survey has, so such an object keeps no r (a neutral faint prior), as without the switch."""
+    d = ls_rows()
+    d[FCP.R_COLUMN] = [22.5 - 2.5 * math.log10(4.0), np.nan, np.nan]
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z_sg")
+    r = FCP.r_magnitude(d)
+    assert math.isclose(r[1], 22.5 - 2.5 * math.log10(0.5), abs_tol=1e-9)  # row 1: r not observed, no other survey -> z stands in
+    d[FCP.OTHER_BRIGHT[0]] = [np.nan, 20.0, np.nan]  # row 1 now has a Gaia G
+    assert np.isnan(FCP.r_magnitude(d)[1])
+    monkeypatch.delenv("V2_LS_BANDS")
+    assert np.isnan(FCP.r_magnitude(d)[1])  # the same as without the switch
+
+
+def test_the_variant_tables_count_the_independent_objects_only(tmp_path):
+    """Codex review of 2.62.22: a component grouped under a parent keeps its row and its class in classified_objects.csv; the variant tables count
+    the top-level objects, as dissect_ls_cones.top_level, score_lowlat_qso and faint_cost.py do."""
+    import argparse
+    import sys as _sys
+
+    _sys.path.insert(0, str(V2 / "benchmark" / "lowlat_qso"))
+    _sys.path.insert(0, str(V2 / "benchmark"))
+    VAR = _load("benchmark/lowlat_qso/ls_bands_variants.py", "ls_bands_variants_t")
+    pd.DataFrame({"name": ["c1"], "ra": [10.0], "dec": [-40.0]}).to_csv(tmp_path / "fields.csv", index=False)
+    rows = {"none": ["QSO", "STAR", "QSO"], "knn_imaged": ["STAR", "STAR", "STAR"]}  # the third row is a component of the first
+    for v, cls in rows.items():
+        (tmp_path / "scr" / v / "c1").mkdir(parents=True)
+        pd.DataFrame({"object_id": ["a", "b", "c"], "ra": [10.0, 10.001, 10.0001], "dec": [-40.0, -40.0, -40.0], "primary_class": cls,
+                      "parent_object_id": [None, None, "a"]}).to_csv(tmp_path / "scr" / v / "c1" / "classified_objects.csv", index=False)  # fmt: skip
+    a = argparse.Namespace(regions=tmp_path / "fields.csv", names=["c1"], scratch=tmp_path / "scr", variants=["none", "knn_imaged"], truth=None,
+                           out=tmp_path / "out", tag="")  # fmt: skip
+    VAR.tables(a)
+    t = pd.read_csv(tmp_path / "out" / "variants_total.csv").set_index("variant")
+    assert t.loc["none", "objects"] == 2 and t.loc["none", "qso_labels_not_sample"] == 1  # the QSO component is not an object
+    assert t.loc["knn_imaged", "objects_changed_vs_no_switch"] == 1 and t.loc["knn_imaged", "qso_lost"] == 1

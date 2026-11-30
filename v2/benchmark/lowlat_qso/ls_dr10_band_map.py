@@ -229,7 +229,8 @@ def lookup(df: pd.DataFrame, sets: list[tuple[str, pd.DataFrame]], out: Path) ->
                 no_r=int(s[inside].no_r.sum()),
                 z_only=int(pat.get("z", 0)),
                 none=int(pat.get("none", 0)),
-                other=int(k - complete - int(((sub.in_dr10_south) & (sub.pattern == "grz")).sum()) - sub.no_r.sum() - pat.get("none", 0)),
+                # ``none`` is a pattern without r, so it is already in ``no_r`` (Codex review of 2.62.22: subtracting it again undercounted ``other``)
+                other=int(k - complete - int(((sub.in_dr10_south) & (sub.pattern == "grz")).sum()) - sub.no_r.sum()),
                 no_r_pct_of_inside=round(100 * float(sub.no_r.mean()), 2) if k else np.nan,
                 z_only_pct_of_inside=round(100 * float((sub.pattern == "z").mean()), 2) if k else np.nan,
             )

@@ -96,7 +96,9 @@ def tables(a) -> int:
         ref = {}
         for v in a.variants:
             rad = float(fields.at[name, "r"]) if "r" in fields.columns else 3.0
-            c = pd.read_csv(a.scratch / v / name / "classified_objects.csv", low_memory=False)
+            # the independent objects only: a component grouped under a parent keeps its row and its class (Codex review of 2.62.22; the same rule as
+            # dissect_ls_cones.top_level, score_lowlat_qso.score_regions and faint_cost.py).  The tables committed with 2.62.22 were counted before this.
+            c = D.top_level(pd.read_csv(a.scratch / v / name / "classified_objects.csv", low_memory=False))
             ids = D.sample_ids(c, truth, ra, dec, rad) if truth is not None else set()
             is_sample = c.object_id.astype(str).isin(ids)
             qso = c.primary_class == "QSO"

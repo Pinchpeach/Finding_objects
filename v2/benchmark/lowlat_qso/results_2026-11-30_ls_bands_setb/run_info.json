@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "commit": "ec809e48a3973d659e2aeb01b03fc5ec50a490a6",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T17:49:26Z",
+  "finished_utc": "2026-11-30T17:49:27Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/experiments/ls_bands_setb/truth_probs_base.csv.gz",
+      "kind": "file",
+      "sha256": "db9bf92b8021a3db99c774d3981faa0180e3476b1ac7f16cc93b11e433fd9bcc",
+      "size": 419421
+    },
+    {
+      "path": "v2/benchmark/experiments/ls_bands_setb/truth_probs_lsbki_pzq.csv.gz",
+      "kind": "file",
+      "sha256": "66699fb42240fc5cc7bb5fee3dbe82c0f9ffccf92a5baacc87cc0b78e80271ef",
+      "size": 419427
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/ls_bands_ab_split.py",
+    "--exp",
+    "v2/benchmark/experiments/ls_bands_setb",
+    "--base",
+    "base",
+    "--variant",
+    "lsbki_pzq",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-11-30_ls_bands_setb"
+  ],
+  "python": "3.13.18",
+  "note": "set B A/B of V2_LS_BANDS split by Legacy Surveys imaging: base vs lsbki_pzq",
+  "previous": [
+    {
+      "commit": "42e46f7b4cab73ba0efbd94dc3ff09d867f7264f",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T17:49:14Z",
+      "finished_utc": "2026-11-30T17:49:15Z",
+      "status": "ok",
+      "note": "set B A/B of V2_LS_BANDS split by Legacy Surveys imaging: base vs lsbki_pzq"
+    }
+  ],
+  "mixed": true
+}

@@ -117,7 +117,8 @@ def r_magnitude(df: pd.DataFrame) -> np.ndarray:
         n_r = num(LS + "flux_ivar_r")
         with np.errstate(divide="ignore", invalid="ignore"):
             zobs = np.where(fz > 0, 22.5 - 2.5 * np.log10(fz), np.nan)
-        r = np.where(np.isfinite(r) | (n_r > 0), r, zobs)
+        # only where no survey measures the object (Gaia G, PS1 r, SDSS r: ``seen_elsewhere``), as the switch says (Codex review of 2.62.22)
+        r = np.where(np.isfinite(r) | (n_r > 0) | seen_elsewhere, r, zobs)
     return r
 
 

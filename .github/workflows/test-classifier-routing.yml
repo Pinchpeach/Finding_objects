@@ -1,5 +1,9 @@
 name: Test Classifier Routing
 on:
+  # 2.62.24 (workflow audit): also every Monday after the cross-validation run (04:41 UTC), a few minutes apart so that the
+  # weekly runs do not ask the same archives at once (no external request); a path-filtered run alone let a broken smoke go unseen for weeks
+  schedule:
+    - cron: '23 5 * * 1'
   workflow_dispatch:
   push:
     paths:
