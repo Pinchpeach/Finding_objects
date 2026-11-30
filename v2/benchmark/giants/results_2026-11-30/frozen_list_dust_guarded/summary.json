@@ -1,0 +1,11 @@
+{
+ "label": "Pdust_guarded",
+ "objects": 453,
+ "reproduced_class": 0.4900662251655629,
+ "reproduced_status": 0.05077262693156733,
+ "not_run": 0,
+ "red_giant_share_by_class": {
+  "AGB": 0.96,
+  "RGB": 0.9901
+ }
+}
