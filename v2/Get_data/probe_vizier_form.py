@@ -36,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -90,7 +91,12 @@ def same_rows(a: pd.DataFrame | None, b: pd.DataFrame | None) -> bool:
 def _run_logged(form: str, cmd: list, out: Path, **env_extra) -> float:
     """``cmd`` with ``V2_VIZIER_FORM=form``, the cache off and every request logged into ``out/run.log``; the wall seconds."""
     out.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, V2_VIZIER_FORM=form, V2_CACHE="0", V2_HTTP_LOG="1", **env_extra)
+    # astroquery's own disk cache is keyed by astroquery's request (with the mini form, whatever throttle then sends): a run after another would
+    # get the first form's answers without asking (collect_star_gaia asks with cache=True first; the first paths probe, 46424038098, read the
+    # mini run's batches back in the plain run: 0 requests in 1.7 s).  Every run gets an empty astropy cache of its own (XDG_CACHE_HOME).
+    xdg = Path(tempfile.mkdtemp(prefix=f"vf_{form}_"))
+    (xdg / "astropy").mkdir()
+    env = dict(os.environ, V2_VIZIER_FORM=form, V2_CACHE="0", V2_HTTP_LOG="1", XDG_CACHE_HOME=str(xdg), **env_extra)
     t0 = time.monotonic()
     with open(out / "run.log", "w") as log:
         r = subprocess.run([sys.executable, "-u", *map(str, cmd)], env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -144,22 +150,29 @@ def batch_worker(out: Path, n: int) -> int:
     return 0
 
 
+BATCH_IGNORE = ("gaia_service",)  # the mirror that answered ("VizieR I/355/gaiadr3 <host>"): may differ between runs whatever the form
+
+
 def compare_paths(mini: Path, plain: Path, what: str) -> pd.DataFrame:
-    """One row per part of a path (each real-sample object, each batch part): identical without ``REAL_IGNORE``, rows of each form, and the
-    run's requests, confirmations and wall seconds on the path's first row."""
+    """One row per part of a path (each real-sample object, each batch part): identical without the path's ignored columns (``REAL_IGNORE``,
+    ``BATCH_IGNORE``), rows of each form, the columns that differ, and for the batches the services that answered and whether any row came
+    from astroquery's cache (then the comparison says nothing about the form)."""
     if what == "real_samples":
-        a, b = (pd.read_csv(d / "real_sample_validation.csv", dtype=str, keep_default_na=False).drop(columns=list(REAL_IGNORE), errors="ignore")
-                for d in (mini, plain))  # fmt: skip
-        key = "name"
+        a, b = (pd.read_csv(d / "real_sample_validation.csv", dtype=str, keep_default_na=False) for d in (mini, plain))
+        key, ignore = "name", REAL_IGNORE
     else:
         a, b = (pd.read_csv(d / "batch_rows.csv", dtype=str, keep_default_na=False) for d in (mini, plain))
-        key = "part"
+        key, ignore = "part", BATCH_IGNORE
     out = []
     for k in sorted(set(a[key]) | set(b[key])):
         x, y = a[a[key] == k], b[b[key] == k]
         diff = [c for c in a.columns if c in b.columns and sorted(x[c]) != sorted(y[c])] if len(x) == len(y) else ["rows"]
-        out.append(dict(path=what, part=k, identical=same_rows(x.reset_index(drop=True), y.reset_index(drop=True)), rows_mini=len(x), rows_plain=len(y),
-                        differing=",".join(diff)))  # fmt: skip
+        same = same_rows(*(f.drop(columns=list(ignore), errors="ignore").reset_index(drop=True) for f in (x, y)))
+        r = dict(path=what, part=k, identical=same, rows_mini=len(x), rows_plain=len(y), differing=",".join(diff))
+        if "gaia_service" in a.columns:
+            r["services_mini"], r["services_plain"] = (",".join(sorted(set(f.gaia_service))) for f in (x, y))
+            r["from_cache"] = bool(x.gaia_service.str.contains("astroquery cache").any() or y.gaia_service.str.contains("astroquery cache").any())
+        out.append(r)
     return pd.DataFrame(out)
 
 

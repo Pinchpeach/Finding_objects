@@ -71,12 +71,43 @@ def test_the_real_samples_are_compared_without_simbads_error_text(tmp_path):
     assert c.loc["GD 71", "identical"] and not c.loc["RR Lyr", "identical"] and c.loc["RR Lyr", "differing"] == "blind_class"
 
 
-def test_the_batch_rows_are_compared_part_by_part(tmp_path):
-    rows = pd.DataFrame({"benchmark_id": ["a", "b", "c"], "source_id": ["1", "2", "3"], "angDist": ["0.1", "0.2", "0.3"], "part": ["x", "x", "y_moved"]})
+def test_the_batch_rows_are_compared_part_by_part_whichever_mirror_answered(tmp_path):
+    rows = pd.DataFrame({"benchmark_id": ["a", "b", "c"], "source_id": ["1", "2", "3"], "angDist": ["0.1", "0.2", "0.3"], "part": ["x", "x", "y_moved"],
+                         "gaia_service": ["VizieR I/355/gaiadr3 vizier.idia.ac.za"] * 3})  # fmt: skip
     for form in ("mini", "plain"):
         (tmp_path / form).mkdir()
     rows.to_csv(tmp_path / "mini" / "batch_rows.csv", index=False)
-    rows.iloc[[2, 1]].to_csv(tmp_path / "plain" / "batch_rows.csv", index=False)  # another order, row a of x missing
+    # another order, row a of x missing, another mirror
+    rows.iloc[[2, 1]].assign(gaia_service="VizieR I/355/gaiadr3 vizier.cfa.harvard.edu").to_csv(tmp_path / "plain" / "batch_rows.csv", index=False)
     c = P.compare_paths(tmp_path / "mini", tmp_path / "plain", "batch").set_index("part")
-    assert c.loc["y_moved", "identical"] and not c.loc["x", "identical"] and c.loc["x", "differing"] == "rows"
+    assert c.loc["y_moved", "identical"] and c.loc["y_moved", "differing"] == "gaia_service" and not c.loc["y_moved", "from_cache"]
+    assert not c.loc["x", "identical"] and c.loc["x", "differing"] == "rows"
     assert (c.rows_mini.to_dict(), c.rows_plain.to_dict()) == ({"x": 2, "y_moved": 1}, {"x": 1, "y_moved": 1})
+    assert c.loc["y_moved", "services_plain"] == "VizieR I/355/gaiadr3 vizier.cfa.harvard.edu"
+
+
+def test_batch_rows_read_back_from_astroquerys_cache_are_flagged(tmp_path):
+    """The first paths probe (46424038098): the plain run read the mini run's batches from astroquery's disk cache (0 requests)."""
+    rows = pd.DataFrame({"benchmark_id": ["a"], "source_id": ["1"], "part": ["x"], "gaia_service": ["VizieR I/355/gaiadr3 vizier.idia.ac.za"]})
+    for form in ("mini", "plain"):
+        (tmp_path / form).mkdir()
+    rows.to_csv(tmp_path / "mini" / "batch_rows.csv", index=False)
+    rows.assign(gaia_service="VizieR I/355/gaiadr3 astroquery cache").to_csv(tmp_path / "plain" / "batch_rows.csv", index=False)
+    assert P.compare_paths(tmp_path / "mini", tmp_path / "plain", "batch").from_cache.all()
+
+
+def test_every_run_gets_an_empty_astropy_cache_of_its_own(tmp_path, monkeypatch):
+    seen = []
+
+    class Done:
+        returncode = 0
+
+    def run(cmd, env, stdout, stderr):
+        seen.append(env["XDG_CACHE_HOME"])
+        assert (Path(env["XDG_CACHE_HOME"]) / "astropy").is_dir() and not any((Path(env["XDG_CACHE_HOME"]) / "astropy").iterdir())
+        return Done()
+
+    monkeypatch.setattr(P.subprocess, "run", run)
+    P._run_logged("mini", ["x.py"], tmp_path / "a")
+    P._run_logged("plain", ["x.py"], tmp_path / "b")
+    assert len(set(seen)) == 2
