@@ -110,7 +110,7 @@ def test_a_push_run_carries_the_pulsar_and_sn_rows_over_and_says_so(tmp_path):
     s = A.aggregate(_shards(tmp_path, "a", [_row("PN1")]), _truth_dir(tmp_path), tmp_path / "o", True, "push111", previous=prev, previous_status=st,
                     excluded=("compact|PULSAR", "phenomenon|SN"))  # fmt: skip
     assert s["status"] == "OK" and s["changed_objects"] == 0  # the classes left out are not "removed"
-    assert s["carried_over"] == {"classes": ["compact|PULSAR", "phenomenon|SN"], "rows": 2, "from_source_commit": "full999"}
+    assert s["carried_over"] == {"classes": ["compact|PULSAR", "phenomenon|SN"], "rows": 2, "from_source_commit": "full999", "code_sha256": None}
     assert s["compared_rows"] == 1  # the carried rows are not compared (they would count as unchanged), their number is apart
     p = pd.read_csv(tmp_path / "o" / "independent_truth_predictions.csv")
     assert sorted(p.truth_id) == ["J1", "PN1", "SN1"]
@@ -190,6 +190,38 @@ def test_the_same_code_with_other_predictions_is_drifted_and_other_code_is_chang
     unknown = A.aggregate(_shards(tmp_path, "d", rows), _truth_dir(tmp_path), tmp_path / "o4", True, previous=prev_unknown, previous_status=st_unknown, code_hash="c0de")
     assert unknown["status"] == "CHANGED" and unknown["code_compared"] == "unknown"
     assert "code same (c0de -> c0de)" in A.summary_md(same)
+
+
+def test_a_change_of_carried_classes_is_weighed_against_the_code_that_computed_them(tmp_path):
+    """Codex review of 2.62.19: a code change merged by a push run (PULSAR carried over from the run of code H1) then a weekly run of the same new
+    code H2.  The weekly run's PULSAR change was made by H2, not by the archives: CHANGED, not DRIFTED.  A change of a class the push run did
+    compute (PN) under the same H2 is still drift."""
+    psr = lambda pred="PULSAR": _row("J1", "compact", "PULSAR", pred)  # noqa: E731
+    full = [_row("PN1"), psr()]
+    prev, st = _previous(tmp_path, full, commit="full_h1", code="h1")
+    push = A.aggregate(_shards(tmp_path, "push", [_row("PN1")]), _truth_dir(tmp_path), tmp_path / "o_push", True, "push_h2", previous=prev, previous_status=st,
+                       excluded=("compact|PULSAR",), code_hash="h2")  # fmt: skip
+    assert push["status"] == "OK" and push["code_compared"] == "different"
+    assert push["carried_over"]["code_sha256"] == "h1" and push["carried_over"]["from_source_commit"] == "full_h1"
+    # a second push run of h2 carries them again: still the code that computed them
+    p_push = pd.read_csv(tmp_path / "o_push" / "independent_truth_predictions.csv").to_dict("records")
+    prev2, st2 = _previous(tmp_path, p_push, commit="push_h2", carried=push["carried_over"], code="h2")
+    push2 = A.aggregate(_shards(tmp_path, "push2", [_row("PN1")]), _truth_dir(tmp_path), tmp_path / "o_push2", True, "push2_h2", previous=prev2,
+                        previous_status=st2, excluded=("compact|PULSAR",), code_hash="h2")  # fmt: skip
+    assert push2["carried_over"]["code_sha256"] == "h1"
+    # the weekly run of h2: the PULSAR prediction that h2 makes differs from h1's
+    prev3, st3 = _previous(tmp_path, p_push, commit="push2_h2", carried=push2["carried_over"], code="h2")
+    weekly = A.aggregate(_shards(tmp_path, "weekly", [_row("PN1"), psr("UNKNOWN")]), _truth_dir(tmp_path), tmp_path / "o_weekly", True, "weekly_h2",
+                         previous=prev3, previous_status=st3, code_hash="h2")  # fmt: skip
+    assert weekly["status"] == "CHANGED" and weekly["code_compared"] == "same" and weekly["drifted_objects"] == 0
+    assert weekly["code_compared_carried"] == {"classes": ["compact|PULSAR"], "code_sha256": "h1", "compared": "different"}
+    ch = pd.read_csv(tmp_path / "o_weekly" / "changed_objects.csv")
+    assert list(ch.truth_id) == ["J1"] and list(ch.code_compared) == ["different"]
+    assert "weighed against the code that computed them (h1: different)" in A.summary_md(weekly)
+    # the same weekly run with PN changed too: PN was computed by h2 in the push run, so that change is drift and the run is DRIFTED
+    drift = A.aggregate(_shards(tmp_path, "weekly2", [_row("PN1", pred="UNKNOWN"), psr("UNKNOWN")]), _truth_dir(tmp_path), tmp_path / "o_weekly2", True,
+                        "weekly2_h2", previous=prev3, previous_status=st3, code_hash="h2")  # fmt: skip
+    assert drift["status"] == "DRIFTED" and drift["drifted_objects"] == 1 and drift["changed_objects"] == 2
 
 
 def test_the_code_hash_follows_the_code_not_the_tests_the_products_or_the_docs(tmp_path):

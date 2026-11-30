@@ -43,10 +43,10 @@
 
 ### 1.3 시험
 
-`Classifier/tests/test_cross_validation_changes.py`에 시험 14개가 있다. 다루는 것:
+`Classifier/tests/test_cross_validation_changes.py`에 시험 15개가 있다. 다루는 것:
 
 - 정렬, OK / CHANGED, DEGRADED 우선, 추가·삭제 객체, 수치와 플래그 비교
-- 가져온 행: 비교하지 않음, 출처 유지
+- 가져온 행: 비교하지 않음, 출처와 코드 해시 유지, 다음 실행에서 그 클래스의 변화를 그 코드와 비교(2.5)
 - 요약, CLI
 - 워크플로의 샤드 스크립트를 push / dispatch / schedule로 실제 실행
 - 커밋 조건
@@ -104,6 +104,11 @@
   - 가져온 행은 비교하지 않는다. 비교하면 "바뀌지 않음" 500개로 세어져 검사한 척이 된다(검토 결정 4).
   - 비교한 행 수(`compared_rows`)와 가져온 행 수는 따로 적는다.
   - 가져온 행의 출처는 그 행을 실제로 계산한 실행의 커밋이다. 두 번 가져와도 바뀌지 않는다(1.1 표의 실행 2).
+  - **가져온 행을 계산한 코드의 해시도 남긴다**(Codex 검토, PR #113).
+    - 문제: 코드를 바꾼 push 실행(H1 → H2)이 PULSAR 행(H1이 계산)을 가져오며 상태에 H2만 적었다. 그러면 다음 주간 실행(같은 H2)은 PULSAR를 처음으로 H2로 계산하는데, 그 변화를 "같은 코드"로 읽어 DRIFTED로 막는다. 정당한 분류기 변경이 사람의 수용을 기다리게 된다.
+    - 고침: `carried_over.code_sha256`에 그 행을 계산한 코드의 해시를 적는다(두 번 가져와도 처음 계산한 코드). 다음 실행은 앞 실행이 가져온 클래스의 변화를 그 해시와 비교한다(`code_compared_carried`). 바뀐 객체마다 `code_compared`를 `changed_objects.csv`에 적는다.
+    - 상태: 같은 코드에서 바뀐 객체가 하나라도 있으면 DRIFTED다(`drifted_objects`). 그런 객체가 없고, 모든 변화가 다른 코드나 모르는 코드에서 왔을 때만 CHANGED다. 그래서 같은 주간 실행에서 새 코드로 처음 계산한 PULSAR 변화(CHANGED)와 PN의 보관소 변화(DRIFTED)가 섞이면, 보수적으로 DRIFTED다.
+    - 시험: H1 전체 실행 → H2 push 두 번(가져온 행의 해시 H1 유지) → H2 주간 실행. PULSAR만 바뀌면 CHANGED, PN도 바뀌면 DRIFTED. 고치기 전 코드로는 이 시험이 실패한다.
 - **대가**: PULSAR·SN만 건드리는 분류기 변경은 다음 주간 실행(월 04:41 UTC)이나 릴리스 전 dispatch 실행까지 잡히지 않는다. 그런 PR에서는 dispatch 실행을 한 번 돌린다(기준선 보고서 4절 3).
 - **기록**: 보고서·요약·커밋 메시지에 "PULSAR·SN 빠짐"과 가져온 행 수가 남는다.
 

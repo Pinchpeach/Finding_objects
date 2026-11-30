@@ -22,7 +22,10 @@ share measured on the frozen list also makes the run DEGRADED (``--write-baselin
   ``--summary-md`` writes a summary for the workflow page;
 * ``--exclude "compact|PULSAR phenomenon|SN"``: classes this run did not validate (a push run leaves out the two slow shards).  Their rows are
   carried over from ``--previous`` unchanged, the status names them (``carried_over``) and the report says "PULSAR·SN 빠짐".  Carried rows
-  are not compared (they would count as "unchanged"): ``compared_rows`` and ``carried_over.rows`` are reported apart.
+  are not compared (they would count as "unchanged"): ``compared_rows`` and ``carried_over.rows`` are reported apart.  ``carried_over.code_sha256``
+  is the hash of the code that computed them (kept when they are carried again), and the next run weighs a change of those classes against
+  it (``code_compared_carried``; per object ``code_compared`` in ``changed_objects.csv``): a run is DRIFTED when any object changed under the
+  same code (``drifted_objects``), CHANGED when every change came from other or unknown code.
 """
 
 from __future__ import annotations
@@ -111,11 +114,14 @@ def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_com
     carried = prev[cls(prev).isin(excluded)] if prev is not None and excluded else None
     status["excluded_classes"] = list(excluded)
     status["carried_over"] = None
+    prev_carried = (prev_status.get("carried_over") or {}) if prev is not None else {}
     if excluded:
-        before = (prev_status.get("carried_over") or {}) if prev_status else {}
-        # rows carried twice keep the commit of the run that really computed them
-        origin = before.get("from_source_commit") if set(excluded) <= set(before.get("classes") or []) else prev_status.get("source_commit")
-        status["carried_over"] = dict(classes=list(excluded), rows=0 if carried is None else int(len(carried)), from_source_commit=origin)
+        # rows carried twice keep the commit and the code hash of the run that really computed them (Codex review of 2.62.19: the code hash of
+        # this run would make the next full run read a change of the carried classes, made by this run's code, as drift)
+        again = set(excluded) <= set(prev_carried.get("classes") or [])
+        origin = prev_carried.get("from_source_commit") if again else prev_status.get("source_commit")
+        origin_code = prev_carried.get("code_sha256") if again else prev_status.get("code_sha256")
+        status["carried_over"] = dict(classes=list(excluded), rows=0 if carried is None else int(len(carried)), from_source_commit=origin, code_sha256=origin_code)
     # object by object against the committed run, on the classes this run validated
     compared = prev[~cls(prev).isin(excluded)] if prev is not None else None
     changes = val.compare_predictions(compared, rows) if compared is not None else val.compare_predictions(None, rows)
@@ -124,11 +130,25 @@ def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_com
     status["compared_rows"] = 0 if compared is None else int(len(compared))
     status["changed_objects"] = int(len(changes))
     status["code_sha256"] = code_hash
-    before = prev_status.get("code_sha256") if prev is not None else None
-    status["code_compared"] = "unknown" if not (before and code_hash) else ("same" if before == code_hash else "different")
+
+    def code_vs(before):
+        return "unknown" if not (before and code_hash) else ("same" if before == code_hash else "different")
+
+    status["code_compared"] = code_vs(prev_status.get("code_sha256") if prev is not None else None)
+    # the rows the compared run carried over were computed by older code: a change of those classes is weighed against that code's hash
+    carried_before = set(prev_carried.get("classes") or [])
+    status["code_compared_carried"] = dict(classes=sorted(carried_before), code_sha256=prev_carried.get("code_sha256"),
+                                           compared=code_vs(prev_carried.get("code_sha256"))) if carried_before else None  # fmt: skip
+    if len(changes):
+        key = changes["axis"].astype(str) + "|" + changes["truth_class"].astype(str)
+        changes["code_compared"] = [status["code_compared_carried"]["compared"] if k in carried_before else status["code_compared"] for k in key]
+    else:
+        changes["code_compared"] = pd.Series(dtype=str)
+    # objects that changed under the same code: the archives answered otherwise
+    status["drifted_objects"] = int((changes["code_compared"] == "same").sum())
     if status["status"] == "OK" and len(changes):
-        # the same code with other predictions: the archives answered otherwise (not committed); other or unknown code: the new reference
-        status["status"] = "DRIFTED" if status["code_compared"] == "same" else "CHANGED"
+        # any change under the same code: DRIFTED (not committed); every change under other or unknown code: CHANGED (the new reference)
+        status["status"] = "DRIFTED" if status["drifted_objects"] else "CHANGED"
     report_rows = pd.concat([rows, carried], ignore_index=True) if carried is not None and len(carried) else rows
     out.mkdir(parents=True, exist_ok=True)
     val.write_report(report_rows, out, status, changes)
@@ -155,7 +175,12 @@ def summary_md(status: dict, limit: int = 30) -> str:
         lines.append(f"- coverage below the baseline: {[(d['class'], d['baseline'], d['observed']) for d in status['coverage_drops']]}")
     if status.get("carried_over"):
         c = status["carried_over"]
-        lines.append(f"- **{'·'.join(x.split('|')[1] for x in c['classes'])} 빠짐** (a push run): {c['rows']} rows carried over from {str(c.get('from_source_commit') or '?')[:12]}")
+        lines.append(f"- **{'·'.join(x.split('|')[1] for x in c['classes'])} 빠짐** (a push run): {c['rows']} rows carried over from {str(c.get('from_source_commit') or '?')[:12]}"
+                     f" (code {str(c.get('code_sha256') or '?')[:12]})")
+    if status.get("code_compared_carried") and status.get("changed_objects"):
+        cc = status["code_compared_carried"]
+        lines.append(f"- {'·'.join(x.split('|')[1] for x in cc['classes'])} were carried over in the compared run: their changes are weighed against the code "
+                     f"that computed them ({str(cc.get('code_sha256') or '?')[:12]}: {cc['compared']}); {status.get('drifted_objects', 0)} object(s) changed under the same code")
     ch = status.get("_changes")
     if ch is not None and len(ch):
         lines += ["", "| axis | class | truth id | change | columns | old | new |", "|---|---|---|---|---|---|---|"]
