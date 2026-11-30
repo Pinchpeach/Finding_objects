@@ -32,3 +32,23 @@ RGB 203 중 98, AGB 250 중 143이 UNKNOWN(`STAR_LIKE_NO_VALIDATED_PHYSICAL_STAT
 |---|---|---|
 | D8 | (P)에서 UNKNOWN으로 남는 천체 중 **`LUM_III_TEFF_MISSING`이 60 % 이상**(그 천체들은 CMD 길로는 거성인데 Teff만 없다) | 60 % 미만 |
 | D9 | (P)에서 `LUM_III_TEFF_MISSING` 천체의 (BP−RP)₀는 **모두 1.0 이상**(붉은 거성의 색; 파란 거성은 없다)이라, Teff 대신 색을 쓰는 변형이 같은 천체를 맞게 거성으로 부른다 | 1.0 미만의 천체가 5 % 넘게 있음 |
+
+## 변형 `teff_colour` 예측 (측정 전에 씀; 2026-11-30 오후)
+
+**이미 본 것(공개).** ① 보정 표본에서 **스위치 없는 기준(V0)**: APOGEE RG(`RG`, III이고 APOGEE Teff < 5500 K) 4,854개 중 3,620개(**74.6 %**)가 `RED_GIANT`, 상태는 `RED_GIANT_GAIA_CMD` 3,180, `RED_GIANT_GAIA_LOGG` 409, GSP-Spec 7, LAMOST 24, **`INSUFFICIENT_PHYSICAL_EVIDENCE` 1,234**; 색·밝기를 맞춘 왜성 대조군 779개 중 4개(**0.51 %**; 전체 왜성 2,910개 중 7개 0.24 %); HOT_GIANT 27개 0개; SUBGIANT 152개 중 72개(47.4 %); Suh AGB_O 5,301 + AGB_C 3,575는 **전부 `INSUFFICIENT_PHYSICAL_EVIDENCE`**(0개). ② 진단 (P) 구성: 453개가 `CLASSIFIED_CMD` 346, `CLASSIFIED_FLAME` 12, **`LUM_III_TEFF_MISSING` 82**(AGB 50, RGB 32), `TEFF_GE_5500` 7, `OFFSET_GT_3ARCSEC` 3, `PLX_SNR_LT_5` 3; 이것은 정답 목록 위의 관찰이고 **변형을 만든 동기**다. ③ **연기 시험(smoke)**: 거친 벤치마크 Gaia 8,782행에서 스위치를 켠 `RED_GIANT` 라벨이 바뀐 행은 0개였다(`leakage_coarse.py`를 한 번 돌려 줄 끝의 표를 봤다). 변형을 정답 목록 453개에 돌리지는 **않았다**; 보정 표본에도 **돌리지 않았다**.
+
+**변형.** `V2_GIANT_EVIDENCE=teff_colour`(기본 꺼짐): 광도 계급이 III인데 Teff가 없는 별은 (BP−RP)₀로부터 Mucciarelli+2021 식 1·표 1(거성; 색 0.33–1.81, σ 83 K)의 Teff를 쓰고 같은 `Teff < 5500 K` 검사를 한다(`axes/physical.py`). 색이 0.33 미만이면 추정 없음, 1.81 초과는 1.81의 값.
+
+| # | 예측 (보정 표본, `evaluate_calibration.py`) | 틀리는 조건 |
+|---|---|---|
+| V1 | APOGEE RG 중 `RED_GIANT`: V0의 74.6 %에서 **88–97 %**로 오른다(INSUFFICIENT 1,234개의 **절반 이상**을 새로 부름; 다음 이유가 지배하므로: 광도 계급은 CMD가 이미 III인데 GSP-Phot Teff가 없음) | 범위 밖 |
+| V2 | 색·밝기 맞춘 왜성 대조군 779개: `RED_GIANT` **1.0 % 이하**(V0 0.51 %에서 +0.5 %p 이하). 새로 부르는 것은 광도 계급이 III인 별뿐이라서 | 1.0 % 초과 |
+| V3 | HOT_GIANT 27개 중 `RED_GIANT` **5개 이하**(V0 0) | 6개 이상 |
+| V4 | SUBGIANT 152개 중 `RED_GIANT` 비율 증가 **15 %p 이하**(V0 47.4 %; 이 부류는 정답이 III가 아니므로 증가는 오염으로 센다) | 15 %p 초과 |
+| V5 | Suh 8,876개: `RED_GIANT` **0개**(변화 없음; 이 행들은 광도 계급 III를 내는 입력이 없다) | 1개 이상 |
+| V6 | 거친 벤치마크 Gaia 행(별·QSO·은하 8,782): 라벨이 바뀐 행 **0**(연기 시험과 같음; 이것은 이미 본 결과를 다시 적은 것이라 예측이 아니라 기록) | — |
+| V7 | **정답 목록 453개를 한 번**(생산에 가까운 (P) 구성, 스위치 켬): `LUM_III_TEFF_MISSING` 82개 중 **90 % 이상**(74개 이상)이 `RED_GIANT`으로 바뀌어 전체 `RED_GIANT` 비율이 RGB 82.8 % → **96 % 이상**, AGB 76.0 % → **92 % 이상**; 색이 모든 천체에 있어 (BP−RP)₀ < 0.33 인 것은 없음(D9: 모두 1.0 이상) | 어느 쪽이든 미달 |
+| V8 | 정답 목록에서 **새로 `RED_GIANT`이 아닌 라벨**로 가는 천체(RED_GIANT → 다른 라벨)는 **0개**(변형은 UNKNOWN을 부르기만 한다) | 1개 이상 |
+| V9 | RGB/AGB를 가르는 근거는 이 변형에도 없다: 변형 뒤에도 `RGB`/`AGB` 라벨은 **0개**(전부 `RED_GIANT`) | 1개 이상 |
+
+**이 측정이 정하지 않는 것.** `RED_GIANT` 호출이 맞는 것이지(APOGEE III·Teff < 5500 K가 정답이라는 점에서) RGB/AGB 구분이 아니다. 정답 목록의 AGB는 조기 AGB 후보이고 약 24 %가 RGB일 것으로 저자들이 예상한다(`LITERATURE_GIANTS` 1.4)라서 RGB/AGB 정답은 상한이 없다. 문턱(5500 K)과 색 구간은 새로 정한 것이 없고 코드의 `GIANT_TEFF_MAX`와 문헌의 보정 구간이다.
