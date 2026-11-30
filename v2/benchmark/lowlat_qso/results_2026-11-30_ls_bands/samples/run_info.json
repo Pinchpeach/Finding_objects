@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "commit": "4e137255c66e3e2af45ee90267b61c72f1d3d5a8",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 2,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T07:48:26Z",
+  "finished_utc": "2026-11-30T07:48:32Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_south.fits.gz",
+      "kind": "file",
+      "sha256": "863e5ded7a4aae7abcb5df76f322f35cf89945483715ff6d1874c88f5a072d9a",
+      "size": 104480980
+    }
+  ],
+  "argv": [
+    "benchmark/lowlat_qso/ls_dr10_band_map.py",
+    "lookup",
+    "--bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_south.fits.gz",
+    "--sets",
+    "real_use=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/real_use.csv",
+    "deep_cosmos_26=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/deep26.csv",
+    "set_A_200=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/set_a.csv",
+    "set_B_200=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/set_b.csv",
+    "set_C_60=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/set_c.csv",
+    "lowlat_cal_169=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/lowlat_cal.csv",
+    "lowlat_conf_140=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/lowlat_conf.csv",
+    "coarse_SDSS_9999=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_sets/coarse_benchmark_sdss.csv",
+    "--out",
+    "benchmark/lowlat_qso/results_2026-11-30_ls_bands/samples"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

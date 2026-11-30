@@ -1,0 +1,8 @@
+group,bricks,area_deg2,area_pct,sources_pct
+all four bands (griz),251826,15695.6,68.62,75.609
+"no i (grz: DESI-like g, r, z)",65578,4091.2,17.887,13.14
+no r (any pattern without r),41778,2604.9,11.389,9.117
+z only,3776,235.6,1.03,0.611
+no optical band (none),3584,223.2,0.976,0.182
+"z present, g, r and i all absent = z only",3776,235.6,1.03,0.611
+"any of g, r, i absent but z present",84785,5289.5,23.125,17.122
