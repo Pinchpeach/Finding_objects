@@ -3,6 +3,7 @@ leaves out the PULSAR and SN shards (their rows carried over, "PULSAR·SN 빠짐
 
 import importlib.util
 import json
+import re
 import os
 import subprocess
 import sys
@@ -204,6 +205,49 @@ def test_the_code_hash_follows_the_code_not_the_tests_the_products_or_the_docs(t
         assert A.code_sha256(v2)[0] == h, f
     (v2 / "Classifier/calibration/models.json").write_text('{"a": 1}')
     assert A.code_sha256(v2)[0] != h
+
+
+def _workflow_commits() -> list[tuple[str, str]]:
+    """(workflow, path) for every ``git add`` of every workflow, with ``$VAR`` taken from the job's and the step's ``env`` and cut at the first part
+    that is only known at run time (``${{ github.run_id }}``, a shell variable): what a bot may commit without a review."""
+    out = []
+    for wf in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+        y = yaml.safe_load(wf.read_text())
+        for job in y.get("jobs", {}).values():
+            for step in job.get("steps", []):
+                env = {**job.get("env", {}), **step.get("env", {})}
+                for line in str(step.get("run", "")).splitlines():
+                    m = re.match(r"\s*(?:\[ -d [^\]]+\] && )?git add (.*)", line.split(" #")[0])
+                    if not m:
+                        continue
+                    for tok in m.group(1).replace(";", " ").replace("||", " ").split():
+                        tok = tok.strip("\"'")
+                        if tok.startswith("-") or tok == "true":
+                            continue
+                        tok = re.sub(r"\$\{?(\w+)\}?", lambda v: str(env.get(v.group(1), "\x00")), tok)
+                        tok = tok.split("${{")[0].split("\x00")[0]
+                        if tok.startswith("v2/"):
+                            out.append((wf.name, tok))
+    return out
+
+
+def test_no_file_a_workflow_commits_is_in_the_code_hash_but_the_frozen_truth_list():
+    """A bot commit (no review) must not change the code hash, or an archive drift in the same week passes as CHANGED and is committed.  The one
+    exception is the cross validation's own frozen truth list (``Classifier/truth/fixed``, committed by ``v2_commit_frozen_truth.yml`` after two
+    identical freezes): a new list is a new set of objects, which the next run must take as its reference."""
+    v2 = REPO / "v2"
+    files = []
+    for d in A.CODE_DIRS:
+        for f in sorted((v2 / d).rglob("*")):
+            rel = f.relative_to(v2)
+            if f.is_file() and f.suffix in A.CODE_SUFFIXES and not any(p in A.NOT_CODE for p in rel.parts[1:-1]) and rel.as_posix() not in A.NOT_CODE_FILES:
+                files.append("v2/" + rel.as_posix())
+    assert len(files) == A.code_sha256(v2)[1] - len(list(v2.glob("*.py")))
+    commits = _workflow_commits()
+    assert any(p.startswith("v2/Classifier/wd_hr_gates_gaia_regenerated/") for _, p in commits), "the scan should resolve $NEW_DIR"
+    assert any(p == "v2/Classifier/star_diverse_validation/inputs" for _, p in commits), "the scan should resolve $IN"
+    bad = sorted({(wf, f) for wf, p in commits for f in files if (f == p or f.startswith(p.rstrip("/") + "/")) and not f.startswith("v2/Classifier/truth/fixed/")})
+    assert not bad, "\n".join(f"{wf}: {f}" for wf, f in bad)
 
 
 def test_a_drifted_run_is_uploaded_with_a_warning_not_committed():

@@ -52,6 +52,11 @@ def _load(path: Path, name: str):
 CODE_DIRS = ("Get_data", "Preprocess", "Classifier")
 CODE_SUFFIXES = (".py", ".json", ".csv", ".joblib", ".pkl", ".npz")
 NOT_CODE = ("tests", "validation", "work", "generated", "__pycache__")  # tests, the products of the runs, the truth lists being built
+# products and data of other validations that the prediction path does not read, several of them committed by workflows (no review): a bot commit
+# there must not change the hash, or an archive drift in the same week would pass as CHANGED and be committed (test_..._workflow_commits)
+NOT_CODE += ("star_diverse_validation", "wd_hr_gates_gaia", "wd_hr_gates_gaia_regenerated", "wd_subtype_xp_data")
+# training truth lists (rebuilt by their builder workflows); the models trained from them are in the hash
+NOT_CODE_FILES = ("Classifier/star_truth.csv", "Classifier/lamost_star_external_truth.csv", "Classifier/wd_subtype_truth.csv")
 
 
 def code_sha256(v2: Path = CLS.parent) -> tuple[str, int]:
@@ -61,7 +66,7 @@ def code_sha256(v2: Path = CLS.parent) -> tuple[str, int]:
     for d in CODE_DIRS:
         for f in sorted((v2 / d).rglob("*")):
             rel = f.relative_to(v2)
-            if f.is_file() and f.suffix in CODE_SUFFIXES and not any(part in NOT_CODE for part in rel.parts[1:-1]):
+            if f.is_file() and f.suffix in CODE_SUFFIXES and not any(part in NOT_CODE for part in rel.parts[1:-1]) and rel.as_posix() not in NOT_CODE_FILES:
                 files.append(rel)
     files += sorted(f.relative_to(v2) for f in v2.glob("*.py"))
     h = hashlib.sha256()

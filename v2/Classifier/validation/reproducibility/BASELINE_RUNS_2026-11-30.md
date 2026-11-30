@@ -70,7 +70,10 @@ SN은 `asas_sn_supernova` 하나가 17초다. 대부분의 시간은 VizieR 미�
 1. **예측 정렬** (`validate_independent_truth_sets.sort_predictions`): (axis, class, truth id) 순서로 쓴다. 같은 결과의 두 실행은 수집기 초만 다르다. git 차이는 결과가 바뀐 행과 시간 열에만 생긴다.
 2. **객체 단위 비교** (`compare_predictions`, `aggregate_independent_truth.py --previous`): 커밋된 예측과 객체마다 비교한다.
    - 2.61.9의 OK/DEGRADED만으로는 "분류가 바뀌었는가"가 보이지 않았다. coverage 기준선은 5 %p 넘는 감소만 잡는다.
-   - 수집 오류가 없는데 객체가 다르면 상태는 둘 중 하나다. 무엇을 기준으로 가르는가: 예측을 만드는 코드의 해시(`code_sha256`)다. Get_data·Preprocess·Classifier의 코드·규칙·모델 파일과 v2 최상위 `.py`이고, 시험·산출물·문서는 빼며, 지금 157개 파일이다.
+   - 수집 오류가 없는데 객체가 다르면 상태는 둘 중 하나다. 무엇을 기준으로 가르는가: 예측을 만드는 코드의 해시(`code_sha256`)다. Get_data·Preprocess·Classifier의 코드·규칙·모델 파일과 v2 최상위 `.py`이고, 2.62.18 위에서 148개 파일이다.
+     - 빼는 것: 시험, 문서, 이 검증의 산출물(`validation/`), 그리고 예측 경로가 읽지 않는 다른 검증의 산출물·자료(`star_diverse_validation/`, `wd_hr_gates_gaia*/`, `wd_subtype_xp_data/`)와 학습용 정답 목록(`star_truth.csv`, `lamost_star_external_truth.csv`, `wd_subtype_truth.csv`; 그것으로 학습한 모델은 해시에 있다).
+     - 이유: 이 가운데 여럿은 워크플로가 검토 없이 커밋한다(정답 빌더, `validate-star-diverse.yml`, WD HR-gates 재수집). 봇 커밋이 해시를 바꾸면, 같은 주의 보관소 변화가 CHANGED로 지나가 커밋된다.
+     - 시험(`test_no_file_a_workflow_commits_is_in_the_code_hash_but_the_frozen_truth_list`): 모든 워크플로의 `git add` 경로(작업·단계 `env`의 변수를 풀어서)가 해시의 파일을 담지 않는다. 예외는 이 검증의 동결 정답 목록(`Classifier/truth/fixed`)이다. 새 목록은 새 객체 집합이므로 다음 실행이 기준으로 삼아야 한다.
      - **CHANGED**: 코드가 비교한 실행 이후 바뀌었다(또는 그 실행의 해시를 모른다). 커밋해서 새 기준으로 삼는다.
      - **DRIFTED**: 코드 해시가 같다. 같은 코드가 다른 답을 냈으니 보관소의 답이 바뀐 것이다. 커밋하지 않고 아티팩트와 경고만 남긴다(DEGRADED와 같은 취급).
      - 검토 세션의 조건이다: 기준이 서비스 상태를 따라 조용히 움직이면 안 된다(2.62.0 이전의 `models.json` 문제).
