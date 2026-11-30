@@ -234,10 +234,19 @@ INHERITED = (
 )
 
 
+# 2.62.30: with the ``warnings`` correction of V2_SPEC_Z a survey redshift counts as spectroscopic only with its warning
+# columns (Preprocess/spec_z.py), so an inherited redshift brings them along from the same member row.
+Z_WARNINGS = {
+    "sdss_dr18_spectroscopy__z": ("sdss_dr18_spectroscopy__zwarning",),
+    "desi_dr1_spectroscopy__z": ("desi_dr1_spectroscopy__ZWARN", "desi_dr1_spectroscopy__delChi2"),
+}
+
+
 def _inherit(out: pd.DataFrame) -> None:
     cols = [c for c in INHERITED if c in out]
     if not cols:
         return
+    warn = "warnings" in _spec_z().options()
     src = out[out.component_role.isin(["identity", "nucleus"])]
     for host_id, g in src.groupby("parent_object_id"):
         h = out.index[out.object_id.eq(host_id)]
@@ -248,6 +257,10 @@ def _inherit(out: pd.DataFrame) -> None:
                 vals = g[c].dropna()
                 if len(vals):
                     out.at[h[0], c] = vals.iloc[0]
+                    if warn:
+                        for w in Z_WARNINGS.get(c, ()):
+                            if w in out:
+                                out.at[h[0], w] = g.at[vals.index[0], w]
 
 
 def _attach_identity(out: pd.DataFrame, priority) -> None:

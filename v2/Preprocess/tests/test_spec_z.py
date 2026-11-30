@@ -131,3 +131,33 @@ def test_the_run_record_names_the_switch(monkeypatch):
     assert run_info.effective_switches(env)["SPEC_Z"] == ["ned", "warnings"]
     env["V2_SPEC_Z"] = ""
     assert run_info.effective_switches(env)["SPEC_Z"] == []
+
+
+def test_an_inherited_survey_redshift_brings_its_warning_under_the_warnings_correction(monkeypatch):
+    """host_groups._inherit gives a host the SDSS / DESI redshift of its nucleus or identity entry (before subclass runs).
+    With ``warnings`` the redshift is judged by its warning columns, so they come from the same member row; without it
+    nothing else is copied (the default output is unchanged)."""
+    def table():
+        return pd.DataFrame(
+            {
+                "object_id": ["H", "N1", "N2"],
+                "parent_object_id": [None, "H", "H"],
+                "component_role": ["host", "nucleus", "identity"],
+                "sdss_dr18_spectroscopy__z": [np.nan, 0.05, 0.07],
+                "sdss_dr18_spectroscopy__zwarning": [np.nan, 0.0, 4.0],
+                "desi_dr1_spectroscopy__z": [np.nan, np.nan, 0.06],
+                "desi_dr1_spectroscopy__ZWARN": [np.nan, np.nan, 0.0],
+                "desi_dr1_spectroscopy__delChi2": [np.nan, np.nan, 300.0],
+            }
+        )
+
+    monkeypatch.setenv("V2_SPEC_Z", "")
+    out = table()
+    hg._inherit(out)
+    assert out.loc[0, "sdss_dr18_spectroscopy__z"] == 0.05 and pd.isna(out.loc[0, "sdss_dr18_spectroscopy__zwarning"])
+    monkeypatch.setenv("V2_SPEC_Z", "warnings")
+    out = table()
+    hg._inherit(out)
+    assert out.loc[0, "sdss_dr18_spectroscopy__z"] == 0.05 and out.loc[0, "sdss_dr18_spectroscopy__zwarning"] == 0.0
+    assert out.loc[0, "desi_dr1_spectroscopy__ZWARN"] == 0.0 and out.loc[0, "desi_dr1_spectroscopy__delChi2"] == 300.0
+    assert spec_z.row_spec_z(out.loc[0].to_dict(), frozenset({"warnings"})) == (0.05, "SDSS")
