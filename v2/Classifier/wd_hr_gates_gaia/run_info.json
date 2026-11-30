@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "commit": "e25155a97c7a87deebe55abeaadd13e1e9b9f340",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_HTTP_LOG": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T09:06:47Z",
+  "finished_utc": "2026-11-30T11:07:45Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/Classifier/wd_hr_gates_gaia.py",
+    "collect",
+    "--out",
+    "v2/Classifier/wd_hr_gates_gaia_regenerated/46386851026",
+    "--batch-cache",
+    "/tmp/wd_hr_gaia_batches"
+  ],
+  "python": "3.11.18",
+  "note": "Gaia DR3 crossmatch of the WD HR-gates truth lists"
+}

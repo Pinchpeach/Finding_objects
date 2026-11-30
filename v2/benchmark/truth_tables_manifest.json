@@ -503,6 +503,39 @@
    "survey_row": null,
    "workflow": "build-star-branch-truth.yml"
   },
+  "wd_hr_gates_gaia": {
+   "builder": "Classifier/wd_hr_gates_gaia.py",
+   "files": [
+    {
+     "bytes": 87570,
+     "id_column": "benchmark_id",
+     "ids_sha256": "56187b63a96294e2bd76675b7650a8d460c367a9a9074f6307d075b732aa0a16",
+     "path": "Classifier/wd_hr_gates_gaia/sdss_star.csv.gz",
+     "rows": 974,
+     "sha256": "401e8ce0bf39bb9468f8dc4b310a49d7ba3590efb09cf0f401322d18e9da370f"
+    },
+    {
+     "bytes": 81613,
+     "id_column": "benchmark_id",
+     "ids_sha256": "9908e454f9e0389eecac815e6e07d227f2c6c8f6322900c4d4bd9671a8f7cc68",
+     "path": "Classifier/wd_hr_gates_gaia/lamost_star.csv.gz",
+     "rows": 977,
+     "sha256": "26c81682bcf73525bf797491ee4a835b4f40a6d9afbf37bc06b149f843a20cf8"
+    },
+    {
+     "bytes": 720500,
+     "id_column": "benchmark_id",
+     "ids_sha256": "8f01bae944fbde8924802a75ca6696b996b73344b23a5e4cab0c00733055276e",
+     "path": "Classifier/wd_hr_gates_gaia/sdss_mixed.csv.gz",
+     "rows": 8736,
+     "sha256": "221b8e956b8766942bc7010b108f73df239202267a91fb427d39900b08716b5b"
+    }
+   ],
+   "group": "deterministic",
+   "paired": [],
+   "survey_row": null,
+   "workflow": "evaluate-wd-hr-gates.yml"
+  },
   "xray_rules_sample": {
    "builder": "benchmark/xray_rules/build_sample.py",
    "files": [

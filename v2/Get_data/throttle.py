@@ -468,6 +468,13 @@ def last_host() -> str | None:
     return getattr(_local, "last_host", None)
 
 
+def forget_last_host() -> None:
+    """Forget this thread's last answer, so that ``last_host()`` after a query names the mirror of THAT query, or None when no request went
+    out (astroquery answered from its own cache).  A caller that records which mirror served each batch (``collect_star_gaia.py``, 2.62.18)
+    would otherwise give a cached batch the mirror of the batch before it."""
+    _local.last_host = None
+
+
 def distrust_last_mirror() -> str | None:
     """Treat the last answer of this thread as a failure of its mirror (a caller that could not read it): the mirror is
     tried last for MIRROR_STICKY_S, here and in the other processes, so the caller's retry starts at another one.

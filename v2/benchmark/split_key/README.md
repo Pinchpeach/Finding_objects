@@ -37,5 +37,5 @@
 * **특징 파일에 안정 키 열을 넣는다.** 지금 `benchmark_id`만 가진 특징 파일(`Classifier/star_gaia_features.csv`, `catalog_features/*.gz`)은 `splitter(table)`가 커밋된 truth 표를 거쳐 안정 키를 찾는다. 그래서 truth 표와 번호 체계가 같아야만 맞다.
   * 다음에 그 파일을 만드는 워크플로를 돌릴 때(`build-catalog-truth-features.yml`, `collect_star_gaia.py`를 쓰는 워크플로) 안정 키 열(`specobjid`, `desi_targetid`, `external_id`)을 함께 쓴다.
   * 그 뒤로는 `assign(frame, table)`로 truth 표 없이 분할을 찾는다.
-  * `collect_star_gaia.py`는 2.62.18(교차 매칭 결과 커밋)에서 이 열을 넘기게 한다. `build-catalog-truth-features.yml`은 머리에 TODO를 적어 두었다(수동 실행 전용).
+  * `collect_star_gaia.py`는 2.62.18부터 이 열을 글자로 넘긴다(`STABLE_KEYS`; 시험 `test_the_slim_table_has_the_identifiers_the_stable_keys_and_the_gate_inputs_only`가 2⁵³ 넘는 `specobjid`로 확인). 커밋된 교차 매칭 표(`Classifier/wd_hr_gates_gaia/`)에도 들어 있다. `Classifier/star_gaia_features.csv`는 다음에 그 파일을 다시 만들 때 따라온다. `build-catalog-truth-features.yml`은 머리에 TODO를 적어 두었다(수동 실행 전용).
 * **실수형 키 거부**: 정수 키가 실수로 읽히면 2⁵³ 위에서 자릿수를 잃는다(DESI targetid 4,795개 중 4,199개가 바뀐다). 그런 프레임은 반올림하지 않고 거부한다(`key_strings`, 시험 `test_an_integer_key_read_as_float_is_refused_not_rounded`).
