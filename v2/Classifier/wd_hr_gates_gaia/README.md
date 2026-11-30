@@ -60,8 +60,8 @@
 ## 다시 만드는 규칙
 
 - **언제**:
-  - ESA Gaia 보관소가 돌아온 뒤(2026-12-02). 지금 표는 CDS 사본(VizieR I/355)이라, ESA판과 한 번 비교하면 Gaia 출처 효과를 재는 자료가 된다. 이 수집기에는 아직 ESA 경로가 없어서, 서비스가 열린 뒤 넣고 실측한다.
-  - Gaia DR4로 바꿀 때.
+  - Gaia DR4로 바꿀 때. 그때는 표의 내용이 달라진다.
+  - ESA Gaia 보관소가 돌아와도(2026-12-02) 다시 만들지 않는다(검토 세션 결정, 2026-11-30). VizieR I/355는 Gaia DR3 `gaia_source`의 사본이라, 같은 `source_id`면 값이 같다. 달라질 수 있는 것은 대응 방식(XMatch 대 VizieR 원뿔, 반경, 가장 가까운 행 고르기)뿐이다. 그것은 `gaia_service`와 provenance의 반경으로 이미 기록된다. 그래서 ESA 업로드 조인 경로는 만들지 않았다.
   - 정답 목록이 바뀔 때(`check`가 알린다).
 - **어떻게**:
   - `evaluate-wd-hr-gates.yml`을 `recollect=true`로 디스패치한다.

@@ -21,8 +21,10 @@ list (2.62.11), and to keep a batch cache only for the rebuild (``WORK_REPORT_20
   ``Classifier/wd_hr_gates_gaia_regenerated/<run id>/`` and commits that copy once all three lists are complete.  Replacing the committed
   tables is a person's decision: move the copy, run ``python v2/benchmark/truth_manifest.py build``, commit both.
 
-Rebuild rule (README of the directory): after the ESA Gaia archive is back (2026-12-02) and at the switch to Gaia DR4; the tables of a
-rebuild are compared with the committed ones (``compare``) before they replace them.
+Rebuild rule (README of the directory): at the switch to Gaia DR4, and when a truth list changes (``check`` says so); not for the return of
+the ESA archive (review of 2026-11-30: VizieR I/355 is a copy of Gaia DR3 ``gaia_source``, so a ``source_id`` has the same values there; only the
+matching differs, and ``gaia_service`` and the radius record it).  The tables of a rebuild are compared with the committed ones (``compare``)
+before they replace them.
 """
 
 from __future__ import annotations

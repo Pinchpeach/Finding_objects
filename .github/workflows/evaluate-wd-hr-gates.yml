@@ -9,8 +9,8 @@ name: Evaluate WD HR-locus gates
 #   recollect = true: crossmatch the lists again into v2/Classifier/wd_hr_gates_gaia_regenerated/<run id>/, keeping every finished VizieR block
 #     in a batch cache (actions/cache) so that a cancelled run leaves its progress to the next dispatch, and commit that copy once all three
 #     lists are complete.  The committed tables are not touched: replacing them is a person's decision (move the copy, run
-#     `python v2/benchmark/truth_manifest.py build`, commit both; README of the directory).  Rebuild after the ESA Gaia archive is back
-#     (2026-12-02) and at the switch to Gaia DR4.
+#     `python v2/benchmark/truth_manifest.py build`, commit both; README of the directory).  Rebuild at the switch to Gaia DR4 (not for the
+#     return of the ESA archive: VizieR I/355 is a copy of Gaia DR3, the matching is recorded in gaia_service).
 on:
   workflow_dispatch:
     inputs:
@@ -27,8 +27,10 @@ on:
       - .github/workflows/evaluate-wd-hr-gates.yml
 
 concurrency:
-  # a recollection is not cancelled by a push run of the same branch (another group), and a second dispatch waits for the first
-  group: evaluate-wd-hr-gates-${{ github.ref }}-${{ inputs.recollect && 'recollect' || 'evaluate' }}
+  # a recollection is not cancelled by a push run (another group) and is one at a time in the whole repository, whatever the branch: on
+  # 2026-11-30 four runs of the old version asked the same IDIA mirror for 500-position batches at once (review of 2.62.18); a second dispatch
+  # waits.  The default evaluation asks no service, so it stays one per branch.
+  group: ${{ inputs.recollect && 'evaluate-wd-hr-gates-recollect' || format('evaluate-wd-hr-gates-{0}-evaluate', github.ref) }}
   cancel-in-progress: ${{ !inputs.recollect }}
 
 permissions:
