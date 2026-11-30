@@ -1,9 +1,13 @@
+"""Exploration (task "do", NOT a variant): what the QSO magnitude prior does to the control arm when ``std_mag__ls_r`` (S/N not limited) is added to the r chain after ``ls_r_mag`` (defined for S/N >= 3 only).
+
+    python rsn_explore.py SCRATCH_PARENT OUT.csv.gz       (run from benchmark/lowlat_qso; SCRATCH_PARENT holds rless/ and density/ with var/none/<cone>)
+"""
 import sys, os, pandas as pd, numpy as np
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
+SP=sys.argv[1]
 sys.path.insert(0,"/home/user/Finding_objects/v2/benchmark/lowlat_qso"); sys.path.insert(0,"/home/user/Finding_objects/v2/benchmark")
 import dissect_rless_labels as R, dissect_ls_cones as D
-SP="/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad"
 def job(a):
     task,region,root=a
     import table_io
@@ -29,7 +33,7 @@ if __name__=="__main__":
         a=pd.read_csv(f"{task}/arms.csv")
         jobs+=[(task,r,root) for r in a[a.arm=="B_control"].region]
     with ProcessPoolExecutor(4,initializer=R._init_worker,initargs=("",)) as ex: parts=list(ex.map(job,jobs))
-    X=pd.concat(parts); X.to_csv(SP+"/do/rsn_explore.csv.gz",index=False)
+    X=pd.concat(parts); X.to_csv(sys.argv[2],index=False)
     area=len(jobs)*R.AREA_EACH
     for c in ("default","patched"):
         q=X[c]=="QSO"
