@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "commit": "6dd3e1317caea0d5720d4dea906cb1db79d53ab9",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_GIANT_EVIDENCE": "teff_colour"
+  },
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T15:55:58Z",
+  "finished_utc": "2026-11-30T15:56:00Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "calibration",
+      "kind": "directory",
+      "sha256": "cc88e7c3ff23b1da4ba8d4d2453ad4aa851c5d525c3b0062aa7e2b35e292b97a",
+      "n_files": 4,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "evaluate_calibration.py",
+    "--cal",
+    "calibration",
+    "--variant",
+    "teff_colour",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/giants/cal/v1"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

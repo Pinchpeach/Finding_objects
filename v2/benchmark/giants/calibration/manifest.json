@@ -1,0 +1,45 @@
+{
+ "rule": "before any variant is measured (each is written into ``manifest.json`` with the SHA-256 of the inputs and of the outputs):\n1. an object within 3'' of an object of the frozen list ``Classifier/truth/fixed/rgb_agb_truth.csv`` is dropped (disjoint by coordinates; the count is in the manifest);\n2. APOGEE groups: ``RG`` = III and APOGEE Teff < 5500 K (the classifier's ``GIANT_TEFF_MAX``); ``HOT_GIANT`` = III and Teff >= 5500 K; ``SUBGIANT`` = IV; ``DWARF`` = V;\n3. the **dwarf control group** is matched in colour and brightness: ``matched`` is true for a star whose (BP-RP) and G lie between the 5th and 95th percentile of the RG group\n   (the percentiles are computed on the RG group before the control is looked at and are in the manifest);\n4. Suh stars: ``AGB_O`` / ``AGB_C`` by the catalogue's own table (``chem``); the classifier's ``AGB_MAX_MKS`` veto is NOT used here.",
+ "inputs": {
+  "rgb_agb_truth.csv": "fd55a20d513f244d8e2ca48af030339ab71faba2ac7031ac9e91e4ac839370e1",
+  "apogee.csv.gz": "5f4c951c06b0067cf0d07b359d95ae3254dc2d881e3dd423db64d70be2af3238",
+  "agb_chemistry_truth.csv.gz": "b35132976d5a6e7ee3769885bd0564ed583d94c83512d40002dd94d7d83b31b8"
+ },
+ "apogee": {
+  "rows_in_file": 8196,
+  "with_apogee_teff_logg_and_G": 7953,
+  "dropped_within_3arcsec_of_frozen_list": 10,
+  "match_range_bp_rp": [
+   1.111,
+   3.442
+  ],
+  "match_range_G": [
+   10.399,
+   16.291
+  ],
+  "groups": {
+   "RG": 4854,
+   "DWARF": 2910,
+   "SUBGIANT": 152,
+   "HOT_GIANT": 27
+  },
+  "matched": {
+   "RG": 4026,
+   "DWARF": 779,
+   "SUBGIANT": 75,
+   "HOT_GIANT": 3
+  }
+ },
+ "suh": {
+  "rows_in_file": 8877,
+  "dropped_within_3arcsec_of_frozen_list": 1,
+  "groups": {
+   "AGB_O": 5301,
+   "AGB_C": 3575
+  }
+ },
+ "outputs": {
+  "apogee.csv.gz": "25bb197cdf2e151ce4333eb3fe9c3590d19eb499aa8b2389fb4eca9840dd72aa",
+  "suh.csv.gz": "da32512f70f81321f9958f5efd107c38dbe5891341a78947528ad49832cf284f"
+ }
+}
