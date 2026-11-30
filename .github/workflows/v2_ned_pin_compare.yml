@@ -104,7 +104,7 @@ jobs:
           from pathlib import Path
           import numpy as np
           import pandas as pd
-          COLS = ["primary_class", "classification_status", "primary_provenance", "classification_basis", "secondary_class", "subclass", "subclass_tags", "host_redshift"]
+          COLS = ["primary_class", "classification_status", "primary_provenance", "classification_basis", "secondary_class", "subclass", "subclass_tags", "host_redshift", "n_components"]
           NED = ["ned__Object Name", "ned__Type", "ned__Redshift", "ned__Redshift Flag", "std_z_spec", "std_z_spec_source"]
           show = lambda x: "" if x is None or (isinstance(x, float) and x != x) else str(x)
           pd.set_option("display.width", 400); pd.set_option("display.max_colwidth", 90); pd.set_option("display.max_rows", 2000)
@@ -188,6 +188,9 @@ jobs:
                       "ned__Type_stored", "ned__Type_n36"]
               print(f"\n== per-object changes ({len(T)} rows; all columns in the artifact per_object_changes.csv)")
               print(T.reindex(columns=core).to_string(index=False))
+              # the artifact store may be out of reach for the reader; the full table goes to the log as CSV too
+              print("\n== BEGIN per_object_changes.csv"); print(T.to_csv(index=False), end=""); print("== END per_object_changes.csv")
+          print("\n== BEGIN ned_redshift_flag_audit.csv"); print(U.to_csv(index=False), end=""); print("== END ned_redshift_flag_audit.csv")
           PY
       - name: Keep the tables (artifact)
         if: always()
