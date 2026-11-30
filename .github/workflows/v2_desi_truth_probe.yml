@@ -1,10 +1,10 @@
-name: v2 DESI DR1 truth probe
+name: v2 DESI DR1 truth probe (retired 2026-11-30, not maintained)
 
+# Retired in 2.62.24 (workflow audit, WORKFLOW_AUDIT_2026-11-30.md): a one-off look at the Gaia DR3 I/355/paramp columns from October, which
+# the collectors have used since.  It asks VizieR directly without the repository's throttle mirror failover and fails while Strasbourg
+# answers 404; it is kept for the record and runs only by hand.  Not in the weekly schedule.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/v2_desi_truth_probe.yml
 
 permissions:
   contents: read
