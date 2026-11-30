@@ -62,6 +62,16 @@ jobs:
           from pathlib import Path
           d = Path("src/v2/benchmark/_raw_transfer") / os.environ["TASK"]
           MANIFESTS = ("SHA256SUMS", "README.md", "README.txt", "README")
+          # Refused before any check (Codex review of 2.62.28): a symbolic link (a dangling one is not a file and a linked folder is not walked,
+          # yet both would be copied), anything that is neither a regular file nor a folder, and a root TRANSFER.txt (the name of the
+          # provenance note this workflow writes, which would replace the checked file)
+          refused = [str(x.relative_to(d)) + (" (symbolic link)" if x.is_symlink() else " (not a regular file or folder)")
+                     for x in sorted(d.rglob("*")) if x.is_symlink() or not (x.is_file() or x.is_dir())]
+          if (d / "TRANSFER.txt").exists() or (d / "TRANSFER.txt").is_symlink():
+              refused.append("TRANSFER.txt (reserved for the provenance note of this workflow)")
+          if refused:
+              print("\n".join(refused))
+              sys.exit("transfer stopped: " + "; ".join(refused))
           # only the manifests at the task root are read, so only they are exempt; a README in a subfolder is a data file and is checked
           # (Codex review of 2.62.28)
           files = {str(f.relative_to(d)): f for f in sorted(d.rglob("*")) if f.is_file() and str(f.relative_to(d)) not in MANIFESTS}
