@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       commit_degraded:
-        description: 'Commit the validation products although the run is DEGRADED (archive errors); normally they are only uploaded'
+        description: 'Commit the validation products although the run is DEGRADED (archive errors) or DRIFTED (same code, other predictions: accept a lasting archive change as the new reference, BASELINE_RUNS_2026-11-30.md section 5); normally they are only uploaded'
         type: boolean
         default: false
   schedule:
