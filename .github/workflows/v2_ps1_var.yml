@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12"
       - run: python -u .github/scripts/collect_ps1_var.py v2/benchmark/u_band/targets.csv v2/benchmark/ps1_var
         timeout-minutes: 100
         continue-on-error: true

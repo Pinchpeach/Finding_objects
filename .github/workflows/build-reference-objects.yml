@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy astropy astroquery
+      - run: pip install pandas numpy astropy "astroquery<0.4.12"
       - name: Check the committed table against the manifest
         run: python v2/benchmark/truth_manifest.py verify --only reference_objects
       - name: Build into a side directory

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy astropy astroquery pyvo
+      - run: pip install pandas numpy astropy "astroquery<0.4.12" pyvo
       - name: Probe spectroscopic catalogue columns
         continue-on-error: true
         timeout-minutes: 15

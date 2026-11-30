@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
       - run: python -u .github/scripts/archive_health.py
   field:
     needs: [lock, health]
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
       - name: Independent truth within 40' and the densest truth cone (as set B)
         run: |
           python -u .github/scripts/independent_truth_field.py truth $RA0 $DEC0 40 /tmp/truth

@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - name: The second set is the locked field list
         if: ${{ github.event.inputs.set != 'first' }}
         run: |
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - name: Read the NED TAP and SIMBAD TAP table lists; fail when a needed column or unit differs
         run: python -u v2/benchmark/collect_deep_cosmos_literature.py probe --out /tmp/probe
       - uses: actions/upload-artifact@v4
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - name: Collect the NED and SIMBAD rows of the field
         run: |
           python -u v2/benchmark/collect_deep_cosmos_literature.py collect --out /tmp/lit --set all --fields ${{ matrix.name }}

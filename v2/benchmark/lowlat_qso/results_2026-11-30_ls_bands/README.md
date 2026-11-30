@@ -154,6 +154,6 @@ DR10 문서에는 **밴드가 없는 천체의 `flux`, `flux_ivar`, `nobs`가 �
 검토 세션이 `ls_bands_variants.py tables`가 부모에 묶인 성분 행(`parent_object_id`가 있는 행)도 천체로 센 것을 찾았다. 고친 도구(`dissect_ls_cones.top_level`)로 이 절의 모든 표를 같은 원뿔 분류 출력에서 다시 셌다(`recount_old_vs_new.csv`; 125개 표 행). 결과:
 * **분모(독립 천체 수)만 줄었다**: 마스크 5개 원뿔 5,813 → 5,643, 보정 14개 15,719 → 15,186, 확인 20개 21,159 → 20,161, 고위도 24개 28,558 → 27,911, COSMOS 1–9번 86,143 → 83,782.
 * **QSO 라벨 수와 바뀐 천체 수는 보정·확인·마스크의 모든 표에서 그대로다**(예: 보정 후보 `surveys2` 뒤 46 → 17, 확인 51 → 15, 마스크 57 → 10, 바뀐 천체 215 / 295). 성분 행은 이 원뿔들에서 QSO 라벨을 갖지 않았다.
-* **고위도와 COSMOS에서 QSO 라벨이 하나씩 줄었다**(성분 행의 라벨 1개): 고위도 기본 171 → **170**, `prior_z` 113 → **112**, `knn_optical` 128 → **127**, `knn_robserved` 131 → 130; COSMOS 1–9번 기본 89 → **88**. 바뀐 천체 수와 잃은/얻은 QSO 수는 같다.
+* **고위도와 COSMOS에서 QSO 라벨이 하나씩 줄었다**(성분 행의 라벨 1개): 고위도 기본 171 → **170**, `prior_z` 113 → **112**, `knn_optical` 128 → **127**, `knn_robserved` 131 → 130, `knn_robserved,prior_z_qso` 110 → 109; COSMOS 1–9번 기본(과 `all3`, `knn_robserved`, 후보) 89 → **88**, `knn_optical` 82 → 81(검토 때 `recount_old_vs_new.csv`의 17개 행에서 보탬). 바뀐 천체 수와 잃은/얻은 QSO 수는 같다.
 * 보조 표도 다시 셌다: `by_ls_band_pattern.csv`(g r i z 21,932 → 21,898, 나머지 같음), `class_transitions_cal14.csv`와 `remaining_labels_ki_pzq_s2.csv`(같음).
 * 이 문서의 결론은 바뀌지 않는다. 다시 센 도구는 `ls_bands_aux_tables.py`(보조 표)와 고친 `ls_bands_variants.py tables`다.

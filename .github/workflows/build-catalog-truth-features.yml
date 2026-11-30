@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy scikit-learn joblib requests astropy astroquery
+      - run: pip install pandas numpy scikit-learn joblib requests astropy "astroquery<0.4.12"
       - name: Cross-query ${{ matrix.catalog }}
         run: |
           L="${{ github.event.inputs.limit_per_class }}"

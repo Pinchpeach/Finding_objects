@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo scipy
       - name: The field list is the locked one
         if: ${{ github.event.inputs.set != 'first' }}
         run: |
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo scipy
       - name: Collect (blind) with the COSMOS2020 truth; Gaia must be the ESA archive's
         env:
           SET: ${{ github.event.inputs.set || 'second' }}

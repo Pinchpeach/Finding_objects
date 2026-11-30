@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo scikit-learn
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo scikit-learn
       - name: Mini against plain on the three practical-use fields
         if: inputs.what == 'fields' || inputs.what == 'both'
         run: |

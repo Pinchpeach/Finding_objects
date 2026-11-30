@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
       - run: python -u .github/scripts/archive_health.py
   truth:
     needs: health
@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - uses: actions/download-artifact@v4
         with: {name: sky-truth, path: /tmp/sky}
       - id: s

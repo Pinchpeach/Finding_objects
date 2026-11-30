@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - name: VizieR mirrors
         run: python -u .github/scripts/practical_probe.py vizier
       - name: VizieR mini form and its confirmation
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
       - name: Run (cold cache)
         run: |
           set -o pipefail

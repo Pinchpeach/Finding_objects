@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scipy scikit-learn astropy astroquery
+        run: pip install pandas numpy scipy scikit-learn astropy "astroquery<0.4.12"
       - name: Crossmatch DA DB truth to Gaia and download XP coefficients (committed copy unless refresh)
         run: |
           mkdir -p "$DATA"
