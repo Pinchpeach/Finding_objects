@@ -72,3 +72,28 @@
 ## 10. 파일
 
 `v2/object_position.py`, `v2/pipeline.py`(마지막에 한 줄), `v2/summary.py`(`position_source` 열), `v2/Preprocess/tests/test_object_position.py`, `v2/LITERATURE_OBJECT_POSITION_2026-11-28.md`, `v2/ALGORITHM.md`(한 항목), `v2/benchmark/object_position/{PREDICTIONS_2026-11-28.md, DOWNSTREAM_USE.md, run_pipeline_both.sh, run_measure.sh, measure_object_position.py, shift_lowlat.py, fields_split_9_17.csv, results_2026-11-28/}`.
+
+## 병합 전 검토 (2.62.13으로 병합)
+
+- **반영 방식과 번호**: 982e82a는 main c0f921f5(2.62.11)를 일반 병합한 가지다. 그 사이 2.62.12(#106: VizieR 미러별 한도, 교차검증의 수집기별 시간)가 먼저 병합되어, 이 과제는 **2.62.13(PATCH)**이 됐다. CHANGELOG의 2.62.12 행과 VERSION만 번호를 고쳤고, 위 본문의 "2.62.12"는 쓴 당시 그대로 둔다.
+- **고친 결함 1: RA 0° 근처의 이동 거리.** `object_position.apply`가 `position_shift_arcsec`를 감싸지 않은 RA 차로 계산했다.
+  - 예: 구성원이 359.99995°, 앵커가 0.00005°이면 0.35″가 아니라 1.28×10⁶″가 나왔다.
+  - 출력 좌표(`ra`·`dec`) 자체는 맞았다. 틀린 것은 이동 거리 열뿐이다.
+  - `[-180°, 180°)`로 감싸게 고쳤고, 시험 `test_the_shift_of_an_object_across_ra_zero_is_its_true_distance`를 넣었다. 옛 코드에서는 실패한다.
+  - 같은 식이 `shift_lowlat.py`에도 있어 같이 고쳤다. 잰 원뿔은 RA 0°에서 멀어서(최대 이동 13.8″) 보고 수치는 바뀌지 않는다. 깊은 COSMOS(RA 150°)도 영향이 없다.
+- **검토 세션의 질문 1: METRICS.md 지표가 출력 좌표 변경에 불변인가.**
+  - 연관 지표는 불변이다. `right_object`·`wrong_object`·`unidentified`·`shared`·`displaced`·`shifted_any_pct`와 참고 열은 1단계 표(`source_association.csv`)에서 읽고, 스위치는 그 표를 건드리지 않는다.
+  - 이것을 지키는 시험을 넣었다(`test_the_association_metrics_do_not_see_the_printed_position`). 출력 좌표가 0.3″ 넘게 바뀌어도 1단계 표는 그대로이고 `measure_field`의 셈도 같다.
+  - **움직이는 것**: 최종 표의 `ra`·`dec`를 읽는 `pick`·`exists`·`every`·`exists_both_near`, 그리고 **조각 수(`fragments`, `objects_summary.csv`)**와 위치 잔차다. 조각 수는 검토 세션이 짚은 `pick`·`exists` 말고 하나 더 있는 경우였다.
+- **질문 2: `best`를 켠 실행과 끈 실행을 `pick`·`exists`로 비교하면 안 된다는 것이 METRICS.md에 적혔는가.** 적혀 있지 않았다. METRICS.md 6절을 새로 썼다.
+  - 두 실행을 `pick`·`exists`·`every`·조각으로 비교하지 않는다.
+  - 라벨 효과는 `exists_both_near`로, 위치 효과는 위치 잔차로 본다.
+  - 연관 변형끼리 비교할 때는 출력 좌표 모드를 같게 둔다.
+  - ALGORITHM에도 한 문장을 더했다.
+- **질문 3: `separation_arcmin`과 표시 좌표의 어긋남.**
+  - 문서로 분명히 했다(`object_position.py` 머리글, ALGORITHM): 켜면 `separation_arcmin`과 원뿔 자르기는 앵커 기준이고, 표시 좌표와 최대 `position_shift_arcsec`(99백분위 1.36″)만큼 다르다. 그래서 원뿔 경계의 객체가 반경 바로 밖에 보일 수 있다.
+  - 표시용 거리 열은 더하지 않았다. 기본 꺼짐인 지금은 쓰는 사람이 없고, 열을 늘리면 앱·요약의 열 계약(`summary.COLUMNS` 29개)을 건드린다. 기본값으로 켜는 MINOR에서 함께 정한다.
+- **확인하지 못한 것(작업 세션 과제로 남김)**:
+  - PS1 바닥 0.6″의 독립 검증(Gaia를 후보에서 뺀 뒤 고른 좌표를 Gaia 위치와 비교). 이 보고서가 스스로 "같은 자료를 본 뒤의 선택"이라고 적었다.
+  - 은하면·실사용 영역의 전체 파이프라인 끔/켬.
+- 시험: 전체 689개 통과(이 가지 687 + 검토 2).

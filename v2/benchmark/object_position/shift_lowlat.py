@@ -60,7 +60,7 @@ def main() -> int:
         best = OP.best_positions(asc)
         g = asc.drop_duplicates("object_id").set_index("object_id")
         b = best.reindex(g.index)
-        dra = (b.ra - g.object_ra) * np.cos(np.radians(b.dec))
+        dra = ((b.ra - g.object_ra + 180.0) % 360.0 - 180.0) * np.cos(np.radians(b.dec))  # wrapped at RA 0 (2.62.13 review; the measured cones are far from it: max 13.8'')
         shift = np.hypot(dra, b.dec - g.object_dec) * 3600.0
         r = dict(cone=d.name, b_deg=round(gal_b(ra, dec), 1), objects=len(g), zero_pct=round(100 * float((shift == 0).mean()), 2), over_0p1_pct=round(100 * float((shift > 0.1).mean()), 2),
                  over_0p5_pct=round(100 * float((shift > 0.5).mean()), 2), median=float(shift.median()), p99=float(shift.quantile(0.99)), max=float(shift.max()))
