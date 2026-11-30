@@ -221,6 +221,12 @@ In the LS cones the base density is 2.7 times the total quasar density, so at le
 `surveys2` removes 59 % of them and leaves a density equal to the total quasar density, `surveys3` leaves less than that.
 **`surveys2` alone therefore does not clear the LS depth**; the cones without LS have no quasar density to compare with at their depth.
 
+> **Correction (2026-11-30, task 어, 2.62.16; `results_2026-11-30_ls_residual/README.md`)**: the residual labels of the LS cones are not an effect of the LS *depth* nor of the latitude as such.  The 46 labels that
+> `surveys2` leaves in the 14 calibration cones with false labels (366 deg^-2 over the 16 LS cones) are in 31 cases on a Legacy Surveys DR10 row that has only the z band and WISE forced photometry
+> (zero g, r, i flux; 2,989 of 11,667 LS rows in these cones, none in 25,363 rows of 24 random cones at |b| > 45 deg): the colour kNN (`LS-CKNN-001`, a voter of 45 of 46) then works on two colours,
+> and 33 of 46 have no r magnitude, so the faint-QSO magnitude prior is 1.0.  The same objects with their g, r, i columns set to zero go from 10 to 57 labels (1.7 -> 9.8 per 1000 objects, 55 of 57 without
+> the magnitude prior); rows with g, r, z have 2.4 `surveys2` labels per 1000 rows against 10.4 for z-only rows.  Whether these labels are quasars is not decided (no spectrum for any of the 46).
+
 **Limits.**  (a) Every sample quasar has at least 3 catalogues (the sample is selected through PS1, AllWISE and Gaia): 46 of the 181
 quasars labelled QSO have exactly 3, none has 2, and all 9 sample quasars with 2 were already unlabelled; so "0 quasars lost" is a
 statement about bright, well-observed quasars.  What `surveys2` / `surveys3` cost faint real quasars that have only two or three
