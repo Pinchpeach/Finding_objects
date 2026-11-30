@@ -54,11 +54,25 @@ def bands(row: pd.Series) -> str:
     return "".join(b for b in "griz" if has(b)) or "none"
 
 
+def ls_status(out: Path) -> str | None:
+    """The status ``Get_data/controller.py`` recorded for the Legacy Surveys collector in ``collection_summary_*.csv`` (``ok``, ``empty``, ``outside_footprint``, ``error``,
+    ``timeout``), or ``None`` without a summary: the controller returns 0 also when a collector failed."""
+    for f in sorted(out.glob("collection_summary_*.csv")):
+        t = pd.read_csv(f)
+        row = t[t.collector.astype(str) == "desi_legacy"]
+        if len(row):
+            return str(row.status.iloc[0])
+    return None
+
+
 def tally(work: Path, pts: list) -> pd.DataFrame:
     rows = []
     for i, (ra, dec) in enumerate(pts):
         f = glob.glob(str(work / f"p{i:02d}" / "desi_legacy_*.csv"))
         if not f:
+            # a point is never dropped silently: collected without rows (empty, outside the footprint) or not collected (failed: retry ``collect``) is written as such
+            done = (work / f"p{i:02d}" / "done").exists()
+            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands="no LS row" if done else "not collected", ls_rows=0, release=""))
             continue
         d = pd.read_csv(f[0], low_memory=False)
         b = d.apply(bands, axis=1) if len(d) else pd.Series(dtype=object)
@@ -93,7 +107,11 @@ def main() -> int:
                 continue
             r = subprocess.run([sys.executable, str(V2 / "Get_data" / "controller.py"), "--ra", str(ra), "--dec", str(dec), "--radius", "3", "--out-dir", str(out)], env=env, capture_output=True, text=True, timeout=900)
             out.mkdir(parents=True, exist_ok=True)
-            (out / "done").write_text(str(r.returncode))
+            status = ls_status(out)
+            if r.returncode == 0 and status in ("ok", "empty", "outside_footprint"):
+                (out / "done").write_text(status)
+            else:  # a failed or timed-out Legacy Surveys request is left retryable, not counted as a point without rows (Codex review of 2.62.16)
+                print(f"point {i}: Legacy Surveys {status or 'no summary'} (exit {r.returncode}); not marked done", file=sys.stderr)
         return 0
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)

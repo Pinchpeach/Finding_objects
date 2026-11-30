@@ -73,3 +73,18 @@ COSMOS 표는 LS r 구간으로 나뉜 것이라(`faint_cost.py`) 저위도 쪽�
   - 짝 시험에서 base 라벨이 11배가 됐다. 그래서 광학 밴드가 빠진 LS 행은 저위도만이 아니라 **기본 분류기의 결함일 가능성이 크다**(두 색 kNN + r 없는 등급 사전 1.0).
   - 작업 세션의 최우선 과제로 넘어갔다.
 - 시험: 전체 752개 통과(어 가지 751 + 검토 1).
+- **Codex 검토(P2 3건, 받아들여 고침)**:
+  1. **`ls_id`를 실수로 읽음**(`dissect_ls_cones.py`). LS 짝이 없는 객체의 빈 칸 때문에 `ls_id` 열이 float64로 읽혔다. DR10 id는 2⁵³을 넘으므로 서로 다른 id가 같은 수가 될 수 있다.
+     - 그 값으로 원자료와 이어 붙여 `ls_type`·`shape_r`·`nobs_*` 등을 가져왔다.
+     - 이제 분류 표와 원자료를 `Preprocess/table_io.read_table`(식별자 열은 텍스트)로 읽는다.
+     - **영향**: 커밋된 `objects.csv`의 94개 LS id 중 반올림 뒤 겹치는 것이 2개다. 그래서 그 객체들(최대 4개)의 형태·관측 횟수 열과, 그것을 쓰는 `summary_by_ls_type.csv`·`summary_by_reading.csv`가 다를 수 있다.
+     - 밴드(`ls_bands`, 분류 표의 플럭스 열)와 31/46, 짝 시험(원자료의 `ls_id`는 빈 칸이 없어 정수로 왕복)은 영향이 없다.
+  2. **조각(자식 행)을 독립 객체로 셈**: `allr`(등급 구간별 분모)에 `parent_object_id`가 있는 행이 들어 있었다. COSMOS 쪽(`faint_cost.py`, `score_lowlat_qso.score_regions`)은 최상위 객체만 센다.
+     - 이제 원뿔 쪽도 최상위 객체만 센다(`top_level`).
+     - **영향**: `by_r.csv`, `compare_cosmos.csv`와 밴드·색 구간 표의 분모가 조금 줄 수 있다. 라벨 수는 재현 표에서 커밋값과 같았으므로(QSO 라벨이 붙은 자식 행이 없다) 바뀌지 않는다.
+  3. **실패한 하늘 지점을 완료로 표시함**(`ls_band_coverage_sky.py collect`). 수집기가 실패해도 `controller.py`는 0으로 끝나는데, 그래도 `done`을 써서 그 지점을 다시 묻지 않았다. 또 `tally`는 CSV가 없는 지점을 말없이 뺐다.
+     - 이제 `collection_summary_*.csv`의 Legacy Surveys 상태가 `ok`·`empty`·`outside_footprint`일 때만 `done`을 쓴다.
+     - `tally`는 수집됐으나 행이 없는 지점(`no LS row`)과 수집 안 된 지점(`not collected`)을 행으로 적는다.
+     - **영향**: 커밋된 표에는 24개 지점이 모두 있어 빠진 지점은 없었다.
+  - 1·2의 영향을 받은 표는 원자료(작업 세션 환경)로 다시 만들어야 한다. 작업 세션에 전한다.
+  - 시험 2개를 더했다(옛 코드에서 둘 다 실패).
