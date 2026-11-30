@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "6e4a00106086b04abba1eba2850b5269b4bff943",
+  "commit": "06edf4cd3c844728121a26a8750cce628526f453",
   "branch": "ccr-68f28268-l0opfu",
-  "dirty": true,
-  "dirty_files": 3,
+  "dirty": false,
+  "dirty_files": 0,
   "env": {},
   "effective": {
     "POSERR_UNITS": "legacy",
@@ -13,8 +13,8 @@
     "LOWLAT_QSO": [],
     "LOWLAT_QSO_ABSB": 20.0
   },
-  "started_utc": "2026-11-30T08:43:21Z",
-  "finished_utc": "2026-11-30T08:43:33Z",
+  "started_utc": "2026-11-30T14:52:22Z",
+  "finished_utc": "2026-11-30T14:53:05Z",
   "status": "ok",
   "inputs": [
     {
@@ -57,12 +57,14 @@
     "--out",
     "benchmark/lowlat_qso/results_2026-11-30_ls_bands/calibration",
     "--tag",
-    "cal14_pzq",
+    "cal14_kr",
     "--variants",
     "none",
     "none+s2",
-    "ki_pzq",
-    "ki_pzq+s2"
+    "kr",
+    "kr+s2",
+    "kr_pzq",
+    "kr_pzq+s2"
   ],
   "python": "3.13.18",
   "note": "",
@@ -81,6 +83,23 @@
       },
       "started_utc": "2026-11-30T08:15:48Z",
       "finished_utc": "2026-11-30T08:16:21Z",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "commit": "6e4a00106086b04abba1eba2850b5269b4bff943",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T08:43:21Z",
+      "finished_utc": "2026-11-30T08:43:33Z",
       "status": "ok",
       "note": ""
     }
