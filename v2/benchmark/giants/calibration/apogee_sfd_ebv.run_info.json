@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "commit": "6dd3e1317caea0d5720d4dea906cb1db79d53ab9",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T15:57:48Z",
+  "finished_utc": "2026-11-30T16:07:35Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "calibration",
+      "kind": "directory",
+      "sha256": "fcab7db3e45a6e177e1fcc835e55b2f0caa3b1efde54a21105a03ccb0c9dd536",
+      "n_files": 5,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "add_extinction.py",
+    "--cal",
+    "calibration",
+    "--out",
+    "calibration/apogee_sfd_ebv.csv.gz",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/giants/apogee_sfd_ebv.cache.csv",
+    "--jobs",
+    "6"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

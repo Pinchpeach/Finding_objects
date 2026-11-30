@@ -52,3 +52,21 @@ RGB 203 중 98, AGB 250 중 143이 UNKNOWN(`STAR_LIKE_NO_VALIDATED_PHYSICAL_STAT
 | V9 | RGB/AGB를 가르는 근거는 이 변형에도 없다: 변형 뒤에도 `RGB`/`AGB` 라벨은 **0개**(전부 `RED_GIANT`) | 1개 이상 |
 
 **이 측정이 정하지 않는 것.** `RED_GIANT` 호출이 맞는 것이지(APOGEE III·Teff < 5500 K가 정답이라는 점에서) RGB/AGB 구분이 아니다. 정답 목록의 AGB는 조기 AGB 후보이고 약 24 %가 RGB일 것으로 저자들이 예상한다(`LITERATURE_GIANTS` 1.4)라서 RGB/AGB 정답은 상한이 없다. 문턱(5500 K)과 색 구간은 새로 정한 것이 없고 코드의 `GIANT_TEFF_MAX`와 문헌의 보정 구간이다.
+
+## `teff_colour` 첫 측정을 본 뒤의 두 번째 예측 (측정 전에 씀; 첫 측정 V1–V5는 이미 봤다)
+
+**이미 본 것(공개): 보정 표본에서 `teff_colour`(가림 보정 없음)의 결과(스위치 없는 V0와 비교).** APOGEE RG 4,854개 중 `RED_GIANT` 74.6 % → **87.3 %**(새로 부른 616개); 왜성 전체 2,910개 중 7 → 22개, **색·밝기를 맞춘 왜성 779개 중 4 → 12개(0.51 % → 1.54 %)**; HOT_GIANT 0 → 0; SUBGIANT 47.4 % → 55.3 %; **Suh AGB_C 3,575개 중 0 → 1,417개, AGB_O 5,301개 중 0 → 34개**. 새로 `RED_GIANT`이 된 왜성 15개는 APOGEE Teff 9,000–20,000 K(중앙값 10,400 K)의 **뜨겁고 가려진 별**이고 그중 12개가 |b| < 5°다(`truth_apogee_teff`로 확인). 원인은 이 보정 행에 소광 열이 없어(`std_ebv`, GSP-Phot `ebpminrp` 없음) (BP−RP)₀가 **가림 보정 없는 관측 색**이라 가려진 뜨거운 별이 붉게 보이고 Teff가 낮게 추정되는 것이다(`subclass._bprp0`가 `"not dereddened"`를 돌려주는 경우). V1(88 % 이상), V2(1.0 % 이하), V5(Suh 0)는 틀렸다(V1은 87.3 %로 0.7 %p 모자람).
+
+**원인에 대한 조치(측정 전에 정함).**
+* 토큰 `teff_colour`(가림 보정 없음)는 그대로 둔다(측정한 것). **새 토큰 `teff_colour_guarded`**: 색이 **가림 보정된 경우**(GSP-Phot E(BP−RP) 또는 SFD E(B−V)) 또는 **|b| ≥ 10°**일 때만 색으로 Teff를 낸다(`TEFF_COLOUR_MIN_ABSB = 10°`; 근거: 먼지층 눈금 높이 188 pc, |b| < 10°에서는 SFD E(B−V)가 0.3 이상까지 가므로 BP−RP가 0.4 mag 이상 틀릴 수 있다; 10°는 첫 측정에서 오염 15개 중 13개가 |b| < 10°였다는 것을 보고 정한 **보정 표본 기반 값**이다). 위도를 모르면(ra, dec 없음) 쓰지 않는다.
+* 가림 보정이 있는 경우를 시험하려고 APOGEE 7,943개에 IRSA 먼지 서비스의 SFD E(B−V)(`refPixelValueSFD`; 파이프라인의 `std_ebv`와 같은 양)를 붙였다(`add_extinction.py`, `calibration/apogee_sfd_ebv.csv.gz`). Suh 행에는 붙이지 않았다.
+
+| # | 예측 | 틀리는 조건 |
+|---|---|---|
+| G1 | 가림 보정 **없는** 행, `teff_colour_guarded`: 색·밝기 맞춘 왜성 779개 중 `RED_GIANT` **7개 이하**(V0 4개; 가려진 별 12개 중 |b| < 10°인 11–13개가 빠짐) | 8개 이상 |
+| G2 | 같은 행에서 RG `RED_GIANT` 비율 **80–84 %**(87.3 %에서 |b| < 10°의 새로 부른 약 275개, 5.7 %p가 빠짐) | 범위 밖 |
+| G3 | **SFD E(B−V)를 붙인** 행(V0e, 스위치 없음)에서 RG 비율은 V0 74.6 %와 **±3 %p 안**(가림 보정은 CMD 길의 색·등급도 바꾼다) | 3 %p 초과 |
+| G4 | SFD E(B−V)를 붙이고 `teff_colour`(가드 없음): 색·밝기 맞춘 왜성의 `RED_GIANT`는 V0e의 **+0.4 %p 이하**(가려진 뜨거운 별이 가림 보정으로 푸르러진다) | +0.4 %p 초과 |
+| G5 | 같은 조건에서 RG `RED_GIANT` 비율 **85–92 %** | 범위 밖 |
+| G6 | `teff_colour_guarded`와 `teff_colour`는 SFD E(B−V)가 붙은 행에서 **같은 라벨**(가림 보정이 있으면 가드가 통과하므로) | 다른 행이 1개라도 있음 |
+| G7 | Suh AGB_C·AGB_O의 새 `RED_GIANT`(가림 보정 없음; 위도 가드로 일부 빠짐): 가드 있는 쪽이 가드 없는 쪽(1,451개)의 **40 % 이하** (Suh는 대부분 |b| < 5°) | 40 % 초과 |
