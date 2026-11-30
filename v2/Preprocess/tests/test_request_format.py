@@ -116,4 +116,7 @@ def test_ned_n36_band_only_detections_get_the_legacy_band_type():
     ned = _load("ned")
     new = pd.DataFrame({"Object Name": list("abcdef"), "RA": [1.0] * 6, "Dec": [2.0] * 6, "Phys Type": ["", None, "", "G", "", ""],
                         "EM Region": ["IR", "IR,Vis", "IR,UV", "IR,Vis", "X-ray", ""]})  # fmt: skip
-    assert ned.legacy_columns(new)["Type"].tolist() == ["IrS", "VisS", "UvS", "G", "XrayS", ""]
+    out = ned.legacy_columns(new)
+    assert out["Type"].tolist() == ["IrS", "VisS", "UvS", "G", "XrayS", ""]
+    raw = out["Phys Type"].tolist()  # N36.1's own value kept beside the rebuilt one
+    assert raw[0] == "" and pd.isna(raw[1]) and raw[2:] == ["", "G", "", ""]

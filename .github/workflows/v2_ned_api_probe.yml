@@ -7,7 +7,7 @@ name: v2 NED API probe (astroquery 0.4.11 vs 0.4.12)
 # rows, the columns and the values.  Nothing is committed; the comparison is in the log of the "compare" job.
 # It runs on a push of this file (workflow_dispatch needs the file on the default branch first).
 # Round 2: ned.fetch maps the N36.1 column names to the legacy ones (the first round failed with KeyError('DEC') on 0.4.12).
-# Round 3: crosstabs of the legacy Type against the N36.1 Phys Type and EM Region, and of the redshift flags, over the matched objects.
+# Round 3 (run 46511256025, before ned.py rebuilt the legacy Type): crosstabs of the legacy Type against the N36.1 Phys Type and EM Region, and of the redshift flags, over the matched objects.
 on:
   workflow_dispatch:
   push:
@@ -177,16 +177,20 @@ jobs:
           if pairs:
               P = pd.concat(pairs, ignore_index=True)
               show = lambda x: "<empty>" if (x is None or (isinstance(x, float) and x != x) or str(x).strip() == "") else str(x).strip()
-              print("\n== legacy Type (0.4.11) x N36.1 Phys Type | EM Region (0.4.12), matched objects of all cones")
-              t = (P["Type_a"].map(show) + "  ->  " + P["Type_b"].map(show) + " | " + (P["EM Region_b"] if "EM Region_b" in P else P.get("EM Region", pd.Series("", index=P.index))).map(show))
+              # N36.1's own physical type: ned.fetch keeps it in "Phys Type" next to the rebuilt legacy "Type" (2.62.28); a run of an older
+              # ned.py has no "Phys Type" column and its "Type" is the raw value (Codex review of 2.62.28: the rebuilt value would make this circular)
+              raw_b = P["Phys Type"] if "Phys Type" in P else P["Type_b"]
+              em_b = P["EM Region_b"] if "EM Region_b" in P else P.get("EM Region", pd.Series("", index=P.index))
+              print("\n== legacy Type (0.4.11) x N36.1 Phys Type | EM Region (0.4.12, as N36.1 sent them) -> rebuilt legacy Type, matched objects of all cones")
+              t = (P["Type_a"].map(show) + "  ->  " + raw_b.map(show) + " | " + em_b.map(show) + "  =>  " + P["Type_b"].map(show))
               print(t.value_counts().head(60).to_string())
               print("\n== legacy Redshift Flag x N36.1 z flag")
               print((P["Redshift Flag_a"].map(repr) + "  ->  " + P["Redshift Flag_b"].map(repr)).value_counts().head(30).to_string())
               print("\n== N36.1 EM Region values (all 0.4.12 rows)")
               allb = pd.concat([pd.read_csv(f, low_memory=False) for f in sorted(b.glob("*.csv"))], ignore_index=True)
               print(allb["EM Region"].map(show).value_counts().head(30).to_string())
-              print("\n== N36.1 Type (Phys Type) values (all 0.4.12 rows)")
-              print(allb["Type"].map(show).value_counts().head(30).to_string())
+              print("\n== N36.1 Phys Type values as sent (all 0.4.12 rows)")
+              print((allb["Phys Type"] if "Phys Type" in allb else allb["Type"]).map(show).value_counts().head(30).to_string())
               print("\n== N36.1 z flag values (all 0.4.12 rows)")
               print(allb["Redshift Flag"].map(repr).value_counts().head(20).to_string())
               both = P["Redshift_a"].notna() & P["Redshift_b"].notna()

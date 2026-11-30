@@ -82,6 +82,7 @@ def legacy_columns(df: pd.DataFrame) -> pd.DataFrame:
         return df
     out = df.rename(columns=N36_TO_LEGACY)
     if "Type" in out.columns:
+        out["Phys Type"] = out["Type"]  # N36.1's own physical type, kept as it came (the probe compares it; Codex review of 2.62.28)
         bands = out["EM Region"] if "EM Region" in out.columns else pd.Series("", index=out.index)
         out["Type"] = [_legacy_type(t, b) for t, b in zip(out["Type"], bands)]
     return out

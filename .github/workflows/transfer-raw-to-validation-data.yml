@@ -61,38 +61,43 @@ jobs:
           import hashlib, os, re, sys
           from pathlib import Path
           d = Path("src/v2/benchmark/_raw_transfer") / os.environ["TASK"]
+          MANIFESTS = ("SHA256SUMS", "README.md", "README.txt", "README")
+          files = {str(f.relative_to(d)): f for f in sorted(d.rglob("*")) if f.is_file() and f.name not in MANIFESTS}
+          # Each manifest line is read as one entry: exactly one 64-hex SHA-256 and exactly one token equal to a file's full path relative to
+          # the task folder (backticks, quotes, a leading "*" or "./" stripped).  A basename alone matches only a file at the top of the folder,
+          # so two files of the same name in different subfolders cannot take each other's hash (Codex review of 2.62.28).
           listed = {}
-          for name in ("SHA256SUMS", "README.md", "README.txt", "README"):
+          for name in MANIFESTS:
               f = d / name
               if not f.exists():
                   continue
               for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
-                  for h in re.findall(r"\b[0-9a-f]{64}\b", line):
-                      for other in d.rglob("*"):
-                          if other.is_file() and other.name in line:
-                              listed.setdefault(str(other.relative_to(d)), set()).add(h)
+                  hashes = re.findall(r"\b[0-9a-f]{64}\b", line)
+                  tokens = {t.strip("`'\"*()[],;:").removeprefix("./") for t in re.split(r"\s+", line)}
+                  paths = [t for t in tokens if t in files]
+                  if len(hashes) == 1 and len(paths) == 1:
+                      listed.setdefault(paths[0], set()).add(hashes[0])
           bad = []
           print(f"{'file':60s} {'bytes':>12s}  sha256")
-          for f in sorted(p for p in d.rglob("*") if p.is_file()):
-              rel = str(f.relative_to(d))
-              if f.name in ("SHA256SUMS", "README.md", "README.txt", "README"):
-                  continue
+          for rel, f in files.items():
               h = hashlib.sha256()
               with open(f, "rb") as fh:
                   for chunk in iter(lambda: fh.read(1 << 20), b""):
                       h.update(chunk)
-              got = h.hexdigest()
-              size = f.stat().st_size
-              ok = got in listed.get(rel, set())
-              print(f"{rel:60s} {size:12d}  {got}  {'ok' if ok else 'NOT LISTED OR DIFFERENT'}")
+              got, size = h.hexdigest(), f.stat().st_size
+              want = listed.get(rel, set())
+              ok = want == {got}
+              print(f"{rel:60s} {size:12d}  {got}  {'ok' if ok else 'NOT LISTED, DIFFERENT OR LISTED TWICE WITH DIFFERENT HASHES'}")
               if size >= 100 * 1024 * 1024:
                   bad.append(f"{rel}: {size} bytes >= 100 MB")
               if not ok:
-                  bad.append(f"{rel}: sha256 {got} not listed in the folder's README / SHA256SUMS")
+                  bad.append(f"{rel}: sha256 {got}, manifest {sorted(want) or 'none'}")
+          if not files:
+              bad.append("no data files in the folder")
           if bad:
               print("\n".join(bad))
               sys.exit("transfer stopped: " + "; ".join(bad))
-          print("every file matches its listed SHA-256")
+          print(f"{len(files)} files, every one matches its listed SHA-256")
           PY
       - name: Commit to validation-data
         working-directory: data
@@ -101,6 +106,10 @@ jobs:
           TASK: ${{ inputs.task }}
         run: |
           dest="raw_archive/$TASK"
+          # the archive of a task is replaced as a whole: a file the new source no longer has must not survive under the new TRANSFER.txt
+          # (Codex review of 2.62.28); TASK was checked against [A-Za-z0-9_-]{1,64} in the first step, so dest is always raw_archive/<one name>
+          git rm -r -q --ignore-unmatch -- "$dest"
+          rm -rf -- "./$dest"
           mkdir -p "$dest"
           cp -r "../src/v2/benchmark/_raw_transfer/$TASK/." "$dest/"
           { echo "source commit: $SHA (v2/benchmark/_raw_transfer/$TASK/)"; echo "workflow run: ${{ github.run_id }}"; } > "$dest/TRANSFER.txt"
