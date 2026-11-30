@@ -1,4 +1,4 @@
-"""``V2_LS_BANDS`` (2.62.18, task "커"): objects whose Legacy Surveys row has no optical bands.  Off by default; each token changes only what it says."""
+"""``V2_LS_BANDS`` (2.62.22, task "커"): objects whose Legacy Surveys row has no optical bands.  Off by default; each token changes only what it says."""
 
 from __future__ import annotations
 

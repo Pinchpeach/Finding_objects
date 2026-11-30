@@ -53,7 +53,7 @@ import importlib.util as _gau
 from pathlib import Path as _P
 
 _lbs = _gau.spec_from_file_location("v2_ls_bands_qso", _P(__file__).resolve().parent / "ls_bands.py")
-LS_BANDS = _gau.module_from_spec(_lbs)  # V2_LS_BANDS (2.62.18)
+LS_BANDS = _gau.module_from_spec(_lbs)  # V2_LS_BANDS (2.62.22)
 _lbs.loader.exec_module(LS_BANDS)
 _gas = _gau.spec_from_file_location("v2_gaia_assumptions", _P(__file__).resolve().parent / "gaia_assumptions.py")
 _GA = _gau.module_from_spec(_gas)  # Gaia release constants (2.60.6)
@@ -192,7 +192,7 @@ def r_mag(df) -> np.ndarray:
     for c in MAG_COLUMNS:
         r = np.where(np.isfinite(r), r, _col(df, c))
     if LS_BANDS.options() & {"prior_z", "prior_z_qso"}:
-        # V2_LS_BANDS=prior_z (2.62.18): no r magnitude from any survey -> the (dereddened AB) z magnitude of the Legacy Surveys row stands in for it
+        # V2_LS_BANDS=prior_z (2.62.22): no r magnitude from any survey -> the (dereddened AB) z magnitude of the Legacy Surveys row stands in for it
         zm = _ls_ab(df, "z")
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, np.where(np.isfinite(zm), zm, np.nan))  # an r that was observed but not detected keeps its (absent) value
     return np.where((r > 5) & (r < 30), r, np.nan)

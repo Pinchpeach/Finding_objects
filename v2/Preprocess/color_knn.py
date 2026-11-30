@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 _lbs = _ilu.spec_from_file_location("v2_ls_bands_knn", Path(__file__).resolve().parent / "ls_bands.py")
-LS_BANDS = _ilu.module_from_spec(_lbs)  # V2_LS_BANDS (2.62.18)
+LS_BANDS = _ilu.module_from_spec(_lbs)  # V2_LS_BANDS (2.62.22)
 _lbs.loader.exec_module(LS_BANDS)
 
 # The dereddened r magnitude (scaled: 4 mag of r count like 1 mag of colour)
@@ -94,10 +94,10 @@ def class_fractions(df: pd.DataFrame, ref: pd.DataFrame, k: int = K, ids=None, c
     present = ~np.isnan(X)
     patterns = {}
     is_colour = np.array([c not in MAG_DIMS for c in colors])
-    # V2_LS_BANDS=knn_optical (2.62.18): the Legacy Surveys set needs an optical colour besides the infrared ones (a z-only row has only z-W1, W1-W2)
+    # V2_LS_BANDS=knn_optical (2.62.22): the Legacy Surveys set needs an optical colour besides the infrared ones (a z-only row has only z-W1, W1-W2)
     is_optical = np.array([c in OPTICAL_COLORS for c in colors])
     need_optical = bool(is_optical.any()) and "knn_optical" in LS_BANDS.options()
-    # V2_LS_BANDS=knn_imaged (2.62.18): only a row with no optical imaging at all (z only) is held back, the colours' own precision is not asked
+    # V2_LS_BANDS=knn_imaged (2.62.22): only a row with no optical imaging at all (z only) is held back, the colours' own precision is not asked
     opts = LS_BANDS.options()
     unimaged = LS_BANDS.z_only(df) if is_optical.any() and "knn_imaged" in opts else np.zeros(len(df), bool)
     if is_optical.any() and "knn_robserved" in opts:  # V2_LS_BANDS=knn_robserved: no r imaging -> no optical colour can exist in the reference's sense

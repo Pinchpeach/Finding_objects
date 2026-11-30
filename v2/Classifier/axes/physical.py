@@ -15,7 +15,7 @@ CLASSES = ("WD", "HOT_SUBDWARF", "ULTRACOOL_DWARF", "RGB", "AGB", "RED_GIANT", "
 # masses / ages of the Kepler giants are unphysical (median 3.3 Msun,
 # 0.3 Gyr; benchmark/flame_giants), so its RGB guardrails reject most.
 GIANT_TEFF_MAX = 5500.0
-# Per-evidence switches for the red-giant call (2.62.18, task "처"; ``benchmark/giants/``).  ``V2_GIANT_EVIDENCE`` is a comma list; empty (the default) leaves the
+# Per-evidence switches for the red-giant call (2.62.23, task "처"; ``benchmark/giants/``).  ``V2_GIANT_EVIDENCE`` is a comma list; empty (the default) leaves the
 # behaviour of 2.62.17 unchanged.  Every token is a separate piece of evidence so it can be measured, kept or dropped alone:
 #   teff_colour  a star whose luminosity class is III (Gaia CMD, or spectroscopic / GSP-Phot log g) but that has no Teff to test ``Teff < GIANT_TEFF_MAX`` with
 #                (GSP-Phot is missing for ~18 % of G < 19 sources: Andrae et al. 2023, Sect. 3.3 filters; GSP-Spec / LAMOST only for some) takes its Teff from the

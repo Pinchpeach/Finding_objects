@@ -15,12 +15,12 @@ the 46 QSO labels that ``surveys2`` leaves are such rows); at |b| > 45 deg none 
   knn_imaged         the same idea in its narrowest form: the colour kNN gives no evidence for a row with NO optical imaging at all (g, r, i all unobserved, i.e. a z-only row), however many infrared
                      colours it has.  A row with imaging in any of g, r, i is never touched, so nothing changes where the bands exist (``knn_optical`` also drops faint rows whose optical colours exceed
                      the colour-error limit 0.2).
-  knn_robserved      post hoc (2.62.18, after the high-latitude cones showed the same fault in rows with g, i, z but no r): the colour kNN needs an OBSERVED r band (``flux_ivar_r > 0``).
+  knn_robserved      post hoc (2.62.22, after the high-latitude cones showed the same fault in rows with g, i, z but no r): the colour kNN needs an OBSERVED r band (``flux_ivar_r > 0``).
                      Every optical colour of its reference (g - r, r - z) and its magnitude coordinate involve r, so without r the row is judged on infrared colours alone, as a z-only row.  A row with r
                      imaging is never touched, whatever the precision of its colours.
   prior_z            where no r magnitude exists (none of Legacy Surveys, PS1, SDSS, Gaia) and the Legacy Surveys r was NOT OBSERVED (``flux_ivar_r = 0``), the z magnitude of the Legacy Surveys row stands in for r in the magnitude priors
                      (``qso_options.r_mag`` and ``faint_class_prior.r_magnitude``).  An empirical stand-in (r - z ~ 0.3-1 for most faint sources): there is no literature on quasar counts in z or W1.
-  prior_z_qso        post hoc (2.62.18, after the first calibration table showed that ``prior_z`` also moves STAR / GALAXY labels): ``prior_z`` for the QSO magnitude prior only
+  prior_z_qso        post hoc (2.62.22, after the first calibration table showed that ``prior_z`` also moves STAR / GALAXY labels): ``prior_z`` for the QSO magnitude prior only
   prior_z_sg         post hoc: ``prior_z`` for the faint star / galaxy number-count prior only
   zonly_independent  a Legacy Surveys row with no g, r, i observation (z only) is not an independent optical detection: (a) ``lowlat_qso.n_surveys`` does not count it, and (b) the
                      2.55.0 gate of ``detection_quality.flag_ls_z_only`` also holds a z-only row whose r was NOT OBSERVED (``flux_ivar_r = 0``; the gate had asked for ``flux_ivar_r > 0``) and

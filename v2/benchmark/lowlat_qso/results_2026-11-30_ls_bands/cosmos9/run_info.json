@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "commit": "fe76aab2684999de29f08d317d088641f64b68ab",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 10,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T15:40:54Z",
+  "finished_utc": "2026-11-30T15:41:36Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+      "kind": "file",
+      "sha256": "c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100",
+      "size": 854
+    }
+  ],
+  "argv": [
+    "benchmark/lowlat_qso/ls_bands_variants.py",
+    "tables",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/var_deep",
+    "--names",
+    "deep_cosmos_1",
+    "deep_cosmos_2",
+    "deep_cosmos_3",
+    "deep_cosmos_4",
+    "deep_cosmos_5",
+    "deep_cosmos_6",
+    "deep_cosmos_7",
+    "deep_cosmos_8",
+    "deep_cosmos_9",
+    "--regions",
+    "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+    "--out",
+    "benchmark/lowlat_qso/results_2026-11-30_ls_bands/cosmos9",
+    "--tag",
+    "cosmos9_ki_pzq",
+    "--variants",
+    "none",
+    "ki_pzq"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

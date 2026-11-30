@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "6b6f70d0a08097b437316f44f92bd095b9052a97",
+  "commit": "fe76aab2684999de29f08d317d088641f64b68ab",
   "branch": "ccr-68f28268-l0opfu",
   "dirty": true,
-  "dirty_files": 1,
+  "dirty_files": 2,
   "env": {},
   "effective": {
     "POSERR_UNITS": "legacy",
@@ -13,8 +13,8 @@
     "LOWLAT_QSO": [],
     "LOWLAT_QSO_ABSB": 20.0
   },
-  "started_utc": "2026-11-30T08:07:12Z",
-  "finished_utc": "2026-11-30T08:07:14Z",
+  "started_utc": "2026-11-30T15:00:00Z",
+  "finished_utc": "2026-11-30T15:00:07Z",
   "status": "ok",
   "inputs": [
     {
@@ -42,5 +42,25 @@
     "benchmark/lowlat_qso/results_2026-11-30_ls_bands/sky_rows_recount"
   ],
   "python": "3.13.18",
-  "note": ""
+  "note": "",
+  "previous": [
+    {
+      "commit": "6b6f70d0a08097b437316f44f92bd095b9052a97",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T08:07:12Z",
+      "finished_utc": "2026-11-30T08:07:14Z",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "mixed": true
 }

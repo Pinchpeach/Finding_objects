@@ -126,7 +126,7 @@ def low_latitude(df: pd.DataFrame) -> np.ndarray:
 def n_surveys(catalogs: pd.Series, df: pd.DataFrame | None = None) -> np.ndarray:
     """Number of different surveys measuring each object (annotation catalogues excluded, same-measurement catalogues once).
 
-    With ``V2_LS_BANDS=zonly_independent`` and the object table ``df`` (2.62.18) a Legacy Surveys row that has no g, r, i imaging (z only) does not count: it is not an independent optical
+    With ``V2_LS_BANDS=zonly_independent`` and the object table ``df`` (2.62.22) a Legacy Surveys row that has no g, r, i imaging (z only) does not count: it is not an independent optical
     detection (its W1, W2 are forced photometry of the same WISE imaging as AllWISE)."""
     out = []
     drop = np.zeros(len(catalogs), bool)

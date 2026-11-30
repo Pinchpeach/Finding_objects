@@ -223,7 +223,7 @@ def test_2_61_4_gaia_motion_in_stage2_and_single_catalogue_tables():
 
 
 
-# ---- 2.62.18, task "처": the ``teff_colour`` switch of V2_GIANT_EVIDENCE (default off) -----------------------------------------------------------------------
+# ---- 2.62.23, task "처": the ``teff_colour`` switch of V2_GIANT_EVIDENCE (default off) -----------------------------------------------------------------------
 _CMD_GIANT = {  # M_G = -0.8 at (BP-RP) 1.67: 8 mag above the dwarf sequence (a Kepler giant at 3 kpc); no GSP-Phot, no spectroscopy, so no Teff
     "primary_class": "STAR",
     "classprob_dsc_combmod_star": 0.99,

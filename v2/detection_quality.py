@@ -128,7 +128,7 @@ def flag_ls_z_only(out: pd.DataFrame) -> pd.Series:
         & ~other
     )
     if "zonly_independent" in _ls_bands().options():
-        # V2_LS_BANDS=zonly_independent (2.62.18): also a row whose g, r, i were NOT OBSERVED (flux_ivar 0: DR10 has no imaging there) that only Legacy Surveys and AllWISE see.
+        # V2_LS_BANDS=zonly_independent (2.62.22): also a row whose g, r, i were NOT OBSERVED (flux_ivar 0: DR10 has no imaging there) that only Legacy Surveys and AllWISE see.
         # AllWISE W1, W2 are the same WISE imaging as the Legacy Surveys forced photometry, so the pair is one detection, in z.
         bands = _ls_bands()
         res |= pd.Series(bands.z_only(out), index=out.index) & zmag.ge(Z_ONLY_MIN_MAG) & cats.map(lambda c: c <= frozenset({LS, "AllWISE"}))
