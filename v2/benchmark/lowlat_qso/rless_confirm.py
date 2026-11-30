@@ -119,7 +119,8 @@ def collect(a) -> int:
         list(ex.map(one, arms.itertuples()))
     flds = scr / "regions_for_spectra.csv"
     pd.DataFrame(dict(name=arms.region, ra=arms.ra, dec=arms.dec, kind="qso")).to_csv(flds, index=False)
-    subprocess.run([sys.executable, str(HERE / "collect_spectra.py"), "collect", "--regions", str(flds), "--out", str(scr / "spectra"), "--jobs", str(a.jobs), "--radius", str(CONE_RADIUS_ARCMIN)], check=False)
+    if not getattr(a, "no_spectra", False):
+        subprocess.run([sys.executable, str(HERE / "collect_spectra.py"), "collect", "--regions", str(flds), "--out", str(scr / "spectra"), "--jobs", str(a.jobs), "--radius", str(CONE_RADIUS_ARCMIN)], check=False)
     RI.write_args(a, ("arms",), t0=t0)
     return 0
 
@@ -321,13 +322,9 @@ def score(a) -> int:
         if v == "none":
             continue
         for r in arms.itertuples():
-            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["ra", "dec", "primary_class"]]
-            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))[["ra", "dec", "primary_class"]]
-            k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
-            k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
-            s0, s1 = pd.Series(c0.primary_class.values, index=k0.values), pd.Series(c1.primary_class.values, index=k1.values)
-            s0, s1 = s0[~s0.index.duplicated()], s1[~s1.index.duplicated()]
-            j = pd.concat([s0.rename("a"), s1.rename("b")], axis=1, join="inner")
+            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))
+            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))
+            j = pd.DataFrame(dict(a=c0.primary_class.to_numpy(object), b=variant_labels(c0, c1))).dropna(subset=["b"])
             ch.append(dict(arm=r.arm, region=r.region, pattern=r.pattern, variant=v, objects=len(j), changed=int((j.a != j.b).sum()), qso_default=int((j.a == "QSO").sum()), qso_variant=int((j.b == "QSO").sum())))
     ch = pd.DataFrame(ch)
     ch.to_csv(a.out / "label_changes_by_brick.csv", index=False)
@@ -351,13 +348,9 @@ def explore(a) -> int:
     area = np.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2 * len(arms[arms.arm == "A_rless"])  # deg^2 per arm (60 cones of 4')
     frames = []
     for r in arms.itertuples():
-        c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
-        c1 = D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region))[["ra", "dec", "primary_class"]]
-        k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
-        k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
-        m = pd.Series(c1.primary_class.values, index=k1.values)
-        m = m[~m.index.duplicated()]
-        c0["cand"] = m.reindex(k0.values).values
+        full0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))
+        c0 = full0[["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
+        c0["cand"] = variant_labels(full0, D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region)))
         c0["arm"], c0["region"], c0["pattern"] = r.arm, r.region, r.pattern
         c0["flux_z"] = pd.to_numeric(c0.flux_z, errors="coerce")
         c0["flux_ivar_r"] = pd.to_numeric(c0.flux_ivar_r, errors="coerce")
@@ -460,6 +453,204 @@ def reach(a) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ task "go": QSO-label density (pre-registered)
+DENSITY_Z_LIMIT = 22.7  # dereddened Legacy Surveys AB z; r < 23 for a quasar with r - z ~ 0.3 (the median of the control-arm QSO labels with measured colours; PREREG_RLESS_DENSITY_2026-11-30.md)
+DENSITY_LITERATURE = 304.0  # deg^-2 quasars to r < 23, Palanque-Delabrouille et al. 2016, A&A 587, A41, Sect. 6 (model mean; Table 5: 311 PLE, 296 PLE+LEDE)
+# ls_w1_w2_color is AB (03_extract_features.py: 22.5 - 2.5 log10 of the dereddened Legacy Surveys fluxes); the W1 - W2 quasar cuts of the
+# literature (Stern+2012 >= 0.8, Assef+2018) are Vega.  (W1 - W2)_Vega = (W1 - W2)_AB + (W2_AB_VEGA - W1_AB_VEGA) = AB + 0.640
+# (Preprocess/qso_options.py W1_AB_VEGA 2.699, W2_AB_VEGA 3.339).  Codex review of 2.62.27: the descriptors compared AB values with Vega cuts.
+W1W2_AB_TO_VEGA = 3.339 - 2.699
+RULE = dict(k_default=3.0, k_candidate=1.5, m_relative=2.5, control_lo=0.4, control_hi=1.5, control_changed_frac=0.001, control_qso_lost_frac=0.05)  # the pre-registered thresholds
+LS_TYPES = ("PSF", "REX", "EXP", "DEV", "SER")
+
+
+def select_density(a) -> int:
+    """New r-less bricks for the density check: |b| > 20 deg, no DESI footprint rule (no spectra are needed), the 60 bricks of ``--exclude`` (the spectroscopic check) are left out, then a seeded random draw;
+    each is paired with the nearest unused all-band brick (same pairing rule as ``select``)."""
+    t0 = RI.start()
+    b = pd.read_csv(a.bricks)
+    b = b[b.survey_primary.astype(bool)].copy()
+    b["absb"] = galactic_absb(b.ra.values, b.dec.values)
+    b = b[b.absb > MIN_ABSB].copy()
+    b["pattern"] = ["".join(c for c, n in zip("griz", row) if n > 0) for row in zip(b.nexp_g, b.nexp_r, b.nexp_i, b.nexp_z)]
+    used = set(pd.read_csv(a.exclude).brickname)
+    pool_a = b[(b.nexp_r == 0) & (b.nexp_z > 0) & ~b.brickname.isin(used)].sort_values("brickname")
+    rng = np.random.default_rng(a.seed)
+    arm_a = pool_a.iloc[np.sort(rng.choice(len(pool_a), a.n, replace=False))].copy()
+    all_rless = b[(b.nexp_r == 0) & (b.nexp_z > 0)]
+    pool_b = b[(b.nexp_g > 0) & (b.nexp_r > 0) & (b.nexp_i > 0) & (b.nexp_z > 0) & (b.zero_frac_r < CONTROL_MAX_ZERO_FRAC_R) & ~b.brickname.isin(used)].copy()
+    far = np.array([sep_deg(p.ra, p.dec, all_rless.ra.values, all_rless.dec.values).min() >= CONTROL_MIN_SEP_DEG for p in pool_b.itertuples()])
+    rows = []
+    taken = set()
+    for _, r in arm_a.iterrows():
+        sep = sep_deg(r.ra, r.dec, pool_b.ra.values, pool_b.dec.values)
+        ok = far & ~pool_b.brickname.isin(taken).values
+        j = np.where(ok)[0][np.argmin(sep[ok])]
+        c = pool_b.iloc[j]
+        taken.add(c.brickname)
+        rows.append(dict(arm="B_control", brickname=c.brickname, ra=c.ra, dec=c.dec, pattern=c.pattern, absb=round(c.absb, 2), matched_to=r.brickname, matched_sep_deg=round(float(sep[j]), 3)))
+    A = pd.DataFrame(dict(arm="A_rless", brickname=arm_a.brickname, ra=arm_a.ra, dec=arm_a.dec, pattern=arm_a.pattern, absb=arm_a.absb.round(2), matched_to="", matched_sep_deg=np.nan))
+    out = pd.concat([A, pd.DataFrame(rows)], ignore_index=True)
+    out["region"] = [("dA_" if x == "A_rless" else "dB_") + n for x, n in zip(out.arm, out.brickname)]
+    a.out.mkdir(parents=True, exist_ok=True)
+    out.to_csv(a.out / "arms.csv", index=False)
+    print(out.groupby(["arm", "pattern"]).size().to_string())
+    print("A dec < -30 (no Pan-STARRS1):", int((arm_a.dec < -30).sum()), "of", len(arm_a), "; pool of r-less bricks:", len(pool_a))
+    RI.write_args(a, ("bricks", "exclude"), t0=t0)
+    return 0
+
+
+def _pos_key(c: pd.DataFrame) -> pd.Series:
+    return c.ra.round(6).astype(str) + "," + c.dec.round(6).astype(str)
+
+
+def variant_labels(c0: pd.DataFrame, c1: pd.DataFrame) -> np.ndarray:
+    """The variant's ``primary_class`` for every row of the default output ``c0`` (NaN where the variant output has no such object).
+
+    Matched on ``object_id`` when both outputs carry unique ids: Stage 1 (association) does not read the classification switches, so the same
+    raw data give the same ids, and two objects at one rounded position stay apart.  A matched id whose position differs by more than 1e-5 deg
+    means the association differed between the runs and stops the measurement.  Without ids, the position rounded to 1e-6 deg is the key and a
+    position shared by two objects in either output is left unmatched (NaN) instead of handing one object's class to the other.
+    Codex review of 2.62.27: the density sample has 42 such pairs (e.g. ``dB_3146m220``: a GALAXY and a STAR both read STAR); the earlier
+    position match also explains the 85,289 / 85,334 counts of task "teo" (README 3)."""
+    if "object_id" in c0 and "object_id" in c1:
+        i0, i1 = pd.Index(c0.object_id.astype(str).to_numpy(object)), pd.Index(c1.object_id.astype(str).to_numpy(object))
+        if not i0.duplicated().any() and not i1.duplicated().any():
+            p1 = pd.DataFrame({"ra": c1.ra.to_numpy(float), "dec": c1.dec.to_numpy(float)}, index=i1).reindex(i0)
+            off = np.hypot((p1.ra.to_numpy(float) - c0.ra.to_numpy(float)) * np.cos(np.radians(c0.dec.to_numpy(float))), p1.dec.to_numpy(float) - c0.dec.to_numpy(float))
+            if np.nanmax(off, initial=0.0) > 1e-5:
+                raise ValueError("object_id matches objects at different positions: the association differed between the two runs")
+            return pd.Series(c1.primary_class.to_numpy(object), index=i1).reindex(i0).to_numpy(object)
+    k0, k1 = pd.Index(_pos_key(c0).to_numpy(object)), pd.Index(_pos_key(c1).to_numpy(object))
+    s1 = pd.Series(c1.primary_class.to_numpy(object), index=k1)
+    s1 = s1[~s1.index.duplicated(keep=False)]
+    out = s1.reindex(k0).to_numpy(object)
+    out[k0.duplicated(keep=False)] = np.nan
+    return out
+
+
+def density_verdict(T: pd.DataFrame, cand0: str) -> pd.DataFrame:
+    """The pre-registered rules R0-R4 of ``PREREG_RLESS_DENSITY_2026-11-30.md`` on the table of ``density`` (rows: arm x variant)."""
+    g = lambda arm, v: T[(T.arm == arm) & (T.variant == v)].iloc[0]  # noqa: E731
+    A0, A1, B0, B1 = g("A_rless", "none"), g("A_rless", cand0), g("B_control", "none"), g("B_control", cand0)
+    U = DENSITY_LITERATURE
+    ver = [
+        ("R0 control sanity: control default density within [%.1f, %.1f] x literature" % (RULE["control_lo"], RULE["control_hi"]), B0.qso_z_lt_limit_per_deg2, "%.0f-%.0f" % (RULE["control_lo"] * U, RULE["control_hi"] * U), RULE["control_lo"] * U <= B0.qso_z_lt_limit_per_deg2 <= RULE["control_hi"] * U),
+        ("R1 default arm A density > %.1f x literature" % RULE["k_default"], A0.qso_z_lt_limit_per_deg2, "> %.0f" % (RULE["k_default"] * U), A0.qso_z_lt_limit_per_deg2 > RULE["k_default"] * U),
+        ("R2 candidate arm A density <= %.1f x literature" % RULE["k_candidate"], A1.qso_z_lt_limit_per_deg2, "<= %.0f" % (RULE["k_candidate"] * U), A1.qso_z_lt_limit_per_deg2 <= RULE["k_candidate"] * U),
+        ("R3 candidate arm A density <= %.1f x control default" % RULE["m_relative"], A1.qso_z_lt_limit_per_deg2, "<= %.0f" % (RULE["m_relative"] * B0.qso_z_lt_limit_per_deg2), A1.qso_z_lt_limit_per_deg2 <= RULE["m_relative"] * B0.qso_z_lt_limit_per_deg2),
+        ("R4a control objects changed by the candidate <= %.2f %%" % (100 * RULE["control_changed_frac"]), B1.changed_vs_default, "<= %.0f" % (RULE["control_changed_frac"] * B1.objects), B1.changed_vs_default <= RULE["control_changed_frac"] * B1.objects),
+        ("R4b control QSO labels lost <= %.0f %%" % (100 * RULE["control_qso_lost_frac"]), B1.qso_lost, "<= %.0f" % (RULE["control_qso_lost_frac"] * B0.qso_labels), B1.qso_lost <= RULE["control_qso_lost_frac"] * B0.qso_labels),
+    ]
+    V = pd.DataFrame(ver, columns=["rule", "measured", "threshold", "pass"])
+    V["pass"] = V["pass"].astype(bool)
+    V["measured"] = V["measured"].astype(float).round(2)  # display only: "pass" was decided on the unrounded value
+    return V
+
+
+def density(a) -> int:
+    """QSO-label density of the default and of the candidate in both arms (task "go"): pre-registered rule in ``PREREG_RLESS_DENSITY_2026-11-30.md``; descriptors of the objects the candidate changes."""
+    t0 = RI.start()
+    a.out.mkdir(parents=True, exist_ok=True)
+    arms = pd.read_csv(a.arms)
+    area_each = np.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2
+    frames = []
+    for r in arms.itertuples():
+        c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))
+        keep = ["object_id", "ra", "dec", "primary_class", "flux_z", "desi_legacy_surveys_dr10__mw_transmission_z", "desi_legacy_surveys_dr10__type", "ls_w1_w2_color", "ls_zw1_excess", "ls_z_w1_color", "flux_ivar_r"]
+        c0 = c0[[k for k in keep if k in c0.columns]].copy()
+        for v in a.variants:
+            if v == "none":
+                continue
+            c0[f"label_{v}"] = variant_labels(c0, D.top_level(D.read_classified(a.scratch / v / r.region)))
+        for col in ("flux_z", "desi_legacy_surveys_dr10__mw_transmission_z", "ls_w1_w2_color", "ls_zw1_excess", "ls_z_w1_color", "flux_ivar_r"):
+            if col in c0:
+                c0[col] = pd.to_numeric(c0[col], errors="coerce")
+        t = c0.get("desi_legacy_surveys_dr10__mw_transmission_z", pd.Series(1.0, index=c0.index))
+        t = t.where((t > 0) & (t <= 1.2), 1.0)
+        c0["z_ab"] = 22.5 - 2.5 * np.log10((c0.flux_z / t).where(c0.flux_z > 0))
+        c0["arm"], c0["region"], c0["pattern"], c0["dec_brick"] = r.arm, r.region, r.pattern, r.dec
+        frames.append(c0)
+    Q = pd.concat(frames, ignore_index=True)
+    T = density_table(Q, arms, a.variants, area_each)
+    DENSITY_COLS = ["qso_per_deg2", "qso_z_lt_limit_per_deg2", "qso_z_lt_22p3_per_deg2", "qso_z_lt_23p0_per_deg2"]
+    T.assign(**{c: T[c].round() for c in DENSITY_COLS}).to_csv(a.out / "density_by_arm_variant.csv", index=False)  # rounded for display only
+    cand0 = [x for x in a.variants if x != "none"][0]
+    V = density_verdict(T, cand0)  # the rules see the unrounded densities (Codex review of 2.62.27: 456.4 must not pass "<= 456")
+    V.to_csv(a.out / "verdict.csv", index=False)
+    print(V.to_string(index=False))
+    print("PASS" if V["pass"].all() else ("INVALID (control not sane)" if not V["pass"].iloc[0] else "NOT PASSED"))
+    return _density_tables(a, Q, T, arms, area_each, t0)
+
+
+def density_table(Q: pd.DataFrame, arms: pd.DataFrame, variants, area_each: float) -> pd.DataFrame:
+    """Densities (unrounded) and label changes per arm and variant; ``Q`` holds the default ``primary_class`` and ``label_<variant>``."""
+    rows = []
+    for arm, d in Q.groupby("arm"):
+        n_cones = int((arms.arm == arm).sum())
+        area = area_each * n_cones
+        for v in ["none"] + [x for x in variants if x != "none"]:
+            lab = d["primary_class"] if v == "none" else d[f"label_{v}"]
+            q = lab == "QSO"
+            rows.append(dict(arm=arm, variant=v, cones=n_cones, area_deg2=round(area, 3), objects=len(d), qso_labels=int(q.sum()), qso_per_deg2=q.sum() / area, qso_z_lt_limit=int((q & (d.z_ab < DENSITY_Z_LIMIT)).sum()), qso_z_lt_limit_per_deg2=(q & (d.z_ab < DENSITY_Z_LIMIT)).sum() / area,
+                             qso_z_lt_22p3_per_deg2=(q & (d.z_ab < 22.3)).sum() / area, qso_z_lt_23p0_per_deg2=(q & (d.z_ab < 23.0)).sum() / area,
+                             changed_vs_default=0 if v == "none" else int((d[f"label_{v}"] != d.primary_class).sum()),
+                             qso_lost=0 if v == "none" else int(((d.primary_class == "QSO") & (d[f"label_{v}"] != "QSO")).sum())))
+    return pd.DataFrame(rows)
+
+
+def _density_tables(a, Q: pd.DataFrame, T: pd.DataFrame, arms: pd.DataFrame, area_each: float, t0) -> int:
+    """The descriptive tables of ``density`` (not used by the verdict)."""
+    # by Pan-STARRS1 coverage (Dec > -30) in arm A and by brick pattern
+    parts = []
+    for (arm, grp), d in Q.assign(ps1=np.where(Q.dec_brick > -30, "PS1 (Dec > -30)", "no PS1 (Dec <= -30)")).groupby(["arm", "ps1"]):
+        n_cones = int(((arms.arm == arm) & ((arms.dec > -30) == (grp.startswith("PS1")))).sum())
+        area = area_each * max(n_cones, 1)
+        for v in ["none"] + [x for x in a.variants if x != "none"]:
+            lab = d["primary_class"] if v == "none" else d[f"label_{v}"]
+            parts.append(dict(arm=arm, ps1=grp, variant=v, cones=n_cones, objects=len(d), qso_per_deg2_z_lt_limit=round(((lab == "QSO") & (d.z_ab < DENSITY_Z_LIMIT)).sum() / area)))
+    pd.DataFrame(parts).to_csv(a.out / "density_by_ps1_coverage.csv", index=False)
+    # residual excess by z bin
+    Q["zbin"] = pd.cut(Q.z_ab, [0, 19, 20, 21, 21.5, 22, 22.5, 23, 30])
+    zt = []
+    for (arm, zb), d in Q.groupby(["arm", "zbin"], observed=True):
+        row = dict(arm=arm, zbin=str(zb), objects=len(d), qso_default=int((d.primary_class == "QSO").sum()))
+        for v in a.variants:
+            if v != "none":
+                row[f"qso_{v}"] = int((d[f"label_{v}"] == "QSO").sum())
+        zt.append(row)
+    Z = pd.DataFrame(zt)
+    Z["rate_default_pct"] = (100 * Z.qso_default / Z.objects).round(2)
+    cand = [x for x in a.variants if x != "none"][0]
+    Z["rate_candidate_pct"] = (100 * Z[f"qso_{cand}"] / Z.objects).round(2)
+    Z.to_csv(a.out / "qso_label_rate_by_z_mag.csv", index=False)
+    # descriptors of the objects the candidate changes (arm A) and of the QSO labels it leaves
+    d = Q[Q.arm == "A_rless"]
+    ch = d[d.primary_class != d[f"label_{cand}"]]
+    rem = d[(d.primary_class == "QSO") & (d[f"label_{cand}"] != "QSO")]
+    left = d[d[f"label_{cand}"] == "QSO"]
+    desc = []
+    ctrl = Q[(Q.arm == "B_control") & (Q.primary_class == "QSO")]
+    for name, g in (("changed (any class)", ch), ("QSO labels removed", rem), ("QSO labels left", left), ("control arm QSO labels (default)", ctrl)):
+        typ = g.get("desi_legacy_surveys_dr10__type", pd.Series("", index=g.index)).astype(str).str.upper().str.strip()
+        row = dict(group=name, n=len(g), z_median=round(g.z_ab.median(), 2), z_p10=round(g.z_ab.quantile(0.1), 2), z_p90=round(g.z_ab.quantile(0.9), 2), w1_w2_median=round(g.ls_w1_w2_color.median(), 2) if "ls_w1_w2_color" in g else np.nan,
+                   z_w1_median=round(g.ls_z_w1_color.median(), 2) if "ls_z_w1_color" in g else np.nan, n_w1_w2_measured=int(g.ls_w1_w2_color.notna().sum()) if "ls_w1_w2_color" in g else 0,
+                   w1_w2_ge_0p5_pct_of_measured=round(100 * (g.ls_w1_w2_color.dropna() > 0.5).mean(), 1) if "ls_w1_w2_color" in g else np.nan,
+                   w1_w2_vega_median=round(g.ls_w1_w2_color.median() + W1W2_AB_TO_VEGA, 2) if "ls_w1_w2_color" in g else np.nan,
+                   w1_w2_vega_ge_0p8_pct_of_measured=round(100 * (g.ls_w1_w2_color.dropna() + W1W2_AB_TO_VEGA >= 0.8).mean(), 1) if "ls_w1_w2_color" in g else np.nan)
+        for t in LS_TYPES:
+            row[f"type_{t}_pct"] = round(100 * (typ == t).mean(), 1)
+        desc.append(row)
+    pd.DataFrame(desc).to_csv(a.out / "changed_object_descriptors.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_columns", 30):
+        print(T.to_string(index=False))
+        print(pd.DataFrame(parts).to_string(index=False))
+        print(Z.to_string(index=False))
+        print(pd.DataFrame(desc).to_string(index=False))
+    RI.write_args(a, ("arms",), t0=t0)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -468,11 +659,23 @@ def main() -> int:
     c.add_argument("--scratch", type=Path, required=True)
     c.add_argument("--jobs", type=int, default=3)
     c.add_argument("--out", type=Path, default=HERE / "rless_confirm" / "collect")
+    c.add_argument("--no-spectra", action="store_true", help="the density check needs no spectroscopy")
     sc = sub.add_parser("score")
     sc.add_argument("--arms", type=Path, required=True)
     sc.add_argument("--scratch", type=Path, required=True)
     sc.add_argument("--out", type=Path, required=True)
     sc.add_argument("--variants", nargs="+", default=["none", "ki_pzq"])
+    sd = sub.add_parser("select-density")
+    sd.add_argument("--bricks", type=Path, required=True)
+    sd.add_argument("--exclude", type=Path, required=True)
+    sd.add_argument("--out", type=Path, required=True)
+    sd.add_argument("--seed", type=int, required=True)
+    sd.add_argument("--n", type=int, default=60)
+    dn = sub.add_parser("density")
+    dn.add_argument("--arms", type=Path, required=True)
+    dn.add_argument("--scratch", type=Path, required=True)
+    dn.add_argument("--out", type=Path, required=True)
+    dn.add_argument("--variants", nargs="+", default=["none", "ki_pzq"])
     rc = sub.add_parser("reach")
     rc.add_argument("--arms", type=Path, required=True)
     rc.add_argument("--scratch", type=Path, required=True)
@@ -486,7 +689,7 @@ def main() -> int:
     s.add_argument("--tiles", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    return {"select": select, "collect": collect, "score": score, "explore": explore, "reach": reach}[a.cmd](a)
+    return {"select": select, "collect": collect, "score": score, "explore": explore, "reach": reach, "select-density": select_density, "density": density}[a.cmd](a)
 
 
 if __name__ == "__main__":

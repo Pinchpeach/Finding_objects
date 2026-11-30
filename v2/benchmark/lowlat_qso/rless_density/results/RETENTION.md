@@ -1,0 +1,5 @@
+# 보관 (검토 세션의 보관 규칙, 과제 고부터)
+* **분류 출력(작은 판)**: `objects_slim.csv.gz`(3.6 MB, 독립 천체 216,588개: 구역, 팔, 위치, 기본·후보 라벨, z 등급, LS 형태, W1−W2, z−W1, 관측 밴드 g r i z, Gaia G) — 원래 `classified_objects.csv`는 변형당 120개 × 약 8 MB(합계 약 2 GB)라 커밋하지 않았다. 다시 만들 수 있다: 원자료에서 `ls_bands_variants.py classify`.
+* **원자료**(블라인드 파이프라인 4′ 원뿔 120개의 `raw/`; 분광 수집기 없음): `rless_density_raw.tar.gz` **54,815,722 바이트**, SHA-256 `db940b176e0691b6a15b8f62e5fe2d26c2b65adb80058217dff68ecd553b10b2`. 이 컨테이너의 `/tmp/claude-0/archive/`에 있다(임시 디렉터리: 컨테이너가 끝나면 사라진다). 저장소에는 커밋하지 않았다(55 MB); `validation-data`로 옮길지는 검토 세션이 정한다. 옮기면 이 파일의 이름과 해시를 `run_info.json`이 가리키게 한다.
+* **터(분광 확인)의 같은 것**: `../rless_confirm/results/objects_slim.csv.gz`(3.4 MB, 독립 천체 196,570개), 원자료 `rless_confirm_raw.tar.gz` **61,800,180 바이트** SHA-256 `69ba1c56d0f4c8d38af624f6ba1fc300f5ea118868a404800a8db31e11caab2e`, 분광 수집 결과 `rless_confirm_spectra.tar.gz` **282,211 바이트** SHA-256 `2b8bdae3689ac531c3bce3392f3ed1027188a4782f0abc214057917a2d1d50c7`.
+* 이 측정의 `run_info.json`: `results/run_info.json`(명령줄, 입력 `arms.csv`의 SHA-256, 코드 커밋).

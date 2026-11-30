@@ -59,3 +59,9 @@
 * Palanque-Delabrouille+2016; Richards+2006 표 2–3의 숫자 행; Assef+2013의 식 1(그림).
 * DR10 CCD 표(`propid`)로 만드는 출처별(DECaLS/DES/DELVE) 지도.
 * 위 논문들의 PDF판(그림).
+
+## 5. Quasar surface density to r < 23 (task "go", the density check of the r-less bricks)
+Read from the paper text (PDF text I extracted myself) and from the HTML by a `web-fetch` helper (marked).
+* **Palanque-Delabrouille et al. 2016, A&A 587, A41 (arXiv:1509.05607), Sect. 6, text I read**: "We predict 266±3 deg−2 quasars to g < 23, and 304 ± 7 deg−2 quasars to r < 23, where the estimate is the mean of the two model estimates and the uncertainty is the difference between the estimate from either model and the mean." Table 5 (r < 23): 311 (PLE), 296 (PLE+LEDE); (g < 23): 269, 263. These are **model predictions** from the quasar luminosity function (0.68 < z < 4.0), not counted densities. Observed in Stripe 82: 13,876 quasars to g_dered = 22.5 over 94.5 deg^2 (abstract; the per-deg^2 value is my arithmetic, 147, not stated; Table 3 of the helper's summary: 198 ± 1 deg^-2 corrected counts, not checked).
+* **Chaussidon et al. 2023, ApJ 944, 107 (arXiv:2208.08511), helper's verbatim quotes**: "selects quasars in the magnitude range 16.5<r<23"; "With a 310 per sq. deg. target density"; "the main selection consists of 71% quasars, 16% galaxies, 6% stars and 7% inconclusive spectra"; "allows DESI to select more than 200 QSOs per sq. deg."  (310 x 0.71 ~ 220 deg^-2 quasars among the targets.)
+* **Colour used to turn "r < 23" into a z-band limit**: not found in Chaussidon+2023 (helper). The conversion used by the density check, z_AB < 22.7, assumes r - z ~ 0.3: the median of the control arm's own QSO labels that have a measured colour (161 of 428 labels, IQR 0.13-0.45; `rless_confirm` control arm of the spectroscopic check). That is a property of what the classifier calls QSO, not an independent colour of true quasars; the density check reports z < 22.3 and z < 23.0 beside it.
