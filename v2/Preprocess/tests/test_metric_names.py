@@ -120,6 +120,9 @@ def test_compare_variants_without_the_per_row_classes_writes_only_the_legacy_tab
         _measure_dir(tmp_path / "m", v, kind)
         f = tmp_path / "m" / v / f"rows_{v}.csv.gz"
         pd.read_csv(f).drop(columns=["own_read", "shared", "displaced"]).to_csv(f, index=False)  # a measurement made before 2.62.14
+    (tmp_path / "o").mkdir()
+    for name in ("rates", "exchange", "paired"):  # the tables of an earlier run in the same folder (Codex review of 2.62.14): removed, not left next to this run's legacy ones
+        (tmp_path / "o" / f"{name}.csv").write_text("variant,catalog\nold,AllWISE\n")
     run(CV, monkeypatch, "--measure", tmp_path / "m", "--variants", "base", "anchor", "--boot", 40, "--out", tmp_path / "o")
     names = sorted(p.name for p in (tmp_path / "o").glob("*.csv"))
     assert names == ["exchange_legacy.csv", "paired_legacy.csv", "rates_legacy.csv", "structure.csv"]  # no "rates.csv" that pretends to be the new table

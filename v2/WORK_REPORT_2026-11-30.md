@@ -80,3 +80,4 @@ AllWISE 행 6개로 다섯 읽기가 **모두 0이 아니게** 장면을 짰다(
   - 위치의 이득은 연관을 건드리지 않는 `V2_OBJECT_POSITION=best`로 얻는다.
 - **묶음 MINOR 근거의 "틀린 새 연결 0"**: 이제 `assoc_new_joins_false_*_legacy` 열, 즉 앵커 의존 읽기다. 앵커 무관 대응은 `wrong_object`다(AllWISE 2.42 / 1.95 % 그대로, GALEX 3.10 → 3.02, 4.40 → 4.40 %). 결정표 README에 적었고, 검토 세션에도 알렸다.
 - **이름 검사의 한계**(이 보고서가 적은 대로): 단어 기반이라 단어가 없는 이름은 못 잡는다. 출력 좌표에 의존하는 읽기(`pick`·`exists`·`every`)는 `metric_names`가 아니라 위 시험으로 지킨다.
+- **Codex 검토(P2 1건, 받아들여 고침)**: `compare_variants.py`는 측정에 행 단위 읽기(`own_read`·`shared`·`displaced`)가 없으면 `*_legacy.csv`만 쓴다. 그런데 같은 `--out`에 앞 실행의 `rates.csv`·`exchange.csv`·`paired.csv`가 남아 있으면, 새 읽기를 약속하는 이름의 옛 표가 이번 실행의 legacy 표 옆에 그대로 놓였다. 이제 그 경우 세 파일을 지우고 지웠다고 적는다. 시험을 고쳤다(앞 실행의 세 파일을 둔 폴더로 돌려 남지 않는지 본다. 옛 코드에서는 실패한다).

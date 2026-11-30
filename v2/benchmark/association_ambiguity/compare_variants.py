@@ -211,6 +211,13 @@ def main() -> int:
     invariant = all(has_own_read(r) for r in R.values())
     if not invariant:
         print("the rows files have no own_read / shared / displaced (measure_association.py before 2.62.14): only the *_legacy.csv tables are written; re-run measure_association.py", file=sys.stderr)
+        # the anchor independent tables of an earlier run in the same folder would sit next to this run's legacy tables under names that promise the new readings (Codex review
+        # of 2.62.14): they are removed, so the folder holds only what this run wrote
+        for name in ("rates", "exchange", "paired"):
+            stale = a.out / f"{name}.csv"
+            if stale.exists():
+                stale.unlink()
+                print(f"removed {stale}: a table of an earlier run that this run does not write", file=sys.stderr)
     for v in a.variants:
         for c in CATS:
             rt.append(dict(variant=v, catalog=c, **rates(R[v], c)))
