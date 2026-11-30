@@ -107,3 +107,13 @@ def test_ned_n36_columns_get_the_legacy_names():
     assert old.loc[0, "Redshift"] == 0.00778 and old.loc[0, "Redshift Points"] == 14 and old.loc[0, "Type"] == "G"
     legacy = pd.DataFrame({"Object Name": ["x"], "RA": [1.0], "DEC": [2.0], "Redshift": [0.1]})
     assert ned.legacy_columns(legacy) is legacy
+
+
+def test_ned_n36_band_only_detections_get_the_legacy_band_type():
+    """Probe round 3: an empty N36.1 Phys Type with EM Region "IR" was legacy "IrS"; "IR,Vis" was "VisS"; a physical type is kept."""
+    import pandas as pd
+
+    ned = _load("ned")
+    new = pd.DataFrame({"Object Name": list("abcdef"), "RA": [1.0] * 6, "Dec": [2.0] * 6, "Phys Type": ["", None, "", "G", "", ""],
+                        "EM Region": ["IR", "IR,Vis", "IR,UV", "IR,Vis", "X-ray", ""]})  # fmt: skip
+    assert ned.legacy_columns(new)["Type"].tolist() == ["IrS", "VisS", "UvS", "G", "XrayS", ""]

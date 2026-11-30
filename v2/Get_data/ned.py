@@ -59,11 +59,32 @@ N36_TO_LEGACY = {"Dec": "DEC", "Redshift (z)": "Redshift", "cz": "Velocity", "z 
                  "Redshift": "Redshift Points", "Diameter": "Diameter Points"}  # fmt: skip
 
 
+# The legacy "Type" mixed physical types (G, QSO, *, ...) with band-only detections (IrS, VisS, UvS, XrayS, RadioS, SmmS); N36.1 splits it into
+# "Phys Type" (empty for a band-only detection) and "EM Region" (the bands, e.g. "IR,Vis").  Probe round 3 (run 46511256025, 2,519 objects
+# matched by name in six cones): every legacy band-only type has an empty Phys Type and its band in EM Region, and with several bands the legacy
+# code followed this order: IR,Vis -> VisS (96), IR,UV -> UvS (4), IR,UV,Vis -> VisS (2), IR,SMM -> IrS (1).  The rest of v2 reads all of these as
+# "detection only" (Classifier/literature.py DETECTION_ONLY), so the order matters for the text only.  X-ray and gamma come after UV by
+# assumption (no case with several bands was seen).
+N36_BAND_TYPES = (("Vis", "VisS"), ("UV", "UvS"), ("X-ray", "XrayS"), ("Gamma", "GammaS"), ("IR", "IrS"), ("Radio", "RadioS"), ("SMM", "SmmS"))
+
+
+def _legacy_type(phys, bands) -> str:
+    phys = "" if phys is None or (isinstance(phys, float) and phys != phys) else str(phys).strip()
+    if phys:
+        return phys
+    have = {b.strip() for b in ("" if bands is None or (isinstance(bands, float) and bands != bands) else str(bands)).split(",") if b.strip()}
+    return next((code for band, code in N36_BAND_TYPES if band in have), "")
+
+
 def legacy_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """A cone-search table of the NED N36.1 API with the legacy column names (a legacy table is returned as it is)."""
+    """A cone-search table of the NED N36.1 API with the legacy column names and the legacy meaning of "Type" (a legacy table is returned as it is)."""
     if "DEC" in df.columns or "Dec" not in df.columns:
         return df
-    return df.rename(columns=N36_TO_LEGACY)
+    out = df.rename(columns=N36_TO_LEGACY)
+    if "Type" in out.columns:
+        bands = out["EM Region"] if "EM Region" in out.columns else pd.Series("", index=out.index)
+        out["Type"] = [_legacy_type(t, b) for t, b in zip(out["Type"], bands)]
+    return out
 
 
 def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
