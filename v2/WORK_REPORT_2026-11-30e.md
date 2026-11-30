@@ -1,6 +1,6 @@
 # 작업 보고서 2026-11-30e — 과제 커: 광학 밴드가 빠진 Legacy Surveys 행이 QSO 라벨을 만드는 경로
 
-버전 제안 **2.62.22 (PATCH)**: 새 스위치 `V2_LS_BANDS`는 모두 기본 꺼짐이고 꺼진 출력은 바이트 단위로 같다(시험으로 고정). 숫자의 본문은 `benchmark/lowlat_qso/results_2026-11-30_ls_bands/README.md`, 문헌은 `benchmark/lowlat_qso/LITERATURE_LS_BANDS_2026-11-30.md`, 예측은 `PREDICTIONS_LS_BANDS_2026-11-30.md`(측정 전 커밋 91f433d). 이 보고서는 **왜 그렇게 짰는지**를 적는다.
+버전 제안 **2.62.22 (PATCH)**: 새 스위치 `V2_LS_BANDS`는 모두 기본 꺼짐이다. 꺼진 출력이 옛 코드와 같다는 근거: 단위 시험(함수별 기본 동작), 보정 14개·마스크 5개 원뿔의 기본 라벨 수가 어의 값(99 / 46, 15 / 10, 165 / 57)과 같음, 거친 벤치마크 1,991개에서 변화 0. 옛 코드와 새 코드의 출력을 바이트 단위로 비교하지는 않았다. 숫자의 본문은 `benchmark/lowlat_qso/results_2026-11-30_ls_bands/README.md`, 문헌은 `benchmark/lowlat_qso/LITERATURE_LS_BANDS_2026-11-30.md`, 예측은 `PREDICTIONS_LS_BANDS_2026-11-30.md`(측정 전 커밋 91f433d). 이 보고서는 **왜 그렇게 짰는지**를 적는다.
 
 ## 0. 내가 이해한 요청
 
