@@ -1,0 +1,113 @@
+name: Transfer raw data to validation-data
+
+# 2.62.28 (review session, 2026-11-30): a work session can push only to its own branch, and the raw data of its measurements (tens of MB)
+# do not belong on main.  It puts them in ONE separate commit under v2/benchmark/_raw_transfer/<task>/ (each file < 100 MB) with a README
+# (or SHA256SUMS) that lists the SHA-256 of every file.  This workflow copies exactly that folder of exactly that commit to the
+# validation-data branch (raw_archive/<task>/), as the other data workflows do (.github/scripts/push_with_retry.sh), after checking every
+# file against its listed SHA-256; any file without a listed hash, or with a different one, stops the transfer.  The main merge leaves
+# v2/benchmark/_raw_transfer/ out.  Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "full 40-character commit SHA that holds v2/benchmark/_raw_transfer/<task>/"
+        required: true
+      task:
+        description: "task folder name under v2/benchmark/_raw_transfer/ (letters, digits, _ and - only)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: transfer-raw-to-validation-data
+  cancel-in-progress: false
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the inputs
+        env:
+          SHA: ${{ inputs.sha }}
+          TASK: ${{ inputs.task }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full 40-character lowercase commit SHA"; exit 1; }
+          [[ "$TASK" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || { echo "task must match [A-Za-z0-9_-]{1,64} (no path separators)"; exit 1; }
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          path: src
+          fetch-depth: 1
+          sparse-checkout: v2/benchmark/_raw_transfer/${{ inputs.task }}
+          sparse-checkout-cone-mode: false
+      - name: The folder of the commit
+        env:
+          TASK: ${{ inputs.task }}
+        run: |
+          d="src/v2/benchmark/_raw_transfer/$TASK"
+          [ -d "$d" ] && [ -n "$(ls -A "$d")" ] || { echo "no files under v2/benchmark/_raw_transfer/$TASK/ in this commit"; exit 1; }
+          find "$d" -type f | sort
+      - name: Check every file against its listed SHA-256
+        env:
+          TASK: ${{ inputs.task }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, sys
+          from pathlib import Path
+          d = Path("src/v2/benchmark/_raw_transfer") / os.environ["TASK"]
+          listed = {}
+          for name in ("SHA256SUMS", "README.md", "README.txt", "README"):
+              f = d / name
+              if not f.exists():
+                  continue
+              for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                  for h in re.findall(r"\b[0-9a-f]{64}\b", line):
+                      for other in d.rglob("*"):
+                          if other.is_file() and other.name in line:
+                              listed.setdefault(str(other.relative_to(d)), set()).add(h)
+          bad = []
+          print(f"{'file':60s} {'bytes':>12s}  sha256")
+          for f in sorted(p for p in d.rglob("*") if p.is_file()):
+              rel = str(f.relative_to(d))
+              if f.name in ("SHA256SUMS", "README.md", "README.txt", "README"):
+                  continue
+              h = hashlib.sha256()
+              with open(f, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(1 << 20), b""):
+                      h.update(chunk)
+              got = h.hexdigest()
+              size = f.stat().st_size
+              ok = got in listed.get(rel, set())
+              print(f"{rel:60s} {size:12d}  {got}  {'ok' if ok else 'NOT LISTED OR DIFFERENT'}")
+              if size >= 100 * 1024 * 1024:
+                  bad.append(f"{rel}: {size} bytes >= 100 MB")
+              if not ok:
+                  bad.append(f"{rel}: sha256 {got} not listed in the folder's README / SHA256SUMS")
+          if bad:
+              print("\n".join(bad))
+              sys.exit("transfer stopped: " + "; ".join(bad))
+          print("every file matches its listed SHA-256")
+          PY
+      - name: Commit to validation-data
+        working-directory: data
+        env:
+          SHA: ${{ inputs.sha }}
+          TASK: ${{ inputs.task }}
+        run: |
+          dest="raw_archive/$TASK"
+          mkdir -p "$dest"
+          cp -r "../src/v2/benchmark/_raw_transfer/$TASK/." "$dest/"
+          { echo "source commit: $SHA (v2/benchmark/_raw_transfer/$TASK/)"; echo "workflow run: ${{ github.run_id }}"; } > "$dest/TRANSFER.txt"
+          ls -la "$dest"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add "$dest"
+          if git diff --cached --quiet; then echo "nothing new to commit (already transferred)"; exit 0; fi
+          git commit -qm "raw archive $TASK from $SHA (run ${{ github.run_id }})"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data
