@@ -22,3 +22,13 @@ RGB 203 중 98, AGB 250 중 143이 UNKNOWN(`STAR_LIKE_NO_VALIDATED_PHYSICAL_STAT
 | D7 | 기준에서 라벨이 나온 212개 중 (P)에서 **라벨이 바뀌는 것**(RED_GIANT → 다른 라벨, 예: 같은 천체가 `STAR` 쪽으로 가는 경우)은 **5 % 이하** | 5 % 초과 |
 
 **이 측정이 정하지 않는 것.** 정답 목록으로 문턱을 고르지 않는다. 변형(스위치, 기본 꺼짐)은 정답 목록과 겹치지 않는 보정 표본으로 고르고 고정 목록에서는 **한 번** 잰다. 변형 예측은 변형을 만들기 전에 따로 적어 커밋한다.
+
+## 추가 (진단 실행 도중, 전체 결과를 보기 전에 씀)
+
+(P) 구성을 4개 천체로 시험하다가 **코드 경로 하나를 알게 됐다**: 시차 S/N 16–33인 두 Kepler 거성이 CMD 길(`star_luminosity_class` → `III`, `GAIA_CMD`)로 거성이라고 나왔는데도 `physical`은 UNKNOWN이었다. `axes/physical.py` 256행이 `lum == "III" and teff is not None and teff < 5500`을
+요구하는데 `_teff`는 GSP-Spec/LAMOST 또는 **GSP-Phot** Teff만 읽고, 그 두 천체에는 GSP-Phot 값이 없었기 때문이다. 이것은 전체 결과를 보기 전의 표본 4개에서 본 것이라 **블라인드가 아니다**. 이 가지를 `LUM_III_TEFF_MISSING`으로 세어 아래를 더 예측한다.
+
+| # | 예측 | 틀리는 조건 |
+|---|---|---|
+| D8 | (P)에서 UNKNOWN으로 남는 천체 중 **`LUM_III_TEFF_MISSING`이 60 % 이상**(그 천체들은 CMD 길로는 거성인데 Teff만 없다) | 60 % 미만 |
+| D9 | (P)에서 `LUM_III_TEFF_MISSING` 천체의 (BP−RP)₀는 **모두 1.0 이상**(붉은 거성의 색; 파란 거성은 없다)이라, Teff 대신 색을 쓰는 변형이 같은 천체를 맞게 거성으로 부른다 | 1.0 미만의 천체가 5 % 넘게 있음 |
