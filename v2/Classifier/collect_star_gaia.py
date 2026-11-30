@@ -19,6 +19,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import sys as _sys
+
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmark"))
+import int_keys  # noqa: E402  (2.62.21: 64-bit keys never through float)
+
 GAIA_TABLE = "I/355/gaiadr3"  # Gaia DR3 at CDS (VizieR): the table both CDS XMatch and the VizieR fallback read
 XMATCH_SERVICE = f"CDS XMatch vizier:{GAIA_TABLE}"
 # The stable keys of the truth lists (benchmark/split_key, 2.62.15): carried through as text, never as numbers.
@@ -80,6 +85,8 @@ def _unreadable_answer(e: Exception) -> bool:
     cuts off, so a smaller batch is the remedy; a refused connection or an error status is not about the size."""
     import requests
 
+    if isinstance(e, int_keys.InexactKeyError):  # keys that lost digits: no smaller batch brings them back (2.62.21)
+        return False
     text = f"{type(e).__name__} {e}"
     return isinstance(e, (requests.exceptions.ChunkedEncodingError, requests.exceptions.ContentDecodingError, ValueError, SyntaxError)) or any(
         k in text for k in ("TableParseError", "no element found", "cut off", "ChunkedEncodingError", "IncompleteRead")
@@ -122,7 +129,7 @@ def _batch_rows(v, chunk: pd.DataFrame, radius_arcsec: float, cct, throttle, hal
             time.sleep(RETRY_SLEEP_S * (attempt + 1))
     if not len(res):
         return None
-    part = cct.from_vizier_batch(res[0].to_pandas(), chunk)
+    part = cct.from_vizier_batch(res[0].to_pandas(), chunk)  # refuses an answer whose Gaia Source went through float (int_keys, 2.62.21)
     part["gaia_service"] = f"VizieR {GAIA_TABLE} {host or 'astroquery cache'}"
     if {"RA_ICRS", "DE_ICRS"} <= set(part.columns):  # epoch 2016.0, as CDS XMatch
         part["angDist"] = cct.sep_arcsec(
@@ -197,7 +204,7 @@ def write_csv(d: pd.DataFrame, path: Path) -> None:
 
 def _read_block(path: Path) -> pd.DataFrame:
     d = pd.read_csv(path, low_memory=False, dtype={"benchmark_id": str, "gaia_service": str})
-    return d
+    return int_keys.check(d, f"batch cache block {Path(path).name}")
 
 
 def _vizier_fallback(truth: pd.DataFrame, radius_arcsec: float, cache: BlockCache | None = None) -> pd.DataFrame:
@@ -280,7 +287,7 @@ def sha256_file(path: Path) -> str:
 
 def read_truth(path: Path) -> pd.DataFrame:
     """The truth list with its stable keys and ids as text (``specobjid`` > 2**53 would lose digits as a float)."""
-    return pd.read_csv(path, dtype={k: str for k in (*STABLE_KEYS, "benchmark_id")}, low_memory=False)
+    return int_keys.check(pd.read_csv(path, dtype={k: str for k in (*STABLE_KEYS, "benchmark_id")}, low_memory=False), f"truth list {Path(path).name}")
 
 
 def run(truth_path: Path, out: Path, max_sep_arcsec: float = 2.0, min_matches: int = 500, batch_cache: Path | None = None, slim: bool = False,
@@ -309,6 +316,7 @@ def run(truth_path: Path, out: Path, max_sep_arcsec: float = 2.0, min_matches: i
             colRA1="truth_ra",
             colDec1="truth_dec",
         ).to_pandas()
+        int_keys.check(xm, XMATCH_SERVICE)
         xm["gaia_service"] = XMATCH_SERVICE
         when = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         blocks = [dict(positions=len(truth), rows=len(xm), services={XMATCH_SERVICE: int(len(xm))}, collected_utc=when)]
@@ -375,6 +383,7 @@ def run(truth_path: Path, out: Path, max_sep_arcsec: float = 2.0, min_matches: i
             raise KeyError(f"Gaia answer without the evaluation columns {missing}")
         outdf = outdf[[c for c in meta.columns] + list(SLIM_GAIA) + list(EVAL_INPUTS)]
     out.parent.mkdir(parents=True, exist_ok=True)
+    int_keys.check(outdf, f"Gaia crossmatch table {out.name}")  # never write a table whose keys lost digits
     write_csv(outdf, out)
     cov = len(outdf) / len(truth)
     print(f"[OK] truth={len(truth)} Gaia matched={len(outdf)} coverage={cov:.4f} -> {out}")

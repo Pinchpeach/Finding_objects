@@ -14,6 +14,10 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+import sys  # noqa: E402
+
+sys.path.insert(0, str(ROOT.parent / "benchmark"))
+import int_keys  # noqa: E402  (2.62.21: 64-bit keys never through float)
 
 
 def load_star():
@@ -58,7 +62,7 @@ def main():
     report = {}
     for spec in a.features:
         name, path = str(spec).split("=", 1)
-        df = pd.read_csv(path)
+        df = int_keys.check(pd.read_csv(path, low_memory=False), f"WD HR-gates table {name}")  # 2.62.21: keys that went through float
         report[name] = {gate: evaluate(df, star, gate) for gate in star.HR_GATES}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(report, indent=2) + "\n")
