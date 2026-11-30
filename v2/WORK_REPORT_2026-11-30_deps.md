@@ -67,12 +67,121 @@
 
 ## 2. NED 고정 해제 전 측정 (`v2_ned_pin_compare.yml`)
 
-(작성 중)
+### 방법과 왜 이렇게 했나
+
+- **원자료를 고정하고 NED만 바꾼다.**
+  - 2026-11-30에 0.4.11로 수집한 연습 영역 3곳(cosmos, ngc4522, plane_l30_bm2)의 원자료를 쓴다(`validation-data`의 `practical_probe/46494872563`).
+  - 이 원자료를 같은 코드로 두 번 분류한다. 한 번은 그대로, 한 번은 `ned_*.csv`만 0.4.12의 N36.1 답으로 바꾼다.
+  - 다른 수집기를 다시 받으면 다른 서비스의 변화(새 행, 시간 초과)가 섞인다. 그래서 NED 파일 하나만 바꿨다.
+- **짝짓기**: `objects_summary.csv`의 천체를 서로 가장 가까운 짝(0.3″ 이내)으로 1:1 맞췄다. 세 영역 모두 한쪽에만 있는 천체는 0개다(1,102 / 142 / 712 전부 짝지음).
+- **객체별 표**: 바뀐 열과 양쪽 NED 행(이름, 유형, 적색이동, 표시)을 함께 적었다(`benchmark/ned_pin_compare/per_object_changes.csv`).
+  - 산출물 저장소는 이 세션의 프록시가 막는다. 그래서 표를 로그에 CSV로도 찍고, 그 CSV를 커밋했다.
+- 같은 내용으로 두 번 돌렸다(46519656384, 46520372402). 바뀐 수가 같았다. 두 번째에는 `n_components`를 추가했다.
+
+### 결과 (바뀐 천체 188개: cosmos 187, ngc4522 1, plane_l30_bm2 0)
+
+| 열 | 바뀐 수 | 내용 |
+|---|---|---|
+| `primary_class` | 5 | 모두 cosmos, STAR → GALAXY(아래 표) |
+| `primary_provenance` | 4 | INFERRED → CATALOG(위 5개 중 4개) |
+| `classification_status`, `classification_basis`, `secondary_class`, `host_redshift` | 0 | |
+| `subclass` | 131 | "Spectroscopic z = …" 값 변화 108, 그 라벨이 생기거나 사라짐 11, "(large, resolved)" 붙음 11, 별 → 은하 1 |
+| `subclass_tags` | 174 | 은하 하위 분류는 그대로이고 `spectroscopic z = …` 꼬리표 값만 바뀐 49 포함 |
+| `n_components` | 26 | 대부분 0 → 1. N36.1의 새 NED 행이 큰 은하의 조각으로 접혔다. ngc4522는 NGC 4522 자신이 498 → 499 |
+
+**주 라벨이 바뀐 5개**(모두 옛 NED 유형 VisS/IrS → N36.1 `Phys Type` G)
+
+| 천체 | 옛 → 새 | 출처 | NED z (표시) | 비고 |
+|---|---|---|---|---|
+| COSMOS 1616280 | STAR → GALAXY | INFERRED → CATALOG | 3.9046 (S1L) | 분광 z 3.9인 천체를 별로 불렀었다 → 개선 |
+| S-CANDELS J100027.62+021337.3 | STAR(K2) → GALAXY | INFERRED → CATALOG | 2.3037 (SUN) | 분광 z 2.3 → 개선 |
+| COSMOS 1616230 | STAR(G6) → GALAXY | INFERRED → CATALOG | 0.932 (PUN) | 근거는 NED 유형과 측광 z뿐 |
+| COSMOS 1623946 | STAR → GALAXY | INFERRED → CATALOG | 0.5441 (PUN) | 같음 |
+| COSMOS 1616245 | STAR(K1) → GALAXY | INFERRED 그대로 | 1.36 → 1.23 (PUN) | `n_components` 0 → 3, "Early-type galaxy (large, resolved)" |
+
+- 옛 NED에서도 이 천체들의 z(S1L 3.9046, SUN 2.3037)는 있었다. 다만 유형이 VisS/IrS(띠별 검출)뿐이라 카탈로그 라벨이 없었다. N36.1이 물리 유형 G를 주자 카탈로그 라벨이 됐다.
+- 2개는 분광 z가 뒷받침하는 개선이다. 3개는 NED 유형과 측광 z만이 근거다.
+
+**"Spectroscopic z" 값이 바뀐 108개의 NED 표시 기법(옛 → 새)**
+
+| 옛 \ 새 | P(측광) | S(분광) | U(불명) | 합 |
+|---|---|---|---|---|
+| P | 81 | 7 | 0 | 88 |
+| S | 11 | 7 | 1 | 19 |
+| U | 1 | 0 | 0 | 1 |
+| 합 | 93 | 14 | 1 | 108 |
+
+- **108개 중 양쪽 모두 분광(S → S)인 것은 7개뿐이다.**
+  - 나머지는 한쪽 이상이 측광(P) 또는 불명(U) 적색이동이다. 그런데도 출력에는 "Spectroscopic z"로 나간다(§3의 결함).
+- |Δz|/(1+z)는 중앙값 0.022다. 0.1을 넘는 것이 17개이고, 그 가운데 새 쪽이 분광(S)인 것은 5개다.
+  - 예: [BOL2016] COS910-3은 2.30(PUN) → 9.80(SLS)이다.
+  - COSMOS 1621179는 0.64(PUN) → 6.5277(S1L)이다.
+  - N36.1의 기준 적색이동은 2021년부터 자동 결정 나무가 고른다. 불확도가 가장 작은 값을 고르고, 불확도가 없으면 SPEC > PHOT > MOD > MULT > INFD > UNK 순서다(§3 원문). 그래서 같은 천체라도 옛 값과 다른 측정을 고를 수 있다.
+- 바뀐 188개 중 169개는 한쪽 이상에 P/U 표시가 있다.
+
+**세트 C에는 안 보인다**
+
+- 세트 C 블라인드 채점(`score_independent_fields.py --which blind`)은 `ned_*` 파일을 빼고 분류한 표(`objects_blind`)로 점수를 낸다(`v2_locked_set_c.yml` 150–151행, `v2_independent_truth.yml` 301행).
+- 그래서 **NED 고정 해제는 세트 C 블라인드 점수를 바꾸지 않는다.** NED 변화는 이 비교처럼 NED를 넣은 연습 영역(그리고 앱 사용자의 결과)에서만 보인다.
+- 고정 해제 MINOR의 측정치는 이 표다. 세트 C 점수는 "변화 없음(구조상)"으로 적는다.
+
+### 판단 (고정 해제 MINOR에 대한 의견)
+
+- 주 라벨 변화는 5/1,956(세 영역 요약 천체 합)이다. 그중 2개는 분광 z가 뒷받침하는 개선이고, 나머지 3개는 NED 유형에만 기댄다.
+- 하위 분류 변화의 대부분(108개 중 101개)은 **측광 z를 분광 z로 읽는 결함**(§3) 때문에 보이는 것이다.
+  - 그 결함을 먼저 고치면 고정 해제의 하위 분류 변화가 크게 줄어든다.
+  - 그러면 남는 변화가 N36.1 내용 자체의 차이인지 따로 볼 수 있다.
+- 그래서 순서는 **표시 코드 결함 수정(작업 세션) → 같은 비교를 다시 → 고정 해제 MINOR**를 제안한다. 비교 워크플로는 그대로 다시 쓸 수 있다(`workflow_dispatch`, `probe_run` 입력).
 
 ## 3. NED 적색이동 표시 코드의 정의 (원문)
 
-(작성 중)
+비교 워크플로의 첫 단계가 NED "About NED" 데이터베이스 안내(https://ned.ipac.caltech.edu/Documents/Guides/Database)를 읽어 로그에 남겼다. 이 컨테이너에서는 NED에 직접 접속하지 못한다(프록시 403). 전문은 `benchmark/ned_pin_compare/ned_redshift_flags_about_ned.txt`에 있다. 요점의 원문은 다음과 같다.
+
+> The codes following the redshift is a flag to indicate the technique (1 character) and method (2 characters) used to acquire the redshifts, and the quality (1 character) of the values if available. For example, if a redshift is determined through spectroscopy (S) using multiple spectral lines (LS), the corresponding redshift flag would be "SLS " if it's a secured measurement; "SLS?" if it's a questionable measurement.
+
+- 기법(technique)
+  - S = SPEC "a spectroscopic redshift measurement"
+  - **P = PHOT "a photometric redshift estimate"**
+  - M = MOD "a modelled value"
+  - L = MULT "determined using multiple techniques"
+  - I = INFD "an inferred value"
+  - U = UNK "unknown or not clearly stated in the publication"
+- 방법(method)
+  - 1L = 1LIN "spectroscopic redshift estimated from a single spectral line, assuming the line is known"
+  - LS = LINS "spectroscopic redshift utilizing multiple spectral lines"
+  - SE = SED "estimated from a spectral energy distribution"
+  - ST = STAT "statistically acquired value, e.g., average based on N measurements"
+  - UN = UNK "unknown or not clearly stated in the publication"
+  - 그 밖에 CO, FO, LE, LU, MF, ML, MU, PA, SN, TO가 있다.
+- 품질(quality)
+  - 빈칸 = "a secure value"
+  - ? = "an uncertain (questionable, tentative, noisy) value as indicated by the authors"
+
+검토 세션이 물은 코드를 풀면 다음과 같다.
+
+| 코드 | 뜻 | 분광인가 |
+|---|---|---|
+| SLS | 분광, 여러 선 | 예 |
+| S1L | 분광, 한 선 | 예 |
+| SUN | 분광, 방법 불명 | 예 |
+| SST | 분광, 통계값(N개 평균) | 예 |
+| **PUN** | **측광, 방법 불명** | **아니오** |
+| **PSE** | **측광, SED 맞춤** | **아니오** |
+| **UUN** | **기법·방법 모두 불명** | **알 수 없음** |
+
+**결함 확인**
+
+- `Preprocess/units.py`의 `std_z_spec`과 `Classifier/subclass.py`의 `spectroscopic_z`는 표시에 `PHOT`이나 `PZ`가 들어 있지 않으면 NED 적색이동을 분광으로 읽는다.
+- 그런데 NED 표시는 세 글자 코드라 `PHOT`이 들어갈 수 없다. 그래서 PUN·PSE·PST(측광)와 UUN(불명)이 모두 분광으로 읽힌다.
+- 측정(`ned_redshift_flag_audit.csv`)
+  - cosmos에서 `std_z_spec`이 NED에서 온 행은 1,082개(옛 NED)다. 그 가운데 P 표시가 740개(68 %), S가 아닌 것이 757개(70 %)다. N36.1에서는 1,157개 중 806개, 829개다.
+  - ngc4522는 2개 중 1개다.
+- 고치는 방향: 기법 글자가 S인 것만 분광으로 읽는다. 품질 `?`를 어떻게 다룰지는 정해야 한다.
+- 검토 세션 결정대로 수정은 작업 세션에 넘긴다. 이 PATCH는 코드를 바꾸지 않는다.
 
 ## 4. 시험
 
-(작성 중)
+- 로컬 전체 시험(`cd v2 && python -m pytest -q Preprocess/tests Classifier/tests app/tests`): 870 통과.
+  - 새 강제 시험 11개를 포함한다.
+  - 로컬 수집 수는 Preprocess 709 + Classifier 144 + app 17 = 870이다. CI 목록(`ci_test_inventory.csv`)을 다시 만들었고, 시험 874개 모두 CI가 돌린다.
+- push로 도는 워크플로 27개(이번에 파일이 바뀐 것)의 결과는 PR에 적는다. 모두 `PIP_CONSTRAINT` 아래에서 설치한다. 카나리아 첫 실행도 여기에 들어간다.
