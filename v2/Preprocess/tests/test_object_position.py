@@ -178,3 +178,16 @@ def test_the_association_metrics_do_not_see_the_printed_position(monkeypatch):
     m_best = MA.measure_field(assoc, truth)
     keys = ("rows", "correct", "false", "unknown", "missed", "rightly_alone", "alone_identified", "alone_wrong", "alone_unidentified", "shared", "displaced")
     assert {k: m_best["AllWISE"].get(k) for k in keys} == {k: m_anchor["AllWISE"].get(k) for k in keys}
+
+
+def test_the_per_field_workers_stop_on_a_failure_before_deleting_their_work(tmp_path):
+    """Codex review of 2.62.13: ``bash -c`` workers do not inherit ``set -e``; a failed pipeline still deleted its work folders and the run wrote ``done``."""
+    import subprocess
+
+    text = (V2 / "benchmark" / "object_position" / "run_pipeline_both.sh").read_text()
+    line = next(l for l in text.splitlines() if "xargs" in l and "run_one" in l)
+    assert "bash -e -c" in line
+    # the behaviour: a worker whose first command fails does not reach its cleanup, and xargs reports the failure
+    probe = 'f() { false; touch "$1/cleaned"; }; export -f f; echo x | xargs -I{} bash -e -c "f ' + str(tmp_path) + '"'
+    r = subprocess.run(["bash", "-c", probe], capture_output=True)
+    assert r.returncode != 0 and not (tmp_path / "cleaned").exists()
