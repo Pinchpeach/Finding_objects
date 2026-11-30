@@ -1,0 +1,25 @@
+field,side,classified_rows,ned_z,ned_z_flag_S,ned_z_flag_P,ned_z_flag_M,ned_z_flag_L,ned_z_flag_I,ned_z_flag_U,ned_z_flag_blank,ned_z_uncertain,std_z_spec,std_z_spec_from_ned,std_z_spec_from_ned_flag_P,std_z_spec_from_ned_not_S_or_uncertain,std_z_spec_by_source,flags_top
+cosmos,"stored NED, V2_SPEC_Z=legacy",1771,1117,358,742,0,0,0,17,0,8,1118,1082,740,765,NED 1082; DESI 35; SDSS 1,PUN 722; S1L 127; SLS 111; SUN 68; SST 44; PSE 19; UUN 17; S1L? 5; SUN? 3; PST 1
+ngc4522,"stored NED, V2_SPEC_Z=legacy",673,2,1,1,0,0,0,0,0,0,6,2,1,1,NED 2; DESI 2; LAMOST 1; SDSS 1,PUN 1; S1L 1
+plane_l30_bm2,"stored NED, V2_SPEC_Z=legacy",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"stored NED, V2_SPEC_Z=ned",1771,1117,358,742,0,0,0,17,0,8,353,317,0,0,NED 317; DESI 35; SDSS 1,PUN 722; S1L 127; SLS 111; SUN 68; SST 44; PSE 19; UUN 17; S1L? 5; SUN? 3; PST 1
+ngc4522,"stored NED, V2_SPEC_Z=ned",673,2,1,1,0,0,0,0,0,0,5,1,0,0,DESI 2; LAMOST 1; SDSS 1; NED 1,PUN 1; S1L 1
+plane_l30_bm2,"stored NED, V2_SPEC_Z=ned",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"stored NED, V2_SPEC_Z=ned_warnings",1771,1117,358,742,0,0,0,17,0,8,351,318,0,0,NED 318; DESI 32; SDSS 1,PUN 722; S1L 127; SLS 111; SUN 68; SST 44; PSE 19; UUN 17; S1L? 5; SUN? 3; PST 1
+ngc4522,"stored NED, V2_SPEC_Z=ned_warnings",673,2,1,1,0,0,0,0,0,0,5,1,0,0,DESI 2; LAMOST 1; SDSS 1; NED 1,PUN 1; S1L 1
+plane_l30_bm2,"stored NED, V2_SPEC_Z=ned_warnings",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"stored NED, V2_SPEC_Z=secure",1771,1117,358,742,0,0,0,17,0,8,351,318,0,0,NED 318; DESI 32; SDSS 1,PUN 722; S1L 127; SLS 111; SUN 68; SST 44; PSE 19; UUN 17; S1L? 5; SUN? 3; PST 1
+ngc4522,"stored NED, V2_SPEC_Z=secure",673,2,1,1,0,0,0,0,0,0,5,1,0,0,DESI 2; LAMOST 1; SDSS 1; NED 1,PUN 1; S1L 1
+plane_l30_bm2,"stored NED, V2_SPEC_Z=secure",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"N36.1 NED, V2_SPEC_Z=legacy",1843,1192,362,807,0,0,0,23,0,16,1193,1157,806,840,NED 1157; DESI 35; SDSS 1,PUN 772; S1L 126; SLS 122; SUN 63; SST 36; PSE 34; UUN 22; SLS? 8; S1L? 4; SUN? 3; UUN? 1; PST 1
+ngc4522,"N36.1 NED, V2_SPEC_Z=legacy",674,2,1,1,0,0,0,0,0,0,6,2,1,1,NED 2; DESI 2; LAMOST 1; SDSS 1,PUN 1; S1L 1
+plane_l30_bm2,"N36.1 NED, V2_SPEC_Z=legacy",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"N36.1 NED, V2_SPEC_Z=ned",1843,1192,362,807,0,0,0,23,0,16,353,317,0,0,NED 317; DESI 35; SDSS 1,PUN 772; S1L 126; SLS 122; SUN 63; SST 36; PSE 34; UUN 22; SLS? 8; S1L? 4; SUN? 3; UUN? 1; PST 1
+ngc4522,"N36.1 NED, V2_SPEC_Z=ned",674,2,1,1,0,0,0,0,0,0,5,1,0,0,DESI 2; LAMOST 1; SDSS 1; NED 1,PUN 1; S1L 1
+plane_l30_bm2,"N36.1 NED, V2_SPEC_Z=ned",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"N36.1 NED, V2_SPEC_Z=ned_warnings",1843,1192,362,807,0,0,0,23,0,16,350,317,0,0,NED 317; DESI 32; SDSS 1,PUN 772; S1L 126; SLS 122; SUN 63; SST 36; PSE 34; UUN 22; SLS? 8; S1L? 4; SUN? 3; UUN? 1; PST 1
+ngc4522,"N36.1 NED, V2_SPEC_Z=ned_warnings",674,2,1,1,0,0,0,0,0,0,5,1,0,0,DESI 2; LAMOST 1; SDSS 1; NED 1,PUN 1; S1L 1
+plane_l30_bm2,"N36.1 NED, V2_SPEC_Z=ned_warnings",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+cosmos,"N36.1 NED, V2_SPEC_Z=secure",1843,1192,362,807,0,0,0,23,0,16,350,317,0,0,NED 317; DESI 32; SDSS 1,PUN 772; S1L 126; SLS 122; SUN 63; SST 36; PSE 34; UUN 22; SLS? 8; S1L? 4; SUN? 3; UUN? 1; PST 1
+ngc4522,"N36.1 NED, V2_SPEC_Z=secure",674,2,1,1,0,0,0,0,0,0,5,1,0,0,DESI 2; LAMOST 1; SDSS 1; NED 1,PUN 1; S1L 1
+plane_l30_bm2,"N36.1 NED, V2_SPEC_Z=secure",722,0,0,0,0,0,0,0,0,0,0,0,0,0,,
