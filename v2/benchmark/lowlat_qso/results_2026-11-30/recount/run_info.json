@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "commit": "df8e8f59c74d8b4310b83cee5437c61c4221e046",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 10,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T04:51:10Z",
+  "finished_utc": "2026-11-30T04:51:10Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/dt26",
+      "kind": "directory",
+      "sha256": "afaf4379ce1ee2db453c8013b26aa6f75064985920d5e0bc98a25ddd5f3e22b9",
+      "n_files": 192,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/association_truth/fields_split.csv",
+      "kind": "file",
+      "sha256": "f643f23d20cbfccb9aa3b525d47d3742233a29b4172f38dd8752948e0315b9da",
+      "size": 989
+    }
+  ],
+  "argv": [
+    "benchmark/association_truth/right_object_recount.py",
+    "--root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/dt26",
+    "--variants",
+    "base",
+    "same_nearest",
+    "fixed_same_nearest",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/dt26/recount2"
+  ],
+  "python": "3.13.18",
+  "note": "variants: base same_nearest fixed_same_nearest"
+}
