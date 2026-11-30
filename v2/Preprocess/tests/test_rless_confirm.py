@@ -69,3 +69,14 @@ def test_density_verdict_passes_only_when_every_pre_registered_rule_holds():
     assert not RC.density_verdict(_density_table(2500, 400, 600, 580), "ki_pzq")["pass"].iloc[0]  # R0: a control above 1.5 x the literature makes the verdict invalid
     assert not RC.density_verdict(_density_table(2500, 400, 250, 240, b_changed=500), "ki_pzq")["pass"].iloc[4]  # R4a: more than 0.1 % of the control objects
     assert not RC.density_verdict(_density_table(2500, 400, 250, 240, b_lost=30), "ki_pzq")["pass"].iloc[5]  # R4b: more than 5 % of the control QSO labels
+
+
+def test_variant_labels_are_matched_on_object_id_not_on_the_rounded_position():
+    """Task "do": two independent objects that share ra.round(6), dec.round(6) must each get their own label of the other variant (a position key took the first and dropped the second)."""
+    c0 = pd.DataFrame({"object_id": ["a", "b", "c"], "primary_class": ["QSO", "STAR", "GALAXY"]})
+    c1 = pd.DataFrame({"object_id": ["c", "a", "b"], "primary_class": ["GALAXY", "UNKNOWN", "STAR"]})  # another row order
+    assert RC.labels_by_id(c0, c1).tolist() == ["UNKNOWN", "STAR", "GALAXY"]
+    import pytest
+
+    with pytest.raises(SystemExit):
+        RC.labels_by_id(c0, c1.iloc[:2])  # the variants must hold the same objects

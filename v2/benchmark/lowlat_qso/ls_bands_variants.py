@@ -46,6 +46,15 @@ TOKENS = {
     "ki_zi": "knn_imaged,zonly_independent",  # the two-token bundles (the smallest bundle that meets the selection rule has to be searched)
     "ki_pz": "knn_imaged,prior_z",
     "pz_zi": "prior_z,zonly_independent",
+    # task "do" (2.62.28): the variants of PREREG_RLESS_VARIANTS_2026-11-30.md (tokens rchain_clean, hold_rless, hold_rless_ls are new)
+    "pz": "prior_z",
+    "rc": "rchain_clean",
+    "pz_rc": "prior_z,rchain_clean",
+    "hold": "hold_rless",
+    "hold_ls": "hold_rless_ls",
+    "ki_pz_rc": "knn_imaged,prior_z,rchain_clean",
+    "kr_pz_rc": "knn_robserved,prior_z,rchain_clean",
+    "cand_rc": "knn_imaged,prior_z_qso,rchain_clean",
 }
 LOWLAT = {"": "", "s2": "surveys2"}
 VARIANTS = [f"{t}{'' if l == '' else '+' + l}" for t in list(TOKENS)[:6] for l in LOWLAT]  # none, none+s2, knn_optical, ...; the bundles ki_zi, ki_pz, pz_zi are asked for by name

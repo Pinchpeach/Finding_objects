@@ -34,6 +34,18 @@ CONTROL_MIN_SEP_DEG = 0.3  # a control brick is not a neighbour of an r-less bri
 CONTROL_MAX_ZERO_FRAC_R = 0.05
 
 
+def labels_by_id(c0: pd.DataFrame, c1: pd.DataFrame) -> np.ndarray:
+    """The ``primary_class`` of ``c1`` for every row of ``c0``, matched on ``object_id``.  The variants of a cone are classified from the same raw files, so the association (and with it the
+    ids and the positions) is the same; a join on the rounded position (``ra.round(6)``, as 2.62.27 had it) mixes up two independent objects that share a rounded position (13 objects of the
+    spectroscopic check, 18 of the density check; none of the 18 carried a QSO label; the check's QSO count of the candidate arm A was 584 and is 583) and dropped one of them from the
+    counts (task "do", 2026-11-30)."""
+    ids0, ids1 = c0.object_id.astype(str).to_numpy(), c1.object_id.astype(str).to_numpy()
+    s = pd.Series(c1.primary_class.to_numpy(), index=ids1)
+    if not s.index.is_unique or set(ids1) != set(ids0):
+        raise SystemExit(f"the object ids of the two variants differ ({len(set(ids0))} against {len(set(ids1))} ids)")
+    return s.reindex(ids0).to_numpy()
+
+
 def galactic_absb(ra, dec):
     r, d = np.radians(ra), np.radians(dec)
     x, y, z = np.cos(d) * np.cos(r), np.cos(d) * np.sin(r), np.sin(d)
@@ -322,14 +334,10 @@ def score(a) -> int:
         if v == "none":
             continue
         for r in arms.itertuples():
-            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["ra", "dec", "primary_class"]]
-            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))[["ra", "dec", "primary_class"]]
-            k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
-            k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
-            s0, s1 = pd.Series(c0.primary_class.values, index=k0.values), pd.Series(c1.primary_class.values, index=k1.values)
-            s0, s1 = s0[~s0.index.duplicated()], s1[~s1.index.duplicated()]
-            j = pd.concat([s0.rename("a"), s1.rename("b")], axis=1, join="inner")
-            ch.append(dict(arm=r.arm, region=r.region, pattern=r.pattern, variant=v, objects=len(j), changed=int((j.a != j.b).sum()), qso_default=int((j.a == "QSO").sum()), qso_variant=int((j.b == "QSO").sum())))
+            c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["object_id", "primary_class"]]
+            c1 = D.top_level(D.read_classified(a.scratch / v / r.region))[["object_id", "primary_class"]]
+            lab1 = labels_by_id(c0, c1)
+            ch.append(dict(arm=r.arm, region=r.region, pattern=r.pattern, variant=v, objects=len(c0), changed=int((c0.primary_class.to_numpy() != lab1).sum()), qso_default=int((c0.primary_class == "QSO").sum()), qso_variant=int((lab1 == "QSO").sum())))
     ch = pd.DataFrame(ch)
     ch.to_csv(a.out / "label_changes_by_brick.csv", index=False)
     tot = ch.groupby(["arm", "variant"])[["objects", "changed", "qso_default", "qso_variant"]].sum().reset_index()
@@ -352,13 +360,9 @@ def explore(a) -> int:
     area = np.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2 * len(arms[arms.arm == "A_rless"])  # deg^2 per arm (60 cones of 4')
     frames = []
     for r in arms.itertuples():
-        c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
-        c1 = D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region))[["ra", "dec", "primary_class"]]
-        k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
-        k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
-        m = pd.Series(c1.primary_class.values, index=k1.values)
-        m = m[~m.index.duplicated()]
-        c0["cand"] = m.reindex(k0.values).values
+        c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))[["object_id", "ra", "dec", "primary_class", "flux_z", "flux_ivar_r"]].copy()
+        c1 = D.top_level(D.read_classified(a.scratch / "ki_pzq" / r.region))[["object_id", "primary_class"]]
+        c0["cand"] = labels_by_id(c0, c1)
         c0["arm"], c0["region"], c0["pattern"] = r.arm, r.region, r.pattern
         c0["flux_z"] = pd.to_numeric(c0.flux_z, errors="coerce")
         c0["flux_ivar_r"] = pd.to_numeric(c0.flux_ivar_r, errors="coerce")
@@ -495,7 +499,7 @@ def select_density(a) -> int:
         rows.append(dict(arm="B_control", brickname=c.brickname, ra=c.ra, dec=c.dec, pattern=c.pattern, absb=round(c.absb, 2), matched_to=r.brickname, matched_sep_deg=round(float(sep[j]), 3)))
     A = pd.DataFrame(dict(arm="A_rless", brickname=arm_a.brickname, ra=arm_a.ra, dec=arm_a.dec, pattern=arm_a.pattern, absb=arm_a.absb.round(2), matched_to="", matched_sep_deg=np.nan))
     out = pd.concat([A, pd.DataFrame(rows)], ignore_index=True)
-    out["region"] = [("dA_" if x == "A_rless" else "dB_") + n for x, n in zip(out.arm, out.brickname)]
+    out["region"] = [f"{a.prefix}{'A' if x == 'A_rless' else 'B'}_" + n for x, n in zip(out.arm, out.brickname)]  # prefix "d": the density check (task "go"); "t": the third sample (task "do")
     a.out.mkdir(parents=True, exist_ok=True)
     out.to_csv(a.out / "arms.csv", index=False)
     print(out.groupby(["arm", "pattern"]).size().to_string())
@@ -531,16 +535,13 @@ def density(a) -> int:
     frames = []
     for r in arms.itertuples():
         c0 = D.top_level(D.read_classified(a.scratch / "none" / r.region))
-        keep = ["ra", "dec", "primary_class", "flux_z", "desi_legacy_surveys_dr10__mw_transmission_z", "desi_legacy_surveys_dr10__type", "ls_w1_w2_color", "ls_zw1_excess", "ls_z_w1_color", "flux_ivar_r"]
+        keep = ["object_id", "ra", "dec", "primary_class", "flux_z", "desi_legacy_surveys_dr10__mw_transmission_z", "desi_legacy_surveys_dr10__type", "ls_w1_w2_color", "ls_zw1_excess", "ls_z_w1_color", "flux_ivar_r"]
         c0 = c0[[k for k in keep if k in c0.columns]].copy()
-        k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
         for v in a.variants:
             if v == "none":
                 continue
             c1 = D.top_level(D.read_classified(a.scratch / v / r.region))
-            s = pd.Series(c1.primary_class.values, index=(c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)).values)
-            s = s[~s.index.duplicated()]
-            c0[f"label_{v}"] = s.reindex(k0.values).values
+            c0[f"label_{v}"] = labels_by_id(c0, c1)
         for col in ("flux_z", "desi_legacy_surveys_dr10__mw_transmission_z", "ls_w1_w2_color", "ls_zw1_excess", "ls_z_w1_color", "flux_ivar_r"):
             if col in c0:
                 c0[col] = pd.to_numeric(c0[col], errors="coerce")
@@ -636,6 +637,7 @@ def main() -> int:
     sd.add_argument("--out", type=Path, required=True)
     sd.add_argument("--seed", type=int, required=True)
     sd.add_argument("--n", type=int, default=60)
+    sd.add_argument("--prefix", default="d", help="first letter of the region names (d: density check, t: third sample)")
     dn = sub.add_parser("density")
     dn.add_argument("--arms", type=Path, required=True)
     dn.add_argument("--scratch", type=Path, required=True)
