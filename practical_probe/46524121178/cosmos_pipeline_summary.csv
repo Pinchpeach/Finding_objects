@@ -1,0 +1,9 @@
+stage,seconds
+collect,133.402
+1_associate,2.801
+2_integrate,1.679
+3_features,2.451
+4_evidence,2.029
+5_coarse,3.658
+6_prepare,2.665
+7_classify,2.762
