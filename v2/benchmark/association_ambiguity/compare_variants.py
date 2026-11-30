@@ -4,18 +4,24 @@
     python compare_variants.py --measure DIR --variants base same_nearest ... --out OUT [--fields deep_cosmos_1,...]
 
 ``DIR/<variant>/`` is the output of ``association_truth/measure_association.py`` for that variant (``rows_<v>.csv.gz``,
-``false_missed_<v>.csv``, ``structure_<v>.csv``, ``fragments_<v>.csv``, ``per_field_<v>.json``).  Written:
+``false_missed_<v>.csv``, ``structure_<v>.csv``, ``fragments_<v>.csv``, ``per_field_<v>.json``).
 
-  rates.csv       per variant and catalogue (AllWISE, 2MASS, GALEX): rows with an expected counterpart, joined, false rate of the known
-                  joins, missed rate of the unjoined rows (pooled over the fields, Wilson interval)
-  exchange.csv    against the first variant (the baseline), row by row: rows that joined and did not before, by what the join is
-                  (correct / false / unknown), rows that joined before and no longer do (by the outcome they had), rows joined in both
-                  whose outcome changed (``switched_*``), and the net change of correct, false and unknown links over all paired rows.
-                  A false link added is the cost, a missed counterpart found the gain.
-  paired.csv      the paired change of the false rate (percentage points) and of the missed rate, with a field-bootstrap 95 % interval
-                  (the fields are the unit of independence; the same fields in both variants)
-  structure.csv   objects, merged objects (two truth sources more than 1'' / 2'' apart), truth sources with an extra one-catalogue
-                  top-level object (fragments) and the extra objects
+Since 2.62.14 the tables that compare variants are made only of the readings that do not move when the ANCHOR of an object changes (``association_truth/METRICS.md``; the rule is
+``association_truth/metric_names.py``, which this tool runs on its own output): the class of the object a row sits in (``right_object`` / ``wrong_object`` / ``unidentified``: the object holds an
+acceptable counterpart / holds another truth source / holds none), and ``shared`` (the row's object holds a counterpart another object holds too: a fragment) and ``displaced`` (the row's object
+holds none while another object does).  They need the per-row columns ``own_read`` / ``shared`` / ``displaced`` that ``measure_association.py`` writes since 2.62.14; a measurement made before
+has none and gets only the ``*_legacy.csv`` files.  Written:
+
+  rates.csv       per variant and catalogue (AllWISE, 2MASS, GALEX): rows with an expected counterpart and the share of them in a right / wrong / no-truth object (Wilson interval of the
+                  right share, pooled over the fields), the rows ``shared`` and ``displaced``
+  exchange.csv    against the first variant (the baseline), row by row: how many rows moved from one object class to another (``<from>_to_<to>``, three classes), rows that became (``_added``) / stopped being
+                  (``_removed``) ``shared`` or ``displaced``, and the net change of each of the five readings over all paired rows
+  paired.csv      the paired change of each reading in percentage points of the rows with an expected counterpart, with a field-bootstrap 95 % interval (the fields are the unit of
+                  independence; the same fields in both variants)
+  structure.csv   objects, merged objects (two truth sources more than 1'' / 2'' apart), truth sources with an extra one-catalogue top-level object (fragments) and the extra objects
+  rates_legacy.csv, exchange_legacy.csv, paired_legacy.csv
+                  the tables of 2.61.7 - 2.62.13 (joined / correct / false / missed, the exchange of joined rows, the change of the false and missed rates).  They move with the anchor of an
+                  object (``missed`` turns into ``correct`` when a row anchors or joins), so a decision is not made from them; kept for the history and for the old results
 """
 
 from __future__ import annotations
@@ -77,7 +83,8 @@ def boot_paired(rb: pd.DataFrame, rv: pd.DataFrame, cat: str, n=4000, seed=1):
 
     def stat(idx):
         x, y = a.iloc[idx].sum(), b.iloc[idx].sum()
-        return (100 * (y.false / y.known - x.false / x.known), 100 * (y.missed / y.unjoined - x.missed / x.unjoined))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return (100 * (y.false / y.known - x.false / x.known), 100 * (y.missed / y.unjoined - x.missed / x.unjoined))
 
     est = stat(np.arange(len(f)))
     s = np.array([stat(rng.integers(0, len(f), len(f))) for _ in range(n)])
@@ -105,8 +112,85 @@ def exchange(rb: pd.DataFrame, rv: pd.DataFrame, cat: str) -> dict:
     return out
 
 
+OWN = ("right_object", "wrong_object", "unidentified")
+READINGS = OWN + ("shared", "displaced")
+
+
+def has_own_read(r: pd.DataFrame) -> bool:
+    """The per-row classes of 2.62.14 are in the rows file (an older measurement has none and cannot give the anchor independent tables)."""
+    return {"own_read", "shared", "displaced"} <= set(r.columns)
+
+
+def per_field_readings(r: pd.DataFrame, cat: str) -> pd.DataFrame:
+    """Per field: rows with an expected counterpart by the class of their object, and the ``shared`` / ``displaced`` rows."""
+    x = r[(r.catalog == cat) & r.own_read.isin(OWN)]
+    g = x.groupby("field").own_read.value_counts().unstack(fill_value=0)
+    for c in OWN:
+        if c not in g:
+            g[c] = 0
+    g = g[list(OWN)]
+    g["shared"] = x.groupby("field").shared.sum()
+    g["displaced"] = x.groupby("field").displaced.sum()
+    g["with_expected"] = g[list(OWN)].sum(axis=1)
+    return g.astype(int)
+
+
+def rates_invariant(r: pd.DataFrame, cat: str) -> dict:
+    g = per_field_readings(r, cat).sum()
+    n = int(g.with_expected)
+    lo, hi = wilson(g.right_object, n)
+    out = dict(with_expected=n)
+    for k in OWN:
+        out[k] = int(g[k])
+        out[f"{k}_pct"] = round(100 * g[k] / n, 3) if n else math.nan
+    out["right_object_ci"] = f"{lo:.2f}-{hi:.2f}"
+    out["shared"], out["displaced"] = int(g.shared), int(g.displaced)
+    return out
+
+
+def boot_paired_invariant(rb: pd.DataFrame, rv: pd.DataFrame, cat: str, n=4000, seed=1):
+    """Change of each reading in percentage points of the rows with an expected counterpart (variant - base) and its field-bootstrap 95 % interval."""
+    a, b = per_field_readings(rb, cat), per_field_readings(rv, cat)
+    f = sorted(set(a.index) & set(b.index))
+    a, b = a.loc[f], b.loc[f]
+    rng = np.random.default_rng(seed)
+
+    def stat(idx):
+        x, y = a.iloc[idx].sum(), b.iloc[idx].sum()
+        return [100 * (y[k] - x[k]) / x.with_expected if x.with_expected else math.nan for k in READINGS]
+
+    est = stat(np.arange(len(f)))
+    s = np.array([stat(rng.integers(0, len(f), len(f))) for _ in range(n)])
+    return est, np.nanpercentile(s, [2.5, 97.5], axis=0)
+
+
+def exchange_invariant(rb: pd.DataFrame, rv: pd.DataFrame, cat: str) -> dict:
+    """Row by row (rows with an expected counterpart in both runs): the move between the three object classes, and the rows that became / stopped being shared or displaced."""
+    key = ["field", "field_row"] if "field" in rb and "field" in rv else ["field_row"]  # a detection id is only unique within its field
+    cols = key + ["own_read", "shared", "displaced"]
+    b = rb[(rb.catalog == cat) & rb.own_read.isin(OWN)][cols]
+    v = rv[(rv.catalog == cat) & rv.own_read.isin(OWN)][cols]
+    m = b.merge(v, on=key, suffixes=("_b", "_v"))
+    out = dict(paired_rows=len(m))
+    for x in OWN:
+        for y in OWN:
+            if x != y:
+                out[f"{x}_to_{y}"] = int(((m.own_read_b == x) & (m.own_read_v == y)).sum())
+    for k in ("shared", "displaced"):
+        out[f"{k}_added"] = int(((m[f"{k}_b"] == 0) & (m[f"{k}_v"] == 1)).sum())
+        out[f"{k}_removed"] = int(((m[f"{k}_b"] == 1) & (m[f"{k}_v"] == 0)).sum())
+    for k in OWN:
+        out[f"d_{k}"] = int((m.own_read_v == k).sum() - (m.own_read_b == k).sum())
+    for k in ("shared", "displaced"):
+        out[f"d_{k}"] = int(m[f"{k}_v"].sum() - m[f"{k}_b"].sum())
+    return out
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # benchmark/: run_info
 import run_info as RI  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "association_truth"))
+import metric_names as MN  # noqa: E402
 
 
 def main() -> int:
@@ -115,21 +199,32 @@ def main() -> int:
     ap.add_argument("--variants", nargs="+", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--fields", default="")
+    ap.add_argument("--boot", type=int, default=4000, help="field-bootstrap resamples of the paired intervals")
     a = ap.parse_args()
     t0 = RI.start()
     fields = [f for f in a.fields.split(",") if f]
     a.out.mkdir(parents=True, exist_ok=True)
     R = {v: rows_of(a.measure, v, fields) for v in a.variants}
     base = a.variants[0]
-    rt, ex, pr, st = [], [], [], []
+    rt, ex, pr, st = [], [], [], []  # the legacy tables (joined / correct / false / missed)
+    ri, ei, pi = [], [], []  # the anchor independent tables (2.62.14)
+    invariant = all(has_own_read(r) for r in R.values())
+    if not invariant:
+        print("the rows files have no own_read / shared / displaced (measure_association.py before 2.62.14): only the *_legacy.csv tables are written; re-run measure_association.py", file=sys.stderr)
     for v in a.variants:
         for c in CATS:
             rt.append(dict(variant=v, catalog=c, **rates(R[v], c)))
+            if invariant:
+                ri.append(dict(variant=v, catalog=c, **rates_invariant(R[v], c)))
             if v != base:
                 ex.append(dict(variant=v, catalog=c, **exchange(R[base], R[v], c)))
-                est, ci = boot_paired(R[base], R[v], c)
+                est, ci = boot_paired(R[base], R[v], c, n=a.boot)
                 pr.append(dict(variant=v, catalog=c, d_false_pp=round(est[0], 3), d_false_ci=f"{ci[0][0]:.3f} to {ci[1][0]:.3f}", d_missed_pp=round(est[1], 3),
                                d_missed_ci=f"{ci[0][1]:.3f} to {ci[1][1]:.3f}"))  # fmt: skip
+                if invariant:
+                    ei.append(dict(variant=v, catalog=c, **exchange_invariant(R[base], R[v], c)))
+                    e2, ci2 = boot_paired_invariant(R[base], R[v], c, n=a.boot)
+                    pi.append(dict(variant=v, catalog=c, **{f"d_{k}_pp": round(e2[i], 3) for i, k in enumerate(READINGS)}, **{f"d_{k}_ci": f"{ci2[0][i]:.3f} to {ci2[1][i]:.3f}" for i, k in enumerate(READINGS)}))  # fmt: skip
         s = pd.read_csv(a.measure / v / f"structure_{v}.csv")
         s = s[s.field.isin(fields)] if fields else s
         row = dict(variant=v, fields=len(s), objects=int(s.n_objects.sum()), merged_gt1=int(s.merged_objects_gt1.sum()), merged_gt2=int(s.merged_objects_gt2.sum()))
@@ -140,10 +235,17 @@ def main() -> int:
             row.update(top_level_objects=int(fr.top_level_objects.sum()), truth_sources=int(fr.truth_sources.sum()), truth_with_fragments=int(fr.truth_with_fragments.sum()),
                        extra_fragment_objects=int(fr.extra_fragment_objects.sum()))  # fmt: skip
         st.append(row)
-    for name, rows in (("rates", rt), ("exchange", ex), ("paired", pr), ("structure", st)):
-        pd.DataFrame(rows).to_csv(a.out / f"{name}.csv", index=False)
-        with pd.option_context("display.width", 250, "display.max_columns", 30):
-            print(f"== {name}\n{pd.DataFrame(rows).to_string(index=False)}")
+    tables = [("rates_legacy", rt), ("exchange_legacy", ex), ("paired_legacy", pr), ("structure", st)]
+    if invariant:
+        tables = [("rates", ri), ("exchange", ei), ("paired", pi)] + tables
+    for name, rows in tables:
+        df = pd.DataFrame(rows)
+        if not name.endswith("_legacy"):
+            MN.check(df.columns, f"compare_variants {name}.csv")
+        df.to_csv(a.out / f"{name}.csv", index=False)
+        if not name.endswith("_legacy"):
+            with pd.option_context("display.width", 250, "display.max_columns", 30):
+                print(f"== {name}\n{df.to_string(index=False)}")
     RI.write_args(a, t0=t0)
     return 0
 

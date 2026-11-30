@@ -6,7 +6,9 @@
 ``--root`` holds, per variant ``V``: ``V/<field>/source_association.csv`` (``run_variant.py --env V2_POSERR_NATIVE=...``) and
 ``meas_V/false_missed_V.csv`` (``measure_association.py`` with ``--shifted-dir V_shift``).  Writes
 
-* ``native_error_false_missed.csv``  false / missed / shifted-catalogue false per catalogue and half for every variant, with the change against ``base``;
+* ``native_error_false_missed.csv``  per catalogue and half for every variant: the raw counts of the measurement (levels), the anchor independent readings (``right_object``, ``wrong_object``,
+  ``unidentified``, ``shared``, ``displaced``, ``shifted_any_pct``) and ONLY their change against ``base`` (``d_*``).  Since 2.62.14 the readings that move with the anchor of an object
+  (``false_pct_of_matched_known``, ``missed_pct_of_expected``, the old ``shifted_false_pct``) are written as ``*_legacy`` and have no change columns (``association_truth/metric_names.py``);
 * ``native_error_structure.csv``     objects, objects anchored by each catalogue, and how many objects differ from ``base`` (membership of detection ids; the object
   ids themselves are not comparable between runs).
 
@@ -33,6 +35,9 @@ def partition(a: pd.DataFrame) -> set:
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # benchmark/: run_info
 import run_info as RI  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import metric_names as MN  # noqa: E402
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -48,7 +53,7 @@ def main() -> int:
     fm = fm[fm.catalog.isin(a.cats)]
     keep = ["variant", "half", "catalog", "rows", "with_expected", "matched", "correct", "false", "unknown", "missed", "rightly_alone", "false_pct_of_matched_known", "false_wilson", "missed_pct_of_expected", "shifted_false_pct"]  # fmt: skip
     split = {"alone_identified", "alone_wrong", "alone_unidentified"} <= set(fm.columns)
-    keep += [c for c in ("shifted_any_pct",) if c in fm]  # 2.62.7 (task "러", METRICS.md): the anchor independent chance-join rate; absent in older measurement folders
+    keep += [c for c in ("shifted_any_pct", "shared", "displaced") if c in fm]  # 2.62.7 (task "러", METRICS.md): the anchor independent readings; absent in older measurement folders
     fm = fm[keep + (["alone_identified", "alone_wrong", "alone_unidentified"] if split else [])]
     # 2.62.7: the row sits in the object that holds its counterpart, whoever anchors: joined and right (correct) or anchoring an object that holds it
     # (alone_identified).  Review (Codex): rightly_alone also counts rows whose counterpart no object holds, which turn "unknown" when joined, so the first
@@ -61,8 +66,11 @@ def main() -> int:
         print("measure_association outputs without alone_identified / alone_wrong / alone_unidentified: right_object is not computed (re-run measure_association.py)", file=sys.stderr)
         fm["right_object"] = fm["wrong_object"] = fm["unidentified"] = np.nan
     base = fm[fm.variant == "base"].set_index(["half", "catalog"])
-    for col in ("matched", "correct", "false", "missed", "rightly_alone", "right_object", "wrong_object", "unidentified", "false_pct_of_matched_known", "missed_pct_of_expected", "shifted_false_pct") + (("shifted_any_pct",) if "shifted_any_pct" in fm else ()):
+    # 2.62.14: the change against the base is made of the anchor independent readings only; the readings that move with the anchor keep their level and get the suffix _legacy
+    for col in ("right_object", "wrong_object", "unidentified") + tuple(c for c in ("shared", "displaced", "shifted_any_pct") if c in fm):
         fm[f"d_{col}"] = [round(r[col] - base.loc[(r.half, r.catalog), col], 2) for _, r in fm.iterrows()]
+    fm = fm.rename(columns={c: f"{c}_legacy" for c in ("false_pct_of_matched_known", "false_wilson", "missed_pct_of_expected", "shifted_false_pct")})
+    MN.check(fm.columns, "summarize_native_error_variants")
     fm.sort_values(["catalog", "half", "variant"]).to_csv(a.out / f"{a.stem}_false_missed.csv", index=False)
 
     fields = sorted(p.name for p in (a.root / "base").iterdir() if p.is_dir())
@@ -86,7 +94,7 @@ def main() -> int:
             rows[-1]["anchored_by_2MASS"] = int(anchors.get("2MASS PSC", 0))
     pd.DataFrame(rows).to_csv(a.out / f"{a.stem}_structure.csv", index=False)
     print(pd.DataFrame(rows).to_string(index=False))
-    print(fm[fm.half == "all"].drop(columns=["unknown", "with_expected", "false_wilson"]).sort_values(["catalog", "variant"]).to_string(index=False))
+    print(fm[fm.half == "all"].drop(columns=["unknown", "with_expected", "false_wilson_legacy"]).sort_values(["catalog", "variant"]).to_string(index=False))
     RI.write_args(a, ('root',), t0=t0)
     return 0
 

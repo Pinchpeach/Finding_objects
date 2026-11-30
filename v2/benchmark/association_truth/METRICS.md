@@ -38,6 +38,7 @@
 | 위치 잔차(`position_residual.py`) | 정답에 닿는 깨끗한 객체의 위치(앵커)와 그 정답 원천의 거리: 중앙값, 90·99 백분위, 0.3·0.5·0.7·1.0″ 밖 비율 | 앵커가 위치를 정하므로 의존하되 **그것이 질문** | 예(순서 규칙을 고르는 기준) |
 | 병합 `merged_objects_gt1/gt2` | 해상 행이 서로 1″(2″) 넘게 떨어진 정답 원천 둘 이상을 가진 객체 | 아니오 | 예 |
 | 조각(`fragments`) | i < 23 정답 원천이 1.5″ 안에 1카탈로그 최상위 객체를 더 가짐 | 아니오 | 예(해상 행의 조각; `shared`는 저해상도 행의 것) |
+| 앵커 수 `anchored_by_AllWISE` 등(`outside_cosmos_summary.py`, `summarize_native_error_variants.py`) | 그 카탈로그의 행이 앵커인 객체의 수 | **예, 정의상**: 순서 규칙이 바꾸는 것이 바로 이 수다 | **아니오**: 순서 키가 *누가 앵커가 되는가*를 얼마나 바꿨는지의 서술이지 정확도가 아니다. 이름 앞의 `anchored_by_` / `d_anchored_by_`로 알아본다 |
 
 주의:
 
@@ -64,6 +65,9 @@
 3. 위치와 클래스가 함께 움직이는 변형은 `exists`(위치 포함)와 `exists_both_near`(클래스만)를 둘 다 적는다.
 4. 같은 정답(COSMOS2020)에 대한 비교만 한다. 정답 자체의 위치·플럭스 오차는 변형 사이의 차이에는 대부분 상쇄되지만 절대값의 근거는 아니다.
 5. 새 지표는 이 문서에 정의와 "앵커/고른 객체에 속는가"를 먼저 적은 뒤 쓴다.
+6. **변형을 비교하는 열(변화 `d_*`, 짝지은 구간, 교환표, 결정표)은 앵커 무관 읽기로만 만든다**(2.62.14). `matched`·`correct`·`false`·`unknown`·`missed`·`rightly_alone`·`alone_*`와 그것으로 만든 비율(`false_pct_of_matched_known`, `missed_pct`, 옛 `shifted_false_pct`, 붙은 행의 교환표)은 측정이 내는 **원래 개수(수준) 열**로만 남고, 그것들의 변화나 비율이 다른 역할로 나오면 이름 끝에 `_legacy`를 붙인다(`d_correct_legacy`, `missed_pct_legacy`, `assoc_cal9_AllWISE_false_missed_pct_legacy`). `metric_names.py`가 이 규칙을 가지고 있고, 변형을 비교하는 도구(`compare_variants.py`, `right_object_recount.py`, `summarize_native_error_variants.py`, `outside_cosmos_summary.py`, `decision_table_combos.py`)가 자기 출력에 `metric_names.check`를 돌려 어기면 멈춘다. `test_metric_names.py`가 도구마다 합성 입력으로 이를 확인하고, 이 문서의 표와 모듈의 분류가 같은지도 본다. 이름에 `anchored_by_`가 붙은 열은 앵커 그 자체의 서술이다(위 표).
+7. **행 단위 읽기**: `measure_association.py`의 `rows_<v>.csv.gz`는 2.62.14부터 행마다 `own_read`(`right_object` / `wrong_object` / `unidentified`: 행이 속한 객체의 읽기, 붙었든 아니든), `shared`, `displaced`(0/1)를 가진다. `compare_variants.py`의 `rates.csv`, `exchange.csv`(세 클래스 사이의 이동 `<from>_to_<to>`, `shared_added` / `shared_removed`, `displaced_added` / `displaced_removed`, 다섯 읽기의 순변화 `d_*`), `paired.csv`(%p와 영역 부트스트랩 95 % 구간)가 이 열로 만들어진다. 이 열이 없는 옛 측정은 `*_legacy.csv`만 내고, 새 표 이름을 흉내 내지 않는다.
+8. **불변성 시험**: 다섯 읽기 각각에 대해 `test_association_metric_invariance.py`가 합성 장면(AllWISE 행 6개, 다섯 읽기가 모두 0이 아닌 값을 갖는 구성)에서 (가) 구성은 같고 앵커만 바뀌는 경우, (나) 구성은 같고 행 순서만 섞인 경우(5가지), (다) 출력 좌표만 바뀌는 경우(`object_ra` / `object_dec`와 `V2_OBJECT_POSITION=best`가 더하는 열; 5가지)에 값이 같음을 확인한다(15개 시험). 옛 앵커 위치 규칙(2.62.10 이전의 T(O))으로 되돌리면 이 시험이 깨지는 것을 확인했다. 통제로, 같은 장면에서 `correct`와 `matched`는 앵커만 바뀌어도 움직인다.
 
 ## 5. 정의가 바뀌면 같은 변형이 어떻게 달라 보이는가 (깊은 COSMOS 26개 영역 실측, `results_2026-11-28d/`, AllWISE 기본값 대비; **고친 T(O) 규칙(1절)으로 다시 잰 값**, 괄호는 앵커 위치 규칙으로 쟀던 폐기된 값 = `results_2026-11-28d/provisional_anchor_T/`)
 
