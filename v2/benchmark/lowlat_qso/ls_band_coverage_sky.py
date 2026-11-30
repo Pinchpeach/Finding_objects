@@ -6,7 +6,7 @@
     python ls_band_coverage_sky.py tally --work WORK --points OUT/points.json --out OUT
 
 ``draw`` takes positions at random on the sphere with Dec in [-60, +30] deg and |b| > ``--min-abs-b``; ``collect`` runs ``Get_data/controller.py`` for the Legacy Surveys collector alone
-(``V2_SKIP_COLLECTORS`` = every other collector); ``tally`` counts the rows by the optical bands with a non-zero flux (``z`` = a row of the DR10 Tractor catalogue that only the z band and
+(``V2_SKIP_COLLECTORS`` = every other collector); ``tally`` counts the rows by the optical bands with imaging (``flux_ivar > 0``; since the 2026-11-30 review an empty cell is no band, the first version counted it as present) (``z`` = a row of the DR10 Tractor catalogue that only the z band and
 the WISE forced photometry cover) and writes ``coverage_by_point.csv`` and ``coverage_total.csv``.
 """
 
@@ -46,6 +46,17 @@ def draw(n: int, seed: int, min_abs_b: float) -> list:
 
 
 def bands(row: pd.Series) -> str:
+    """The optical bands the row has imaging in: flux_ivar > 0 (a band without imaging is flux = flux_ivar = nobs = 0).  An empty cell (NaN) is NOT a band (2026-11-30 review: the first
+    version asked ``flux != 0`` and NaN != 0 is True, so a missing cell counted as "present")."""
+    def has(b):
+        iv, f = pd.to_numeric(row.get(f"flux_ivar_{b}"), errors="coerce"), pd.to_numeric(row.get(f"flux_{b}"), errors="coerce")
+        return bool(np.isfinite(iv) and iv > 0 and np.isfinite(f))
+
+    return "".join(b for b in "griz" if has(b)) or "none"
+
+
+def bands_old_rule(row: pd.Series) -> str:
+    """The rule of the first version (kept to show how many rows differ): NaN counted as present."""
     return "".join(b for b in "griz" if row.get(f"flux_{b}", 0) != 0) or "none"
 
 
@@ -57,8 +68,9 @@ def tally(work: Path, pts: list) -> pd.DataFrame:
             continue
         d = pd.read_csv(f[0], low_memory=False)
         b = d.apply(bands, axis=1) if len(d) else pd.Series(dtype=object)
+        old = d.apply(bands_old_rule, axis=1) if len(d) else pd.Series(dtype=object)
         for k, v in b.value_counts().items():
-            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands=k, ls_rows=int(v), release=";".join(map(str, sorted(d.release.unique()))) if "release" in d else ""))
+            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands=k, ls_rows=int(v), rows_where_the_old_rule_differs=int(((b == k) & (old != b)).sum()), release=";".join(map(str, sorted(d.release.unique()))) if "release" in d else ""))
     return pd.DataFrame(rows)
 
 
@@ -94,7 +106,7 @@ def main() -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     t = tally(a.work, pts)
     t.to_csv(a.out / "coverage_by_point.csv", index=False)
-    tot = t.groupby("bands").ls_rows.sum().rename("ls_rows").reset_index().sort_values("ls_rows", ascending=False)
+    tot = t.groupby("bands").agg(ls_rows=("ls_rows", "sum"), old_rule_differs=("rows_where_the_old_rule_differs", "sum")).reset_index().sort_values("ls_rows", ascending=False)
     tot["share"] = (tot.ls_rows / tot.ls_rows.sum()).round(5)
     tot.to_csv(a.out / "coverage_total.csv", index=False)
     print(f"{t.point.nunique()} points, {int(t.ls_rows.sum())} Legacy Surveys rows\n{tot.to_string(index=False)}")
