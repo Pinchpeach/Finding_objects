@@ -1,64 +1,131 @@
 name: Evaluate WD HR-locus gates
 
+# 2.62.18: the Gaia DR3 crossmatch of the three truth lists is committed (v2/Classifier/wd_hr_gates_gaia/, SHA-256 in
+# v2/benchmark/truth_tables_manifest.json, table wd_hr_gates_gaia).  Before, every run crossmatched the same 11,999 positions again; while CDS
+# XMatch and the Strasbourg VizieR did not answer, the other mirrors set the time (IDIA 0.9 positions/s on 2026-11-30: about four hours; runs
+# 46108906185, 46119429444 and 46353153882 cancelled at 90 and 150 minutes).  The lists and Gaia DR3 are fixed, so the answer is too.
+#
+#   default (push, dispatch without input): check the committed tables against the manifest and the truth lists, evaluate them (minutes)
+#   recollect = true: crossmatch the lists again into v2/Classifier/wd_hr_gates_gaia_regenerated/<run id>/, keeping every finished VizieR block
+#     in a batch cache (actions/cache) so that a cancelled run leaves its progress to the next dispatch, and commit that copy once all three
+#     lists are complete.  The committed tables are not touched: replacing them is a person's decision (move the copy, run
+#     `python v2/benchmark/truth_manifest.py build`, commit both; README of the directory).  Rebuild after the ESA Gaia archive is back
+#     (2026-12-02) and at the switch to Gaia DR4.
 on:
   workflow_dispatch:
+    inputs:
+      recollect:
+        description: "true = crossmatch the truth lists to Gaia DR3 again (batch cache keeps the progress) and commit the copy to v2/Classifier/wd_hr_gates_gaia_regenerated/<run id>/; false (default) = evaluate the committed crossmatch"
+        type: boolean
+        default: false
   push:
     paths:
       - v2/Classifier/branches/star.py
       - v2/Classifier/evaluate_wd_hr_gates.py
-      - v2/Classifier/collect_star_gaia.py  # the crossmatch step of this job (2.61.6 review)
+      - v2/Classifier/wd_hr_gates_gaia.py
+      - v2/Classifier/wd_hr_gates_gaia/**
       - .github/workflows/evaluate-wd-hr-gates.yml
 
 concurrency:
-  group: evaluate-wd-hr-gates-${{ github.ref }}
-  cancel-in-progress: true
+  # a recollection is not cancelled by a push run of the same branch (another group), and a second dispatch waits for the first
+  group: evaluate-wd-hr-gates-${{ github.ref }}-${{ inputs.recollect && 'recollect' || 'evaluate' }}
+  cancel-in-progress: ${{ !inputs.recollect }}
 
 permissions:
   contents: read
 
 jobs:
   evaluate:
+    if: ${{ !inputs.recollect }}
     runs-on: ubuntu-latest
-    # 90 (2.53.0): with CDS XMatch down the VizieR fallback needs ~45 min for
-    # the 9,999-object mixed set alone (run 43422061539 stopped at 9,500)
-    # 150 (2.62.12, WORK_REPORT_2026-11-28_vizier_batch.md): with Strasbourg answering 404 too, every Gaia batch goes to IDIA. Runs 46108906185 and
-    # 46119429444 (2026-11-28) were cancelled at 90 min with the mixed set at 7,000 and 8,000 of 9,999: IDIA answered 500 positions at 2.0-2.4
-    # per second, so the three sets need 85-105 min (1,000 + 1,000 + 9,999 positions), the evaluation a few more.  150 leaves ~45 % for a slower day.
-    timeout-minutes: 150
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy
+      - name: Check the committed crossmatch and the truth lists against the manifest
+        run: python v2/benchmark/truth_manifest.py verify --only wd_hr_gates_gaia star_truth lamost_star_external_truth sdss_ground_truth
+      - name: Check that the crossmatch was made from the truth lists as they are
+        run: python v2/Classifier/wd_hr_gates_gaia.py check
+      - name: Evaluate gates
+        run: |
+          python v2/Classifier/evaluate_wd_hr_gates.py --out /tmp/wd_hr_gates.json --features $(python v2/Classifier/wd_hr_gates_gaia.py features)
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("/tmp/wd_hr_gates.json"))
+          print("Committed Gaia DR3 crossmatch (v2/Classifier/wd_hr_gates_gaia/), default gate plx4_or_pm10_p75\n")
+          print("| set | usable | tp | fp | precision | recall |\n|---|---:|---:|---:|---:|---:|")
+          for s, g in d.items():
+              r = g["plx4_or_pm10_p75"]
+              print(f"| {s} | {r['usable']} | {r['tp']} | {r['fp']} | {r['wd_precision']:.4f} | {r['wd_recall']:.4f} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wd-hr-gates
+          path: /tmp/wd_hr_gates.json
+          retention-days: 30
+
+  recollect:
+    if: ${{ inputs.recollect }}
+    runs-on: ubuntu-latest
+    # The batch cache keeps every finished block of 500 positions, so the limit no longer decides whether a rebuild can finish, only how many
+    # dispatches it takes.  The crossmatch step stops at 200 minutes, which leaves time to save the cache before the job limit.
+    timeout-minutes: 230
+    permissions:
+      contents: write
+    env:
+      CACHE_DIR: /tmp/wd_hr_gaia_batches
+      NEW_DIR: v2/Classifier/wd_hr_gates_gaia_regenerated/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install pandas numpy astropy astroquery
-      - name: Build mixed-class contamination truth (SDSS STAR/GALAXY/QSO)
-        run: |
-          python - <<'PY'
-          import pandas as pd
-          d=pd.read_csv("v2/benchmark/truth_data/ground_truth.csv")
-          wd=d["class"].eq("STAR")&d.subclass.fillna("").str.startswith("WD")
-          d["star_truth_class"]=wd.map({True:"WHITE_DWARF",False:"NON_WD"})
-          d["origin_class"]=d["class"]
-          d.to_csv("/tmp/mixed_truth.csv",index=False)
-          print(d.star_truth_class.value_counts().to_string())
-          PY
-      - name: Crossmatch truth sets to Gaia DR3
-        env:
-          # one line per VizieR mirror request (host, status or exception, seconds): when the crossmatch falls back to
-          # VizieR and fails, the log shows what each mirror did, not only the last one (2.61.6 review)
-          V2_HTTP_LOG: "1"
-        run: |
-          python v2/Classifier/collect_star_gaia.py --truth v2/Classifier/star_truth.csv --out /tmp/sdss_star.csv
-          python v2/Classifier/collect_star_gaia.py --truth v2/Classifier/lamost_star_external_truth.csv --out /tmp/lamost_star.csv
-          python v2/Classifier/collect_star_gaia.py --truth /tmp/mixed_truth.csv --out /tmp/mixed.csv --min-matches 100
-      - name: Evaluate gates
-        run: |
-          python v2/Classifier/evaluate_wd_hr_gates.py --out /tmp/wd_hr_gates.json \
-            --features sdss_star=/tmp/sdss_star.csv lamost_external=/tmp/lamost_star.csv sdss_mixed_classes=/tmp/mixed.csv
-      - uses: actions/upload-artifact@v4
+      - name: Check the truth lists against the manifest
+        run: python v2/benchmark/truth_manifest.py verify --only star_truth lamost_star_external_truth sdss_ground_truth
+      - name: Restore the batch cache
+        uses: actions/cache/restore@v4
         with:
-          name: wd-hr-gates
-          path: |
-            /tmp/wd_hr_gates.json
-            /tmp/mixed.csv
+          path: ${{ env.CACHE_DIR }}
+          # the blocks are keyed by their positions, the radius and the cache layout (collect_star_gaia._block_key); the lists only start a new line
+          key: wd-hr-gaia-batches-v1-${{ hashFiles('v2/Classifier/star_truth.csv', 'v2/Classifier/lamost_star_external_truth.csv', 'v2/benchmark/truth_data/ground_truth.csv') }}-${{ github.run_id }}
+          restore-keys: wd-hr-gaia-batches-v1-${{ hashFiles('v2/Classifier/star_truth.csv', 'v2/Classifier/lamost_star_external_truth.csv', 'v2/benchmark/truth_data/ground_truth.csv') }}-
+      - name: Crossmatch the truth lists to Gaia DR3
+        timeout-minutes: 200
+        env:
+          V2_HTTP_LOG: "1"  # one line per VizieR mirror request (2.61.6 review)
+        run: python -u v2/Classifier/wd_hr_gates_gaia.py collect --out "$NEW_DIR" --batch-cache "$CACHE_DIR"
+      - name: Save the batch cache (also after a cancelled or timed-out crossmatch)
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: wd-hr-gaia-batches-v1-${{ hashFiles('v2/Classifier/star_truth.csv', 'v2/Classifier/lamost_star_external_truth.csv', 'v2/benchmark/truth_data/ground_truth.csv') }}-${{ github.run_id }}
+      - name: Evaluate the new crossmatch and compare it with the committed one
+        run: |
+          python v2/Classifier/wd_hr_gates_gaia.py check --dir "$NEW_DIR"
+          python v2/Classifier/evaluate_wd_hr_gates.py --out "$NEW_DIR/wd_hr_gates.json" --features $(python v2/Classifier/wd_hr_gates_gaia.py features --dir "$NEW_DIR")
+          if python v2/Classifier/wd_hr_gates_gaia.py check; then
+            python v2/Classifier/evaluate_wd_hr_gates.py --out /tmp/committed.json --features $(python v2/Classifier/wd_hr_gates_gaia.py features)
+            python v2/Classifier/wd_hr_gates_gaia.py compare /tmp/committed.json "$NEW_DIR/wd_hr_gates.json" --out "$NEW_DIR/compare_with_committed.csv"
+          else
+            echo "no usable committed crossmatch to compare with"
+          fi
+      - name: Commit the new crossmatch (all three lists complete; the committed tables are unchanged)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$NEW_DIR"
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "WD HR-gates Gaia DR3 crossmatch rebuilt (run ${{ github.run_id }}; side copy, the committed tables are unchanged)"
+          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: wd-hr-gates-recollect
+          path: ${{ env.NEW_DIR }}
           retention-days: 30

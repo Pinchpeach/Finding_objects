@@ -145,11 +145,15 @@ def test_a_batch_at_the_smallest_size_that_still_fails_raises(fallback, monkeypa
 
 def test_the_output_does_not_depend_on_how_the_answer_was_delivered(fallback):
     clean = fallback._vizier_fallback(_truth(6), 2.0)
-    FakeVizier.scenario, FakeVizier.calls = {"vizier.cds.unistra.fr": "cut"}, []
+    # 2.62.18: the second run goes over the network again (astroquery's cache emptied), so the cut-off mirror is really passed over
+    FakeVizier.scenario, FakeVizier.calls, FakeVizier.cached = {"vizier.cds.unistra.fr": "cut"}, [], {}
     throttle._preferred.update(host=None, until=0.0)
     throttle._unreachable.clear()
     retried = fallback._vizier_fallback(_truth(6), 2.0)
-    pd.testing.assert_frame_equal(clean.reset_index(drop=True), retried.reset_index(drop=True))
+    data = [c for c in clean.columns if c != "gaia_service"]  # the rows are the same; only the provenance names the mirror that answered
+    pd.testing.assert_frame_equal(clean[data].reset_index(drop=True), retried[data].reset_index(drop=True))
+    assert set(clean.gaia_service) == {"VizieR I/355/gaiadr3 vizier.cds.unistra.fr"}
+    assert set(retried.gaia_service) == {"VizieR I/355/gaiadr3 vizier.cfa.harvard.edu"}
 
 
 def test_a_failure_that_is_not_about_the_answer_does_not_halve_the_batch(fallback, monkeypatch):
