@@ -85,15 +85,341 @@ def select(a) -> int:
     return 0
 
 
+def collect(a) -> int:
+    """Blind pipeline cone (``V2_SKIP_COLLECTORS=blind``) and the spectroscopy-only cone of every brick of ``arms.csv``, once, in brick-name order; a re-run skips finished ones."""
+    import os
+    import subprocess
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    t0 = RI.start()
+    arms = pd.read_csv(a.arms)
+    scr = a.scratch
+    (scr / "logs").mkdir(parents=True, exist_ok=True)
+
+    def one(r):
+        work = scr / "work" / r.region
+        if (work / "done.txt").exists():
+            return
+        t = time.time()
+        env = dict(os.environ, V2_SKIP_COLLECTORS="blind")
+        cmd = [sys.executable, str(V2 / "pipeline.py"), "--ra", str(r.ra), "--dec", str(r.dec), "--radius", str(CONE_RADIUS_ARCMIN), "--work", str(work)]
+        if (work / "classified_objects.csv").exists() or work.exists() and any(work.glob("raw*")):  # a started run: only the archives that failed
+            cmd += ["--retry-failed"]
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=3600)
+        (scr / "logs" / f"{r.region}.log").write_text(p.stdout[-6000:] + "\n" + p.stderr[-6000:])
+        if p.returncode == 0 and (work / "classified_objects.csv").exists():
+            (work / "done.txt").write_text(f"{time.time() - t:.0f} s\n")
+        print(f"{r.region} rc={p.returncode} {time.time() - t:.0f} s", flush=True)
+
+    with ThreadPoolExecutor(max(1, a.jobs)) as ex:
+        list(ex.map(one, arms.itertuples()))
+    flds = scr / "regions_for_spectra.csv"
+    pd.DataFrame(dict(name=arms.region, ra=arms.ra, dec=arms.dec, kind="qso")).to_csv(flds, index=False)
+    subprocess.run([sys.executable, str(HERE / "collect_spectra.py"), "collect", "--regions", str(flds), "--out", str(scr / "spectra"), "--jobs", str(a.jobs), "--radius", str(CONE_RADIUS_ARCMIN)], check=False)
+    RI.write_args(a, ("arms",), t0=t0)
+    return 0
+
+
+# --------------------------------------------------------------------------------------------------------------------------------------------- truth and scoring
+CLASSES = ("STAR", "GALAXY", "QSO")
+SEED = 20261130
+CAP = 60
+MATCH_ARCSEC = 1.5
+NAMES_OF = {"A_rless": "rA_", "B_control": "rB_"}
+
+
+def read_truth(spectra: Path, region: str) -> pd.DataFrame:
+    """Spectral classes of the 4' cone of one brick: DESI DR1, SDSS DR18, LAMOST DR5, with the quality rule of the pre-registration (section 3)."""
+    rows = []
+    d = spectra / region
+    for f in sorted(d.glob("*spectroscopy*_ra*.csv")):
+        t = pd.read_csv(f, low_memory=False)
+        if not len(t):
+            continue
+        name = f.name.lower()
+        if "desi" in name:
+            ok = t["OType"].astype(str).str.upper().isin(CLASSES) & pd.to_numeric(t["ZWARN"], errors="coerce").eq(0) & (pd.to_numeric(t["delChi2"], errors="coerce") >= 25)
+            if "Type" in t.columns:
+                ok &= t["Type"].astype(str).str.strip().eq("TGT")
+            cls, src = t["OType"].astype(str).str.upper(), "DESI"
+        elif "sdss" in name:
+            ok = t["class"].astype(str).str.upper().isin(CLASSES) & pd.to_numeric(t["zwarning"], errors="coerce").eq(0)
+            cls, src = t["class"].astype(str).str.upper(), "SDSS"
+        elif "lamost" in name:
+            ok = t["Class"].astype(str).str.upper().isin(CLASSES)
+            cls, src = t["Class"].astype(str).str.upper(), "LAMOST"
+        else:
+            continue
+        rows.append(pd.DataFrame(dict(region=region, source=src, ra=pd.to_numeric(t["ra"], errors="coerce"), dec=pd.to_numeric(t["dec"], errors="coerce"), truth=cls, ok=ok)))
+    return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=["region", "source", "ra", "dec", "truth", "ok"])
+
+
+def nearest(ra, dec, cra, cdec):
+    """Index of the nearest catalogue position and the separation in arcsec (flat sky, valid at 4')."""
+    cosd = np.cos(np.radians(np.asarray(cdec, float)))
+    out_i, out_s = [], []
+    for a, d in zip(ra, dec):
+        dx = (np.asarray(cra, float) - a) * np.cos(np.radians(d)) * 3600.0
+        dy = (np.asarray(cdec, float) - d) * 3600.0
+        r = np.hypot(dx, dy)
+        j = int(np.argmin(r))
+        out_i.append(j)
+        out_s.append(float(r[j]))
+    return np.array(out_i), np.array(out_s)
+
+
+def truth_table(a) -> pd.DataFrame:
+    """One row per spectroscopic object tied to a classified object of the default run: region, arm, object key, truth class (the pre-registered quality and agreement rules)."""
+    arms = pd.read_csv(a.arms)
+    rows, notes = [], []
+    for r in arms.itertuples():
+        c = pd.read_csv(a.scratch / "none" / r.region / "classified_objects.csv", low_memory=False, usecols=["object_id", "ra", "dec", "primary_class"])
+        t = read_truth(a.scratch / "spectra", r.region)
+        n_all = len(t)
+        t = t[t.ok].copy()
+        if not len(t):
+            notes.append(dict(region=r.region, arm=r.arm, spectra=n_all, quality_ok=0, matched=0, conflicting=0))
+            continue
+        i, sep = nearest(t.ra.values, t.dec.values, c.ra.values, c.dec.values)
+        t["sep"], t["object_id"] = sep, c.object_id.astype(str).values[i]
+        t["ora"], t["odec"] = c.ra.values[i], c.dec.values[i]
+        m = t[t.sep <= MATCH_ARCSEC]
+        g = m.groupby("object_id").truth.agg(lambda s: s.iloc[0] if s.nunique() == 1 else None)
+        conflicting = int(g.isna().sum())
+        g = g.dropna()
+        first = m.drop_duplicates("object_id").set_index("object_id").loc[g.index]
+        out = pd.DataFrame(dict(region=r.region, arm=r.arm, object_id=g.index, truth=g.values, ra=first.ora.values, dec=first.odec.values, source=first.source.values))
+        rows.append(out)
+        notes.append(dict(region=r.region, arm=r.arm, spectra=n_all, quality_ok=len(t), matched=len(out), conflicting=conflicting))
+    pd.DataFrame(notes).to_csv(a.out / "truth_counts_by_brick.csv", index=False)
+    return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
+
+
+def draw_sample(T: pd.DataFrame) -> pd.DataFrame:
+    """Section 3: up to CAP per class in arm A (random, fixed seed); arm B gets the same number per class from its own pool (the pre-registered rule)."""
+    rng = np.random.default_rng(SEED)
+    out = []
+    n_a = {}
+    for cls in CLASSES:
+        pool = T[(T.arm == "A_rless") & (T.truth == cls)].sort_values(["region", "object_id"])
+        k = min(CAP, len(pool))
+        n_a[cls] = k
+        out.append(pool.iloc[rng.permutation(len(pool))[:k]].assign(in_sample=True))
+    for cls in CLASSES:
+        pool = T[(T.arm == "B_control") & (T.truth == cls)].sort_values(["region", "object_id"])
+        k = min(n_a[cls], len(pool))
+        out.append(pool.iloc[rng.permutation(len(pool))[:k]].assign(in_sample=True))
+    return pd.concat(out, ignore_index=True)
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (np.nan, np.nan)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (c - h, c + h)
+
+
+def mcnemar_exact(b, c):
+    from math import comb
+
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2**n)
+
+
+def labels_of(a, variant: str, region: str, S: pd.DataFrame) -> pd.Series:
+    """The primary label of every sampled truth object of a region in one variant (nearest classified object within MATCH_ARCSEC of the default run's position)."""
+    c = pd.read_csv(a.scratch / variant / region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+    i, sep = nearest(S.ra.values, S.dec.values, c.ra.values, c.dec.values)
+    lab = np.where(sep <= MATCH_ARCSEC, c.primary_class.values[i], "NO_ROW")
+    return pd.Series(lab, index=S.index)
+
+
+def metrics(df: pd.DataFrame, lab: str, w=None) -> dict:
+    acc = (df[lab] == df.truth).mean()
+    q = df[lab] == "QSO"
+    tq = df.truth == "QSO"
+    prec = ((q & tq).sum() / q.sum()) if q.sum() else np.nan
+    rec = ((q & tq).sum() / tq.sum()) if tq.sum() else np.nan
+    out = dict(n=len(df), accuracy=acc, qso_labels=int(q.sum()), qso_true_labels=int((q & tq).sum()), qso_truth=int(tq.sum()), qso_precision=prec, qso_recall=rec)
+    if w is not None:
+        ww = df.truth.map(w).astype(float)
+        den = ww[q].sum()
+        out["qso_precision_natural"] = (ww[q & tq].sum() / den) if den else np.nan
+    return out
+
+
+def score(a) -> int:
+    t0 = RI.start()
+    a.out.mkdir(parents=True, exist_ok=True)
+    T = truth_table(a)
+    T.to_csv(a.out / "truth_objects_all.csv", index=False)
+    S = draw_sample(T)
+    S = S.reset_index(drop=True)
+    total = T.groupby(["arm", "truth"]).size()
+    S.to_csv(a.out / "sample_objects.csv", index=False)
+    variants = [v for v in a.variants]
+    for v in variants:
+        parts = []
+        for region, g in S.groupby("region"):
+            parts.append(labels_of(a, v, region, g))
+        S[f"label_{v}"] = pd.concat(parts).reindex(S.index)
+    S.to_csv(a.out / "sample_with_labels.csv", index=False)
+    rows, tests = [], []
+    for arm, d in S.groupby("arm"):
+        w = {c: total.get((arm, c), 0) / max(1, int((d.truth == c).sum())) for c in CLASSES}
+        for v in variants:
+            m = metrics(d, f"label_{v}", w)
+            lo, hi = wilson(round(m["accuracy"] * m["n"]), m["n"])
+            m.update(arm=arm, variant=v, acc_lo=lo, acc_hi=hi)
+            plo, phi = wilson(m["qso_true_labels"], m["qso_labels"])
+            rlo, rhi = wilson(m["qso_true_labels"], m["qso_truth"])
+            m.update(prec_lo=plo, prec_hi=phi, rec_lo=rlo, rec_hi=rhi)
+            rows.append(m)
+        base = d["label_none"] == d.truth
+        for v in variants:
+            if v == "none":
+                continue
+            cand = d[f"label_{v}"] == d.truth
+            b, c = int((base & ~cand).sum()), int((~base & cand).sum())
+            tests.append(dict(arm=arm, variant=v, b_default_right_candidate_wrong=b, c_default_wrong_candidate_right=c, mcnemar_p=mcnemar_exact(b, c), objects_label_changed_in_sample=int((d["label_none"] != d[f"label_{v}"]).sum())))
+    pd.DataFrame(rows).to_csv(a.out / "metrics_by_arm_variant.csv", index=False)
+    pd.DataFrame(tests).to_csv(a.out / "mcnemar_by_arm_variant.csv", index=False)
+    # bootstrap over bricks of the differences candidate - default
+    rng = np.random.default_rng(SEED)
+    boot = []
+    for arm, d in S.groupby("arm"):
+        regs = d.region.unique()
+        by = {r: d[d.region == r] for r in regs}
+        for v in variants:
+            if v == "none":
+                continue
+            diffs = []
+            for _ in range(2000):
+                pick = rng.choice(regs, len(regs))
+                x = pd.concat([by[r] for r in pick], ignore_index=True)
+                m0, m1 = metrics(x, "label_none"), metrics(x, f"label_{v}")
+                diffs.append((m1["accuracy"] - m0["accuracy"], m1["qso_precision"] - m0["qso_precision"], m1["qso_recall"] - m0["qso_recall"]))
+            dd = np.array(diffs, float)
+            q = lambda j: tuple(np.nanpercentile(dd[:, j], [2.5, 97.5]))  # noqa: E731
+            m0, m1 = metrics(d, "label_none"), metrics(d, f"label_{v}")
+            boot.append(dict(arm=arm, variant=v, d_accuracy=m1["accuracy"] - m0["accuracy"], d_accuracy_lo=q(0)[0], d_accuracy_hi=q(0)[1], d_qso_precision=m1["qso_precision"] - m0["qso_precision"], d_qso_precision_lo=q(1)[0], d_qso_precision_hi=q(1)[1], d_qso_recall=m1["qso_recall"] - m0["qso_recall"], d_qso_recall_lo=q(2)[0], d_qso_recall_hi=q(2)[1]))
+    pd.DataFrame(boot).to_csv(a.out / "bootstrap_differences.csv", index=False)
+    # label changes over every classified object
+    ch = []
+    arms = pd.read_csv(a.arms)
+    for v in variants:
+        if v == "none":
+            continue
+        for r in arms.itertuples():
+            c0 = pd.read_csv(a.scratch / "none" / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+            c1 = pd.read_csv(a.scratch / v / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+            k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
+            k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
+            s0, s1 = pd.Series(c0.primary_class.values, index=k0.values), pd.Series(c1.primary_class.values, index=k1.values)
+            s0, s1 = s0[~s0.index.duplicated()], s1[~s1.index.duplicated()]
+            j = pd.concat([s0.rename("a"), s1.rename("b")], axis=1, join="inner")
+            ch.append(dict(arm=r.arm, region=r.region, pattern=r.pattern, variant=v, objects=len(j), changed=int((j.a != j.b).sum()), qso_default=int((j.a == "QSO").sum()), qso_variant=int((j.b == "QSO").sum())))
+    ch = pd.DataFrame(ch)
+    ch.to_csv(a.out / "label_changes_by_brick.csv", index=False)
+    tot = ch.groupby(["arm", "variant"])[["objects", "changed", "qso_default", "qso_variant"]].sum().reset_index()
+    tot.to_csv(a.out / "label_changes_total.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_columns", 30):
+        print(pd.DataFrame(rows)[["arm", "variant", "n", "accuracy", "acc_lo", "acc_hi", "qso_labels", "qso_true_labels", "qso_truth", "qso_precision", "qso_recall", "qso_precision_natural"]].round(3).to_string(index=False))
+        print(pd.DataFrame(tests).round(4).to_string(index=False))
+        print(pd.DataFrame(boot).round(3).to_string(index=False))
+        print(tot.to_string(index=False))
+    RI.write_args(a, ("arms",), t0=t0)
+    return 0
+
+
+def explore(a) -> int:
+    """NOT pre-registered (labelled as such in the results README): where the candidate acts.  QSO-label rate by Legacy Surveys z magnitude, QSO-label density, destinations of the removed labels,
+    and the labels of every matched spectroscopic object without the per-class cap."""
+    t0 = RI.start()
+    a.out.mkdir(parents=True, exist_ok=True)
+    arms = pd.read_csv(a.arms)
+    area = np.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2 * len(arms[arms.arm == "A_rless"])  # deg^2 per arm (60 cones of 4')
+    frames = []
+    for r in arms.itertuples():
+        c0 = pd.read_csv(a.scratch / "none" / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class", "flux_z", "flux_ivar_r"])
+        c1 = pd.read_csv(a.scratch / "ki_pzq" / r.region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class"])
+        k0 = c0.ra.round(6).astype(str) + "," + c0.dec.round(6).astype(str)
+        k1 = c1.ra.round(6).astype(str) + "," + c1.dec.round(6).astype(str)
+        m = pd.Series(c1.primary_class.values, index=k1.values)
+        m = m[~m.index.duplicated()]
+        c0["cand"] = m.reindex(k0.values).values
+        c0["arm"], c0["region"], c0["pattern"] = r.arm, r.region, r.pattern
+        c0["z"] = 22.5 - 2.5 * np.log10(c0.flux_z.where(c0.flux_z > 0))
+        frames.append(c0)
+    Q = pd.concat(frames, ignore_index=True)
+    Q["zbin"] = pd.cut(Q.z, [0, 19, 20, 21, 21.5, 22, 22.5, 23, 30])
+    t = Q.groupby(["arm", "zbin"], observed=True).agg(objects=("z", "size"), qso_default=("primary_class", lambda s: (s == "QSO").sum()), qso_candidate=("cand", lambda s: (s == "QSO").sum())).reset_index()
+    t["rate_default_pct"], t["rate_candidate_pct"] = (100 * t.qso_default / t.objects).round(2), (100 * t.qso_candidate / t.objects).round(2)
+    t.to_csv(a.out / "qso_label_rate_by_z_mag.csv", index=False)
+    rows = []
+    for arm, d in Q.groupby("arm"):
+        rem = d[(d.primary_class == "QSO") & (d.cand != "QSO")]
+        rows.append(dict(arm=arm, area_deg2=round(area, 3), objects=len(d), qso_default=int((d.primary_class == "QSO").sum()), qso_candidate=int((d.cand == "QSO").sum()),
+                         qso_default_per_deg2=round((d.primary_class == "QSO").sum() / area), qso_candidate_per_deg2=round((d.cand == "QSO").sum() / area),
+                         removed=len(rem), removed_to_GALAXY=int((rem.cand == "GALAXY").sum()), removed_to_STAR=int((rem.cand == "STAR").sum()), removed_to_UNKNOWN=int((rem.cand == "UNKNOWN").sum()),
+                         default_qso_with_r_observed_pct=round(100 * (d[d.primary_class == "QSO"].flux_ivar_r > 0).mean(), 1)))
+    pd.DataFrame(rows).to_csv(a.out / "qso_label_density.csv", index=False)
+    T = pd.read_csv(a.out / "truth_objects_all.csv")
+    parts = {}
+    for v in ("none", "ki_pzq"):
+        res = []
+        for region, g in T.groupby("region"):
+            c = pd.read_csv(a.scratch / v / region / "classified_objects.csv", low_memory=False, usecols=["ra", "dec", "primary_class", "flux_z"])
+            i, sep = nearest(g.ra.values, g.dec.values, c.ra.values, c.dec.values)
+            z = 22.5 - 2.5 * np.log10(pd.Series(c.flux_z.values[i]).where(lambda s: s > 0))
+            res.append(pd.DataFrame(dict(l=np.where(sep <= MATCH_ARCSEC, c.primary_class.values[i], "NO_ROW"), z=z.values), index=g.index))
+        parts[v] = pd.concat(res).reindex(T.index)
+    T["label_default"], T["label_candidate"], T["z_mag"] = parts["none"].l, parts["ki_pzq"].l, parts["none"].z
+    T.to_csv(a.out / "truth_objects_uncapped_with_labels.csv", index=False)
+    u = []
+    for (arm, cls), g in T.groupby(["arm", "truth"]):
+        u.append(dict(arm=arm, truth=cls, n=len(g), changed=int((g.label_default != g.label_candidate).sum()), acc_default=round((g.label_default == cls).mean(), 3), acc_candidate=round((g.label_candidate == cls).mean(), 3),
+                      qso_labels_default=int((g.label_default == "QSO").sum()), qso_labels_candidate=int((g.label_candidate == "QSO").sum()), z_median=round(g.z_mag.median(), 2), z_p90=round(g.z_mag.quantile(0.9), 2),
+                      n_z_gt_21p5=int((g.z_mag > 21.5).sum()), n_z_gt_22=int((g.z_mag > 22).sum())))
+    pd.DataFrame(u).to_csv(a.out / "exploratory_uncapped_truth.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_columns", 30):
+        print(pd.DataFrame(rows).to_string(index=False))
+        print(t.to_string(index=False))
+        print(pd.DataFrame(u).to_string(index=False))
+    RI.write_args(a, ("arms",), t0=t0)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("collect")
+    c.add_argument("--arms", type=Path, required=True)
+    c.add_argument("--scratch", type=Path, required=True)
+    c.add_argument("--jobs", type=int, default=3)
+    c.add_argument("--out", type=Path, default=HERE / "rless_confirm" / "collect")
+    sc = sub.add_parser("score")
+    sc.add_argument("--arms", type=Path, required=True)
+    sc.add_argument("--scratch", type=Path, required=True)
+    sc.add_argument("--out", type=Path, required=True)
+    sc.add_argument("--variants", nargs="+", default=["none", "ki_pzq"])
+    ex = sub.add_parser("explore")
+    ex.add_argument("--arms", type=Path, required=True)
+    ex.add_argument("--scratch", type=Path, required=True)
+    ex.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("select")
     s.add_argument("--bricks", type=Path, required=True)
     s.add_argument("--tiles", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    return {"select": select}[a.cmd](a)
+    return {"select": select, "collect": collect, "score": score, "explore": explore}[a.cmd](a)
 
 
 if __name__ == "__main__":

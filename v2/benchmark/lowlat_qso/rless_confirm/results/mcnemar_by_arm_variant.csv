@@ -1,0 +1,11 @@
+arm,variant,b_default_right_candidate_wrong,c_default_wrong_candidate_right,mcnemar_p,objects_label_changed_in_sample
+A_rless,ki_pzq,0,0,1.0,0
+A_rless,knn_optical,1,0,1.0,1
+A_rless,ki_pz,0,0,1.0,0
+A_rless,all3,0,0,1.0,0
+A_rless,kr_pzq,1,0,1.0,1
+B_control,ki_pzq,0,0,1.0,0
+B_control,knn_optical,0,0,1.0,0
+B_control,ki_pz,0,0,1.0,0
+B_control,all3,0,0,1.0,0
+B_control,kr_pzq,0,0,1.0,0

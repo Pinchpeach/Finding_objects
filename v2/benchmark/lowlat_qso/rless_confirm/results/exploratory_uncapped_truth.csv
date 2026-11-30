@@ -1,0 +1,7 @@
+arm,truth,n,changed,acc_default,acc_candidate,qso_labels_default,qso_labels_candidate,z_median,z_p90,n_z_gt_21p5,n_z_gt_22
+A_rless,GALAXY,61,0,0.852,0.852,0,0,19.08,22.33,12,9
+A_rless,QSO,10,0,0.3,0.3,3,3,19.5,21.78,3,1
+A_rless,STAR,206,0,0.908,0.908,0,0,15.38,19.2,1,0
+B_control,GALAXY,460,0,0.963,0.963,5,5,19.32,22.51,114,83
+B_control,QSO,67,0,0.746,0.746,50,50,20.81,21.88,14,6
+B_control,STAR,228,0,0.978,0.978,0,0,16.46,19.62,1,0

@@ -1,0 +1,3 @@
+arm,area_deg2,objects,qso_default,qso_candidate,qso_default_per_deg2,qso_candidate_per_deg2,removed,removed_to_GALAXY,removed_to_STAR,removed_to_UNKNOWN,default_qso_with_r_observed_pct
+A_rless,0.838,96882,3055,585,3647,698,2474,950,812,712,2.3
+B_control,0.838,115515,432,418,516,499,14,7,4,3,91.7
