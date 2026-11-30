@@ -419,7 +419,9 @@ def test_the_retry_budget_fits_the_viewer_of_large_cones():
     assert ls.retry_budget_s(*south, 10.0) == ls.RETRY_BUDGET_S
     big = ls.retry_budget_s(*south, 20.0)
     assert big >= ls.hedge_delay_s(20.0) + ls.VIEWER_BUDGET_S and big <= 300.0  # inside the controller's budget
-    assert ls.retry_budget_s(185.0, 45.0, 20.0) == ls.RETRY_BUDGET_S  # DR9 North: no viewer, the short retry
+    # 2.63.0 (task #74): DR9 North cones have the viewer as a fallback now, so a large one gets the same budget
+    assert ls.retry_budget_s(185.0, 45.0, 20.0) == big
+    assert ls.retry_budget_s(185.0, 45.0, 10.0) == ls.RETRY_BUDGET_S  # small: the fallback fits the 90 s
 
 
 def test_the_controller_sizes_retry_budgets_by_the_cone(monkeypatch):
@@ -432,3 +434,114 @@ def test_the_controller_sizes_retry_budgets_by_the_cone(monkeypatch):
     assert ctl._budget("desi_legacy", 300.0, retry=True) == ls.RETRY_BUDGET_S  # no cone given: the fixed one
     assert ctl._budget("desi_legacy", 300.0, retry=True, cone=(150.12, 2.2, 20.0)) == ls.retry_budget_s(150.12, 2.2, 20.0)
     assert ctl._budget("desi_legacy", 300.0, retry=False, cone=(150.12, 2.2, 20.0)) == 300.0  # a fresh search: unchanged
+
+
+# ---- 2.63.0 (task #74): the viewer as a fallback in the DR9 North part of ls_dr10 ----------------------------------
+
+
+def test_the_fallback_serves_the_cones_the_hedge_does_not():
+    """Every cone of the viewer's size that is not wholly in DR10 South: the north Galactic cap above the split and a
+    cone that reaches the split.  The hedge (identical rows) keeps DR10 South; the two never overlap."""
+    for c in ((180.0, 32.45, 2.0), (245.0, 43.0, 3.0), (150.0, 50.0, 2.0), (180.0, 32.35, 2.0), (185.0, 45.0, 20.0)):
+        assert ls.viewer_fallback_usable(*c) and not ls.viewer_usable(*c), c
+    for c in ((188.4155, 9.1751, 2.0), (180.0, 32.30, 2.0), (20.0, 33.5, 2.0)):
+        assert ls.viewer_usable(*c) and not ls.viewer_fallback_usable(*c), c
+    assert not ls.viewer_fallback_usable(185.0, 45.0, 20.5)  # beyond the viewer's size: no second path at all
+    assert not ls.viewer_fallback_usable(10.0, 89.5, 1.0)  # near the pole
+
+
+def test_the_fallback_does_not_take_over_while_a_tap_attempt_may_still_answer(monkeypatch):
+    """Unlike the hedge (test_hedge_answers_when_the_tap_is_silent), a slow but healthy Data Lab keeps its own rows:
+    the viewer has answered after HEDGE_DELAY_S, and the TAP's answer, later but inside the attempt, is returned."""
+    monkeypatch.setattr(ls, "HEDGE_DELAY_S", 0.2)
+    monkeypatch.setattr(ls, "ATTEMPT_BUDGET_S", 3.0)
+    monkeypatch.setattr(ls, "ATTEMPTS", 1)
+    started = []
+
+    def tap():
+        time.sleep(1.0)
+        return "tap"
+
+    assert ls._query_with_retries(tap, lambda: started.append(1) or "viewer", fallback=True) == "tap"
+    assert started  # it was asked (so a failure would not have to wait for it), but not used
+
+
+def test_the_fallback_answers_once_a_tap_attempt_has_failed(monkeypatch):
+    monkeypatch.setattr(ls, "HEDGE_DELAY_S", 0.2)
+    monkeypatch.setattr(ls, "ATTEMPT_BUDGET_S", 1.0)
+    monkeypatch.setattr(ls, "ATTEMPTS", 3)
+
+    def tap_silent():
+        time.sleep(5.0)
+        return "tap"
+
+    t0 = time.monotonic()
+    assert ls._query_with_retries(tap_silent, lambda: "viewer", fallback=True) == "viewer"
+    assert time.monotonic() - t0 < 2.0  # at the end of the first attempt, not after all three
+
+    def tap_error():
+        raise ConnectionError("HTTP 502")
+
+    def viewer_slow():
+        time.sleep(0.5)
+        return "viewer"
+
+    # a quick error starts the viewer at once, and the failed attempt waits for it
+    assert ls._query_with_retries(tap_error, viewer_slow, fallback=True) == "viewer"
+
+
+def test_both_paths_failing_in_the_north_raise_the_tap_error(monkeypatch):
+    monkeypatch.setattr(ls, "ATTEMPT_BUDGET_S", 0.5)
+    monkeypatch.setattr(ls, "ATTEMPTS", 2)
+
+    def viewer():
+        raise ConnectionError("viewer down")
+
+    def tap():
+        raise ConnectionError("tap down")
+
+    with pytest.raises(RuntimeError, match="Legacy Surveys TAP failed"):
+        ls._query_with_retries(tap, viewer, fallback=True)
+
+
+def test_fetch_uses_the_fallback_in_the_north_and_the_hedge_in_the_south(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        ls, "_query_with_retries", lambda run, hedge=None, **k: seen.update(k, hedge=hedge) or pd.DataFrame()
+    )
+    ls.fetch(245.0, 43.0, 3.0)  # the field validation's cone (Data Lab TAP timed out on 2026-11-30)
+    assert seen["hedge"] is not None and seen["fallback"] is True
+    seen.clear()
+    ls.fetch(188.4155, 9.1751, 2.0)
+    assert seen["hedge"] is not None and seen["fallback"] is False
+    seen.clear()
+    ls.fetch(185.0, 45.0, 25.0)
+    assert seen["hedge"] is None
+
+
+def test_north_fallback_rows_carry_their_status_and_no_i_band_for_dr9_north(monkeypatch):
+    """Near the split the viewer fills the i band of DR9 North rows with 0 (compare_ls_viewer.py, 2026-11-30: max
+    relative difference 1.0 against the TAP); in the fallback those rows get NaN, DR10 South rows keep theirs."""
+    ra0, dec0 = 180.0, 32.375
+    north = _viewer_fits([{"objid": 1, "ra": ra0, "dec": dec0 + 0.001}], release=9011, brick=508642)
+    south = _viewer_fits([{"objid": 2, "ra": ra0, "dec": dec0 - 0.001}], release=10000, brick=384210)
+    from astropy.table import Table, vstack
+
+    tab = vstack([Table.read(io.BytesIO(north), format="fits"), Table.read(io.BytesIO(south), format="fits")])
+    tab["flux_i"] = np.array([0.0, 2.5], ">f4")
+    tab["flux_ivar_i"] = np.array([0.0, 4.0], ">f4")
+    buf = io.BytesIO()
+    tab.write(buf, format="fits")
+    monkeypatch.setattr("requests.get", lambda *a, **k: _Resp(buf.getvalue()))
+    df = ls._viewer_fetch(ra0, dec0, 0.5, ls.NORTH_FALLBACK_STATUS).sort_values("release").reset_index(drop=True)
+    assert df.release.tolist() == [9011, 10000]
+    assert df.legacy_query_status.eq("viewer_fallback_dr9north").all()
+    assert df.loc[0, list(ls.I_BAND_COLUMNS)].isna().all()
+    assert df.loc[1, "flux_i"] == pytest.approx(2.5) and df.loc[1, "flux_ivar_i"] == pytest.approx(4.0)
+    # the hedge's rows (DR10 South) are untouched by the status argument's default
+    assert ls._viewer_fetch(ra0, dec0, 0.5).legacy_query_status.eq(ls.HEDGE_STATUS).all()
+
+
+def test_a_north_fallback_answer_is_cached_for_a_day_only():
+    df = pd.DataFrame({"ra": [1.0], "dec": [2.0], "legacy_query_status": [ls.NORTH_FALLBACK_STATUS]})
+    assert archive_cache.cacheable(df) and archive_cache.fallback(df)
