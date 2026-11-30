@@ -43,7 +43,7 @@
 
 * **`right_object`는 조각을 못 본다.** 안 붙은 AllWISE 행의 객체는 앵커 위치가 정답 원천 0.6″ 안이면 이미 `identified`다. 같은 원천을 광학 객체도 가지면 그 행은 조각인데 `right_object`는 둘을 다 맞다고 센다. 조각은 `shared`로, 엉뚱한 객체에 있는 것은 `displaced`로 센다. **한 변형의 연관 효과를 말하려면 `right_object`, `wrong_object`, `unidentified`, `shared`, `displaced` 다섯 개를 함께 낸다.**
 * `unidentified`가 크다(AllWISE 11 %, GALEX 36 %): 행의 객체에 정답 id가 없는 경우(해상 행이 R의 원천에 닿지 않거나 정답 쪽 원천이 어두운 경우)로, 변형 사이에서 이 몫이 늘면 `right_object`가 줄어든다. 늘었다는 것이 틀렸다는 뜻은 아니다.
-* `right_object`·`wrong_object`·`unidentified`·`shared`·`displaced`는 `T(O)`의 규칙에 기댄다. 해상 행이 없는 객체의 대체 위치는 2.62.10부터 앵커가 아니라 고정 규칙으로 고른 구성원이다(1절). **5절의 수치는 고치기 전 도구(앵커 위치)로 쟀다.** 그래서 저해상도 객체의 앵커를 바꾸는 변형(`floored`, `allwise_order`, 2.61.0의 순서)에서는 값이 달라질 수 있어 다시 잰다.
+* `right_object`·`wrong_object`·`unidentified`·`shared`·`displaced`는 `T(O)`의 규칙에 기댄다. 해상 행이 없는 객체의 대체 위치는 2.62.10부터 앵커가 아니라 고정 규칙으로 고른 구성원이다(1절). 5절의 수치는 고친 도구로 다시 쟀다(2.62.12: `floored` −179 → −126, 2.61.0의 순서 −31 → −50, `same,nearest` AllWISE −1 → +14, `eeMaj` −21 → −29; `missed`와 우연 연결률은 같음).
 
 ## 3. 라벨 정확도의 읽기 (`regroup.score_accuracy`, `rescore_labels.py`; COSMOS2020 STAR / GALAXY, F814W < 24.5)
 
@@ -65,15 +65,17 @@
 4. 같은 정답(COSMOS2020)에 대한 비교만 한다. 정답 자체의 위치·플럭스 오차는 변형 사이의 차이에는 대부분 상쇄되지만 절대값의 근거는 아니다.
 5. 새 지표는 이 문서에 정의와 "앵커/고른 객체에 속는가"를 먼저 적은 뒤 쓴다.
 
-## 5. 정의가 바뀌면 같은 변형이 어떻게 달라 보이는가 (깊은 COSMOS 26개 영역 실측, `results_2026-11-28d/`, AllWISE 기본값 대비; **잠정**: 2.62.10 검토 전의 T(O) 대체 규칙(앵커 위치)으로 잰 값, 1절)
+## 5. 정의가 바뀌면 같은 변형이 어떻게 달라 보이는가 (깊은 COSMOS 26개 영역 실측, `results_2026-11-28d/`, AllWISE 기본값 대비; **고친 T(O) 규칙(1절)으로 다시 잰 값**, 괄호는 앵커 위치 규칙으로 쟀던 폐기된 값 = `results_2026-11-28d/provisional_anchor_T/`)
 
 | 변형 | 옛 읽기 | 앵커 무관 읽기 | 무슨 일인가 |
 |---|---|---|---|
-| `floored`(순서 키를 바닥 적용 σ로) | `correct` +2,233, `missed` −147, 이동 대조(앵커 정의) +10.79 %p(나빠짐) | `right_object` **−179**(−1.54 %p, 95 % −1.97 – −1.07), `unidentified` +256, `displaced` +173, `shared` +31, 우연 연결률 −2.07 %p | `correct` 증가는 `alone_identified` −2,412의 재라벨이다. 앵커와 무관하게 읽으면 맞는 객체 안의 행이 줄고 엉뚱한 객체 안의 행이 늘었다(우연 연결만 줄었다) |
-| 2.60.x 동점 순서 `file`/`position` 대 기본값(밝기, 2.61.0) | `correct` −2 / −3(차이 없어 보임), `missed` +50 | `right_object` −31 / −30(−0.27 / −0.26 %p, −0.46 – −0.07), `shared` **+409 / +418**(기본값은 −49 %), `displaced` +31 / +30 | 2.61.0의 이득은 대부분 **조각 줄이기**(한 정답 원천이 두 객체에 있는 AllWISE 행 841 → 432)이고 `correct`는 못 본다 |
-| `same,nearest`(2.61.8), AllWISE | `correct` +67(확인 17: +46) | `right_object` **−1**(확인 17: 0), `shared` **−58**(확인 17: −37), `missed` −69 | 이 규칙의 이득은 "더 많은 행이 정답 객체 안에 있다"가 아니라 **한 원천의 두 객체를 하나로 합친 것**(조각)이다. 옛 주장의 "새 정답 연결 +46"은 재라벨(`alone_identified` −46)이다 |
-| `same,nearest`, GALEX | `correct` +50(확인 17: +32) | `right_object` **+32**(+1.07 %p, 0.68 – 1.45; 확인 17: +17), `displaced` −32, `unidentified` −30, `shared` +21 | GALEX 행은 앵커 위치만으로는 정답에 안 닿는 일이 많아 붙어야 객체가 정답을 가진다: 진짜 이득이 절반 남는다(재라벨 몫 36 %) |
+| `floored`(순서 키를 바닥 적용 σ로) | `correct` +2,236, `missed` −147, 이동 대조(앵커 정의) +10.79 %p(나빠짐) | `right_object` **−126**(−1.09 %p, 95 % −1.50 – −0.63; 보정 15 −69, 시험 11 −57) (−179), `unidentified` +202 (+256), `displaced` +126 (+173), `shared` +75 (+31), 우연 연결률 −2.07 %p | `correct` 증가는 `alone_identified` −2,362의 재라벨이다. 옛 변화의 약 3할(−179 → −126)은 "앵커가 AllWISE → GALEX로 바뀌어 `T(O)`의 위치가 바뀐" 인공물이었고 나머지는 구성의 변화다(AllWISE 행이 해상 행이 정답에 안 닿는 객체에 붙음). GALEX는 `right_object` **+44**(+1.47 %p) (+31) |
+| 2.60.x 동점 순서 `file`/`position` 대 기본값(밝기, 2.61.0) | `correct` −3 / −5(차이 없어 보임), `missed` +50 | `right_object` **−50 / −52**(−0.43 / −0.45 %p, −0.65 – −0.20) (−31 / −30), `shared` **+391 / +396**(기본값은 −50 %: 780 → 389) (+409 / +418), `displaced` +50 / +52 | 2.61.0의 이득은 **조각 줄이기**(한 정답 원천이 두 객체에 있는 AllWISE 행)와 작은 `right_object` 이득이고 `correct`는 못 본다 |
+| `same,nearest`(2.61.8), AllWISE | `correct` +66(확인 17: +45) | `right_object` **+14**(+0.12 %p, 0.02 – 0.24; 확인 17 +13) (−1), `shared` **−44**(−58), `missed` −69 | 이득은 주로 **한 원천의 두 객체를 하나로 합친 것**(조각)이고(`correct` +66 중 79 %가 재라벨, `alone_identified` −52) 작은 진짜 이득(+14)이 더해진다 |
+| `same,nearest`, GALEX | `correct` +47(확인 17: +29) | `right_object` **+29**(+0.97 %p, 0.64 – 1.28; 확인 17 +14) (+32), `displaced` −29 (−32), `unidentified` −28 (−30), `shared` +18 (+21) | GALEX 행은 위치 오차가 커서 단독 객체로는 정답에 안 닿는 일이 많아 붙어야 객체가 정답을 가진다: 이득의 62 %가 진짜다 |
+| AllWISE `eeMaj`(순서와 σ) | `correct` +379(+5.2 %) | `right_object` **−29**(−0.25 %p, −0.40 – −0.09) (−21), `displaced` +29, 우연 연결률 +0.63 %p | "올바른 연결 +5.2 %"는 이득이 아니다. 효과는 전부 순서에서 온다(σ만: 모든 지표 0) |
 
-* `correct`는 **양쪽으로** 속는다: 앵커가 바뀌면 이득이 없는데 늘고(`floored`), 같은 원천의 조각이 합쳐져 이득인데 안 는다(`file` → 기본값, `same,nearest` AllWISE).
+* **`T`를 쓰지 않는 지표(`missed`, `shifted_any_pct`)는 고친 규칙으로도 값이 정확히 같다**; 부호가 뒤집힌 항목은 없다. 바뀐 것은 크기(0–30 %)와 `same_nearest` AllWISE `right_object`가 0에서 +14로 올라온 것이다.
+* `correct`는 **양쪽으로** 속는다: 앵커가 바뀌면 이득이 없는데 늘고(`floored`), 같은 원천의 조각이 합쳐져 이득인데 거의 안 는다(`file` → 기본값 `correct` +3, `same,nearest`는 79 % 재라벨).
 * 옛 도구(`association_ambiguity`, 2.61.8)의 `missed_pct`(−1.17 / −1.04 %p)는 분모가 안 붙은 행이고, `measure_association.py`의 `missed_pct_of_expected`는 분모가 기대 짝이 있는 행이다. 같은 `same_nearest`(확인 17)가 −0.62 %p(AllWISE) / −2.20 %p(GALEX)가 된다. 비율 옆에 분모를 적는다.
-* 새 연결의 일부가 `unidentified`이면 `correct` 증가와 `missed` 감소가 같지 않다(`same_nearest` GALEX 확인 17: 붙은 행 +43 = 정답 +32, `unknown` +9, 기대 짝 없는 행 +3, 틀린 연결 −1).
+* 새 연결의 일부가 `unidentified`이면 `correct` 증가와 `missed` 감소가 같지 않다(`same_nearest` GALEX 확인 17: 붙은 행 +43 = 정답 +32, `unknown` +9, 기대 짝 없는 행 +3, 틀린 연결 −1; 이 줄은 앵커 위치 규칙의 값이라 `correct`는 +29로 바뀌었으나 구조는 같다).
