@@ -56,6 +56,10 @@ def key_strings(column: pd.Series) -> pd.Series:
     """The stable key as text: integers without a decimal point (a column with a missing value is read as float), text unchanged.  A missing key is an error: no split for it."""
     if column.isna().any():
         raise ValueError(f"{int(column.isna().sum())} objects have no stable key ({column.name}); they cannot be frozen")
+    # an integer key read as float loses digits above 2**53: 4,199 of the 4,795 DESI targetids change through float (2.62.15 review), and the changed key would silently miss the
+    # frozen file and get the hash rule of another key.  The tables are read as integers today; a frame that arrives as float is refused instead of being rounded
+    if pd.api.types.is_float_dtype(column) and (column.abs() > 2**53).any():
+        raise ValueError(f"{column.name} was read as float and holds values above 2**53: the key would lose digits; read the column as integer or text")
 
     def one(v):
         if isinstance(v, float) and v.is_integer():

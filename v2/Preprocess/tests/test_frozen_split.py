@@ -257,3 +257,15 @@ def test_validate_catalog_truth_keeps_the_sky_cell_and_split_all_options(tmp_pat
     assert (m.split.values == t.sky_cell.map(lambda c: FS.hash_split(f"cell:{c}")).values).all()
     r, out = run_validate(tmp_path, "--split-all", "train")
     assert r.returncode == 0 and set(pd.read_csv(out / "benchmark_manifest.csv").split) == {"train"}
+
+
+def test_an_integer_key_read_as_float_is_refused_not_rounded():
+    """2.62.15 review: DESI targetids are above 2**53 (4,199 of 4,795 change through float); a float key would miss the frozen file without a word."""
+    import pandas as pd
+    import pytest
+
+    key = 39637252686480579  # an odd DESI-like targetid
+    assert FS.key_strings(pd.Series([key], name="desi_targetid")).iloc[0] == str(key)
+    with pytest.raises(ValueError, match="above 2\\*\\*53"):
+        FS.key_strings(pd.Series([float(key)], name="desi_targetid"))
+    assert FS.key_strings(pd.Series([123.0], name="external_id")).iloc[0] == "123"  # a small whole number read as float is still fine

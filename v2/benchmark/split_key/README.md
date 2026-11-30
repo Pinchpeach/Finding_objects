@@ -31,3 +31,11 @@
 * `benchmark_id`만 가진 특징 파일(`Classifier/star_gaia_features.csv` 등)은 **커밋된 truth 표와 같은 번호 체계**일 때만 맞는다. 번호가 다른 truth 표에서 만든 특징 파일을 새 truth 표로 읽으면 안정 키가 엉뚱한 객체의 것이 된다(전에도 같은 위험이었고 `KeyError`로 막히는 것은 표에 없는 id뿐이다). 막으려면 특징 파일에 안정 키 열을 넣어야 하고 이번에는 하지 않았다.
 * 클래스 층화 없는 해시 분할이라 작은 표(300행)는 분할별 클래스 비율이 흔들린다. 고정은 이것을 고치지 않는다.
 * 새 객체의 분할은 **옛 규칙(행 번호 해시)과 다르다**. 같은 객체를 옛 코드로 나눈 수치와 새 객체가 들어간 표의 수치는 이어지지 않는다(기존 객체의 수치는 이어진다).
+
+## 후속 (2.62.15 검토)
+
+* **특징 파일에 안정 키 열을 넣는다.** 지금 `benchmark_id`만 가진 특징 파일(`Classifier/star_gaia_features.csv`, `catalog_features/*.gz`)은 `splitter(table)`가 커밋된 truth 표를 거쳐 안정 키를 찾는다. 그래서 truth 표와 번호 체계가 같아야만 맞다.
+  * 다음에 그 파일을 만드는 워크플로를 돌릴 때(`build-catalog-truth-features.yml`, `collect_star_gaia.py`를 쓰는 워크플로) 안정 키 열(`specobjid`, `desi_targetid`, `external_id`)을 함께 쓴다.
+  * 그 뒤로는 `assign(frame, table)`로 truth 표 없이 분할을 찾는다.
+  * `collect_star_gaia.py`는 2.62.18(교차 매칭 결과 커밋)에서 이 열을 넘기게 한다. `build-catalog-truth-features.yml`은 머리에 TODO를 적어 두었다(수동 실행 전용).
+* **실수형 키 거부**: 정수 키가 실수로 읽히면 2⁵³ 위에서 자릿수를 잃는다(DESI targetid 4,795개 중 4,199개가 바뀐다). 그런 프레임은 반올림하지 않고 거부한다(`key_strings`, 시험 `test_an_integer_key_read_as_float_is_refused_not_rounded`).
