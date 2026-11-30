@@ -1,0 +1,9 @@
+arm,ps1,variant,cones,objects,qso_per_deg2_z_lt_limit
+A_rless,PS1 (Dec > -30),none,54,82068,4633
+A_rless,PS1 (Dec > -30),ki_pzq,54,82068,851
+A_rless,no PS1 (Dec <= -30),none,6,5456,5348
+A_rless,no PS1 (Dec <= -30),ki_pzq,6,5456,370
+B_control,PS1 (Dec > -30),none,54,121488,264
+B_control,PS1 (Dec > -30),ki_pzq,54,121488,237
+B_control,no PS1 (Dec <= -30),none,6,7576,394
+B_control,no PS1 (Dec <= -30),ki_pzq,6,7576,263

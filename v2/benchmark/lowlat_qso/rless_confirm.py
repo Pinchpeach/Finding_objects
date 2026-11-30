@@ -504,6 +504,24 @@ def select_density(a) -> int:
     return 0
 
 
+def density_verdict(T: pd.DataFrame, cand0: str) -> pd.DataFrame:
+    """The pre-registered rules R0-R4 of ``PREREG_RLESS_DENSITY_2026-11-30.md`` on the table of ``density`` (rows: arm x variant)."""
+    g = lambda arm, v: T[(T.arm == arm) & (T.variant == v)].iloc[0]  # noqa: E731
+    A0, A1, B0, B1 = g("A_rless", "none"), g("A_rless", cand0), g("B_control", "none"), g("B_control", cand0)
+    U = DENSITY_LITERATURE
+    ver = [
+        ("R0 control sanity: control default density within [%.1f, %.1f] x literature" % (RULE["control_lo"], RULE["control_hi"]), B0.qso_z_lt_limit_per_deg2, "%.0f-%.0f" % (RULE["control_lo"] * U, RULE["control_hi"] * U), RULE["control_lo"] * U <= B0.qso_z_lt_limit_per_deg2 <= RULE["control_hi"] * U),
+        ("R1 default arm A density > %.1f x literature" % RULE["k_default"], A0.qso_z_lt_limit_per_deg2, "> %.0f" % (RULE["k_default"] * U), A0.qso_z_lt_limit_per_deg2 > RULE["k_default"] * U),
+        ("R2 candidate arm A density <= %.1f x literature" % RULE["k_candidate"], A1.qso_z_lt_limit_per_deg2, "<= %.0f" % (RULE["k_candidate"] * U), A1.qso_z_lt_limit_per_deg2 <= RULE["k_candidate"] * U),
+        ("R3 candidate arm A density <= %.1f x control default" % RULE["m_relative"], A1.qso_z_lt_limit_per_deg2, "<= %.0f" % (RULE["m_relative"] * B0.qso_z_lt_limit_per_deg2), A1.qso_z_lt_limit_per_deg2 <= RULE["m_relative"] * B0.qso_z_lt_limit_per_deg2),
+        ("R4a control objects changed by the candidate <= %.2f %%" % (100 * RULE["control_changed_frac"]), B1.changed_vs_default, "<= %.0f" % (RULE["control_changed_frac"] * B1.objects), B1.changed_vs_default <= RULE["control_changed_frac"] * B1.objects),
+        ("R4b control QSO labels lost <= %.0f %%" % (100 * RULE["control_qso_lost_frac"]), B1.qso_lost, "<= %.0f" % (RULE["control_qso_lost_frac"] * B0.qso_labels), B1.qso_lost <= RULE["control_qso_lost_frac"] * B0.qso_labels),
+    ]
+    V = pd.DataFrame(ver, columns=["rule", "measured", "threshold", "pass"])
+    V["pass"] = V["pass"].astype(bool)
+    return V
+
+
 def density(a) -> int:
     """QSO-label density of the default and of the candidate in both arms (task "go"): pre-registered rule in ``PREREG_RLESS_DENSITY_2026-11-30.md``; descriptors of the objects the candidate changes."""
     t0 = RI.start()
@@ -546,19 +564,7 @@ def density(a) -> int:
     T = pd.DataFrame(rows)
     T.to_csv(a.out / "density_by_arm_variant.csv", index=False)
     cand0 = [x for x in a.variants if x != "none"][0]
-    g = lambda arm, v: T[(T.arm == arm) & (T.variant == v)].iloc[0]  # noqa: E731
-    A0, A1, B0, B1 = g("A_rless", "none"), g("A_rless", cand0), g("B_control", "none"), g("B_control", cand0)
-    U = DENSITY_LITERATURE
-    ver = [
-        ("R0 control sanity: control default density within [%.1f, %.1f] x literature" % (RULE["control_lo"], RULE["control_hi"]), B0.qso_z_lt_limit_per_deg2, "%.0f-%.0f" % (RULE["control_lo"] * U, RULE["control_hi"] * U), RULE["control_lo"] * U <= B0.qso_z_lt_limit_per_deg2 <= RULE["control_hi"] * U),
-        ("R1 default arm A density > %.1f x literature" % RULE["k_default"], A0.qso_z_lt_limit_per_deg2, "> %.0f" % (RULE["k_default"] * U), A0.qso_z_lt_limit_per_deg2 > RULE["k_default"] * U),
-        ("R2 candidate arm A density <= %.1f x literature" % RULE["k_candidate"], A1.qso_z_lt_limit_per_deg2, "<= %.0f" % (RULE["k_candidate"] * U), A1.qso_z_lt_limit_per_deg2 <= RULE["k_candidate"] * U),
-        ("R3 candidate arm A density <= %.1f x control default" % RULE["m_relative"], A1.qso_z_lt_limit_per_deg2, "<= %.0f" % (RULE["m_relative"] * B0.qso_z_lt_limit_per_deg2), A1.qso_z_lt_limit_per_deg2 <= RULE["m_relative"] * B0.qso_z_lt_limit_per_deg2),
-        ("R4a control objects changed by the candidate <= %.2f %%" % (100 * RULE["control_changed_frac"]), B1.changed_vs_default, "<= %.0f" % (RULE["control_changed_frac"] * B1.objects), B1.changed_vs_default <= RULE["control_changed_frac"] * B1.objects),
-        ("R4b control QSO labels lost <= %.0f %%" % (100 * RULE["control_qso_lost_frac"]), B1.qso_lost, "<= %.0f" % (RULE["control_qso_lost_frac"] * B0.qso_labels), B1.qso_lost <= RULE["control_qso_lost_frac"] * B0.qso_labels),
-    ]
-    V = pd.DataFrame(ver, columns=["rule", "measured", "threshold", "pass"])
-    V["pass"] = V["pass"].astype(bool)
+    V = density_verdict(T, cand0)
     V.to_csv(a.out / "verdict.csv", index=False)
     print(V.to_string(index=False))
     print("PASS" if V["pass"].all() else ("INVALID (control not sane)" if not V["pass"].iloc[0] else "NOT PASSED"))
@@ -591,10 +597,12 @@ def density(a) -> int:
     rem = d[(d.primary_class == "QSO") & (d[f"label_{cand}"] != "QSO")]
     left = d[d[f"label_{cand}"] == "QSO"]
     desc = []
-    for name, g in (("changed (any class)", ch), ("QSO labels removed", rem), ("QSO labels left", left)):
+    ctrl = Q[(Q.arm == "B_control") & (Q.primary_class == "QSO")]
+    for name, g in (("changed (any class)", ch), ("QSO labels removed", rem), ("QSO labels left", left), ("control arm QSO labels (default)", ctrl)):
         typ = g.get("desi_legacy_surveys_dr10__type", pd.Series("", index=g.index)).astype(str).str.upper().str.strip()
         row = dict(group=name, n=len(g), z_median=round(g.z_ab.median(), 2), z_p10=round(g.z_ab.quantile(0.1), 2), z_p90=round(g.z_ab.quantile(0.9), 2), w1_w2_median=round(g.ls_w1_w2_color.median(), 2) if "ls_w1_w2_color" in g else np.nan,
-                   z_w1_median=round(g.ls_z_w1_color.median(), 2) if "ls_z_w1_color" in g else np.nan, w1_w2_ge_0p5_pct=round(100 * (g.ls_w1_w2_color > 0.5).mean(), 1) if "ls_w1_w2_color" in g else np.nan)
+                   z_w1_median=round(g.ls_z_w1_color.median(), 2) if "ls_z_w1_color" in g else np.nan, n_w1_w2_measured=int(g.ls_w1_w2_color.notna().sum()) if "ls_w1_w2_color" in g else 0,
+                   w1_w2_ge_0p5_pct_of_measured=round(100 * (g.ls_w1_w2_color.dropna() > 0.5).mean(), 1) if "ls_w1_w2_color" in g else np.nan)
         for t in LS_TYPES:
             row[f"type_{t}_pct"] = round(100 * (typ == t).mean(), 1)
         desc.append(row)

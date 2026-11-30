@@ -1,0 +1,7 @@
+rule,measured,threshold,pass
+"R0 control sanity: control default density within [0.4, 1.5] x literature",277,122-456,True
+R1 default arm A density > 3.0 x literature,4704,> 912,True
+R2 candidate arm A density <= 1.5 x literature,803,<= 456,False
+R3 candidate arm A density <= 2.5 x control default,803,<= 692,False
+R4a control objects changed by the candidate <= 0.10 %,59,<= 129,True
+R4b control QSO labels lost <= 5 %,32,<= 23,False
