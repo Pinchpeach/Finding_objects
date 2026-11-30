@@ -108,7 +108,9 @@ def main():
             # the override decisions (BGS, 2MASS, MYStIX, sparse priors, motion)
             mags = [c for c in ("std_mag__ls_r", "std_mag__ps1_r", "std_mag__sdss_r", "gaia_dr3__phot_g_mean_mag", "classification_status",
                                 "classification_basis", "primary_confidence", "desi_legacy_surveys_dr10__type", "t_survey", "t_ra", "t_dec",
-                                "object_id", "parent_object_id") if c in m]
+                                "object_id", "parent_object_id",
+                                # 2.62.23: the Legacy Surveys imaging of the matched object (lowlat_qso/ls_bands_ab_split.py splits by it)
+                                *(f"desi_legacy_surveys_dr10__flux_ivar_{b}" for b in "griz")) if c in m]
             m[["field", "t_truth", "ours"] + pcols + mags].to_csv(a.out / f"truth_probs_{v}.csv.gz", index=False)
             # every wrong or UNKNOWN truth object of this variant, for error analysis
             keep = [c for c in ("field", "t_ra", "t_dec", "t_truth", "t_survey", "t_n_fragments", "t_n_fragments_top", "ours", "catalogs", "unknown_reason",
