@@ -42,3 +42,11 @@ def test_the_requests_of_a_collector_and_its_threads_are_counted(tmp_path):
     assert c.identical.all()
     assert c.loc["vlass", "requests_mini"] == 2 and c.loc["vlass", "confirmations_mini"] == 1 and c.loc["vlass", "requests_plain"] == 1
     assert c.loc["allwise", "requests_mini"] == 1 and c.loc["allwise", "rows_plain"] == 1
+
+
+def test_the_kind_of_an_answer_drops_its_counts_and_error_text():
+    assert P.outcome_kind("200 plain empty 3") == "200 plain empty"
+    assert P.outcome_kind("200 tableless error: Table or Catalog not found") == "200 tableless error"
+    assert P.outcome_kind("confirm backend error, again: no connection") == "confirm backend error"
+    assert P.outcome_kind("confirm 200 empty table") == "confirm 200 empty table"
+    assert P.outcome_kind("ReadTimeout") == "ReadTimeout"

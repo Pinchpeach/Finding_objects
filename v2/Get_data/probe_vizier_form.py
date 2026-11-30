@@ -14,7 +14,9 @@ during the probe does not favour one form.  Then, per field, round and collector
 * the collector's seconds (``elapsed_seconds`` of the controller's summary).
 
 Written: ``compare.csv`` (one row per field, round and collector), ``summary.csv`` (per field, round and form: requests, confirmations, probes,
-collector seconds, wall seconds of the controller run) and ``run_info.json``.  The raw catalogues are not meant to be committed.
+collector seconds, wall seconds of the controller run), ``requests.csv`` (every ``[http]`` line with its field, round, form and ``kind``, the
+answer without its counts and error text) and ``run_info.json``.  The tally of ``kind`` per form and mirror is printed, so the job log shows
+why a request was made (a failing mirror, a retry) without the artifact.  The raw catalogues are not meant to be committed.
 """
 
 from __future__ import annotations
@@ -46,6 +48,14 @@ def http_lines(log: Path) -> pd.DataFrame:
         if m:
             rows.append(dict(collector=m.group(1).split("/")[0], host=m.group(2), outcome=m.group(3), seconds=float(m.group(4))))
     return pd.DataFrame(rows, columns=["collector", "host", "outcome", "seconds"])
+
+
+def outcome_kind(outcome: str) -> str:
+    """The answer of a request without its counts and error text: ``200 plain empty 3`` -> ``200 plain empty``,
+    ``200 tableless error: Table or Catalog not found`` -> ``200 tableless error``."""
+    o = re.sub(r"\bempty \d+", "empty", outcome)
+    o = re.sub(r"(error|again)\b.*$", r"\1", o)
+    return o.split(":")[0].strip()
 
 
 def read_output(run: Path, name: str, summary: pd.DataFrame) -> pd.DataFrame | None:
@@ -111,7 +121,7 @@ def main() -> int:
     a = ap.parse_args()
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
-    comp, summ = [], []
+    comp, summ, reqs = [], [], []
     for name, ra, dec, radius in a.field:
         for rnd in range(1, a.rounds + 1):
             order = a.forms if rnd % 2 else list(reversed(a.forms))
@@ -121,6 +131,7 @@ def main() -> int:
                 wall = run_controller(form, float(ra), float(dec), float(radius), d)
                 runs[form] = d
                 h = http_lines(d / "run.log")
+                reqs.append(h.assign(field=name, round=rnd, form=form, kind=h.outcome.map(outcome_kind)))
                 s = pd.read_csv(sorted(d.glob("collection_summary_*.csv"))[-1])
                 summ.append(dict(field=name, round=rnd, form=form, wall_s=wall, requests=len(h), confirmations=int(h.outcome.str.startswith("confirm").sum()),
                                  probes=int(h.outcome.str.startswith("probe").sum()), collector_seconds=round(float(s.elapsed_seconds.sum()), 1),
@@ -136,6 +147,10 @@ def main() -> int:
     summary = pd.DataFrame(summ)
     summary.to_csv(a.out / "summary.csv", index=False)
     print(summary.to_string(index=False))
+    requests = pd.concat(reqs, ignore_index=True)
+    requests.to_csv(a.out / "requests.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_rows", 500):
+        print(requests.groupby(["host", "kind", "form"]).size().unstack("form", fill_value=0).to_string())
     print(f"identical: {int(compare.identical.sum())} of {len(compare)} (field, round, collector)")
     RI.write_args(a, (), t0=t0, note="mini vs plain VizieR form")
     return 0
