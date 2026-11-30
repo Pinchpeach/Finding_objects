@@ -36,3 +36,17 @@ def test_the_split_counts_labels_changed_and_qso_precision_per_group():
     assert t.loc[(no_r, "base"), "acc"] == 0.0 and t.loc[(no_r, "lsbki_pzq"), "acc"] == 100.0
     assert t.loc[("all", "base"), "qso_precision"] == 50.0 and t.loc[("all", "lsbki_pzq"), "qso_precision"] == 100.0
     assert t.loc[("all", "lsbki_pzq"), "qso_recall"] == 100.0
+
+
+def test_the_split_counts_the_objects_the_switch_acted_on_even_when_no_label_moved():
+    """Post hoc (2.62.24): "no label changed" is told apart from "nothing to act on" by the probabilities and the QSO magnitude prior."""
+    base = _probs(["QSO", "GALAXY", "STAR", "QSO"]).assign(p_star=0.1, p_galaxy=0.2, p_qso=0.7, prior_qso_magnitude=1.0)
+    var = base.copy()
+    var.loc[2, "p_star"] += 1e-5  # the z-only row: a small move, no label change
+    var.loc[1, "prior_qso_magnitude"] = 0.5  # the row without r: its QSO prior moved
+    t = AB.split(base, var, "v").set_index(["group", "variant"])
+    no_r = "no_r_imaging (incl. z_only)"
+    assert t.loc[(no_r, "v"), "labels_changed"] == 0
+    assert t.loc[(no_r, "v"), "probs_changed"] == 1 and t.loc[("no_r_imaging_z_only", "v"), "probs_changed"] == 1
+    assert t.loc[(no_r, "v"), "qso_prior_changed"] == 1 and t.loc[("no_r_imaging_z_only", "v"), "qso_prior_changed"] == 0
+    assert t.loc[("r_observed", "v"), "probs_changed"] == 0 and t.loc[("all", "v"), "probs_changed"] == 1
