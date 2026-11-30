@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   cosmos:
     runs-on: ubuntu-latest
@@ -27,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - name: Collect
         run: python -u v2/Get_data/controller.py --ra $RA --dec $DEC --radius $R --out-dir /tmp/raw --workers 6 2>&1 | grep -E "^\[[a-z_0-9]+\] (ok|empty|error|timeout)|Completed"
       - name: Classify (2.54 behaviour, 2.55 defaults)

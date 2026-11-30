@@ -9,6 +9,10 @@ on:
       - v2/Classifier/star_truth.csv
       - .github/workflows/validate-star-wd-classifier.yml
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -18,7 +22,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scikit-learn joblib astropy "astroquery<0.4.12"
+        run: pip install pandas numpy scikit-learn joblib astropy astroquery
       - name: Crossmatch STAR truth to Gaia DR3
         run: python v2/Classifier/collect_star_gaia.py
       - name: Train and validate WD classifier

@@ -11,6 +11,10 @@ concurrency:
   group: recollect-ps1-features-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   collect:
     strategy:
@@ -26,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy requests astropy astroquery pyvo
       - run: |
           case "${{ matrix.set }}" in
             sdss) T=v2/benchmark/truth_data/ground_truth.csv ;;

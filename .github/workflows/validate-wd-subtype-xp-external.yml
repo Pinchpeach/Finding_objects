@@ -20,6 +20,10 @@ on:
 # benchmark (run 36304882268: 213 XP rows) that the deploy-model check in
 # build-wd-subtype-xp-model.yml (>= 80 rows at p >= 0.90) was set on; 100 per
 # class was the compact confirmation run (105 rows, 63-65 at p >= 0.90).
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -35,7 +39,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scipy scikit-learn astropy "astroquery<0.4.12"
+        run: pip install pandas numpy scipy scikit-learn astropy astroquery
       - name: LAMOST XP training data (committed by validate-wd-subtype-xp.yml)
         run: |
           test -f "$DATA/wd_subtype_xp.csv.gz" || { echo "missing $DATA/wd_subtype_xp.csv.gz: run validate-wd-subtype-xp.yml first"; exit 1; }

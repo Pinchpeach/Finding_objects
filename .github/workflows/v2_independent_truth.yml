@@ -24,6 +24,10 @@ permissions:
   contents: write
 
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   probe:
     if: ${{ github.event.inputs.mode == 'probe' }}
@@ -33,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy requests astropy astroquery pyvo
       - run: python -u .github/scripts/independent_truth_field.py probe
 
   field:
@@ -270,7 +274,7 @@ jobs:
         if: steps.pick.outputs.run
         with: {python-version: "3.11"}
       - if: steps.pick.outputs.run
-        run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+        run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - name: Independent truth within 40'
         if: steps.pick.outputs.run
         run: python -u .github/scripts/independent_truth_field.py truth $RA0 $DEC0 40 /tmp/truth

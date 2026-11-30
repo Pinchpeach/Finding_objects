@@ -8,6 +8,10 @@ on:
       run: {description: "experiment-ab-fields run id", required: true}
       experiment: {description: "results folder under v2/benchmark/experiments", required: true}
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   score:
     runs-on: ubuntu-latest

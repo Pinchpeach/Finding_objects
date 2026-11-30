@@ -15,6 +15,10 @@ on:
       - 'v2/Classifier/tests/test_physical_axis.py'
       - '.github/workflows/v2_classifier_physical_smoke.yml'
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
