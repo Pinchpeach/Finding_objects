@@ -455,12 +455,15 @@ def write_report(rows, out, status=None, changes: pd.DataFrame | None = None):
             "> The numbers below are not comparable with other runs and must not be read as a change of the classifier.",
             "",
         ]
-    if status and status.get("status") == "CHANGED":
+    if status and status.get("status") in ("CHANGED", "DRIFTED"):
         cw = status.get("compared_with") or {}
+        what = ("the code that makes the predictions changed since that run (or its hash is unknown): this run is the new reference"
+                if status["status"] == "CHANGED" else
+                "the code is the same as that run's: the archives answered otherwise. Not committed; the reference stays the committed run")  # fmt: skip
         lines += [
-            f"> **CHANGED**: {status.get('changed_objects')} object(s) have another prediction than the committed run (source commit "
-            f"{str(cw.get('source_commit') or '?')[:12]}); code {status.get('code_version', '?')} at {str(status.get('source_commit') or '?')[:12]}. "
-            "No archive error: the change is the classifier's or the archives' content, not an outage. The objects are in `changed_objects.csv`.",
+            f"> **{status['status']}**: {status.get('changed_objects')} object(s) have another prediction than the committed run (source commit "
+            f"{str(cw.get('source_commit') or '?')[:12]}); code {status.get('code_version', '?')} at {str(status.get('source_commit') or '?')[:12]}, "
+            f"code hash {status.get('code_compared', 'unknown')}. No archive error; {what}. The objects are in `changed_objects.csv`.",
             "",
         ]
         if changes is not None and len(changes):

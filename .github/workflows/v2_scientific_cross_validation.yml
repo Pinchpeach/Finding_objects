@@ -7,8 +7,9 @@ name: v2 scientific cross validation
 # 2.62.19 (v2/Classifier/validation/reproducibility/BASELINE_RUNS_2026-11-30.md): three baselines gave the same 2,203 predictions; the PULSAR
 # shard took 49-55 of their 54-60 minutes.  A push run now leaves out the PULSAR and SN shards (the summary says "PULSAR·SN 빠짐" and their rows are
 # carried over from the committed run); a dispatch (before a release) and the weekly run validate every class.  The predictions are compared
-# object by object with the committed ones: a run without archive errors whose predictions differ is CHANGED (committed, with the list of the
-# changed objects), not OK and not DEGRADED.
+# object by object with the committed ones.  A run without archive errors whose predictions differ is CHANGED when the code changed since the
+# compared run (committed: the new reference, with the list of the changed objects) and DRIFTED when the code hash is the same (the archives
+# answered otherwise: not committed, uploaded with a warning, as DEGRADED).
 
 on:
   workflow_dispatch:
@@ -188,7 +189,7 @@ jobs:
         with:
           name: independent-truth-sets
           path: v2/Classifier/truth/work
-      - name: Merge shard predictions, compare them with the committed run, decide OK / CHANGED / DEGRADED
+      - name: Merge shard predictions, compare them with the committed run, decide OK / CHANGED / DRIFTED / DEGRADED
         id: merge
         env:
           FROZEN: ${{ needs.prepare.outputs.frozen }}
@@ -228,8 +229,8 @@ jobs:
       - name: Run named-source blind validation
         run: python -u v2/Classifier/validate_real_samples.py --out-dir v2/Classifier/validation --max-workers 4
       - name: Commit validation products (an OK or CHANGED run; models.json is never committed here)
-        # CHANGED is committed: a run without archive errors is the classifier's answer of this commit, and the next run compares with it; the
-        # changed objects are in changed_objects.csv and in the commit message, so the change is not silent (2.62.19)
+        # CHANGED (other code than the compared run) is committed: the classifier's answer of this commit, the next run compares with it; the
+        # changed objects are in changed_objects.csv and in the commit message.  DRIFTED (the same code, other predictions) is not (2.62.19)
         if: ${{ steps.merge.outputs.state == 'OK' || steps.merge.outputs.state == 'CHANGED' || inputs.commit_degraded }}
         env:
           STATE: ${{ steps.merge.outputs.state }}
@@ -248,8 +249,12 @@ jobs:
         if: ${{ steps.merge.outputs.state == 'DEGRADED' && !inputs.commit_degraded }}
         run: |
           echo "::warning::DEGRADED run (archive errors after the retry) - the products are in the artifact degraded-validation-products and the committed numbers are untouched"
+      - name: DRIFTED run - the same code gave other predictions; products are uploaded, not committed
+        if: ${{ steps.merge.outputs.state == 'DRIFTED' && !inputs.commit_degraded }}
+        run: |
+          echo "::warning::DRIFTED run - the code hash is the one of the committed run but objects changed (changed_objects.csv): the archives answered otherwise. The products are in the artifact degraded-validation-products; the committed reference is untouched"
       - uses: actions/upload-artifact@v4
-        if: ${{ steps.merge.outputs.state == 'DEGRADED' && !inputs.commit_degraded }}
+        if: ${{ (steps.merge.outputs.state == 'DEGRADED' || steps.merge.outputs.state == 'DRIFTED') && !inputs.commit_degraded }}
         with:
           name: degraded-validation-products
           path: |

@@ -8,16 +8,21 @@ Used by the ``aggregate`` job of ``v2_scientific_cross_validation.yml`` (it used
 ``validation_status.json``: ``status`` OK or DEGRADED (a row met an archive error that the retry did not clear, or crashed), the SHA-256 of the truth list
 (the manifest of ``--truth-dir``) and whether that list is the committed one; with ``--baseline`` a class whose classified share fell more than the tolerance below the
 share measured on the frozen list also makes the run DEGRADED (``--write-baseline`` writes such a file from an OK run).  With ``--fitted-on-out`` it also writes the provenance JSON that
-``calibration/fit_axis_calibration.py --fitted-on-json`` stamps into a refit.  Prints ``state=OK|CHANGED|DEGRADED`` (for ``$GITHUB_OUTPUT``).
+``calibration/fit_axis_calibration.py --fitted-on-json`` stamps into a refit.  Prints ``state=OK|CHANGED|DRIFTED|DEGRADED`` (for ``$GITHUB_OUTPUT``).
 
 2.62.19 (review of the three baselines, ``validation/reproducibility/BASELINE_RUNS_2026-11-30.md``):
 
 * the predictions are written in the order (axis, class, truth id), so two runs with the same results differ only in the collector seconds;
-* ``--previous`` (the committed predictions, read before they are overwritten) is compared object by object: a run without archive errors whose
-  predictions differ is ``CHANGED``, not ``OK`` and not ``DEGRADED``; ``changed_objects.csv`` lists the objects, ``validation_status.json`` the count,
-  the code version and the source commit of the compared run, and ``--summary-md`` a summary for the workflow page;
+* ``--previous`` (the committed predictions, read before they are overwritten) is compared object by object.  A run without archive errors
+  whose predictions differ is ``CHANGED`` when the code that makes the predictions changed since the compared run, and ``DRIFTED`` when it did
+  not (``code_sha256``: the files of Get_data, Preprocess and Classifier, ``code_sha256()``): the same code with other predictions means the
+  archives answered otherwise, so the workflow commits a CHANGED run (the new reference) and not a DRIFTED one (artifact and warning, as a
+  DEGRADED run: the reference must not follow the state of the services silently, review of 2.62.19).  ``changed_objects.csv`` lists the
+  objects; ``validation_status.json`` has the count, the code version, both code hashes and the source commit of the compared run;
+  ``--summary-md`` writes a summary for the workflow page;
 * ``--exclude "compact|PULSAR phenomenon|SN"``: classes this run did not validate (a push run leaves out the two slow shards).  Their rows are
-  carried over from ``--previous`` unchanged, the status names them (``carried_over``) and the report says "PULSAR·SN 빠짐".
+  carried over from ``--previous`` unchanged, the status names them (``carried_over``) and the report says "PULSAR·SN 빠짐".  Carried rows
+  are not compared (they would count as "unchanged"): ``compared_rows`` and ``carried_over.rows`` are reported apart.
 """
 
 from __future__ import annotations
@@ -43,12 +48,35 @@ def _load(path: Path, name: str):
     return mod
 
 
+# The code that makes a prediction of the cross validation: the collectors, the stages, the classifier with its rules, models and calibration.
+CODE_DIRS = ("Get_data", "Preprocess", "Classifier")
+CODE_SUFFIXES = (".py", ".json", ".csv", ".joblib", ".pkl", ".npz")
+NOT_CODE = ("tests", "validation", "work", "generated", "__pycache__")  # tests, the products of the runs, the truth lists being built
+
+
+def code_sha256(v2: Path = CLS.parent) -> tuple[str, int]:
+    """(SHA-256 over the path and content of every code file, how many files).  The same hash in two runs means the same code made their
+    predictions; a doc or a test does not count."""
+    files = []
+    for d in CODE_DIRS:
+        for f in sorted((v2 / d).rglob("*")):
+            rel = f.relative_to(v2)
+            if f.is_file() and f.suffix in CODE_SUFFIXES and not any(part in NOT_CODE for part in rel.parts[1:-1]):
+                files.append(rel)
+    files += sorted(f.relative_to(v2) for f in v2.glob("*.py"))
+    h = hashlib.sha256()
+    for rel in files:
+        h.update(f"{rel.as_posix()}\n".encode())
+        h.update(hashlib.sha256((v2 / rel).read_bytes()).digest())
+    return h.hexdigest(), len(files)
+
+
 def _read_json(p: Path | None) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p and Path(p).exists() else {}
 
 
 def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_commit: str = "", baseline: Path | None = None, previous: Path | None = None,
-              previous_status: Path | None = None, excluded: tuple[str, ...] = (), code_version: str = "") -> dict:
+              previous_status: Path | None = None, excluded: tuple[str, ...] = (), code_version: str = "", code_hash: str = "") -> dict:
     files = sorted(shards.glob("**/independent_truth_predictions.csv"))
     if not files:
         raise SystemExit("no shard predictions")
@@ -86,10 +114,16 @@ def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_com
     # object by object against the committed run, on the classes this run validated
     compared = prev[~cls(prev).isin(excluded)] if prev is not None else None
     changes = val.compare_predictions(compared, rows) if compared is not None else val.compare_predictions(None, rows)
-    status["compared_with"] = None if prev is None else dict(source_commit=prev_status.get("source_commit"), rows=int(len(compared)))
+    status["compared_with"] = None if prev is None else dict(source_commit=prev_status.get("source_commit"), rows=int(len(compared)),
+                                                             code_sha256=prev_status.get("code_sha256"))  # fmt: skip
+    status["compared_rows"] = 0 if compared is None else int(len(compared))
     status["changed_objects"] = int(len(changes))
+    status["code_sha256"] = code_hash
+    before = prev_status.get("code_sha256") if prev is not None else None
+    status["code_compared"] = "unknown" if not (before and code_hash) else ("same" if before == code_hash else "different")
     if status["status"] == "OK" and len(changes):
-        status["status"] = "CHANGED"
+        # the same code with other predictions: the archives answered otherwise (not committed); other or unknown code: the new reference
+        status["status"] = "DRIFTED" if status["code_compared"] == "same" else "CHANGED"
     report_rows = pd.concat([rows, carried], ignore_index=True) if carried is not None and len(carried) else rows
     out.mkdir(parents=True, exist_ok=True)
     val.write_report(report_rows, out, status, changes)
@@ -107,8 +141,10 @@ def summary_md(status: dict, limit: int = 30) -> str:
     cw = status.get("compared_with") or {}
     lines = [f"### Cross validation: {status['status']}", "",
              f"- code {status.get('code_version') or '?'} at {str(status.get('source_commit') or '?')[:12]}; {status['rows']} rows validated",
-             f"- compared object by object with the committed run of {str(cw.get('source_commit') or '?')[:12]} ({cw.get('rows', 0)} rows): "
-             f"{status.get('changed_objects', 0)} changed" if cw else "- no committed run to compare with",
+             f"- compared object by object with the committed run of {str(cw.get('source_commit') or '?')[:12]} ({status.get('compared_rows', 0)} rows; "
+             f"{(status.get('carried_over') or {}).get('rows', 0)} carried over, not compared): {status.get('changed_objects', 0)} changed; "
+             f"code {status.get('code_compared', 'unknown')} ({str(cw.get('code_sha256') or '?')[:12]} -> {str(status.get('code_sha256') or '?')[:12]})"
+             if cw else "- no committed run to compare with",
              f"- collection errors after the retry: {status['archive_error_rows']} rows {status.get('errors_by_collector') or ''}; crashed {status['evaluation_error_rows']}"]  # fmt: skip
     if status.get("coverage_drops"):
         lines.append(f"- coverage below the baseline: {[(d['class'], d['baseline'], d['observed']) for d in status['coverage_drops']]}")
@@ -151,8 +187,9 @@ def main() -> int:
     ap.add_argument("--summary-md", type=Path, help="write a summary of the run for the workflow page")
     a = ap.parse_args()
     version = (CLS.parent / "VERSION").read_text().strip() if (CLS.parent / "VERSION").exists() else ""
+    code_hash, _ = code_sha256()
     status = aggregate(a.shards, a.truth_dir, a.out, a.frozen.lower() == "true", os.environ.get("GITHUB_SHA", ""), a.baseline, a.previous, a.previous_status,
-                       tuple(a.exclude.split()), version)  # fmt: skip
+                       tuple(a.exclude.split()), version, code_hash)  # fmt: skip
     if a.summary_md:
         a.summary_md.write_text(summary_md(status), encoding="utf-8")
     status.pop("_changes", None)

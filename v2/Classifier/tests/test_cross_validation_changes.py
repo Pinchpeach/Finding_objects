@@ -48,11 +48,11 @@ def _shards(tmp_path, name, rows):
     return tmp_path / name
 
 
-def _previous(tmp_path, rows, commit="prev000", carried=None):
+def _previous(tmp_path, rows, commit="prev000", carried=None, code=None):
     d = tmp_path / "previous"
     d.mkdir(exist_ok=True)
     pd.DataFrame(rows).to_csv(d / "p.csv", index=False)
-    (d / "s.json").write_text(json.dumps({"status": "OK", "source_commit": commit, "carried_over": carried}))
+    (d / "s.json").write_text(json.dumps({"status": "OK", "source_commit": commit, "carried_over": carried, "code_sha256": code}))
     return d / "p.csv", d / "s.json"
 
 
@@ -67,7 +67,7 @@ def test_the_same_predictions_are_ok_and_one_other_prediction_is_changed_not_deg
     rows = [_row("PN1"), _row("PN2")]
     prev, st = _previous(tmp_path, [_row("PN2"), _row("PN1")])  # another order, the same predictions
     s = A.aggregate(_shards(tmp_path, "a", rows), _truth_dir(tmp_path), tmp_path / "o1", True, "new111", previous=prev, previous_status=st, code_version="2.62.19")
-    assert s["status"] == "OK" and s["changed_objects"] == 0 and s["compared_with"] == {"source_commit": "prev000", "rows": 2}
+    assert s["status"] == "OK" and s["changed_objects"] == 0 and s["compared_with"] == {"source_commit": "prev000", "rows": 2, "code_sha256": None}
     assert len(pd.read_csv(tmp_path / "o1" / "changed_objects.csv")) == 0
     rows2 = [_row("PN1"), _row("PN2", pred="UNKNOWN")]
     s2 = A.aggregate(_shards(tmp_path, "b", rows2), _truth_dir(tmp_path), tmp_path / "o2", True, "new222", previous=prev, previous_status=st, code_version="2.62.19")
@@ -110,6 +110,7 @@ def test_a_push_run_carries_the_pulsar_and_sn_rows_over_and_says_so(tmp_path):
                     excluded=("compact|PULSAR", "phenomenon|SN"))  # fmt: skip
     assert s["status"] == "OK" and s["changed_objects"] == 0  # the classes left out are not "removed"
     assert s["carried_over"] == {"classes": ["compact|PULSAR", "phenomenon|SN"], "rows": 2, "from_source_commit": "full999"}
+    assert s["compared_rows"] == 1  # the carried rows are not compared (they would count as unchanged), their number is apart
     p = pd.read_csv(tmp_path / "o" / "independent_truth_predictions.csv")
     assert sorted(p.truth_id) == ["J1", "PN1", "SN1"]
     md = (tmp_path / "o" / "INDEPENDENT_TRUTH_VALIDATION.md").read_text()
@@ -169,3 +170,48 @@ def test_a_changed_run_is_committed_and_a_degraded_one_is_not():
     assert "'CHANGED'" in commit["if"] and "'OK'" in commit["if"]
     degraded = next(s for n, s in steps.items() if n.startswith("DEGRADED run"))
     assert "== 'DEGRADED'" in degraded["if"]
+
+
+def test_the_same_code_with_other_predictions_is_drifted_and_other_code_is_changed(tmp_path):
+    """Review of 2.62.19: the reference must not follow the state of the archives silently (the models.json problem before 2.62.0)."""
+    prev, st = _previous(tmp_path, [_row("PN1"), _row("PN2")], code="c0de")
+    rows = [_row("PN1"), _row("PN2", pred="UNKNOWN")]
+    same = A.aggregate(_shards(tmp_path, "a", rows), _truth_dir(tmp_path), tmp_path / "o1", True, previous=prev, previous_status=st, code_hash="c0de")
+    assert same["status"] == "DRIFTED" and same["code_compared"] == "same" and same["changed_objects"] == 1
+    md = (tmp_path / "o1" / "INDEPENDENT_TRUTH_VALIDATION.md").read_text()
+    assert "**DRIFTED**" in md and "Not committed" in md and "DEGRADED" not in md
+    other = A.aggregate(_shards(tmp_path, "b", rows), _truth_dir(tmp_path), tmp_path / "o2", True, previous=prev, previous_status=st, code_hash="beef")
+    assert other["status"] == "CHANGED" and other["code_compared"] == "different" and other["compared_with"]["code_sha256"] == "c0de"
+    unchanged = A.aggregate(_shards(tmp_path, "c", [_row("PN1"), _row("PN2")]), _truth_dir(tmp_path), tmp_path / "o3", True, previous=prev, previous_status=st,
+                            code_hash="c0de")  # fmt: skip
+    assert unchanged["status"] == "OK"
+    prev_unknown, st_unknown = _previous(tmp_path, [_row("PN1"), _row("PN2")])  # a run before 2.62.19 has no code hash
+    unknown = A.aggregate(_shards(tmp_path, "d", rows), _truth_dir(tmp_path), tmp_path / "o4", True, previous=prev_unknown, previous_status=st_unknown, code_hash="c0de")
+    assert unknown["status"] == "CHANGED" and unknown["code_compared"] == "unknown"
+    assert "code same (c0de -> c0de)" in A.summary_md(same)
+
+
+def test_the_code_hash_follows_the_code_not_the_tests_the_products_or_the_docs(tmp_path):
+    v2 = tmp_path / "v2"
+    for f, text in {"Get_data/c.py": "x = 1", "Preprocess/s.py": "y", "Classifier/calibration/models.json": "{}", "Classifier/tests/t.py": "t",
+                    "Classifier/validation/independent_truth/p.csv": "a", "Classifier/README.md": "doc", "pipeline.py": "p"}.items():  # fmt: skip
+        (v2 / f).parent.mkdir(parents=True, exist_ok=True)
+        (v2 / f).write_text(text)
+    h, n = A.code_sha256(v2)
+    assert n == 4  # c.py, s.py, models.json, pipeline.py
+    for f in ("Classifier/tests/t.py", "Classifier/validation/independent_truth/p.csv", "Classifier/README.md"):
+        (v2 / f).write_text("changed")
+        assert A.code_sha256(v2)[0] == h, f
+    (v2 / "Classifier/calibration/models.json").write_text('{"a": 1}')
+    assert A.code_sha256(v2)[0] != h
+
+
+def test_a_drifted_run_is_uploaded_with_a_warning_not_committed():
+    y = yaml.safe_load((REPO / ".github" / "workflows" / "v2_scientific_cross_validation.yml").read_text())
+    steps = {s.get("name", ""): s for s in y["jobs"]["aggregate"]["steps"]}
+    commit = next(s for n, s in steps.items() if n.startswith("Commit validation products"))
+    assert "DRIFTED" not in commit["if"]
+    drifted = next(s for n, s in steps.items() if n.startswith("DRIFTED run"))
+    assert "== 'DRIFTED'" in drifted["if"] and "::warning::" in drifted["run"]
+    upload = next(s for s in y["jobs"]["aggregate"]["steps"] if s.get("with", {}).get("name") == "degraded-validation-products")
+    assert "'DRIFTED'" in upload["if"] and "'DEGRADED'" in upload["if"]
