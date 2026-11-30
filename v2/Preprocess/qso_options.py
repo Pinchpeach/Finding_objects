@@ -207,7 +207,10 @@ def r_chain(df, clean: bool = False) -> np.ndarray:
 
 def r_mag(df) -> np.ndarray:
     r = r_chain(df, clean="rchain_clean" in LS_BANDS.options())
-    if LS_BANDS.options() & {"prior_z", "prior_z_qso"}:
+    if "prior_zr" in LS_BANDS.options():
+        # V2_LS_BANDS=prior_zr (task "do"): no r from any survey and the Legacy Surveys r NOT observed -> the first detected band of z, i, g plus the control-brick colour (ls_bands.stand_in_r)
+        r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, LS_BANDS.stand_in_r(df))
+    elif LS_BANDS.options() & {"prior_z", "prior_z_qso"}:
         # V2_LS_BANDS=prior_z (2.62.22): no r magnitude from any survey -> the (dereddened AB) z magnitude of the Legacy Surveys row stands in for it
         zm = _ls_ab(df, "z")
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, np.where(np.isfinite(zm), zm, np.nan))  # an r that was observed but not detected keeps its (absent) value

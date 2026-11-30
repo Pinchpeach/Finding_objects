@@ -333,3 +333,37 @@ def test_hold_rless_withholds_the_qso_label_in_stage_5_but_not_a_spectrum(tmp_pa
     assert (r.primary_class, r.classification_status, r.best_candidate_class) == ("UNKNOWN", "LOW_CONFIDENCE", "QSO")
     assert (r.secondary_class, r.secondary_class_reason) == ("QSO", LL.HELD_REASON) and "no r-band measurement" in r.lowlat_qso_hold
     assert on.loc["NO_R_SPEC", "primary_class"] == "QSO"  # a spectral class is a measurement of the class itself
+
+
+def test_prior_zr_stand_in_uses_the_first_detected_band_and_the_control_brick_colour(monkeypatch):
+    """Task "do": r = band + the median (r - band) of the control bricks, by Legacy Surveys type group; a measured r, an observed r and a survey's magnitude are never replaced."""
+    d = pd.DataFrame(
+        {
+            P + "type": ["REX", "PSF", "DUP", "REX", "REX", "REX"],
+            P + "flux_z": [2.0, 2.0, 2.0, 0.0, 0.0, 2.0],
+            P + "flux_i": [0.0, 0.0, 0.0, 3.0, 0.0, 0.0],
+            P + "flux_g": [0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+            P + "mw_transmission_z": [0.9] * 6,
+            P + "mw_transmission_i": [0.9] * 6,
+            P + "mw_transmission_g": [0.9] * 6,
+            P + "flux_ivar_r": [0.0, 0.0, 0.0, 0.0, 0.0, 50.0],  # row 5: r observed
+            "gaia_dr3__phot_g_mean_mag": [np.nan] * 6,
+        }
+    )
+    z, i, g = (22.5 - 2.5 * math.log10(f / 0.9) for f in (2.0, 3.0, 1.0))
+    s = LB.stand_in_r(d)
+    assert np.allclose(s[:5], [z + 0.839, z + 1.208, z + 0.928, i + 0.509, g - 0.712]) and np.isfinite(s[5])  # z first, then i, then g
+    assert np.isnan(LB.stand_in_r(d.iloc[[0]].assign(**{P + "flux_z": [0.0]}))[0])  # no detected band: nothing
+    assert np.isnan(QO.r_mag(d)).all()  # off by default
+    monkeypatch.setenv("V2_LS_BANDS", "prior_zr")
+    r = QO.r_mag(d)
+    assert np.allclose(r[:5], s[:5]) and np.isnan(r[5])  # row 5: r observed (not detected), left alone
+    d["gaia_dr3__phot_g_mean_mag"] = [np.nan, 19.5, np.nan, np.nan, np.nan, np.nan]
+    assert QO.r_mag(d)[1] == 19.5  # a survey's magnitude comes first
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z")  # the older switch is unchanged: r = z
+    assert math.isclose(QO.r_mag(d.assign(**{"gaia_dr3__phot_g_mean_mag": np.nan}))[0], z, abs_tol=1e-9)
+    # the faint star / galaxy prior reads the same stand-in
+    monkeypatch.setenv("V2_LS_BANDS", "prior_zr")
+    d2 = d.assign(**{"gaia_dr3__phot_g_mean_mag": np.nan, "std_mag__ls_r": np.nan, "std_mag__ps1_r": np.nan, "std_mag__sdss_r": np.nan})
+    fr = FCP.r_magnitude(d2)
+    assert np.allclose(fr[:5], s[:5]) and np.isnan(fr[5])
