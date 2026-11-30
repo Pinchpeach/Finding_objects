@@ -23,6 +23,10 @@ concurrency:
   group: v2_classifier_multi_axis_smoke-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   smoke:
     runs-on: ubuntu-latest

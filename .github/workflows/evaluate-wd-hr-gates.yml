@@ -40,6 +40,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   evaluate:
     if: ${{ !inputs.recollect }}
@@ -89,7 +93,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy astropy "astroquery<0.4.12"
+      - run: pip install pandas numpy astropy astroquery
       - name: Check the truth lists against the manifest
         run: python v2/benchmark/truth_manifest.py verify --only star_truth lamost_star_external_truth sdss_ground_truth
       - name: Restore the batch cache

@@ -6,6 +6,10 @@ on:
       - 'v2/benchmark/train_validate_classifier.py'
       - 'v2/benchmark/train_validate_rx_adaptive.py'
       - '.github/workflows/evaluate-radio-xray-model.yml'
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   evaluate:
     runs-on: ubuntu-latest

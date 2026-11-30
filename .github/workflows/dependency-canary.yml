@@ -1,0 +1,89 @@
+name: Dependency canary (latest releases, without v2/constraints.txt)
+
+# 2.62.29 (review session decision; v2/DEPENDENCIES.md): every other workflow installs under the upper bounds of v2/constraints.txt.  Once a week
+# this one installs the newest releases WITHOUT those bounds and runs the unit tests and a small networked smoke (NED and VizieR through the
+# collectors), so that a release that breaks the collectors or the classifier shows up here before a bound is raised, not in production runs.
+# Wednesday 05:37 UTC: away from the Monday cross-validation (04:41) and the Monday smokes (04:47-05:23).
+# When it fails: put the breaking release under its bound in v2/constraints.txt (PATCH), adapt the code, then raise the bound (PATCH, or MINOR
+# if classification results change), as v2/DEPENDENCIES.md describes.
+on:
+  schedule:
+    - cron: '37 5 * * 3'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/dependency-canary.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-canary-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PIP_CONSTRAINT: ""  # deliberately unconstrained
+      QT_QPA_PLATFORM: offscreen  # as unit-tests.yml: the runner has no display (V2_CACHE stays unset here: the cache tests need the default)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System libraries Qt needs to start without a display (as unit-tests.yml)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglib2.0-0
+      - name: Install the newest releases (requirements without the -c line; no pip cache)
+        run: |
+          sed '/^-c /d' v2/app/requirements.txt > /tmp/requirements-latest.txt
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade --no-cache-dir -r /tmp/requirements-latest.txt pytest scikit-learn joblib reportlab python-pptx pypdf
+      - name: Releases above the bounds of v2/constraints.txt
+        run: |
+          python - <<'PY'
+          from importlib.metadata import PackageNotFoundError, version
+          from packaging.requirements import Requirement
+          above = []
+          for line in open("v2/constraints.txt", encoding="utf-8"):
+              spec = line.split("#", 1)[0].strip()
+              if not spec:
+                  continue
+              req = Requirement(spec)
+              try:
+                  v = version(req.name)
+              except PackageNotFoundError:
+                  continue
+              inside = req.specifier.contains(v, prereleases=True)
+              print(f"{req.name:14s} installed {v:10s} bound {str(req.specifier):10s} {'inside' if inside else 'ABOVE THE BOUND'}")
+              if not inside:
+                  above.append(f"{req.name} {v}")
+          print("above the bounds:", ", ".join(above) or "none")
+          PY
+      - name: Qt starts (fail here, not as skipped app tests)
+        run: python -c "from PySide6.QtWidgets import QApplication; QApplication([]); print('Qt offscreen ok')"
+      - name: Unit tests on the newest releases (the command of CLAUDE.md)
+        working-directory: v2
+        run: python -m pytest -q Preprocess/tests Classifier/tests app/tests -rs --junitxml=../canary-tests.xml
+      - name: No test skipped, no folder missing
+        if: always()
+        run: python .github/scripts/assert_no_skips.py canary-tests.xml --require Preprocess.tests Classifier.tests app.tests
+      - name: Networked smoke (NED and a VizieR cone through the collectors)
+        if: always()
+        working-directory: v2/Get_data
+        env:
+          V2_CACHE: "0"  # ask the services, not a cached answer
+        run: |
+          python - <<'PY'
+          import astroquery
+          import ned
+          d = ned.fetch(188.4155, 9.1751, 2.0)
+          print("astroquery", astroquery.__version__, "NED rows", len(d))
+          assert len(d) > 100, "NED NGC 4522 2 arcmin: expected more than 100 rows"
+          assert {"catalog_object_id", "ra", "dec", "Type", "Redshift"} <= set(d.columns), sorted(d.columns)
+          import allwise
+          a = allwise.fetch(188.4155, 9.1751, 2.0)
+          print("AllWISE rows", len(a))
+          assert len(a) > 10, "AllWISE NGC 4522 2 arcmin: expected more than 10 rows"
+          PY

@@ -15,6 +15,10 @@ on:
 # validate-wd-subtype-xp workflows).  Until then they were artifacts of runs
 # 36300795761 / 36304882268, which expired, and every run failed at the
 # download step (first seen on PR #66).
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   build:
     runs-on: ubuntu-latest

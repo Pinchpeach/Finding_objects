@@ -1,0 +1,14 @@
+# Upper bounds for the packages whose new releases can change what the collectors ask or what the classifier computes (2.62.29; v2/DEPENDENCIES.md).
+# CI reads this file through PIP_CONSTRAINT (every workflow that checks the repository out at its root), v2/app/requirements.txt through "-c".
+# Each bound is the next minor release above the version CI was verified on (2026-11-30); the weekly dependency canary installs without it.
+# A canary failure: put the breaking release under its bound here (PATCH), adapt the code, then raise the bound (PATCH, or MINOR if results change).
+astroquery<0.4.12   # 0.4.12 moved NED to the N36.1 API (2.62.25, 2.62.28); lifted only after the practical-field comparison
+pyvo<1.11
+astropy<8.1
+numpy<2.6
+pandas<3.2
+scipy<1.19
+scikit-learn<1.10   # Classifier/star_diverse_validation/inputs/frozen_star_wd_classifier.joblib is a 1.9 pickle (evaluate_star_diverse.py loads it)
+joblib<1.7
+requests<3          # the next major (requests keeps its API within a major)
+PySide6<6.13        # the app and app/tests (Qt offscreen); 6.12.0 verified

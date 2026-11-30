@@ -23,6 +23,10 @@ permissions:
   contents: write  # only the cutouts step commits (from_run + cutouts=1)
   actions: read
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   field:
     runs-on: ubuntu-latest
@@ -37,7 +41,7 @@ jobs:
         with:
           python-version: "3.11"
       # scipy: Preprocess/qso_options.local_density (cKDTree); missing since the last run on 10-20 (failed on the 2.62.25 pin push)
-      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - name: Coordinate-format probe
         if: ${{ github.event.inputs.probe == 'coords' }}
         run: python -u .github/scripts/probe_coord_format.py

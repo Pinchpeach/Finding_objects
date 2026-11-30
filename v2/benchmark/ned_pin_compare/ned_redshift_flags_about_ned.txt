@@ -1,0 +1,32 @@
+https://ned.ipac.caltech.edu/Documents/Guides/Database (About NED, database guide), read by v2_ned_pin_compare.yml run 46520372402 on 2026-11-30; table cells joined by ' | ' on one line, otherwise verbatim
+
+Q: Are the redshifts reported in NED spectroscopic or photometric? And what do the codes following the redshift mean?
+A: Redshifts in NED are integrated from the published literature or survey catalogs, and can be spectroscopic or photometric depending on how they are acquired. The codes following the redshift is a flag to indicate the technique (1 character) and method (2 characters) used to acquire the redshifts, and the quality (1 character) of the values if available. For example, if a redshift is determined through spectroscopy (S) using multiple spectral lines (LS), the corresponding redshift flag would be "SLS " if it's a secured measurement; "SLS?" if it's a questionable measurement.
+The current list of acceptable techniques, methods and quality flags is provided below.
+| Code | Abbreviation | Description |
+Technique | S | SPEC | a spectroscopic redshift measurement |
+P | PHOT | a photometric redshift estimate |
+M | MOD | a modelled value |
+L | MULT | determined using multiple techniques |
+I | INFD | an inferred value |
+U | UNK | unknown or not clearly stated in the publication |
+Method | 1L | 1LIN | spectroscopic redshift estimated from a single spectral line, assuming the line is known |
+CO | CONT | continuum, based on Balmer/4000A break (e.g., 2008ApJ…677..219K) |
+FO | FoF | friends of friends |
+LE | LENS | estimated using a lensing model |
+LS | LINS | spectroscopic redshift utilizing multiple spectral lines |
+LU | LUM | estimated from assumed luminosity for a brightest cluster galaxy (e.g, 2001ApJ...563..629N) |
+MF | MFA | a value from a matched filter algorithm (e.g., 1996AJ....111..615P) |
+ML | ML | Machine Learning |
+MU | MULT | estimated using multiple methods |
+PA | PAH | determined from PAH features |
+SE | SED | estimated from a spectral energy distribution |
+ST | STAT | statistically acquired value, e.g., average based on N measurements |
+SN | SN | host galaxy redshift is determined from the expansion velocity of a supernova |
+TO | TOMO | a tomographic redshift for a lensing object (e.g., 2005ApJ...624...59H) |
+UN | UNK | unknown or not clearly stated in the publication |
+Quality | | | blank, indicating a secure value |
+? | ? | an uncertain (questionable, tentative, noisy) value as indicated by the authors |
+Q: How is a fiducial (preferred) redshift assigned for an object that has one or more redshifts available?
+A: The NED preferred redshifts have historically been chosen by human experts during the data ingestion process. However, due to the dramatic increase in redshift measurements appearing in sky survey catalogs and in the astrophysical literature, in 2021 an automated decision tree algorithm was implemented. A summary of the process follows:
+For objects with a single redshift measurement, it is automatically taken as the fiducial value. For objects with multiple measurements, the fiducial redshift is selected using both the published uncertainties and the technique used to measure the redshift. The objects with multiple redshift measurements fall into two main categories: 1) At least one redshift uncertainty exists, in which case the redshift with the lowest uncertainty value is chosen as fiducial. 2) No redshift uncertainties were published, so the fiducial redshift is chosen according to the priority of the technique. In order of highest to lowest priority (general reliability), these are: spectroscopic (SPEC), photometric (PHOT), modeled (MOD), multiple methods (MULT), inferred (INFD), and unknown (UNK). In cases where measurements have the same lowest uncertainty value, the fiducial redshift is chosen based on the priority-ordered technique listed above. When there is a tie between two or more priority-ordered techniques, the most recently published value is chosen. Results of scientific vetting shows that this methodology works very well in general, resulting in consistent assignments for tens of millions of objects. However, refinements to the programmed decision tree may be necessary in special cases, such as BL Lac objects; this work is in progress. Further details about the algorithm will be provided on the NED website. Please keep in mind that in addition to the fiducial redshifts selected by NED’s algorithm, all individual redshift measurements for an object are also available in the user interface (or via API) for users to make their own selections.

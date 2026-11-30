@@ -8,6 +8,10 @@ on:
       - 'v2/benchmark/train_validate_classifier.py'
       - 'v2/benchmark/validate_catalog_truth.py'
       - '.github/workflows/validate-radio-xray-benchmark.yml'
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   collect:
     strategy:
@@ -21,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy scikit-learn joblib requests astropy "astroquery<0.4.12"
+      - run: pip install pandas numpy scikit-learn joblib requests astropy astroquery
       - name: Cross-query ${{ matrix.catalog }}
         run: python v2/benchmark/collect_catalog_truth.py --truth v2/benchmark/radio_xray_truth/ground_truth.csv --out-dir v2/benchmark/radio_xray_catalog_data --catalog "${{ matrix.catalog }}" --workers 8
       - uses: actions/upload-artifact@v4

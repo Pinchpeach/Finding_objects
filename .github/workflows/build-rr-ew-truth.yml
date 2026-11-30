@@ -11,6 +11,10 @@ concurrency:
   group: rr-ew-truth-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy astropy "astroquery<0.4.12"
+      - run: pip install pandas numpy astropy astroquery
       - name: Build
         run: python -u v2/benchmark/build_rr_ew_truth.py
       - name: Commit

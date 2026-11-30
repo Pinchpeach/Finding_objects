@@ -13,6 +13,8 @@ concurrency:
   group: lowlat-qso-${{ github.ref }}
   cancel-in-progress: false
 env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
   LOCK_SHA256: 8b0f52e28ea3819fd6a9ea97ab922c305acd2a404c5dcc8df9981337a7e4d0d7
 
 jobs:
@@ -40,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - run: python -u .github/scripts/archive_health.py
   field:
     needs: [lock, health]
@@ -59,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
       - name: Collect and classify blind
         env:
           V2_SKIP_COLLECTORS: blind
