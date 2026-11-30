@@ -24,6 +24,13 @@ def no_pause(monkeypatch, tmp_path):
     throttle._unreachable.clear()
 
 
+@pytest.fixture
+def mini_form(monkeypatch):
+    """``V2_VIZIER_FORM=mini`` (the requests of 2.62.19): the tests of the 2.54.0 confirmation, which only the mini form pays for.  Their
+    scenarios in the default plain form are the 2.62.20 tests at the end of this file."""
+    monkeypatch.setenv("V2_VIZIER_FORM", "mini")
+
+
 def _send(behaviour, seen):
     import requests
 
@@ -158,6 +165,7 @@ class _V:
         self.status_code, self.text, self.headers = 200, text, {"Content-Type": "text/xml;content=x-votable"}
 
 
+@pytest.mark.usefixtures("mini_form")
 def test_empty_cone_on_a_mirror_is_confirmed_not_cascaded():
     """2.54.0: with Strasbourg at 404, astroquery's mini-form answer to an
     empty cone has no <TABLE>; asked again without the mini form the mirror
@@ -186,6 +194,7 @@ def test_empty_cone_on_a_mirror_is_confirmed_not_cascaded():
     assert throttle._preferred["host"] == "vizier.cfa.harvard.edu"
 
 
+@pytest.mark.usefixtures("mini_form")
 def test_mirror_without_the_catalogue_is_still_passed_over():
     """The confirmation of a mirror that lacks the catalogue has no table
     either (unknown catalogue: plain <RESOURCE>): the next mirror is asked."""
@@ -240,6 +249,7 @@ def test_mini_form_removed_from_the_body():
     assert throttle._without_mini_form(None) is None
 
 
+@pytest.mark.usefixtures("mini_form")
 def test_confirmation_with_rows_is_not_an_empty_cone():
     """A table-less mini answer whose confirmation has a row was wrong (CfA,
     Gaia DR3 cone with 349 sources, 2026-11-15): the next mirror is asked."""
@@ -353,9 +363,12 @@ def _catalogue_send(seen):
     return send
 
 
-def test_a_mirror_without_the_catalogue_is_asked_last_for_that_catalogue_next_time():
+@pytest.mark.parametrize("form", ["mini", "plain"])
+def test_a_mirror_without_the_catalogue_is_asked_last_for_that_catalogue_next_time(monkeypatch, form):
     """2.60.2: a cold search of the four AGB tables spent 8-13 requests on the CfA mirror (no table), the dead mirrors and
-    IDIA; the next search asks IDIA first for the catalogues CfA lacks, and CfA first for the others."""
+    IDIA; the next search asks IDIA first for the catalogues CfA lacks, and CfA first for the others.  The plain form (2.62.20)
+    goes from CfA's answer without a table straight to the existence probe: one request fewer, the same memory."""
+    monkeypatch.setenv("V2_VIZIER_FORM", form)
     body = "-source=J/ApJS/256/43/table9\n-out.form=mini"
     seen = []
     req = throttle._with_mirrors(_catalogue_send(seen))
@@ -364,13 +377,13 @@ def test_a_mirror_without_the_catalogue_is_asked_last_for_that_catalogue_next_ti
     assert seen == [
         "vizier.cds.unistra.fr",
         "vizier.cfa.harvard.edu",
-        "vizier.cfa.harvard.edu",  # the confirmation: no table
+        *(["vizier.cfa.harvard.edu"] if form == "mini" else []),  # the confirmation: no table
         "vizier.cfa.harvard.edu",  # the existence probe: no table, it lacks the catalogue
         "vizier.nao.ac.jp",
         "vizier.iucaa.in",
         "vizier.china-vo.org",
         "vizier.idia.ac.za",
-    ]  # 8 requests
+    ]  # 8 requests (mini), 7 (plain)
     throttle._preferred.update(host=None, until=0.0)  # a new process: only the file remembers
     throttle._unreachable.clear()
     assert throttle._vizier_order("vizier.cds.unistra.fr", "J/ApJS/256/43/table9")[0] == "vizier.idia.ac.za"
@@ -426,9 +439,12 @@ def _holding_send(seen):
     return send
 
 
-def test_an_empty_cone_of_a_catalogue_the_mirror_holds_is_accepted_after_the_existence_probe():
+@pytest.mark.parametrize("form", ["mini", "plain"])
+def test_an_empty_cone_of_a_catalogue_the_mirror_holds_is_accepted_after_the_existence_probe(monkeypatch, form):
     """2.60.2: CfA answers an empty cone of J/ApJS/256/43/table10 without a table, before and after the mini form;
-    the probe finds a row, so the empty cone is accepted at CfA (before: NAO, IUCAA, China-VO, IDIA, 150 s)."""
+    the probe finds a row, so the empty cone is accepted at CfA (before: NAO, IUCAA, China-VO, IDIA, 150 s).  In the plain form
+    (2.62.20) the first answer is the one the confirmation would give, so there is no confirmation."""
+    monkeypatch.setenv("V2_VIZIER_FORM", form)
     body = "-source=J/ApJS/256/43/table10\n-c=266.4-28.9\n-c.rm=6.0\n-out.form=mini"
     seen = []
     req = throttle._with_mirrors(_holding_send(seen))
@@ -438,15 +454,15 @@ def test_an_empty_cone_of_a_catalogue_the_mirror_holds_is_accepted_after_the_exi
     assert seen == [
         ("vizier.cds.unistra.fr", "cone"),
         ("vizier.cfa.harvard.edu", "cone"),
-        ("vizier.cfa.harvard.edu", "cone"),  # the confirmation (same cone, no mini form)
+        *([("vizier.cfa.harvard.edu", "cone")] if form == "mini" else []),  # the confirmation (same cone, no mini form)
         ("vizier.cfa.harvard.edu", "probe"),
     ]
     assert throttle._holds_known("vizier.cfa.harvard.edu", "J/ApJS/256/43/table10")
     seen.clear()
     throttle._preferred.update(host=None, until=0.0)
     throttle._unreachable.clear()
-    req(None, "POST", url, data=body)  # a new process: the probe is remembered, the confirmation is not skipped
-    assert seen == [("vizier.cfa.harvard.edu", "cone"), ("vizier.cfa.harvard.edu", "cone")]
+    req(None, "POST", url, data=body)  # a new process: the probe is remembered, the confirmation (mini) is not skipped
+    assert seen == [("vizier.cfa.harvard.edu", "cone")] * (2 if form == "mini" else 1)
 
 
 def test_the_existence_probe_body_has_no_cone_and_one_row():
@@ -528,6 +544,7 @@ def test_a_mirror_that_says_not_found_lacks_the_catalogue():
     assert throttle._lacking("VIII/92/first14") == {"vizier.cfa.harvard.edu"}
 
 
+@pytest.mark.usefixtures("mini_form")
 def test_the_confirmation_of_a_mirror_whose_database_failed_is_asked_again():
     """The first answer is an empty cone; the confirmation hits a failed database once, then says 'empty table'."""
     n = {"confirm": 0}
@@ -828,3 +845,177 @@ def test_a_mirror_over_its_limit_is_still_asked_when_every_other_mirror_fails():
     req = throttle._with_mirrors(_send({h: "refuse" for h in throttle.VIZIER_HOSTS if h != "vizier.cfa.harvard.edu"}, seen))
     assert req(None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=_multi(500)).status_code == 200
     assert "vizier.cfa.harvard.edu" in seen[-1] and len(seen) == len(throttle.VIZIER_HOSTS)
+
+
+# -- 2.62.20: the plain form first (V2_VIZIER_FORM=plain) ---------------------------------------------------------------------------------------
+
+EMPTY_PLAIN = "<VOTABLE><RESOURCE><TABLE name='t'><FIELD name='_RAJ2000'/><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>"
+ROWS_PLAIN = "<VOTABLE><RESOURCE><TABLE name='t'><FIELD name='_RAJ2000'/><DATA><TABLEDATA><TR><TD>1</TD></TR></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>"
+
+
+def _plain_send(answers, seen):
+    """``answers``: host -> body for the plain form (``Resp`` code for an error); a request that still has the mini form fails the test."""
+
+    def send(self, method, url, *a, data=None, **k):
+        host = url.split("/")[2]
+        seen.append((host, data))
+        a_ = answers.get(host, ROWS_PLAIN)
+        if isinstance(a_, int):
+            return Resp(a_)
+        if callable(a_):
+            return _V(a_(data))
+        return _V(a_)
+
+    return send
+
+
+def test_the_vizier_form_is_plain_unless_mini_is_asked_for(monkeypatch):
+    """2.62.20, review session decision (a): plain is the default; mini keeps the requests of 2.62.19."""
+    monkeypatch.delenv("V2_VIZIER_FORM", raising=False)
+    assert throttle.vizier_form() == "plain"
+    monkeypatch.setenv("V2_VIZIER_FORM", "Mini ")
+    assert throttle.vizier_form() == "mini"
+    monkeypatch.setenv("V2_VIZIER_FORM", "other")
+    assert throttle.vizier_form() == "plain"
+
+
+def test_the_plain_body_drops_only_the_mini_form():
+    plain = throttle._plain_form(MINI)
+    assert "-out.form=mini" not in plain and "-out.max=unlimited" in plain and "-c.rs=2.0" in plain and "-oc.form=d" in plain
+    assert throttle._has_mini_form(MINI) and not throttle._has_mini_form(plain)
+    assert throttle._plain_form(MINI.encode()) == plain.encode()
+    assert throttle._plain_form({"-source": "x", "-out.form": "mini"}) == {"-source": "x"}
+
+
+def test_an_empty_cone_costs_one_request_in_the_plain_form(monkeypatch):
+    """The practical-use probe of 2026-11-28: 11 of 25 VizieR collectors paid a confirmation for an empty cone on CfA (Strasbourg at 404)."""
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    seen = []
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": EMPTY_PLAIN}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"]  # no confirmation request
+    assert all("-out.form=mini" not in d for _, d in seen)
+    assert "<TABLE" not in r.text.upper().replace("<TABLEDATA", "")  # as the mini form: no table for a catalogue without rows
+    assert throttle._preferred["host"] == "vizier.cfa.harvard.edu" and throttle.last_host() == "vizier.cfa.harvard.edu"
+
+
+def test_a_plain_answer_keeps_its_tables_with_rows_and_loses_the_empty_ones(monkeypatch):
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    two = ("<VOTABLE><RESOURCE><TABLE name='a'><DATA><TABLEDATA><TR><TD>1</TD></TR></TABLEDATA></DATA></TABLE></RESOURCE>"
+           "<RESOURCE><TABLE name='b'><FIELD name='x'/><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>")  # fmt: skip
+    seen = []
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": two}, seen))(None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)
+    assert r.text.count("<TABLE ") == 1 and "name='a'" in r.text and "name='b'" not in r.text and "<TR>" in r.text
+    assert len(seen) == 1
+
+
+def test_a_plain_answer_without_any_table_goes_to_the_existence_probe_not_to_a_confirmation(monkeypatch):
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    seen = []
+    nothing = "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>"
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": nothing}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    # Strasbourg 404, CfA no table, CfA's existence probe (no cone, one row: no table either: it lacks the catalogue), the next mirror's rows
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu", "vizier.nao.ac.jp"]
+    assert "-c=" not in seen[2][1] and seen[2][1].endswith("-out.max=1")
+    assert "<TR>" in r.text
+
+
+def test_a_plain_answer_without_a_table_from_a_mirror_that_holds_the_catalogue_is_an_empty_cone(monkeypatch):
+    """CfA answers no table for an empty cone of some tables it holds, also in the plain form (2.60.2): the probe finds a row, the cone is empty."""
+    monkeypatch.setenv("V2_VIZIER_FORM", "plain")
+    seen = []
+    cfa = lambda data: ROWS_PLAIN if "-c=" not in data else "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>"  # noqa: E731
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu"]
+    assert "<TABLE" not in r.text
+
+
+def test_the_mini_form_when_asked_for_is_still_confirmed(monkeypatch):
+    monkeypatch.setenv("V2_VIZIER_FORM", "mini")
+    seen = []
+    cfa = lambda data: "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>" if "-out.form=mini" in data else EMPTY_PLAIN  # noqa: E731
+    throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu"]  # the 2.54.0 confirmation
+
+
+def test_dropping_the_empty_tables_of_a_requests_response_changes_its_text_and_content():
+    import requests
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = ("<VOTABLE><RESOURCE><TABLE name='e'><DATA><TABLEDATA></TABLEDATA></DATA></TABLE>"
+                  "<TABLE name='f'><DATA><TABLEDATA><TR><TD>é</TD></TR></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>").encode()  # fmt: skip
+    assert throttle._drop_empty_tables(r) == 1
+    assert "name='e'" not in r.text and "name='f'" in r.text and "é".encode() in r.content
+    assert throttle._drop_empty_tables(r) == 0
+
+
+def test_a_table_whose_rows_are_in_a_binary_stream_is_not_taken_for_an_empty_one():
+    """VOTable BINARY / BINARY2 / FITS serialisations carry their rows in <STREAM>, without <TR>: such a table must not be cut."""
+    import requests
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = ("<VOTABLE><RESOURCE><TABLE name='b'><FIELD name='x'/><DATA><BINARY2><STREAM encoding='base64'>AAAA</STREAM></BINARY2></DATA></TABLE>"
+                  "<TABLE name='e'><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>").encode()  # fmt: skip
+    assert throttle._drop_empty_tables(r) == 1
+    assert "name='b'" in r.text and "<STREAM" in r.text and "name='e'" not in r.text
+
+
+def test_by_default_an_answer_with_rows_is_taken_where_the_mini_form_had_no_table():
+    """CfA answered a Gaia DR3 cone of 349 sources without a table in the mini form, and with the rows without it (2026-11-15; the mini
+    form's confirmation then sends the request on to the next mirror).  In the plain form, the default, the first answer has the rows."""
+    seen = []
+    cfa = lambda data: "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>" if "-out.form=mini" in data else ROWS_PLAIN  # noqa: E731
+    r = throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)  # fmt: skip
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"]
+    assert "<TR>" in r.text
+
+
+def test_a_multi_target_request_keeps_the_mini_form_by_default():
+    """Without the mini form VizieR answers a multi-target list with one table per target, which astroquery stacks with the integer columns
+    as floats (Gaia source_id 2679476512239443328 -> 2.6794765122394435e+18, paths probe 46427442037): such a request keeps the mini form,
+    and its table-less answer the 2.54.0 confirmation."""
+    seen = []
+    cfa = lambda data: "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>" if "-out.form=mini" in data else EMPTY_PLAIN  # noqa: E731
+    throttle._with_mirrors(_plain_send({"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": cfa}, seen))(
+        None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=_multi(3))  # fmt: skip
+    assert "-out.form=mini" in seen[0][1] and "-out.form=mini" in seen[1][1]  # the request as astroquery made it
+    assert [h for h, _ in seen] == ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.cfa.harvard.edu"]  # and its confirmation
+    assert throttle._has_target_list(_multi(1)) and throttle._has_target_list(_multi(2).encode()) and not throttle._has_target_list(MINI)
+
+
+def _per_target(first_rows: str, second_rows: str) -> str:
+    """The plain-form answer to a multi-target list: one table per target, the first declaring the columns and the second ``ref`` to it."""
+    return ("<VOTABLE><RESOURCE><TABLE ID='I_355_gaiadr3' name='I/355/gaiadr3'><FIELD name='_q' datatype='int'/><FIELD name='Source' datatype='long'/>"
+            f"<DATA><TABLEDATA>{first_rows}</TABLEDATA></DATA></TABLE>"
+            f"<TABLE ref='I_355_gaiadr3'><DATA><TABLEDATA>{second_rows}</TABLEDATA></DATA></TABLE>"
+            "<TABLE ID='other'><FIELD name='x'/><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>")  # fmt: skip
+
+
+def test_a_table_that_other_tables_refer_to_is_not_cut():
+    """The paths probe (46427442037): the first target of a moved block had no row, its table was cut, and the second target's row lost its
+    columns.  The referenced table stays; an empty table nobody refers to is still cut."""
+    import requests
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = _per_target("", "<TR><TD>2</TD><TD>3834105382310810752</TD></TR>").encode()
+    assert throttle._drop_empty_tables(r) == 1
+    assert "ID='I_355_gaiadr3'" in r.text and "ref='I_355_gaiadr3'" in r.text and "ID='other'" not in r.text
+
+
+def test_the_rows_of_a_table_that_refers_to_a_kept_empty_one_are_read_by_astroquery():
+    import requests
+    from astroquery.vizier.core import _parse_vizier_votable
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = _per_target("", "<TR><TD>2</TD><TD>3834105382310810752</TD></TR>").encode()
+    throttle._drop_empty_tables(r)
+    t = _parse_vizier_votable(r.content)[0]
+    assert len(t) == 1 and int(t["Source"][0]) == 3834105382310810752

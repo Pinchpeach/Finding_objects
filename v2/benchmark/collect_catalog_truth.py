@@ -357,7 +357,11 @@ def from_vizier_batch(d, chunk):
     d["angDist"] = sep_arcsec(t.ra.to_numpy(float)[q], t.dec.to_numpy(float)[q],
                               pd.to_numeric(d[ra], errors="coerce").to_numpy(),
                               pd.to_numeric(d[de], errors="coerce").to_numpy())
-    return d.drop(columns=["_q"])
+    if str(V2 / "benchmark") not in sys.path:
+        sys.path.insert(0, str(V2 / "benchmark"))
+    import int_keys  # 2.62.21: the rows of a multi-target answer keep exact 64-bit keys (Gaia Source; 2.62.20 paths probe)
+
+    return int_keys.check(d.drop(columns=["_q"]), "VizieR multi-target answer")
 
 
 def vizier_multi(truth, table, radius_arcsec):

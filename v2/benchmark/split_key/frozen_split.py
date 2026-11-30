@@ -32,6 +32,11 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
+import sys  # noqa: E402
+
+sys.path.insert(0, str(V2 / "benchmark"))
+import int_keys  # noqa: E402  (2.62.21)
+
 FROZEN = HERE / "split_frozen.csv"
 NAMES = ("train", "calibration", "test")
 
@@ -57,9 +62,13 @@ def key_strings(column: pd.Series) -> pd.Series:
     if column.isna().any():
         raise ValueError(f"{int(column.isna().sum())} objects have no stable key ({column.name}); they cannot be frozen")
     # an integer key read as float loses digits above 2**53: 4,199 of the 4,795 DESI targetids change through float (2.62.15 review), and the changed key would silently miss the
-    # frozen file and get the hash rule of another key.  The tables are read as integers today; a frame that arrives as float is refused instead of being rounded
-    if pd.api.types.is_float_dtype(column) and (column.abs() > 2**53).any():
-        raise ValueError(f"{column.name} was read as float and holds values above 2**53: the key would lose digits; read the column as integer or text")
+    # frozen file and get the hash rule of another key.  The tables are read as integers today; a frame that arrives as float is refused instead of being rounded.
+    # 2.62.21: the rule is the shared one of benchmark/int_keys.py.  A float column is held to it whatever its name; text only for the 64-bit keys
+    # (specobjid, desi_targetid): the wd_subtype key external_id is a name (J000416.52+153146.9), text by design.
+    numeric = pd.api.types.is_float_dtype(column) or pd.api.types.is_integer_dtype(column)
+    bad = int_keys.problems(column.to_frame(), keys=(str(column.name),)) if numeric or int_keys.key_columns(column.to_frame()) else []
+    if bad:
+        raise ValueError(f"{column.name} was read as float or holds numbers that went through float: {'; '.join(bad)}")
 
     def one(v):
         if isinstance(v, float) and v.is_integer():
