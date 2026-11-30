@@ -47,7 +47,8 @@ def main() -> int:
             r = subprocess.run([sys.executable, str(V2 / "benchmark" / "evaluate_rule_baseline.py"), "--truth", str(a.truth), "--catalog-root", str(a.catalog_root), "--manifest", str(a.manifest), "--out", str(d), "--split", a.split], env=env, capture_output=True, text=True)
             if r.returncode:
                 raise SystemExit(f"{v}: {r.stderr[-1500:]}")
-        p = pd.read_csv(d / f"rule_baseline_{a.split}_predictions.csv", low_memory=False)
+        # evaluate_rule_baseline.py writes the rows of the --split it scores under this one name, whatever the split (Codex review of 2.62.22)
+        p = pd.read_csv(d / "rule_baseline_test_predictions.csv", low_memory=False)
         preds[v] = p
         acc[v] = json.loads((d / "rule_baseline_metrics.json").read_text())
     base = preds["none"] if "none" in preds else next(iter(preds.values()))

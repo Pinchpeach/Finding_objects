@@ -91,6 +91,12 @@
 **이 판에 넣지 않은 것**:
 - 작업 세션 가지에는 과제 처(거성)의 측정 전 준비가 함께 있었다: `Classifier/axes/physical.py`의 `V2_GIANT_EVIDENCE=teff_colour`, `benchmark/giants/`, 시험.
 - 이 과제의 보고서와 CHANGELOG 행이 다루지 않고, 생산 코드(`physical.py`)를 바꾸므로 2.62.22에서 뺐다. 처의 판(2.62.23 후보)에서 따로 검토한다.
-- 그래서 전체 시험은 838개 통과다(작업 세션의 842에서 처의 시험 5개가 빠지고, 위의 이유 문구 시험 1개가 더해짐). `ci_test_inventory.csv`: 존재 842 = CI 842.
+- 그래서 전체 시험은 840개 통과다. 작업 세션의 842에서 처의 시험 5개가 빠지고, 위의 이유 문구 시험 1개와 아래 Codex 고침의 시험 2개가 더해졌다. `ci_test_inventory.csv`: 존재 844 = CI 844.
 
 **작은 지적(고치지 않음)**: `ls_bands.py`의 `prior_z` 설명은 "어느 탐사에도 r 등급이 없을 때"라고 쓴다. 그런데 `faint_class_prior.r_magnitude`(`prior_z`, `prior_z_sg`)는 원래 LS r만 읽으므로, PS1 r이 있고 LS r이 관측되지 않은 행에도 z를 넣는다. 후보 `prior_z_qso`는 여러 탐사의 r을 보는 `qso_options.r_mag`만 바꾸므로 해당하지 않는다.
+
+**Codex 검토(병합 전, P2 넷, 모두 고침)**: 자세한 것은 `benchmark/lowlat_qso/results_2026-11-30_ls_bands/README.md`의 마지막 절에 있다. 각 고침에는 고치기 전 코드에서 실패하는 시험이 있다(①은 다시 만든 표).
+1. `ls_dr10_band_map.py`는 `none`을 `no_r`에 이어 한 번 더 뺐다. `samples_by_pattern.csv`의 `other`를 다시 만들었다(저위도 보정 0 → 3 등).
+2. `ls_bands_variants.py tables`는 부모에 묶인 성분 행도 천체로 셌다. 이제 최상위 천체만 센다. **커밋된 변형 표(보정·확인·마스크·고위도·COSMOS 1–9)는 고치기 전에 센 것이다.** 원뿔의 분류 출력이 저장소에 없어서 여기서 다시 세지 못했다. 작업 세션이 고친 도구로 다시 세야 한다. 인용된 46 → 17, 51 → 15 등은 모든 행의 수다.
+3. `faint_class_prior.r_magnitude`의 `prior_z`·`prior_z_sg`는 다른 탐사(Gaia G, PS1 r, SDSS r)가 재는 천체에도 z를 넣었다. 설명대로 그 천체는 r 없이 둔다. 위 "작은 지적"과 같다. `prior_z`, `prior_z_sg`, `all3` 표는 고치기 전에 잰 것이다. 후보의 `prior_z_qso`는 해당하지 않는다.
+4. `ls_bands_coarse.py`가 읽는 예측 파일 이름을 평가 도구가 실제로 쓰는 이름으로 고쳤다. 커밋된 결과(test 분할)는 영향이 없다.
