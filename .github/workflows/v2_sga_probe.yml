@@ -23,6 +23,10 @@ jobs:
       - name: Raw VizieR columns
         run: |
           python - <<'PY'
+          import sys
+          sys.path.insert(0, "v2/Get_data")
+          import throttle
+          throttle.install()  # 2.62.24: the VizieR mirror failover (Strasbourg answered 404 to the direct query; workflow audit)
           from astroquery.vizier import Vizier
           from astropy.coordinates import SkyCoord
           import astropy.units as u
