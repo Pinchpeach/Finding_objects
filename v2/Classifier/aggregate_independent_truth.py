@@ -8,7 +8,16 @@ Used by the ``aggregate`` job of ``v2_scientific_cross_validation.yml`` (it used
 ``validation_status.json``: ``status`` OK or DEGRADED (a row met an archive error that the retry did not clear, or crashed), the SHA-256 of the truth list
 (the manifest of ``--truth-dir``) and whether that list is the committed one; with ``--baseline`` a class whose classified share fell more than the tolerance below the
 share measured on the frozen list also makes the run DEGRADED (``--write-baseline`` writes such a file from an OK run).  With ``--fitted-on-out`` it also writes the provenance JSON that
-``calibration/fit_axis_calibration.py --fitted-on-json`` stamps into a refit.  Prints ``state=OK|DEGRADED`` (for ``$GITHUB_OUTPUT``).
+``calibration/fit_axis_calibration.py --fitted-on-json`` stamps into a refit.  Prints ``state=OK|CHANGED|DEGRADED`` (for ``$GITHUB_OUTPUT``).
+
+2.62.19 (review of the three baselines, ``validation/reproducibility/BASELINE_RUNS_2026-11-30.md``):
+
+* the predictions are written in the order (axis, class, truth id), so two runs with the same results differ only in the collector seconds;
+* ``--previous`` (the committed predictions, read before they are overwritten) is compared object by object: a run without archive errors whose
+  predictions differ is ``CHANGED``, not ``OK`` and not ``DEGRADED``; ``changed_objects.csv`` lists the objects, ``validation_status.json`` the count,
+  the code version and the source commit of the compared run, and ``--summary-md`` a summary for the workflow page;
+* ``--exclude "compact|PULSAR phenomenon|SN"``: classes this run did not validate (a push run leaves out the two slow shards).  Their rows are
+  carried over from ``--previous`` unchanged, the status names them (``carried_over``) and the report says "PULSAR·SN 빠짐".
 """
 
 from __future__ import annotations
@@ -34,11 +43,19 @@ def _load(path: Path, name: str):
     return mod
 
 
-def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_commit: str = "", baseline: Path | None = None) -> dict:
+def _read_json(p: Path | None) -> dict:
+    return json.loads(p.read_text(encoding="utf-8")) if p and Path(p).exists() else {}
+
+
+def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_commit: str = "", baseline: Path | None = None, previous: Path | None = None,
+              previous_status: Path | None = None, excluded: tuple[str, ...] = (), code_version: str = "") -> dict:
     files = sorted(shards.glob("**/independent_truth_predictions.csv"))
     if not files:
         raise SystemExit("no shard predictions")
     rows = pd.concat([pd.read_csv(p) for p in files], ignore_index=True)
+    # the committed run, read before this run's files replace it
+    prev = pd.read_csv(previous) if previous and Path(previous).exists() else None
+    prev_status = _read_json(previous_status)
     val = _load(CLS / "validate_independent_truth_sets.py", "agg_validate")
     bld = _load(CLS / "truth" / "build_independent_truth_sets.py", "agg_build")
     base = json.loads(baseline.read_text(encoding="utf-8")) if baseline and baseline.exists() else None
@@ -54,13 +71,58 @@ def aggregate(shards: Path, truth_dir: Path, out: Path, frozen: bool, source_com
     status["truth_list_sha256"] = list_sha
     status["truth_list_frozen"] = bool(frozen)
     status["source_commit"] = source_commit
+    status["code_version"] = code_version
+    # classes this run did not validate: their rows of the committed run are carried over, named in the status and the report
+    excluded = tuple(sorted(set(excluded)))
+    cls = lambda d: d["axis"].astype(str) + "|" + d["truth_class"].astype(str)  # noqa: E731
+    carried = prev[cls(prev).isin(excluded)] if prev is not None and excluded else None
+    status["excluded_classes"] = list(excluded)
+    status["carried_over"] = None
+    if excluded:
+        before = (prev_status.get("carried_over") or {}) if prev_status else {}
+        # rows carried twice keep the commit of the run that really computed them
+        origin = before.get("from_source_commit") if set(excluded) <= set(before.get("classes") or []) else prev_status.get("source_commit")
+        status["carried_over"] = dict(classes=list(excluded), rows=0 if carried is None else int(len(carried)), from_source_commit=origin)
+    # object by object against the committed run, on the classes this run validated
+    compared = prev[~cls(prev).isin(excluded)] if prev is not None else None
+    changes = val.compare_predictions(compared, rows) if compared is not None else val.compare_predictions(None, rows)
+    status["compared_with"] = None if prev is None else dict(source_commit=prev_status.get("source_commit"), rows=int(len(compared)))
+    status["changed_objects"] = int(len(changes))
+    if status["status"] == "OK" and len(changes):
+        status["status"] = "CHANGED"
+    report_rows = pd.concat([rows, carried], ignore_index=True) if carried is not None and len(carried) else rows
     out.mkdir(parents=True, exist_ok=True)
-    val.write_report(rows, out, status)
+    val.write_report(report_rows, out, status, changes)
+    changes.to_csv(out / "changed_objects.csv", index=False)
     times = val.collector_times(rows)  # per class and collector, from the seconds in the logs (2.62.12); none for logs written before
     if len(times):
         times.to_csv(out / "collector_times.csv", index=False)
     (out / "validation_status.json").write_text(json.dumps(status, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    status["_changes"] = changes  # for summary_md; not written
     return status
+
+
+def summary_md(status: dict, limit: int = 30) -> str:
+    """The run on the workflow page: state, code version, the compared run, the changed objects, the collection errors, the classes left out."""
+    cw = status.get("compared_with") or {}
+    lines = [f"### Cross validation: {status['status']}", "",
+             f"- code {status.get('code_version') or '?'} at {str(status.get('source_commit') or '?')[:12]}; {status['rows']} rows validated",
+             f"- compared object by object with the committed run of {str(cw.get('source_commit') or '?')[:12]} ({cw.get('rows', 0)} rows): "
+             f"{status.get('changed_objects', 0)} changed" if cw else "- no committed run to compare with",
+             f"- collection errors after the retry: {status['archive_error_rows']} rows {status.get('errors_by_collector') or ''}; crashed {status['evaluation_error_rows']}"]  # fmt: skip
+    if status.get("coverage_drops"):
+        lines.append(f"- coverage below the baseline: {[(d['class'], d['baseline'], d['observed']) for d in status['coverage_drops']]}")
+    if status.get("carried_over"):
+        c = status["carried_over"]
+        lines.append(f"- **{'·'.join(x.split('|')[1] for x in c['classes'])} 빠짐** (a push run): {c['rows']} rows carried over from {str(c.get('from_source_commit') or '?')[:12]}")
+    ch = status.get("_changes")
+    if ch is not None and len(ch):
+        lines += ["", "| axis | class | truth id | change | columns | old | new |", "|---|---|---|---|---|---|---|"]
+        for _, r in ch.head(limit).iterrows():
+            lines.append(f"| {r.axis} | {r.truth_class} | {r.truth_id} | {r.change} | {r.changed_columns} | {r.old_predicted_class} / {r.old_status} | {r.new_predicted_class} / {r.new_status} |")
+        if len(ch) > limit:
+            lines.append(f"\n{len(ch) - limit} more in changed_objects.csv")
+    return "\n".join(lines) + "\n"
 
 
 def fitted_on(status: dict, predictions: Path, run_id: str = "") -> dict:
@@ -83,8 +145,17 @@ def main() -> int:
     ap.add_argument("--fitted-on-out", type=Path)
     ap.add_argument("--baseline", type=Path, help="truth/fixed/baseline_coverage.json: classified share per class measured once on the frozen list")
     ap.add_argument("--write-baseline", type=Path, help="write this run's classified shares as a baseline candidate (commit it by hand after an OK run on the frozen list)")
+    ap.add_argument("--previous", type=Path, help="the committed predictions to compare with object by object (read before --out is written)")
+    ap.add_argument("--previous-status", type=Path, help="the validation_status.json of the committed run (its source commit, the rows it carried over)")
+    ap.add_argument("--exclude", default="", help='classes this run did not validate, "axis|class" separated by spaces; their rows are carried over from --previous')
+    ap.add_argument("--summary-md", type=Path, help="write a summary of the run for the workflow page")
     a = ap.parse_args()
-    status = aggregate(a.shards, a.truth_dir, a.out, a.frozen.lower() == "true", os.environ.get("GITHUB_SHA", ""), a.baseline)
+    version = (CLS.parent / "VERSION").read_text().strip() if (CLS.parent / "VERSION").exists() else ""
+    status = aggregate(a.shards, a.truth_dir, a.out, a.frozen.lower() == "true", os.environ.get("GITHUB_SHA", ""), a.baseline, a.previous, a.previous_status,
+                       tuple(a.exclude.split()), version)  # fmt: skip
+    if a.summary_md:
+        a.summary_md.write_text(summary_md(status), encoding="utf-8")
+    status.pop("_changes", None)
     if a.write_baseline:
         val = _load(CLS / "validate_independent_truth_sets.py", "agg_validate")
         rows = pd.read_csv(a.out / "independent_truth_predictions.csv")
