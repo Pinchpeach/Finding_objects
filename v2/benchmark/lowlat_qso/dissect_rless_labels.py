@@ -51,6 +51,7 @@ VARIANTS = {"default": ("none", ""), "candidate": ("ki_pzq", "knn_imaged,prior_z
 CONE_RADIUS_ARCMIN = 4.0
 AREA_EACH = math.pi * (CONE_RADIUS_ARCMIN / 60.0) ** 2  # deg^2 per cone
 EXTENDED = D.EXTENDED
+AB_TO_VEGA_W1W2 = 0.640  # (W1 - W2)_Vega = (W1 - W2)_AB + 0.640: AB = Vega + 2.699 (W1), + 3.339 (W2) (Jarrett et al. 2011; Preprocess/units.WISE_AB)
 
 # evidence families (rule id, feature name without the "_present" flag)
 LS_MORPH_FEATURES = {"dchisq_rex_rel_log", "size_sig_log"}
@@ -187,7 +188,10 @@ def object_rows(task, arm, region, root) -> pd.DataFrame:
     lc = D.ls_columns(d, raw)
     out["ls_type"], out["z_ab"] = lc.get("ls_type"), lc.ls_z
     out["ls_r_mag"] = num(d, "std_mag__ls_r")
-    out["w1_w2"] = num(d, "ls_w1_w2_color").fillna(num(d, "wise_w1_w2_color"))
+    # W1 - W2 in the Vega system, the system of the literature thresholds (Stern et al. 2012: >= 0.8 Vega).  ``ls_w1_w2_color`` is AB (Legacy Surveys unWISE forced photometry); Vega = AB + 0.640
+    # (units.WISE_AB: 2.699 - 3.339); ``wise_w1_w2_color`` is the AllWISE Vega colour (where an AllWISE row exists).  Review of task "do": the first tables compared the AB column with 0.8.
+    out["w1_w2_ab"] = num(d, "ls_w1_w2_color")
+    out["w1_w2_vega"] = (out.w1_w2_ab + AB_TO_VEGA_W1W2).fillna(num(d, "wise_w1_w2_color"))
     out["z_w1"] = num(d, "ls_z_w1_color")
     out["allwise_w1_w2"] = num(d, "wise_w1_w2_color")
     return out
@@ -206,7 +210,7 @@ def objects(a) -> int:
     cnt = allo.groupby(["task", "arm"]).agg(cones=("region", "nunique"), objects=("object_id", "size"), qso_default=("label_default", lambda s: int((s == "QSO").sum())), qso_candidate=("label_candidate", lambda s: int((s == "QSO").sum())))
     cnt["area_deg2"] = (cnt.cones * AREA_EACH).round(3)
     cnt.to_csv(a.out / "counts_by_task_arm.csv")
-    allo[["task", "arm", "region", "object_id", "label_default", "label_candidate", "obs", "r_obs", "ls_type", "z_ab", "w1_w2"]].to_csv(a.out / "objects_all_slim.csv.gz", index=False)
+    allo[["task", "arm", "region", "object_id", "label_default", "label_candidate", "obs", "r_obs", "ls_type", "z_ab", "w1_w2_vega"]].to_csv(a.out / "objects_all_slim.csv.gz", index=False)
     print(cnt.to_string())
     RI.write_args(a, t0=t0)
     return 0
@@ -332,8 +336,8 @@ def tables(a) -> int:
                              qmag_is_1=round((g[f"qmag_{tag}"] == 1.0).mean(), 4),
                              r_observed=round(g.r_obs.mean(), 4),
                              extended=round(ext.mean(), 4), rex=round((g.ls_type == "REX").mean(), 4), psf=round((g.ls_type == "PSF").mean(), 4),
-                             median_w1_w2=round(g.w1_w2.median(), 3), w1_w2_missing=round(g.w1_w2.isna().mean(), 4),
-                             w1_w2_ge_0p8=round((g.w1_w2 >= 0.8).mean(), 4), median_z=round(g.z_ab.median(), 2),
+                             median_w1_w2_vega=round(g.w1_w2_vega.median(), 3), median_w1_w2_ab=round(g.w1_w2_ab.median(), 3), w1_w2_missing=round(g.w1_w2_vega.isna().mean(), 4),
+                             w1_w2_vega_ge_0p8_stern_of_measured=round((g.w1_w2_vega.dropna() >= 0.8).mean(), 4), median_z=round(g.z_ab.median(), 2),
                              cknn_voter=round(g[f"families_{tag}"].fillna("").str.contains("cknn").mean(), 4),
                              cknn_qso_ge_0p5=round((g[f"cknn_qso_{tag}"] >= 0.5).mean(), 4)))
     pd.DataFrame(rows).to_csv(out / "provenance_summary.csv", index=False)
@@ -380,12 +384,12 @@ def r4b(a) -> int:
             rr = raw[raw.ls_id == lid].iloc[0] if len(raw) and lid is not None and (raw.ls_id == lid).any() else None
             g = lambda c: (float(rr[c]) if rr is not None and c in rr.index and pd.notna(rr[c]) else np.nan)  # noqa: E731
             rows.append(dict(task=x.task, region=x.region, object_id=x.object_id, ra=x.ra, dec=x.dec, label_candidate=x.label_candidate, obs=x.obs, ls_type=x.ls_type, z_ab=x.z_ab,
-                             w1_w2=x.w1_w2, allwise_w1_w2=x.allwise_w1_w2, catalogs=x.catalogs, p_qso_default=x.p_qso_default, p_qso_candidate=x.p_qso_candidate,
+                             w1_w2_vega=x.w1_w2_vega, allwise_w1_w2=x.allwise_w1_w2, catalogs=x.catalogs, p_qso_default=x.p_qso_default, p_qso_candidate=x.p_qso_candidate,
                              nobs_g=g("nobs_g"), nobs_r=g("nobs_r"), nobs_i=g("nobs_i"), nobs_z=g("nobs_z"), flux_r=g("flux_r"), flux_ivar_r=g("flux_ivar_r"), maskbits=g("maskbits"),
                              brickname=(str(rr["brickname"]) if rr is not None and "brickname" in rr.index else ""), has_ps1_r=x.has_ps1_r, has_sdss_r=x.has_sdss_r, gaia_g=x.gaia_g))
     L = pd.DataFrame(rows)
     L.to_csv(a.out / "r4b_lost_control_labels.csv", index=False)
-    print(len(L), "lost control labels;  r observed (flux_ivar_r > 0):", int((L.flux_ivar_r > 0).sum()), " nobs_r == 0:", int((L.nobs_r == 0).sum()), " W1-W2 >= 0.8:", int((L.allwise_w1_w2 >= 0.8).sum()))
+    print(len(L), "lost control labels;  r observed (flux_ivar_r > 0):", int((L.flux_ivar_r > 0).sum()), " nobs_r == 0:", int((L.nobs_r == 0).sum()), " W1-W2 >= 0.8 (Vega; AllWISE):", int((L.allwise_w1_w2 >= 0.8).sum()), " (Vega; LS unWISE + 0.640 where there is a colour):", int((L.w1_w2_vega >= 0.8).sum()), " with a colour:", int(L.w1_w2_vega.notna().sum()))
     print(L.obs.value_counts().to_dict(), L.label_candidate.value_counts().to_dict())
     RI.write_args(a, t0=t0)
     return 0
