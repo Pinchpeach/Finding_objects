@@ -51,6 +51,10 @@ jobs:
           lockman 161.25 58.0 2.0
           n_200p60 200.0 60.0 2.0
           n_230p38 230.0 38.0 2.0
+          s_ngc4522 188.4155 9.1751 2.0
+          s_cosmos 150.1191 2.2058 2.0
+          s_split_180p32.30 180.0 32.30 2.0
+          s_sgc_20p33.5 20.0 33.5 2.0
           EOF
           while read -r name ra dec r; do
             [ -z "$name" ] && continue
@@ -78,7 +82,9 @@ jobs:
                   dl._query_with_retries = orig
           def fallback_only():
               orig = dl._query_with_retries
-              dl._query_with_retries = lambda run, hedge=None, **k: dl._viewer_fetch(ra, dec, r, dl.NORTH_FALLBACK_STATUS)
+              # the north fallback's rows, or in DR10 South the hedge's (2.57.0) rows: both come from the viewer
+              status = dl.HEDGE_STATUS if dl.viewer_usable(ra, dec, r) else dl.NORTH_FALLBACK_STATUS
+              dl._query_with_retries = lambda run, hedge=None, **k: dl._viewer_fetch(ra, dec, r, status)
               try:
                   return dl.fetch(ra, dec, r)
               finally:
@@ -119,6 +125,33 @@ jobs:
                   print(f"   {c:20s} max rel diff {rel.max():.3g}  n(rel > 1e-3) {int((rel > 1e-3).sum())}  NaN differs {nan}")
           if "type_a" in m:
               print(f"   type differs: {int((m.type_a.astype(str).str.strip() != m.type_b.astype(str).str.strip()).sum())}")
+          # positions in arcsec (a relative tolerance of 1e-6 on RA is ~0.5 arcsec, so the loop above cannot see them)
+          import numpy as np
+          ra1, de1 = np.radians(pd.to_numeric(m.ra_a, errors="coerce")), np.radians(pd.to_numeric(m.dec_a, errors="coerce"))
+          ra2, de2 = np.radians(pd.to_numeric(m.ra_b, errors="coerce")), np.radians(pd.to_numeric(m.dec_b, errors="coerce"))
+          h = np.sin((de2 - de1) / 2) ** 2 + np.cos(de1) * np.cos(de2) * np.sin((ra2 - ra1) / 2) ** 2
+          sep = np.degrees(2 * np.arcsin(np.sqrt(np.clip(h, 0, 1)))) * 3600.0
+          dra = (np.degrees(ra2 - ra1) * 3600.0 * np.cos(de1)).abs(); dde = (np.degrees(de2 - de1) * 3600.0).abs()
+          q = lambda s: " ".join(f"{v:.2e}" for v in np.nanquantile(s, [0.5, 0.9, 1.0]))
+          print(f"   POSITION arcsec (median p90 max): sep {q(sep)} | |dRA cos dec| {q(dra)} | |dDec| {q(dde)} | n(sep > 0.01\") {int((sep > 0.01).sum())}, n(> 0.1\") {int((sep > 0.1).sum())}")
+          for c in ("ra_ivar", "dec_ivar", "ref_epoch"):
+              if f"{c}_a" in m:
+                  x, y = pd.to_numeric(m[f"{c}_a"], errors="coerce"), pd.to_numeric(m[f"{c}_b"], errors="coerce")
+                  print(f"   {c}: equal {int((x == y).sum())} of {len(m)}; median ratio b/a {float((y / x).median()):.6g}; NaN differs {int((x.isna() != y.isna()).sum())}")
+          for k, rr in enumerate(m.assign(sep=sep).sort_values("sep", ascending=False).head(5).itertuples()):
+              print(f"   largest sep {k + 1}: ls_id {rr.k} sep {rr.sep:.4f}\" TAP ({rr.ra_a!r}, {rr.dec_a!r}) viewer ({rr.ra_b!r}, {rr.dec_b!r})")
+          pd.DataFrame({"field": name, "ls_id": m.k, "sep_arcsec": sep, "ra_tap": m.ra_a, "dec_tap": m.dec_a, "ra_viewer": m.ra_b, "dec_viewer": m.dec_b}).to_csv(f"/tmp/possep_{name}.csv", index=False)
+          # the viewer's own FITS column formats for ra/dec (first tile of the cone)
+          try:
+              import io, requests
+              from astropy.io import fits
+              ralo, rahi, declo, dechi = dl.viewer_tiles(ra, dec, r)[0]
+              resp = requests.get(dl.VIEWER_URL.format(layer=dl.VIEWER_LAYER), params={"ralo": dl._edge(ralo, -1), "rahi": dl._edge(rahi, 1), "declo": dl._edge(declo, -1), "dechi": dl._edge(dechi, 1)}, timeout=dl.VIEWER_TIMEOUT_S)
+              hd = fits.open(io.BytesIO(resp.content))[1].header
+              forms = {hd[f"TTYPE{i}"]: hd[f"TFORM{i}"] for i in range(1, hd["TFIELDS"] + 1) if hd[f"TTYPE{i}"] in ("ra", "dec", "ra_ivar", "dec_ivar", "ref_epoch")}
+              print(f"   viewer FITS formats: {forms}")
+          except Exception as exc:
+              print(f"   viewer FITS formats: not read ({exc!r})")
           PY
             echo "::endgroup::"
           done < /tmp/cones.txt
@@ -187,4 +220,28 @@ jobs:
           print(pd.DataFrame(conf).to_string(index=False))
           T = pd.DataFrame(rows)
           print(f"\n== BEGIN per_object_changes.csv ({len(T)} rows)"); print(T.to_csv(index=False), end=""); print("== END per_object_changes.csv")
+          # which Legacy Surveys rows changed their partners (association), with their position difference
+          print("\n== LS rows whose association partners differ (TAP vs viewer rows)")
+          for a in sorted(Path("/tmp/outA").iterdir()):
+              b = Path("/tmp/outB") / a.name
+              try:
+                  SA, SB = pd.read_csv(a / "source_association.csv", low_memory=False), pd.read_csv(b / "source_association.csv", low_memory=False)
+              except Exception as exc:
+                  print(f"   {a.name}: no association table ({exc!r})"); continue
+              def partners(S):
+                  S = S.copy(); S["key"] = S.catalog.astype(str) + ":" + S.catalog_object_id.astype(str)
+                  groups = S.groupby("object_id")["key"].apply(lambda s: frozenset(s))
+                  ls = S[S.catalog.astype(str).str.startswith("DESI Legacy Surveys")]
+                  return {str(r.catalog_object_id): groups[r.object_id] - {f"{r.catalog}:{r.catalog_object_id}"} for r in ls.itertuples()}
+              pa_, pb_ = partners(SA), partners(SB)
+              def poserr(S):
+                  ls = S[S.catalog.astype(str).str.startswith("DESI Legacy Surveys")]
+                  return dict(zip(ls.catalog_object_id.astype(str), pd.to_numeric(ls.poserr_arcsec, errors="coerce")))
+              ea, eb = poserr(SA), poserr(SB)
+              diff = sorted(k for k in set(pa_) | set(pb_) if pa_.get(k) != pb_.get(k))
+              pos = pd.read_csv(f"/tmp/possep_{a.name}.csv", dtype={"ls_id": str}).set_index("ls_id") if Path(f"/tmp/possep_{a.name}.csv").exists() else None
+              print(f"   {a.name}: {len(diff)} of {len(pa_)} LS rows changed partners")
+              for k in diff[:25]:
+                  s = (f"{pos.loc[k, 'sep_arcsec']:.4f}\"" if pos is not None and k in pos.index else "?")
+                  print(f"      ls_id {k} sep {s} poserr TAP {ea.get(k, float('nan')):.4f}\" viewer {eb.get(k, float('nan')):.4f}\": TAP {sorted(pa_.get(k, []))} | viewer {sorted(pb_.get(k, []))}")
           PY
