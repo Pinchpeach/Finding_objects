@@ -130,6 +130,9 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           # -f: a .gitignore in the task or on validation-data must not drop a checked file (Codex review of 2.62.28); then every file on
           # disk must be in the index, or the transfer stops
+          # no conversion on the way into the index: .git/info/attributes outranks every .gitattributes (of validation-data or of the task),
+          # so CRLF normalisation, filters (LFS), ident and encodings cannot change the checked bytes (Codex review of 2.62.28)
+          printf '* -text -filter -ident -eol -working-tree-encoding -diff -merge\n' >> .git/info/attributes
           git add -f -- "$dest"
           # compared as NUL-separated, unquoted paths: git quotes a non-ASCII name (e.g. a Korean one) unless -z (Codex review of 2.62.28)
           python3 - "$dest" <<'PY'
@@ -142,7 +145,16 @@ jobs:
               print("only on disk:", sorted(set(disk) - set(staged)))
               print("only staged:", sorted(set(staged) - set(disk)))
               sys.exit("staged files differ from the copied files")
-          print(f"{len(staged)} files staged")
+          import hashlib
+          changed = []
+          for path in staged:  # the bytes in the index are the bytes that were checked (the copy on disk is the checked source)
+              blob = subprocess.run(["git", "cat-file", "blob", ":" + path], capture_output=True, check=True).stdout
+              with open(path, "rb") as fh:
+                  if hashlib.sha256(blob).hexdigest() != hashlib.sha256(fh.read()).hexdigest():
+                      changed.append(path)
+          if changed:
+              sys.exit("the index holds other bytes than the copied files (a git conversion): " + ", ".join(changed))
+          print(f"{len(staged)} files staged, bytes identical to the copied files")
           PY
           if git diff --cached --quiet; then echo "nothing new to commit (already transferred)"; exit 0; fi
           git commit -qm "raw archive $TASK from $SHA (run ${{ github.run_id }})"

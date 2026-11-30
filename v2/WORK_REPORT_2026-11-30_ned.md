@@ -70,6 +70,7 @@
   - 대조 전에 거부한다: 심볼릭 링크(끊긴 것, 폴더 링크), 일반 파일·폴더가 아닌 것, 맨 위의 `TRANSFER.txt`(이 워크플로가 쓰는 출처 기록의 이름이라 대조한 파일을 덮어쓴다). 세 경우 모두 시험에서 멈췄다(Codex 검토).
   - 다시 옮기기에서 옛 파일 삭제를 확인했다.
   - 커밋할 때 `git add -f`로 넣고, 디스크의 파일과 색인의 파일이 같지 않으면 멈춘다. 과제나 `validation-data`의 `.gitignore`가 대조한 파일을 빠뜨리지 못한다. `*.csv`를 무시하는 `.gitignore`로 시험했다(Codex 검토).
+  - 색인에 넣을 때 바꿈이 없도록 `.git/info/attributes`(모든 `.gitattributes`보다 우선)에 `* -text -filter -ident -eol -working-tree-encoding`을 둔다. 색인의 각 blob SHA-256이 복사한 파일과 같지 않으면 멈춘다. CRLF CSV와 `*.csv text eol=lf`로 시험했다. 덮어쓰기가 있으면 CRLF 그대로 커밋되고, 없으면 대조가 멈춘다(Codex 검토). 비ASCII 이름(`측정.csv`)은 NUL 구분 경로로 비교한다.
 
 ## 5. 잠금 파일 검토 (검토 세션 질문, 비용과 함께; 이 판에서는 넣지 않음)
 
