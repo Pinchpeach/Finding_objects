@@ -19,6 +19,34 @@ MIN_SPLIT = 50  # the batch is halved down to this many positions
 # run() keeps the XMatch meaning (a white dwarf moving 0.5"/yr is 8" apart
 # between the two epochs; 59 of 290 LAMOST WD matches move > 1").
 EPOCH_MARGIN_ARCSEC = 10.0
+# CDS XMatch has no mirror and, when cdsxmatch.u-strasbg.fr does not accept connections, the operating system's connect timeout decided how long
+# the query waited: 135 s in each of the three crossmatches of the WD HR-gates run of 2026-11-28 (46119429444; 07:03:59 -> 07:06:14, ConnectTimeout
+# of the table-name request ``action=getVizieRTableNames``), 6.75 of its 90 minutes, before the VizieR fallback started.  astroquery sends that
+# request without a timeout and the cross-match itself with conf.timeout (300 s, read), so the connect limit is set on its HTTP session for every
+# request of the query: a healthy server connects in well under a second, as the VizieR mirrors (Get_data/throttle.py CONNECT_TIMEOUT_S, 2.44.0);
+# the read timeout each request asked for is kept.  2.62.12.
+XMATCH_CONNECT_S = 10.0
+
+
+def _query_xmatch(xmatch, **kwargs):
+    """``xmatch.query(**kwargs)`` with every HTTP request of the query limited to XMATCH_CONNECT_S for the connection (its read timeout kept)."""
+    session = getattr(xmatch, "_session", None)
+    if session is None:  # an astroquery without a session attribute: as before
+        return xmatch.query(**kwargs)
+    send, own = session.request, vars(session).get("request")
+
+    def request(method, url, *a, timeout=None, **k):
+        read = timeout[1] if isinstance(timeout, tuple) else timeout
+        return send(method, url, *a, timeout=(XMATCH_CONNECT_S, read), **k)
+
+    session.request = request
+    try:
+        return xmatch.query(**kwargs)
+    finally:  # the session as it was: its class method, or an instance attribute it already had
+        if own is None:
+            del session.request
+        else:
+            session.request = own
 
 
 def _unreadable_answer(e: Exception) -> bool:
@@ -131,7 +159,8 @@ def run(truth_path: Path, out: Path, max_sep_arcsec: float = 2.0, min_matches: i
         raise KeyError(f"truth missing {sorted(req-set(truth.columns))}")
     upload = truth[["benchmark_id", "ra", "dec"]].rename(columns={"ra": "truth_ra", "dec": "truth_dec"})
     try:
-        xm = XMatch.query(
+        xm = _query_xmatch(
+            XMatch,
             cat1=Table.from_pandas(upload),
             cat2="vizier:I/355/gaiadr3",
             max_distance=max_sep_arcsec * u.arcsec,

@@ -145,3 +145,52 @@ def test_the_pipeline_with_the_switch_equals_the_default_run_in_every_other_colu
     assert (tmp_path / "a" / "source_association.csv").read_bytes() == (tmp_path / "b" / "source_association.csv").read_bytes()
     s = pd.read_csv(tmp_path / "b" / "objects_summary.csv")
     assert "position_source" in s and "position_source" not in pd.read_csv(tmp_path / "a" / "objects_summary.csv")
+
+
+def test_the_shift_of_an_object_across_ra_zero_is_its_true_distance(monkeypatch):
+    """2.62.13 review: the RA difference was not wrapped, so a member at 359.99995 deg and an anchor at 0.00005 deg gave a shift of 1.28e6''."""
+    monkeypatch.setenv(OP.ENV, "best")
+    assoc = frame(det("AllWISE", 0.00005, 10.0, 0.3, 6.1, did="w"), det("Gaia DR3", 359.99995, 10.0, 0.01, 0.4, did="g", epoch=2016.0))
+    new = OP.apply(pd.DataFrame({"object_id": ["OBJ1"], "ra": [0.00005], "dec": [10.0]}), assoc)
+    assert new.ra.iloc[0] == 359.99995 and new.position_source.iloc[0] == "Gaia DR3"
+    assert new.position_shift_arcsec.iloc[0] == pytest.approx(0.0001 * np.cos(np.radians(10.0)) * 3600.0, rel=1e-6)  # 0.354''
+
+
+def test_the_association_metrics_do_not_see_the_printed_position(monkeypatch):
+    """2.62.13 review: METRICS.md's association metrics (right_object, wrong_object, unidentified, shared, displaced, shifted_any_pct) are read from the Stage 1 table, which
+    the switch must leave alone; the label readings pick / exists and the fragment count read the printed ra / dec and DO move (METRICS.md 6)."""
+    spec = importlib.util.spec_from_file_location("measure_association_op", V2 / "benchmark" / "association_truth" / "measure_association.py")
+    MA = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(V2 / "benchmark" / "association_truth"))
+    spec.loader.exec_module(MA)
+    arc = 1.0 / 3600.0
+
+    def row(d, cat, ra, status):
+        return dict(detection_id=d, catalog=cat, object_id="OBJ1", ra=ra, dec=2.0, object_ra=150.0, object_dec=2.0, association_status=status, normalized_separation=0.5,
+                    association_confidence=0.9, likelihood_ratio=10.0, lr_sum_candidates=10.0, poserr_arcsec=0.5 if cat == "AllWISE" else 0.05,
+                    psf_fwhm_arcsec=6.1 if cat == "AllWISE" else 1.2, combined_sigma_arcsec=1.0, source_density_arcsec2=1e-3, candidate_count=1, catalog_object_id=d)
+
+    assoc = pd.DataFrame([row("w", "AllWISE", 150.0, "new"), row("ls", "DESI Legacy Surveys DR10", 150.0 + 0.4 * arc, "matched")])
+    truth = pd.DataFrame(dict(ra=[150.0 + 0.4 * arc], dec=[2.0], HSCimagAuto=[21.0], FIRACCH1=[10.0], FUVISTAKs=[np.nan], FCFHTu=[np.nan]))
+    before = assoc.copy(deep=True)
+    m_anchor = MA.measure_field(assoc, truth)
+    monkeypatch.setenv(OP.ENV, "best")
+    printed = OP.apply(pd.DataFrame({"object_id": ["OBJ1"], "ra": [150.0], "dec": [2.0]}), assoc)
+    assert printed.position_source.iloc[0] == "DESI Legacy Surveys DR10" and printed.position_shift_arcsec.iloc[0] > 0.3  # the printed position moved
+    pd.testing.assert_frame_equal(assoc, before)  # the Stage 1 table is not touched
+    m_best = MA.measure_field(assoc, truth)
+    keys = ("rows", "correct", "false", "unknown", "missed", "rightly_alone", "alone_identified", "alone_wrong", "alone_unidentified", "shared", "displaced")
+    assert {k: m_best["AllWISE"].get(k) for k in keys} == {k: m_anchor["AllWISE"].get(k) for k in keys}
+
+
+def test_the_per_field_workers_stop_on_a_failure_before_deleting_their_work(tmp_path):
+    """Codex review of 2.62.13: ``bash -c`` workers do not inherit ``set -e``; a failed pipeline still deleted its work folders and the run wrote ``done``."""
+    import subprocess
+
+    text = (V2 / "benchmark" / "object_position" / "run_pipeline_both.sh").read_text()
+    line = next(l for l in text.splitlines() if "xargs" in l and "run_one" in l)
+    assert "bash -e -c" in line
+    # the behaviour: a worker whose first command fails does not reach its cleanup, and xargs reports the failure
+    probe = 'f() { false; touch "$1/cleaned"; }; export -f f; echo x | xargs -I{} bash -e -c "f ' + str(tmp_path) + '"'
+    r = subprocess.run(["bash", "-c", probe], capture_output=True)
+    assert r.returncode != 0 and not (tmp_path / "cleaned").exists()

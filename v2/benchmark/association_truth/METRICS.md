@@ -68,7 +68,7 @@
 6. **변형을 비교하는 열(변화 `d_*`, 짝지은 구간, 교환표, 결정표)은 앵커 무관 읽기로만 만든다**(2.62.14). `matched`·`correct`·`false`·`unknown`·`missed`·`rightly_alone`·`alone_*`와 그것으로 만든 비율(`false_pct_of_matched_known`, `missed_pct`, 옛 `shifted_false_pct`, 붙은 행의 교환표)은 측정이 내는 **원래 개수(수준) 열**로만 남고, 그것들의 변화나 비율이 다른 역할로 나오면 이름 끝에 `_legacy`를 붙인다(`d_correct_legacy`, `missed_pct_legacy`, `assoc_cal9_AllWISE_false_missed_pct_legacy`). `metric_names.py`가 이 규칙을 가지고 있고, 변형을 비교하는 도구(`compare_variants.py`, `right_object_recount.py`, `summarize_native_error_variants.py`, `outside_cosmos_summary.py`, `decision_table_combos.py`)가 자기 출력에 `metric_names.check`를 돌려 어기면 멈춘다. `test_metric_names.py`가 도구마다 합성 입력으로 이를 확인하고, 이 문서의 표와 모듈의 분류가 같은지도 본다. 이름에 `anchored_by_`가 붙은 열은 앵커 그 자체의 서술이다(위 표).
 7. **행 단위 읽기**: `measure_association.py`의 `rows_<v>.csv.gz`는 2.62.14부터 행마다 `own_read`(`right_object` / `wrong_object` / `unidentified`: 행이 속한 객체의 읽기, 붙었든 아니든), `shared`, `displaced`(0/1)를 가진다. `compare_variants.py`의 `rates.csv`, `exchange.csv`(세 클래스 사이의 이동 `<from>_to_<to>`, `shared_added` / `shared_removed`, `displaced_added` / `displaced_removed`, 다섯 읽기의 순변화 `d_*`), `paired.csv`(%p와 영역 부트스트랩 95 % 구간)가 이 열로 만들어진다. 이 열이 없는 옛 측정은 `*_legacy.csv`만 내고, 새 표 이름을 흉내 내지 않는다.
 8. **불변성 시험**: 다섯 읽기 각각에 대해 `test_association_metric_invariance.py`가 합성 장면(AllWISE 행 6개, 다섯 읽기가 모두 0이 아닌 값을 갖는 구성)에서 (가) 구성은 같고 앵커만 바뀌는 경우, (나) 구성은 같고 행 순서만 섞인 경우(5가지), (다) 출력 좌표만 바뀌는 경우(`object_ra` / `object_dec`와 `V2_OBJECT_POSITION=best`가 더하는 열; 5가지)에 값이 같음을 확인한다(15개 시험). 옛 앵커 위치 규칙(2.62.10 이전의 T(O))으로 되돌리면 이 시험이 깨지는 것을 확인했다. 통제로, 같은 장면에서 `correct`와 `matched`는 앵커만 바뀌어도 움직인다.
-9. **출력 좌표가 다른 두 실행은 `pick`·`exists`로 비교하지 않는다**(2026-11-30). `V2_OBJECT_POSITION=best`는 `ra`·`dec`만 바꾸고 라벨은 바꾸지 않는데(26개 영역 253,818행 중 0개), 정답 쪽 `pick`은 +661, `exists`는 +2,680이 움직인다(`object_position/results_2026-11-28/`). 이 읽기들은 "1.5″·0.5″ 안에 어느 객체가 있는가"를 보므로 위치에 반응한다. 출력 좌표가 다른 두 실행의 라벨 차이는 `exists_both_near`(클래스만)로만 읽는다. 반대로 연관 지표(`right_object`, `wrong_object`, `unidentified`, `shared`, `displaced`, `shifted_any_pct`)는 1단계 표만 입력으로 받고, `V2_OBJECT_POSITION=best`를 켠 실제 파이프라인의 `source_association.csv`가 끈 것과 바이트 단위로 같음을 시험이 고정한다(`test_object_position.py`).
+9. **출력 좌표가 다른 두 실행은 `pick`·`exists`로 비교하지 않는다**(2026-11-30; 6절이 읽기별 표와 규칙을 가진다): `V2_OBJECT_POSITION=best`는 `ra`·`dec`만 바꾸고 라벨은 바꾸지 않지만(26개 영역 253,818행 중 0개) 정답 쪽 `pick` +661, `exists` +2,680이 움직인다(`object_position/results_2026-11-28/`). 연관 지표 다섯 개와 `shifted_any_pct`는 1단계 표만 입력으로 받고, `V2_OBJECT_POSITION=best`를 켠 실제 파이프라인의 `source_association.csv`가 끈 것과 바이트 단위로 같음을 `test_object_position.py`가 고정한다.
 
 ## 5. 정의가 바뀌면 같은 변형이 어떻게 달라 보이는가 (깊은 COSMOS 26개 영역 실측, `results_2026-11-28d/`, AllWISE 기본값 대비; **고친 T(O) 규칙(1절)으로 다시 잰 값**, 괄호는 앵커 위치 규칙으로 쟀던 폐기된 값 = `results_2026-11-28d/provisional_anchor_T/`)
 
@@ -84,3 +84,17 @@
 * `correct`는 **양쪽으로** 속는다: 앵커가 바뀌면 이득이 없는데 늘고(`floored`), 같은 원천의 조각이 합쳐져 이득인데 거의 안 는다(`file` → 기본값 `correct` +3, `same,nearest`는 79 % 재라벨).
 * 옛 도구(`association_ambiguity`, 2.61.8)의 `missed_pct`(−1.17 / −1.04 %p)는 분모가 안 붙은 행이고, `measure_association.py`의 `missed_pct_of_expected`는 분모가 기대 짝이 있는 행이다. 같은 `same_nearest`(확인 17)가 −0.62 %p(AllWISE) / −2.20 %p(GALEX)가 된다. 비율 옆에 분모를 적는다.
 * 새 연결의 일부가 `unidentified`이면 `correct` 증가와 `missed` 감소가 같지 않다(`same_nearest` GALEX 확인 17: 붙은 행 +43 = 정답 +32, `unknown` +9, 기대 짝 없는 행 +3, 틀린 연결 −1; 이 줄은 앵커 위치 규칙의 값이라 `correct`는 +29로 바뀌었으나 구조는 같다).
+
+## 6. 출력 좌표를 바꾸는 변형 (`V2_OBJECT_POSITION=best`, 2.62.13 검토)
+
+출력 좌표 스위치는 1단계의 표(`source_association.csv`)를 건드리지 않고, 최종 표(`classified_objects.csv`, `objects_summary.csv`)의 `ra`·`dec`만 바꾼다(`object_position.py`). 그래서 이 문서의 지표는 둘로 나뉜다.
+
+| 무엇을 읽나 | 지표 | 출력 좌표가 바뀌면 |
+|---|---|---|
+| 1단계 표(`measure_field`) | `right_object`, `wrong_object`, `unidentified`, `shared`, `displaced`, `shifted_any_pct`, 병합, 그리고 참고 열 전부 | **그대로**(`test_object_position.py`의 `test_the_association_metrics_do_not_see_the_printed_position`) |
+| 최종 표의 `ra`·`dec` | `pick`, `exists`, `every`, `exists_both_near`, 조각(`fragments`, `objects_summary.csv`), 위치 잔차 | **움직인다**: 깊은 COSMOS 26개 영역에서 `pick` +661, `exists` +2,680, 라벨은 0개 바뀜(`WORK_REPORT_2026-11-28g.md`) |
+
+규칙:
+1. `best`를 켠 실행과 끈 실행은 **`pick`·`exists`·`every`·조각으로 비교하지 않는다.** 그 차이는 정답 원천 근처에 객체가 오고 가는 것(위치의 효과)이지 라벨의 효과가 아니다.
+2. 라벨 효과는 `exists_both_near`로 보고, 위치 효과는 위치 잔차로 본다.
+3. 연관 변형을 비교할 때는 두 실행의 출력 좌표 모드가 같아야 한다(둘 다 `anchor` 또는 둘 다 `best`). 그래야 위 둘째 줄의 읽기가 연관의 효과만 담는다.

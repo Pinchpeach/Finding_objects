@@ -17,6 +17,9 @@ run on the anchor position, so the labels, the probabilities and the object set 
                                 at that member's epoch, and no proper-motion propagation to a common epoch (the anchor has the same limit)
     position_shift_arcsec       the distance between the two positions
 
+``separation_arcmin`` (and the cone cut) stays the distance of the ANCHOR position from the search centre: with ``best`` the printed position can differ from it by up to
+``position_shift_arcsec``, so an object near the edge of the cone can be printed just outside the radius (deep COSMOS: 99th percentile of the shift 1.36'' = 0.023').
+
 Ties of the effective error are broken by the measured error under the floor (``poserr_arcsec``, unfloored: the floor PSF / 6 is a guess and often the same for several optical
 catalogues), then by ``TIE_PRIORITY`` (astrometric quality of the catalogue, Gaia first), the catalogue name and the detection id, so the result does not depend on the order of the rows.
 (The first version broke ties by the priority alone: 3.24 % of the clean objects beyond 0.5'' of their COSMOS2020 source against 3.16 % with the measured error first, WORK_REPORT_2026-11-28g.md.)
@@ -124,7 +127,8 @@ def apply(out: pd.DataFrame, assoc: pd.DataFrame) -> pd.DataFrame:
     have = b["ra"].notna().to_numpy()
     ra = np.where(have, b["ra"].to_numpy(float), pd.to_numeric(out["ra"], errors="coerce").to_numpy(float))
     dec = np.where(have, b["dec"].to_numpy(float), pd.to_numeric(out["dec"], errors="coerce").to_numpy(float))
-    dra = (ra - pd.to_numeric(out["ra_anchor"], errors="coerce").to_numpy(float)) * np.cos(np.radians(dec))
+    # the RA difference wrapped into [-180, 180): a member at 359.99995 deg and an anchor at 0.00005 deg are 0.35'' apart, not 360 deg (2.62.13 review)
+    dra = ((ra - pd.to_numeric(out["ra_anchor"], errors="coerce").to_numpy(float) + 180.0) % 360.0 - 180.0) * np.cos(np.radians(dec))
     ddec = dec - pd.to_numeric(out["dec_anchor"], errors="coerce").to_numpy(float)
     out["ra"], out["dec"] = ra, dec
     out["position_source"] = np.where(have, b["source"].to_numpy(object), None)

@@ -26,5 +26,7 @@ run_one() { # run_one FIELD
   rm -rf "$W/anchor/$f" "$W/best/$f"
 }
 export -f run_one; export R W O T HERE V2
-ls "$R" | grep '^deep_cosmos_' | xargs -P "$P" -I{} bash -c "run_one {}"
+# each worker with -e (Codex review of 2.62.13): a failed pipeline or measurement stops that worker before its work folders are deleted, xargs then exits non zero and the
+# set -e above stops the run before "done", instead of an aggregate that silently lacks the failed fields
+ls "$R" | grep '^deep_cosmos_' | xargs -P "$P" -I{} bash -e -c "run_one {}"
 echo done > "$O/done"

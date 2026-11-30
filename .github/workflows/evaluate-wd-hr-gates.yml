@@ -21,7 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     # 90 (2.53.0): with CDS XMatch down the VizieR fallback needs ~45 min for
     # the 9,999-object mixed set alone (run 43422061539 stopped at 9,500)
-    timeout-minutes: 90
+    # 150 (2.62.12, WORK_REPORT_2026-11-28_vizier_batch.md): with Strasbourg answering 404 too, every Gaia batch goes to IDIA. Runs 46108906185 and
+    # 46119429444 (2026-11-28) were cancelled at 90 min with the mixed set at 7,000 and 8,000 of 9,999: IDIA answered 500 positions at 2.0-2.4
+    # per second, so the three sets need 85-105 min (1,000 + 1,000 + 9,999 positions), the evaluation a few more.  150 leaves ~45 % for a slower day.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
