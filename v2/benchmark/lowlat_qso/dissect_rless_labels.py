@@ -405,7 +405,12 @@ VARIANT_SPECS = {
     "kr_pz_rc": ("none", "knn_robserved,prior_z,rchain_clean", "robserved"),
     "cand_rc": ("ki_pzq", "knn_imaged,prior_z_qso,rchain_clean", ""),
     "emu_imaged": ("none", "knn_imaged,prior_z_qso", "imaged"),
+    # added after the first calibration (PREREG_RLESS_VARIANTS addendum 1): the r stand-in with the control-brick colour offset
+    "pzr_rc": ("none", "prior_zr,rchain_clean", ""),
+    "ki_pzr_rc": ("ki_pzq", "knn_imaged,prior_zr,rchain_clean", ""),
+    "kr_pzr_rc": ("none", "knn_robserved,prior_zr,rchain_clean", "robserved"),
 }
+FIRST_LIST = ("default", "candidate", "pz", "pz_rc", "rc", "hold", "hold_ls", "ki_pz_rc", "kr_pz_rc", "cand_rc", "emu_imaged")
 Z_LIMIT = 22.7  # R2 / R3 of PREREG_RLESS_DENSITY (r < 23 -> z_AB < 22.7 with r - z = 0.3)
 LITERATURE_U = 304.0  # deg^-2 to r < 23 (Palanque-Delabrouille et al. 2016, Sect. 6)
 REX_BINS = ((21.5, 22.0), (22.0, 22.7))
@@ -428,13 +433,14 @@ def _drop_cknn(ev_json, silence: bool):
 def variant_job(job):
     import table_io  # noqa: E402
 
-    task, arm, region, root = job
-    base = {b: D.read_classified(Path(root) / "var" / b / region) for b in {v[0] for v in VARIANT_SPECS.values()}}
+    task, arm, region, root, names = job
+    base = {b: D.read_classified(Path(root) / "var" / b / region) for b in {VARIANT_SPECS[n][0] for n in names}}
     tmp = Path("/dev/shm/rless_cause")
     tmp.mkdir(exist_ok=True)
     ev_path, out_path = tmp / f"vev_{os.getpid()}.csv", tmp / f"vout_{os.getpid()}.csv"
     cols = {}
-    for name, (b, tokens, cknn) in VARIANT_SPECS.items():
+    for name in names:
+        b, tokens, cknn = VARIANT_SPECS[name]
         df = base[b]
         ev = df.drop(columns=[c for c in STAGE5_COLUMNS if c in df.columns])
         if cknn:
@@ -460,14 +466,16 @@ def variants(a) -> int:
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
     cones = cone_list(a)
-    jobs = [(r.task, r.arm, r.region, r.root) for r in cones.itertuples()]
+    names = ["default"] + [n for n in (a.only or [n for n in FIRST_LIST if n != "default"]) if n != "default"]
+    jobs = [(r.task, r.arm, r.region, r.root, names) for r in cones.itertuples()]
     with ProcessPoolExecutor(max_workers=a.jobs, initializer=_init_worker, initargs=("",)) as pool:
         parts = list(pool.map(variant_job, jobs))
     L = pd.concat(parts, ignore_index=True)
-    L.to_csv(a.out / "variant_labels.csv.gz", index=False)
+    L.to_csv(a.out / ("variant_labels.csv.gz" if not a.only else "variant_labels_added.csv.gz"), index=False)
     d = L["default"]
-    print(f"{len(L)} independent objects; labels that differ from the default: " + ", ".join(f"{v}={int((L[v] != d).sum())}" for v in VARIANT_SPECS if v != "default"))
-    print(f"emulation check: emu_imaged equals candidate for {(L.emu_imaged == L.candidate).mean():.5f} of the objects ({int((L.emu_imaged != L.candidate).sum())} differ)")
+    print(f"{len(L)} independent objects; labels that differ from the default: " + ", ".join(f"{v}={int((L[v] != d).sum())}" for v in names if v != "default"))
+    if "emu_imaged" in L and "candidate" in L:
+        print(f"emulation check: emu_imaged equals candidate for {(L.emu_imaged == L.candidate).mean():.5f} of the objects ({int((L.emu_imaged != L.candidate).sum())} differ)")
     RI.write_args(a, t0=t0)
     return 0
 
@@ -486,11 +494,18 @@ def vtables(a) -> int:
     t0 = RI.start()
     L = pd.read_csv(a.out / "variant_labels.csv.gz", low_memory=False)
     L["object_id"] = L.object_id.astype(str)
+    for extra in a.extra_labels or []:
+        E = pd.read_csv(extra, low_memory=False)
+        E["object_id"] = E.object_id.astype(str)
+        assert (E.default.to_numpy() == L.default.to_numpy()).all() and (E.object_id.to_numpy() == L.object_id.to_numpy()).all(), "the extra labels are not of the same objects / default"
+        for c in E.columns:
+            if c not in L.columns:
+                L[c] = E[c].to_numpy()
     S = _slim(a)
     X = L.merge(S, on=["task", "arm", "region", "object_id"], how="left")
     assert X.z_ab.notna().sum() > 0.8 * len(X), "the slim tables do not match the labels"
     cones = X.groupby(["task", "arm"]).region.nunique()
-    names = list(VARIANT_SPECS)
+    names = [n for n in VARIANT_SPECS if n in X.columns]
     r_obs = X.ivar_r > 0
     rows, comp = [], []
     for task, g in X.groupby("task"):
@@ -611,6 +626,9 @@ def main() -> int:
         p.add_argument("--out", type=Path, required=True)
         if name == "vtables":
             p.add_argument("--slim", nargs="+", required=True, help="NAME=results directory holding objects_slim.csv.gz (z_AB, LS type, ivar_r of the committed density tables)")
+            p.add_argument("--extra-labels", nargs="*", default=[], help="further variant_labels files of the same objects (the variants added after the first calibration)")
+        if name == "variants":
+            p.add_argument("--only", nargs="*", default=None, help="run only these variants (and the default), write variant_labels_added.csv.gz")
         if name == "third":
             p.add_argument("--arms", type=Path, required=True)
             p.add_argument("--scratch", type=Path, required=True)
