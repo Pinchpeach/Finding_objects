@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "commit": "e23a541cf870bd8537174c89d6da27d311867586",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T07:35:12Z",
+  "finished_utc": "2026-11-30T07:35:13Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "benchmark/giants/build_calibration.py",
+    "--out",
+    "benchmark/giants/calibration"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

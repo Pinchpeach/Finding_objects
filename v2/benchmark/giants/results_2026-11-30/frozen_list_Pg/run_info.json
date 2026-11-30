@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "commit": "61f83b8343d4cdf0fe020ff5b94bdc1bf0a448f3",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 3,
+  "env": {
+    "V2_GIANT_EVIDENCE": "teff_colour_guarded"
+  },
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T16:09:32Z",
+  "finished_utc": "2026-11-30T16:09:32Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/giants/prod/rows.csv.gz",
+      "kind": "file",
+      "sha256": "3f1c83abbb2c51ff0e7d6d743af3974d4a21afc7d3fbbe2ec24aa287bbca8f82",
+      "size": 537468
+    },
+    {
+      "path": "../../Classifier/validation/independent_truth/independent_truth_predictions.csv",
+      "kind": "file",
+      "sha256": "49a345940ceaec28b1dcf20fb1b7546526b17ac4066b8ea67eb705e61231fa31",
+      "size": 786987
+    }
+  ],
+  "argv": [
+    "diagnose_rows.py",
+    "--rows",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/giants/prod/rows.csv.gz",
+    "--baseline",
+    "../../Classifier/validation/independent_truth/independent_truth_predictions.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/giants/diag_prod_guarded",
+    "--label",
+    "Pg"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

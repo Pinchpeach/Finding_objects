@@ -1,0 +1,11 @@
+variant,set,truth_group,subset,n,named_giant,share
+teff_colour_guarded,apogee,DWARF,all,2910,8,0.0027
+teff_colour_guarded,apogee,HOT_GIANT,all,27,0,0.0
+teff_colour_guarded,apogee,RG,all,4854,4209,0.8671
+teff_colour_guarded,apogee,SUBGIANT,all,152,72,0.4737
+teff_colour_guarded,suh,AGB_C,all,3575,319,0.0892
+teff_colour_guarded,suh,AGB_O,all,5301,0,0.0
+teff_colour_guarded,apogee,DWARF,matched,779,6,0.0077
+teff_colour_guarded,apogee,HOT_GIANT,matched,3,0,0.0
+teff_colour_guarded,apogee,RG,matched,4026,3615,0.8979
+teff_colour_guarded,apogee,SUBGIANT,matched,75,33,0.44
