@@ -704,6 +704,9 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
         lowlat_hold = LOWLAT.exempt_spectroscopic(lowlat_hold, [_spectroscopic_qso(items) for items in item_lists])
     if LOWLAT.lit_keep():  # 2.62.4: a NED / SIMBAD physical type QSO is not held back (V2_LOWLAT_QSO=lit_keep)
         lowlat_hold = LOWLAT.exempt_literature(lowlat_hold, [_literature_qso(items) for items in item_lists])
+    if QSO_OPT.rless_hold_on():  # V2_LS_BANDS=hold_rless / hold_rless_ls (task "do"): a QSO label needs an r-band measurement; a spectrum or a NED / SIMBAD physical type is exempt
+        rless = QSO_OPT.rless_hold_details(df)
+        lowlat_hold = [a or ("" if (b and (_spectroscopic_qso(items) or _literature_qso(items))) else b) for a, b, items in zip(lowlat_hold, rless, item_lists)]
     ll_held = np.array([bool(x) for x in lowlat_hold], dtype=bool)
     # Bright clean 2MASS point sources (2.41.0, nir_star.py): where the
     # evidence is absent or conflicting with STAR among it, the sky counts
@@ -937,7 +940,7 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
     # Faint quasar candidates (2.57.0, qso_options.faint_candidates): next to a label that is not QSO
     sec, why = QSO_OPT.faint_candidates(df, labels, np.asarray(result_columns["p_qso"], dtype=float), sec, why)
     # QSO readings the low-latitude switches held back (2.61.3 review): visible as a reading with its reason, not only as UNKNOWN
-    if LOWLAT.label_switches_on():
+    if LOWLAT.label_switches_on() or QSO_OPT.rless_hold_on():
         sec, why, held = LOWLAT.held_readings(lowlat_hold, labels, statuses, best_candidates, sec, why)
         result_columns[LOWLAT.HOLD_COLUMN] = held
     result_columns["secondary_class"] = sec
