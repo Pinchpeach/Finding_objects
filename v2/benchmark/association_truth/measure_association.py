@@ -248,10 +248,17 @@ def measure_field(assoc: pd.DataFrame, truth: pd.DataFrame, shifted_from: pd.Dat
             #   shared    the row's own object holds an acceptable counterpart that another object holds too: one truth source in two objects (a fragment; what same,nearest merges)
             #   displaced the row's own object holds none, but another object does (the row sits in the wrong object while the right one exists)
             mine = T.get(own, set()) & acc_set
+            row_shared = row_displaced = 0
             if mine:
-                rec["shared"] += int(any(by_truth.get(k, set()) - {own} for k in mine))
+                row_shared = int(any(by_truth.get(k, set()) - {own} for k in mine))
             else:
-                rec["displaced"] += int(bool(holders - {own}))
+                row_displaced = int(bool(holders - {own}))
+            rec["shared"] += row_shared
+            rec["displaced"] += row_displaced
+            # 2.62.14: the same reading per row, so that a variant comparison over rows (compare_variants.py: exchange table, paired intervals) is made of anchor independent
+            # classes too: own_read = right_object / wrong_object / unidentified is the test of the object the row sits in (joined or not), shared / displaced as above
+            own_ids_row = T.get(own, set())
+            own_read = "right_object" if own_ids_row & acc_set else "wrong_object" if own_ids_row else "unidentified"
             if m:
                 ids = T.get(r.object_id, set())
                 if not ids:
@@ -308,7 +315,7 @@ def measure_field(assoc: pd.DataFrame, truth: pd.DataFrame, shifted_from: pd.Dat
                                sigma=r.combined_sigma_arcsec if m else np.nan, density=r.source_density_arcsec2,
                                cand=r.candidate_count, field_row=r.detection_id, lr=getattr(r, 'likelihood_ratio', np.nan),
                                lr_sum=getattr(r, 'lr_sum_candidates', np.nan), ra=r.ra, dec=r.dec, status=r.association_status,
-                               blocked=blocked, blocker_sep=bsep))  # fmt: skip
+                               blocked=blocked, blocker_sep=bsep, own_read=own_read, shared=row_shared, displaced=row_displaced))  # fmt: skip
         out[cat] = rec
     # merges
     merges1 = merges2 = 0

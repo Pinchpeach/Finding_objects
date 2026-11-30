@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "commit": "df8e8f59c74d8b4310b83cee5437c61c4221e046",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 13,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T04:56:15Z",
+  "finished_utc": "2026-11-30T04:56:16Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "results_2026-11-30/inputs",
+      "kind": "directory",
+      "sha256": "51a98111c53e8d0b014074982f0c61c476b4e9cedc7d29c793ee19c6e6abe4c4",
+      "n_files": 27,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "results_2026-11-30/assoc",
+      "kind": "directory",
+      "sha256": "b79ae1629a19b0e0befacf4cfb5001c4a16da9714a51cbdaad1e547350b8415c",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "results_2026-11-30/recount",
+      "kind": "directory",
+      "sha256": "1df3a0a28a90749a1fd354725067f95092ad8c081f2955a06f090df2b635636c",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "../object_position/results_2026-11-28",
+      "kind": "directory",
+      "sha256": "0988899bb3ab6165a53d255538433b5487f7254b484ca8dedd096c3de7d35408",
+      "n_files": 15,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "decision_table_combos.py",
+    "--inputs",
+    "results_2026-11-30/inputs",
+    "--assoc",
+    "results_2026-11-30/assoc",
+    "--recount",
+    "results_2026-11-30/recount",
+    "--position",
+    "../object_position/results_2026-11-28",
+    "--out",
+    "results_2026-11-30/decision_table.csv"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}
