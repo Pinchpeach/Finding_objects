@@ -1,0 +1,161 @@
+name: Transfer raw data to validation-data
+
+# 2.62.28 (review session, 2026-11-30): a work session can push only to its own branch, and the raw data of its measurements (tens of MB)
+# do not belong on main.  It puts them in ONE separate commit under v2/benchmark/_raw_transfer/<task>/ (each file < 100 MB) with a README
+# (or SHA256SUMS) that lists the SHA-256 of every file.  This workflow copies exactly that folder of exactly that commit to the
+# validation-data branch (raw_archive/<task>/), as the other data workflows do (.github/scripts/push_with_retry.sh), after checking every
+# file against its listed SHA-256; any file without a listed hash, or with a different one, stops the transfer.  The main merge leaves
+# v2/benchmark/_raw_transfer/ out.  Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "full 40-character commit SHA that holds v2/benchmark/_raw_transfer/<task>/"
+        required: true
+      task:
+        description: "task folder name under v2/benchmark/_raw_transfer/ (letters, digits, _ and - only)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: transfer-raw-to-validation-data
+  cancel-in-progress: false
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the inputs
+        env:
+          SHA: ${{ inputs.sha }}
+          TASK: ${{ inputs.task }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full 40-character lowercase commit SHA"; exit 1; }
+          [[ "$TASK" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || { echo "task must match [A-Za-z0-9_-]{1,64} (no path separators)"; exit 1; }
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          path: src
+          fetch-depth: 1
+          sparse-checkout: v2/benchmark/_raw_transfer/${{ inputs.task }}
+          sparse-checkout-cone-mode: false
+      - name: The folder of the commit
+        env:
+          TASK: ${{ inputs.task }}
+        run: |
+          d="src/v2/benchmark/_raw_transfer/$TASK"
+          [ -d "$d" ] && [ -n "$(ls -A "$d")" ] || { echo "no files under v2/benchmark/_raw_transfer/$TASK/ in this commit"; exit 1; }
+          find "$d" -type f | sort
+      - name: Check every file against its listed SHA-256
+        env:
+          TASK: ${{ inputs.task }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, sys
+          from pathlib import Path
+          d = Path("src/v2/benchmark/_raw_transfer") / os.environ["TASK"]
+          MANIFESTS = ("SHA256SUMS", "README.md", "README.txt", "README")
+          # Refused before any check (Codex review of 2.62.28): a symbolic link (a dangling one is not a file and a linked folder is not walked,
+          # yet both would be copied), anything that is neither a regular file nor a folder, and a root TRANSFER.txt (the name of the
+          # provenance note this workflow writes, which would replace the checked file)
+          refused = [str(x.relative_to(d)) + (" (symbolic link)" if x.is_symlink() else " (not a regular file or folder)")
+                     for x in sorted(d.rglob("*")) if x.is_symlink() or not (x.is_file() or x.is_dir())]
+          if (d / "TRANSFER.txt").exists() or (d / "TRANSFER.txt").is_symlink():
+              refused.append("TRANSFER.txt (reserved for the provenance note of this workflow)")
+          if refused:
+              print("\n".join(refused))
+              sys.exit("transfer stopped: " + "; ".join(refused))
+          # only the manifests at the task root are read, so only they are exempt; a README in a subfolder is a data file and is checked
+          # (Codex review of 2.62.28)
+          files = {str(f.relative_to(d)): f for f in sorted(d.rglob("*")) if f.is_file() and str(f.relative_to(d)) not in MANIFESTS}
+          # Each manifest line is read as one entry: exactly one 64-hex SHA-256 and exactly one token equal to a file's full path relative to
+          # the task folder (backticks, quotes, a leading "*" or "./" stripped).  A basename alone matches only a file at the top of the folder,
+          # so two files of the same name in different subfolders cannot take each other's hash (Codex review of 2.62.28).
+          listed = {}
+          for name in MANIFESTS:
+              f = d / name
+              if not f.exists():
+                  continue
+              for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                  hashes = re.findall(r"\b[0-9a-f]{64}\b", line)
+                  tokens = {t.strip("`'\"*()[],;:").removeprefix("./") for t in re.split(r"\s+", line)}
+                  paths = [t for t in tokens if t in files]
+                  if len(hashes) == 1 and len(paths) == 1:
+                      listed.setdefault(paths[0], set()).add(hashes[0])
+          bad = []
+          print(f"{'file':60s} {'bytes':>12s}  sha256")
+          for rel, f in files.items():
+              h = hashlib.sha256()
+              with open(f, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(1 << 20), b""):
+                      h.update(chunk)
+              got, size = h.hexdigest(), f.stat().st_size
+              want = listed.get(rel, set())
+              ok = want == {got}
+              print(f"{rel:60s} {size:12d}  {got}  {'ok' if ok else 'NOT LISTED, DIFFERENT OR LISTED TWICE WITH DIFFERENT HASHES'}")
+              if size >= 100 * 1024 * 1024:
+                  bad.append(f"{rel}: {size} bytes >= 100 MB")
+              if not ok:
+                  bad.append(f"{rel}: sha256 {got}, manifest {sorted(want) or 'none'}")
+          if not files:
+              bad.append("no data files in the folder")
+          if bad:
+              print("\n".join(bad))
+              sys.exit("transfer stopped: " + "; ".join(bad))
+          print(f"{len(files)} files, every one matches its listed SHA-256")
+          PY
+      - name: Commit to validation-data
+        working-directory: data
+        env:
+          SHA: ${{ inputs.sha }}
+          TASK: ${{ inputs.task }}
+        run: |
+          dest="raw_archive/$TASK"
+          # the archive of a task is replaced as a whole: a file the new source no longer has must not survive under the new TRANSFER.txt
+          # (Codex review of 2.62.28); TASK was checked against [A-Za-z0-9_-]{1,64} in the first step, so dest is always raw_archive/<one name>
+          git rm -r -q --ignore-unmatch -- "$dest"
+          rm -rf -- "./$dest"
+          mkdir -p "$dest"
+          cp -r "../src/v2/benchmark/_raw_transfer/$TASK/." "$dest/"
+          { echo "source commit: $SHA (v2/benchmark/_raw_transfer/$TASK/)"; echo "workflow run: ${{ github.run_id }}"; } > "$dest/TRANSFER.txt"
+          ls -la "$dest"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          # -f: a .gitignore in the task or on validation-data must not drop a checked file (Codex review of 2.62.28); then every file on
+          # disk must be in the index, or the transfer stops
+          # no conversion on the way into the index: .git/info/attributes outranks every .gitattributes (of validation-data or of the task),
+          # so CRLF normalisation, filters (LFS), ident and encodings cannot change the checked bytes (Codex review of 2.62.28)
+          printf '* -text -filter -ident -eol -working-tree-encoding -diff -merge\n' >> .git/info/attributes
+          git add -f -- "$dest"
+          # compared as NUL-separated, unquoted paths: git quotes a non-ASCII name (e.g. a Korean one) unless -z (Codex review of 2.62.28)
+          python3 - "$dest" <<'PY'
+          import os, subprocess, sys
+          dest = sys.argv[1]
+          disk = sorted(os.path.join(root, f) for root, _, names in os.walk(dest) for f in names)
+          out = subprocess.run(["git", "ls-files", "-z", "--", dest], capture_output=True, check=True).stdout
+          staged = sorted(p for p in out.decode("utf-8", "surrogateescape").split("\0") if p)
+          if disk != staged:
+              print("only on disk:", sorted(set(disk) - set(staged)))
+              print("only staged:", sorted(set(staged) - set(disk)))
+              sys.exit("staged files differ from the copied files")
+          import hashlib
+          changed = []
+          for path in staged:  # the bytes in the index are the bytes that were checked (the copy on disk is the checked source)
+              blob = subprocess.run(["git", "cat-file", "blob", ":" + path], capture_output=True, check=True).stdout
+              with open(path, "rb") as fh:
+                  if hashlib.sha256(blob).hexdigest() != hashlib.sha256(fh.read()).hexdigest():
+                      changed.append(path)
+          if changed:
+              sys.exit("the index holds other bytes than the copied files (a git conversion): " + ", ".join(changed))
+          print(f"{len(staged)} files staged, bytes identical to the copied files")
+          PY
+          if git diff --cached --quiet; then echo "nothing new to commit (already transferred)"; exit 0; fi
+          git commit -qm "raw archive $TASK from $SHA (run ${{ github.run_id }})"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data
