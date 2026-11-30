@@ -98,7 +98,10 @@ def class_fractions(df: pd.DataFrame, ref: pd.DataFrame, k: int = K, ids=None, c
     is_optical = np.array([c in OPTICAL_COLORS for c in colors])
     need_optical = bool(is_optical.any()) and "knn_optical" in LS_BANDS.options()
     # V2_LS_BANDS=knn_imaged (2.62.18): only a row with no optical imaging at all (z only) is held back, the colours' own precision is not asked
-    unimaged = LS_BANDS.z_only(df) if is_optical.any() and "knn_imaged" in LS_BANDS.options() else np.zeros(len(df), bool)
+    opts = LS_BANDS.options()
+    unimaged = LS_BANDS.z_only(df) if is_optical.any() and "knn_imaged" in opts else np.zeros(len(df), bool)
+    if is_optical.any() and "knn_robserved" in opts:  # V2_LS_BANDS=knn_robserved: no r imaging -> no optical colour can exist in the reference's sense
+        unimaged = unimaged | ~LS_BANDS.observed(df, "r")
     for i, p in enumerate(map(tuple, present)):
         if unimaged[i]:
             continue

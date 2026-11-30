@@ -81,6 +81,18 @@ def test_knn_imaged_holds_back_only_the_row_with_no_optical_imaging(monkeypatch)
     assert np.isnan(on[1]).all()  # the z-only row: no imaging in g, r, i
 
 
+def test_knn_robserved_holds_back_every_row_without_r_imaging_and_nothing_else(monkeypatch):
+    d = pd.concat([ls_rows(), _colours(ls_rows())], axis=1)
+    d.loc[2, P + "flux_ivar_r"] = 50.0  # row 2: r observed (but undetected) -> kept
+    d = pd.concat([d, d.iloc[[0]].assign(**{P + "flux_ivar_r": 0.0, P + "flux_r": 0.0})], ignore_index=True)  # row 3: g, i, z imaged but no r
+    ref = _toy_reference()
+    default = KNN.class_fractions(d, ref)
+    monkeypatch.setenv("V2_LS_BANDS", "knn_robserved")
+    on = KNN.class_fractions(d, ref)
+    assert np.allclose(on[0], default[0]) and np.allclose(on[2], default[2])
+    assert np.isnan(on[1]).all() and np.isnan(on[3]).all()  # the z-only row and the g, i, z row
+
+
 def _toy_reference(n=300, seed=1) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     ref = pd.DataFrame(
