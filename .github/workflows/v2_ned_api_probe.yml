@@ -1,0 +1,171 @@
+name: v2 NED API probe (astroquery 0.4.11 vs 0.4.12)
+
+# 2.62.27: astroquery 0.4.12 (2026-11-30) moved its NED client to the NED N36.1 API (NED::API/ConeSearchByPosition, LON / LAT with
+# a unit letter); 0.4.11 asks the legacy cgi-bin interface.  2.62.25 pinned astroquery<0.4.12 because the new answers could not be
+# checked from the session container.  This probe (1) prints what NED's own pages say about the legacy interface and the new API, and
+# (2) runs the NED collector (v2/Get_data/ned.py, with its fixed-point rule) with each version on the same cones and compares the
+# rows, the columns and the values.  Nothing is committed; the comparison is in the log of the "compare" job.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/v2_ned_api_probe.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-ned-api-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: NED release notes and API page (legacy interface, N36.1)
+        run: |
+          for u in "https://ned.ipac.caltech.edu/Documents/Overview/History" "https://ned.ipac.caltech.edu/Docs::API/"; do
+            echo "== $u"
+            curl -sSL --max-time 60 "$u" -o page.html || { echo "fetch failed"; continue; }
+            python3 - <<'PY'
+          import html, re
+          t = open("page.html", encoding="utf-8", errors="replace").read()
+          t = re.sub(r"(?is)<(script|style).*?</\1>", " ", t)
+          t = html.unescape(re.sub(r"(?s)<[^>]+>", "\n", t))
+          lines = [re.sub(r"\s+", " ", l).strip() for l in t.splitlines()]
+          lines = [l for l in lines if l]
+          keys = re.compile(r"(?i)(legacy|deprecat|retire|objsearch|cgi-bin|nph-|N36|ConeSearch|NED::API|LON\b|LAT\b|frozen|no longer|shut|2026)")
+          seen = set()
+          for i, l in enumerate(lines):
+              if keys.search(l) and l not in seen:
+                  seen.add(l)
+                  print(l[:400])
+          PY
+          done
+
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        aq: ["0.4.11", "0.4.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy requests astropy pyvo "astroquery==${{ matrix.aq }}"
+      - name: NED cones with the collector
+        env:
+          V2_CACHE: "0"
+          AQ: ${{ matrix.aq }}
+        working-directory: v2/Get_data
+        run: |
+          python -u - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          import astropy.units as u
+          from astropy.coordinates import SkyCoord
+          import astroquery
+          import ned
+          print("astroquery", astroquery.__version__)
+          # the three practical-probe fields, the real-field validation field, and the two centres the fixed-point rule is for
+          cones = {"ngc4522": (188.4155, 9.1751, 2), "cosmos": (150.1191, 2.2058, 2), "plane_l30_bm2": (283.3044, -3.5206, 1),
+                   "field_245_43": (245.0, 43.0, 3), "ra20_dec0": (20.0, 0.0, 3), "ra0_dec10": (0.0, 10.0, 3)}
+          out = Path(os.environ["GITHUB_WORKSPACE"]) / "ned_out" / os.environ["AQ"]
+          out.mkdir(parents=True, exist_ok=True)
+          sent = {}
+          base = ned._ned().__class__.__mro__[1]
+          orig = base._request
+          def spy(self, method, url, params=None, **kw):
+              sent.setdefault("last", []).append({"url": url, "params": {k: str(v) for k, v in (params or {}).items()}})
+              return orig(self, method, url, params=params, **kw)
+          base._request = spy
+          meta = {}
+          for name, (ra, dec, r) in cones.items():
+              sent["last"] = []
+              t = time.monotonic()
+              try:
+                  df = ned.fetch(ra, dec, r)
+                  err = ""
+              except Exception as e:  # noqa: BLE001 - the probe records any failure
+                  df, err = None, repr(e)[:300]
+              dt = round(time.monotonic() - t, 1)
+              n = 0 if df is None else len(df)
+              meta[name] = {"rows": n, "seconds": dt, "error": err, "columns": [] if df is None else list(df.columns), "requests": sent["last"][-2:]}
+              if df is not None:
+                  df.to_csv(out / f"{name}.csv", index=False)
+                  sep = SkyCoord(df.ra.values * u.deg, df.dec.values * u.deg).separation(SkyCoord(ra * u.deg, dec * u.deg)).arcmin if n else []
+                  far = int((sep > r * 1.05).sum()) if n else 0
+              else:
+                  far = None
+              meta[name]["outside_cone"] = far
+              print(f"{name:14s} rows={n:5d} {dt:6.1f}s outside_cone={far} {err}")
+              for q in sent["last"][-2:]:
+                  print("   ", q["url"], q["params"])
+          (out / "meta.json").write_text(json.dumps(meta, indent=1))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ned-${{ matrix.aq }}
+          path: ned_out/${{ matrix.aq }}
+
+  compare:
+    needs: collect
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy
+      - uses: actions/download-artifact@v4
+        with:
+          path: ned_out
+      - name: Rows, columns and values, 0.4.11 against 0.4.12
+        run: |
+          python -u - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+          import pandas as pd
+          a, b = Path("ned_out/ned-0.4.11"), Path("ned_out/ned-0.4.12")
+          ma, mb = (json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {} for d in (a, b))
+          for name in sorted(set(ma) | set(mb)):
+              x, y = ma.get(name, {}), mb.get(name, {})
+              print(f"\n== {name}: rows 0.4.11={x.get('rows')} 0.4.12={y.get('rows')}; outside cone {x.get('outside_cone')} / {y.get('outside_cone')}; "
+                    f"seconds {x.get('seconds')} / {y.get('seconds')}; errors {x.get('error') or '-'} / {y.get('error') or '-'}")
+              ca, cb = x.get("columns", []), y.get("columns", [])
+              print("   columns only in 0.4.11:", [c for c in ca if c not in cb])
+              print("   columns only in 0.4.12:", [c for c in cb if c not in ca])
+              fa, fb = a / f"{name}.csv", b / f"{name}.csv"
+              if not (fa.exists() and fb.exists()):
+                  continue
+              da, db = pd.read_csv(fa, low_memory=False), pd.read_csv(fb, low_memory=False)
+              key = "catalog_object_id"
+              ia, ib = set(da[key].astype(str)), set(db[key].astype(str))
+              print(f"   objects: both {len(ia & ib)}, only 0.4.11 {len(ia - ib)}, only 0.4.12 {len(ib - ia)}")
+              for s in sorted(ia - ib)[:5]:
+                  print("     only 0.4.11:", s)
+              for s in sorted(ib - ia)[:5]:
+                  print("     only 0.4.12:", s)
+              j = da.assign(k=da[key].astype(str)).merge(db.assign(k=db[key].astype(str)), on="k", suffixes=("_a", "_b"))
+              for c in [c for c in ca if c in cb and c not in (key,)]:
+                  if c + "_a" not in j:
+                      continue
+                  va, vb = j[c + "_a"], j[c + "_b"]
+                  na, nb = pd.to_numeric(va, errors="coerce"), pd.to_numeric(vb, errors="coerce")
+                  if na.notna().any() or nb.notna().any():
+                      d = (na - nb).abs()
+                      diff = int(((d > 1e-6 * np.maximum(1, na.abs())) | (na.isna() != nb.isna())).sum())
+                      if diff:
+                          print(f"   {c}: {diff} of {len(j)} differ (numeric; max |d| {d.max()})")
+                  else:
+                      diff = int((va.astype(str) != vb.astype(str)).sum())
+                      if diff:
+                          ex = j.loc[va.astype(str) != vb.astype(str), [c + "_a", c + "_b"]].head(3).values.tolist()
+                          print(f"   {c}: {diff} of {len(j)} differ (text), e.g. {ex}")
+          PY

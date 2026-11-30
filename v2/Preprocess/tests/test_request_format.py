@@ -69,10 +69,18 @@ def test_ned_centre_is_fixed_point(monkeypatch, ra, dec, ra_hours, dec_deg):
     monkeypatch.setattr(BaseQuery, "_request", fake)
     with pytest.raises(RuntimeError):
         _load("ned")._ned().query_region(SkyCoord(ra * u.deg, dec * u.deg), radius=2 * u.arcmin)
-    # Field RA 20, Dec 0 was sent as lat=4.847e-07, which NED read as Dec +4.85.
-    assert "e" not in seen["lon"].lower() and "e" not in seen["lat"].lower()
-    assert float(seen["lon"]) == pytest.approx(ra_hours, abs=1e-4)
-    assert float(seen["lat"]) == pytest.approx(dec_deg, abs=1e-4)
+    # Field RA 20, Dec 0 was sent as lat=4.847e-07, which NED read as Dec +4.85.  astroquery <= 0.4.11 sends lon / lat
+    # (hours, degrees); 0.4.12 (NED N36.1 API) sends LON / LAT with a unit letter (1.33333376h, 4.8e-07d).
+    lon, lat = (seen["lon"], seen["lat"]) if "lon" in seen else (seen["LON"], seen["LAT"])
+    assert "e" not in lon.lower() and "e" not in lat.lower()
+    assert float(lon.rstrip("h")) == pytest.approx(ra_hours, abs=1e-4)
+    assert float(lat.rstrip("d")) == pytest.approx(dec_deg, abs=1e-4)
+
+
+def test_ned_fixed_point_keeps_the_unit_letter():
+    ned = _load("ned")
+    assert ned._fixed_point("4.8e-07d", 8) == "0.00000048d" and ned._fixed_point("1.33333376h", 9) == "1.333333760h"
+    assert ned._fixed_point(4.847e-07, 8) == "0.00000048" and ned._fixed_point("-1e-06", 8) == "-0.00000100"
 
 
 def test_sdss_rectangle_keeps_full_precision():

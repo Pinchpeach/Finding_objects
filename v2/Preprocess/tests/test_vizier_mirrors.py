@@ -1011,7 +1011,13 @@ def test_a_table_that_other_tables_refer_to_is_not_cut():
 
 def test_the_rows_of_a_table_that_refers_to_a_kept_empty_one_are_read_by_astroquery():
     import requests
-    from astroquery.vizier.core import _parse_vizier_votable
+
+    try:
+        from astroquery.vizier.core import _parse_vizier_votable
+    except ImportError:  # astroquery 0.4.12 made it a method of VizierClass
+        from astroquery.vizier import Vizier
+
+        _parse_vizier_votable = Vizier._parse_vizier_votable
 
     r = requests.Response()
     r.status_code, r.encoding = 200, "utf-8"

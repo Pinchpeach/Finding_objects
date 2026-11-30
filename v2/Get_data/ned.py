@@ -15,6 +15,13 @@ throttle.install()  # 3-5 s before every archive request (2.33.0)
 CATALOG = "NED"
 
 
+def _fixed_point(value, digits: int) -> str:
+    """A coordinate sent to NED in fixed-point notation, its unit letter kept: ``4.8e-07d`` -> ``0.00000048d``, ``4.847e-07`` -> ``0.00000048``."""
+    text = str(value).strip()
+    unit = text[-1] if text[-1:] in ("h", "d") else ""
+    return f"{float(text[:-1] if unit else text):.{digits}f}{unit}"
+
+
 def _ned():
     """astroquery's NED client with the cone centre sent in fixed-point notation.
 
@@ -24,13 +31,19 @@ def _ned():
     without its exponent: the RA 20, Dec 0 field came back from Dec +4.85
     (247 NED objects 4.8 deg away, all left unclassified; 2.33.0).  An RA near 0
     is misread the same way.  1e-9 h and 1e-8 deg are below 0.1 mas.
+
+    astroquery 0.4.12 (NED N36.1 API, ``NED::API/ConeSearchByPosition``) sends ``LON`` / ``LAT`` with a unit
+    letter (``1.33333376h``, ``4.8e-07d``): ``str(round(x, 8))`` still writes a small value with an exponent,
+    so the same rule applies to those names, the unit letter kept (2.62.27).
     """
     from astroquery.ipac.ned.core import NedClass
 
     class FixedPointNed(NedClass):
         def _request(self, method, url, params=None, **kwargs):
-            if params and "lon" in params and "lat" in params:
-                params = {**params, "lon": f"{float(params['lon']):.9f}", "lat": f"{float(params['lat']):.8f}"}
+            if params:
+                for lon, lat in (("lon", "lat"), ("LON", "LAT")):
+                    if lon in params and lat in params:
+                        params = {**params, lon: _fixed_point(params[lon], 9), lat: _fixed_point(params[lat], 8)}
             return super()._request(method, url, params=params, **kwargs)
 
     return FixedPointNed()
