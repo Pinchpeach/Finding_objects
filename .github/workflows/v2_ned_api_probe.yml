@@ -5,6 +5,7 @@ name: v2 NED API probe (astroquery 0.4.11 vs 0.4.12)
 # checked from the session container.  This probe (1) prints what NED's own pages say about the legacy interface and the new API, and
 # (2) runs the NED collector (v2/Get_data/ned.py, with its fixed-point rule) with each version on the same cones and compares the
 # rows, the columns and the values.  Nothing is committed; the comparison is in the log of the "compare" job.
+# It runs on a push of this file (workflow_dispatch needs the file on the default branch first).
 on:
   workflow_dispatch:
   push:
