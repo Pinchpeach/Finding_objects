@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scikit-learn joblib astropy astroquery
+        run: pip install pandas numpy scikit-learn joblib astropy "astroquery<0.4.12"
       - name: Crossmatch STAR truth to Gaia DR3
         run: python v2/Classifier/collect_star_gaia.py
       - name: Train and validate WD classifier

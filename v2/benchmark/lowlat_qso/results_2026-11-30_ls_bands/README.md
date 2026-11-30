@@ -53,7 +53,7 @@ DR10 문서에는 **밴드가 없는 천체의 `flux`, `flux_ivar`, `nobs`가 �
 
 **post hoc로 만든 것**(측정을 본 뒤): 처음 변형 4개(ko, ki, pz, zi)와 묶음 all3의 측정에서 (a) pz가 별/은하 사전도 건드려 STAR → GALAXY 194개를 만든다는 것(표 4.2의 `pz_sg`: QSO 라벨은 그대로 99인데 369개가 바뀜), (b) ki가 g i z 행(r만 없음)을 놓친다는 것을 보고 pzq와 kr을 추가했다. 확인 세트에 쓸 후보(ki_pz, all3, ki_pzq, kr_pzq)는 확인 원뿔을 분류하기 **전에** 정했다(커밋 fe76aab).
 
-### 4.1 짝 마스크 시험 (밴드가 다 있는 원뿔 5개, 5,813개 천체; g, r, i를 지움)
+### 4.1 짝 마스크 시험 (밴드가 다 있는 원뿔 5개, 5,643개 독립 천체(재세기 전 5,813); g, r, i를 지움)
 
 | 변형 | 지우지 않음: QSO 라벨(표본 퀘이사 제외) 기본 / `+s2` | 지움: 기본 / `+s2` | 지움: 바뀐 천체 | 지움: 잃은 / 얻은 QSO |
 |---|---:|---:|---:|---:|
@@ -73,7 +73,7 @@ DR10 문서에는 **밴드가 없는 천체의 `flux`, `flux_ivar`, `nobs`가 �
 지우지 않은 상태에서 바뀐 천체: ko 5, ki 0, pz 2, zi 1, all3 1, ki + pz 2, ki + pzq 1, kr + pzq 1(`variants_total_unmasked*.csv`); 표본 퀘이사 5개는 모든 변형에서 5개 다 QSO로 남는다.
 **읽는 법**: 마스크는 QSO 라벨을 165로 늘리고(어), 색 kNN을 막는 것(ki, ko, kr)은 47에서 멈추며(kNN을 막아도 다른 증거가 QSO를 남긴다 — 어디서 남는지는 측정하지 않았다), pz 21과 zi 23과 모든 쌍은 30 이하를 통과하고, ki + pzq는 11(`+s2`로 10)이다. 표본 퀘이사 5개는 모든 변형에서 남는다. 변형을 가르는 것은 마스크 시험이 아니라 아래 실제 행(4.2)이다.
 
-### 4.2 저위도 보정 LS 원뿔 14개 (15,719개 천체, 표본 퀘이사 14개)
+### 4.2 저위도 보정 LS 원뿔 14개 (15,186개 독립 천체(재세기 전 15,719), 표본 퀘이사 14개)
 
 | 변형 | QSO 라벨 기본 / `+s2` | 표본 퀘이사 QSO(기본) | 바뀐 천체(기본) | 잃은 / 얻은 QSO |
 |---|---:|---:|---:|---:|
@@ -99,12 +99,12 @@ DR10 문서에는 **밴드가 없는 천체의 `flux`, `flux_ivar`, `nobs`가 �
 
 규칙: (i) 밴드가 다 있는 천체(COSMOS, 거친 벤치마크)의 1차 라벨이 **0개** 바뀐다, (ii) 마스크 상태 기본 라벨 ≤ 30, (iii) 보정 `+s2` 남는 라벨 ≤ 23이고 표본 퀘이사를 하나 넘게 잃지 않는다. 가장 작은 묶음을 쓴다.
 
-* (i): COSMOS 1–9번 영역(86,143개 천체)에서 all3, kr, **ki + pzq**는 바뀐 천체 **0**(ki, pz, zi 단독은 따로 안 돌렸다: all3이 셋을 다 켠 것이고 바뀐 것이 0이다), ko는 10(QSO 7개를 잃음)이라 탈락. 거친 벤치마크 테스트 분할 1,991개: ko, ki, pz, zi, all3 모두 **0**(`coarse_changes.csv`).
+* (i): COSMOS 1–9번 영역(83,782개 독립 천체(재세기 전 86,143))에서 all3, kr, **ki + pzq**는 바뀐 천체 **0**(ki, pz, zi 단독은 따로 안 돌렸다: all3이 셋을 다 켠 것이고 바뀐 것이 0이다), ko는 10(QSO 7개를 잃음)이라 탈락. 거친 벤치마크 테스트 분할 1,991개: ko, ki, pz, zi, all3 모두 **0**(`coarse_changes.csv`).
 * (ii): ko, ki, kr(47)은 탈락. pz(21), zi(23)와 모든 쌍은 통과.
 * (iii): 단독 변형은 모두 탈락(zi 24가 가장 가깝다). 쌍 중 **ki + zi 19, ki + pz 17, pz + zi 22, ki + pzq 17**이 통과한다.
 * 통과한 쌍 중 최소 선택은 사전 규칙만으로는 하나로 정해지지 않아서 **바뀐 천체가 가장 적은 쌍**(ki + pzq 215; ki + pz 400; ki + zi 1,034; pz + zi 1,129)을 고른 것은 **post hoc 타이브레이크**다. zi가 들어간 쌍은 z-only 행 전체(별 포함)를 UNKNOWN으로 두어 바뀐 천체가 5배 많다.
 
-### 4.4 확인 LS 원뿔 20개 (한 번만 열었다; 21,159개 천체, 표본 퀘이사 21개)
+### 4.4 확인 LS 원뿔 20개 (한 번만 열었다; 20,161개 독립 천체(재세기 전 21,159), 표본 퀘이사 21개)
 
 | 변형 | QSO 라벨 기본 / `+s2` | 표본 퀘이사 QSO(기본) | 바뀐 천체 | 잃은 QSO 기본 / `+s2` |
 |---|---:|---:|---:|---:|
@@ -118,7 +118,7 @@ DR10 문서에는 **밴드가 없는 천체의 `flux`, `flux_ivar`, `nobs`가 �
 
 ### 4.5 고위도 24개 원뿔과 거친 벤치마크
 
-* **고위도 |b| > 45° 무작위 24개 원뿔**(28,558개 천체; 표본 퀘이사 없음): ki와 zi는 **0개** 바꾼다(고위도에는 z-only가 없어서, 4.6). pz는 **1,142개**를 바꾸고 QSO 라벨 171 → 113(58개 소멸. ki + pzq와 같은 수이고, 바뀐 천체 수 차이 950개는 별/은하 사전 부분이다 — 보정에서 `pz_sg`가 QSO 라벨을 0개 바꾸고 369개를 바꾼 것과 같은 모양), ki + pzq는 192개를 바꾸고 171 → 113. ko는 69개(QSO 47개 소멸, 4개 새로 생김). pz가 바꾸는 행은 **전부 r이 없는 패턴**이다(`highlat24/by_ls_band_pattern.csv`): g r i z 21,932행은 **0개** 바뀐다(ko는 g r i z 행 8개를 바꾼다 — 그래서 ko를 탈락시킨 이유가 고위도에서도 보인다). g i z 행 1,437개(5.7 %)가 QSO 라벨 64개(천체 1,000개당 44.5개)를 만들고 pz는 그것을 6개로 줄인다; 같은 표에서 g r i z 행은 1,000개당 2.5개다. g i 행(982개)은 1,000개당 37.7개(37개)이고 변하지 않는다(z가 없어서 pz가 읽을 값이 없다).
+* **고위도 |b| > 45° 무작위 24개 원뿔**(27,911개 독립 천체(재세기 전 28,558); 표본 퀘이사 없음): ki와 zi는 **0개** 바꾼다(고위도에는 z-only가 없어서, 4.6). pz는 **1,142개**를 바꾸고 QSO 라벨 170 → 112(재세기 전 171 → 113; 58개 소멸. ki + pzq와 같은 수이고, 바뀐 천체 수 차이 950개는 별/은하 사전 부분이다 — 보정에서 `pz_sg`가 QSO 라벨을 0개 바꾸고 369개를 바꾼 것과 같은 모양), ki + pzq는 192개를 바꾸고 170 → 112(171 → 113). ko는 69개(QSO 47개 소멸, 4개 새로 생김; 라벨 127(128)). pz가 바꾸는 행은 **전부 r이 없는 패턴**이다(`highlat24/by_ls_band_pattern.csv`): g r i z 21,898행(재세기 전 21,932)은 **0개** 바뀐다(ko는 g r i z 행 8개를 바꾼다 — 그래서 ko를 탈락시킨 이유가 고위도에서도 보인다). g i z 행 1,437개(5.7 %)가 QSO 라벨 64개(천체 1,000개당 44.5개)를 만들고 pz는 그것을 6개로 줄인다; 같은 표에서 g r i z 행은 1,000개당 2.5개다. g i 행(982개)은 1,000개당 37.7개(37개)이고 변하지 않는다(z가 없어서 pz가 읽을 값이 없다).
 * **거친 SDSS/DESI 벤치마크**(테스트 분할 1,991개): ko, ki, pz, zi, all3 모두 **0개** 바뀐다(`coarse_changes.csv`). 이 벤치마크에는 r 없는 브릭의 천체가 18 / 9,999개뿐이라(2절) 이 문제를 시험할 수 없다는 어의 결론과 같다.
 
 ### 4.6 문제는 "z-only"만이 아니라 "r이 없는 행" 전체다 (검토 정정에 대한 답)
@@ -149,3 +149,11 @@ DR10 문서에는 **밴드가 없는 천체의 `flux`, `flux_ivar`, `nobs`가 �
 2. **Variant tables (`calibration/`, `confirmation/`, `mask_test/`, `highlat24/`, `cosmos9/`)**: `ls_bands_variants.py tables` counted every row of `classified_objects.csv`, also the components grouped under a parent (`parent_object_id`). The tool now counts the top-level objects only, as `dissect_ls_cones.top_level`, `score_lowlat_qso.score_regions` and `faint_cost.py` do. **The committed tables were counted before this fix**: the classified outputs of the cones are not in the repository, so they are not recounted here. The numbers quoted from them (for example 46 → 17, 51 → 15) are counts over all rows. A recount with the fixed tool is open for the work session.
 3. **`prior_z` / `prior_z_sg` in the faint star / galaxy prior**: `faint_class_prior.r_magnitude` gave the z stand-in also to an object that Gaia, PS1 or SDSS measures, against the switch's own description. It now keeps such an object without r (a neutral prior), as without the switch. The tables of `prior_z`, `prior_z_sg` and `all3` were measured before this fix. The candidate's `prior_z_qso` uses `qso_options.r_mag`, which already looked at every survey, so it is not affected.
 4. **`ls_bands_coarse.py`** read `rule_baseline_<split>_predictions.csv`, but the evaluator writes `rule_baseline_test_predictions.csv` for every split. The committed `coarse_changes.csv` used the default split (test), so it is not affected.
+
+### 4.8 독립 천체만 다시 센 값 (검토 세션의 정정, 2.62.25)
+검토 세션이 `ls_bands_variants.py tables`가 부모에 묶인 성분 행(`parent_object_id`가 있는 행)도 천체로 센 것을 찾았다. 고친 도구(`dissect_ls_cones.top_level`)로 이 절의 모든 표를 같은 원뿔 분류 출력에서 다시 셌다(`recount_old_vs_new.csv`; 125개 표 행). 결과:
+* **분모(독립 천체 수)만 줄었다**: 마스크 5개 원뿔 5,813 → 5,643, 보정 14개 15,719 → 15,186, 확인 20개 21,159 → 20,161, 고위도 24개 28,558 → 27,911, COSMOS 1–9번 86,143 → 83,782.
+* **QSO 라벨 수와 바뀐 천체 수는 보정·확인·마스크의 모든 표에서 그대로다**(예: 보정 후보 `surveys2` 뒤 46 → 17, 확인 51 → 15, 마스크 57 → 10, 바뀐 천체 215 / 295). 성분 행은 이 원뿔들에서 QSO 라벨을 갖지 않았다.
+* **고위도와 COSMOS에서 QSO 라벨이 하나씩 줄었다**(성분 행의 라벨 1개): 고위도 기본 171 → **170**, `prior_z` 113 → **112**, `knn_optical` 128 → **127**, `knn_robserved` 131 → 130, `knn_robserved,prior_z_qso` 110 → 109; COSMOS 1–9번 기본(과 `all3`, `knn_robserved`, 후보) 89 → **88**, `knn_optical` 82 → 81(검토 때 `recount_old_vs_new.csv`의 17개 행에서 보탬). 바뀐 천체 수와 잃은/얻은 QSO 수는 같다.
+* 보조 표도 다시 셌다: `by_ls_band_pattern.csv`(g r i z 21,932 → 21,898, 나머지 같음), `class_transitions_cal14.csv`와 `remaining_labels_ki_pzq_s2.csv`(같음).
+* 이 문서의 결론은 바뀌지 않는다. 다시 센 도구는 `ls_bands_aux_tables.py`(보조 표)와 고친 `ls_bands_variants.py tables`다.

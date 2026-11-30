@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy astropy astroquery
+      - run: pip install pandas numpy astropy "astroquery<0.4.12"
       - name: Build DESI fusion-training truth
         # RA windows disjoint from the DESI external benchmark windows and
         # from the field-validation centres (RA 20, 245, 250); objects of the
@@ -75,7 +75,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      - run: pip install pandas numpy requests astropy "astroquery<0.4.12" pyvo
       - uses: actions/download-artifact@v4
         if: matrix.truth == 'fusion' && github.event.inputs.build_fusion == 'true'
         with:

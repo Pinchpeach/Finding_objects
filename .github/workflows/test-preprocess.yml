@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         # reportlab / python-pptx / pypdf: the overview and deck tests run instead of skipping (2.60.4)
         # scikit-learn / joblib: test_frozen_split.py (2.62.15) loads the star / WD training scripts, which import them at the top (failed with ModuleNotFoundError on 2.62.15)
-        run: python -m pip install --upgrade pip pandas numpy scipy pytest requests astropy astroquery reportlab python-pptx pypdf scikit-learn joblib
+        run: python -m pip install --upgrade pip pandas numpy scipy pytest requests astropy "astroquery<0.4.12" reportlab python-pptx pypdf scikit-learn joblib
       - name: Unit and smoke tests
         run: python -m pytest -q v2/Preprocess/tests
       - name: Run pipeline

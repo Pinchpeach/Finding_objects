@@ -1,3 +1,3 @@
 region,variant,objects,qso_labels_not_sample,sample_quasars,sample_quasars_labelled_qso,objects_changed_vs_no_switch,qso_lost,qso_gained
-all,none,28558,171,0,0,0,0,0
-all,ki_pzq,28558,113,0,0,192,58,0
+all,none,27911,170,0,0,0,0,0
+all,ki_pzq,27911,112,0,0,192,58,0

@@ -36,7 +36,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy requests astropy astroquery pyvo
+      # scipy: Preprocess/qso_options.local_density (cKDTree); missing since the last run on 10-20 (failed on the 2.62.25 pin push)
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
       - name: Coordinate-format probe
         if: ${{ github.event.inputs.probe == 'coords' }}
         run: python -u .github/scripts/probe_coord_format.py

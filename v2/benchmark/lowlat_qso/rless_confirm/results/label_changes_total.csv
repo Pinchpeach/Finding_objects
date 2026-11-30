@@ -1,0 +1,11 @@
+arm,variant,objects,changed,qso_default,qso_variant
+A_rless,all3,85289,22290,3051,582
+A_rless,ki_pz,85289,22012,3051,582
+A_rless,ki_pzq,85289,6093,3051,582
+A_rless,knn_optical,85289,3725,3051,1439
+A_rless,kr_pzq,85289,7207,3051,404
+B_control,all3,111217,166,428,414
+B_control,ki_pz,111217,163,428,414
+B_control,ki_pzq,111217,42,428,414
+B_control,knn_optical,111217,167,428,354
+B_control,kr_pzq,111217,61,428,414

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - run: pip install pandas numpy scipy requests astropy "astroquery<0.4.12" pyvo
       - name: Run shard
         env:
           # NED only when asked (with_ned=true, one shard at a time above); the blind mode drops it anyway (2.60.8)

@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy scikit-learn joblib requests astropy astroquery
+      - run: pip install pandas numpy scikit-learn joblib requests astropy "astroquery<0.4.12"
       - name: Cross-query ${{ matrix.catalog }}
         run: python v2/benchmark/collect_catalog_truth.py --truth v2/benchmark/radio_xray_truth/ground_truth.csv --out-dir v2/benchmark/radio_xray_catalog_data --catalog "${{ matrix.catalog }}" --workers 8
       - uses: actions/upload-artifact@v4

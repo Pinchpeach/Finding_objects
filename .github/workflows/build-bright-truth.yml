@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas numpy astropy astroquery pyvo
+      - run: pip install pandas numpy astropy "astroquery<0.4.12" pyvo
       - name: Build
         run: python -u v2/benchmark/build_bright_truth.py --parts "${{ inputs.parts || 'apogee,els,lpv' }}"
       - name: Commit

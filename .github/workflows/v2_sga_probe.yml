@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas astropy astroquery
+      - run: pip install pandas astropy "astroquery<0.4.12"
       - name: Raw VizieR columns
         run: |
           python - <<'PY'

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "fe76aab2684999de29f08d317d088641f64b68ab",
+  "commit": "3d75ec67161580c1d477d4134a2993d7580e6c95",
   "branch": "ccr-68f28268-l0opfu",
   "dirty": true,
-  "dirty_files": 6,
+  "dirty_files": 28,
   "env": {},
   "effective": {
     "POSERR_UNITS": "legacy",
@@ -13,8 +13,8 @@
     "LOWLAT_QSO": [],
     "LOWLAT_QSO_ABSB": 20.0
   },
-  "started_utc": "2026-11-30T15:16:55Z",
-  "finished_utc": "2026-11-30T15:17:29Z",
+  "started_utc": "2026-11-30T18:16:27Z",
+  "finished_utc": "2026-11-30T18:17:11Z",
   "status": "ok",
   "inputs": [
     {
@@ -58,8 +58,6 @@
     "lqc3_033",
     "--regions",
     "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/conf/regions.csv",
-    "--truth",
-    "benchmark/lowlat_qso/lowlat_truth.csv.gz",
     "--out",
     "benchmark/lowlat_qso/results_2026-11-30_ls_bands/confirmation",
     "--tag",
@@ -74,8 +72,30 @@
     "ki_pzq",
     "ki_pzq+s2",
     "kr_pzq",
-    "kr_pzq+s2"
+    "kr_pzq+s2",
+    "--truth",
+    "benchmark/lowlat_qso/lowlat_truth.csv.gz"
   ],
   "python": "3.13.18",
-  "note": ""
+  "note": "",
+  "previous": [
+    {
+      "commit": "fe76aab2684999de29f08d317d088641f64b68ab",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T15:16:55Z",
+      "finished_utc": "2026-11-30T15:17:29Z",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "mixed": true
 }

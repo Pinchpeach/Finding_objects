@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install pandas numpy scipy scikit-learn astropy astroquery
+        run: pip install pandas numpy scipy scikit-learn astropy "astroquery<0.4.12"
       - name: LAMOST XP training data (committed by validate-wd-subtype-xp.yml)
         run: |
           test -f "$DATA/wd_subtype_xp.csv.gz" || { echo "missing $DATA/wd_subtype_xp.csv.gz: run validate-wd-subtype-xp.yml first"; exit 1; }

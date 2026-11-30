@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pandas astropy astroquery pyvo
+      - run: pip install pandas astropy "astroquery<0.4.12" pyvo
       - name: ZTF periodic variables (Chen et al. 2020) on VizieR
         continue-on-error: true
         run: |
