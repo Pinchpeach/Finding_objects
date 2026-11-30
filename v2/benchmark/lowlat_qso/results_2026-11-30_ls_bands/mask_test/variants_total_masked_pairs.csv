@@ -1,0 +1,9 @@
+region,variant,objects,qso_labels_not_sample,sample_quasars,sample_quasars_labelled_qso,objects_changed_vs_no_switch,qso_lost,qso_gained
+all,none,5813,165,5,5,0,0,0
+all,none+s2,5813,57,5,5,0,0,0
+all,ki_zi,5813,13,5,5,2189,154,2
+all,ki_zi+s2,5813,10,5,5,2084,49,2
+all,ki_pz,5813,11,5,5,1611,156,2
+all,ki_pz+s2,5813,10,5,5,1609,49,2
+all,pz_zi,5813,15,5,5,2322,150,0
+all,pz_zi+s2,5813,8,5,5,2222,49,0

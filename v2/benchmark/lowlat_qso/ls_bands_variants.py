@@ -40,6 +40,7 @@ TOKENS = {
     "all3": "knn_imaged,prior_z,zonly_independent",
     "pz_qso": "prior_z_qso",  # post hoc decomposition of prior_z
     "pz_sg": "prior_z_sg",
+    "ki_pzq": "knn_imaged,prior_z_qso",  # post hoc: the QSO-prior part of prior_z carries its whole effect on the QSO labels, the star/galaxy part is collateral
     "ki_zi": "knn_imaged,zonly_independent",  # the two-token bundles (the smallest bundle that meets the selection rule has to be searched)
     "ki_pz": "knn_imaged,prior_z",
     "pz_zi": "prior_z,zonly_independent",
