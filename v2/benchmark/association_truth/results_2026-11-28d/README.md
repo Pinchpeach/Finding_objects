@@ -1,74 +1,72 @@
-# 과제 러: 연관 지표를 앵커와 무관한 읽기로 다시 센 결과 (2.62.7 → 2.62.10 후보)
+# 과제 러: 연관 지표를 앵커와 무관한 읽기로 다시 센 결과 — 고친 `T(O)` 규칙판 (2.62.10 검토 뒤)
 
-정의는 `../METRICS.md`, 예측은 `../PREDICTIONS_RIGHT_OBJECT_2026-11-28.md`. 이 폴더의 표는 모두 `../right_object_recount.py`(필드별 JSON의 합)와 `../right_object_tables.py`가 만든다.
+정의는 `../METRICS.md`. 예측은 `../PREDICTIONS_RIGHT_OBJECT_2026-11-28.md`(첫 정의와 둘째 정의)와 **`../PREDICTIONS_RECOUNT_FIXED_T_2026-11-30.md`(이 판; 새 요약을 열기 전에 커밋 66b7371)**. 표는 `../right_object_recount.py`(필드별 JSON의 합)와 `../right_object_tables.py`가 만든다.
 
-**이 폴더는 두 번 만들어졌다.** 첫 판(커밋 b0ec093의 `results_2026-11-28d/`)은 `right_object = correct + rightly_alone`로 셌다. 검토 세션(Codex)이 이 정의가 앵커에 따라 움직인다고 지적하고 main(2.62.7, #101)이 `correct + alone_identified`로 고쳤다. 이 판은 **고친 정의**로 같은 1단계 출력 위에서 `measure_association.py`를 다시 돌려 만들었고, 첫 판의 결론 중 상당수가 뒤집혔다(아래 "무엇이 뒤집혔나"). 첫 판 숫자는 쓰지 않는다.
+**이 폴더는 세 번 만들어졌다.** ① 첫 판(b0ec093): `right_object = correct + rightly_alone` — 앵커에 따라 움직여 폐기. ② 둘째 판(fa1d53d): `correct + alone_identified` + `shared`/`displaced`지만 **T(O)의 대체 규칙이 앵커 위치**였다. 검토 세션이 이것이 해상 행이 없는 객체(AllWISE·GALEX·2MASS 행만 있는 객체)에서 구성이 같고 앵커만 달라도 다섯 지표를 움직임을 보였다(합성 시험 `test_an_object_without_a_resolving_row_reads_the_same_whoever_anchors_it`). ③ **이 판**: 고친 `measure_association.py`(대체 위치 = 해상 행 먼저, 그다음 PSF가 좁은 순 2MASS → GALEX → AllWISE, 같으면 detection id 순)로 **같은 1단계 출력 위에서 측정만 다시** 돌렸다. 둘째 판의 값은 `provisional_anchor_T/`에 그대로 두고 이 문서의 숫자 옆에 괄호로 적는다.
 
 ## 재현
 
 ```
-bash v2/benchmark/association_truth/run_right_object_variants.sh FIELDS_ROOT TRUTH_FLUX_DIR OUT       # Stage 1 x 7 변형(+이동 사본), 측정, 요약
+bash v2/benchmark/association_truth/run_right_object_variants.sh FIELDS_ROOT TRUTH_FLUX_DIR OUT
 python v2/benchmark/association_truth/right_object_recount.py --root OUT --variants base file position same nearest same_nearest floored --out RES
 python v2/benchmark/association_truth/right_object_tables.py --recount RES > tables.md
-# 순서 키 / eeMaj 변형(`run_order_key_variants.sh`의 출력)도 같은 도구로: --variants base allwise allwise_order allwise_sigma floored allwise_floored allwise_order_floored
+# 순서 키 / eeMaj 변형(`run_order_key_variants.sh`의 출력): --variants base allwise allwise_order allwise_sigma floored allwise_floored allwise_order_floored
 ```
 
-입력: 깊은 COSMOS 26개 영역의 원자료, COSMOS2020 정답(`collect_truth_flux.py`). 측정은 병합된 `measure_association.py`(`alone_*`, `shared`, `displaced` 열)로 돌렸고, `*.run_info.json`의 `dirty = true`는 그 열의 변경이 커밋되기 전이었기 때문이다(변경은 같은 커밋에 들어 있다).
+입력: 깊은 COSMOS 26개 영역의 원자료(1단계 출력은 변형마다 재사용; 측정 단계만 다시), COSMOS2020 정답. `*.run_info.json`의 `dirty = true`는 측정 도구의 변경이 커밋되기 전이었던 실행에 해당한다.
 
 | 파일 | 내용 |
 |---|---|
-| `recount_counts.csv`, `recount_delta.csv` | 7개 변형 × 분할 × 목록: 개수와 기본값 대비 변화(재라벨 몫, 영역 부트스트랩 95 %) |
-| `recount_counts_order_key.csv`, `recount_delta_order_key.csv` | 순서 키 / AllWISE `eeMaj` 변형 7개(과제 너의 1단계 출력) |
-| `right_object_false_missed.csv`, `right_object_structure.csv` | 기존 요약 도구의 형식(보정 15 / 시험 11 분할) |
+| `recount_counts.csv`, `recount_delta.csv` | 7개 변형 × 분할(`cal9`, `conf17`, `cal15`, `test11`, `all26`) × 목록: 개수와 기본값 대비 변화, 영역 부트스트랩 95 % |
+| `recount_counts_order_key.csv`, `recount_delta_order_key.csv` | 순서 키 / AllWISE `eeMaj` 변형 7개 |
+| `right_object_false_missed.csv`, `right_object_structure.csv` | 기존 요약 도구 형식 |
 | `tables.md` | 보고서의 표 |
+| `provisional_anchor_T/` | 둘째 판(T(O) 대체 위치 = 앵커)의 같은 파일들. **폐기, 비교용** |
 
-분할: **보정 9 / 확인 17**(COSMOS 필드 1–9 / 10–26)은 2.61.8(`association_ambiguity`, "정답 연결 +46 / +32")의 분할, **보정 15 / 시험 11**(`fields_split.csv`)은 2.60.9의 분할이다. 둘을 섞어 부르지 않는다.
+분할: **보정 9 / 확인 17**(COSMOS 필드 1–9 / 10–26)은 2.61.8의 분할, **보정 15 / 시험 11**(`fields_split.csv`)은 2.60.9의 분할이다.
 
-## 지표 (`../METRICS.md` 2절)
-
-행(기대 짝이 있는 것)을 **자기 객체가 무엇을 갖는가**로 나눈다: `right_object`(정답 짝을 가진 객체 안), `wrong_object`(정답 id는 있으나 짝은 없는 객체 안), `unidentified`(정답 id가 없는 객체 안). 세 값의 합은 기대 짝이 있는 행의 수이고 앵커에 무관하다. 여기에 객체 구성만으로 정해지는 둘을 더했다: `shared`(자기 객체가 짝을 갖는데 **다른 객체도 같은 원천을 가짐** = 조각)와 `displaced`(자기 객체엔 짝이 없고 다른 객체가 가짐). `right_object`는 조각을 못 보므로 연관 규칙의 효과는 다섯 값을 함께 읽는다.
-
-## 결과 (전체 26개 영역, 기본값 = 밝기 순서 대비 변화)
+## 결과 (전체 26개 영역, 기본값 = 밝기 순서 대비 변화; 괄호는 둘째 판 = 폐기된 앵커 위치 규칙의 값)
 
 | 목록 | 변형 | Δcorrect | Δalone_identified | **Δright_object** (%p; 95 %) | Δshared | Δdisplaced | Δunidentified | Δmissed | Δ우연 연결률 %p |
 |---|---|---:|---:|---|---:|---:|---:|---:|---:|
-| AllWISE | `same_nearest` | +67 | −68 | **−1** (−0.01; −0.03 – 0) | **−58** | +1 | +1 | −69 | 0 |
-| AllWISE | `nearest` / `same` | +65 / +3 | −66 / −3 | −1 / 0 | −58 / 0 | +1 / 0 | +1 / 0 | −67 / −3 | 0 |
-| AllWISE | `file` (2.60.x 순서) | −2 | −29 | **−31** (−0.27; −0.46 – −0.07) | **+409** | +31 | +26 | +50 | 0 |
-| AllWISE | `position` | −3 | −27 | −30 (−0.26) | +418 | +30 | +23 | +50 | 0 |
-| AllWISE | `floored` | +2,233 | −2,412 | **−179** (−1.54; −1.97 – −1.07) | +31 | **+173** | +256 | −147 | **−2.07** |
-| AllWISE | `allwise`(eeMaj, σ와 순서) | +378 | −399 | −21 (−0.18; −0.31 – −0.04) | −12 | +20 | +32 | −51 | **+0.63** |
-| GALEX | `same_nearest` | +50 | −18 | **+32** (+1.07; 0.68 – 1.45) | +21 | **−32** | −30 | −61 | +0.09 |
-| GALEX | `nearest` / `same` | +18 / +60 | −8 / −17 | +10 / +43 | −1 / +43 | −10 / −43 | −9 / −43 | −27 / −63 | +0.03 / +0.06 |
-| GALEX | `file` | −23 | +5 | −18 (−0.60; −1.07 – −0.20) | +42 | +18 | +20 | +42 | 0 |
-| GALEX | `floored` | +38 | −7 | +31 (+1.03; 0.50 – 1.58) | 0 | −31 | −19 | −26 | −0.15 |
-| 2MASS | `same_nearest` | +4 | −4 | 0 | −7 | 0 | 0 | −5 | 0 |
-| 2MASS | `floored` | −1 | +1 | 0 | +5 | 0 | 0 | +1 | −1.05 |
+| AllWISE | `same_nearest` | +66 (+67) | −52 (−68) | **+14** (+0.121; 0.018 – 0.235) (−1) | **−44** (−58) | −14 (+1) | −14 (+1) | −69 | 0 |
+| AllWISE | `nearest` / `same` | +64 / +3 | −48 / +3 | +16 / +6 | −41 / +5 | −16 / −6 | −16 / −6 | −67 / −3 | 0 |
+| AllWISE | `file` (2.60.x 순서) | −3 (−2) | −47 (−29) | **−50** (−0.431; −0.654 – −0.199) (−31) | **+391** (+409) | +50 (+31) | +45 (+26) | +50 | 0 |
+| AllWISE | `position` | −5 | −47 | −52 (−0.449) (−30) | +396 (+418) | +52 | +45 | +50 | 0 |
+| AllWISE | `floored` | +2,236 (+2,233) | −2,362 (−2,412) | **−126** (−1.087; −1.500 – −0.633) (−179) | +75 (+31) | **+126** (+173) | **+202** (+256) | −147 | **−2.07** |
+| AllWISE | `allwise`(eeMaj, σ와 순서) | +379 (+378) | −408 (−399) | **−29** (−0.250; −0.400 – −0.094) (−21) | −21 (−12) | +29 (+20) | +40 (+32) | −51 | **+0.63** |
+| GALEX | `same_nearest` | +47 (+50) | −18 | **+29** (+0.967; 0.642 – 1.277) (+32) | +18 (+21) | −29 (−32) | −28 (−30) | −61 | +0.09 |
+| GALEX | `nearest` / `same` | +18 / +53 | −8 / −17 | +10 / +36 (+10 / +43) | −1 / +36 | −10 / −36 | −10 / −37 | −27 / −63 | +0.03 / +0.06 |
+| GALEX | `file` | −24 (−23) | +5 | −19 (−0.634; −1.041 – −0.261) (−18) | +41 (+42) | +19 | +21 | +42 | 0 |
+| GALEX | `floored` | +51 (+38) | −7 | **+44** (+1.468; 0.861 – 2.052) (+31) | +13 (0) | −44 (−31) | −34 (−19) | −26 | −0.15 |
+| 2MASS | `same_nearest` / `floored` | +4 / −1 | −4 / +1 | 0 / 0 | −7 / +5 | 0 / 0 | 0 / 0 | −5 / +1 | 0 / −1.05 |
 
-확인 17개 영역만(옛 주장의 분할): `same_nearest` AllWISE Δcorrect +46 · Δalone_identified −46 · **Δright_object 0** · Δshared −37 · Δmissed −46; GALEX Δcorrect +32 · Δalone_identified −15 · **Δright_object +17** (+0.96 %p; 0.43 – 1.45) · Δdisplaced −17 · Δunidentified −16 · Δmissed −39. 보정 15 / 시험 11로 보면 `floored` AllWISE `right_object`는 −99 / −80(둘 다 구간이 0 밖), `same_nearest` GALEX는 +25 / +7이다.
+확인 17개 영역만: `same_nearest` AllWISE Δcorrect +45, Δalone_identified −32, **Δright_object +13**(+0.174 %p; 0.027 – 0.348), Δshared −25, Δmissed −46(옛 판: Δright_object 0); GALEX +29 / −15 / **+14**(+0.791 %p; 0.381 – 1.117), Δdisplaced −14. 보정 15 / 시험 11로 보면 `floored` AllWISE `right_object`는 −69 / −57(두 구간 모두 0 밖), GALEX +23 / +21(구간 모두 0 밖); `same_nearest` AllWISE +3 / +11, GALEX +19 / +10.
 
-기본값의 절대값(전체 26): AllWISE `right_object` 10,023 / 11,590 (86.5 %), `wrong_object` 246 (2.1 %), `unidentified` 1,321 (11.4 %), `shared` 432, `displaced` 1,331; GALEX 1,812 (60.4 %) / 118 / 1,068 (35.6 %) / 93 / 1,047; 2MASS 1,055 (97.8 %) / 1 / 23 / 63 / 19.
+기본값의 절대값(전체 26): AllWISE `right_object` 9,970 / 11,590 (86.0 %) (10,023), `wrong_object` 245, `unidentified` 1,375 (11.9 %) (1,321), `shared` 389 (432), `displaced` 1,377 (1,331); GALEX 1,799 / 2,998 (60.0 %) (1,812), `unidentified` 1,083 (36.1 %); 2MASS 1,055 / 1,079 (97.8 %).
 
-## 무엇이 뒤집혔나 (첫 정의 대비)
+**변하지 않은 것(고친 규칙의 확인)**: 우연 연결률 `shifted_any_pct`와 `missed`의 모든 변화량은 둘째 판과 **정확히 같다**(최대 차이 0.0; 이 둘은 `T`를 쓰지 않는다). 부호는 하나도 뒤집히지 않았다.
 
-1. **`same,nearest` AllWISE의 "새 정답 연결 +46"은 `right_object`로는 0이다.** 46행은 안 붙었을 때 이미 자기 객체(AllWISE 위치로 정답 원천에 닿는 단독 객체)가 정답 짝을 갖고 있었다(`alone_identified`). 같은 원천을 광학 객체도 가졌으므로 한 원천이 두 객체에 있던 조각이고, `same,nearest`가 그것을 합쳤다: `shared` −37(확인 17) / −58(전체), `missed` −46 / −69. 이득은 **실제로 있으나 "더 많은 행이 맞는 객체에 있다"가 아니라 "조각이 줄었다"**다. 첫 판의 "재라벨 몫 0 %, `right_object` +46"은 틀린 정의의 결과였다.
-2. **GALEX는 이득의 일부가 진짜다**: `right_object` +32(+1.07 %p), `displaced` −32, `unidentified` −30; 재라벨 몫 36 %. GALEX 행은 위치 오차(~1″)가 커서 단독 객체로는 정답에 안 닿는 일이 많아 붙어야 객체가 정답을 가진다.
-3. **`floored`는 첫 판에서 "+129 / −147 / −2.07 %p로 더 낫다"였으나 앵커 무관 읽기로는 AllWISE에서 나쁘다**: `right_object` −179(−1.54 %p), `displaced` +173, `unidentified` +256. `correct` +2,233의 108 %가 재라벨(`alone_identified` −2,412)이고, 이동 대조의 앵커 정의 +10.79 %p는 틀린 읽기이지만 우연 연결률 −2.07 %p는 맞는 개선이다. 위치 잔차(0.5″ 밖 4.51 → 3.27 %)와 우연 연결률은 좋아지고 연관은 나빠졌다.
-4. **2.61.0의 순서 변경(`file` → 밝기)은 첫 판에서 "+52"였으나 새 읽기로는 `right_object` +31(+0.27 %p), `shared` −409(−49 %), `displaced` −31**: 이득의 주성분은 조각 줄이기(AllWISE 행 841 → 432)이고 `correct`(+2)는 못 본다.
-5. **AllWISE `eeMaj`의 "올바른 연결 +5.2 %"는 `right_object` −21(−0.18 %p, 95 % −0.31 – −0.04)**다. 첫 판의 "+0.44 %"가 아니라 소폭 음의 방향이고 우연 연결률도 +0.63 %p 나빠진다. `allwise_sigma`(eeMaj를 σ에만)는 모든 지표가 0, 즉 효과는 전부 순서에서 온다(`allwise` = `allwise_order`).
+## 읽는 법: 무엇이 앵커 인공물이었고 무엇이 아니었나
 
-## 예측 판정
+1. **`floored`가 AllWISE에서 연관을 나쁘게 한다는 결론은 남는다. 크기만 약 30 % 줄었다.** `right_object` −179 → −126(−1.09 %p, 보정 15 −69 / 시험 11 −57 모두 0 밖), `displaced` +173 → +126, `unidentified` +256 → +202. 즉 옛 변화의 약 3할이 "앵커가 AllWISE → GALEX로 바뀌어 `T(O)`를 찾는 위치가 AllWISE의 것에서 GALEX의 것으로 바뀐" 인공물이었고(기본값의 AllWISE `right_object`가 10,023 → 9,970으로 내렸고 `floored`의 절대값은 그대로 9,844), 나머지 약 7할은 **구성의 변화**(AllWISE 행이 해상 행이 정답에 안 닿는 광학 객체에 붙어 객체의 정답 id가 사라짐)다. GALEX는 +31 → **+44**로 오히려 커졌다. "`floored`를 후보에서 내린다"는 결정은 이 재측정 뒤로 미뤄져 있었다(검토 세션). 재측정 뒤의 판단 재료: AllWISE `right_object` −1.09 %p(유의), GALEX +1.47 %p(유의), 우연 연결률 AllWISE −2.07 %p(좋아짐), 위치 잔차 0.5″ 밖 4.51 → 3.27 %. 위치는 과제 버(`V2_OBJECT_POSITION`)가 연관을 건드리지 않고 얻으므로 `floored`를 올릴 이유는 우연 연결률과 GALEX뿐이고, 같은 변형이 AllWISE 연관을 나쁘게 한다. 결정은 검토 세션 몫이다.
+2. **`same,nearest`의 AllWISE 이득은 조각 합침이 주성분이고, 작은 진짜 이득이 더해진다.** 둘째 판은 `right_object` −1(재라벨 100 %)이었으나 고친 규칙으로는 **+14(+0.12 %p, 95 % 0.02–0.24)**: `correct` +66 중 52(79 %)가 재라벨이고 14가 진짜로 정답 객체 안에 새로 들어온 행이다. 조각은 `shared` −44(−58)로 합쳐진다. GALEX는 +29(+0.97 %p)로 같은 방향이다(+32).
+3. **2.61.0의 순서 변경(`file` → 기본값)은 실제 이득이고 둘째 판보다 크다**: 기본값 대 `file`로 `right_object` **+50**(+0.43 %p; −31이었다), `shared` 780 → 389(−391, −50 %), `displaced` −50. `correct`는 +3이라 못 본다. 기제: 광학 행의 순서가 바뀌어 한 정답 원천의 두 객체가 하나가 된다.
+4. **AllWISE `eeMaj`**: `right_object` −29(−0.25 %p, 95 % −0.40 – −0.09; −21이었다), `displaced` +29, 우연 연결률 +0.63 %p. `allwise_sigma`(eeMaj를 σ에만)는 모든 지표 0 — 효과는 전부 순서에서 온다.
+5. **`correct`의 이득이 재라벨이라는 결론은 그대로다**: `floored` `correct` +2,236 중 `alone_identified` −2,362(106 %), `same_nearest` 79 %, `eeMaj` `correct` +379 대 `right_object` −29.
 
-첫 판의 예측(A–D, 옛 정의)은 폐기된 정의의 값에 대한 것이라 다시 판정하지 않는다(그 판정은 b0ec093의 README). 고친 정의에 대한 추가 예측(E1–E5, `PREDICTIONS_RIGHT_OBJECT_2026-11-28.md` 끝, 새 요약을 열기 전에 커밋 b06fdf0)은 **다섯 개 모두 틀렸다**:
+## 예측 판정 (`PREDICTIONS_RECOUNT_FIXED_T_2026-11-30.md`, 기제에서 끌어낸 것)
 
 | # | 예측 | 결과 |
 |---|---|---|
-| E1 | `same_nearest` 확인 17 AllWISE Δright_object +46 ± 2, GALEX +31 ± 3 | **0 / +17** |
-| E2 | `file`/`position` AllWISE Δright_object −52 ± 5 | −31 / −30 (확인 17: −15) |
-| E3 | `floored` AllWISE Δright_object는 옛 +129보다 크다(+135 ~ +160) | **−179**(부호가 반대) |
-| E4 | `floored` 재라벨 몫 ≤ 94 %, `alone_identified` −2,000 안팎 | 108 %, −2,412 |
-| E5 | 순위 floored > same_nearest > base > file ≈ position | base ≈ same_nearest > file ≈ position > **floored** |
+| M1 | `floored` AllWISE: \|Δunidentified\| ≤ 60, \|Δdisplaced\| ≤ 60, Δright_object ∈ [−80, +80] (앵커 인공물이 주성분) | **틀림**: +202 / +126 / −126. 인공물은 약 30 %뿐 |
+| M2 | `floored` Δcorrect, Δalone_identified 거의 그대로(±10 %) | 맞음 (+2,233 → +2,236, −2,412 → −2,362) |
+| M3 | `file`/`position`: Δshared ≥ +300, Δright_object −31 ± 25 | 맞음 (+391 / +396; −50 / −52) |
+| M4 | `same_nearest` AllWISE Δright_object −1 ± 6, Δshared −58 ± 15; GALEX +32 ± 10, Δdisplaced −32 ± 10 | AllWISE `right_object` **+14로 틀림**(확인 17: +13, 예측 0 ± 4), Δshared −44 맞음(경계), GALEX +29 / −29 맞음 |
+| M5 | eeMaj Δright_object ∈ −21 ± 20, 우연 연결률 +0.63 그대로 | 맞음 (−29; +0.63) |
+| M6 | 우연 연결률(`shifted_any_pct`)이 모든 변형에서 둘째 판과 같다 | **맞음, 정확히 같음**(`missed`도) |
+| M7 | 기본값의 절대값: AllWISE `unidentified` +30 ~ +600, `right_object` −600 ~ −30; GALEX ±100 | 맞음 (+54, −53; +15, −13) |
+| M8 | 살아남는 결론: `same,nearest` AllWISE 조각 합침(shared −58 ± 15, right_object 0 ± 6), 2.61.0 shared +300 이상 | 절반 맞음: shared −44, +391은 맞고 `right_object` 0 ± 6은 +14로 틀림 |
+| M9 | `floored`의 AllWISE `right_object` −179는 인공물이라 0에 가깝다(> −100 은 아님) | **틀림**: −126 |
 
-모든 예측이 같은 방향으로 틀렸다: 나는 새 정의가 옛 정의를 수십 행 보정할 뿐이라고 보았는데, 단독 AllWISE 객체가 이미 "정답을 가진 객체"로 읽힌다는 사실(`T(O)`의 앵커 위치 규칙)이 `correct`의 이득 대부분을 재라벨로 바꾸었다. 옛 숫자를 이미 본 뒤에 쓴 예측(맹검이 아님)조차 틀렸다.
-
-**2.62.10 review.** These tables were made before the review changed the truth id of an object without a resolving row. That id now comes from a member chosen by a fixed rule, not from the anchor position (`METRICS.md` section 1). So the anchor-independent readings here are provisional for variants that change the anchor of low-resolution-only objects (`floored` above all), and are to be re-measured with the fixed `measure_association.py`.
+공통 원인: 나는 앵커 → `T(O)`의 인공물이 옛 변화의 대부분이라고 보았는데 약 3할이었다. 반면 `T`를 안 쓰는 지표(M6)와 부호는 정확히 예측했다.

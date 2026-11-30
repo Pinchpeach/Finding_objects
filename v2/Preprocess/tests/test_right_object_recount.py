@@ -49,30 +49,30 @@ def test_splits_follow_the_field_number():
 
 def test_relabelling_is_not_a_gain():
     d = run(correct=+1, rightly_alone=-1, alone_identified=-1, matched=+1)
-    assert d.loc["all26", "d_correct"] == 2 and d.loc["all26", "d_alone_identified"] == -2
-    assert d.loc["all26", "d_right_object"] == 0 and d.loc["all26", "relabel_share_of_d_correct_pct"] == 100.0
+    assert d.loc["all26", "d_correct_legacy"] == 2 and d.loc["all26", "d_alone_identified_legacy"] == -2
+    assert d.loc["all26", "d_right_object"] == 0 and d.loc["all26", "relabel_share_of_d_correct_legacy_pct"] == 100.0
 
 
 def test_a_new_correct_join_is_a_gain_without_relabelling():
     d = run(correct=+1, missed=-1, matched=+1)
-    assert d.loc["all26", "d_right_object"] == 2 and d.loc["all26", "d_missed"] == -2 and d.loc["all26", "relabel_share_of_d_correct_pct"] == 0.0
+    assert d.loc["all26", "d_right_object"] == 2 and d.loc["all26", "d_missed_legacy"] == -2 and d.loc["all26", "relabel_share_of_d_correct_legacy_pct"] == 0.0
     assert d.loc["cal9", "d_right_object"] == 1 and d.loc["conf17", "d_right_object"] == 1  # field 1 is in the calibration nine, field 12 in the confirmation seventeen
 
 
 def test_a_row_without_counterpart_joined_to_an_object_without_truth_id_does_not_move_right_object():
     """The flaw of the first right_object (correct + rightly_alone): the same row alone is rightly_alone, joined to an object without truth id it is unknown."""
     d = run(rightly_alone=-1, alone_unidentified=-1, unknown=+1, matched=+1)
-    assert d.loc["all26", "d_right_object"] == 0 and d.loc["all26", "d_unidentified"] == 0 and d.loc["all26", "d_rightly_alone"] == -2  # the old sum would have lost 2 rows
+    assert d.loc["all26", "d_right_object"] == 0 and d.loc["all26", "d_unidentified"] == 0 and d.loc["all26", "d_rightly_alone_legacy"] == -2  # the old sum would have lost 2 rows
 
 
 def test_missed_to_alone_identified_is_seen_by_right_object_not_by_correct():
     d = run(missed=-3, rightly_alone=+3, alone_identified=+3)
-    assert d.loc["all26", "d_correct"] == 0 and d.loc["all26", "d_right_object"] == 6 and d.loc["all26", "d_missed"] == -6
+    assert d.loc["all26", "d_correct_legacy"] == 0 and d.loc["all26", "d_right_object"] == 6 and d.loc["all26", "d_missed_legacy"] == -6
 
 
 def test_chance_joins_do_not_depend_on_the_anchor():
     d = run(shift_false=+5, shift_any=-3)  # the anchored reading gets worse while the anchor independent one gets better (the case of ``floored``)
-    assert d.loc["all26", "d_shifted_false_pct"] > 0 > d.loc["all26", "d_shifted_any_pct"]
+    assert d.loc["all26", "d_shifted_false_pct_legacy"] > 0 > d.loc["all26", "d_shifted_any_pct"]
 
 
 def test_bootstrap_interval_contains_the_estimate_and_counts_fields():
@@ -139,7 +139,7 @@ def test_without_a_shifted_copy_the_shift_deltas_stay_missing_and_the_rest_is_co
         t[["shift_rows", "shift_false", "shift_any"]] = float("nan")
     _, d = RR.compute(pd.concat([base, v], ignore_index=True), {"all26": FIELDS}, "base")
     r = d.set_index("split").loc["all26"]
-    assert r.d_right_object == 2 and math.isnan(r.d_shift_false) and math.isnan(r.d_shift_any) and math.isnan(r.d_shifted_any_pct)
+    assert r.d_right_object == 2 and math.isnan(r.d_shift_false_legacy) and math.isnan(r.d_shift_any) and math.isnan(r.d_shifted_any_pct)
 
 
 def test_variants_that_do_not_cover_the_same_fields_are_refused():
