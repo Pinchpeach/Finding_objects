@@ -27,7 +27,7 @@
 
 - **확인을 왜 하나**: mini 형식의 표 없는 답은 두 가지를 구별하지 못한다. "이 미러에 카탈로그가 없다"와 "카탈로그는 있는데 원뿔이 비었다"다. 2.47.0과 2.54.0의 사고는 앞의 경우를 빈 원뿔로 받아들인 것이다. CfA는 349개 원천의 Gaia DR3 원뿔에도 표 없는 답을 준 적이 있다(throttle 문서). 그래서 확인을 그냥 빼면 안 된다.
 - **plain 형식이 하는 일**: 확인 요청이 가르는 것은 결국 형식이다. mini 형식 없이 물으면 빈 원뿔은 빈 `<TABLE>`로, 없는 카탈로그는 표 없음으로 온다(2.54.0의 관찰, CfA·IDIA).
-- **그래서**: `plain`이면 첫 요청에서 astroquery의 `-out.form=mini`만 뺀다. `-out.max`와 나머지는 그대로다. 첫 요청이 이미 확인 요청의 정보를 담는다.
+- **그래서**: `plain`이면 첫 요청에서 astroquery의 `-out.form=mini`만 뺀다(다중 위치 목록이 없는 요청만). `-out.max`와 나머지는 그대로다. 첫 요청이 이미 확인 요청의 정보를 담는다.
   - 표가 있는 답은 바로 받는다.
   - 표가 하나도 없는 답은 확인 요청(같은 요청의 반복)을 건너뛰고 2.60.2의 존재 탐침으로 간다. 존재 탐침은 카탈로그를 원뿔 없이 한 행만 묻는다.
 - **버린 대안 1: 미러별로 "표 없음 = 빈 원뿔"을 믿는다**: 2.47.0 / 2.54.0 사고의 재현이다.
@@ -41,6 +41,7 @@
 - **그래서**: 200 답에서 `<TR>`이 없는 `<TABLE>`만 본문에서 잘라 낸다(`_drop_empty_tables`). astroquery는 mini 형식 때와 같은 TableList를 본다.
 - 잘라 낸 표가 있으면 그 미러가 카탈로그를 가진 것이므로 보유로 기억한다(`_lacks(..., ok=True)`).
 - **`<STREAM>` 예외**: VOTable의 BINARY / BINARY2 / FITS 직렬화는 행을 `<STREAM>`에 싣고 `<TR>`이 없다. 그런 표는 남긴다(시험). astroquery는 TABLEDATA를 받으므로 방어용이다.
+- **`ref` 예외**: 다른 표가 `ref`로 가리키는 표는 비어 있어도 남긴다. 그 표가 가리키는 표들의 FIELD를 선언하기 때문이다(3.5, 시험).
 - **기록**: 요청 기록 줄에 ` plain`과 ` empty N`(잘라 낸 표 수)을 적는다. 탐침과 사후 분석이 형식과 빈 표를 셀 수 있다.
 
 ### 2.3 스위치, 기본값은 plain (검토 세션 결정 (a))
@@ -163,14 +164,14 @@
 
 ### 3.5 다른 VizieR 경로 (검토 세션 조건 3)
 
-**코드로 본 영향.** plain은 `throttle._with_mirrors`가 감싼 요청 가운데 본문에 astroquery의 `-out.form=mini`가 있는 것에만 적용된다. 그러니 throttle을 설치한 프로세스의 astroquery VizieR 요청은 모두 받는다. throttle은 `Get_data/_catalog_utils.py`가 import될 때 설치되므로, 수집기를 부르는 프로세스는 모두 해당한다.
+**코드로 본 영향.** plain은 `throttle._with_mirrors`가 감싼 요청 가운데 본문에 astroquery의 `-out.form=mini`가 있고 다중 위치 목록이 없는 것에만 적용된다(다중 위치 제외는 아래 4의 고침). 그러니 throttle을 설치한 프로세스의 astroquery VizieR 원뿔 요청은 모두 받는다. throttle은 `Get_data/_catalog_utils.py`가 import될 때 설치되므로, 수집기를 부르는 프로세스는 모두 해당한다.
 
 | 경로 | 요청 | throttle | plain의 영향 | 확인 |
 |---|---|---|---|---|
 | 교차검증 `validate_independent_truth_sets.py` | 객체마다 수집기의 원뿔(같은 프로세스에서 load) | `_catalog_utils` | 받는다. 요청 종류는 controller와 같은 원뿔이다. 다중 위치 묶음은 쓰지 않는다. | 병합 뒤 push 실행의 객체 단위 비교(조건 1) |
 | `Classifier/validate_real_samples.py` (교차검증 aggregate의 이름 있는 천체 9개) | 수집기의 원뿔 + 파이프라인 | `main()` | 받는다 | 탐침 `--real-samples` |
-| WD HR-gates 재수집 `wd_hr_gates_gaia.py collect` → `collect_star_gaia._vizier_blocks` | CDS XMatch가 안 되면 VizieR 다중 위치 묶음(I/355/gaiadr3) | `_vizier_blocks` | 재수집 때만 받는다. 기본 경로는 커밋된 표를 읽어 요청이 없다(2.62.18). | 탐침 `--batch 150` |
-| `collect_star_gaia.py` 직접 실행(STAR 쪽 Gaia 표), `benchmark/collect_catalog_truth.py`의 `vizier_multi`(수동 실행 Build Catalog Truth Features)와 정답 목록 도구들 | 다중 위치 묶음, 원뿔 | 각 도구 | 받는다 | 같은 종류의 요청이므로 묶음 탐침과 필드 탐침으로 대신한다 |
+| WD HR-gates 재수집 `wd_hr_gates_gaia.py collect` → `collect_star_gaia._vizier_blocks` | CDS XMatch가 안 되면 VizieR 다중 위치 묶음(I/355/gaiadr3) | `_vizier_blocks` | 고친 뒤 받지 않는다(다중 위치는 mini). 기본 경로는 커밋된 표를 읽어 요청이 없다(2.62.18). | 탐침 `--batch 150` |
+| `collect_star_gaia.py` 직접 실행(STAR 쪽 Gaia 표), `benchmark/collect_catalog_truth.py`의 `vizier_multi`(수동 실행 Build Catalog Truth Features)와 정답 목록 도구들 | 다중 위치 묶음, 원뿔 | 각 도구 | 원뿔은 받고, 묶음은 받지 않는다 | 같은 종류의 요청이므로 묶음 탐침과 필드 탐침으로 대신한다 |
 
 - 검토 세션 메시지의 "교차 검증 묶음 요청"은 코드로 보면 교차검증이 아니라 WD HR-gates 재수집과 정답 목록 도구의 요청이다. 2.62.12의 미러별 한도(CfA 50)도 그 요청에 대한 것이다.
 - **탐침**(`probe_vizier_form.py --real-samples --batch 150`, 형식마다 한 번, 캐시 끔):
@@ -204,7 +205,9 @@
    - `_drop_empty_tables`는 다른 표가 `ref`로 가리키는 표를 자르지 않는다. 다중 위치가 mini로 가므로 방어용이다.
    - 시험 셋: 앞의 둘은 고치기 전 코드에서 실패한다. 셋째는 남긴 빈 표를 가리키는 표의 행을 astroquery가 읽는지 본다.
    - 원뿔 요청(실사용 필드, 교차검증, real samples)은 대상이 하나라 목록이 없다. 그래서 3.2–3.4와 위 real samples의 결과는 그대로다.
-5. **고친 뒤 실행**: (탐침 실행 뒤 채운다.)
+5. **고친 뒤 실행(46437744940, 28ef7dd)**: **6개 부분 모두 같다.** 행 수는 191, 4, 183, 2, 166, 1이다.
+   - 두 형식 모두 같은 17개 요청이다. IDIA 200 ×12이고, 나머지는 Strasbourg 404, CfA 504, 꺼진 미러 셋이다. plain 기본값에서도 다중 위치 요청은 mini 그대로 갔다.
+   - 답한 미러는 두 형식 모두 IDIA다. 캐시에서 읽은 행은 없다(`from_cache` False).
 
 - **의미**: 이 경로는 기본 실행에서 쓰이지 않는다. WD HR-gates의 기본 경로는 커밋된 표를 읽는다. 하지만 재수집(DR4 때)이나 STAR 쪽 Gaia 표를 다시 만들 때 plain이었다면, `source_id`가 깨진 표가 커밋될 뻔했다. 검토 세션의 조건 3이 이것을 병합 전에 잡았다.
 
