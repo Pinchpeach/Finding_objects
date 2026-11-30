@@ -75,7 +75,10 @@ def tally(work: Path, pts: list) -> pd.DataFrame:
             rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands="no LS row" if done else "not collected", ls_rows=0, release=""))
             continue
         d = pd.read_csv(f[0], low_memory=False)
-        b = d.apply(bands, axis=1) if len(d) else pd.Series(dtype=object)
+        if not len(d):  # a successful query without sources: the collector still writes a header-only file (Codex review of 2.62.16); the point is in the sample with 0 rows
+            rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands="no LS row", ls_rows=0, release=""))
+            continue
+        b = d.apply(bands, axis=1)
         for k, v in b.value_counts().items():
             rows.append(dict(point=i, ra=ra, dec=dec, b=round(gal_b(ra, dec), 1), bands=k, ls_rows=int(v), release=";".join(map(str, sorted(d.release.unique()))) if "release" in d else ""))
     return pd.DataFrame(rows)

@@ -92,3 +92,4 @@ COSMOS 표는 LS r 구간으로 나뉜 것이라(`faint_cost.py`) 저위도 쪽�
   - 원인: `test_frozen_split.py::test_the_classifier_scripts_split_the_committed_tables_as_before`가 별·WD 학습 스크립트를 불러오는데, 그 스크립트는 맨 위에서 `joblib`·`sklearn`을 가져온다. 이 워크플로는 둘을 설치하지 않았다(`ModuleNotFoundError: No module named 'joblib'`, run 46377386608).
   - `Unit tests` 워크플로는 scikit-learn을 설치해서 통과했다.
   - 고침: `test-preprocess.yml`이 `scikit-learn joblib`을 설치한다. 시험을 건너뛰게 하지 않고, 시험이 필요한 것을 설치했다.
+- **Codex 2차 검토(P2 1건, 받아들여 고침)**: 소스가 0개인 성공 질의도 수집기는 머리글만 있는 CSV를 쓴다. `tally`는 그 파일이 있으면 행이 0개인 채로 넘어가 그 지점이 표에서 빠졌다(모든 지점이 비면 `bands` 열도 없었다). 이제 그런 지점도 `no LS row`, 0행으로 적는다. 시험을 더했다.

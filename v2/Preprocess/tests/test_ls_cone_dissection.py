@@ -164,3 +164,13 @@ def test_the_dissection_reads_ls_ids_exactly_and_counts_only_top_level_objects(t
     c = DS.read_classified(tmp_path)
     assert list(c.ls_id[:2]) == ids[:2]  # exact, not 1.0995116277760002e+16
     assert list(DS.top_level(c).object_id) == ["O1", "O2"]
+
+
+def test_a_sky_point_with_a_header_only_catalogue_is_kept_with_zero_rows(tmp_path):
+    """Codex review of 2.62.16: a successful empty query writes a header-only CSV; the point disappeared from the tally (and an all-empty sample had no ``bands`` column)."""
+    d = tmp_path / "p00"
+    d.mkdir()
+    pd.DataFrame(columns=["flux_g", "flux_r", "flux_z", "release"]).to_csv(d / "desi_legacy_x.csv", index=False)
+    (d / "done").write_text("empty")
+    t = SKY.tally(tmp_path, [(10.0, -50.0)])
+    assert list(t.bands) == ["no LS row"] and list(t.ls_rows) == [0]
