@@ -5,7 +5,7 @@ imaging of their row.
     python ls_bands_ab_split.py --exp v2/benchmark/experiments/ls_bands_setb --base base --variant lsbki_pzq --out DIR
 
 Input: the ``truth_probs_<variant>.csv.gz`` files that ``compare_ab_fields.py`` writes into the experiment folder (the truth objects matched in every
-variant, with ``ours`` and the Legacy Surveys ``flux_ivar_<band>`` of the matched object since 2.62.23).  The groups, fixed before the run
+variant, with ``ours`` and the Legacy Surveys ``flux_ivar_<band>`` of the matched object since 2.62.24).  The groups, fixed before the run
 (``PREDICTIONS_LS_BANDS_SETB_2026-11-30.md``):
 
 * ``r_observed``: the Legacy Surveys row has r imaging (``flux_ivar_r > 0``);
