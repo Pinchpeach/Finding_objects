@@ -88,3 +88,7 @@ COSMOS 표는 LS r 구간으로 나뉜 것이라(`faint_cost.py`) 저위도 쪽�
      - **영향**: 커밋된 표에는 24개 지점이 모두 있어 빠진 지점은 없었다.
   - 1·2의 영향을 받은 표는 원자료(작업 세션 환경)로 다시 만들어야 한다. 작업 세션에 전한다.
   - 시험 2개를 더했다(옛 코드에서 둘 다 실패).
+- **CI 수정(main에서 넘어온 실패)**: `Test Preprocess Pipeline`이 2.62.15(main acbd5eee)부터 실패한다.
+  - 원인: `test_frozen_split.py::test_the_classifier_scripts_split_the_committed_tables_as_before`가 별·WD 학습 스크립트를 불러오는데, 그 스크립트는 맨 위에서 `joblib`·`sklearn`을 가져온다. 이 워크플로는 둘을 설치하지 않았다(`ModuleNotFoundError: No module named 'joblib'`, run 46377386608).
+  - `Unit tests` 워크플로는 scikit-learn을 설치해서 통과했다.
+  - 고침: `test-preprocess.yml`이 `scikit-learn joblib`을 설치한다. 시험을 건너뛰게 하지 않고, 시험이 필요한 것을 설치했다.
