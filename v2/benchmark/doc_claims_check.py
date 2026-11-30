@@ -39,11 +39,12 @@ def cited(pattern: str) -> str:
     return "; ".join(out)
 
 
-def sha_split(bid: str) -> str:
-    import hashlib
+def frozen_test_count(frame: pd.DataFrame, table: str) -> int:
+    """Objects of the test split of ``table`` (2.62.15: the split frozen on the stable key; identical to the old SHA-256 of the row-number benchmark_id on the committed tables)."""
+    sys.path.insert(0, str(V2 / "benchmark" / "split_key"))
+    import frozen_split as FS
 
-    x = int(hashlib.sha256(bid.encode()).hexdigest()[:8], 16) % 10
-    return "train" if x < 6 else ("calibration" if x < 8 else "test")
+    return int((FS.assign(frame, table) == "test").sum())
 
 
 def claims() -> list[dict]:
@@ -81,8 +82,8 @@ def claims() -> list[dict]:
     # ---- old SDSS / DESI benchmarks ----
     sd = pd.read_csv(V2 / "benchmark" / "truth_data" / "ground_truth.csv")
     dx = pd.read_csv(V2 / "benchmark" / "desi_external" / "truth.csv")
-    n_sd = int((sd.benchmark_id.map(sha_split) == "test").sum())
-    n_dx = int((dx.benchmark_id.map(sha_split) == "test").sum())
+    n_sd = frozen_test_count(sd, "sdss_ground_truth")
+    n_dx = frozen_test_count(dx, "desi_external_truth")
     add("old_sdss_test", "old SDSS benchmark, test split", "n = 1,991", f"n = {n_sd:,}", "ok" if n_sd == 1991 else "differs", "benchmark/truth_data/ground_truth.csv (the split of validate_catalog_truth.py)", r"1,991")
     add("old_desi_test", "DESI external benchmark, test split", "n = 962", f"n = {n_dx:,}", "ok" if n_dx == 962 else "differs", "benchmark/desi_external/truth.csv (the split of validate_catalog_truth.py)", r"\b962\b")
     pl_all, pl_cls = int(sd.plate.nunique()), sd.groupby("truth_class").plate.nunique()

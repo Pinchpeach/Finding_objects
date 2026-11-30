@@ -147,13 +147,10 @@ def main() -> int:
 
     # 3. SDSS benchmark: plates and footprint
     sd = pd.read_csv(V2 / "benchmark" / "truth_data" / "ground_truth.csv")
-    import hashlib
+    sys.path.insert(0, str(V2 / "benchmark" / "split_key"))
+    import frozen_split as FS
 
-    def split_for(bid):  # the SDSS split is by benchmark_id (validate_catalog_truth.py)
-        x = int(hashlib.sha256(bid.encode()).hexdigest()[:8], 16) % 10
-        return "train" if x < 6 else ("calibration" if x < 8 else "test")
-
-    sd["split"] = sd.benchmark_id.map(split_for)
+    sd["split"] = FS.assign(sd, "sdss_ground_truth")  # the SDSS split frozen on specobjid (validate_catalog_truth.py; 2.62.15)
     foot = []
     for label, g in (("all", sd), ("test", sd[sd.split == "test"])):
         for cls, gg in [("all", g), *list(g.groupby("truth_class"))]:

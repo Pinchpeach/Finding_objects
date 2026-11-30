@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "commit": "e6e220aafa6697d567e6d96b7d45b096e2cee1f0",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 3,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T05:04:08Z",
+  "finished_utc": "2026-11-30T05:04:08Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "benchmark/split_key/freeze_splits.py",
+    "--verify",
+    "--out",
+    "benchmark/split_key/results_2026-11-30"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}

@@ -1,4 +1,6 @@
 name: Build Catalog Truth Features
+# TODO (2.62.15 review, benchmark/split_key/README.md): the next run should write the table's stable key (specobjid / desi_targetid) next to benchmark_id in every
+# feature file, so that a split can be looked up without the committed truth table (frozen_split.assign instead of splitter).
 env:
   BENCHMARK_TARGET_SIZE: '9999'
 # Manual only (2.6.4): this rebuild takes hours and re-collects the whole
