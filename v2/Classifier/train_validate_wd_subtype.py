@@ -7,6 +7,7 @@ white-dwarf subtype classification before introducing XP/spectrum models.
 
 from __future__ import annotations
 import argparse, hashlib, importlib.util, json
+import sys
 from pathlib import Path
 import numpy as np, pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
@@ -42,9 +43,18 @@ def load_core():
     return m
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmark" / "split_key"))
+import frozen_split as FS  # noqa: E402
+
+
 def split_for(bid):
+    """The plain hash split with the ``wd-subtype:`` salt of an id that is already a stable identifier.  The row-number ``WDSUB`` ids of ``wd_subtype_truth.csv`` go through ``split_frozen``
+    (2.62.15: looked up by ``external_id``; ``benchmark/split_key/frozen_split.py``)."""
     x = int(hashlib.sha256(("wd-subtype:" + str(bid)).encode()).hexdigest()[:8], 16) % 10
     return "train" if x < 6 else ("calibration" if x < 8 else "test")
+
+
+split_frozen = FS.lazy_splitter("wd_subtype_truth")
 
 
 def brier_db(y, p):
@@ -80,7 +90,7 @@ def main():
     core = load_core()
     x = core.prepare(raw)
     data = raw[["benchmark_id", "star_truth_class"]].merge(x, on="benchmark_id")
-    data["split"] = data.benchmark_id.map(split_for)
+    data["split"] = data.benchmark_id.map(split_frozen)
     feats = [c for c in x.columns if c != "benchmark_id"]
     tr = data.split.eq("train")
     ca = data.split.eq("calibration")

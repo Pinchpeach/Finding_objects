@@ -57,7 +57,7 @@ def main():
 
     # Keep the exact same deterministic SDSS train/calibration partition used in
     # the internal benchmark; the former SDSS test partition is not used here.
-    ds["split"] = ds.benchmark_id.map(core.split_for)
+    ds["split"] = ds.benchmark_id.map(core.split_frozen)
     tr = ds.split.eq("train")
     ca = ds.split.eq("calibration")
     feats = [c for c in xs.columns if c != "benchmark_id"]

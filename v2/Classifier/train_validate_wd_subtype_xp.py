@@ -39,7 +39,7 @@ CLASSES = ["DA", "DB"]
 _s = importlib.util.spec_from_file_location("wd_subtype_broadband", ROOT / "train_validate_wd_subtype.py")
 _BROADBAND = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(_BROADBAND)
-load_core, split_for = _BROADBAND.load_core, _BROADBAND.split_for
+load_core, split_for, split_frozen = _BROADBAND.load_core, _BROADBAND.split_for, _BROADBAND.split_frozen  # split_frozen: the stable-key split of the WDSUB ids (2.62.15)
 
 
 def metrics(y, pred, p=None, classes=None):
@@ -82,7 +82,7 @@ def main():
         raise ValueError(f"expected 110 XP coefficients, found {len(xp)}")
 
     data = raw.copy()
-    data["split"] = data.benchmark_id.map(split_for)
+    data["split"] = data.benchmark_id.map(split_frozen)
     tr = data.split.eq("train")
     ca = data.split.eq("calibration")
     te = data.split.eq("test")
@@ -113,7 +113,7 @@ def main():
     core = load_core()
     broad = core.prepare(raw)
     bdata = raw[["benchmark_id", "star_truth_class"]].merge(broad, on="benchmark_id")
-    bdata["split"] = bdata.benchmark_id.map(split_for)
+    bdata["split"] = bdata.benchmark_id.map(split_frozen)
     bf = [c for c in broad.columns if c != "benchmark_id"]
     btr = bdata.split.eq("train")
     bca = bdata.split.eq("calibration")

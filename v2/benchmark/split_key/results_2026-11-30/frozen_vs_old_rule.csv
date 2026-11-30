@@ -1,0 +1,6 @@
+table,file,rows,stable_key,in_frozen_file,not_in_frozen_file,objects_that_move_vs_old_rule,train_old,train_frozen,calibration_old,calibration_frozen,test_old,test_frozen
+sdss_ground_truth,benchmark/truth_data/ground_truth.csv,9999,specobjid,9999,0,0,5951,5951,2057,2057,1991,1991
+desi_external_truth,benchmark/desi_external/truth.csv,4795,desi_targetid,4795,0,0,2911,2911,922,922,962,962
+radio_xray_truth,benchmark/radio_xray_truth/ground_truth.csv,951,specobjid,951,0,0,560,560,213,213,178,178
+star_truth,Classifier/star_truth.csv,1000,specobjid,1000,0,0,597,597,206,206,197,197
+wd_subtype_truth,Classifier/wd_subtype_truth.csv,300,external_id,300,0,0,166,166,71,71,63,63
