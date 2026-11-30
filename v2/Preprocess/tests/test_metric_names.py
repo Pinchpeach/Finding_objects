@@ -203,3 +203,13 @@ def test_the_committed_decision_table_has_only_invariant_or_legacy_association_c
     assert not [c for c in t.columns if c in ("assoc_cal9_AllWISE_false_missed_pct", "assoc_new_joins_false_all")]  # the old names are gone
     info = json.loads((V2 / "benchmark" / "lowlat_qso" / "results_2026-11-30" / "decision_table.run_info.json").read_text())
     assert info["status"] == "ok"
+
+
+def test_the_label_readings_that_move_with_the_printed_position_say_so_in_the_decision_table():
+    """2.62.14 review: ``exists`` (and ``pick`` / ``every``) count a truth source as right when an object of its class lies near it, so a run that only moves the printed position
+    changes them; a position column built from them carries ``_position_effect`` (METRICS.md 6), the class-only ``exists_both_near`` does not need to."""
+    t = pd.read_csv(V2 / "benchmark" / "lowlat_qso" / "results_2026-11-30" / "decision_table.csv")
+    for c in t.columns:
+        words = c.split("_")
+        if c.startswith("position_") and any(w in ("exists", "pick", "every") for w in words) and "both" not in words:
+            assert c.endswith("_position_effect"), c
