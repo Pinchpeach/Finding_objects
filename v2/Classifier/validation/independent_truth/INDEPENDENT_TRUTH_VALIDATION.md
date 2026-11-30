@@ -1,5 +1,7 @@
 # Independent truth-set cross-validation
 
+> **PULSAR·SN 빠짐**: this run (a push) did not validate compact|PULSAR, phenomenon|SN; their 500 rows below are those of the last run that did (source commit 1afaf8787031). A dispatch (before a release) and the weekly run validate every class.
+
 Truth-catalog rows are used only as coordinates/labels. The same catalog is excluded from production evidence for that validation family.
 
 | axis | class | n | classified | coverage | exact all | exact classified | family all | family classified |
