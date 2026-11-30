@@ -933,3 +933,15 @@ def test_dropping_the_empty_tables_of_a_requests_response_changes_its_text_and_c
     assert throttle._drop_empty_tables(r) == 1
     assert "name='e'" not in r.text and "name='f'" in r.text and "é".encode() in r.content
     assert throttle._drop_empty_tables(r) == 0
+
+
+def test_a_table_whose_rows_are_in_a_binary_stream_is_not_taken_for_an_empty_one():
+    """VOTable BINARY / BINARY2 / FITS serialisations carry their rows in <STREAM>, without <TR>: such a table must not be cut."""
+    import requests
+
+    r = requests.Response()
+    r.status_code, r.encoding = 200, "utf-8"
+    r._content = ("<VOTABLE><RESOURCE><TABLE name='b'><FIELD name='x'/><DATA><BINARY2><STREAM encoding='base64'>AAAA</STREAM></BINARY2></DATA></TABLE>"
+                  "<TABLE name='e'><DATA><TABLEDATA></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>").encode()  # fmt: skip
+    assert throttle._drop_empty_tables(r) == 1
+    assert "name='b'" in r.text and "<STREAM" in r.text and "name='e'" not in r.text

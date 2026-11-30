@@ -333,8 +333,9 @@ def _plain_form(data):
     return data
 
 
-# a <TABLE> element without any <TR> (``<TABLEDATA>`` does not match ``<TABLE\b``)
-_EMPTY_TABLE = re.compile(r"<TABLE\b(?:(?!<TR\b|</TABLE>).)*</TABLE>", re.S | re.I)
+# a <TABLE> element without any <TR> (``<TABLEDATA>`` does not match ``<TABLE\b``); a table whose rows are in a BINARY / BINARY2 / FITS
+# <STREAM> has no <TR> either and is kept (astroquery asks for TABLEDATA; this only guards against a mirror that answers otherwise)
+_EMPTY_TABLE = re.compile(r"<TABLE\b(?:(?!<TR\b|<STREAM\b|</TABLE>).)*</TABLE>", re.S | re.I)
 
 
 def _drop_empty_tables(resp) -> int:
