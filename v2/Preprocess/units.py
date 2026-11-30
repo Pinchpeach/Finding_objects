@@ -24,6 +24,8 @@ radio flux density       mJy at the native frequency, and              FIRST/NVS
 redshift                 ``std_z_spec`` (spectroscopic only) and       SDSS/DESI/LAMOST z; NED z unless flagged
                          ``std_z_spec_source``; ``std_z_catalog``       photometric; NED velocity / c; SIMBAD
                          for redshifts of unknown method               rvz_redshift only as ``std_z_catalog``
+                                                                       (2.62.30: which count as spectroscopic,
+                                                                       spec_z.py, switch V2_SPEC_Z)
 astrometry               mas and mas/yr: ``std_parallax_mas``,         Gaia DR3 (already mas)
                          ``std_pm_mas_yr``
 =======================  ============================================  =======================================
@@ -63,6 +65,21 @@ TMASS_AB = {"j": 0.91, "h": 1.39, "ks": 1.85}
 ALPHA_RADIO = -0.7
 R_DECAM_G = 3.214
 C_KMS = 299792.458
+
+
+def _spec_z():
+    """Preprocess/spec_z.py, loaded by file path (units is itself loaded by path from several places)."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    mod = sys.modules.get("v2_spec_z")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location("v2_spec_z", Path(__file__).resolve().with_name("spec_z.py"))
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["v2_spec_z"] = mod
+        spec.loader.exec_module(mod)
+    return mod
 
 
 def _col(df, name):
@@ -139,24 +156,31 @@ def harmonize(df: pd.DataFrame) -> pd.DataFrame:
     r14 = first.where(first > 0).fillna(nvss.where(nvss > 0))
     r14 = r14.fillna(lotss.where(lotss > 0) * (1400 / 144) ** ALPHA_RADIO)
     new["std_radio_1p4ghz_mjy"] = r14.fillna(vlass.where(vlass > 0) * (1400 / 3000) ** ALPHA_RADIO)
-    # Redshifts
+    # Redshifts.  2.62.30: which ones count as spectroscopic is spec_z.py (switch V2_SPEC_Z; empty = as before)
+    spec_opts = _spec_z().options()
+    sdss_ok, desi_ok = _spec_z().survey_ok_masks(df, spec_opts)
     zspec = pd.Series(np.nan, index=df.index, dtype=float)
     src = pd.Series(None, index=df.index, dtype=object)
-    for name, col in (
-        ("SDSS", "sdss_dr18_spectroscopy__z"),
-        ("DESI", "desi_dr1_spectroscopy__z"),
-        ("LAMOST", "lamost_dr_catalog__z"),
+    for name, col, good in (
+        ("SDSS", "sdss_dr18_spectroscopy__z", sdss_ok),
+        ("DESI", "desi_dr1_spectroscopy__z", desi_ok),
+        ("LAMOST", "lamost_dr_catalog__z", None),
     ):
         v = _col(df, col)
-        take = zspec.isna() & v.notna()
+        take = zspec.isna() & v.notna() & (True if good is None else good)
         zspec[take], src[take] = v[take], name
-    flag = (
-        df["ned__Redshift Flag"].astype(str).str.upper()
-        if "ned__Redshift Flag" in df
-        else pd.Series("", index=df.index)
-    )
+    if spec_opts:
+        flags = df["ned__Redshift Flag"] if "ned__Redshift Flag" in df else pd.Series("", index=df.index)
+        ned_spec = _spec_z().ned_spectroscopic_mask(flags, spec_opts)
+    else:  # the code before 2.62.30, unchanged
+        flag = (
+            df["ned__Redshift Flag"].astype(str).str.upper()
+            if "ned__Redshift Flag" in df
+            else pd.Series("", index=df.index)
+        )
+        ned_spec = ~flag.str.contains("PHOT|PZ", regex=True)
     nedz = _col(df, "ned__Redshift").fillna(_col(df, "ned__Velocity") / C_KMS)
-    ok = zspec.isna() & nedz.notna() & ~flag.str.contains("PHOT|PZ", regex=True)
+    ok = zspec.isna() & nedz.notna() & ned_spec
     zspec[ok], src[ok] = nedz[ok], "NED"
     new["std_z_spec"], new["std_z_spec_source"] = zspec, src
     new["std_z_catalog"] = _col(df, "simbad__rvz_redshift")

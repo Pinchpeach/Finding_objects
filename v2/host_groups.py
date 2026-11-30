@@ -81,7 +81,30 @@ def _norm_name(s) -> str:
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
 
+def _spec_z():
+    """Preprocess/spec_z.py (2.62.30, switch V2_SPEC_Z): the shared rule for spectroscopic redshifts."""
+    import importlib.util
+    import sys
+
+    mod = sys.modules.get("v2_spec_z")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location("v2_spec_z", Path(__file__).resolve().parent / "Preprocess" / "spec_z.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["v2_spec_z"] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
 def _redshift(row, cols=Z_COLUMNS):
+    """The redshift of a row for the host test (|c dz| > DV_MAX_KMS) and ``host_redshift``.  2.62.30: with corrections in
+    ``V2_SPEC_Z`` it is the spectroscopic redshift of ``spec_z.row_spec_z`` (NED technique S, survey warnings), then,
+    unless ``simbad`` is among them, SIMBAD rvz_redshift; without them (the default) the loop below is unchanged."""
+    opts = _spec_z().options()
+    if opts and cols is Z_COLUMNS:
+        z = _spec_z().row_spec_z(row, opts)[0]
+        if z is None and "simbad" not in opts:
+            z = _num(row.get("simbad__rvz_redshift"))
+        return z
     for c in cols:
         z = _num(row.get(c))
         if z is not None:
