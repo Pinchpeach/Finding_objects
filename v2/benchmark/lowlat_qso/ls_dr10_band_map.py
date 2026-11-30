@@ -9,7 +9,9 @@ The table is ``survey-bricks-dr10-south.fits.gz`` of the DR10 release (366,912 b
 ``nexphist_*`` = pixel histogram of the exposures, ``nobjs`` = Tractor sources).  A brick's *pattern* is the set of bands with ``nexp > 0`` ("griz", "grz", "z" = z only, ...).
 ``no_r`` = patterns without r; they are the bricks whose Tractor rows have no r flux, so no g-r, r-z colour and no r magnitude.  A pattern is a property of the *brick*: inside a brick that is
 partly covered, a source can still lack a band (``nexphist`` gives the share of the brick's pixels with no exposure); the row-level shares of the collected cones are in
-``results_2026-11-30_ls_residual/``.  DR10 covers Dec <= 32.375 deg; north of it the Legacy Surveys are DR9 (g, r, z only, no i; ``description`` page of the DR10 documentation).
+``results_2026-11-30_ls_residual/``.  DR10 covers Dec <= 32.375 deg; north of it the Legacy Surveys are DR9 (g, r, z only, no i; ``description`` page of the DR10 documentation).  The Data Lab table ``ls_dr10.tractor`` that the
+collector reads holds both (``release`` 10000 / 10002 south, 9010 / 9011 north); ``--north-bricks`` adds ``survey-bricks-dr9-north.fits.gz`` (bricks with a centre above Dec 32.375) so that every
+position of a sample has a brick.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ sys.path.insert(0, str(V2 / "benchmark"))
 import run_info as RI  # noqa: E402
 
 URL = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/survey-bricks-dr10-south.fits.gz"
+URL_NORTH = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr9/north/survey-bricks-dr9-north.fits.gz"
 DEC_MAX_DR10 = 32.375  # DR10 "south" (description page of the DR10 documentation)
 BANDS = "griz"
 
@@ -62,6 +65,36 @@ def load_bricks(path: Path) -> pd.DataFrame:
     df["pattern"] = ["".join(b for b, n in zip(BANDS, x) if n > 0) or "none" for x in zip(df.nexp_g, df.nexp_r, df.nexp_i, df.nexp_z)]
     df["no_r"] = ~df.pattern.str.contains("r")
     df["b_deg"] = galactic_b(df.ra.to_numpy(), df.dec.to_numpy())
+    df["region"] = "south"
+    return df
+
+
+def load_north(path: Path) -> pd.DataFrame:
+    """The DR9 north bricks (g, r, z only) above Dec 32.375, in the layout of ``load_bricks`` (``nexp_i`` = 0, ``region`` = north)."""
+    from astropy.io import fits
+
+    with fits.open(path, memmap=False) as h:
+        d = h[1].data
+        out = {}
+        for c in ("brickname", "ra", "dec", "ra1", "ra2", "dec1", "dec2", "nexp_g", "nexp_r", "nexp_z", "nobjs", "area", "ebv"):
+            a = np.array(d[c])
+            if a.dtype.kind != "S" and a.dtype.byteorder in (">", "<"):
+                a = a.astype(a.dtype.newbyteorder("="))
+            out[c] = a
+        df = pd.DataFrame(out)
+        df["nexp_i"] = 0
+        df["brickname"] = df.brickname.astype(str)
+        for b in "grz":
+            nh = np.array(d[f"nexphist_{b}"]).astype(float)
+            s = nh.sum(axis=1)
+            df[f"zero_frac_{b}"] = np.where(s > 0, nh[:, 0] / np.where(s > 0, s, 1), np.nan)
+        df["zero_frac_i"] = 1.0
+    df = df[df.dec > DEC_MAX_DR10].reset_index(drop=True)
+    df["nobjs"] = df.nobjs.astype("int64")
+    df["pattern"] = ["".join(b for b, n in zip(BANDS, x) if n > 0) or "none" for x in zip(df.nexp_g, df.nexp_r, df.nexp_i, df.nexp_z)]
+    df["no_r"] = ~df.pattern.str.contains("r")
+    df["b_deg"] = galactic_b(df.ra.to_numpy(), df.dec.to_numpy())
+    df["region"] = "north"
     return df
 
 
@@ -176,25 +209,29 @@ def lookup(df: pd.DataFrame, sets: list[tuple[str, pd.DataFrame]], out: Path) ->
         idx = brick_of(df, s.ra, s.dec)
         inside = idx >= 0
         b = df.iloc[np.where(inside, idx, 0)].reset_index(drop=True)
-        s = s.assign(in_dr10_south=inside, pattern=np.where(inside, b.pattern, ""), no_r=np.where(inside, b.no_r, False), zero_frac_r=np.where(inside, b.zero_frac_r, np.nan), zero_frac_z=np.where(inside, b.zero_frac_z, np.nan), brick=np.where(inside, b.brickname, ""))
+        s = s.assign(in_dr10_south=inside & (b.region.to_numpy() == "south"), in_dr9_north=inside & (b.region.to_numpy() == "north"), pattern=np.where(inside, b.pattern, ""), no_r=np.where(inside, b.no_r, False), zero_frac_r=np.where(inside, b.zero_frac_r, np.nan), zero_frac_z=np.where(inside, b.zero_frac_z, np.nan), brick=np.where(inside, b.brickname, ""))
         s.insert(0, "set", name)
         per.append(s)
         n, k = len(s), int(inside.sum())
-        pat = s[inside].pattern.value_counts()
+        sub = s[inside]
+        pat = sub.pattern.value_counts()
+        complete = int(((sub.in_dr10_south) & (sub.pattern == "griz")).sum() + ((sub.in_dr9_north) & (sub.pattern == "grz")).sum())
         rows.append(
             dict(
                 set=name,
                 positions=n,
-                in_dr10_south=k,
-                north_or_outside=n - k,
+                in_dr10_south=int(s.in_dr10_south.sum()),
+                in_dr9_north=int(s.in_dr9_north.sum()),
+                outside_footprint=n - k,
+                complete_bands=complete,
                 griz=int(pat.get("griz", 0)),
-                grz=int(pat.get("grz", 0)),
+                grz_south=int(((sub.in_dr10_south) & (sub.pattern == "grz")).sum()),
                 no_r=int(s[inside].no_r.sum()),
                 z_only=int(pat.get("z", 0)),
                 none=int(pat.get("none", 0)),
-                other=int(k - pat.get("griz", 0) - pat.get("grz", 0) - s[inside].no_r.sum() - pat.get("none", 0)),
-                no_r_pct_of_inside=round(100 * float(s[inside].no_r.mean()), 2) if k else np.nan,
-                z_only_pct_of_inside=round(100 * float((s[inside].pattern == "z").mean()), 2) if k else np.nan,
+                other=int(k - complete - int(((sub.in_dr10_south) & (sub.pattern == "grz")).sum()) - sub.no_r.sum() - pat.get("none", 0)),
+                no_r_pct_of_inside=round(100 * float(sub.no_r.mean()), 2) if k else np.nan,
+                z_only_pct_of_inside=round(100 * float((sub.pattern == "z").mean()), 2) if k else np.nan,
             )
         )
     T = pd.DataFrame(rows)
@@ -210,10 +247,12 @@ def main() -> int:
     f.add_argument("--out", type=Path, required=True)
     t = sub.add_parser("tabulate")
     t.add_argument("--bricks", type=Path, required=True)
+    t.add_argument("--north-bricks", type=Path, default=None)
     t.add_argument("--out", type=Path, required=True)
     t.add_argument("--no-map", action="store_true")
     l = sub.add_parser("lookup")
     l.add_argument("--bricks", type=Path, required=True)
+    l.add_argument("--north-bricks", type=Path, default=None)
     l.add_argument("--sets", nargs="+", required=True)
     l.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
@@ -230,10 +269,19 @@ def main() -> int:
         return 0
     t0 = RI.start()
     df = load_bricks(a.bricks)
+    north = load_north(a.north_bricks) if a.north_bricks else None
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "bricks_input.json").write_text(json.dumps({"url": URL, "sha256": sha256(a.bricks), "bricks": len(df)}, indent=1))
+    info = {"url": URL, "sha256": sha256(a.bricks), "bricks": len(df)}
+    if north is not None:
+        info.update(north_url=URL_NORTH, north_sha256=sha256(a.north_bricks), north_bricks_above_dec_32p375=len(north))
+    (a.out / "bricks_input.json").write_text(json.dumps(info, indent=1))
     if a.cmd == "tabulate":
         r = tabulate(df, a.out)
+        if north is not None:  # the DR9 north bricks: patterns of g, r, z (no i exists there)
+            tn = north.groupby("pattern").agg(bricks=("pattern", "size"), area_deg2=("area", "sum"), tractor_sources=("nobjs", "sum")).sort_values("area_deg2", ascending=False).reset_index()
+            tn["area_pct"], tn["sources_pct"] = (100 * tn.area_deg2 / north.area.sum()).round(3), (100 * tn.tractor_sources / north.nobjs.sum()).round(3)
+            tn.to_csv(a.out / "pattern_overall_north.csv", index=False)
+            print(tn.to_string(index=False))
         if not a.no_map:
             sky_map(df, a.out / "sky_map.png")
         with pd.option_context("display.width", 200):
@@ -243,7 +291,8 @@ def main() -> int:
         RI.write_args(a, ("bricks",), t0=t0)
     else:
         sets = [read_set(s) for s in a.sets]
-        T = lookup(df, sets, a.out)
+        south = df[df.dec <= DEC_MAX_DR10]  # the south table above the cut overlaps the north one
+        T = lookup(pd.concat([south, north], ignore_index=True) if north is not None else south, sets, a.out)
         with pd.option_context("display.width", 220, "display.max_columns", 30):
             print(T.to_string(index=False))
         RI.write_args(a, ("bricks",), t0=t0)
