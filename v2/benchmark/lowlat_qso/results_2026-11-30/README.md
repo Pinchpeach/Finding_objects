@@ -56,6 +56,8 @@ and the new `position_*` columns, read from `../../object_position/results_2026-
 
 Turning it on is the user's decision; the default stays `anchor`.  The other rows have no `position_*` values: their association switches also move the anchor, and the position was not measured for them.
 
+**Correction (2.62.17, 2026-11-30).** The 4.51 → 1.35 % above is measured on the data the PS1 floor of 0.6'' was chosen on (deep COSMOS against COSMOS2020).  With Gaia left out of the candidates and used as the truth (`../../object_position/results_2026-11-30_gaia_check/README.md`), `best` with that floor puts 6.76 % of the 62,321 Gaia objects of the 169 low-latitude calibration cones more than 0.3'' off, against 1.10 % for the anchor (about six times worse).  The row stays as measured; read it as a COSMOS2020-only value.  `best` is no longer a candidate of the bundled MINOR.
+
 ## Reproduce
 
 ```
