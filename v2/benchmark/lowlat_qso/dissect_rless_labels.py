@@ -18,6 +18,8 @@ bricks, ``B_control``: bricks with r) of every cone.  Only independent objects a
 ``variants`` Stage 5 run again on every cone for the variants of ``VARIANT_SPECS`` (the switches of ``V2_LS_BANDS`` that act in Stage 5; ``knn_imaged`` / ``knn_robserved`` act in Stage 4 and are
              emulated by removing the ``LS-CKNN-001`` evidence of the rows they silence, which ``emu_imaged`` checks against the real candidate tables), the label of every independent object
 ``vtables``  the selection rule of ``PREREG_RLESS_VARIANTS_2026-11-30.md`` (A1-A4) per variant and sample, and the REX label composition.
+``third``    the verdict (R0-R5) of ``PREREG_RLESS_THIRD_2026-11-30.md`` on the third sample: real-pipeline classified tables ``SCRATCH/var/<variant>/<cone>/classified_objects.csv``,
+             the verdict of the selected variant, the same table for the other variants for information, the cost tables and the label destinations.
 ``r4b``      the QSO labels the candidate removes in the control bricks, object by object (their Legacy Surveys coverage in the raw rows).
 
 A *family* is one rule (or a feature group of a rule) of ``evidence_json``; removing it is a thought experiment (the fusion was trained with it), not a proposed variant.
@@ -535,15 +537,85 @@ def vtables(a) -> int:
     return 0
 
 
+def third(a) -> int:
+    """Verdict of the pre-registered third sample (PREREG_RLESS_THIRD_2026-11-30.md, R0-R5).  Counts independent objects; z_AB as the density check (flux_z with the MW transmission guarded)."""
+    t0 = RI.start()
+    a.out.mkdir(parents=True, exist_ok=True)
+    arms = pd.read_csv(a.arms)
+    arms = arms[[(a.scratch / "var" / "none" / r / "classified_objects.csv").exists() for r in arms.region]]
+    frames = []
+    for r in arms.itertuples():
+        d = D.top_level(D.read_classified(a.scratch / "var" / "none" / r.region))
+        t = pd.to_numeric(d.get(f"{LS}mw_transmission_z", pd.Series(1.0, index=d.index)), errors="coerce")
+        t = t.where((t > 0) & (t <= 1.2), 1.0)
+        fz = pd.to_numeric(d.get("flux_z", pd.Series(np.nan, index=d.index)), errors="coerce")
+        x = pd.DataFrame(dict(arm=r.arm, region=r.region, object_id=d.object_id.astype(str).to_numpy(), z_ab=(22.5 - 2.5 * np.log10((fz / t).where(fz > 0))).to_numpy(),
+                              ls_type=d.get(f"{LS}type", pd.Series(np.nan, index=d.index)).to_numpy(), ivar_r=pd.to_numeric(d.get(f"{LS}flux_ivar_r", pd.Series(np.nan, index=d.index)), errors="coerce").to_numpy(),
+                              has_ls=d.catalogs.astype(str).str.contains("DESI Legacy Surveys DR10", regex=False).to_numpy()))
+        for v in a.variants:
+            cv = D.top_level(D.read_classified(a.scratch / "var" / v / r.region))
+            x[v] = pd.Series(cv.primary_class.to_numpy(), index=cv.object_id.astype(str).to_numpy()).reindex(x.object_id).to_numpy()
+        frames.append(x)
+    X = pd.concat(frames, ignore_index=True)
+    cones = X.groupby("arm").region.nunique()
+    area = {arm: cones[arm] * AREA_EACH for arm in cones.index}
+    robs = X.ivar_r > 0
+    base = "none"
+    ctl_default = float(((X[base] == "QSO") & (X.arm == "B_control") & (X.z_ab < Z_LIMIT)).sum() / area["B_control"])
+    a_default = float(((X[base] == "QSO") & (X.arm == "A_rless") & (X.z_ab < Z_LIMIT)).sum() / area["A_rless"])
+    rows, comp, cost, dest = [], [], [], []
+    for v in a.variants:
+        lab = X[v]
+        qa = float(((lab == "QSO") & (X.arm == "A_rless") & (X.z_ab < Z_LIMIT)).sum() / area["A_rless"])
+        qb = float(((lab == "QSO") & (X.arm == "B_control") & (X.z_ab < Z_LIMIT)).sum() / area["B_control"])
+        changed = int(((lab != X[base]) & robs).sum())
+        q0 = int(((X[base] == "QSO") & robs).sum())
+        lost = int(((X[base] == "QSO") & (lab != "QSO") & robs).sum())
+        r5 = True
+        for lo, hi in REX_BINS:
+            za = X[(X.arm == "A_rless") & ~robs & (X.ls_type == "REX") & (X.z_ab >= lo) & (X.z_ab < hi)]
+            zb = X[(X.arm == "B_control") & robs & (X.ls_type == "REX") & (X.z_ab >= lo) & (X.z_ab < hi)]
+            fa = {c: float((za[v] == c).mean()) if len(za) else np.nan for c in ("GALAXY", "STAR", "QSO", "UNKNOWN")}
+            fb = {c: float((zb[base] == c).mean()) if len(zb) else np.nan for c in ("GALAXY", "STAR", "QSO", "UNKNOWN")}
+            comp.append(dict(variant=v, z_lo=lo, z_hi=hi, n_A_nor=len(za), n_B_r=len(zb), **{f"A_{c}": round(x, 4) for c, x in fa.items()}, **{f"B_{c}": round(x, 4) for c, x in fb.items()}))
+            r5 &= bool(len(za) > 0 and len(zb) > 0 and abs(fa["GALAXY"] - fb["GALAXY"]) <= 0.10 and fa["STAR"] <= 0.10)
+        flags = dict(R0=bool(0.4 * LITERATURE_U <= ctl_default <= 1.5 * LITERATURE_U), R1=bool(a_default > 3 * LITERATURE_U), R2=bool(qa <= 1.5 * LITERATURE_U), R3=bool(qa <= 2.5 * ctl_default),
+                     R4=bool(changed <= 0.001 * int(robs.sum()) and (q0 == 0 or lost <= 0.05 * q0)), R5=r5)
+        rows.append(dict(variant=v, qso_A_per_deg2_z_lt_22p7=round(qa), qso_B_per_deg2_z_lt_22p7=round(qb), control_default_per_deg2=round(ctl_default), default_A_per_deg2=round(a_default), changed_r_observed=changed,
+                         r_observed_objects=int(robs.sum()), qso_lost_r_observed=lost, qso_default_r_observed=q0, **flags, passes=all(flags.values())))
+        ctl = (X.arm == "B_control") & (X[base] == "QSO") & (lab != "QSO")
+        cost.append(dict(variant=v, control_qso_default=int(((X.arm == "B_control") & (X[base] == "QSO")).sum()), lost_all=int(ctl.sum()), lost_r_observed=int((ctl & robs).sum()), lost_ls_row_without_r=int((ctl & ~robs & X.has_ls).sum()),
+                         lost_no_ls_row=int((ctl & ~X.has_ls).sum()), control_density_all_mags_default=round(float(((X[base] == "QSO") & (X.arm == "B_control")).sum() / area["B_control"])),
+                         control_density_all_mags_variant=round(float(((lab == "QSO") & (X.arm == "B_control")).sum() / area["B_control"]))))
+        gone = (X.arm == "A_rless") & (X[base] == "QSO") & (lab != "QSO")
+        dest.append(dict(variant=v, qso_removed_in_A=int(gone.sum()), **{f"to_{c}": int((gone & (lab == c)).sum()) for c in ("GALAXY", "STAR", "UNKNOWN")}))
+    R = pd.DataFrame(rows)
+    R.to_csv(a.out / "verdict.csv", index=False)
+    pd.DataFrame(comp).to_csv(a.out / "rex_composition.csv", index=False)
+    pd.DataFrame(cost).to_csv(a.out / "costs_control.csv", index=False)
+    pd.DataFrame(dest).to_csv(a.out / "qso_destinations_arm_A.csv", index=False)
+    X.drop(columns=["has_ls"]).to_csv(a.out / "objects_slim.csv.gz", index=False)
+    with pd.option_context("display.width", 220, "display.max_columns", 30):
+        print(R.to_string(index=False))
+        print(pd.DataFrame(cost).to_string(index=False))
+        print(pd.DataFrame(dest).to_string(index=False))
+    RI.write_args(a, t0=t0)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("objects", "ablate", "tables", "r4b", "variants", "vtables"):
+    for name in ("objects", "ablate", "tables", "r4b", "variants", "vtables", "third"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
         if name == "vtables":
             p.add_argument("--slim", nargs="+", required=True, help="NAME=results directory holding objects_slim.csv.gz (z_AB, LS type, ivar_r of the committed density tables)")
-        if name not in ("tables", "vtables"):
+        if name == "third":
+            p.add_argument("--arms", type=Path, required=True)
+            p.add_argument("--scratch", type=Path, required=True)
+            p.add_argument("--variants", nargs="+", default=["none", "ki_pzq"], help="variant directory names of the scratch; the first is the default")
+        if name not in ("tables", "vtables", "third"):
             p.add_argument("--cones", nargs="+", required=True, help="NAME=scratch directory (var/<variant>/<cone>/classified_objects.csv, work/<cone>/raw)")
             p.add_argument("--arms", nargs="+", required=True, help="NAME=arms.csv")
             p.add_argument("--limit", type=int, default=0, help="only the first N cones of every task and arm (tests)")
@@ -552,7 +624,7 @@ def main() -> int:
         if name == "ablate":
             p.add_argument("--families", default=",".join(FAMILIES))
     a = ap.parse_args()
-    return dict(objects=objects, ablate=ablate, tables=tables, r4b=r4b, variants=variants, vtables=vtables)[a.cmd](a)
+    return dict(objects=objects, ablate=ablate, tables=tables, r4b=r4b, variants=variants, vtables=vtables, third=third)[a.cmd](a)
 
 
 if __name__ == "__main__":
