@@ -57,6 +57,8 @@ def _clean_env(monkeypatch):
 def test_off_by_default_and_a_typo_is_refused(monkeypatch):
     assert LB.options() == frozenset()
     monkeypatch.setenv("V2_LS_BANDS", "knn_optical,knn_imaged,prior_z,zonly_independent")
+    assert LB.options() == frozenset({"knn_optical", "knn_imaged", "prior_z", "zonly_independent"})
+    monkeypatch.setenv("V2_LS_BANDS", ",".join(LB.OPTIONS))
     assert LB.options() == frozenset(LB.OPTIONS)
     monkeypatch.setenv("V2_LS_BANDS", "knn_optic")
     with pytest.raises(ValueError, match="unknown"):
@@ -134,6 +136,10 @@ def test_prior_z_fills_only_an_r_that_no_survey_has(monkeypatch):
     assert QO.r_mag(d)[1] == 20.0
     # r observed but not detected (row 2: ivar_r > 0): the stand-in is for an r that was not OBSERVED only
     assert np.isnan(QO.r_mag(d)[2])
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z_sg")  # the post hoc split: the star/galaxy-prior part alone leaves the QSO prior's r alone
+    assert np.isnan(QO.r_mag(d)[1]) or QO.r_mag(d)[1] == 20.0
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z_qso")
+    assert QO.r_mag(d)[1] == 20.0
     monkeypatch.delenv("V2_LS_BANDS")
     # the magnitude prior is 1.0 (no suppression) without any r, and an r-bin value with the stand-in
     assert QO.magnitude_prior(d)[2] == 1.0

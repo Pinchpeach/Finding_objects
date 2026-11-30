@@ -191,7 +191,7 @@ def r_mag(df) -> np.ndarray:
     r = np.full(len(df), np.nan)
     for c in MAG_COLUMNS:
         r = np.where(np.isfinite(r), r, _col(df, c))
-    if "prior_z" in LS_BANDS.options():
+    if LS_BANDS.options() & {"prior_z", "prior_z_qso"}:
         # V2_LS_BANDS=prior_z (2.62.18): no r magnitude from any survey -> the (dereddened AB) z magnitude of the Legacy Surveys row stands in for it
         zm = _ls_ab(df, "z")
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, np.where(np.isfinite(zm), zm, np.nan))  # an r that was observed but not detected keeps its (absent) value

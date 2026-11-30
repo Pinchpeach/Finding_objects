@@ -112,7 +112,7 @@ def r_magnitude(df: pd.DataFrame) -> np.ndarray:
         ~np.isfinite(r) & np.isfinite(f) & (f <= 0) & np.isfinite(lim) & (zmag >= UNDETECTED_Z_MIN) & ~seen_elsewhere
     )
     r = np.where(undetected, lim, r)
-    if "prior_z" in _ls_bands().options():
+    if _ls_bands().options() & {"prior_z", "prior_z_sg"}:
         # V2_LS_BANDS=prior_z (2.62.18): r not observed (flux_ivar_r = 0) -> the observed AB z magnitude of the same row stands in for r
         n_r = num(LS + "flux_ivar_r")
         with np.errstate(divide="ignore", invalid="ignore"):

@@ -38,9 +38,14 @@ TOKENS = {
     "prior_z": "prior_z",
     "zonly_independent": "zonly_independent",
     "all3": "knn_imaged,prior_z,zonly_independent",
+    "pz_qso": "prior_z_qso",  # post hoc decomposition of prior_z
+    "pz_sg": "prior_z_sg",
+    "ki_zi": "knn_imaged,zonly_independent",  # the two-token bundles (the smallest bundle that meets the selection rule has to be searched)
+    "ki_pz": "knn_imaged,prior_z",
+    "pz_zi": "prior_z,zonly_independent",
 }
 LOWLAT = {"": "", "s2": "surveys2"}
-VARIANTS = [f"{t}{'' if l == '' else '+' + l}" for t in TOKENS for l in LOWLAT]  # none, none+s2, knn_optical, ...
+VARIANTS = [f"{t}{'' if l == '' else '+' + l}" for t in list(TOKENS)[:6] for l in LOWLAT]  # none, none+s2, knn_optical, ...; the bundles ki_zi, ki_pz, pz_zi are asked for by name
 
 
 def spec(variant: str) -> tuple[str, str]:
