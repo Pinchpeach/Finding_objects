@@ -205,3 +205,31 @@ def test_the_smaller_size_found_by_halving_is_kept_for_the_following_batches(fal
     assert sorted(out.benchmark_id) == [f"B{i:04d}" for i in range(12)]
     # 12 positions are cut, 6 are cut, 3 are answered: the size 3 is kept for the other nine (not 12 / 6 again)
     assert [n for n, _ in FakeVizier.calls] == [3, 3, 3, 3]
+
+
+def test_cds_xmatch_waits_at_most_ten_seconds_for_the_connection_and_keeps_its_read_timeout():
+    """2.62.12: an XMatch server that does not accept connections cost 135 s per crossmatch before the VizieR fallback: astroquery sends its
+    table-name request without a timeout (the OS connect timeout decided) and the cross-match with a read timeout of 300 s."""
+    m = _module()
+
+    class Session:
+        def __init__(self):
+            self.sent = []
+
+        def request(self, method, url, **k):
+            self.sent.append((method, url, k.get("timeout")))
+            return "answer"
+
+    class FakeXMatch:
+        def __init__(self):
+            self._session = Session()
+
+        def query(self, **kwargs):  # what astroquery does: the table-name check (no timeout), then the cross-match (TIMEOUT)
+            self._session.request("GET", "http://cdsxmatch/tables", timeout=None)
+            self._session.request("POST", "http://cdsxmatch/sync", timeout=300)
+            return "table"
+
+    x = FakeXMatch()
+    assert m._query_xmatch(x, cat2="vizier:I/355/gaiadr3") == "table"
+    assert x._session.sent == [("GET", "http://cdsxmatch/tables", (10.0, None)), ("POST", "http://cdsxmatch/sync", (10.0, 300))]
+    assert "request" not in vars(x._session)  # the session is restored after the query
