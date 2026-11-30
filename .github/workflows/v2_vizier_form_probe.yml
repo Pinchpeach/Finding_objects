@@ -5,12 +5,18 @@ name: v2 VizieR form probe
 # three practical-use fields with V2_VIZIER_FORM=mini and =plain (cache off, every request logged; two rounds in the order mini, plain, plain,
 # mini) and compares their raw catalogues collector by collector, with the requests and seconds of each.  The raw catalogues stay in the
 # artifact; the comparison tables are printed and uploaded.
+# 2.62.20, review condition 3 of the default switch to plain: the other VizieR paths, validate_real_samples.py (cones through the collectors)
+# and the multi-target Gaia DR3 batches of collect_star_gaia.py (WD HR-gates recollection), once per form.  A push runs the paths only (the
+# fields were measured twice: 46410892969, 46421066584); a dispatch chooses with `what`.
 on:
   workflow_dispatch:
     inputs:
       rounds:
         description: "rounds per field (each runs both forms; the second round in the other order)"
         default: "2"
+      what:
+        description: "fields (the three practical-use fields), paths (validate_real_samples and the multi-target Gaia batches) or both"
+        default: "both"
   push:
     branches: [claude/code-review-7ox8zn]
     paths:
@@ -32,14 +38,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo scikit-learn
       - name: Mini against plain on the three practical-use fields
+        if: inputs.what == 'fields' || inputs.what == 'both'
         run: |
           python -u v2/Get_data/probe_vizier_form.py --rounds "${{ inputs.rounds || '2' }}" --out /tmp/vf \
             --field ngc4522 188.4155 9.1751 2 --field cosmos 150.1191 2.2058 2 --field plane_l30_bm2 283.3044 -3.5206 1
+      - name: Mini against plain on the other VizieR paths (real samples, multi-target Gaia batches)
+        if: inputs.what != 'fields'
+        run: python -u v2/Get_data/probe_vizier_form.py --real-samples --batch 150 --out /tmp/vf_paths
       - name: Collectors whose catalogues differ, and the request counts
         if: always()
         run: |
+          [ -f /tmp/vf/compare.csv ] || exit 0
           python - <<'PY'
           import pandas as pd
           c = pd.read_csv("/tmp/vf/compare.csv")
@@ -52,5 +63,7 @@ jobs:
         if: always()
         with:
           name: vizier-form-probe
-          path: /tmp/vf
+          path: |
+            /tmp/vf
+            /tmp/vf_paths
           retention-days: 14

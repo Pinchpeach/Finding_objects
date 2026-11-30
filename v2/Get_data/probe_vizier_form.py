@@ -13,10 +13,20 @@ during the probe does not favour one form.  Then, per field, round and collector
 * requests from the ``[http]`` lines of the collector's threads, how many of them were confirmations (``confirm``) and existence probes (``probe``);
 * the collector's seconds (``elapsed_seconds`` of the controller's summary).
 
+Other VizieR paths (review condition 3 of the default switch, 2.62.20), each run once per form with the same environment:
+
+* ``--real-samples``: ``Classifier/validate_real_samples.py`` (the named objects of the cross validation's aggregate job: cones through the
+  collectors, as the controller); its ``real_sample_validation.csv`` is compared row by row without ``resolve_note`` (SIMBAD's error text,
+  which changes from run to run whatever VizieR answers);
+* ``--batch N``: the multi-target Gaia DR3 batches of ``Classifier/collect_star_gaia.py`` (the WD HR-gates recollection and the STAR truth
+  builders): the first N positions of each WD HR-gates truth list and 10 of them moved 0.5 deg north (few or no rows), in blocks of 50
+  (the CfA limit), by ``_vizier_blocks`` itself, so the XMatch layout the gates read is what is compared.
+
 Written: ``compare.csv`` (one row per field, round and collector), ``summary.csv`` (per field, round and form: requests, confirmations, probes,
 collector seconds, wall seconds of the controller run), ``requests.csv`` (every ``[http]`` line with its field, round, form and ``kind``, the
 answer without its counts and error text) and ``run_info.json``.  The tally of ``kind`` per form and mirror is printed, so the job log shows
-why a request was made (a failing mirror, a retry) without the artifact.  The raw catalogues are not meant to be committed.
+why a request was made (a failing mirror, a retry) without the artifact.  The other paths write ``paths.csv`` (one row per path and part:
+identical, rows, requests, confirmations, seconds of each form) and their own ``requests.csv`` lines.  The raw catalogues are not meant to be committed.
 """
 
 from __future__ import annotations
@@ -77,19 +87,80 @@ def same_rows(a: pd.DataFrame | None, b: pd.DataFrame | None) -> bool:
     return a.sort_values(cols, kind="mergesort").reset_index(drop=True).equals(b.sort_values(cols, kind="mergesort").reset_index(drop=True))
 
 
+def _run_logged(form: str, cmd: list, out: Path, **env_extra) -> float:
+    """``cmd`` with ``V2_VIZIER_FORM=form``, the cache off and every request logged into ``out/run.log``; the wall seconds."""
+    out.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, V2_VIZIER_FORM=form, V2_CACHE="0", V2_HTTP_LOG="1", **env_extra)
+    t0 = time.monotonic()
+    with open(out / "run.log", "w") as log:
+        r = subprocess.run([sys.executable, "-u", *map(str, cmd)], env=env, stdout=log, stderr=subprocess.STDOUT)
+    if r.returncode:
+        raise SystemExit(f"{Path(str(cmd[0])).name} failed ({form}, {out}); see {out / 'run.log'}")
+    return round(time.monotonic() - t0, 1)
+
+
 def run_controller(form: str, ra: float, dec: float, radius: float, out: Path) -> float:
     sys.path.insert(0, str(HERE))
     import controller as C
 
-    out.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, V2_VIZIER_FORM=form, V2_CACHE="0", V2_HTTP_LOG="1", V2_SKIP_COLLECTORS=",".join(n for n in NON_VIZIER if n in C.COLLECTORS))
-    t0 = time.monotonic()
-    with open(out / "run.log", "w") as log:
-        r = subprocess.run([sys.executable, "-u", str(HERE / "controller.py"), "--ra", str(ra), "--dec", str(dec), "--radius", str(radius), "--out-dir", str(out)],
-                           env=env, stdout=log, stderr=subprocess.STDOUT)  # fmt: skip
-    if r.returncode:
-        raise SystemExit(f"controller failed ({form}, {out}); see {out / 'run.log'}")
-    return round(time.monotonic() - t0, 1)
+    skip = ",".join(n for n in NON_VIZIER if n in C.COLLECTORS)
+    return _run_logged(form, [HERE / "controller.py", "--ra", ra, "--dec", dec, "--radius", radius, "--out-dir", out], out, V2_SKIP_COLLECTORS=skip)
+
+
+REAL_SAMPLES = V2 / "Classifier" / "validate_real_samples.py"
+REAL_IGNORE = ("resolve_note",)  # SIMBAD's error text while it is down: changes from run to run whatever VizieR answers
+BATCH_BLOCK = 50  # the CfA limit of positions per request (throttle.VIZIER_MAX_TARGETS)
+BATCH_SHIFTED = 10  # positions moved 0.5 deg north: few or no Gaia rows
+
+
+def batch_positions(n: int, v2: Path = V2) -> pd.DataFrame:
+    """The first ``n`` positions of each WD HR-gates truth list, and ``BATCH_SHIFTED`` of them moved 0.5 deg north (``part`` names which)."""
+    sys.path.insert(0, str(v2 / "Classifier"))
+    import wd_hr_gates_gaia as W
+
+    C = W._collector()
+    parts = []
+    for name, spec in W.SETS.items():
+        t = W.mixed_truth(v2 / spec["truth"]) if spec.get("mixed") else C.read_truth(v2 / spec["truth"])
+        t = t[["benchmark_id", "ra", "dec"]].dropna().head(n)
+        parts.append(t.assign(part=name))
+        moved = t.head(BATCH_SHIFTED).assign(dec=lambda d: (d.dec.astype(float) + 0.5).clip(upper=89.9), part=f"{name}_moved")
+        parts.append(moved.assign(benchmark_id=moved.benchmark_id.astype(str) + "_moved"))
+    return pd.concat(parts, ignore_index=True)
+
+
+def batch_worker(out: Path, n: int) -> int:
+    """In the form's own process: ``_vizier_blocks`` over each part, rows in the XMatch layout to ``out``."""
+    sys.path.insert(0, str(V2 / "Classifier"))
+    import collect_star_gaia as G
+
+    pos = batch_positions(n)
+    rows = []
+    for part, t in pos.groupby("part", sort=True):
+        xm, _ = G._vizier_blocks(t.drop(columns="part"), 2.0, None, block=BATCH_BLOCK)
+        rows.append(xm.assign(part=part))
+        print(f"[batch] {part}: {len(t)} positions, {len(xm)} rows", flush=True)
+    pd.concat(rows, ignore_index=True).to_csv(out, index=False)
+    return 0
+
+
+def compare_paths(mini: Path, plain: Path, what: str) -> pd.DataFrame:
+    """One row per part of a path (each real-sample object, each batch part): identical without ``REAL_IGNORE``, rows of each form, and the
+    run's requests, confirmations and wall seconds on the path's first row."""
+    if what == "real_samples":
+        a, b = (pd.read_csv(d / "real_sample_validation.csv", dtype=str, keep_default_na=False).drop(columns=list(REAL_IGNORE), errors="ignore")
+                for d in (mini, plain))  # fmt: skip
+        key = "name"
+    else:
+        a, b = (pd.read_csv(d / "batch_rows.csv", dtype=str, keep_default_na=False) for d in (mini, plain))
+        key = "part"
+    out = []
+    for k in sorted(set(a[key]) | set(b[key])):
+        x, y = a[a[key] == k], b[b[key] == k]
+        diff = [c for c in a.columns if c in b.columns and sorted(x[c]) != sorted(y[c])] if len(x) == len(y) else ["rows"]
+        out.append(dict(path=what, part=k, identical=same_rows(x.reset_index(drop=True), y.reset_index(drop=True)), rows_mini=len(x), rows_plain=len(y),
+                        differing=",".join(diff)))  # fmt: skip
+    return pd.DataFrame(out)
 
 
 def compare_runs(mini: Path, plain: Path) -> pd.DataFrame:
@@ -114,11 +185,18 @@ def compare_runs(mini: Path, plain: Path) -> pd.DataFrame:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--field", nargs=4, action="append", required=True, metavar=("NAME", "RA", "DEC", "RADIUS_ARCMIN"))
+    ap.add_argument("--field", nargs=4, action="append", default=[], metavar=("NAME", "RA", "DEC", "RADIUS_ARCMIN"))
+    ap.add_argument("--real-samples", action="store_true", help="compare validate_real_samples.py in both forms")
+    ap.add_argument("--batch", type=int, default=0, metavar="N", help="compare the multi-target Gaia batches of N positions per WD truth list")
+    ap.add_argument("--batch-worker", type=Path, help=argparse.SUPPRESS)  # internal: one form's batches, in its own process
     ap.add_argument("--forms", nargs=2, default=["mini", "plain"])
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
+    if a.batch_worker:
+        return batch_worker(a.batch_worker, a.batch)
+    if not (a.field or a.real_samples or a.batch):
+        ap.error("nothing to compare: give --field, --real-samples or --batch")
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
     comp, summ, reqs = [], [], []
@@ -142,16 +220,43 @@ def main() -> int:
             c.insert(0, "field", name)
             comp.append(c)
             print(c[["field", "round", "collector", "identical", "rows_mini", "rows_plain", "requests_mini", "requests_plain", "seconds_mini", "seconds_plain"]].to_string(index=False), flush=True)
-    compare = pd.concat(comp, ignore_index=True)
-    compare.to_csv(a.out / "compare.csv", index=False)
+    paths = []
+    for what, on in (("real_samples", a.real_samples), ("batch", a.batch > 0)):
+        if not on:
+            continue
+        runs = {}
+        for form in a.forms:
+            d = a.out / what / form
+            if what == "real_samples":
+                wall = _run_logged(form, [REAL_SAMPLES, "--out-dir", d, "--max-workers", 4], d)
+            else:
+                wall = _run_logged(form, [Path(__file__).resolve(), "--batch", a.batch, "--batch-worker", d / "batch_rows.csv", "--out", d], d)
+            runs[form] = d
+            h = http_lines(d / "run.log")
+            reqs.append(h.assign(field=what, round=1, form=form, kind=h.outcome.map(outcome_kind)))
+            summ.append(dict(field=what, round=1, form=form, wall_s=wall, requests=len(h), confirmations=int(h.outcome.str.startswith("confirm").sum()),
+                             probes=int(h.outcome.str.startswith("probe").sum()), collector_seconds=None, errors=None))  # fmt: skip
+            print(summ[-1], flush=True)
+        c = compare_paths(runs[a.forms[0]], runs[a.forms[1]], what)
+        paths.append(c)
+        with pd.option_context("display.width", 250, "display.max_rows", 500):
+            print(c.to_string(index=False), flush=True)
+    if comp:
+        compare = pd.concat(comp, ignore_index=True)
+        compare.to_csv(a.out / "compare.csv", index=False)
     summary = pd.DataFrame(summ)
     summary.to_csv(a.out / "summary.csv", index=False)
     print(summary.to_string(index=False))
     requests = pd.concat(reqs, ignore_index=True)
     requests.to_csv(a.out / "requests.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_rows", 500):
-        print(requests.groupby(["host", "kind", "form"]).size().unstack("form", fill_value=0).to_string())
-    print(f"identical: {int(compare.identical.sum())} of {len(compare)} (field, round, collector)")
+        print(requests.groupby(["field", "host", "kind", "form"]).size().unstack("form", fill_value=0).to_string())
+    if comp:
+        print(f"identical: {int(compare.identical.sum())} of {len(compare)} (field, round, collector)")
+    if paths:
+        p = pd.concat(paths, ignore_index=True)
+        p.to_csv(a.out / "paths.csv", index=False)
+        print(f"identical: {int(p.identical.sum())} of {len(p)} (path, part)")
     RI.write_args(a, (), t0=t0, note="mini vs plain VizieR form")
     return 0
 

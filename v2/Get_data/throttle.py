@@ -59,7 +59,9 @@ Strasbourg a second request and a second 3-5 s pause: the practical-use probe of
 confirmation's form) the first request already tells an empty cone (an empty <TABLE>) from a mirror without the catalogue (no table), so
 with ``plain`` the first request drops astroquery's mini form: an answer with tables is accepted at once, its tables without rows are cut
 out of the body (astroquery then sees what the mini form gave: no table for a catalogue without rows), and an answer without any table goes
-straight to the existence probe (its confirmation would be the same request again).  ``mini`` (default) keeps the requests of 2.62.19.
+straight to the existence probe (its confirmation would be the same request again).  ``plain`` is the default: in two probe runs on the
+three practical-use fields (46410892969, 46421066584) all 264 (field, round, collector) outputs were the same in both forms, with 31 %
+fewer requests and half the requests of an empty cone.  ``mini`` keeps the requests of 2.62.19.
 
 Connect timeout (2.44.0): a VizieR request waits at most CONNECT_TIMEOUT_S
 for the TCP connection (the read timeout the client asked for is kept).  On
@@ -307,9 +309,10 @@ def _without_mini_form(data):
 
 
 def vizier_form() -> str:
-    """``V2_VIZIER_FORM``: ``mini`` (default; astroquery's request, a table-less answer confirmed by a second one) or ``plain`` (2.62.20)."""
-    v = os.environ.get("V2_VIZIER_FORM", "mini").strip().lower()
-    return v if v in ("mini", "plain") else "mini"
+    """``V2_VIZIER_FORM``: ``plain`` (default since 2.62.20, review session decision (a): the first request without astroquery's mini form) or
+    ``mini`` (astroquery's request, a table-less answer confirmed by a second one: the requests of 2.62.19).  Any other value is ``plain``."""
+    v = os.environ.get("V2_VIZIER_FORM", "plain").strip().lower()
+    return v if v in ("mini", "plain") else "plain"
 
 
 def _has_mini_form(data) -> bool:

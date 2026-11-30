@@ -50,3 +50,33 @@ def test_the_kind_of_an_answer_drops_its_counts_and_error_text():
     assert P.outcome_kind("confirm backend error, again: no connection") == "confirm backend error"
     assert P.outcome_kind("confirm 200 empty table") == "confirm 200 empty table"
     assert P.outcome_kind("ReadTimeout") == "ReadTimeout"
+
+
+def test_the_batch_positions_are_the_first_of_each_wd_list_and_ten_of_them_moved_north():
+    p = P.batch_positions(20)
+    assert p.groupby("part").size().to_dict() == {"lamost_star": 20, "lamost_star_moved": 10, "sdss_mixed": 20, "sdss_mixed_moved": 10,
+                                                   "sdss_star": 20, "sdss_star_moved": 10}  # fmt: skip
+    a, m = p[p.part == "sdss_star"].head(10).reset_index(drop=True), p[p.part == "sdss_star_moved"].reset_index(drop=True)
+    assert (m.dec.astype(float) - a.dec.astype(float)).round(9).eq(0.5).all() and (m.ra == a.ra).all()
+    assert m.benchmark_id.str.endswith("_moved").all() and not p.benchmark_id.duplicated().any()
+
+
+def test_the_real_samples_are_compared_without_simbads_error_text(tmp_path):
+    rows = pd.DataFrame({"name": ["GD 71", "RR Lyr"], "blind_class": ["WD", "RR_LYRAE"], "resolve_note": ["404 Not Found", ""]})
+    for form in ("mini", "plain"):
+        (tmp_path / form).mkdir()
+    rows.to_csv(tmp_path / "mini" / "real_sample_validation.csv", index=False)
+    rows.assign(resolve_note=["Connection failed", ""], blind_class=["WD", "UNKNOWN"]).to_csv(tmp_path / "plain" / "real_sample_validation.csv", index=False)
+    c = P.compare_paths(tmp_path / "mini", tmp_path / "plain", "real_samples").set_index("part")
+    assert c.loc["GD 71", "identical"] and not c.loc["RR Lyr", "identical"] and c.loc["RR Lyr", "differing"] == "blind_class"
+
+
+def test_the_batch_rows_are_compared_part_by_part(tmp_path):
+    rows = pd.DataFrame({"benchmark_id": ["a", "b", "c"], "source_id": ["1", "2", "3"], "angDist": ["0.1", "0.2", "0.3"], "part": ["x", "x", "y_moved"]})
+    for form in ("mini", "plain"):
+        (tmp_path / form).mkdir()
+    rows.to_csv(tmp_path / "mini" / "batch_rows.csv", index=False)
+    rows.iloc[[2, 1]].to_csv(tmp_path / "plain" / "batch_rows.csv", index=False)  # another order, row a of x missing
+    c = P.compare_paths(tmp_path / "mini", tmp_path / "plain", "batch").set_index("part")
+    assert c.loc["y_moved", "identical"] and not c.loc["x", "identical"] and c.loc["x", "differing"] == "rows"
+    assert (c.rows_mini.to_dict(), c.rows_plain.to_dict()) == ({"x": 2, "y_moved": 1}, {"x": 1, "y_moved": 1})
