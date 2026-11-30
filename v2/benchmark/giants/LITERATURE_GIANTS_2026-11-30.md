@@ -70,6 +70,19 @@ arXiv PDF를 내가 직접 `pdftotext`로 풀어 읽었다(2절, 표 1, 부록 A
 
 **의미**: ① 색 범위·σ·계수는 원문과 같다. ② 이 관계의 입력은 **가림 보정된** (BP−RP)₀다: 보정 없이 쓰면 가려진 뜨거운 별이 차가운 별처럼 읽힌다(보정 표본에서 실제로 일어났다, 결과 README 2절). 이것이 `teff_colour_guarded`의 근거다(문헌이 "가림 보정이 없으면 쓰지 마라"고 쓴 문장이 있는 것은 아니고, 관계가 가림 보정된 색으로 만들어졌다는 사실에서 내가 끌어낸 것). ③ 1.81 위의 색은 보정 범위 밖이다: 코드는 1.81의 값(상한; [Fe/H] = 0에서 3,926 K)을 쓴다. 이 값도 5,500 K보다 훨씬 낮아 `Teff < 5500 K` 판정은 같다(실제 Teff는 더 낮다). 범위 밖 값을 Teff로 보고하는 것 자체는 문헌이 뒷받침하지 않으므로 증거 기록에 `bp_rp0`와 함께 남는다. ④ 거성의 [Fe/H] 의존은 작다(b3, b4, b5가 작음): GSP-Phot [M/H]가 없으면 0을 쓴다.
 
+### 1.7 먼지 지도의 문서와 초록 (과제 허; `web-fetch` 보조 에이전트가 각 쪽에서 읽은 짧은 인용; 내가 쪽을 다시 읽지는 않았다)
+| 사실 | 쪽 | 인용 |
+|---|---|---|
+| LS DR10 Tractor의 `ebv`는 SFD98이고 `mw_transmission_*`는 그 값에 DECam 계수를 곱한 것이다. **이 저장소의 `std_ebv`(= −2.5 log10(`mw_transmission_g`)/3.214)는 그래서 SFD98 E(B−V)다** | legacysurvey.org/dr10/catalogs | "Galactic extinction E(B-V) reddening from SFD98, used to compute the `mw_transmission_` columns"; "A / E(B-V) = 3.995, 3.214, 2.165, 1.592, 1.211, 1.064 for the DECam u, g, r, i, z, Y" (코드의 `R_DECAM_G = 3.214`와 같다) |
+| SFD98에 Schlafly & Finkbeiner(2011)의 14 % 재보정은 LS 쪽에 **쓰이지 않는다**(계수만 DECam용으로 갱신) | 같은 쪽 | "The Galactic extinction values are derived from the SFD98 maps, but with updated coefficients" |
+| SF11: SFD98의 14 % 재보정 | arXiv:1012.4804 초록 | "using the 14% recalibration of SFD first reported by S10 and confirmed in this work" |
+| SFD98의 해상도·정확도(%)는 **초록에 없다** | arXiv:astro-ph/9710327 초록 | "with DIRBE-quality calibration and IRAS resolution" (수치는 이번에 원문 본문으로 확인하지 못했다) |
+| Bayestar19(3차원): 하늘의 3/4 | arXiv:1905.02734, dustmaps | "covers the sky north of a declination of -30 degrees, out to a distance of several kiloparsecs" |
+| Edenhofer 2024(3차원): 69 pc–1.25 kpc, 각해상도 최대 14′(Nside = 256); 전천 여부는 초록에 없다 | arXiv:2308.01295, dustmaps | "angular resolution of up to 14' (Nside = 256)"; "516 logarithmically spaced distance bins spanning 69 pc to 1250 pc" |
+| Edenhofer 2023 데이터의 크기(**내가 Zenodo API로 직접 확인**) | zenodo.org/records/8187943 | `mean_and_std_healpix.fits` 3.25 GB, `mean_and_std_lbd.fits` 11.7 GB, `samples_healpix.fits` 19.5 GB |
+| dustmaps 문서에는 내려받기 크기가 없다 | dustmaps.readthedocs.io | (찾지 못함) |
+**의미**: ① 파이프라인의 `std_ebv`와 IRSA 먼지 서비스의 `refPixelValueSFD`는 **같은 지도의 같은 양**(SFD98 E(B−V))이라 보정 표본에 붙인 값이 생산 값과 같은 정의다. ② 3차원 지도는 한 장이 GB 단위라 저장소 안에 둘 수 없다. ③ SFD98의 해상도와 불확도는 이번에 원문으로 확인하지 못했다; 지도 해상도에 따른 정확도 손실은 우리 값에서 직접 쟀다(결과 README).
+
 ## 2. 요약만 본 것, 읽지 못한 것
 * A&A 출판본(`aanda.org`는 403)과 arXiv 원고의 차이는 확인하지 않았다. Andrae 원고의 판은 v1, Lebzelter 2023은 v2, Vrard는 v1.
 * Lebzelter+2018의 부록 B(Gaia DR2 LPV의 한계 K_s = 13.7, G_RP = 17.5, "G = 20까지 완전")는 에이전트의 요약만이다.

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "commit": "d000c6ce0146d60a96858bf4090ab8c8b1811617",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T18:57:13Z",
+  "finished_utc": "2026-11-30T18:57:14Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "benchmark/giants/purity_populations.py",
+    "tables",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/purity"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}
