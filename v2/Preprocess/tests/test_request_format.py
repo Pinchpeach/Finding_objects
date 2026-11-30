@@ -93,3 +93,17 @@ def test_sdss_rectangle_keeps_full_precision():
     assert "(p.ra >= 359.85000000) OR (p.ra <= 0.05000000)" in wrapped
     assert "-0.00005000" in wrapped and "e-" not in wrapped
 
+
+
+def test_ned_n36_columns_get_the_legacy_names():
+    """astroquery 0.4.12 (NED N36.1 API) answers with Dec, Phys Type, Redshift (z), z flag, cz and a count column named Redshift."""
+    import pandas as pd
+
+    ned = _load("ned")
+    new = pd.DataFrame({"No.": [1], "Object Name": ["NGC 4522"], "RA": [188.4153], "Dec": [9.1744], "Redshift (z)": [0.00778], "cz": [2332.0],
+                        "z flag": [""], "Phys Type": ["G"], "Reference": [120], "Redshift": [14], "EM Region": ["Radio"]})  # fmt: skip
+    old = ned.legacy_columns(new)
+    assert {"DEC", "Type", "Redshift", "Redshift Flag", "Velocity", "References", "Redshift Points", "EM Region"} <= set(old.columns)
+    assert old.loc[0, "Redshift"] == 0.00778 and old.loc[0, "Redshift Points"] == 14 and old.loc[0, "Type"] == "G"
+    legacy = pd.DataFrame({"Object Name": ["x"], "RA": [1.0], "DEC": [2.0], "Redshift": [0.1]})
+    assert ned.legacy_columns(legacy) is legacy

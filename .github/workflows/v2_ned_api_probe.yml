@@ -6,6 +6,7 @@ name: v2 NED API probe (astroquery 0.4.11 vs 0.4.12)
 # (2) runs the NED collector (v2/Get_data/ned.py, with its fixed-point rule) with each version on the same cones and compares the
 # rows, the columns and the values.  Nothing is committed; the comparison is in the log of the "compare" job.
 # It runs on a push of this file (workflow_dispatch needs the file on the default branch first).
+# Round 2: ned.fetch maps the N36.1 column names to the legacy ones (the first round failed with KeyError('DEC') on 0.4.12).
 on:
   workflow_dispatch:
   push:
