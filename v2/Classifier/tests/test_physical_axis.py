@@ -221,3 +221,71 @@ def test_2_61_4_gaia_motion_in_stage2_and_single_catalogue_tables():
     stage2_other = dict(base, catalogs="SIMBAD", **motion)  # a bare pmra in a Stage-2 row is not Gaia's
     assert m._wd_hr_signal(stage2_other) is None
 
+
+
+# ---- 2.62.18, task "처": the ``teff_colour`` switch of V2_GIANT_EVIDENCE (default off) -----------------------------------------------------------------------
+_CMD_GIANT = {  # M_G = -0.8 at (BP-RP) 1.67: 8 mag above the dwarf sequence (a Kepler giant at 3 kpc); no GSP-Phot, no spectroscopy, so no Teff
+    "primary_class": "STAR",
+    "classprob_dsc_combmod_star": 0.99,
+    "gaia_dr3__parallax": 0.334,
+    "gaia_dr3__parallax_error": 0.0102,
+    "gaia_dr3__phot_g_mean_mag": 11.567,
+    "gaia_dr3__bp_rp": 1.67,
+}
+
+
+def _with_switch(tokens):
+    import contextlib
+
+    @contextlib.contextmanager
+    def cm():
+        old = physical.GIANT_EVIDENCE
+        physical.GIANT_EVIDENCE = frozenset(tokens)
+        try:
+            yield
+        finally:
+            physical.GIANT_EVIDENCE = old
+
+    return cm()
+
+
+def test_teff_colour_is_off_by_default():
+    assert physical.GIANT_EVIDENCE == frozenset()
+    r = physical.classify(dict(_CMD_GIANT))
+    assert (r["label"], r["status"]) == ("UNKNOWN", "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE")  # a giant by the CMD, dropped for want of a Teff (the 2.62.17 behaviour)
+
+
+def test_teff_colour_names_the_cmd_giant_a_red_giant_and_says_why():
+    with _with_switch({"teff_colour"}):
+        r = physical.classify(dict(_CMD_GIANT))
+    assert (r["label"], r["status"]) == ("RED_GIANT", "RED_GIANT_GAIA_CMD_COLOUR_TEFF")
+    ev = [e for e in r["evidence"] if e.get("kind") == "teff_from_colour"]
+    assert ev and ev[0]["teff"] < physical.GIANT_TEFF_MAX and ev[0]["reddening"] == "not dereddened"
+
+
+def test_teff_colour_values_follow_mucciarelli_table1():
+    # (BP-RP)0 = 1.0, [Fe/H] = 0: theta = 0.5323 + 0.4775 - 0.0344 = 0.9754 -> 5040 / 0.9754 = 5167 K
+    assert abs(physical.teff_from_colour({"bp_rp": 1.0})["teff"] - 5167.0) < 1.0
+    # above the calibrated range the 1.81 value (an upper bound) is used, below 0.33 there is no estimate
+    assert physical.teff_from_colour({"bp_rp": 4.0})["teff"] == physical.teff_from_colour({"bp_rp": 1.81})["teff"]
+    assert physical.teff_from_colour({"bp_rp": 0.2}) is None and physical.teff_from_colour({}) is None
+
+
+def test_teff_colour_does_not_name_blue_or_colourless_stars_and_keeps_a_measured_teff():
+    blue = dict(_CMD_GIANT, gaia_dr3__bp_rp=0.6, gaia_dr3__phot_g_mean_mag=10.4)  # a hot (5900 K) luminous star: not a *red* giant
+    nocol = {k: v for k, v in _CMD_GIANT.items() if k != "gaia_dr3__bp_rp"}
+    hot_measured = dict(_CMD_GIANT, gaia_dr3__teff_gspphot=6200.0)  # a measured Teff is never replaced by the colour
+    with _with_switch({"teff_colour"}):
+        assert physical.classify(blue)["label"] == "UNKNOWN"
+        assert physical.classify(nocol)["label"] == "UNKNOWN"
+        assert physical.classify(hot_measured)["label"] == "UNKNOWN"
+
+
+def test_unknown_giant_evidence_token_is_refused():
+    import os
+    import subprocess
+    import sys
+
+    env = dict(os.environ, V2_GIANT_EVIDENCE="teff_color")  # a typo must not silently turn into "off"
+    p = subprocess.run([sys.executable, "-c", f"import importlib.util as u;s=u.spec_from_file_location('p', r'{path}');m=u.module_from_spec(s);s.loader.exec_module(m)"], env=env, capture_output=True, text=True)
+    assert p.returncode != 0 and "unknown token" in p.stderr

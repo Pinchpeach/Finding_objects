@@ -26,7 +26,10 @@
 | OGLE와 비교한 오염률은 0.7–2.0 %(YSO 0.2 %, 자전 변광성 0.3 %). "시차가 큰(가까운) 표본에서는 오염 비율이 더 크다" | 4.3 | "the true contamination rate lies between these 0.7 % and 2.0 %"; "the fraction of such contaminants will be larger in volume-limited samples of relatively nearby stars." |
 | 적색초거성과 매우 붉은 별은 시차로 제한한 표본보다 카탈로그에 더 많다 | 3.2 | "Red supergiants and highly reddened stars will be more frequent in the catalogue than in the sample limited by parallax uncertainty." |
 
-**의미**: LPV 카탈로그 소속은 거성(상부 RGB, AGB, 적색초거성)의 근거이긴 하나 RGB와 AGB를 가르지 않고, 후보의 대부분은 시차가 나빠 CMD 길을 못 쓴다. 근거로 쓰려면 다른 근거(색, 진폭)와 짝을 지어야 한다(변형 설계에서 시험).
+| ASAS-SN LPV(진폭 > 0.15 mag)의 **Gaia LPV 카탈로그 회수율**: 전체 78.6 %, SR 79.6 %, L 75.1 %, Mira 89.1 % | 4.1.1, 표 5 | "Table 5: … ASAS-SN … LPV 225 726 / 177 346 / 78.6 %, Mira 89.1 %, SR 79.6 %, L 75.1 %" (표 그대로) |
+| Gaia LPV 후보는 G 진폭(5–95 % 범위) > 0.1 mag만 | 초록, 2.1 | "with G variability amplitudes larger than 0.1 mag (5-95 % quantile range)" |
+
+**의미**: LPV 카탈로그 소속은 거성(상부 RGB, AGB, 적색초거성)의 근거이긴 하나 RGB와 AGB를 가르지 않고, 후보의 대부분은 시차가 나빠 CMD 길을 못 쓴다. 근거로 쓰려면 다른 근거(색, 진폭)와 짝을 지어야 한다(변형 설계에서 시험). **정답 목록의 LPV 250개 중 66개(26.4 %)가 `NO_EVIDENCE`인 것은 이 회수율과 맞는다**: 정답 목록(ASAS-SN II/366)의 LPV는 SR·L형이고 Gaia LPV 카탈로그가 ASAS-SN LPV의 21.4 %(=100−78.6)를 담지 못한다는 것이 표 5의 값이다. 66개는 세 변광 수집기(Gaia 분류 결과, Gaia SOS, ZTF) 모두 0행이었고 수집기 오류는 없다(기준 예측 파일의 `collectors` 열). 분류기가 못 푼 것이 아니라 근거가 아카이브에 없는 경우다.
 
 ### 1.3 Lebzelter+2018, Gaia + 2MASS 측광으로 AGB 하위 부류 식별 (arXiv:1808.03659, A&A 616, L13)
 계획서는 이 논문을 "Gaia–2MASS diagram"이라고 불렀으나 **본문에 그 이름은 없다**. 제목은 "A new method to identify subclasses among AGB stars using Gaia and 2MASS photometry"이고 **대마젤란은하(LMC)의 Gaia DR2 LPV만** 쓴다.

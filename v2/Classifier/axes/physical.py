@@ -1,7 +1,7 @@
 """Physical/evolutionary-state axis with conservative independent evidence."""
 
 from __future__ import annotations
-import functools, importlib.util, math
+import functools, importlib.util, math, os
 from pathlib import Path
 
 AXIS = "physical"
@@ -15,6 +15,18 @@ CLASSES = ("WD", "HOT_SUBDWARF", "ULTRACOOL_DWARF", "RGB", "AGB", "RED_GIANT", "
 # masses / ages of the Kepler giants are unphysical (median 3.3 Msun,
 # 0.3 Gyr; benchmark/flame_giants), so its RGB guardrails reject most.
 GIANT_TEFF_MAX = 5500.0
+# Per-evidence switches for the red-giant call (2.62.18, task "처"; ``benchmark/giants/``).  ``V2_GIANT_EVIDENCE`` is a comma list; empty (the default) leaves the
+# behaviour of 2.62.17 unchanged.  Every token is a separate piece of evidence so it can be measured, kept or dropped alone:
+#   teff_colour  a star whose luminosity class is III (Gaia CMD, or spectroscopic / GSP-Phot log g) but that has no Teff to test ``Teff < GIANT_TEFF_MAX`` with
+#                (GSP-Phot is missing for ~18 % of G < 19 sources: Andrae et al. 2023, Sect. 3.3 filters; GSP-Spec / LAMOST only for some) takes its Teff from the
+#                dereddened Gaia colour (BP-RP)0 with the giant calibration of Mucciarelli, Bellazzini & Massari (2021, A&A 653, A90, arXiv:2106.03882, Sect. 2
+#                Eq. 1 and Table 1: colour range 0.33-1.81, sigma 83 K).
+GIANT_EVIDENCE_KNOWN = frozenset({"teff_colour"})
+GIANT_EVIDENCE = frozenset(t for t in (x.strip() for x in os.environ.get("V2_GIANT_EVIDENCE", "").split(",")) if t)
+if GIANT_EVIDENCE - GIANT_EVIDENCE_KNOWN:
+    raise ValueError(f"V2_GIANT_EVIDENCE: unknown token(s) {sorted(GIANT_EVIDENCE - GIANT_EVIDENCE_KNOWN)}; known: {sorted(GIANT_EVIDENCE_KNOWN)}")
+MUCCIARELLI_GIANT_COEF = (0.5323, 0.4775, -0.0344, -0.0110, -0.0020, -0.0009)  # theta = 5040 / Teff = b0 + b1 C + b2 C^2 + b3 F + b4 F^2 + b5 F C  (Table 1, giants, (BP-RP)0)
+MUCCIARELLI_GIANT_COLOUR = (0.33, 1.81)
 ROOT = Path(__file__).resolve().parents[1]
 _s = importlib.util.spec_from_file_location("v2_classifier_rowutil", ROOT / "_rowutil.py")
 ROW = importlib.util.module_from_spec(_s)
@@ -39,6 +51,24 @@ def _teff(row):
     if sp is not None:
         return sp["teff"]
     return _num(row, "gaia_dr3__teff_gspphot", "teff_gspphot")
+
+
+def teff_from_colour(row):
+    """Teff of a giant from its dereddened Gaia colour, or None (``teff_colour`` switch; Mucciarelli+2021 Eq. 1, Table 1, [Fe/H] from GSP-Phot when it is there, else 0).
+
+    Above the calibrated colour range (BP-RP)0 > 1.81 the value at 1.81 is returned: Teff falls with colour, so it is an upper bound and ``Teff < GIANT_TEFF_MAX`` stays true
+    where it is true.  Below 0.33 there is no estimate.  The colour is dereddened with GSP-Phot E(BP-RP), else the SFD column in front of the star (``subclass._bprp0``);
+    ``how`` tells which, and ``not dereddened`` means a reddened colour, i.e. a Teff that is too cool.
+    """
+    bprp0, how = _subclass()._bprp0(row)
+    if bprp0 is None or bprp0 < MUCCIARELLI_GIANT_COLOUR[0]:
+        return None
+    c = min(bprp0, MUCCIARELLI_GIANT_COLOUR[1])
+    feh = _num(row, "gaia_dr3__mh_gspphot", "mh_gspphot")
+    f = 0.0 if feh is None else min(0.0, max(-4.0, feh))  # the calibration covers [Fe/H] -4 ... 0
+    b0, b1, b2, b3, b4, b5 = MUCCIARELLI_GIANT_COEF
+    theta = b0 + b1 * c + b2 * c * c + b3 * f + b4 * f * f + b5 * f * c
+    return {"teff": round(5040.0 / theta, 1), "bp_rp0": round(bprp0, 3), "reddening": how, "feh_used": f, "relation": "Mucciarelli, Bellazzini & Massari 2021, Eq. 1 / Table 1 (giants)"}
 
 
 # HOT_SUBDWARF (2.22.0): hot subluminous star (sdO/sdB, plus some BHB stars,
@@ -253,6 +283,11 @@ def classify(row):
             teff = GIANT_TEFF_MAX - 1  # G8 or later: cool
     else:
         lum, rule, basis = sub.star_luminosity_class(row)
+    if lum == "III" and teff is None and "teff_colour" in GIANT_EVIDENCE:
+        tc = teff_from_colour(row)
+        if tc is not None:
+            teff, rule = tc["teff"], f"{rule}_COLOUR_TEFF"
+            evidence.append({"kind": "teff_from_colour", **tc})
     if lum == "III" and teff is not None and teff < GIANT_TEFF_MAX:
         evidence.append({"kind": "luminosity_class", "class": lum, "rule": rule, "basis": basis, "teff": teff})
         return _result("RED_GIANT", None, f"RED_GIANT_{rule}", evidence)
