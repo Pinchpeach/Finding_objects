@@ -1,0 +1,7 @@
+r_bin,objects_cones,base_labels_cones,surveys2_labels_cones,objects_per_deg2_cones,base_labels_per_deg2_cones,surveys2_labels_per_deg2_cones,surveys2_rate_per_1000_objects_cones,base_rate_per_1000_objects_cones,objects_cosmos,base_labels_cosmos,surveys2_labels_cosmos,objects_per_deg2_cosmos,base_labels_per_deg2_cosmos,surveys2_labels_per_deg2_cosmos,surveys2_rate_per_1000_objects_cosmos,base_rate_per_1000_objects_cosmos,rate_ratio_surveys2,rate_ratio_base,object_density_ratio,label_density_ratio_surveys2
+<20,960,1,1,8730.8,9.1,9.1,1.04,1.04,3213,20,20,3933.6,24.5,24.5,6.22,6.22,0.17,0.17,2.22,0.37
+20-21,507,3,3,4610.9,27.3,27.3,5.92,5.92,3000,49,48,3672.8,60.0,58.8,16.0,16.33,0.37,0.36,1.26,0.46
+21-22,814,1,1,7403.0,9.1,9.1,1.23,1.23,6208,60,59,7600.3,73.5,72.2,9.5,9.66,0.13,0.13,0.97,0.13
+22-23,1316,2,2,11968.5,18.2,18.2,1.52,1.52,14255,38,37,17452.0,46.5,45.3,2.6,2.67,0.58,0.57,0.69,0.4
+23-24,1801,1,1,16379.3,9.1,9.1,0.56,0.56,33576,5,5,41106.0,6.1,6.1,0.15,0.15,3.73,3.73,0.4,1.49
+>=24,1044,7,2,9494.7,63.7,18.2,1.92,6.7,166969,25,4,204414.9,30.6,4.9,0.02,0.15,96.0,44.67,0.05,3.71

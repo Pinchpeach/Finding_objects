@@ -1,0 +1,7 @@
+region,original_base,objects,original_surveys2,masked_base,masked_surveys2,masked_surveys2_without_magnitude_prior,original_surveys2_per_1000,masked_surveys2_per_1000
+lq3_001,2,1292,1,32,11,10,0.77,8.51
+lq3_007,3,1240,2,22,9,9,1.61,7.26
+lq3_013,3,1150,2,57,23,22,1.74,20.0
+lq3_029,2,957,1,21,6,6,1.04,6.27
+lq3_039,5,1174,4,33,8,8,3.41,6.81
+all,15,5813,10,165,57,55,1.72,9.81
