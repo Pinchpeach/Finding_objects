@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "commit": "91f433d5d045d160a36435b5c34e436d67b20d7f",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 5,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T07:57:42Z",
+  "finished_utc": "2026-11-30T07:57:49Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_south.fits.gz",
+      "kind": "file",
+      "sha256": "863e5ded7a4aae7abcb5df76f322f35cf89945483715ff6d1874c88f5a072d9a",
+      "size": 104480980
+    }
+  ],
+  "argv": [
+    "benchmark/lowlat_qso/ls_dr10_band_map.py",
+    "tabulate",
+    "--bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_south.fits.gz",
+    "--north-bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ls_bricks/bricks_north.fits.gz",
+    "--out",
+    "benchmark/lowlat_qso/results_2026-11-30_ls_bands/sky"
+  ],
+  "python": "3.13.18",
+  "note": "",
+  "previous": [
+    {
+      "commit": "4e137255c66e3e2af45ee90267b61c72f1d3d5a8",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-11-30T07:47:39Z",
+      "finished_utc": "2026-11-30T07:47:47Z",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "mixed": true
+}

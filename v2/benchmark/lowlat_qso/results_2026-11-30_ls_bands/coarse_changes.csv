@@ -1,0 +1,7 @@
+variant,ls_bands,objects,changed,changed_pct
+none,,1991,0,0.0
+knn_optical,knn_optical,1991,0,0.0
+knn_imaged,knn_imaged,1991,0,0.0
+prior_z,prior_z,1991,0,0.0
+zonly_independent,zonly_independent,1991,0,0.0
+all3,"knn_imaged,prior_z,zonly_independent",1991,0,0.0
