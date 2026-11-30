@@ -237,3 +237,26 @@ def test_cds_xmatch_waits_at_most_ten_seconds_for_the_connection_and_keeps_its_r
     assert m._query_xmatch(x, cat2="vizier:I/355/gaiadr3") == "table"
     assert x._session.sent == [("GET", "http://cdsxmatch/tables", (10.0, None)), ("POST", "http://cdsxmatch/sync", (10.0, 300))]
     assert "request" not in vars(x._session)  # the session is restored after the query
+
+
+def test_an_answer_whose_gaia_source_id_came_back_as_float_is_refused_without_halving(fallback, monkeypatch):
+    """2.62.20 paths probe 46427442037: the plain VizieR form of a multi-target request came back with source_id 2679476512239443328 as
+    2.6794765122394435e+18.  2.62.21 refuses such rows where the answer is read, and does not halve the batch for it (no size helps)."""
+
+    def floaty(content, n):
+        d = pd.DataFrame({"_q": range(1, n + 1), "Source": [2679476512239443328.0] * n, "RA_ICRS": [10.0 + i for i in range(n)],
+                          "DE_ICRS": [20.0] * n, "Plx": [1.0] * n})  # fmt: skip
+        return [types.SimpleNamespace(to_pandas=lambda d=d: d)]
+
+    monkeypatch.setattr(FakeVizier, "_read", staticmethod(floaty))
+    with pytest.raises(ValueError, match="64-bit integer keys are not exact.*Source"):
+        fallback._vizier_fallback(_truth(120), 2.0)
+    assert [n for n, _ in FakeVizier.calls] == [120]  # one request, no halving
+
+
+def test_the_truth_lists_and_the_committed_tables_have_exact_keys(fallback):
+    """Every truth list the crossmatch reads, and the committed tables, pass the 2.62.21 check (their keys are int64 or integer text)."""
+    for f in ("Classifier/star_truth.csv", "Classifier/lamost_star_external_truth.csv", "benchmark/truth_data/ground_truth.csv"):
+        fallback.read_truth(V2 / f)  # raises if a key is not exact
+    for f in sorted((V2 / "Classifier" / "wd_hr_gates_gaia").glob("*.csv.gz")):
+        fallback._read_block(f)

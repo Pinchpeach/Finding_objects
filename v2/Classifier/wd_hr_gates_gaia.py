@@ -41,6 +41,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parent
 sys.path.insert(0, str(V2 / "benchmark"))
+import int_keys  # noqa: E402  (2.62.21)
 import run_info as RI  # noqa: E402
 
 COMMITTED = HERE / "wd_hr_gates_gaia"
@@ -94,10 +95,11 @@ def check(root: Path = COMMITTED, v2: Path = V2) -> list[str]:
         now = C.sha256_file(v2 / s["truth"])
         if now != rec.get("truth_sha256"):
             problems.append(f"{name}: the truth list {s['truth']} changed after the crossmatch (SHA-256 {now[:12]} != {str(rec.get('truth_sha256'))[:12]}): rebuild")
-        cols = set(pd.read_csv(t, nrows=0).columns)
-        missing = [c for c in C.EVAL_INPUTS if c not in cols]
+        frame = pd.read_csv(t, low_memory=False)
+        missing = [c for c in C.EVAL_INPUTS if c not in frame.columns]
         if missing:
             problems.append(f"{name}: columns the gates read are missing: {missing}")
+        problems += [f"{name}: {p}" for p in int_keys.problems(frame)]  # 2.62.21: a Gaia source_id or specobjid that went through float
     return problems
 
 
