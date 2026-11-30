@@ -1,0 +1,11 @@
+{
+ "label": "B",
+ "objects": 453,
+ "reproduced_class": 1.0,
+ "reproduced_status": 1.0,
+ "not_run": 0,
+ "red_giant_share_by_class": {
+  "AGB": 0.428,
+  "RGB": 0.5172
+ }
+}

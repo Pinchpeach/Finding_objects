@@ -1,0 +1,11 @@
+variant,set,truth_group,subset,n,named_giant,share
+none,apogee,DWARF,all,2910,6,0.0021
+none,apogee,HOT_GIANT,all,27,0,0.0
+none,apogee,RG,all,4854,3617,0.7452
+none,apogee,SUBGIANT,all,152,64,0.4211
+none,suh,AGB_C,all,3575,0,0.0
+none,suh,AGB_O,all,5301,0,0.0
+none,apogee,DWARF,matched,779,4,0.0051
+none,apogee,HOT_GIANT,matched,3,0,0.0
+none,apogee,RG,matched,4026,3072,0.763
+none,apogee,SUBGIANT,matched,75,25,0.3333

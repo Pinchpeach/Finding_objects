@@ -21,7 +21,11 @@ GIANT_TEFF_MAX = 5500.0
 #                (GSP-Phot is missing for ~18 % of G < 19 sources: Andrae et al. 2023, Sect. 3.3 filters; GSP-Spec / LAMOST only for some) takes its Teff from the
 #                dereddened Gaia colour (BP-RP)0 with the giant calibration of Mucciarelli, Bellazzini & Massari (2021, A&A 653, A90, arXiv:2106.03882, Sect. 2
 #                Eq. 1 and Table 1: colour range 0.33-1.81, sigma 83 K).
-GIANT_EVIDENCE_KNOWN = frozenset({"teff_colour"})
+#   teff_colour_guarded  the same, but a colour that could not be dereddened (neither GSP-Phot E(BP-RP) nor an SFD E(B-V) in the row) is used only at |b| >= TEFF_COLOUR_MIN_ABSB
+#                (10 deg; chosen from the calibration sample, ``benchmark/giants/PREDICTIONS_GIANTS_2026-11-30.md``: without a reddening correction a reddened hot star reads
+#                as a cool one, and 13 of the 15 dwarfs it then called giants were at |b| < 10 deg).  Without a position the colour is not used.
+GIANT_EVIDENCE_KNOWN = frozenset({"teff_colour", "teff_colour_guarded"})
+TEFF_COLOUR_MIN_ABSB = 10.0
 GIANT_EVIDENCE = frozenset(t for t in (x.strip() for x in os.environ.get("V2_GIANT_EVIDENCE", "").split(",")) if t)
 if GIANT_EVIDENCE - GIANT_EVIDENCE_KNOWN:
     raise ValueError(f"V2_GIANT_EVIDENCE: unknown token(s) {sorted(GIANT_EVIDENCE - GIANT_EVIDENCE_KNOWN)}; known: {sorted(GIANT_EVIDENCE_KNOWN)}")
@@ -53,7 +57,7 @@ def _teff(row):
     return _num(row, "gaia_dr3__teff_gspphot", "teff_gspphot")
 
 
-def teff_from_colour(row):
+def teff_from_colour(row, guarded=False):
     """Teff of a giant from its dereddened Gaia colour, or None (``teff_colour`` switch; Mucciarelli+2021 Eq. 1, Table 1, [Fe/H] from GSP-Phot when it is there, else 0).
 
     Above the calibrated colour range (BP-RP)0 > 1.81 the value at 1.81 is returned: Teff falls with colour, so it is an upper bound and ``Teff < GIANT_TEFF_MAX`` stays true
@@ -63,12 +67,21 @@ def teff_from_colour(row):
     bprp0, how = _subclass()._bprp0(row)
     if bprp0 is None or bprp0 < MUCCIARELLI_GIANT_COLOUR[0]:
         return None
+    absb = None
+    if guarded and how == "not dereddened":
+        lb = _subclass()._galactic_lb(row)
+        if lb is None or abs(lb[1]) < TEFF_COLOUR_MIN_ABSB:
+            return None
+        absb = round(abs(lb[1]), 2)
     c = min(bprp0, MUCCIARELLI_GIANT_COLOUR[1])
     feh = _num(row, "gaia_dr3__mh_gspphot", "mh_gspphot")
     f = 0.0 if feh is None else min(0.0, max(-4.0, feh))  # the calibration covers [Fe/H] -4 ... 0
     b0, b1, b2, b3, b4, b5 = MUCCIARELLI_GIANT_COEF
     theta = b0 + b1 * c + b2 * c * c + b3 * f + b4 * f * f + b5 * f * c
-    return {"teff": round(5040.0 / theta, 1), "bp_rp0": round(bprp0, 3), "reddening": how, "feh_used": f, "relation": "Mucciarelli, Bellazzini & Massari 2021, Eq. 1 / Table 1 (giants)"}
+    out = {"teff": round(5040.0 / theta, 1), "bp_rp0": round(bprp0, 3), "reddening": how, "feh_used": f, "relation": "Mucciarelli, Bellazzini & Massari 2021, Eq. 1 / Table 1 (giants)"}
+    if absb is not None:
+        out["abs_b"] = absb
+    return out
 
 
 # HOT_SUBDWARF (2.22.0): hot subluminous star (sdO/sdB, plus some BHB stars,
@@ -283,8 +296,8 @@ def classify(row):
             teff = GIANT_TEFF_MAX - 1  # G8 or later: cool
     else:
         lum, rule, basis = sub.star_luminosity_class(row)
-    if lum == "III" and teff is None and "teff_colour" in GIANT_EVIDENCE:
-        tc = teff_from_colour(row)
+    if lum == "III" and teff is None and GIANT_EVIDENCE & {"teff_colour", "teff_colour_guarded"}:
+        tc = teff_from_colour(row, guarded="teff_colour_guarded" in GIANT_EVIDENCE)
         if tc is not None:
             teff, rule = tc["teff"], f"{rule}_COLOUR_TEFF"
             evidence.append({"kind": "teff_from_colour", **tc})

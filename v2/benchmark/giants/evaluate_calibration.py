@@ -3,6 +3,8 @@
 
     python evaluate_calibration.py --cal calibration --variant "" --out OUT/v0          # the classifier as it is
     python evaluate_calibration.py --cal calibration --variant teff_colour --out OUT/v1
+    python evaluate_calibration.py --cal calibration --variant teff_colour_guarded --out OUT/v2
+    python evaluate_calibration.py --cal calibration --ebv calibration/apogee_sfd_ebv.csv.gz --variant teff_colour --out OUT/v1e   # dereddened colours (Suh rows: unchanged)
 
 The variant is the value of ``V2_GIANT_EVIDENCE`` (comma list of per-evidence toggles; empty = unchanged behaviour).  For every ``truth_group`` the share named ``RED_GIANT`` (or
 ``AGB`` / ``RGB``) is written to ``by_group.csv`` and, for the APOGEE dwarf control, the same on the colour / brightness matched part; ``rows.csv.gz`` keeps every row's answer so
@@ -38,6 +40,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--blank-teff", action="store_true")
     ap.add_argument("--sets", default="apogee,suh")
+    ap.add_argument("--ebv", type=Path, default=None, help="calibration/apogee_sfd_ebv.csv.gz: puts the SFD E(B-V) into the APOGEE rows as ``std_ebv`` (the column the pipeline reads), so the colour is dereddened")
     a = ap.parse_args()
     t0 = RI.start()
     os.environ["V2_GIANT_EVIDENCE"] = a.variant  # read by axes/physical.py at import
@@ -49,9 +52,13 @@ def main() -> int:
     for name in a.sets.split(","):
         d = pd.read_csv(a.cal / f"{name}.csv.gz", low_memory=False, dtype={"gaia_dr3__flags_gspspec": str})
         d["set"] = name
+        if a.ebv is not None and name == "apogee":
+            d = d.merge(pd.read_csv(a.ebv), on="cal_id", how="left")
         recs = []
         for r in d.to_dict("records"):
             row = clean(r)
+            if "sfd_ebv" in row:
+                row["std_ebv"] = row.pop("sfd_ebv")
             if a.blank_teff:
                 for k in ("gaia_dr3__teff_gspphot", "gaia_dr3__teff_gspspec", "lamost_dr_catalog__lasp_teff"):
                     row.pop(k, None)

@@ -57,6 +57,19 @@
 
 **의미**: 이 카탈로그는 알려진(Mira, IRAS, 메이저) 먼지 많은 AGB의 **목록**이다. Vrard의 조기 AGB는 거기 없다(정답 목록 250개 중 `agb_suh2021` 일치 0개, 기준 예측 파일). WISE 색으로 Kepler형 AGB를 고르는 근거는 이 문헌에 없다. 코드의 `AGB_MAX_MKS = −1.0` 거름은 Suh의 것이 아니라 이 저장소 자체의 판단이다(`physical.py` 주석).
 
+### 1.6 Mucciarelli, Bellazzini & Massari 2021, Gaia EDR3 색–Teff 관계 (arXiv:2106.03882, A&A 653, A90; 변형 `teff_colour`의 근거)
+arXiv PDF를 내가 직접 `pdftotext`로 풀어 읽었다(2절, 표 1, 부록 A의 계수 문단). 코드의 상수는 이 표와 대조했다.
+| 사실 | 절 | 원문 |
+|---|---|---|
+| 식 1: θ = 5040/Teff = b0 + b1 C + b2 C² + b3 [Fe/H] + b4 [Fe/H]² + b5 [Fe/H] C, **왜성과 거성을 따로** 맞춤 | 2절 | "θ = b0 + b1 C + b2 C2 + b3 [Fe/H] + b4 [Fe/H]2 + b5 [Fe/H]C (1) and considering separately dwarf and giant stars" |
+| **거성의 (BP−RP)₀: 색 범위 [0.33–1.81], σ = 83 K, N = 209, 계수 0.5323 0.4775 −0.0344 −0.0110 −0.0020 −0.0009** (코드 `MUCCIARELLI_GIANT_COEF`와 같다) | 표 1 | 표 그대로(왜성의 (BP−RP)₀는 [0.39–1.50], 61 K, N = 436) |
+| 왜성/거성 경계는 log g = 3.0이고 그 경계에서 두 관계의 Teff 차이는 10–20 K | 2절 | "temperature differences given by the relations for dwarfs and giants at the adopted dwarf/giant threshold (log g=3.0) is about 10-20 K" |
+| **관계는 가림 보정된 색**에 대한 것이다: Gaia 등급은 Gaia Collaboration(2018)의 반복 절차로, 색 초과 E(B−V)는 González Hernández & Bonifacio(2009)의 것으로 보정해 만들었다 | 2절 | "Gaia magnitudes have been corrected for interstellar reddening following the iterative procedure described in Gaia Collaboration et al. (2018)" |
+| 1σ 분산을 "보수적인 불확실도"로 쓰고 색 오차는 제곱합으로 더한다; [Fe/H] ±0.1 dex는 Teff를 ~10 K 이하로만 바꾼다 | 2절 | "typical 1σ dispersion … This uncertainty should be added in quadrature to that obtained by propagating the colour error" |
+| BP/RP 혼입이 있는 별에서도 (BP−RP)₀는 Teff 지표로 쓸 만하다(혼합 영향이 두 필터에 비슷하게 작용) | 4절 | "reliable Teff estimates can obtained also for these stars, using (BP − RP)0 as Teff indicator" |
+
+**의미**: ① 색 범위·σ·계수는 원문과 같다. ② 이 관계의 입력은 **가림 보정된** (BP−RP)₀다: 보정 없이 쓰면 가려진 뜨거운 별이 차가운 별처럼 읽힌다(보정 표본에서 실제로 일어났다, 결과 README 2절). 이것이 `teff_colour_guarded`의 근거다(문헌이 "가림 보정이 없으면 쓰지 마라"고 쓴 문장이 있는 것은 아니고, 관계가 가림 보정된 색으로 만들어졌다는 사실에서 내가 끌어낸 것). ③ 1.81 위의 색은 보정 범위 밖이다: 코드는 1.81의 값(상한; [Fe/H] = 0에서 3,926 K)을 쓴다. 이 값도 5,500 K보다 훨씬 낮아 `Teff < 5500 K` 판정은 같다(실제 Teff는 더 낮다). 범위 밖 값을 Teff로 보고하는 것 자체는 문헌이 뒷받침하지 않으므로 증거 기록에 `bp_rp0`와 함께 남는다. ④ 거성의 [Fe/H] 의존은 작다(b3, b4, b5가 작음): GSP-Phot [M/H]가 없으면 0을 쓴다.
+
 ## 2. 요약만 본 것, 읽지 못한 것
 * A&A 출판본(`aanda.org`는 403)과 arXiv 원고의 차이는 확인하지 않았다. Andrae 원고의 판은 v1, Lebzelter 2023은 v2, Vrard는 v1.
 * Lebzelter+2018의 부록 B(Gaia DR2 LPV의 한계 K_s = 13.7, G_RP = 17.5, "G = 20까지 완전")는 에이전트의 요약만이다.

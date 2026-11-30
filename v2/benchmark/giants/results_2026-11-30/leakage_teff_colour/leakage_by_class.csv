@@ -1,0 +1,4 @@
+variant,truth_class,n,changed,named_giant_off,named_giant_on
+teff_colour,GALAXY,2185,0,0,0
+teff_colour,QSO,3287,0,0,0
+teff_colour,STAR,3310,0,2,2

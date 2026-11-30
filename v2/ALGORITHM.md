@@ -309,6 +309,7 @@ SIMBAD 유형은 SIMBAD `otypedef` 계층(`Classifier/reference/simbad_otypedef.
   - 측정이 한 카탈로그·한 밴드뿐이면 UNKNOWN이 많습니다(COSMOS 3′에서 11 %).
   - 그 대부분은 SIMBAD/NED에만 있는 문헌 항목입니다.
 - **RGB와 AGB 구분**: 성진학이나 정확한 광도 없이는 둘을 가를 수 없어 RED_GIANT로 묶습니다.
+- **광도 계급 III인데 Teff가 없는 별(2.62.23, 스위치 `V2_GIANT_EVIDENCE=teff_colour_guarded`, 기본 꺼짐; `Classifier/axes/physical.py`)**: `RED_GIANT`은 광도 계급 III이고 Teff < 5500 K일 때만 나오는데 GSP-Phot이 없으면(정답 목록 453개의 약 절반) Teff가 없어 UNKNOWN(`STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE`)이 됩니다: 생산 근거에 가까운 구성에서 남는 UNKNOWN 95개 중 82개(86 %)가 이 경우입니다. 변형은 Mucciarelli+2021(식 1·표 1; 거성 (BP−RP)₀ 0.33–1.81, σ 83 K)로 가림 보정된 색에서 Teff를 구합니다. 가림 보정이 없으면 가려진 뜨거운 별이 거성으로 읽히므로(보정 표본의 왜성 대조군 오염 0.51 % → 1.54 %) 색이 가림 보정되었거나 |b| ≥ 10°일 때만 씁니다(`teff_colour_guarded`; 오염 0.64 %, SFD E(B−V)를 붙이면 0.77 %). 보정 표본 RG 74.6 % → 81.6 %(가림 보정 없음) / 74.5 % → 86.7 %(E(B−V) 있음), 정답 목록(생산에 가까운 근거, 한 번) `RED_GIANT` 79.0 % → 92.1 %, `RED_GIANT`을 잃는 천체 0, `RGB`/`AGB` 라벨 0. 기본값은 바꾸지 않았습니다. 설명과 한계는 `WORK_REPORT_2026-11-30f.md`, 수치는 `benchmark/giants/results_2026-11-30/README.md`.
 - **펄서 교차 검증 0.4 %**: 정답 세트가 쓰는 수집기 조합에 TGSS·NVSS 짝이 거의 없어서입니다. 별도 펄서 벤치마크의 재현율은 21.6 %입니다.
 - **X선·전파 증거**: XRAY-001·RADIO-001은 1차 분류에 기여하지 않습니다(2.51.0 끄기 시험 0/0, +1/−0). 하늘 일부만 덮기 때문입니다.
 - **1차 확률의 보정 범위**(2.52.0부터 `coarse_probability_calibrated` = True, 앱 표시 "P(class)"):

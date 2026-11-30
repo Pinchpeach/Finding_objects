@@ -289,3 +289,19 @@ def test_unknown_giant_evidence_token_is_refused():
     env = dict(os.environ, V2_GIANT_EVIDENCE="teff_color")  # a typo must not silently turn into "off"
     p = subprocess.run([sys.executable, "-c", f"import importlib.util as u;s=u.spec_from_file_location('p', r'{path}');m=u.module_from_spec(s);s.loader.exec_module(m)"], env=env, capture_output=True, text=True)
     assert p.returncode != 0 and "unknown token" in p.stderr
+
+
+def test_teff_colour_guarded_needs_a_dereddened_colour_or_a_high_latitude():
+    plane = dict(_CMD_GIANT, ra=300.0, dec=30.0)  # |b| ~ 3 deg: the observed colour is reddened by an unknown amount
+    high = dict(_CMD_GIANT, ra=190.0, dec=40.0)  # |b| ~ 75 deg
+    plane_ebv = dict(plane, std_ebv=0.8)  # an SFD E(B-V) in the row: the colour is dereddened, the guard passes whatever the latitude
+    nopos = dict(_CMD_GIANT)
+    with _with_switch({"teff_colour_guarded"}):
+        assert physical.classify(plane)["label"] == "UNKNOWN"
+        assert physical.classify(high)["label"] == "RED_GIANT"
+        assert physical.classify(nopos)["label"] == "UNKNOWN"  # no position: not used
+        assert physical.teff_from_colour(plane_ebv, guarded=True)["reddening"].startswith("SFD")
+    with _with_switch({"teff_colour"}):  # the unguarded token keeps its measured behaviour
+        assert physical.classify(plane)["label"] == "RED_GIANT"
+        assert physical.classify(nopos)["label"] == "RED_GIANT"
+    assert physical.teff_from_colour(high, guarded=True)["abs_b"] > 60
