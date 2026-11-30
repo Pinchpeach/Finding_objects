@@ -128,7 +128,11 @@ jobs:
           ls -la "$dest"
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add "$dest"
+          # -f: a .gitignore in the task or on validation-data must not drop a checked file (Codex review of 2.62.28); then every file on
+          # disk must be in the index, or the transfer stops
+          git add -f -- "$dest"
+          on_disk=$(find "$dest" -type f | sort); staged=$(git ls-files -- "$dest" | sort)
+          if [ "$on_disk" != "$staged" ]; then echo "staged files differ from the copied files:"; diff <(echo "$on_disk") <(echo "$staged"); exit 1; fi
           if git diff --cached --quiet; then echo "nothing new to commit (already transferred)"; exit 0; fi
           git commit -qm "raw archive $TASK from $SHA (run ${{ github.run_id }})"
           bash ../code/.github/scripts/push_with_retry.sh validation-data
