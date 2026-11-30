@@ -7,7 +7,7 @@
   "errors_by_collector": {},
   "evaluation_error_rows": 0,
   "rows": 2203,
-  "source_commit": "c0f921f5222c37fec3a928c8748d37b7afe14ba1",
+  "source_commit": "1afaf878703162f4b9147519aa653c4a3d852977",
   "status": "OK",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"
