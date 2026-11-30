@@ -55,6 +55,9 @@ TOKENS = {
     "ki_pz_rc": "knn_imaged,prior_z,rchain_clean",
     "kr_pz_rc": "knn_robserved,prior_z,rchain_clean",
     "cand_rc": "knn_imaged,prior_z_qso,rchain_clean",
+    "pzr_rc": "prior_zr,rchain_clean",  # the variant of the third sample selected on the calibration (rless_third/selected_variant.txt)
+    "ki_pzr_rc": "knn_imaged,prior_zr,rchain_clean",
+    "kr_pzr_rc": "knn_robserved,prior_zr,rchain_clean",
 }
 LOWLAT = {"": "", "s2": "surveys2"}
 VARIANTS = [f"{t}{'' if l == '' else '+' + l}" for t in list(TOKENS)[:6] for l in LOWLAT]  # none, none+s2, knn_optical, ...; the bundles ki_zi, ki_pz, pz_zi are asked for by name
