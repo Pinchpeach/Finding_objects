@@ -209,3 +209,123 @@ def test_the_2_64_bundle_constants_match_what_the_code_reads():
     pre = RI.effective_switches({**clean, **RI.PRE_2_64})
     assert (pre["POSERR_UNITS"], pre["AMBIG_FIX"], pre["LOWLAT_QSO"], pre["SPEC_Z"]) == ("legacy", [], [], [])
     assert set(RI.PRE_2_64) == set(RI.BUNDLE_2_64)
+
+
+# ---------------------------------------------------------------------------------------------------------------------- 2.65.2: effective_scope and input_runs
+OLD_KEYS = {"schema", "commit", "branch", "dirty", "dirty_files", "env", "effective", "started_utc", "finished_utc", "status", "inputs", "argv", "python", "note"}
+
+
+def _make_run(folder, effective, env=None, commit="abc1234"):
+    """A folder with the run_info.json of an earlier run, as an older tool wrote it (no effective_scope, no input_runs)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    rec = dict(schema=1, commit=commit, branch="x", dirty=False, dirty_files=0, env=env or {}, effective=effective, started_utc="2026-11-28T00:00:00Z", finished_utc="2026-11-28T00:01:00Z",
+               status="ok", inputs=[], argv=["old.py"], python="3.13.0", note="")
+    (folder / "run_info.json").write_text(json.dumps(rec))
+    return folder / "run_info.json"
+
+
+def test_the_old_keys_keep_their_meaning_and_the_two_new_ones_are_added(tmp_path):
+    RI.write(tmp_path / "out", inputs=[], t0=RI.start())
+    r = read(tmp_path / "out")
+    assert OLD_KEYS <= set(r) and r["schema"] == 1  # nothing renamed or removed, the schema number is the same
+    assert r["effective_scope"] == "process" and r["input_runs"] == []  # a tool that reads nothing earlier
+
+
+def test_effective_scope_says_what_effective_is_about(tmp_path, monkeypatch):
+    monkeypatch.setenv("V2_POSERR_UNITS", "legacy")
+    RI.write(tmp_path / "a", inputs=[])
+    assert read(tmp_path / "a")["effective_scope"] == "process"  # the defaults of this process (a reader says nothing about its input with it)
+    RI.write(tmp_path / "b", inputs=[], env={"V2_POSERR_UNITS": "fixed"})
+    assert read(tmp_path / "b")["effective_scope"] == "pipelines"  # the environment the tool gave to the pipelines it started
+    RI.write(tmp_path / "c", inputs=[], effective={"POSERR_UNITS": "fixed"})
+    assert read(tmp_path / "c")["effective_scope"] == "given"  # the caller passed what the input run was made with (measure_rsn.stored_effective)
+
+
+def test_a_reader_leaves_the_record_of_the_run_it_read_next_to_its_own_defaults(tmp_path, monkeypatch):
+    """The 2.62.6 mistake: a tool that only reads the output of an earlier run recorded its OWN defaults as ``effective``.  It still does (backward compatible), but the settings of
+    the input run are now in ``input_runs``, with the SHA-256 of that record."""
+    monkeypatch.setenv("V2_POSERR_UNITS", "legacy")  # the process reads one setting ...
+    old = {"POSERR_UNITS": "fixed", "AMBIG_FIX": ["nearest", "same"], "LOWLAT_QSO": ["surveys2"]}  # ... the input run was made with another
+    rec = _make_run(tmp_path / "run_bundle", old, env={"V2_POSERR_UNITS": "fixed", "V2_ASSOC_AMBIG": "same,nearest", "PYTHONHASHSEED": "0"})
+    RI.write(tmp_path / "out", inputs=[tmp_path / "run_bundle"])
+    r = read(tmp_path / "out")
+    assert r["effective"]["POSERR_UNITS"] == "legacy" and r["effective_scope"] == "process"  # this process's setting, as before: it is NOT what the input was made with
+    (e,) = r["input_runs"]
+    assert e["run_info"] == str(rec) and e["sha256"] == hashlib.sha256(rec.read_bytes()).hexdigest() and e["via"] == "directory"
+    assert e["effective"] == old and e["commit"] == "abc1234" and e["dirty"] is False and e["status"] == "ok"
+    assert e["env"] == {"V2_POSERR_UNITS": "fixed", "V2_ASSOC_AMBIG": "same,nearest"}  # only the V2_* variables
+
+
+def test_an_input_folder_without_a_record_is_listed_as_unknown_and_a_plain_file_is_not_listed(tmp_path):
+    (tmp_path / "plain").mkdir()
+    (tmp_path / "plain" / "x.csv").write_text("a\n1\n")
+    f = tmp_path / "truth.csv"
+    f.write_text("a\n1\n")
+    RI.write(tmp_path / "out", inputs=[tmp_path / "plain", f])
+    r = read(tmp_path / "out")
+    assert len(r["input_runs"]) == 1 and r["input_runs"][0]["path"] == str(tmp_path / "plain") and r["input_runs"][0]["run_info"] is None  # unknown, said so
+    assert [i["path"] for i in r["inputs"]] == [str(tmp_path / "plain"), str(f)]  # `inputs` (the hashes) is unchanged
+
+
+def test_a_file_result_and_a_file_in_a_run_folder_find_their_record(tmp_path):
+    eff = {"POSERR_UNITS": "legacy"}
+    _make_run(tmp_path / "runs" / "a", eff)
+    (tmp_path / "runs" / "a" / "classified_objects.csv").write_text("x\n1\n")
+    sib = tmp_path / "table.csv"
+    sib.write_text("x\n1\n")
+    (tmp_path / "table.run_info.json").write_text(json.dumps(dict(commit="def5678", effective={"POSERR_UNITS": "fixed"}, env={}, status="ok", dirty=True)))
+    RI.write(tmp_path / "out", inputs=[tmp_path / "runs" / "a" / "classified_objects.csv", sib])
+    a, b = read(tmp_path / "out")["input_runs"]
+    assert a["via"] == "folder of the file" and a["effective"] == eff
+    assert b["via"] == "file result" and b["effective"] == {"POSERR_UNITS": "fixed"} and b["commit"] == "def5678" and b["dirty"] is True
+
+
+def test_a_mixed_or_unreadable_record_of_an_input_is_said_not_hidden(tmp_path):
+    rec = _make_run(tmp_path / "m", {"POSERR_UNITS": "legacy"})
+    j = json.loads(rec.read_text())
+    j["mixed"] = True
+    rec.write_text(json.dumps(j))
+    (tmp_path / "bad").mkdir()
+    (tmp_path / "bad" / "run_info.json").write_text("{not json")
+    RI.write(tmp_path / "out", inputs=[tmp_path / "m", tmp_path / "bad"])
+    m, bad = read(tmp_path / "out")["input_runs"]
+    assert m["mixed"] is True and bad["unreadable"] is True
+
+
+def test_a_tool_that_takes_run_folders_as_arguments_gets_them_recorded_without_any_change(tmp_path):
+    """The 23 tools that read the output of earlier runs call ``write_args`` (inputs = every existing path argument) or ``write`` with their input list: the shared writer is
+    the only place that had to change."""
+    import argparse
+
+    _make_run(tmp_path / "run_base", {"POSERR_UNITS": "legacy"})
+    _make_run(tmp_path / "run_bundle", {"POSERR_UNITS": "fixed"})
+    ns = argparse.Namespace(base=str(tmp_path / "run_base"), variants=[f"bundle={tmp_path / 'run_bundle'}", "surveys2"], out=str(tmp_path / "out"), radius=3.0)
+    RI.write_args(ns, t0=RI.start())
+    runs = {e["path"]: e["effective"]["POSERR_UNITS"] for e in read(tmp_path / "out")["input_runs"]}
+    assert runs == {str(tmp_path / "run_base"): "legacy", str(tmp_path / "run_bundle"): "fixed"}  # both settings of the two input runs are in one record, each its own
+
+
+def test_every_tool_that_reads_earlier_runs_passes_its_inputs_to_the_writer():
+    """Static: the readers found by ``run_info_reader_audit`` (they pass neither ``effective=`` nor ``env=`` and start no pipeline) call ``write_args`` (inputs = the path
+    arguments) or give ``write`` an input list; otherwise ``input_runs`` could never be filled.  ``measure_services`` and ``paint_redraw`` read truth tables and synthetic frames,
+    not earlier runs (``NOT_RUN_READERS``)."""
+    import ast
+
+    sys.path.insert(0, str(V2 / "benchmark"))
+    import run_info_reader_audit as A
+
+    kinds = A.tools()
+    readers = sorted(k for k, v in kinds.items() if v == "reader" and k not in A.NOT_RUN_READERS)
+    assert len(readers) >= 22
+    files = {p.stem: p for p in (V2 / "benchmark").rglob("*.py") if "/tests/" not in p.as_posix() and "__pycache__" not in p.parts}
+    for name in readers:
+        tree = ast.parse(files[name].read_text())
+        calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) and n.func.value.id == "RI"
+                 and n.func.attr in ("write", "write_args")]  # fmt: skip
+        assert calls, f"{name} does not call RI.write / RI.write_args"
+        for c in calls:
+            if c.func.attr == "write_args":
+                assert not any(k.arg == "input_names" and isinstance(k.value, (ast.List, ast.Tuple)) and not k.value.elts for k in c.keywords), f"{name}: write_args with no input names"
+            else:
+                has_inputs = len(c.args) >= 2 or any(k.arg == "inputs" for k in c.keywords)
+                assert has_inputs, f"{name}: RI.write without an input list"
