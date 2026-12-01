@@ -8,7 +8,7 @@ v2의 코드·문서·규칙표가 인용하는 논문, 카탈로그 출판물, 
 |---|---:|
 | [측성·Gaia](#gaia) | 20 |
 | [측광 체계·단위](#phot) | 8 |
-| [탐사·카탈로그 데이터](#survey) | 29 |
+| [탐사·카탈로그 데이터](#survey) | 30 |
 | [데이터 출처 카탈로그 (논문 인용 없음)](#data) | 13 |
 | [교차 대응·통계·분류 방법](#method) | 14 |
 | [별 분류](#star) | 40 |
@@ -18,7 +18,7 @@ v2의 코드·문서·규칙표가 인용하는 논문, 카탈로그 출판물, 
 | [행성상성운·초신성·과도 현상](#trans) | 8 |
 | [기타 문서](#doc) | 13 |
 | [분광 분류 기준](#spec) | 43 |
-| **합계** | **253** |
+| **합계** | **254** |
 
 <a id="gaia"></a>
 ## 측성·Gaia
@@ -73,6 +73,7 @@ Gaia 데이터 릴리스, Gaia 처리·검증 논문, 측성 품질 기준.
 |---|---|---|---|---|
 | Dey et al. 2019 (Legacy Surveys) | AJ 157, 168 | — | `Preprocess/classification_rules.csv` LS-MORPH-001/002, LS-COLOR-001<br>`Preprocess/04_build_evidence.py`<br>`Preprocess/03_extract_features.py`<br>`Preprocess/units.py`<br>`Get_data/desi_legacy.py`<br>`Classifier/unknown_reason.py`<br>`Classifier/LITERATURE_SUBCLASS.md`<br>`Preprocess/COARSE_BENCHMARK_RESULTS.md`<br>`WORK_LOG_2026-10-08.md` | Tractor 형태 모형(Sec. 8, S/N ≥ 10에서만 사용), nanomaggy→AB, unWISE 강제 측광, DEV/EXP 광도 분포 |
 | Chambers et al. 2016 (Pan-STARRS1 3π) | arXiv:1612.05560 | — | `Preprocess/classification_rules.csv` PS1-CKNN-001 | PS1 3π가 Dec > −30°를 덮어 LS 영역 밖에서도 색 kNN 사용 가능 |
+| Civano et al. 2016 (Chandra COSMOS Legacy survey) | ApJ 819, 62; arXiv:1601.00941 | — | `LITERATURE_QSO_PRIOR_BINS_2026-12-01.md` 7절<br>`WORK_REPORT_2026-12-01c.md` 9절<br>`benchmark/qso_prior_bins/results/README.md` | 유효 노출(중앙 1.5 deg² 약 160 ks, 나머지 약 80 ks): 1형 AGN 정답의 깊이가 시야에서 균일하지 않다는 근거(과제 보의 판정 읽는 법) |
 | Flewelling et al. 2020 (Pan-STARRS1) | — | — | `Classifier/unknown_reason.py`<br>`host_groups.py`<br>`designations.py` | MeanObject의 −999 평균 PSF 등급(검출 1–2회), 큰 은하 조각화, PS1 지정명 |
 | York et al. 2000 | — | — | `Classifier/unknown_reason.py`<br>`Classifier/LITERATURE_SUBCLASS.md` | SDSS 점광원 95 % 완전도 r = 22.2 (UNKNOWN 사유) |
 | Stoughton et al. 2002 | — | — | `Classifier/unknown_reason.py`<br>`Classifier/LITERATURE_SUBCLASS.md` | SDSS 점광원 95 % 완전도 r = 22.2 (UNKNOWN 사유) |

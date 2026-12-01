@@ -153,3 +153,59 @@ def test_rule_a2_leaves_type2_out_of_the_type2_excluded_row():
     assert t.loc[("cal", True), "graded"] == 4 and t.loc[("cal", True), "acc_prior_on"] == pytest.approx(0.75)
     assert t.loc[("cal", False), "graded"] == 2 and t.loc[("cal", False), "acc_prior_on"] == pytest.approx(1.0)
     assert t.loc[("cal", False), "acc_prior_off"] == pytest.approx(0.5) and t.loc[("cal", False), "fixes_by_prior"] == 1
+
+
+def test_pi_qso_tables_split_the_bin_above_22_and_the_default_is_unchanged(monkeypatch):
+    """Task "bo": ``V2_PI_QSO`` names a table of the QSO fraction per r bin; empty = the single bin r > 22 (0.0011)."""
+    d = pd.DataFrame({"ls_r_mag": [21.5, 22.5, 23.5, 24.5, 25.5]})
+    base = QO.magnitude_prior(d)
+    assert base[1] == base[2] == base[3] == base[4]  # one bin above 22
+    monkeypatch.setitem(QO.PI_QSO_TABLES, "t", ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 0.008, 0.004, 0.0011, 0.0003)))
+    monkeypatch.setenv("V2_PI_QSO", "t")
+    f = QO.magnitude_prior(d)
+    assert f[0] == base[0]  # r <= 22 untouched
+    assert f[1] > f[2] > f[3] > f[4] and f[1] > base[1] and f[4] < base[4]
+    odds_ratio = lambda p: min((p / (1 - p)) / 0.5, 1.0)  # the factor on the QSO odds: odds of the bin over the odds of the training prior 1/3 (half=False)
+    assert f[2] == pytest.approx(odds_ratio(0.004), rel=1e-9)
+    assert QO.magnitude_prior(d, half=True)[2] == pytest.approx(odds_ratio(0.004) ** 0.5, rel=1e-9)  # the pipeline uses the square root (half=True)
+    monkeypatch.setenv("V2_PI_QSO", "nope")
+    with pytest.raises(ValueError, match="nope"):
+        QO.magnitude_prior(d)
+    # rsn_post follows the table in force: a deep S/N 2 object sits in the faintest bin
+    monkeypatch.setenv("V2_PI_QSO", "t")
+    monkeypatch.setenv("V2_LS_BANDS", "rsn_post")
+    z = pd.DataFrame({P + "flux_r": [2 * SIGMA], P + "flux_ivar_r": [1 / SIGMA**2], P + "mw_transmission_r": 1.0})  # r ~ 24.5 + : 0.1 nmgy = 25.0 mag
+    pi = QO.rsn_post_pi(z)[0]
+    assert 0.0003 <= pi <= 0.0011  # mass in the two faint bins, none above 24
+
+
+def test_the_cos_table_is_the_calibration_half_census():
+    c = pd.read_csv(V2 / "benchmark" / "qso_prior_bins" / "results" / "census" / "census_pooled.csv")
+    cal = c[(c.half == "cal") & (c.r_lo >= 22) & (c.r_lo <= 25)].sort_values("r_lo")
+    edges, pis = QO.PI_QSO_TABLES["cos"]
+    assert edges[:5] == QO.MAG_EDGES[:5] and pis[:4] == QO.PI_QSO[:4]  # up to r = 22 the default
+    assert list(pis[4:]) == pytest.approx(list(cal.n_type1 / cal.n_objects), rel=1e-12)
+
+
+def test_the_lit_table_is_pd16_table_7_over_the_census():
+    edges, pis = QO.PI_QSO_TABLES["lit"]
+    assert edges[:5] == QO.MAG_EDGES[:5] and pis[:4] == QO.PI_QSO[:4] and pis[6] == QO.PI_QSO[4]  # up to r = 22 and above 24 the default
+    ple = (649595 + 841048, 1083262 + 1390804)  # Table 7 (PLE), the two 0.5 mag rows of 22-23 and of 23-24, per 10,000 deg^2
+    lede = (600426 + 754956, 948101 + 1190284)
+    assert pis[4] == pytest.approx((ple[0] + lede[0]) / 2e4 / 17395) and pis[5] == pytest.approx((ple[1] + lede[1]) / 2e4 / 41054)
+    c = pd.read_csv(V2 / "benchmark" / "qso_prior_bins" / "results" / "census" / "census_pooled.csv")
+    all26 = c[(c.half == "all") & c.r_lo.isin([22.0, 23.0])].sort_values("r_lo")
+    assert list(all26.dens_objects_deg2) == [17395, 41054]
+
+
+@pytest.mark.parametrize("table", ["cos", "lit"])
+def test_every_table_leaves_r_le_22_exactly_as_the_default(monkeypatch, table):
+    """Task "bo", rule A1 / set B: a table of ``V2_PI_QSO`` changes only the rows above r = 22 (the bin edges 18, 20, 21, 22 and a missing r included)."""
+    r = [-1.0, 15.0, 18.0, 18.01, 20.0, 20.5, 21.0, 21.99, 22.0, np.nan]
+    d = pd.DataFrame({"ls_r_mag": r})
+    base = QO.magnitude_prior(d)
+    monkeypatch.setenv("V2_PI_QSO", table)
+    same = QO.magnitude_prior(d)
+    assert np.array_equal(base, same, equal_nan=True)
+    above = pd.DataFrame({"ls_r_mag": [22.01, 22.5, 23.5, 24.5, 26.5]})
+    assert not np.array_equal(QO.magnitude_prior(above), np.full(5, QO.magnitude_prior(above)[0]))  # the faint rows are not all one value any more

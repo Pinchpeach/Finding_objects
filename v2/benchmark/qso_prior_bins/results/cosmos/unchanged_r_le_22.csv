@@ -1,0 +1,17 @@
+half,variant,rows_r_le_22,changed_r_le_22,changed_total
+cal,cos,6817,0,72575
+cal,cos_post,6817,0,74383
+cal,cos_probe24,6817,0,72575
+cal,lit,6817,0,19420
+cal,lit_post,6817,0,21228
+cal,lit_probe24,6817,0,72575
+cal,probe24,6817,0,53155
+cal,rsn_post,6817,0,1808
+conf,cos,11590,0,144971
+conf,cos_post,11590,0,146761
+conf,cos_probe24,11590,0,144971
+conf,lit,11590,0,35693
+conf,lit_post,11590,0,37483
+conf,lit_probe24,11590,0,144971
+conf,probe24,11590,0,109278
+conf,rsn_post,11590,0,1790

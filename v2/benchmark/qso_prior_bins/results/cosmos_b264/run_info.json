@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "commit": "68f6b6557ac4509f1652063a0521894155c383eb",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 18,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T04:35:05Z",
+  "finished_utc": "2026-12-01T04:35:11Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+      "kind": "file",
+      "sha256": "c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100",
+      "size": 854
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/s5_b264",
+      "kind": "directory",
+      "sha256": "9aa28d0ed860ecd0fa54f7c43cc7a4b3fe38aefeb75a1b8a238b98098ea14c5a",
+      "n_files": 105,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "benchmark/qso_prior_bins/bootstrap_scores.py",
+    "--deep",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/deep26/root",
+    "--fields-file",
+    "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+    "--s5",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/s5_b264",
+    "--variants",
+    "lit,cos,rsn_post",
+    "--halves",
+    "cal,conf",
+    "--out",
+    "benchmark/qso_prior_bins/results/cosmos_b264"
+  ],
+  "python": "3.13.18",
+  "note": "task bo: field bootstrap of Brier / log loss differences against the default prior, halves ['cal', 'conf'], nboot 4000, seed 20261201; effective = the defaults of the Stage 5 re-run that made the inputs (s5/run_info.json), not of this reader"
+}
