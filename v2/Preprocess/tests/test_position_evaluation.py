@@ -87,3 +87,32 @@ def test_the_region_bootstrap_of_a_variant_that_equals_the_anchor_is_exactly_zer
     p = E.pair_vs_anchor(pd.DataFrame(rows), 0.5).set_index("variant")
     assert p.loc["same"].abs().max() == 0.0
     assert p.loc["better", "hi95"] < 0 and p.loc["better", "diff_vs_anchor_pp"] < -10
+
+
+def test_the_selection_can_be_made_on_the_epoch_metric_u_and_the_two_metrics_may_disagree():
+    """Review 2026-12-01 08:47: U compares the chosen row's coordinates with the UNMOVED Gaia J2016.0 position, so an old-epoch row costs what its proper motion x dt costs; the selection rule is the same."""
+    names = NAMES
+    m = dict(anchor=1.10, D0=1.12, D10=1.13, P0=1.12, P10=1.14)
+    u = dict(anchor=2.00, D0=2.10, D10=1.50, P0=2.10, P10=1.45)  # an epoch term pays off on U only
+    b = pd.DataFrame(dict(variant=names, M_gt_0p3_pct=[m.get(n, 1.10) for n in names], MU_gt_0p3_pct=[u.get(n, 2.00) for n in names]))
+    f = pd.DataFrame(dict(variant=names, F_gt_0p5_pct=[{"anchor": 4.77}.get(n, 1.26) for n in names]))
+    assert E.select(b, f, "M")[1]["candidate"] == "D0"  # F ties: the simplest
+    choice_u = E.select(b, f, "U")[1]
+    assert choice_u["candidate"] in ("D0", "D10", "P0", "P10")
+    assert set(E.select(b, f, "U")[0].dM_vs_anchor_pp.round(2)) != set(E.select(b, f, "M")[0].dM_vs_anchor_pp.round(2))  # the bright column really differs
+
+
+def test_the_pair_table_can_compare_a_variant_with_another_variant_and_on_another_residual_column():
+    rows = []
+    for region in range(5):
+        for i in range(100):
+            far = i < 10
+            rows.append(dict(region=f"r{region}", variant="D0", object_id=i, residual=0.1, residual_nopm=0.5 if far else 0.1, pm_mas_yr=60.0 if far else 1.0))
+            rows.append(dict(region=f"r{region}", variant="P10", object_id=i, residual=0.1, residual_nopm=0.1, pm_mas_yr=60.0 if far else 1.0))
+    d = pd.DataFrame(rows)
+    on_m = E.pair_vs_anchor(d, 0.3, "residual", "D0").set_index("variant")
+    on_u = E.pair_vs_anchor(d, 0.3, "residual_nopm", "D0").set_index("variant")
+    assert on_m.loc["P10", "diff_vs_D0_pp"] == 0.0 and on_u.loc["P10", "diff_vs_D0_pp"] == -10.0 and on_u.loc["P10", "hi95"] == -10.0
+    pm = E.by_pm(d)
+    assert pm[(pm.variant == "D0") & (pm.pm_bin == ">=50")].MU_gt_0p3_pct.iloc[0] == 100.0
+    assert pm[(pm.variant == "P10") & (pm.pm_bin == ">=50")].MU_gt_0p3_pct.iloc[0] == 0.0

@@ -15,6 +15,11 @@ motion); Gaia is then taken out and the printed position is chosen from the othe
     bright_by_catalogue.csv    per variant: how often each catalogue's row is printed, and M inside each
     bright_residuals.csv.gz    the residual of every evaluable object and variant (the raw material of the three tables)
 
+    Epoch metric U (review session 2026-12-01 08:47; calibration only): the test above moves the Gaia position to the epoch of the chosen row, so it cannot see what an old-epoch row costs.  ``U`` compares
+    the chosen row's coordinates (never propagated: ``object_position`` prints a member's own position at its own epoch, ``position_epoch``) with the Gaia position at J2016.0 WITHOUT moving it - what a user
+    who reads the coordinate as J2016.0 meets, proper motion x dt included.  Written: ``bright_summary.csv`` gets ``MU_gt_0p3_pct`` (+ median / p90), ``bright_pair_vs_anchor_U.csv`` (as the M table),
+    ``bright_pair_vs_D0.csv`` (both metrics, every variant against the candidate D0: what the epoch term P / sigma_mu buys), ``bright_by_pm.csv`` (U by Gaia proper motion, mas/yr).
+
 ``faint`` (A1.2, the faint side F): the COSMOS2020 test of ``cosmos2020_floor_check.py``.  ``ROOT/<region>/field.json`` gives the field centre and ``ROOT/<region>/truth/J_ApJS_258_11_classic.csv.gz`` the
 COSMOS2020 sources (``collect_deep_cosmos.py``).  The clean objects are those of ``position_residual.py`` (their resolving rows reach exactly ONE COSMOS2020 source with HSC i < 25); the rule is applied
 to the WHOLE object (Gaia included - a Gaia row is the most accurate and wins whenever it is a member) and F = the share of the clean objects whose printed position lies more than 0.5'' from that
@@ -106,26 +111,40 @@ def summary(d: pd.DataFrame) -> pd.DataFrame:
     out = []
     for v, g in d.groupby("variant", sort=False):
         r = g.residual.to_numpy()
+        u = g.residual_nopm.to_numpy()
         out.append(dict(variant=v, objects=len(g), regions=g.region.nunique(), M_gt_0p3_pct=100 * float((r > 0.3).mean()), median_arcsec=float(np.median(r)), p90_arcsec=float(np.quantile(r, 0.9)),
-                        p99_arcsec=float(np.quantile(r, 0.99)), gt_0p5_pct=100 * float((r > 0.5).mean()), gt_1p0_pct=100 * float((r > 1.0).mean())))
+                        p99_arcsec=float(np.quantile(r, 0.99)), gt_0p5_pct=100 * float((r > 0.5).mean()), gt_1p0_pct=100 * float((r > 1.0).mean()),
+                        MU_gt_0p3_pct=100 * float((u > 0.3).mean()), MU_median_arcsec=float(np.median(u)), MU_p90_arcsec=float(np.quantile(u, 0.9))))
     return pd.DataFrame(out)
 
 
-def pair_vs_anchor(d: pd.DataFrame, threshold: float = BRIGHT_THRESHOLD) -> pd.DataFrame:
-    """share(variant) - share(anchor) beyond ``threshold``, percentage points, and the region bootstrap interval (the objects are the same for every variant: only the regions are resampled)."""
-    d = d.assign(exceed=(d.residual > threshold).astype(int))
+def pair_vs_anchor(d: pd.DataFrame, threshold: float = BRIGHT_THRESHOLD, column: str = "residual", reference: str = "anchor") -> pd.DataFrame:
+    """share(variant) - share(``reference``) beyond ``threshold`` of ``column``, percentage points, and the region bootstrap interval (the objects are the same for every variant: only the regions are resampled)."""
+    d = d.assign(exceed=(d[column] > threshold).astype(int))
     cnt = d.pivot_table(index="region", columns="variant", values="exceed", aggfunc="sum", fill_value=0)
-    n = d.pivot_table(index="region", columns="variant", values="exceed", aggfunc="size", fill_value=0)["anchor"].to_numpy(float)
+    n = d.pivot_table(index="region", columns="variant", values="exceed", aggfunc="size", fill_value=0)[reference].to_numpy(float)
     rng = np.random.default_rng(SEED)
     regions = len(cnt)
     idx = rng.integers(0, regions, size=(BOOT, regions))
     out = []
     for v in cnt.columns:
-        diff_region = cnt[v].to_numpy(float) - cnt["anchor"].to_numpy(float)
+        diff_region = cnt[v].to_numpy(float) - cnt[reference].to_numpy(float)
         point = 100 * diff_region.sum() / n.sum()
         boot = 100 * diff_region[idx].sum(axis=1) / n[idx].sum(axis=1)
-        out.append(dict(variant=v, diff_vs_anchor_pp=point, lo95=float(np.quantile(boot, 0.025)), hi95=float(np.quantile(boot, 0.975))))
+        out.append({"variant": v, f"diff_vs_{reference}_pp": point, "lo95": float(np.quantile(boot, 0.025)), "hi95": float(np.quantile(boot, 0.975))})
     return pd.DataFrame(out)
+
+
+def by_pm(d: pd.DataFrame) -> pd.DataFrame:
+    """U (share beyond 0.3'' of the unmoved Gaia J2016.0 position) by the Gaia proper motion of the object (mas/yr)."""
+    bins = [(0, 5, "<5"), (5, 20, "5-20"), (20, 50, "20-50"), (50, 1e9, ">=50")]
+    rows = []
+    for v, g in d.groupby("variant", sort=False):
+        for lo, hi, lab in bins:
+            x = g[(g.pm_mas_yr >= lo) & (g.pm_mas_yr < hi)]
+            if len(x):
+                rows.append(dict(variant=v, pm_bin=lab, objects=len(x), MU_gt_0p3_pct=100 * float((x.residual_nopm > 0.3).mean()), M_gt_0p3_pct=100 * float((x.residual > 0.3).mean())))
+    return pd.DataFrame(rows)
 
 
 def by_catalogue(d: pd.DataFrame, threshold: float = BRIGHT_THRESHOLD, column: str = "M_gt_0p3_pct") -> pd.DataFrame:
@@ -184,9 +203,9 @@ def faint_by_imag(d: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def select(bright: pd.DataFrame, faint: pd.DataFrame) -> tuple[pd.DataFrame, dict | None]:
+def select(bright: pd.DataFrame, faint: pd.DataFrame, metric: str = "M") -> tuple[pd.DataFrame, dict | None]:
     """A1.3, mechanically: eligible = M(c) <= M(anchor) + 0.05 pp and F(c) <= F(anchor) - 1.0 pp; the smallest F wins; within 0.1 pp of it the simpler one (D before P, then the smaller sigma_mu)."""
-    m = bright.set_index("variant").M_gt_0p3_pct
+    m = bright.set_index("variant")["M_gt_0p3_pct" if metric == "M" else "MU_gt_0p3_pct"]  # M: the Gaia position moved to the chosen row's epoch; U: the unmoved J2016.0 position
     f = faint.set_index("variant").F_gt_0p5_pct
     rows = []
     for kind, mu in R.CANDIDATES:
@@ -213,16 +232,17 @@ def main() -> int:
     ap.add_argument("--faint", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--label", default="")
+    ap.add_argument("--metric", choices=["M", "U"], default="M", help="select: the bright-side metric (M = the pre-registered one; U = the epoch metric of the 08:47 review)")
     a = ap.parse_args()
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.mode == "select":
-        t, choice = select(pd.read_csv(a.bright / "bright_summary.csv"), pd.read_csv(a.faint / "faint_summary.csv"))
+        t, choice = select(pd.read_csv(a.bright / "bright_summary.csv"), pd.read_csv(a.faint / "faint_summary.csv"), a.metric)
         t.round(4).to_csv(a.out / "selection.csv", index=False)
         (a.out / "selection.json").write_text(json.dumps(dict(choice=choice, eligible=list(t[t.eligible].candidate), rule=f"M_cal <= M_cal(anchor) + {ELIGIBLE_BRIGHT_PP} pp and F_cal <= F_cal(anchor) - {ELIGIBLE_FAINT_PP} pp; smallest F; tie within {TIE_PP} pp: D before P, smaller sigma_mu"), indent=1))
         print(t.round(3).to_string(index=False))
         print("choice:", choice)
-        RI.write(a.out, inputs=[a.bright / "bright_summary.csv", a.faint / "faint_summary.csv"], t0=t0, note="PREREG_BEST_POSITION ADDENDUM 1 A1.3: the selection on the calibration", extra={"choice": choice})
+        RI.write(a.out, inputs=[a.bright / "bright_summary.csv", a.faint / "faint_summary.csv"], t0=t0, note=f"PREREG_BEST_POSITION ADDENDUM 1 A1.3: the selection on the calibration (bright metric {a.metric})", extra={"choice": choice, "metric": a.metric})
         return 0
     if a.mode == "faint":
         d = run_faint(a.members, a.truth_root)
@@ -243,6 +263,12 @@ def main() -> int:
     s.round(4).to_csv(a.out / "bright_summary.csv", index=False)
     p.round(4).to_csv(a.out / "bright_pair_vs_anchor.csv", index=False)
     c.round(4).to_csv(a.out / "bright_by_catalogue.csv", index=False)
+    pu = pair_vs_anchor(d, BRIGHT_THRESHOLD, "residual_nopm")
+    pu.round(4).to_csv(a.out / "bright_pair_vs_anchor_U.csv", index=False)
+    p0 = pd.concat([pair_vs_anchor(d, BRIGHT_THRESHOLD, col, "D0").assign(metric=m) for m, col in (("M", "residual"), ("U", "residual_nopm"))], ignore_index=True)
+    p0.round(4).to_csv(a.out / "bright_pair_vs_D0.csv", index=False)
+    by_pm(d).round(4).to_csv(a.out / "bright_by_pm.csv", index=False)
+    print(pu.round(3).to_string(index=False))
     print(s.round(3).to_string(index=False))
     print(p.round(3).to_string(index=False))
     RI.write(a.out, inputs=[a.members / "members_manifest.csv"], t0=t0, note=f"PREREG_BEST_POSITION ADDENDUM 1: the bright side (Gaia taken out of the candidates), {a.label}", extra={"label": a.label, "bootstrap": BOOT, "seed": SEED})
