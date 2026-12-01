@@ -3,6 +3,10 @@
 
     python compare_arms.py --arm base=DIR --arm bundle=DIR --arm fixed=DIR ... --base base --bundle bundle --out OUT
 
+Pairing (``pair_rows``): positions are paired by mutual nearest within 0.3''; rows that share one position exactly (several
+literature-only rows of one NED position) are matched inside the position by equal label first, so an arbitrary twin is never
+counted as a change (first run of the practical part: 4 such rows in COSMOS looked unpaired in every arm and one looked changed).
+
 Every ``DIR`` holds ``<field>/classified_objects.csv`` (``--table``: another file name, e.g. ``objects.csv.gz`` of
 ``score_lowlat_qso.py compact``; any table with ``ra``, ``dec``, ``primary_class``; ``classification_status`` and ``subclass`` are
 compared when present).  Each arm is paired with the base arm field by field: mutual nearest objects within 0.3''
@@ -71,6 +75,48 @@ def pair(a: pd.DataFrame, b: pd.DataFrame, arcsec: float = MATCH_ARCSEC) -> np.n
     return out
 
 
+POS_DECIMALS = 6  # 1e-6 deg = 0.0036'': objects at the same position (e.g. several NED-only rows of one NED position) form a group
+
+
+def pair_rows(b0: pd.DataFrame, t: pd.DataFrame) -> np.ndarray:
+    """For every row of the base the row of the arm that is the same object (-1: none).
+
+    Objects that share a position exactly (several literature-only rows at one NED position: COSMOS of the practical probe has three,
+    GALAXY, QSO, QSO) cannot be told apart by position, and the mutual nearest neighbour of one of them is an arbitrary twin.  So the
+    positions are paired first (mutual nearest, ``MATCH_ARCSEC``), then the rows of a paired position: equal primary classes with each
+    other first (in input order), the rest in input order; a base row left over is unpaired."""
+    out = np.full(len(b0), -1)
+    if not len(b0) or not len(t):
+        return out
+
+    def groups(d):
+        key = list(zip(d.ra.round(POS_DECIMALS), d.dec.round(POS_DECIMALS)))
+        g = pd.Series(range(len(d))).groupby(pd.Series(key, dtype=object).astype(str)).apply(list)
+        first = [rows[0] for rows in g]
+        return list(g), d.iloc[first].reset_index(drop=True)
+
+    gb, cb = groups(b0)
+    ga, ca = groups(t)
+    jg = pair(cb, ca)
+    lb, la = b0.primary_class.map(_show).to_numpy(), t.primary_class.map(_show).to_numpy()
+    for i, j in enumerate(jg):
+        if j < 0:
+            continue
+        rb, ra_ = list(gb[i]), list(ga[j])
+        free = list(ra_)
+        left = []
+        for r in rb:
+            same = next((x for x in free if la[x] == lb[r]), None)
+            if same is None:
+                left.append(r)
+            else:
+                out[r] = same
+                free.remove(same)
+        for r, x in zip(left, free):
+            out[r] = x
+    return out
+
+
 TABLE = "classified_objects.csv"
 
 
@@ -97,7 +143,7 @@ def compare(arms: dict[str, Path], base: str, bundle: str) -> tuple[pd.DataFrame
             t = load(root, field)
             if t is None:
                 continue
-            j = pair(b0, t)
+            j = pair_rows(b0, t)
             lab = np.where(j >= 0, t.primary_class.map(_show).to_numpy()[np.clip(j, 0, None)], UNPAIRED)
             labels[arm] = lab
             paired = j >= 0

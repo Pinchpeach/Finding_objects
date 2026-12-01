@@ -19,3 +19,7 @@
 ## 결과
 
 각 실행이 `<부분>_<run id>/`에 결과를 커밋한다. 해석은 `v2/WORK_REPORT_2026-12-01_bundle.md`에 적는다.
+
+## 결과 폴더의 상태
+
+- `practical_46556110330/`: **대체됨.** 이 실행의 `compare_arms.py`는 위치가 완전히 같은 천체(COSMOS의 NED 전용 행 세 개: GALAXY·QSO·QSO)를 임의의 쌍둥이와 짝지었다. 그래서 모든 팔에서 4개가 "짝 없음"으로 세어졌고, `ambig` 팔의 GALAXY→QSO 1개가 `only_singles`로 나왔다. 로컬에서 그 천체들을 열어 보니 세 행의 라벨은 모든 팔에서 같았다(가짜 변화). 같은 위치의 행을 라벨로 먼저 짝짓도록 도구를 고쳤고(`pair_rows`, `Preprocess/tests/test_bundle_compare_arms.py`), 다시 실행한 결과가 대신한다. 이 폴더는 기록으로 남긴다.
