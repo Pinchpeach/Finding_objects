@@ -22,3 +22,7 @@ preserves published SOS variable-star details (RR Lyrae subtype, Cepheid
 type/mode, LPV C-star candidate) separately from the broad Gaia variability
 classifier.  Missing SOS products remain missing, and it does not infer Mira
 from an LPV period or amplitude.
+
+`irsa_dust.py` is an optional collector (2.62.32, switch `V2_DUST=irsa`, off by default; not in `controller.COLLECTORS`): one request per cone to the IRSA
+DUST service for the Schlegel, Finkbeiner & Davis (1998) E(B-V) at the cone centre.  It is not a detection catalogue (Stage 1 skips its file); Stage 2 and
+``units.harmonize`` use the value as the last source of ``std_ebv``.  See ``benchmark/giants/results_2026-11-30_dust/README.md``.

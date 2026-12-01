@@ -86,6 +86,20 @@ BLIND_DROPPED = (
 )
 
 
+# Optional collectors: not in COLLECTORS (the default list, its counts and the documentation stay as they are), asked for only when a switch says so.
+# V2_DUST=irsa (2.62.32, Preprocess/dust.py): the IRSA dust service, one request per cone; it is not a classification answer, so ``blind`` does not drop it.
+OPTIONAL = {"irsa_dust": ("V2_DUST", "irsa")}
+
+
+def optional_collectors() -> list[str]:
+    """The optional collectors the environment switches on (an unknown token of ``V2_DUST`` is an error: a typo must not silently leave the switch off)."""
+    toks = {t.strip() for t in os.environ.get("V2_DUST", "").split(",") if t.strip()}
+    bad = toks - {"irsa"}
+    if bad:
+        raise ValueError(f"V2_DUST={os.environ.get('V2_DUST')!r}: unknown {sorted(bad)}; known: ['irsa']")
+    return [n for n, (_, tok) in OPTIONAL.items() if tok in toks]
+
+
 def skipped_collectors(value: str | None = None) -> set[str]:
     """Collectors ``V2_SKIP_COLLECTORS`` asks not to run: a comma list of names, ``blind`` for ``BLIND_DROPPED``.
 
@@ -98,7 +112,7 @@ def skipped_collectors(value: str | None = None) -> set[str]:
             continue
         if tok == "blind":
             out.update(BLIND_DROPPED)
-        elif tok in COLLECTORS:
+        elif tok in COLLECTORS or tok in OPTIONAL:
             out.add(tok)
         else:
             raise ValueError(
@@ -112,7 +126,7 @@ def collectors_to_run() -> list[str]:
     run = [n for n in COLLECTORS if n not in skip]
     if len(run) != len(COLLECTORS):
         print(f"[collect] V2_SKIP_COLLECTORS: not asking {', '.join(n for n in COLLECTORS if n in skip)}", flush=True)
-    return run
+    return run + [n for n in optional_collectors() if n not in skip]
 
 
 def _load_collector(name: str):

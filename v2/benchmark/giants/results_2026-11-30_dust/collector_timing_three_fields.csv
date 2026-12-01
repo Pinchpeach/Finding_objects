@@ -1,0 +1,4 @@
+field,status,rows,seconds_first,cache_first,seconds_second,cache_second,file
+ngc,ok,1,4.46,miss,0.0,hit,irsa_dust_ra188p4155_dec9p1751_r2arcmin.csv
+cosmos,ok,1,3.88,miss,0.0,hit,irsa_dust_ra150p1_dec2p25_r2arcmin.csv
+plane,ok,1,4.89,miss,0.0,hit,irsa_dust_ra283p8_decm2p1_r1arcmin.csv
