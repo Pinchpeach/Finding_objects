@@ -56,6 +56,7 @@ def main() -> int:
     pd.DataFrame(rows).to_csv(a.out / "post_hoc_bins.csv", index=False)
     import object_colour as oc
 
+    oc.GAIA_FALLBACK = True  # the colour code as it was before PREREG_GAIA_NONSAT decided: the 280 are the objects that it painted from Gaia
     parts = [pd.read_csv(f, low_memory=False) for f in sorted(glob.glob(str(V2 / "reference_objects/validation/probe/*/full_classified_objects.csv.gz")))]
     d = pd.concat(parts, ignore_index=True).copy()
     res = oc.apparent_colours(d)

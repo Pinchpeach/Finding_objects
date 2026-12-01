@@ -2,14 +2,16 @@
 
 Method (``LITERATURE_DISPLAY.md`` has the sources and the alternatives that were dropped):
 
-1. Photometry: Legacy Surveys DR10 (g r i z) first, then Pan-STARRS1 (g r i z y), then SDSS (u g r i z), then Gaia (BP G RP); the first system that has BOTH
-   the blue and the red band (g, r; BP, RP for Gaia) at S/N >= 5 and is not saturated.  A source saturated in Legacy Surveys (MASKBITS SATUR_G / R / Z / I)
-   falls back to Gaia, as Pan-STARRS1 saturates at about the same brightness.  SDSS u is added as the blue end when it has S/N >= 5.  No such pair: no colour.
-   DECISION (2026-12-01, PREREG_GAIA_ARMS, results_container/gaia_arms): a star saturated in Legacy Surveys gets NO Gaia colour (hollow glyph).  On 100 independent saturated stars of the sdss_sky
-   benchmark the Gaia colour was Delta E median 8.2 / p90 12.7 with the flux rule and 7.7 / 12.2 with |C*| < 3 sigma added, against the lines median <= 5 and p90 <= 10.  Gaia still colours a star that no
-   other system has for another reason (``GAIA_FOR_SATURATED = False`` only concerns saturated stars).  The Gaia S/N needs the flux columns, which the results do not always have: they are in the
-   results when Gaia came from the ESA archive (TAP: 77 Gaia columns) and NOT when the VizieR copy supplied Gaia (68 columns: the collector's mapping omits phot_{g,bp,rp}_mean_flux(_error), bp_g, g_rp,
-   rv_nb_transits, so they are ABSENT, not empty); a row without them has no Gaia colour at all unless ``GAIA_CSTAR_GATE`` is set (not adopted).
+1. Photometry: Legacy Surveys DR10 (g r i z) first, then Pan-STARRS1 (g r i z y), then SDSS (u g r i z); the first system that has BOTH the blue and the red band (g, r) at S/N >= 5 and is not
+   saturated.  A source saturated in Legacy Surveys (MASKBITS SATUR_G / R / Z / I) is saturated in Pan-STARRS1 and SDSS at about the same brightness: no colour.  SDSS u is added as the blue end when it has
+   S/N >= 5.  No such pair: no colour (hollow glyph).
+   DECISION 1 (2026-12-01, PREREG_GAIA_ARMS, results_container/gaia_arms): a star saturated in Legacy Surveys gets NO Gaia colour.  On 100 independent saturated stars of the sdss_sky benchmark the Gaia
+   colour was Delta E median 8.2 / p90 12.7 with the flux rule and 7.7 / 12.2 with |C*| < 3 sigma added, against the lines median <= 5 and p90 <= 10.
+   DECISION 2 (2026-12-01, PREREG_GAIA_NONSAT, results_container/gaia_nonsat): Gaia is used for NO colour at all (``GAIA_FALLBACK = False``).  The stars that only Gaia could colour (nothing else gives them a
+   colour, not saturated) were measured on 56 SDSS-spectrum stars of sdss_sky and set B: Delta E median 15.1 / p90 42.9 against the same lines (the rule of the review session: otherwise Gaia is switched off
+   everywhere).  Two limits: the sample is a proxy (the benchmarks have no SDSS photometry, so stars that the real app would paint from SDSS are in it; 24 % G < 14, 68 % K/M/L, while the 280 Gaia-painted objects of
+   the reference tables have G median 18.8), and the failure is not confined to ultracool dwarfs (BP-RP 1-2: median 16.2).  ``GAIA_FALLBACK = True`` brings the Gaia colour back (one line); the Gaia code below
+   (flux-S/N rule, C* gate, ``GAIA_FOR_SATURATED``) is kept for that.
 2. AB magnitude -> f_nu -> f_lambda = f_nu c / lambda_pivot^2 at the filter's pivot wavelength (SVO Filter Profile Service; Gaia: Riello et al. 2021 table 3).
 3. log f_lambda is carried between the bands by a monotone cubic (PCHIP; piecewise linear is an option) and extrapolated linearly (end segments) to 380-780 nm.  An object without u is
    flagged ``blue_extrapolated`` (the slope of its bluest two bands is continued to 380 nm).
@@ -52,8 +54,8 @@ MAG_RANGE = (5.0, 35.0)
 # the independent sample of PREREG_GAIA_ARMS (results_container/gaia_arms) showed that first sample was too kind (25 % hot stars): with |C*| < 3 sigma on every row (arm B) median 7.7, p90 12.2.
 # The gate does remove bad colours (the stars it rejects: median Delta E 23.8 against 4.92), it does not make the Gaia colour good enough.
 GAIA_CSTAR_GATE = "off"  # "off" / "cstar3" / "cstar5" (rows WITHOUT flux columns) / "cstar3all" (additionally the rows WITH flux columns must pass |C*| < 3 sigma: arm B of the Gaia-handling measurement)
-GAIA_FALLBACK = True  # False: Gaia is never used for a colour (the arm C that was MEASURED, on a sample of saturated stars only, PREREG_GAIA_ARMS_2026-12-01)
-GAIA_FOR_SATURATED = False  # False (the adopted default, 2026-12-01): a star saturated in Legacy Surveys g or r gets NO Gaia colour (hollow glyph); Gaia still colours stars that no other system has for other reasons
+GAIA_FALLBACK = False  # False (the adopted default, 2026-12-01, PREREG_GAIA_NONSAT): Gaia is never used for a colour.  True: the Gaia (BP, RP) colour of a star nothing else covers (see DECISION 2)
+GAIA_FOR_SATURATED = False  # False (the adopted default, 2026-12-01, PREREG_GAIA_ARMS): a star saturated in Legacy Surveys g or r gets NO Gaia colour; only matters while GAIA_FALLBACK is True
 CSTAR_COLOUR_RANGE = (-1.0, 7.0)
 CSTAR_MIN_G = 4.0
 # the first / second band that must be present: (blue, red)

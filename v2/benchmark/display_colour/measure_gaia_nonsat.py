@@ -3,8 +3,8 @@
 
     python measure_gaia_nonsat.py --out DIR [--cache DIR] [--dev]
 
-The sample: the STAR rows (ZWARNING 0) of ``sdss_sky`` and of set B (``benchmark/truth_data``) for which ``object_colour.apparent_colours`` on the default switches
-(``GAIA_FALLBACK = True``, ``GAIA_FOR_SATURATED = False``, ``GAIA_CSTAR_GATE = "off"``) picks the Gaia system: no Legacy Surveys or Pan-STARRS1 (g, r) colour, no saturation flag, a valid Gaia BP and RP.  The SDSS
+The sample: the STAR rows (ZWARNING 0) of ``sdss_sky`` and of set B (``benchmark/truth_data``) for which ``object_colour.apparent_colours`` with the switches of the app before this decision
+(``GAIA_FALLBACK = True``, ``GAIA_FOR_SATURATED = False``, ``GAIA_CSTAR_GATE = "off"``; the tool sets them itself) picks the Gaia system: no Legacy Surveys or Pan-STARRS1 (g, r) colour, no saturation flag, a valid Gaia BP and RP.  The SDSS
 photometry tables are not part of these benchmarks, so a star that the real app would paint from SDSS g, r cannot be removed (disclosed in the pre-registration).  The colour is the app's own (arm A); the
 C* gate (arm B) is reported only.  Delta E*ab (CIE76) of the colour against the SDSS spectrum (the CIE integration of M1), spectra one at a time >= 3 s apart through ``spectra.fetch``.
 Rule of the review session (2026-12-01 08:21): median <= 5 AND p90 <= 10 (n >= 30) keeps the Gaia colour, otherwise ``GAIA_FALLBACK = False``; n < 30 decides nothing.  ``--dev``: sample counts only, no request.
@@ -103,7 +103,8 @@ def main() -> int:
 
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
-    assert oc.GAIA_FALLBACK is True and oc.GAIA_FOR_SATURATED is False and oc.GAIA_CSTAR_GATE == "off", "the default switches are the population"
+    # the population is defined by the colour code as it was BEFORE this measurement's decision (Gaia colour on for stars nothing else covers; the default is GAIA_FALLBACK = False since it)
+    oc.GAIA_FALLBACK, oc.GAIA_FOR_SATURATED, oc.GAIA_CSTAR_GATE = True, False, "off"
     smp, counts = load_sample(oc)
     ind = independence(smp)
     smp = smp.dropna(subset=["phot_g_mean_flux", "phot_bp_mean_flux", "phot_rp_mean_flux"]).reset_index(drop=True)
