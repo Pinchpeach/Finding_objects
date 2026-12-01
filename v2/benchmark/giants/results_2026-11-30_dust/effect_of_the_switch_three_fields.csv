@@ -1,0 +1,4 @@
+field,objects,std_ebv_empty_default,filled_by_irsa,source_ls,source_galex,source_irsa,primary_class_changed,subclass_changed,subclass_code_changed,columns_changed,new_columns
+ngc,603,184,184,417,2,184,0,0,0,std_ebv,irsa_dust__ebv_sfd;std_ebv_source
+cosmos,3570,2654,2654,912,4,2654,0,0,0,std_ebv,irsa_dust__ebv_sfd;std_ebv_source
+plane,597,597,597,0,0,597,0,130,68,std_ebv;subclass;subclass_code;subclass_confidence;subclass_rule;subclass_provenance;subclass_status;subclass_basis;subclass_json,irsa_dust__ebv_sfd;std_ebv_source
