@@ -102,6 +102,8 @@ from PySide6.QtWidgets import (
 from progress import ProgressTracker  # noqa: E402
 from qt_models import DataFrameModel, ResultsFilter, literature_only  # noqa: E402
 from qt_widgets import DetailPanel, LogWindow, SkyView  # noqa: E402
+from qt_spectrum import SpectrumPanel  # noqa: E402
+import object_colour  # noqa: E402
 from app_log import AppLog  # noqa: E402
 from bookmarks import BookmarkStore  # noqa: E402
 from qt_bookmarks import BookmarksPage  # noqa: E402
@@ -349,8 +351,12 @@ class MainWindow(QMainWindow):
         self.detail = DetailPanel()
         self.sky_view = SkyView()
         self.sky = self.sky_view.map
+        self.spectrum = SpectrumPanel(lines_for=self._spectral_marks)
+        self._colours = None  # object_colour.Colours of the shown frame in the colour mode, else None
+        self._exact_ids = None  # spectra.ExactIds of the shown results file (read when a spectrum is asked for)
         tabs.addTab(self.detail, "Object")
         tabs.addTab(self.sky_view, "Sky map")
+        tabs.addTab(self.spectrum, "Spectrum")
         self.tabs = tabs
         root.addWidget(tabs)
         root.setStretchFactor(0, 0)
@@ -371,6 +377,7 @@ class MainWindow(QMainWindow):
         self.chk_high.toggled.connect(self._filters_changed)
         self.table.selectionModel().currentRowChanged.connect(self._row_changed)
         self.sky.objectClicked.connect(self._select_source_row)
+        self.sky_view.colourChanged.connect(self._colour_changed)
         self.sky.centerPicked.connect(self._center_from_map)
         self.detail.btn_bookmark.clicked.connect(self.toggle_bookmark)
 
@@ -680,6 +687,7 @@ class MainWindow(QMainWindow):
         self.proc.errorOccurred.connect(self._proc_error)
         program, pre = worker_command()
         self.proc.start(program, [*pre, "--pipeline", *args])
+        self.spectrum.blocked = True  # no spectrum request while a search is running (the search speed must not change)
         self.btn_run.setEnabled(False)
         self.btn_cancel.setEnabled(True)
         self.progress.setVisible(True)
@@ -712,6 +720,7 @@ class MainWindow(QMainWindow):
                 self._status(msg)
 
     def _finished(self, code, status):
+        self.spectrum.blocked = False
         if self.proc is not None:
             self._read_output()
             if self._out_buf:
@@ -746,6 +755,9 @@ class MainWindow(QMainWindow):
             )
         self.model.set_frame(df)
         self.results_path = path
+        import spectra
+
+        self._exact_ids = spectra.ExactIds(path)
         warn = coverage_text(path.parent)
         self.lbl_coverage.setText("⚠ " + warn if warn else "")
         self.lbl_coverage.setVisible(bool(warn))
@@ -762,11 +774,13 @@ class MainWindow(QMainWindow):
                 )
             )
         self.sky.set_frame(self.model.frame(), self.model.kinds())
+        self._colour_changed()
         cols = [self.model.column_name(i) for i in range(self.model.columnCount())]
         if "separation_arcmin" in cols:  # nearest to the search centre first
             self.table.sortByColumn(cols.index("separation_arcmin"), Qt.AscendingOrder)
         self.table.resizeColumnsToContents()
         self.detail.show_object(None)
+        self.spectrum.set_object(None)
         self._filters_changed()
         self.setWindowTitle(f"{APP_NAME} — {path.parent}")
         return True
@@ -806,13 +820,50 @@ class MainWindow(QMainWindow):
     def _row_changed(self, current: QModelIndex, _prev):
         if not current.isValid():
             self.detail.show_object(None)
+            self.spectrum.set_object(None)
             self.sky.set_selected(None)
             return
         src = self.proxy.mapToSource(current).row()
         row = self.model.frame().iloc[src]
-        self.detail.show_object(row)
+        self.detail.show_object(row, self._detail_colour(src))
+        self.spectrum.set_object(row, lambda src=src, ids=self._exact_ids: ids.at(src) if ids is not None else {})
         self.detail.set_bookmarked(self._is_bookmarked(row))
         self.sky.set_selected(src)
+
+    # ------------------------------------------------------------ colour mode (2.65.0, display only)
+    def _colour_changed(self):
+        """Fill the sky-map glyphs with the apparent colours (or with the class colours again).  Nothing in the results frame changes."""
+        mode = self.sky_view.colour_mode
+        df = self.model.frame()
+        if mode == "class" or df is None or df.empty:
+            self._colours = None
+            self.sky.set_colours(None)
+            self.sky_view.set_colour_note("")
+            return
+        has_ls = "mw_transmission_g" in df or "desi_legacy_surveys_dr10__mw_transmission_g" in df
+        self.sky_view.chk_dered.setEnabled(bool(has_ls))
+        res = object_colour.apparent_colours(df, mode=mode, extinction_corrected=self.sky_view.colour_corrected)
+        self._colours = res
+        self.sky.set_colours(res.rgb, res.ok)
+        self.sky_view.set_colour_note(res.note)
+
+    def _detail_colour(self, src: int):
+        """(rgb or None, text) for the detail panel: the shown colour mode's colour, else the eye colour, of one object."""
+        try:
+            if self._colours is not None and src < len(self._colours.ok):
+                c = self._colours
+                i = src
+            else:
+                c = object_colour.apparent_colours(self.model.frame().iloc[[src]], mode="eye", extinction_corrected=False)
+                i = 0
+            return (tuple(int(v) for v in c.rgb[i]) if c.ok[i] else None, c.describe(i))
+        except Exception as exc:  # the colour is decoration: a failure must not stop the selection
+            return (None, f"colour unavailable ({type(exc).__name__})")
+
+    def _spectral_marks(self, row, spectrum):
+        from spectral_lines import marks_for
+
+        return marks_for(row, spectrum)
 
     # -------------------------------------------------------- bookmarks
     def selected_row(self):
