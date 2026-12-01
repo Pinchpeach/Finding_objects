@@ -50,7 +50,7 @@ def real_frame(pattern: str) -> pd.DataFrame | None:
     files = sorted(glob.glob(pattern))
     if not files:
         return None
-    keep = lambda c: c.startswith(("std_mag__", "std_magerr__", "std_mag_gaia", "phot_", "gaia_dr3__phot", "desi_legacy_surveys_dr10__maskbits", "mw_transmission", "maskbits"))  # noqa: E731
+    keep = lambda c: c.startswith(("std_mag__", "std_magerr__", "std_mag_gaia", "phot_", "gaia_dr3__phot", "desi_legacy_surveys_dr10__maskbits", "desi_legacy_surveys_dr10__mw_transmission", "mw_transmission", "maskbits"))  # the prefixed LS transmissions too: without them "eye+extinction" timed the uncorrected path (merge review of 2.65.0)  # noqa: E731
     return pd.concat([pd.read_csv(f, low_memory=False, usecols=keep) for f in files], ignore_index=True)
 
 

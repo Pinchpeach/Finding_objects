@@ -211,7 +211,7 @@ def test_the_2_64_bundle_constants_match_what_the_code_reads():
     assert set(RI.PRE_2_64) == set(RI.BUNDLE_2_64)
 
 
-# ---------------------------------------------------------------------------------------------------------------------- 2.65.2: effective_scope and input_runs
+# ---------------------------------------------------------------------------------------------------------------------- 2.65.0: effective_scope and input_runs
 OLD_KEYS = {"schema", "commit", "branch", "dirty", "dirty_files", "env", "effective", "started_utc", "finished_utc", "status", "inputs", "argv", "python", "note"}
 
 
@@ -329,3 +329,14 @@ def test_every_tool_that_reads_earlier_runs_passes_its_inputs_to_the_writer():
             else:
                 has_inputs = len(c.args) >= 2 or any(k.arg == "inputs" for k in c.keywords)
                 assert has_inputs, f"{name}: RI.write without an input list"
+
+
+def test_a_file_this_run_made_in_its_own_folder_is_not_attributed_to_the_previous_record(tmp_path):
+    """A tool re-run into an existing folder writes a new sample there and lists it as an input (``measure_real_spectra``): the old record in that folder,
+    which this write replaces, is not the provenance of the new file (merge review of 2.65.0)."""
+    out = tmp_path / "m1"
+    _make_run(out, {"POSERR_UNITS": "legacy"}, commit="old0001")
+    (out / "sample.csv").write_text("x\n1\n")
+    RI.write(out, inputs=[out / "sample.csv"])
+    (e,) = read(out)["input_runs"]
+    assert e["run_info"] is None and "this run" in e["note"] and "commit" not in e

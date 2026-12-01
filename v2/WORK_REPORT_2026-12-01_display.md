@@ -105,3 +105,8 @@
 ## 7. 재현·시험
 * 시험: `cd v2 && python -m pytest -q Preprocess/tests Classifier/tests app/tests`(앱 시험은 PySide6 필요, `QT_QPA_PLATFORM=offscreen`).
 * 측정: `benchmark/display_colour/PREREG_DISPLAY_2026-12-01.md` ADDENDUM 1 §2의 명령 그대로. 결과 폴더의 `run_info.json`에 커밋·dirty·입력 SHA-256이 있다. `.github/workflows/v2_display_measure.yml`(수동)로 GitHub 러너에서 한 번 더 돌릴 수 있다.
+
+## 병합 검토 덧붙임 (검토 세션, 2026-12-01)
+* **재현 실행**(GitHub 러너, 실행 46596532724, 코드 = 이 가지 `3bb36e3`을 main에 병합한 `6eeee92`; ADDENDUM 2 `281b3b9`가 실행보다 앞): M0·M1·M4는 컨테이너와 같은 값이었다. M3는 일시적 접속 실패만 달랐다(러너 SDSS 4건, 컨테이너 Gaia XP 1건). 일시적이지 않은 실패는 두 실행 모두 XP가 발행되지 않은 같은 두 천체다. **M3b는 20/20으로 R4b 통과**여서 Gaia XP는 "experimental" 표시를 단 채 남는다. 표는 `benchmark/display_colour/results_actions/README.md`에 있다.
+* **실행 방식**: `v2_display_measure.yml`은 main에 없어 수동 실행이 거부되었다(API 404). 검토 가지에만 트리거 파일 push 조건을 임시로 더해 한 번 돌렸고, 병합 전에 그 조건과 파일을 뺐다. main에서는 수동 실행 전용이다.
+* **병합 범위**: 이 가지의 `3bb36e3`까지 + 문서 전용 `464e567`이다. Gaia 색 대체(`373b6ad` 이후, 스위치 `GAIA_CSTAR_GATE`)는 재현한 코드를 지키려고 넣지 않았다(다음 PATCH). run_info 개선(작업 가지의 2.65.2)은 같은 병합에 들어가 2.65.0의 별도 소절이 되었다.

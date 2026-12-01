@@ -141,3 +141,67 @@ def test_gaia_xp_is_marked_experimental_and_can_be_hidden(monkeypatch):
     assert [r.service for r in spectra.refs_for_row(row)] == ["gaia_xp"]
     monkeypatch.setattr(spectra, "HIDDEN_SERVICES", frozenset({"gaia_xp"}))  # the ADDENDUM 2 fallback: one line
     assert spectra.refs_for_row(row) == []
+
+
+def test_a_cache_that_cannot_be_written_does_not_throw_away_the_fetched_spectrum(tmp_path, monkeypatch):
+    """A full disk or an unwritable cache folder: the spectrum that was fetched is still returned (merge review of 2.65.0)."""
+    import spectra
+
+    sp = spectra.Spectrum("sdss", "k1", np.linspace(4000, 5000, 10), np.ones(10), np.ones(10), np.ones(10, bool), 0.1, "SDSS pipeline", "a note")
+    monkeypatch.setenv("V2_CACHE_DIR", str(tmp_path))
+    monkeypatch.setitem(spectra.__dict__, "_fetch_sdss", lambda ref, session, pacer: sp)
+
+    def full(_sp):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(spectra, "save_cache", full)
+    ref = spectra.SpectrumRef("sdss", "k1", (("fiberid", 1), ("mjd", 2), ("plate", 3), ("specobjid", None)))
+    got = spectra.fetch(ref, session=object(), pacer=spectra.Pacer(min_interval=0.0), use_cache=False)
+    assert got is sp and "not cached (OSError)" in got.note
+
+
+def test_the_line_position_tool_records_a_run_with_no_measured_candidate(tmp_path, monkeypatch):
+    """M4 tool (``benchmark/display_colour/measure_services.py line-positions``): with no candidate measured (here none tried) it writes a zero-measurement summary and its
+    run record instead of stopping on the missing column (merge review of 2.65.0).  No request is made."""
+    import importlib.util
+    from types import SimpleNamespace
+
+    import spectra
+
+    p = Path(__file__).resolve().parents[2] / "benchmark" / "display_colour" / "measure_services.py"
+    spec = importlib.util.spec_from_file_location("measure_services_t", p)
+    ms = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ms)
+    out = tmp_path / "m4"
+    assert ms.run_lines(SimpleNamespace(out=out, dev=False, max_candidates=0, target=100), spectra) == 0
+    s = pd.read_csv(out / "line_positions_summary.csv")
+    assert int(s.candidates[0]) == 0 and int(s.measured[0]) == 0 and int(s.within_2_px[0]) == 0 and (out / "run_info.json").is_file()
+
+
+def test_the_speed_tool_keeps_the_prefixed_legacy_surveys_transmissions_of_a_real_frame(tmp_path):
+    """M2 tool: a results table names the LS dust transmissions ``desi_legacy_surveys_dr10__mw_transmission_*``; dropping them timed the uncorrected path as
+    "eye+extinction" (merge review of 2.65.0)."""
+    import importlib.util
+
+    p = Path(__file__).resolve().parents[2] / "benchmark" / "display_colour" / "speed_colour.py"
+    spec = importlib.util.spec_from_file_location("speed_colour_t", p)
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    cols = {"std_mag__ls_g": [18.0], "std_magerr__ls_g": [0.02], "desi_legacy_surveys_dr10__mw_transmission_g": [0.8], "desi_legacy_surveys_dr10__ra": [1.0]}
+    pd.DataFrame(cols).to_csv(tmp_path / "classified_objects.csv", index=False)
+    df = sc.real_frame(str(tmp_path / "*.csv"))
+    assert "desi_legacy_surveys_dr10__mw_transmission_g" in df.columns and "desi_legacy_surveys_dr10__ra" not in df.columns
+
+
+def test_the_colour_tool_records_a_run_with_no_colour_comparison(tmp_path):
+    """M1 tool (``benchmark/display_colour/measure_real_spectra.py``): a run where no comparison succeeds writes its summary and run record (here an empty sample, so
+    no request is made) instead of stopping on the missing Delta E columns (merge review of 2.65.0)."""
+    import subprocess
+    import sys
+
+    p = Path(__file__).resolve().parents[2] / "benchmark" / "display_colour" / "measure_real_spectra.py"
+    out = tmp_path / "m1"
+    q = subprocess.run([sys.executable, str(p), "--out", str(out), "--cache", str(tmp_path / "c"), "--n-star", "0", "--n-gal", "0", "--n-qso", "0"], capture_output=True, text=True, timeout=300)
+    assert q.returncode == 0, q.stderr[-2000:]
+    s = pd.read_csv(out / "summary.csv")
+    assert (s.n == 0).all() and (out / "run_info.json").is_file() and (out / "by_spectral_type.csv").is_file()

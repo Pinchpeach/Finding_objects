@@ -9,12 +9,12 @@ with
 * ``env``                             every ``V2_*`` environment variable plus ``PYTHONHASHSEED`` and ``XDG_CACHE_HOME``, as set
 * ``effective``                       what the code READS in that environment (a fresh interpreter): ``association_model.POSERR_UNITS`` (default included), ``AMBIG_FIX``,
                                       ``POSERR_NATIVE``, ``ANNOT_ASSOC``, ``lowlat_qso.options()`` -- the environment alone does not say what a default was
-* ``effective_scope`` (2.65.2)        what ``effective`` is about: ``process`` = the defaults of the process that wrote this record (for a tool that only READS the output of
+* ``effective_scope`` (2.65.0)        what ``effective`` is about: ``process`` = the defaults of the process that wrote this record (for a tool that only READS the output of
                                       an earlier run this says nothing about that run: see ``input_runs``), ``pipelines`` = the environment the tool gave to the pipelines it
                                       started (``env=`` passed: what the result was made with), ``given`` = the caller passed ``effective=`` (``measure_rsn.stored_effective``)
-* ``input_runs`` (2.65.2)             for every input directory (and every input file that has a record of its own, next to it or in its folder): the path of that
+* ``input_runs`` (2.65.0)             for every input directory (and every input file that has a record of its own, next to it or in its folder): the path of that
                                       input's ``run_info.json``, its SHA-256, its commit / dirty / status, its V2_* environment and ITS ``effective``; a directory without a
-                                      record is listed with ``run_info: null`` (the settings it was made with are unknown).  Records written before 2.65.2 have neither key
+                                      record is listed with ``run_info: null`` (the settings it was made with are unknown).  Records written before 2.65.0 have neither key
                                       (their ``effective`` is the process's: ``benchmark/run_info_errata_2026-12-01.csv`` lists the 21 that are wrong or mixed)
 * ``started_utc`` / ``finished_utc`` / ``status``   ``ok`` / ``failed`` / ``running``
 * ``inputs``                          per input (file or directory): path, kind, SHA-256 (of the file; of the sorted ``relative path|size`` list for a directory, or of
@@ -203,14 +203,19 @@ def _record_of(item) -> tuple[Path | None, str]:
     return None, ""
 
 
-def input_runs(inputs) -> list:
+def input_runs(inputs, exclude=None) -> list:
     """What the inputs of this run were made with (see the docstring: ``input_runs``).  Files without any record are left out (a CSV list is not a run), directories without one
-    are listed as unknown.  At most ``MAX_INPUT_RUNS`` entries."""
+    are listed as unknown.  At most ``MAX_INPUT_RUNS`` entries.  ``exclude``: the record being written now; an input that resolves to it is a file this run made in its own
+    output folder, not an earlier run's (merge review of 2.65.0: a re-run into an existing folder attributed its new sample to the previous record)."""
     out = []
+    excl = Path(exclude).resolve() if exclude is not None else None
     for item in inputs:
         if len(out) >= MAX_INPUT_RUNS:
             break
         rec, via = _record_of(item)
+        if rec is not None and excl is not None and Path(rec).resolve() == excl:
+            out.append(dict(path=str(item), run_info=None, note="made by this run in its own output folder"))
+            continue
         if rec is None:
             if Path(item).is_dir():
                 out.append(dict(path=str(item), run_info=None, note="no run_info.json in this folder: what it was made with is unknown"))
@@ -241,7 +246,7 @@ def write(out, inputs=(), t0: str | None = None, status: str = "ok", note: str =
     info = dict(schema=SCHEMA, **git_info(exclude=[Path(out), path]), env={k: full_env[k] for k in sorted(full_env) if k.startswith("V2_") or k in ENV_EXTRA},
                 effective=effective if effective is not None else effective_switches(full_env), effective_scope=scope, started_utc=t0 or now(),
                 finished_utc=None if status == "running" else now(), status=status, inputs=[describe_input(i, content) for i in inputs],
-                argv=sys.argv, python=platform.python_version(), note=note, input_runs=input_runs(inputs))  # fmt: skip
+                argv=sys.argv, python=platform.python_version(), note=note, input_runs=input_runs(inputs, exclude=path))  # fmt: skip
     if extra:
         info["extra"] = extra
     if path.exists():  # a directory that was written before: keep the earlier record when the setting differs (the files in it are then of more than one run)

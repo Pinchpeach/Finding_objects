@@ -58,6 +58,11 @@ def _worker_main(argv: list[str]) -> int:
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--pipeline":
     raise SystemExit(_worker_main(sys.argv[2:]))
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--display-check":  # offline self-check of the display code (packaging/smoke_test.py)
+    _worker_stdio()
+    import display_check  # noqa: E402
+
+    raise SystemExit(display_check.main(sys.argv[2]))
 
 import pandas as pd  # noqa: E402
 from PySide6.QtCore import (
@@ -849,6 +854,7 @@ class MainWindow(QMainWindow):
             self._colours = None
             self.sky.set_colours(None)
             self.sky_view.set_colour_note("")
+            self._refresh_detail_colour()
             return
         has_ls = "mw_transmission_g" in df or "desi_legacy_surveys_dr10__mw_transmission_g" in df
         self.sky_view.chk_dered.setEnabled(bool(has_ls))
@@ -856,6 +862,16 @@ class MainWindow(QMainWindow):
         self._colours = res
         self.sky.set_colours(res.rgb, res.ok)
         self.sky_view.set_colour_note(res.note)
+        self._refresh_detail_colour()
+
+    def _refresh_detail_colour(self):
+        """The Object tab shows the colour of the mode now on the map (merge review of 2.65.0: it kept the colour of the mode at selection time).  The spectrum
+        selection is not touched."""
+        sel = self.table.selectionModel()
+        idx = sel.currentIndex() if sel is not None else QModelIndex()
+        if not idx.isValid():
+            return
+        self.detail.set_colour(self._detail_colour(self.proxy.mapToSource(idx).row()))
 
     def _detail_colour(self, src: int):
         """(rgb or None, text) for the detail panel: the shown colour mode's colour, else the eye colour, of one object."""

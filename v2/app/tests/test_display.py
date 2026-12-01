@@ -768,3 +768,178 @@ def test_gaia_colours_nothing_by_default_and_the_mechanism_is_one_switch_away(mo
     on = oc.apparent_colours(_frame(rows))
     assert list(on.ok) == [False, True, True] and list(on.system) == ["", "gaia", "ls"]
     assert (on.rgb[2] == res.rgb[2]).all()
+
+
+# ---------------------------------------------------------------------------------------------------------------- merge review of 2.65.0 (Codex, PR #133)
+def test_the_line_list_is_found_through_app_paths_as_the_frozen_app_bundles_it():
+    """The packaged app puts the v2 tree under <bundle>/v2 (``packaging/finding_objects.spec``: INCLUDE_DIRS has "app", csv files are not skipped) while the
+    module itself is elsewhere: the list must be resolved through ``app_paths.v2_root()``, not beside ``__file__``."""
+    import app_paths
+
+    assert sl.LINE_LIST == app_paths.v2_root() / "app" / "line_list.csv" and sl.LINE_LIST.is_file()
+    spec = (Path(__file__).resolve().parents[1] / "packaging" / "finding_objects.spec").read_text()
+    assert '"app"' in spec.split("INCLUDE_DIRS", 1)[1].split("\n", 1)[0]
+
+
+def test_extinction_corrected_legacy_surveys_colour_does_not_mix_in_an_observed_sdss_u():
+    t = {f"mw_transmission_{b}": v for b, v in zip("griz", (0.55, 0.70, 0.80, 0.85))}
+    row = _row_ls(6000.0, **t, **{"std_mag__sdss_u": 19.5, "std_magerr__sdss_u": 0.05})
+    plain = oc.apparent_colours(_frame([row]))
+    dered = oc.apparent_colours(_frame([row]), extinction_corrected=True)
+    assert "u(sdss)" in plain.bands(0) and not plain.blue_extrapolated[0]  # observed: the observed u is a node
+    assert "u(sdss)" not in dered.bands(0) and dered.blue_extrapolated[0] and dered.corrected[0]  # corrected: u (no MW_TRANSMISSION) is left out
+    no_t = oc.apparent_colours(_frame([_row_ls(6000.0, **{"std_mag__sdss_u": 19.5, "std_magerr__sdss_u": 0.05})]), extinction_corrected=True)
+    assert "u(sdss)" in no_t.bands(0) and not no_t.corrected[0]  # nothing was corrected: the observed u stays
+
+
+def test_switching_the_rest_frame_keeps_the_zoomed_region_in_view():
+    _qapp()
+    import qt_spectrum
+
+    view = qt_spectrum.SpectrumView()
+    view.set_spectrum(_fake_spectrum(z=1.0))
+    view._xlim = (6000.0, 7000.0)  # zoomed, observed frame
+    view.set_rest_frame(True)
+    assert view._xlim == pytest.approx((3000.0, 3500.0)) and view.rest_frame
+    view.set_rest_frame(False)
+    assert view._xlim == pytest.approx((6000.0, 7000.0)) and not view.rest_frame
+    view.set_spectrum(_fake_spectrum(z=None))
+    view._xlim = (6000.0, 7000.0)
+    view.set_rest_frame(True)  # no redshift: the displayed frame does not change
+    assert view._xlim == (6000.0, 7000.0)
+    view.deleteLater()
+
+
+def test_a_queued_request_of_an_object_the_user_has_left_is_not_sent(tmp_path):
+    import threading
+
+    gate, started = threading.Event(), threading.Event()
+
+    def slow(ref):
+        started.set()
+        gate.wait(5.0)
+        return _fake_spectrum()
+
+    app, panel, calls = _spec_panel(tmp_path, slow)
+    rows = [pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 266 + k, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15}) for k in range(3)]
+    for k, r in enumerate(rows):  # three selections while the first request is still waiting for its service
+        panel.set_object(r)
+        panel._timer.stop()
+        panel._start()
+        if k == 0:  # the first request must have STARTED (a pool thread that starts late would find its selection already left and rightly send nothing)
+            assert started.wait(5.0)
+        app.processEvents()
+    gate.set()
+    _wait(app, panel, calls, n=2)
+    keys = [c.key for c in calls]
+    assert keys == ["266-51630-15", "268-51630-15"], keys  # the first was already running; the second was left before it started and was never sent
+    assert panel.view.spec is not None  # the current object's spectrum arrives
+    panel.deleteLater()
+
+
+def test_a_request_queued_before_a_search_started_is_not_sent_during_the_search(tmp_path):
+    import threading
+
+    gate, started = threading.Event(), threading.Event()
+
+    def slow(ref):
+        started.set()
+        gate.wait(5.0)
+        return _fake_spectrum()
+
+    app, panel, calls = _spec_panel(tmp_path, slow)
+    rows = [pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 300 + k, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15}) for k in range(2)]
+    for k, r in enumerate(rows):  # the second request waits in the queue behind the first
+        panel.set_object(r)
+        panel._timer.stop()
+        panel._start()
+        if k == 0:
+            assert started.wait(5.0)
+        app.processEvents()
+    panel.blocked = True  # the user starts a search (MainWindow sets this)
+    gate.set()
+    _wait(app, panel, calls, n=1)
+    assert [c.key for c in calls] == ["300-51630-15"], [c.key for c in calls]  # the queued one is not sent during the search
+    assert "search is running" in panel.view.message  # and the panel says why
+    panel.blocked = False
+    panel.deleteLater()
+
+
+
+def test_the_offline_display_check_reads_the_line_list_and_fails_without_it(tmp_path, monkeypatch):
+    """``display_check`` is what ``packaging/smoke_test.py`` runs inside the frozen build (``--display-check``) and compares with the source run."""
+    import subprocess
+
+    import display_check
+
+    res = display_check.run()
+    assert res["n_lines"] == len(sl.load_lines()) > 0 and res["n_marks_galaxy"] > 0 and res["ok"] == [True, True, True, True, True, False]
+    out = tmp_path / "chk.json"  # the app's own entry point gives the same answer
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    p = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "qt_app.py"), "--display-check", str(out)], capture_output=True, text=True, timeout=120, env=env)
+    assert p.returncode == 0, p.stderr[-2000:]
+    import json
+
+    assert json.loads(out.read_text()) == json.loads(json.dumps(res))
+    # without Qt at all (the Linux build runner has no libEGL; a display is not needed to read the list and compute colours)
+    code = "import sys; sys.modules['PySide6'] = None; sys.path.insert(0, sys.argv[1]); import display_check; r = display_check.run(); print(r['n_lines'])"
+    q = subprocess.run([sys.executable, "-c", code, str(Path(__file__).resolve().parents[1])], capture_output=True, text=True, timeout=120)
+    assert q.returncode == 0 and q.stdout.strip() == str(res["n_lines"]), q.stderr[-2000:]
+    monkeypatch.setattr(sl, "LINE_LIST", tmp_path / "missing" / "line_list.csv")  # a bundle without the data file
+    sl.load_lines.cache_clear()
+    try:
+        with pytest.raises(FileNotFoundError):
+            display_check.run()
+    finally:
+        sl.load_lines.cache_clear()
+
+
+def test_nothing_is_requested_for_a_spectrum_tab_that_was_left_before_the_debounce(tmp_path):
+    app, panel, calls = _spec_panel(tmp_path, lambda ref: _fake_spectrum())
+    row = pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 400, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15})
+    panel.show()
+    app.processEvents()
+    panel.set_object(row)  # shown: the debounce starts
+    assert panel._timer.isActive()
+    panel.hide()  # the user switches to another tab before it fires
+    app.processEvents()
+    assert not panel._timer.isActive()
+    _wait(app, panel, calls, timeout=panel.DEBOUNCE_MS / 1000 + 0.5)
+    assert calls == [] and "Open this tab" in panel.view.message
+    panel.show()  # back on the tab: asked again
+    app.processEvents()
+    assert panel._timer.isActive()
+    panel._timer.stop()
+    panel.deleteLater()
+
+
+def test_the_object_tab_follows_a_change_of_the_colour_mode_for_the_selected_object(tmp_path, monkeypatch):
+    """Selecting first and switching the mode afterwards: the Object tab shows the colour of the mode now on the map (merge review of 2.65.0)."""
+    app = _qapp()
+    import qt_app
+
+    monkeypatch.setenv("FINDING_OBJECTS_LOG", str(tmp_path / "l.log"))
+    monkeypatch.setenv("FINDING_OBJECTS_BOOKMARKS", str(tmp_path / "b.json"))
+    w = qt_app.MainWindow()
+    assert w.load_results(_results_csv(tmp_path))
+    w.sky_view.set_colour_mode("eye")
+    app.processEvents()
+    w._select_source_row(0)
+    app.processEvents()
+    observed = w.detail.lbl_colour.text()
+    assert "rgb(" in observed and "observed" in observed
+    spec_row = w.spectrum._row
+    w.sky_view.chk_dered.setChecked(True)  # after the selection
+    app.processEvents()
+    assert "corrected" in w.detail.lbl_colour.text() and w.detail.lbl_colour.text() != observed
+    w.sky_view.set_colour_mode("enhanced")
+    app.processEvents()
+    enhanced = w.detail.lbl_colour.text()
+    assert enhanced != observed and "rgb(" in enhanced
+    w.sky_view.set_colour_mode("class")  # back to the class colours: the detail shows the eye colour again (the documented fallback), not the enhanced one
+    app.processEvents()
+    assert w.detail.lbl_colour.text() != enhanced
+    assert w.spectrum._row is spec_row  # the spectrum selection is not reset
+    w.close()
+    w.deleteLater()
+    app.processEvents()

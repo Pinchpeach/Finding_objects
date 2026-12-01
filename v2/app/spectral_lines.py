@@ -11,15 +11,31 @@ measure lines.  Only emission lines have catalogue fits, so absorption lines are
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 
 import pandas as pd
 
-from qt_spectrum import LineMark
+import app_paths
+
+
+@dataclass(frozen=True)
+class LineMark:
+    """One line to mark on a spectrum (no Qt here: the packaged app's offline self-check, ``display_check``, reads the line list without a display;
+    ``qt_spectrum`` re-exports this class)."""
+
+    wave_rest: float  # vacuum Angstrom
+    label: str  # "Hα", "[O III] 5007"
+    element: str  # key of qt_spectrum.ELEMENT_COLOURS ("" = grey)
+    status: str  # "measured" (catalogue fit, S/N >= 3) or "expected" (position only)
+    snr: float | None = None
+    group: str = ""
+
 
 SNR_MEASURED = 3.0
-LINE_LIST = Path(__file__).with_name("line_list.csv")
+# the frozen app bundles the v2 tree as data under <bundle>/v2 and the module sits elsewhere: resolve through app_paths (merge review of 2.65.0; the
+# packaged app raised FileNotFoundError here and the spectrum never appeared)
+LINE_LIST = app_paths.v2_root() / "app" / "line_list.csv"
 # the columns of the catalogue fits per survey, {k} = fit_key of the line list
 FIT_COLUMNS = {
     "sdss": ("sdss_dr18_spectroscopy__line_{k}_flux", "sdss_dr18_spectroscopy__line_{k}_flux_err"),

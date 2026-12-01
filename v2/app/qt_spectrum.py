@@ -12,12 +12,13 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
+
+from spectral_lines import LineMark  # noqa: F401  (defined without Qt; re-exported here)
 
 ELEMENT_COLOURS = {
     "H": "#d62728",
@@ -40,15 +41,6 @@ ELEMENT_COLOURS = {
 STRIP_H = 14
 MARGIN_L, MARGIN_R, MARGIN_T, MARGIN_B = 58, 12, 10, 40
 
-
-@dataclass(frozen=True)
-class LineMark:
-    wave_rest: float  # vacuum Angstrom
-    label: str  # "Hα", "[O III] 5007"
-    element: str  # key of ELEMENT_COLOURS ("" = grey)
-    status: str  # "measured" (catalogue fit, S/N >= 3) or "expected" (position only)
-    snr: float | None = None
-    group: str = ""
 
 
 class SpectrumView(QWidget):
@@ -89,6 +81,16 @@ class SpectrumView(QWidget):
     def refresh(self) -> None:
         self._cache = None
         self.update()
+
+    def set_rest_frame(self, on: bool) -> None:
+        """Switch between the observed and the rest frame.  A zoomed view is converted by the factor 1 + z so that the same spectral region stays in view
+        (``_xlim`` is in the displayed frame; merge review of 2.65.0)."""
+        on = bool(on)
+        if on != self.rest_frame and self._xlim is not None and self.spec is not None and self.spec.z is not None:
+            f = 1.0 + self.spec.z
+            self._xlim = (self._xlim[0] / f, self._xlim[1] / f) if on else (self._xlim[0] * f, self._xlim[1] * f)
+        self.rest_frame = on
+        self.refresh()
 
     # ---------------------------------------------------------------------------------------------------- geometry
     def _scale(self) -> float:
@@ -417,12 +419,20 @@ class _Signals(QObject):
 class _FetchTask(QRunnable):
     """One request, in the thread pool.  ``fetch`` is ``spectra.fetch`` (injected in the tests)."""
 
-    def __init__(self, rid: int, fetch, ref):
+    def __init__(self, rid: int, fetch, ref, gate=None):
         super().__init__()
         self.rid, self.fetch, self.ref = rid, fetch, ref
+        self.gate = gate  # callable(rid) -> None = send; "" = drop silently (the selection changed); text = do not send, show the reason
         self.signals = _Signals()
 
     def run(self):
+        # checked when the task STARTS, not when it was queued (merge review of 2.65.0): a task of an object the user has left is not sent, and nothing is sent
+        # while a search runs, even if it was queued before the search started
+        why = self.gate(self.rid) if self.gate is not None else None
+        if why is not None:
+            if why:
+                self.signals.failed.emit(self.rid, why)
+            return
         try:
             sp = self.fetch(self.ref)
         except Exception as exc:  # the reason is shown in the panel; nothing may kill the pool thread
@@ -489,7 +499,8 @@ class SpectrumPanel(QWidget):
         self._timer.timeout.connect(self._start)
         self.btn_load.clicked.connect(self._start)
         self.cmb_source.activated.connect(lambda _i: self._start())
-        for chk, attr in ((self.chk_rest, "rest_frame"), (self.chk_smooth, "smooth"), (self.chk_err, "show_error"), (self.chk_lines, "show_lines")):
+        self.chk_rest.toggled.connect(self.view.set_rest_frame)  # converts a zoomed view to the new frame
+        for chk, attr in ((self.chk_smooth, "smooth"), (self.chk_err, "show_error"), (self.chk_lines, "show_lines")):
             chk.toggled.connect(lambda on, a=attr: (setattr(self.view, a, on), self.view.refresh()))
         self.view.show_lines = True
         self.set_object(None)
@@ -521,6 +532,16 @@ class SpectrumPanel(QWidget):
         if self._refs and self.view.spec is None and not self.blocked:
             self._timer.start()
 
+    def hideEvent(self, event):
+        """The tab was left: nothing is requested for a hidden panel (merge review of 2.65.0).  The pending debounce stops and queued work is invalidated;
+        a spectrum still on its way is dropped here (it lands in the cache) and ``showEvent`` asks again when the tab is shown."""
+        super().hideEvent(event)
+        if self._timer.isActive() or self.view.spec is None:
+            self._timer.stop()
+            self._rid += 1
+            if self._refs and self.view.spec is None:
+                self.view.set_message("Open this tab to load the spectrum.")
+
     # ------------------------------------------------------------------------------------------------------------ fetch
     def _start(self) -> None:
         if not self._refs:
@@ -532,17 +553,29 @@ class SpectrumPanel(QWidget):
         self._rid += 1
         rid = self._rid
         self.view.set_message(f"Loading {self._spectra.SERVICE_LABEL.get(ref.service, ref.service)} spectrum…")
-        task = _FetchTask(rid, self._fetch, ref)
+        task = _FetchTask(rid, self._fetch, ref, gate=self._gate)
         task.signals.done.connect(self._on_done)
         task.signals.failed.connect(self._on_failed)
         self._tasks = getattr(self, "_tasks", [])
         self._tasks = [t for t in self._tasks if t.signals is not None][-8:] + [task]  # keep the signal objects alive until they fire
         self._pool.start(task)
 
+    def _gate(self, rid: int):
+        """Run in the pool thread just before a request: None = send it."""
+        if rid != self._rid:
+            return ""
+        if self.blocked:
+            return "a search is running: spectra are not requested meanwhile (press Load when it has finished)"
+        return None
+
     def _on_done(self, rid: int, sp) -> None:
         if rid != self._rid:
             return  # the selection changed meanwhile
-        marks = self._lines_for(self._row, sp) if self._lines_for is not None else []
+        try:
+            marks = self._lines_for(self._row, sp) if self._lines_for is not None else []
+        except Exception as exc:  # the lines are decoration: the spectrum is shown without them
+            marks = []
+            sp.note = (sp.note + f" · lines unavailable ({type(exc).__name__})").strip(" ·")
         self.view.rest_frame = self.chk_rest.isChecked()
         self.view.set_spectrum(sp, marks)
         z = "" if sp.z is None else f"z = {sp.z:.5f} ({sp.z_source or 'survey'})"

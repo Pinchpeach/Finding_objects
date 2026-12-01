@@ -216,7 +216,9 @@ def run_lines(a, spectra) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(a.out / "line_positions.csv", index=False)
     http = http_log.write([sess], a.out)
-    m = t[t.status == "measured"]
+    m = t[t.status == "measured"] if "status" in t else t
+    if "within_2_px" not in m:  # no candidate was measured (a small --max-candidates, or every SDSS request failed): a zero-measurement result, not a crash
+        m = m.assign(within_2_px=pd.Series(dtype=bool), offset_A=pd.Series(dtype=float)).iloc[0:0]
     if a.dev:
         print("dev run:", len(t), "candidates; measured:", len(m))
         RI.write(a.out, t0=t0, note="DEV run: counts only")
@@ -226,7 +228,7 @@ def run_lines(a, spectra) -> int:
     pd.DataFrame([dict(candidates=len(t), measured=n, within_2_px=k, share=round(k / n, 3) if n else np.nan, share_lo=round(lo, 3), share_hi=round(hi, 3), offset_median_A=round(float(m.offset_A.median()), 2) if n else np.nan,
                        offset_p90_A=round(float(m.offset_A.quantile(0.9)), 2) if n else np.nan)]).to_csv(a.out / "line_positions_summary.csv", index=False)
     RI.write(a.out, t0=t0, note="PREREG_DISPLAY M4: marked H-alpha position against the maximum-flux pixel, SDSS set B galaxies with SPZLINE H_alpha S/N >= 10", extra=http)
-    print(f"H-alpha within 2 pixels: {k}/{n} = {k / n:.3f} (Wilson 1 sigma {lo:.3f}-{hi:.3f})")
+    print(f"H-alpha within 2 pixels: {k}/{n} = {k / n:.3f} (Wilson 1 sigma {lo:.3f}-{hi:.3f})" if n else f"H-alpha within 2 pixels: no candidate measured ({len(t)} candidates)")
     return 0
 
 
