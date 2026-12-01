@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "commit": "2712b20a72a155b91294f2651f253b8ee3a13afe",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m3"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T06:00:20Z",
+  "finished_utc": "2026-12-01T06:07:29Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/display_colour/measure_services.py",
+    "services",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_results/m3",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m3",
+    "--per-class",
+    "20"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DISPLAY M3: spectrum services, one at a time through spectra.fetch",
+  "extra": {
+    "per_class": 20,
+    "http_requests": 137,
+    "gaps_below_3s": 0
+  }
+}

@@ -1,0 +1,8 @@
+   cls                     interpolation   n  n_excluded  median  p16   p84   p90  share_le_2p3                                     note
+  STAR                             pchip 257        43.0    2.79 1.19  5.99  7.45          0.42                                      NaN
+  STAR                            linear 257        43.0    2.99 1.27  6.48  8.10          0.40                                      NaN
+  STAR control: GSP-Phot Teff black body 185         NaN    6.20 3.12  9.31 10.14          0.11 pchip on the same 185 stars: median 2.42
+GALAXY                             pchip  89        11.0    9.59 4.92 13.87 14.95          0.06                                      NaN
+GALAXY                            linear  89        11.0   10.56 5.60 15.90 17.15          0.04                                      NaN
+   QSO                             pchip  81        19.0    6.66 3.66 12.10 13.30          0.07                                      NaN
+   QSO                            linear  81        19.0    6.62 3.44 11.44 14.23          0.10                                      NaN

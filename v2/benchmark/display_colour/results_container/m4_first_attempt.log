@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/user/Finding_objects/v2/benchmark/display_colour/measure_services.py", line 248, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/user/Finding_objects/v2/benchmark/display_colour/measure_services.py", line 244, in main
+    return run_services(a, spectra) if a.cmd == "services" else run_lines(a, spectra)
+                                                                ~~~~~~~~~^^^^^^^^^^^^
+  File "/home/user/Finding_objects/v2/benchmark/display_colour/measure_services.py", line 194, in run_lines
+    sp = spectra.parse_sdss_fits(blob, f"{plate}-{mjd}-{fiber}")
+  File "/home/user/Finding_objects/v2/app/spectra.py", line 345, in parse_sdss_fits
+    return _spectrum("sdss", key, wave, flux, ivar, (ivar > 0) & (mask == 0), z, "SDSS pipeline", "SDSS DR17 spectrum; vacuum, heliocentric; pixels with ivar = 0 or an and_mask bit are not drawn")
+  File "/home/user/Finding_objects/v2/app/spectra.py", line 306, in _spectrum
+    raise SpectrumError("the spectrum has no usable pixels")
+spectra.SpectrumError: the spectrum has no usable pixels

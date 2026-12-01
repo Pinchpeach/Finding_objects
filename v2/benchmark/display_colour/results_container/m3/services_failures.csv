@@ -1,0 +1,3 @@
+service,error,n
+gaia_xp,Gaia XP (sampled) could not be reached (ProxyError),1
+gaia_xp,this Gaia source has no sampled XP spectrum (they exist for G < 15 only),2
