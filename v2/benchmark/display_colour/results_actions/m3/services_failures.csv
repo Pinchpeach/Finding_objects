@@ -1,0 +1,3 @@
+service,error,n
+gaia_xp,Gaia DR3 did not publish an XP spectrum for this source (has_xp_sampled = false in the archive; this happens also for sources brighter than G = 15),2
+sdss,SDSS could not be reached (ConnectionError),4

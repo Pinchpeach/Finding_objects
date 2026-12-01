@@ -68,3 +68,24 @@
 - **로 병합(2.64.2)의 Codex 수정과의 관계**: `rsn_flux`·`rsn_limit`가 PS1 결측 부호 −999 천체를 채우지 못하던 결함을 2.64.2에서 고쳤다. 이 과제의 변형은 `rsn_post` 기반(`lit_post`, `cos_post`)이라 영향이 없다. 병합 때 `test_rsn_prior.py`의 끝부분이 2.64.2의 시험과 겹쳐, 두 쪽 시험을 모두 남겼다.
 - **문헌 색인**: 이 과제가 인용한 PD16, Gavignaud 2006, Myers 2006·2007a, Elyiv 2012 등은 아직 `document/papers.csv`·`PAPERS.md`에 없다(다음 PATCH에서 작업 세션이 넣을 것). 병합 때 인용한 Civano et al. 2016만 이번에 넣었다.
 - **Codex 검토(PR #132)의 지적 하나는 고치지 않고 한계로 적었다**: 센서스의 분자는 정답 1형을 모든 행에 짝지어 세고 분모는 가장자리 안 독립 천체만 센다. 그래서 하위 행·가장자리 밖에 짝지어진 1형이 `cos` 몫을 높일 수 있다. 같은 셈법은 2.59.0 몫 표에서 물려받았다. 깊은 COSMOS 분류 표가 저장소에 없어 다시 셀 수 없다. 그런 짝을 빼면 `cos`가 기본값 쪽으로 내려가므로 기각은 뒤집히지 않는다. **보2(Chandra 노출 깊이를 맞춘 재측정)에서 함께 수정**한다: `census_by_field.py`와 2.59.0 몫 도구(`build_faint_qso_share.py`, `faint_qso_candidates.py`)가 분자와 분모를 같은 행 수준(가장자리 안 독립 천체)·같은 면적으로 세고, 영역별 graded 표를 커밋해 재현할 수 있게 한다. 2.59.0 몫 표를 읽는 `V2_FAINT_QSO_SHARE`는 기본 `off`라 기본 출력에는 들어가지 않는다(`benchmark/qso_prior_bins/results/README.md` 끝).
+
+## 10. 다른 읽기 도구의 같은 오기록 점검 (작업 세션; 병합 때 검토 세션의 9절 뒤에 다시 붙임) (계획 세션 요청: `run_info` effective of reader vs inputs)
+**이해한 것**: 보 때 `measure_rsn` 읽기 쪽이 `run_info.json`의 `effective`에 "입력을 만든 실행의 기본값"이 아니라 "도구를 돌린 프로세스의 기본값"을 적던 오류를 `stored_effective`로 고쳤다. 같은 오기록이 다른 읽기 전용 측정 도구에도 있는지 보라는 요청이다.
+
+**방법(정적, 파이프라인 재실행 없음)**: `benchmark/run_info_reader_audit.py`(규칙은 파일 맨 위 설명)가 `RI.write`/`RI.write_args`/`RI.RunInfo`를 호출하는 도구를 AST로 가려 (a) `effective=` 를 넘기면 `handled`, (b) `env=`를 넘기거나 subprocess로 파이프라인을 직접 시작하면 `runner`(자기 환경으로 만든 결과라 프로세스의 effective가 맞다), (c) 둘 다 아니고 분류기 출력 열(`primary_class` …)을 읽으면 `reader`로 나눈다. 결과 `benchmark/run_info_reader_audit/run_info_reader_audit.csv`(커밋된 깨끗한 상태에서 실행, `run_info.json` dirty=false).
+
+| 분류 | 도구 수 |
+|---|---|
+| `handled`(이미 `effective=` 전달) | 2 (`evaluate_bins`, `bootstrap_scores`) |
+| `runner`(자기 환경으로 실행) | 15 |
+| **`reader`(프로세스 기본값을 그대로 기록)** | **24** |
+
+`reader`가 커밋 저장소에 남긴 기록 35개의 판정(기록 자체가 보여주는 것만으로):
+* **`mismatch` 11개**: 입력 폴더·인자 이름이 기본값 아닌 설정(`fixed_same_nearest`, `sns2`, `surveys2`, `litkeep`)을 가리키는데 `effective`는 `legacy`(POSERR_UNITS=legacy, 나머지 스위치 없음)이고 기록에 `V2_*` 설정이 없다: `spectro_held` 6개(`held_{b,d}_fixed_same_nearest[_litkeep]`, 결과 폴더 2026-11-28 / 28b / 30), `real_use_counts` 3개, `label_changes` 2개(`lc_deep_litkeep`, `lc_real_litkeep`). 하나를 열어 확인했다(`held_b_fixed_same_nearest`): 입력은 `b_fixed_sn_base`·`b_fixed_sn_surveys2`인데 기록은 `legacy`, env는 `PYTHONHASHSEED`뿐이다.
+* **`multi_setting` 10개**: 설정이 다른 입력 여러 개(기본 팔 `run_base`와 묶음 팔)를 한 기록의 `effective` 하나(2.64.0 기본값)로 적는다: `compare_arms` 7개, `spectro_held` 2개(`bundle_2_64/`), `compare_by_members` 1개(`--a …/legacy --b …/fixed`). 기본 팔에는 이 값이 틀린 값이다.
+* **`no_evidence` 14개**: 기록이 `effective`와 모순되는 것을 보여주지 않는다. **맞다는 증명은 아니다**(입력 실행의 기록은 대부분 커밋되지 않은 scratch였다). 조사 한계: `run_info`의 탐침이 읽지 않는 스위치(`density`, `typed_close`, `lsbki`, 동점 순서 등)로 갈린 변형은 `effective`로 판단할 수 없어 어느 쪽으로도 세지 않았다.
+* 기록 35개 중 31개가 `dirty=true`(별개의 문제: 해시만으로 재현이 안 된다고 기록이 스스로 말한다).
+
+**영향**: **결과 표의 숫자에는 영향이 없다**(읽기 도구는 CSV만 읽는다). 틀리는 것은 출처 기록(provenance)이고, 위 기록들의 결과 폴더 README가 산문으로 설정을 쓴 곳에서는 사람이 알 수 있지만 기계가 읽는 `effective`로는 알 수 없다. 이미 쓴 기록을 지금 고쳐 쓰지는 않았다(입력 실행의 설정을 기록으로 증명할 수 없는 것이 많고, 소급해서 적으면 새 오기록이 된다).
+
+**왜 도구를 고치지 않았나 / 제안(미적용; 계획 세션 결정 요청)**: 읽기 도구 24개마다 `effective=`를 손으로 넘기게 하면 이 오류가 다시 생긴다(보 때와 같은 방식의 실수). 공용 도우미 쪽 해법이 맞다고 본다: `RI.write`가 입력 폴더에 `run_info.json`이 있으면 그 `commit·env·effective`를 `input_runs`로 함께 적고, 없으면 `input_runs: unknown`으로 적고, 읽는 쪽의 `effective`에는 `effective_scope: "this process"` 표시를 붙인다(덧붙이는 변경이라 기존 기록과 호환). 대안(도구마다 `effective=` 전달)은 위 이유로 버렸다. 이 변경은 모든 측정 도구의 기록 형식에 닿으므로 보·표시 작업과 섞지 않았다.

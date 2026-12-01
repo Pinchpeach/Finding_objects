@@ -1,0 +1,4 @@
+frame,rows,mode,seconds_median,seconds_min,seconds_max,with_colour
+synthetic (seed 20261201),252780,eye,0.2844,0.284,0.3014,165930
+synthetic (seed 20261201),252780,enhanced,0.0455,0.0451,0.0634,165930
+synthetic (seed 20261201),252780,eye+extinction,0.2854,0.2799,0.2863,165930

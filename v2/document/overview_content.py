@@ -789,6 +789,17 @@ section(
         "(Ctrl+L). Builds are tested offline on all three systems for every release."
     ),
     P(
+        "**Apparent colour and real spectrum (app 2.65.0).** The sky map can paint each glyph with the object's apparent "
+        "colour (`Colour by`; the default stays the class colours), and the Spectrum tab shows the real spectrum "
+        "(SDSS, DESI DR1, LAMOST, Gaia XP) of the selected object with element lines. Nothing is fetched during a search; "
+        "selecting an object makes one request, at least 3 s after the previous one to the same service. "
+        "**The apparent colour is an approximation built from four filter magnitudes: the typical error is Delta E "
+        "about 3 for stars (barely visible), larger for M-type stars (about 8) and galaxies (about 10).** "
+        "A line is drawn solid, with its S/N, only if the survey's own catalogue fit of that line has S/N of at least 3; "
+        "every other line, and every absorption line, is an expected position (dotted). "
+        "Gaia XP spectra are marked experimental. The classification output is the same with or without these displays."
+    ),
+    P(
         "**From source** (`v2/app/requirements.txt` applies the upper bounds of `v2/constraints.txt`, for example "
         "astroquery below 0.4.13):"
     ),

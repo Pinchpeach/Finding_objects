@@ -8,6 +8,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QUrl, Signal
 from PySide6.QtGui import QBrush, QColor, QDesktopServices, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -35,6 +36,7 @@ INFO_ROWS = (
     ("lbl_tags", "Attributes"),
     ("lbl_paper", "Literature"),
     ("lbl_pos", "Position"),
+    ("lbl_colour", "Apparent colour"),
     ("lbl_status", "Status"),
     ("lbl_parts", "Structure"),
     ("lbl_names", "Catalog IDs"),
@@ -73,6 +75,9 @@ class SkyMap(QWidget):
         self._visible = None
         self._selected: int | None = None
         self._high = None  # high-confidence mask (2.36.0)
+        self._rgb = None  # (N, 3) uint8 apparent colours, or None = the class colours (colour mode, 2.65.0)
+        self._has_colour = None  # (N,) bool: False = no usable colour (drawn hollow)
+        self._qcolours = None  # one QColor per object (None = no usable colour), made ONCE when the mode is set, not at every redraw
         self.highlight = True
         self._extent = 1.0
         self._area: tuple[float, float, float] | None = None
@@ -118,7 +123,29 @@ class SkyMap(QWidget):
                 )
         self._visible = None
         self._selected = None
+        self._rgb = self._has_colour = self._qcolours = None  # the owner sets the colours of the new frame
         self._project(reset=True)
+
+    def set_colours(self, rgb, has_colour=None) -> None:
+        """Fill the glyphs with the objects' apparent colours (``rgb`` (N, 3) uint8, ``has_colour`` (N,) bool), or with the class
+        colours again (``None``).  Display only: nothing in the results frame changes (2.65.0)."""
+        import numpy as np
+
+        if rgb is None:
+            self._rgb = self._has_colour = self._qcolours = None
+        else:
+            rgb = np.asarray(rgb, np.uint8)
+            n = len(self._kinds)
+            if rgb.shape != (n, 3):
+                raise ValueError(f"colours for {rgb.shape[0]} objects, the map holds {n}")
+            self._rgb = rgb
+            self._has_colour = np.ones(n, bool) if has_colour is None else np.asarray(has_colour, bool)
+            self._qcolours = [QColor(r, g, b) if h else None for (r, g, b), h in zip(rgb.tolist(), self._has_colour.tolist())]
+        self.update()
+
+    @property
+    def colour_mode_on(self) -> bool:
+        return self._rgb is not None
 
     def set_area(self, area: tuple[float, float, float] | None) -> None:
         """Search cone drawn on the map; the map is centred on it."""
@@ -276,7 +303,12 @@ class SkyMap(QWidget):
         for i, sx, sy in sorted(in_view, key=lambda t: self._kinds[t[0]].get("cls") != "UNKNOWN"):
             if high is not None and high[i]:
                 draw_highlight(p, QPointF(sx, sy), self.ICON)
-            draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected))
+            if self._rgb is None:
+                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected))
+            elif self._qcolours[i] is not None:
+                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), fill=self._qcolours[i])
+            else:
+                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), no_colour=True)
         if len(in_view) <= self.LABEL_LIMIT:
             p.setPen(text)
             f = p.font()
@@ -402,8 +434,18 @@ class SkyLegend(QWidget):
             grid.addWidget(t, n // 3, (n % 3) * 2 + 1)
 
 
+# "Colour by" modes of the sky map (2.65.0): (key, label).  "class" is the glyph colouring that existed before.
+COLOUR_MODES = (
+    ("class", "Class"),
+    ("eye", "Apparent colour (eye)"),
+    ("enhanced", "Apparent colour (enhanced)"),
+)
+
+
 class SkyView(QWidget):
-    """SkyMap with zoom buttons and the icon legend."""
+    """SkyMap with zoom buttons, the colour mode and the icon legend."""
+
+    colourChanged = Signal()  # the colour mode or the extinction option changed
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -437,13 +479,65 @@ class SkyView(QWidget):
         )
         self.chk_high.toggled.connect(lambda on: (setattr(self.map, "highlight", on), self.map.update()))
         bar.addWidget(self.chk_high)
+        bar.addWidget(QLabel("Colour by"))
+        self.cmb_colour = QComboBox()
+        for key, label in COLOUR_MODES:
+            self.cmb_colour.addItem(label, key)
+        self.cmb_colour.setToolTip(
+            "Class: the glyph colours of the classes (default).\n"
+            "Apparent colour (eye): the colour a person would see, from the object's broad-band photometry (CIE 1931 -> sRGB;\n"
+            "brightness is ignored, only the colour is shown). An approximation built from four filter magnitudes:\n"
+            "typical error for stars Delta E ~ 3 (barely visible), larger for M-type stars (~ 8) and galaxies (~ 10);\n"
+            "measured in a cloud container against SDSS spectra. Photometry: Legacy Surveys, Pan-STARRS1, SDSS. Gaia is used only\n"
+            "when the results carry its flux columns (not with the VizieR copy), so a bright, saturated star can have no colour (hollow glyph).\n"
+            "Known limit of that Gaia colour (ESA-archive results; bright saturated stars): p90 Delta E 10.5 on 121 stars, above the 10 asked for, and about 6 %\n"
+            "of Gaia colours (23 of 375 stars) are far off (median Delta E 24); to be handled in a following patch. Source: benchmark/display_colour/results_container/gaia_colour/README.md (E1, G3).\n"
+            "Apparent colour (enhanced): g, r, z composite like the Legacy Surveys viewer; colours are exaggerated.\n"
+            "Only the fill of the glyphs changes: the shapes still show the class."
+        )
+        self.cmb_colour.currentIndexChanged.connect(self._colour_ui_changed)
+        bar.addWidget(self.cmb_colour)
+        self.chk_dered = QCheckBox("Extinction-corrected")
+        self.chk_dered.setToolTip(
+            "Correct the photometry for Milky Way dust (Legacy Surveys MW_TRANSMISSION; only objects that have it).\n"
+            "Off by default: the default colour is the observed one, as the eye would see it."
+        )
+        self.chk_dered.setEnabled(False)
+        self.chk_dered.toggled.connect(lambda _on: self.colourChanged.emit())
+        bar.addWidget(self.chk_dered)
         bar.addStretch(1)
         hint = QLabel("wheel: zoom · drag: pan · right-click: reset · double-click: set centre")
         hint.setStyleSheet("color: gray; font-size: 10px;")
         bar.addWidget(hint)
         lay.addLayout(bar)
         lay.addWidget(self.map, 1)
+        self.lbl_colour_note = QLabel("")
+        self.lbl_colour_note.setWordWrap(True)
+        self.lbl_colour_note.setStyleSheet("color: gray; font-size: 10px; padding: 0 6px;")
+        self.lbl_colour_note.setVisible(False)
+        lay.addWidget(self.lbl_colour_note)
         lay.addWidget(SkyLegend())
+
+    @property
+    def colour_mode(self) -> str:
+        return str(self.cmb_colour.currentData() or "class")
+
+    @property
+    def colour_corrected(self) -> bool:
+        return self.chk_dered.isChecked() and self.chk_dered.isEnabled()
+
+    def set_colour_mode(self, key: str) -> None:
+        i = self.cmb_colour.findData(key)
+        if i >= 0:
+            self.cmb_colour.setCurrentIndex(i)
+
+    def set_colour_note(self, text: str) -> None:
+        self.lbl_colour_note.setText(text)
+        self.lbl_colour_note.setVisible(bool(text))
+
+    def _colour_ui_changed(self, _i=None) -> None:
+        self.chk_dered.setEnabled(self.colour_mode != "class")
+        self.colourChanged.emit()
 
 
 class DetailPanel(QWidget):
@@ -516,7 +610,13 @@ class DetailPanel(QWidget):
             "Remove from the Bookmarks page (Ctrl+D)" if on else "Add this object to the Bookmarks page (Ctrl+D)"
         )
 
-    def show_object(self, row: pd.Series | None) -> None:
+    def set_colour(self, colour: tuple | None) -> None:
+        """Refresh only the apparent-colour line of the shown object (the colour mode or the extinction switch changed; merge review of 2.65.0)."""
+        if self._row is not None:
+            self.lbl_colour.setText(_colour_html(colour))
+
+    def show_object(self, row: pd.Series | None, colour: tuple | None = None) -> None:
+        """``colour`` = (rgb tuple or None, text) of the apparent colour (display only), computed by the owner."""
         self._row = row
         self.evidence.clear()
         self.axes.clear()
@@ -542,6 +642,7 @@ class DetailPanel(QWidget):
             f"{_f(row.get('ra'), 6)}, {_f(row.get('dec'), 6)}"
             + ("" if sep is None else f"   ({sep * 60:.1f}″ from centre)")
         )
+        self.lbl_colour.setText(_colour_html(colour))
         sub = row.get("subclass")
         if isinstance(sub, str) and sub:
             conf = _num(row.get("subclass_confidence"))
@@ -644,6 +745,20 @@ class DetailPanel(QWidget):
     def _copy(self):
         if self._row is not None:
             QGuiApplication.clipboard().setText(f"{_f(self._row.get('ra'), 6)} {_f(self._row.get('dec'), 6)}")
+
+
+def _colour_html(colour) -> str:
+    """A colour swatch and where the colour comes from (``colour`` = (rgb or None, text))."""
+    if colour is None:
+        return "–"
+    rgb, text = colour
+    if rgb is None:
+        return f"<span style='color:gray'>{html.escape(str(text))}</span>"
+    r, g, b = (int(v) for v in rgb)
+    return (
+        f"<span style='background-color: rgb({r},{g},{b}); border: 1px solid #555;'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> "
+        f"<span style='color:gray'>{html.escape(str(text))}</span>"
+    )
 
 
 def _tags_html(raw) -> str:

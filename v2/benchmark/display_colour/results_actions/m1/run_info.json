@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "commit": "6eeee92af455356aae22c494661d4b4d9c28b551",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_CACHE_DIR": "/home/runner/work/_temp/spectra_cache"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T07:14:02Z",
+  "finished_utc": "2026-12-01T07:41:14Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/display_colour/results_actions/m1/sample.csv",
+      "kind": "file",
+      "sha256": "049239e1108557bf15196631e713381cb948c94dcc03ed25fc830af085b0084d",
+      "size": 32339
+    },
+    {
+      "path": "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/truth_data/ground_truth.csv",
+      "kind": "file",
+      "sha256": "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9",
+      "size": 1843651
+    },
+    {
+      "path": "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/catalog_features/desi_legacy_trd.csv.gz",
+      "kind": "file",
+      "sha256": "96ba0d14a6a135c44d6d4550fa6fbe42e1ce41a662eeeb955ffc75839366d124",
+      "size": 1889935
+    },
+    {
+      "path": "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "917adb75087a9fde414ba9ca53ff2122b10a6940a9588a9a75ae26fce7ead6a5",
+      "size": 2682623
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/measure_real_spectra.py",
+    "--out",
+    "v2/benchmark/display_colour/results_actions/m1",
+    "--cache",
+    "/home/runner/work/_temp/spectra_cache",
+    "--n-star",
+    "300",
+    "--n-gal",
+    "100",
+    "--n-qso",
+    "100"
+  ],
+  "python": "3.12.16",
+  "note": "PREREG_DISPLAY M1: photometric colour against the SDSS spectrum colour, set B sample",
+  "input_runs": [],
+  "extra": {
+    "sample_sha256": "049239e1108557bf15196631e713381cb948c94dcc03ed25fc830af085b0084d",
+    "http_requests": 500,
+    "gaps_below_3s": 0
+  }
+}

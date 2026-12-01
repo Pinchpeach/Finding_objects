@@ -1,0 +1,2 @@
+n,ok,success,success_lo,success_hi,r4b_line,r4b_pass,latency_median_s,latency_p95_s,cache_median_ms
+20,20,1.0,0.952,1.0,19,True,0.702,1.593,0.62

@@ -10,6 +10,7 @@ identical to the same pipeline run from source.
 """
 
 from __future__ import annotations
+import json
 import subprocess
 import sys
 import tempfile
@@ -44,6 +45,21 @@ def main() -> int:
         assert len(a) > 0, "no objects classified"
         assert a.equals(b), "frozen result differs from the source run"
         print(f"OK: {len(a)} objects, identical to the source run")
+        # the display code (2.65.0): line list and apparent colours inside the frozen build, against the same function from source.  No network: the spectrum
+        # panel itself needs one, so this checks what it reads from the bundle (a missing line_list.csv made every spectrum fail to show before 2.65.0 was merged)
+        out = Path(tmp) / "display_check.json"
+        p = subprocess.run([str(exe), "--display-check", str(out)], capture_output=True, text=True, timeout=300)
+        print(p.stdout[-1000:], p.stderr[-2000:], sep="\n")
+        assert p.returncode == 0 and out.is_file(), f"frozen display check failed (exit code {p.returncode})"
+        frozen_chk = json.loads(out.read_text(encoding="utf-8"))
+        sys.path.insert(0, str(V2 / "app"))
+        import display_check
+
+        source_chk = display_check.run()
+        for k in ("n_lines", "lines_sha256", "n_marks_galaxy", "rgb", "ok", "system", "bands"):
+            assert frozen_chk[k] == source_chk[k], f"display check: {k} differs (frozen {frozen_chk[k]!r}, source {source_chk[k]!r})"
+        assert frozen_chk["n_lines"] > 0 and any(frozen_chk["ok"]), frozen_chk
+        print(f"OK: display check identical to the source run ({frozen_chk['n_lines']} lines, {sum(frozen_chk['ok'])} colours)")
     return 0
 
 

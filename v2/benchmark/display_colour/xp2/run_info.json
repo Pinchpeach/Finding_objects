@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "commit": "07dbcc07b922ca0af05e618e9d3ee4f905e1cdcf",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T06:38:48Z",
+  "finished_utc": "2026-12-01T06:38:50Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m3/services_fetch.csv",
+      "kind": "file",
+      "sha256": "6cc6f49b5d1de9f1e89214482e7399428571855842a852632711d77776c6c833",
+      "size": 5389
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/select_xp_sample.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/xp2_selection"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DISPLAY ADDENDUM 2: new Gaia XP sample chosen by has_xp_sampled = 1; query text in QUERY",
+  "extra": {
+    "query": "SELECT TOP 200 source_id, phot_g_mean_mag, has_xp_sampled, random_index FROM gaiadr3.gaia_source WHERE random_index < 5000000 AND phot_g_mean_mag >= 8 AND phot_g_mean_mag < 15 ORDER BY random_index",
+    "sample_sha256": "1cbae4c06a1dffd30ce58ce338c041a8755ccfd905b7289eab1352986ac456f1"
+  }
+}

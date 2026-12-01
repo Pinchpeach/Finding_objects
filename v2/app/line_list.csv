@@ -1,0 +1,54 @@
+name,label,element,ion,vac_A,kind,classes,strong,fit_key,source,check
+Lya,Lyα,H,H I,1215.67,both,QSO,1,,NIST ASD (vacuum); SDSS spZline,read
+NV_1239,N V 1239,N,N V,1238.8,both,QSO,0,,NIST ASD,read
+NV_1243,N V 1243,N,N V,1242.8,both,QSO,0,,NIST ASD,read
+SiIV_1394,Si IV 1394,Si,Si IV,1393.75,both,QSO,0,,NIST ASD,read
+SiIV_1403,Si IV 1403,Si,Si IV,1402.77,both,QSO,0,,NIST ASD,read
+CIV_1548,C IV 1548,C,C IV,1548.2,both,QSO,1,,NIST ASD,read
+CIV_1551,C IV 1551,C,C IV,1550.78,both,QSO,0,,NIST ASD,read
+AlIII_1855,Al III 1855,Al,Al III,1854.72,both,QSO,0,,NIST ASD,read
+AlIII_1863,Al III 1863,Al,Al III,1862.79,both,QSO,0,,NIST ASD,read
+CIII_1909,C III] 1909,C,C III],1908.73,emission,QSO,1,,NIST ASD; SDSS spZline,read
+MgII_2796,Mg II 2796,Mg,Mg II,2796.35,both,QSO;GALAXY;STAR,1,,NIST ASD; fastspecfit emlines,read
+MgII_2803,Mg II 2803,Mg,Mg II,2803.53,both,QSO;GALAXY;STAR,0,,NIST ASD; fastspecfit emlines,read
+OII_3727,[O II] 3727,O,[O II],3727.09,emission,GALAXY;QSO,1,oii3727,NIST ASD; SDSS spZline,read
+OII_3730,[O II] 3730,O,[O II],3729.88,emission,GALAXY;QSO,0,oii3727,NIST ASD; SDSS spZline,read
+NeIII_3870,[Ne III] 3870,Ne,[Ne III],3869.86,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+H8_3890,H8,H,H I,3890.16,both,GALAXY;STAR,0,,NIST ASD,read
+Heps_3971,Hε,H,H I,3971.2,both,GALAXY;STAR,0,,NIST ASD,read
+Hd_4103,Hδ,H,H I,4102.89,both,GALAXY;STAR;QSO,1,,NIST ASD; SDSS spZline,read
+Hg_4342,Hγ,H,H I,4341.69,both,GALAXY;STAR;QSO,1,,NIST ASD; SDSS spZline,read
+OIII_4364,[O III] 4364,O,[O III],4364.44,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+HeI_4473,He I 4473,He,He I,4472.73,both,STAR;GALAXY,0,,NIST ASD (vacuum 4472.735),read
+HeII_4687,He II 4687,He,He II,4687.02,emission,QSO;STAR,0,,fastspecfit emlines (vanden Berk 2001 centroid),not verified
+Hb_4863,Hβ,H,H I,4862.69,both,GALAXY;STAR;QSO,1,hb,NIST ASD; SDSS spZline,read
+OIII_4960,[O III] 4960,O,[O III],4960.3,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+OIII_5008,[O III] 5008,O,[O III],5008.24,emission,GALAXY;QSO,1,oiii5007,NIST ASD; SDSS spZline,read
+HeI_5877,He I 5877,He,He I,5877.25,both,STAR;GALAXY,0,,NIST ASD (vacuum; air 5875.62),read
+OI_6302,[O I] 6302,O,[O I],6302.05,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+OI_6366,[O I] 6366,O,[O I],6365.54,emission,GALAXY;QSO,0,,NIST ASD,read
+NII_6550,[N II] 6550,N,[N II],6549.86,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+Ha_6565,Hα,H,H I,6564.61,both,GALAXY;STAR;QSO,1,ha,"SDSS spZline; NIST ASD (observed 6564.60, Ritz 6564.632)",read
+NII_6585,[N II] 6585,N,[N II],6585.27,emission,GALAXY;QSO,1,nii6584,NIST ASD; SDSS spZline,read
+HeI_6680,He I 6680,He,He I,6679.995,both,STAR;GALAXY,0,,NIST ASD (vacuum; air 6678),read
+SII_6718,[S II] 6718,S,[S II],6718.29,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+SII_6733,[S II] 6733,S,[S II],6732.67,emission,GALAXY;QSO,0,,NIST ASD; SDSS spZline,read
+CaII_K,Ca II K,Ca,Ca II,3934.78,absorption,GALAXY;STAR,1,,NIST ASD; SDSS linestable,read
+CaII_H,Ca II H,Ca,Ca II,3969.59,absorption,GALAXY;STAR,1,,NIST ASD; SDSS linestable,read
+G_band,G band,CH,CH / Fe I,4305.61,absorption,GALAXY;STAR,1,,SDSS linestable (air 4304.40); Lick G4300 band 4281.4-4316.4 air,read
+Mgb_1,Mg b,Mg,Mg I,5168.76,absorption,GALAXY;STAR,1,,NIST ASD (vacuum; air 5167.32),read
+Mgb_2,Mg b,Mg,Mg I,5174.13,absorption,GALAXY;STAR,0,,NIST ASD (vacuum; air 5172.68),read
+Mgb_3,Mg b,Mg,Mg I,5185.05,absorption,GALAXY;STAR,0,,NIST ASD (vacuum; air 5183.60),read
+NaD_2,Na D,Na,Na I,5891.58,absorption,GALAXY;STAR,1,,NIST ASD,read
+NaD_1,Na D,Na,Na I,5897.56,absorption,GALAXY;STAR,0,,NIST ASD,read
+CaIR_1,Ca II 8500,Ca,Ca II,8500.36,absorption,GALAXY;STAR,1,,NIST ASD; SDSS linestable,read
+CaIR_2,Ca II 8544,Ca,Ca II,8544.44,absorption,GALAXY;STAR,0,,NIST ASD; SDSS linestable,read
+CaIR_3,Ca II 8664,Ca,Ca II,8664.52,absorption,GALAXY;STAR,0,,NIST ASD; SDSS linestable,read
+BalmerLimit,Balmer limit,H,H I,3647.0,edge,STAR;GALAXY,0,,computed from NIST H I levels (air 3645.96),derived
+TiO_6194,TiO 6194,TiO,TiO,6194.2,band,STAR,0,,Pavlenko+2020 table 2 (air 6192.5 converted),derived
+TiO_7056,TiO 7056,TiO,TiO,7055.9,band,STAR,1,,Pavlenko+2020 table 2 (air 7054 converted),derived
+TiO_7591,TiO 7591,TiO,TiO,7591.1,band,STAR,0,,Pavlenko+2020 table 2 (air 7589 converted; inside the O2 A band),derived
+Tell_B_lo,O2 B (telluric),O2,O2,6862.1,tell_lo,ALL,0,,Buton+2013 table 1 (medium not stated),read
+Tell_B_hi,O2 B (telluric),O2,O2,6964.6,tell_hi,ALL,0,,Buton+2013 table 1,read
+Tell_A_lo,O2 A (telluric),O2,O2,7585.8,tell_lo,ALL,0,,Buton+2013 table 1,read
+Tell_A_hi,O2 A (telluric),O2,O2,7703.0,tell_hi,ALL,0,,Buton+2013 table 1,read
