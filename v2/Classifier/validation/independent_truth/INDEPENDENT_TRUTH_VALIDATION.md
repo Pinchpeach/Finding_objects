@@ -1,12 +1,5 @@
 # Independent truth-set cross-validation
 
-> **CHANGED**: 2 object(s) have another prediction than the committed run (source commit e6db3a5dd38f); code 2.64.0 at c29b68cc4d44, code hash different. No archive error; the code that makes the predictions changed since that run (or its hash is unknown): this run is the new reference. The objects are in `changed_objects.csv`.
-
-| axis | class | truth id | change | columns | old | new |
-|---|---|---|---|---|---|---|
-| physical | AGB | 12020455 | changed | sep_arcsec | UNKNOWN / STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE | UNKNOWN / STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE |
-| physical | AGB | 9965286 | changed | sep_arcsec | UNKNOWN / STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE | UNKNOWN / STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE |
-
 > **PULSAR·SN 빠짐**: this run (a push) did not validate compact|PULSAR, phenomenon|SN; their 500 rows below are those of the last run that did (source commit 1afaf8787031). A dispatch (before a release) and the weekly run validate every class.
 
 Truth-catalog rows are used only as coordinates/labels. The same catalog is excluded from production evidence for that validation family.
