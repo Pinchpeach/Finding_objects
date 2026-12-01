@@ -60,3 +60,35 @@
 2. `rchain_clean` 단독을 기본값으로 올리는 것은 팔 A 밀도를 거의 못 바꾼다(2 %): 코드 결함 수정으로만 의미가 있다. 기본값 변경 여부.
 3. §5.2의 `ls_r_mag` S/N < 3 결함(정상 하늘 QSO 라벨 42 %): 별도 과제로 재고 사전 등록할지.
 4. 후보(`knn_imaged,prior_z_qso`)와 `knn_*` 토큰은 이 결과로 대체됐나(`ki_pzr_rc`, `kr_pzr_rc`는 `pzr_rc`와 라벨이 3 %p 안에서 같다).
+
+## 10. 병합 전 검토 (2.62.31, 검토·병합 세션)
+
+대상은 `ccr-68f28268-l0opfu` @ 90c3624이다(main d99f3b5 = 2.62.30을 일반 병합한 것).
+
+- **기본 출력이 같은지 직접 확인했다.** 로컬 원자료(깊은 COSMOS 2′, NGC 4522 2′)로 main과 이 브랜치를 같은 환경에서 돌렸다. `pipeline_summary.csv`(단계별 소요 시간)를 빼고 모든 결과 파일이 바이트 단위로 같았다.
+- **코드 읽기**
+  - `qso_options.r_chain(clean=False)`는 옛 `MAG_COLUMNS` 고리를 그대로 재현한다. `prior_z`/`prior_z_qso` 분기는 `prior_zr`이 없을 때만 탄다.
+  - `faint_class_prior.r_magnitude`도 같은 구조다.
+  - `05_likelihood_vectors`의 보류 결합(`a or ("" if b and 분광/문헌 else b)`)은 저위도 보류가 있으면 그것을 남긴다. 없을 때만 r 없음 보류를 쓰고, 분광·문헌 QSO는 면제한다.
+  - 새 토큰은 모두 `ls_bands.OPTIONS`에 등록돼 있어, 오타는 멈춘다.
+- **묶음 판단 때 알릴 점 (고치지 않음)**
+  - `ls_bands.stand_in_r`은 "첫 검출 밴드"를 광속 `f > 0`으로 고른다. S/N 기준(예: S/N ≥ 3)이 아니다. 그래서 z가 잡음 수준인 행도 z + 오프셋을 r로 받는다.
+  - 세 번째 표본의 판정은 이 정의로 사전 등록·측정됐으므로 지금 바꾸면 판정이 무효가 된다. 바꿀 것이면 다음 판에서 같은 절차로 다시 잰다.
+- **Codex 검토로 고친 것 두 가지 (기본 출력은 그대로; 로컬 원뿔 두 개에서 다시 확인)**
+  1. **`prior_zr`의 r 대체값을 어두운 별·은하 계수 사전에 넣을 때 소광을 다시 더한다.**
+     - `ls_bands.stand_in_r`은 소광을 보정한 등급이다. 오프셋도 보정한 색으로 쟀다.
+     - 그런데 `faint_class_prior`의 표는 보정하지 않은 관측 등급 `std_mag__ls_r`로 만들었다(`build_faint_prior_cosmos.py`). 같은 함수의 미검출 한계와 `prior_z` 대체값도 관측 등급이다.
+     - 그래서 대체값이 소광 A_r만큼 밝은 칸으로 들어갔다. 이제 A_r = −2.5 log10(`mw_transmission_r`)을 더한다.
+     - QSO 등급 사전(`qso_options.r_mag`)은 원래 보정한 등급을 쓰므로 그대로 둔다.
+  2. **목록 없이 매기는 결정(`primary_without_catalog`)은 면제 없는 보류를 쓴다.**
+     - `hold_rless`의 분광·문헌 면제와 기존 `V2_LOWLAT_QSO=spectro_keep`·`lit_keep` 면제는 목록 증거 덕분에 받은 것이다.
+     - 그런데 목록 증거를 뺀 재결정도 면제된 보류 마스크를 써서, 목록에 기댄 QSO가 `INFERRED`로 보였다(`provenance.of_primary`).
+     - 이제 재결정은 면제 전 보류(`ll_held_meas`)를 쓴다.
+     - `lit_keep`은 2.64.0 묶음 후보라 이 수정이 묶음의 출처 지표에 직접 걸린다.
+  - 시험: 두 수정 모두 고치기 전 코드에서는 실패하고 고친 뒤에는 통과한다(`test_ls_bands.py` 두 시험에 단언 추가).
+  - **판정에 주는 영향**
+    - 세 번째 표본의 `pzr_rc` 판정(R0–R5 통과)은 수정 1 이전의 코드로 측정했다. 소광이 큰 r 없는 원천에서는 어두운 사전 칸이 바뀐다.
+    - 그래서 `pzr_rc`를 기본값으로 올리기 전에는 같은 원자료(`validation-data` `raw_archive/rless_third`)로 판정을 다시 재야 한다.
+    - 수정 2는 1차 라벨을 바꾸지 않고 출처(INFERRED/CATALOG)만 바꾼다. 다만 `lit_keep`·`spectro_keep`을 켠 측정의 출처 지표는 이 판부터 달라진다.
+- **원자료**: `v2/benchmark/_raw_transfer/`는 main 병합에서 뺐다. 세 번째 표본 원자료(a5db0cf, `rless_third_raw.tar.gz` 53,451,762 B)는 `transfer-raw-to-validation-data.yml`(실행 46542219878)로 `validation-data`의 `raw_archive/rless_third/`에 옮긴다.
+- **시험**: 이 브랜치에서 CLAUDE.md 명령으로 883개가 통과했다.

@@ -333,6 +333,10 @@ def test_hold_rless_withholds_the_qso_label_in_stage_5_but_not_a_spectrum(tmp_pa
     assert (r.primary_class, r.classification_status, r.best_candidate_class) == ("UNKNOWN", "LOW_CONFIDENCE", "QSO")
     assert (r.secondary_class, r.secondary_class_reason) == ("QSO", LL.HELD_REASON) and "no r-band measurement" in r.lowlat_qso_hold
     assert on.loc["NO_R_SPEC", "primary_class"] == "QSO"  # a spectral class is a measurement of the class itself
+    # ... but the class WITHOUT the catalogue labels judges the measurements alone: the exemption the spectrum bought does not apply there,
+    # so the QSO stays catalogue-dependent (provenance CATALOG, not INFERRED; Codex review of 2.62.31)
+    assert on.loc["NO_R_SPEC", "primary_without_catalog"] == "UNKNOWN"
+    assert off.loc["NO_R_SPEC", "primary_without_catalog"] == "QSO"  # default: unchanged
 
 
 def test_prior_zr_stand_in_uses_the_first_detected_band_and_the_control_brick_colour(monkeypatch):
@@ -367,3 +371,7 @@ def test_prior_zr_stand_in_uses_the_first_detected_band_and_the_control_brick_co
     d2 = d.assign(**{"gaia_dr3__phot_g_mean_mag": np.nan, "std_mag__ls_r": np.nan, "std_mag__ps1_r": np.nan, "std_mag__sdss_r": np.nan})
     fr = FCP.r_magnitude(d2)
     assert np.allclose(fr[:5], s[:5]) and np.isnan(fr[5])
+    # the stand-in is dereddened; the faint prior was built on the OBSERVED std_mag__ls_r, so it gets the r-band extinction back
+    # (A_r = -2.5 log10 mw_transmission_r), while the QSO magnitude prior keeps the dereddened value (Codex review of 2.62.31)
+    d3 = d2.assign(**{P + "mw_transmission_r": [0.8] * 6})
+    assert np.allclose(FCP.r_magnitude(d3)[:5], s[:5] - 2.5 * math.log10(0.8)) and np.allclose(QO.r_mag(d3)[:5], s[:5])
