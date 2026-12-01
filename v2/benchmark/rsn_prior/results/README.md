@@ -52,3 +52,7 @@ P1 ✓ · P2 ✓ · P3 ✓(보정 23 → 1, 확인 22 → 0; 확인의 행선지
 
 ## 파일
 `cosmos/`: T1(건드린 천체와 이동), T2(밖의 차이), T3(L1: 정답별, 규칙 A2), T4(L2), T5(후보 범위 재현율), T6(`p_qso` 점수), T7(토큰 일치), `graded_touched_or_r24_objects.csv.gz`(정답 있는 천체 중 건드린 것과 r ≥ 24인 것 20,402개, 변형별 라벨·p_qso), `run_info.json`. `l3/`: 대조 팔 표 셋과 건드린 천체 31,896개의 변형별 라벨, `run_info.json`. `full_pipeline_check.csv`.
+
+## 병합 검토에서 고친 것 (Codex, 2.64.2)
+- **`rsn_flux`·`rsn_limit`의 채우기**: 기본 r 사슬은 Pan-STARRS1의 결측 부호 −999(r 미검출)를 유한값으로 남긴다. 그래서 그런 PS1 행이 있는 S/N < 3 천체는 두 토큰을 켜도 등급을 받지 못하고 마지막 `5 < r < 30` 검사에서 NaN(사전 인자 1)이 되었다(`rsn_post`는 사전 단계에서 채우므로 이 천체를 덮었다). 사슬 값이 `5 < r < 30` 밖이면 토큰의 등급으로 채우도록 고쳤다(`qso_options.r_mag`, 시험 `test_rsn_flux_and_limit_fill_past_the_pan_starrs1_missing_value_code`). 토큰이 꺼져 있으면 영향 없다. 이 폴더의 `rsn_flux`·`rsn_limit` 표(T1, T2, T4–T7, L3)는 고치기 전 코드의 값이고 다시 재지 않았다. 깊은 COSMOS에서는 `rsn_limit`와 `rsn_post`의 건드린 천체 라벨이 보정 1,804 / 1,805, 확인 1,786 / 1,786 같아(T7) 차이는 많아야 1개다. 정상 하늘 대조 팔의 크기는 재지 않았다. 토큰 선택(`rsn_post`)은 그대로다.
+- **`T3_L1_rule_A2.csv`의 `type2_is_galaxy=False` 행**: 사전 등록 3절의 "TYPE2를 뺀 값"인데 첫 판은 TYPE2를 틀림으로 세고 분모에 남겼다. TYPE2를 모든 셈에서 빼도록 고치고(`measure_rsn.rule_a2`, 시험 `test_rule_a2_leaves_type2_out_of_the_type2_excluded_row`), 커밋된 `graded_touched_or_r24_objects.csv.gz`에서 표를 다시 만들었다(고치기 전 코드로 만든 `True` 행이 커밋된 표와 숫자까지 같음을 먼저 확인). 바뀐 것은 `False` 행뿐이다: 전체 20,300 → 19,996개, 정확도 사전 켬/끔 0.92611 / 0.91768 → 0.94019 / 0.93164, 고침 172 / 깨뜨림 1은 같다. A2의 판정은 TYPE2를 은하로 보는 행(`True`)으로 하므로 바뀌지 않는다. `before_numerical_fix/`의 같은 표는 기록으로 그대로 둔다.

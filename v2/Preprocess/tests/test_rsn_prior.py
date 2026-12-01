@@ -129,6 +129,32 @@ def test_rsn_post_is_stable_for_a_very_negative_flux(monkeypatch):
     assert QO.PI_QSO[-1] < QO.rsn_post_pi(sh)[0] < max(QO.PI_QSO)
 
 
+def test_rsn_flux_and_limit_fill_past_the_pan_starrs1_missing_value_code(monkeypatch):
+    """Codex review of 2.64.2: the default r chain keeps Pan-STARRS1's -999 (no r detection) as a finite value; it is no measurement, so it must not keep an S/N < 3
+    object from the token's magnitude (``rsn_post`` already covered it at the prior).  An object without the token's magnitude keeps its chain value as before."""
+    d = frame()
+    d.loc[1, "pan_starrs1_dr2_meanobject__rMeanPSFMag"] = -999.0  # S/N 2, positive flux, PS1 row without r
+    d.loc[3, "pan_starrs1_dr2_meanobject__rMeanPSFMag"] = -999.0  # r not observed: no token magnitude
+    assert np.isnan(QO.r_mag(d)[[1, 3]]).all()  # off: no prior, as before
+    for mode in ("rsn_flux", "rsn_limit"):
+        monkeypatch.setenv("V2_LS_BANDS", mode)
+        r = QO.r_mag(d)
+        assert np.isfinite(r[1]) and r[1] == pytest.approx(QO.rsn_mag(d, mode)[1])
+        assert np.isnan(r[3])
+        assert r[4] == 21.0 and r[0] == pytest.approx(d.ls_r_mag[0])  # measured magnitudes untouched
+
+
+def test_rule_a2_leaves_type2_out_of_the_type2_excluded_row():
+    """Codex review of 2.64.2: the row ``type2_is_galaxy=False`` is the value with TYPE2 left out (pre-registration section 3), not TYPE2 counted as wrong."""
+    mr = _load("benchmark/rsn_prior/measure_rsn.py", "measure_rsn_a2_t")
+    e = pd.DataFrame({"set": ["cal"] * 4, "truth": ["GALAXY", "TYPE2", "TYPE2", "TYPE1"],
+                      "lab_none": ["GALAXY", "GALAXY", "QSO", "QSO"], "lab_probe24": ["QSO", "GALAXY", "QSO", "QSO"]})  # fmt: skip
+    t = mr.rule_a2(e).set_index(["set", "type2_is_galaxy"])
+    assert t.loc[("cal", True), "graded"] == 4 and t.loc[("cal", True), "acc_prior_on"] == pytest.approx(0.75)
+    assert t.loc[("cal", False), "graded"] == 2 and t.loc[("cal", False), "acc_prior_on"] == pytest.approx(1.0)
+    assert t.loc[("cal", False), "acc_prior_off"] == pytest.approx(0.5) and t.loc[("cal", False), "fixes_by_prior"] == 1
+
+
 def test_pi_qso_tables_split_the_bin_above_22_and_the_default_is_unchanged(monkeypatch):
     """Task "bo": ``V2_PI_QSO`` names a table of the QSO fraction per r bin; empty = the single bin r > 22 (0.0011)."""
     d = pd.DataFrame({"ls_r_mag": [21.5, 22.5, 23.5, 24.5, 25.5]})
