@@ -427,15 +427,20 @@ class _Signals(QObject):
 class _FetchTask(QRunnable):
     """One request, in the thread pool.  ``fetch`` is ``spectra.fetch`` (injected in the tests)."""
 
-    def __init__(self, rid: int, fetch, ref, is_current=None):
+    def __init__(self, rid: int, fetch, ref, gate=None):
         super().__init__()
         self.rid, self.fetch, self.ref = rid, fetch, ref
-        self.is_current = is_current  # callable(rid) -> bool; False = the selection changed while this task waited in the queue
+        self.gate = gate  # callable(rid) -> None = send; "" = drop silently (the selection changed); text = do not send, show the reason
         self.signals = _Signals()
 
     def run(self):
-        if self.is_current is not None and not self.is_current(self.rid):
-            return  # obsolete before it started: no request (merge review of 2.65.0: queued tasks of objects the user has left must not delay the current one)
+        # checked when the task STARTS, not when it was queued (merge review of 2.65.0): a task of an object the user has left is not sent, and nothing is sent
+        # while a search runs, even if it was queued before the search started
+        why = self.gate(self.rid) if self.gate is not None else None
+        if why is not None:
+            if why:
+                self.signals.failed.emit(self.rid, why)
+            return
         try:
             sp = self.fetch(self.ref)
         except Exception as exc:  # the reason is shown in the panel; nothing may kill the pool thread
@@ -546,12 +551,20 @@ class SpectrumPanel(QWidget):
         self._rid += 1
         rid = self._rid
         self.view.set_message(f"Loading {self._spectra.SERVICE_LABEL.get(ref.service, ref.service)} spectrum…")
-        task = _FetchTask(rid, self._fetch, ref, is_current=lambda r: r == self._rid)
+        task = _FetchTask(rid, self._fetch, ref, gate=self._gate)
         task.signals.done.connect(self._on_done)
         task.signals.failed.connect(self._on_failed)
         self._tasks = getattr(self, "_tasks", [])
         self._tasks = [t for t in self._tasks if t.signals is not None][-8:] + [task]  # keep the signal objects alive until they fire
         self._pool.start(task)
+
+    def _gate(self, rid: int):
+        """Run in the pool thread just before a request: None = send it."""
+        if rid != self._rid:
+            return ""
+        if self.blocked:
+            return "a search is running: spectra are not requested meanwhile (press Load when it has finished)"
+        return None
 
     def _on_done(self, rid: int, sp) -> None:
         if rid != self._rid:

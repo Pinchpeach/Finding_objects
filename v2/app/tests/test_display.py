@@ -671,18 +671,21 @@ def test_switching_the_rest_frame_keeps_the_zoomed_region_in_view():
 def test_a_queued_request_of_an_object_the_user_has_left_is_not_sent(tmp_path):
     import threading
 
-    gate = threading.Event()
+    gate, started = threading.Event(), threading.Event()
 
     def slow(ref):
+        started.set()
         gate.wait(5.0)
         return _fake_spectrum()
 
     app, panel, calls = _spec_panel(tmp_path, slow)
     rows = [pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 266 + k, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15}) for k in range(3)]
-    for r in rows:  # three selections while the first request is still waiting for its service
+    for k, r in enumerate(rows):  # three selections while the first request is still waiting for its service
         panel.set_object(r)
         panel._timer.stop()
         panel._start()
+        if k == 0:  # the first request must have STARTED (a pool thread that starts late would find its selection already left and rightly send nothing)
+            assert started.wait(5.0)
         app.processEvents()
     gate.set()
     _wait(app, panel, calls, n=2)
@@ -690,3 +693,32 @@ def test_a_queued_request_of_an_object_the_user_has_left_is_not_sent(tmp_path):
     assert keys == ["266-51630-15", "268-51630-15"], keys  # the first was already running; the second was left before it started and was never sent
     assert panel.view.spec is not None  # the current object's spectrum arrives
     panel.deleteLater()
+
+
+def test_a_request_queued_before_a_search_started_is_not_sent_during_the_search(tmp_path):
+    import threading
+
+    gate, started = threading.Event(), threading.Event()
+
+    def slow(ref):
+        started.set()
+        gate.wait(5.0)
+        return _fake_spectrum()
+
+    app, panel, calls = _spec_panel(tmp_path, slow)
+    rows = [pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 300 + k, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15}) for k in range(2)]
+    for k, r in enumerate(rows):  # the second request waits in the queue behind the first
+        panel.set_object(r)
+        panel._timer.stop()
+        panel._start()
+        if k == 0:
+            assert started.wait(5.0)
+        app.processEvents()
+    panel.blocked = True  # the user starts a search (MainWindow sets this)
+    gate.set()
+    _wait(app, panel, calls, n=1)
+    assert [c.key for c in calls] == ["300-51630-15"], [c.key for c in calls]  # the queued one is not sent during the search
+    assert "search is running" in panel.view.message  # and the panel says why
+    panel.blocked = False
+    panel.deleteLater()
+
