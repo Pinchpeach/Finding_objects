@@ -1,3 +1,0 @@
-Reproduction run of the display measurements (M0-M4 and M3b), started by the review session by pushing this file (temporary trigger, review branch only).
-Pre-registration ADDENDUM 2 (Gaia XP re-test, R4b 19/20): commit 281b3b9, 2026-12-01 06:39:25 UTC, pushed before this run and before the code it measures (c1bf81b 06:41:38).
-Code measured: work branch ccr-68f28268-l0opfu 3bb36e3 (2026-12-01 07:10:49 UTC) merged onto main 2.64.4; the run itself records its commit in results_actions/where.txt.

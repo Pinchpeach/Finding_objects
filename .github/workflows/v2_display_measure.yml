@@ -17,11 +17,6 @@ on:
   workflow_dispatch:
     inputs:
       note: {description: "why this run", default: "display measurements, independent run"}
-  # TEMPORARY, review branch only (removed again before the merge to main, where this workflow is manual only): a workflow that is not on main
-  # cannot be dispatched, so the review session starts the reproduction run by pushing the trigger file.
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths: ["v2/benchmark/display_colour/RUN_MEASURE"]
 
 permissions:
   contents: write
