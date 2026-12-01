@@ -1,10 +1,11 @@
 # Independent truth-set cross-validation
 
-> **CHANGED**: 1 object(s) have another prediction than the committed run (source commit 28da14e9645e); code 2.62.28 at df5422115c17, code hash different. No archive error; the code that makes the predictions changed since that run (or its hash is unknown): this run is the new reference. The objects are in `changed_objects.csv`.
+> **CHANGED**: 2 object(s) have another prediction than the committed run (source commit df5422115c17); code 2.62.31 at c2ca9a3c0708, code hash different. No archive error; the code that makes the predictions changed since that run (or its hash is unknown): this run is the new reference. The objects are in `changed_objects.csv`.
 
 | axis | class | truth id | change | columns | old | new |
 |---|---|---|---|---|---|---|
-| physical | AGB | 6604237 | changed | status | UNKNOWN / STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE | UNKNOWN / INSUFFICIENT_PHYSICAL_EVIDENCE |
+| physical | AGB | 6604237 | changed | status | UNKNOWN / INSUFFICIENT_PHYSICAL_EVIDENCE | UNKNOWN / STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE |
+| physical | AGB | 7889000 | changed | sep_arcsec | RED_GIANT / RED_GIANT_GAIA_LOGG | RED_GIANT / RED_GIANT_GAIA_LOGG |
 
 > **PULSAR·SN 빠짐**: this run (a push) did not validate compact|PULSAR, phenomenon|SN; their 500 rows below are those of the last run that did (source commit 1afaf8787031). A dispatch (before a release) and the weekly run validate every class.
 
