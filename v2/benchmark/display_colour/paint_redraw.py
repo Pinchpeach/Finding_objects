@@ -52,10 +52,11 @@ def main() -> int:
     t0 = RI.start()
     app = QApplication.instance() or QApplication([])
     rows = []
+    v = qt_widgets.SkyView()  # ONE view for all sizes: a second SkyView in the same process ended in a segmentation fault at exit
+    v.resize(900, 900)
+    v.show()
     for n in a.sizes:
-        v = qt_widgets.SkyView()
-        v.resize(900, 900)
-        v.show()
+        v.map.set_colours(None)
         v.map.set_frame(frame(n))
         app.processEvents()
         res = oc.apparent_colours(sc.synthetic_frame(n), mode="eye")
@@ -74,7 +75,7 @@ def main() -> int:
             q = lambda x, p: float(np.percentile(x, p)) * 1000.0  # noqa: E731
             rows.append(dict(objects_in_view=n, mode=mode, redraw_median_ms=round(q(ts, 50), 1), redraw_p90_ms=round(q(ts, 90), 1), redraw_max_ms=round(max(ts) * 1000.0, 1),
                              mode_change_plus_redraw_median_ms=round(q(change[1:], 50), 1)))
-        v.close()
+    v.close()
     t = pd.DataFrame(rows)
     a.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(a.out / "redraw_ms.csv", index=False)
