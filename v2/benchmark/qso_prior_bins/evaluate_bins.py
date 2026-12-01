@@ -10,7 +10,10 @@ galaxies and stars; ``faint_qso_candidates.truth_table``) and writes, per half, 
 * the graded QSO labels and what they are (type 1, galaxy, type 2, star): the purity of the QSO label is a lower bound (Chandra misses type-1 quasars that are not X-ray sources);
 * the proper scores of p_qso against the type-1 indicator (Brier, log loss, mean p against the type-1 rate);
 * accuracy of the primary class against the default (``none``): fixes, breaks, exact McNemar p (a type 2 counts as GALAXY, as in the other tools);
-* ``unchanged_r_le_22``: rows with r <= 22 (chain) that differ from ``none`` (must be 0).
+* ``unchanged_r_le_22``: rows with r <= 22 (chain) that differ from ``none`` (must be 0);
+* ``probe24_by_table`` (only with ``--probe-tables``): the L1 probe of task "ro" on each table's own values: objects with a chain r >= 24 and S/N >= 3 (not touched), the table's prior on (variant ``T``)
+  against off (variant ``T_probe24``; ``probe24`` for the default): QSO labels removed by the prior, how many of them are not type 1, type-1 QSOs lost by the prior, fixes / breaks (a type 2 counts as GALAXY), exact McNemar p;
+* ``label_moves``: every object (graded or not) whose primary class differs from ``none``, by half, variant and chain-r bin: rows whose ``p_qso`` changed, labels gained / lost by QSO and other class changes.
 """
 
 from __future__ import annotations
@@ -69,6 +72,23 @@ def evaluate(m: pd.DataFrame, variants: list[str], halves: list[str]) -> tuple[p
     return pd.DataFrame(rows), pd.DataFrame(acc)
 
 
+def probe_rows(m: pd.DataFrame, tables: list[str], halves: list[str]) -> pd.DataFrame:
+    rows = []
+    e = m[(~m.o_touched.astype(bool)) & (m.o_r_chain >= 24.0)]
+    for h in halves:
+        x = e[e.set == h]
+        for t in tables:
+            on, off = ("none", "probe24") if t == "none" else (t, f"{t}_probe24")
+            rem = x[(x[f"lab_{off}"] == "QSO") & (x[f"lab_{on}"] != "QSO")]
+            t1 = x[(x.truth == "TYPE1") & (x[f"lab_{off}"] == "QSO")]
+            ok_on, ok_off = M.correct(x.truth, x[f"lab_{on}"], True), M.correct(x.truth, x[f"lab_{off}"], True)
+            fix, brk = int((ok_on & ~ok_off).sum()), int((~ok_on & ok_off).sum())
+            rows.append(dict(half=h, table=t, graded=len(x), qso_labels_prior_on=int((x[f"lab_{on}"] == "QSO").sum()), qso_labels_prior_off=int((x[f"lab_{off}"] == "QSO").sum()), removed_by_prior=len(rem),
+                             removed_truth_not_type1=int((rem.truth != "TYPE1").sum()), type1_qso_with_prior_off=len(t1), type1_lost_by_prior=int((t1[f"lab_{on}"] != "QSO").sum()),
+                             fixes_by_prior=fix, breaks_by_prior=brk, mcnemar_p=M.exact_mcnemar(fix, brk)))
+    return pd.DataFrame(rows)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--deep", type=Path, required=True)
@@ -76,6 +96,8 @@ def main() -> int:
     ap.add_argument("--s5", type=Path, required=True)
     ap.add_argument("--variants", required=True)
     ap.add_argument("--halves", default="cal")
+    ap.add_argument("--dump-graded", action="store_true", help="also write graded_objects.csv.gz: the truth-matched objects with the label, p_qso and secondary class of every variant (enough to redo every score of this tool)")
+    ap.add_argument("--probe-tables", default="", help="comma list of tables (none = the default) for the probe24_by_table.csv; needs the variants T_probe24 (probe24 for none) in --variants")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     t0 = RI.start()
@@ -85,6 +107,13 @@ def main() -> int:
     fields = [f for f in FQ.FIELDS if M.set_of(f) in halves]
     m = M.matched_frame(a.deep, a.s5, variants, fields)
     sc, ac = evaluate(m, variants, halves)
+    if a.dump_graded:
+        a.out.mkdir(parents=True, exist_ok=True)
+        keep = ["field", "set", "truth", "o_object_id", "o_std_mag__ls_r", "o_r_chain", "o_touched"] + [c for c in m.columns if c.startswith(("lab_", "pq_", "sec_"))]
+        m[keep].to_csv(a.out / "graded_objects.csv.gz", index=False, float_format="%.6g")
+    if a.probe_tables:
+        a.out.mkdir(parents=True, exist_ok=True)
+        probe_rows(m, a.probe_tables.split(","), halves).to_csv(a.out / "probe24_by_table.csv", index=False)
     a.out.mkdir(parents=True, exist_ok=True)
     sc.round(5).to_csv(a.out / "by_bin.csv", index=False)
     ac.round(5).to_csv(a.out / "accuracy_vs_none.csv", index=False)
@@ -100,7 +129,26 @@ def main() -> int:
             d = (b.primary_class.to_numpy() != x.primary_class.to_numpy()) | (np.abs(b.p_qso.to_numpy() - x.p_qso.to_numpy()) > 1e-12)
             chk.append(dict(field=f, half=M.set_of(f), variant=v, rows_r_le_22=int(low.sum()), changed_r_le_22=int((d & low.to_numpy()).sum()), changed_total=int(d.sum())))
     pd.DataFrame(chk).groupby(["half", "variant"])[["rows_r_le_22", "changed_r_le_22", "changed_total"]].sum().reset_index().to_csv(a.out / "unchanged_r_le_22.csv", index=False)
-    RI.write(a.out, inputs=[a.fields_file, a.s5], t0=t0, note=f"task bo: V2_PI_QSO tables on the deep COSMOS fields, halves {halves}")
+    mv = []
+    edges = [(-np.inf, 22.0), (22.0, 23.0), (23.0, 24.0), (24.0, 25.0), (25.0, np.inf)]
+    for f in fields:
+        b = M.load_s5(a.s5, "none", f)
+        for v in variants:
+            if v == "none":
+                continue
+            x = M.load_s5(a.s5, v, f)
+            r = b.r_chain.to_numpy(float)
+            dp = np.abs(b.p_qso.to_numpy() - x.p_qso.to_numpy()) > 1e-12
+            to_q = (x.primary_class.to_numpy() == "QSO") & (b.primary_class.to_numpy() != "QSO")
+            from_q = (x.primary_class.to_numpy() != "QSO") & (b.primary_class.to_numpy() == "QSO")
+            oth = (x.primary_class.to_numpy() != b.primary_class.to_numpy()) & ~to_q & ~from_q
+            for lo, hi in edges:
+                s_ = (r > lo) & (r <= hi)
+                mv.append(dict(half=M.set_of(f), variant=v, chain_r_lo=lo, chain_r_hi=hi, rows=int(s_.sum()), p_qso_changed=int((dp & s_).sum()), to_QSO=int((to_q & s_).sum()), from_QSO=int((from_q & s_).sum()), other_class_changed=int((oth & s_).sum())))
+            s_ = np.isnan(r)
+            mv.append(dict(half=M.set_of(f), variant=v, chain_r_lo=np.nan, chain_r_hi=np.nan, rows=int(s_.sum()), p_qso_changed=int((dp & s_).sum()), to_QSO=int((to_q & s_).sum()), from_QSO=int((from_q & s_).sum()), other_class_changed=int((oth & s_).sum())))
+    pd.DataFrame(mv).groupby(["half", "variant", "chain_r_lo", "chain_r_hi"], dropna=False)[["rows", "p_qso_changed", "to_QSO", "from_QSO", "other_class_changed"]].sum().reset_index().to_csv(a.out / "label_moves.csv", index=False)
+    RI.write(a.out, inputs=[a.fields_file, a.s5], t0=t0, note=f"task bo: V2_PI_QSO tables on the deep COSMOS fields, halves {halves}; effective = the defaults of the Stage 5 re-run that made the inputs (s5/run_info.json), not of this reader", effective=M.stored_effective(a.s5))
     print("wrote", a.out)
     return 0
 

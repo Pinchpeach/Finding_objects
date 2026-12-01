@@ -170,3 +170,16 @@ def test_the_lit_table_is_pd16_table_7_over_the_census():
     c = pd.read_csv(V2 / "benchmark" / "qso_prior_bins" / "results" / "census" / "census_pooled.csv")
     all26 = c[(c.half == "all") & c.r_lo.isin([22.0, 23.0])].sort_values("r_lo")
     assert list(all26.dens_objects_deg2) == [17395, 41054]
+
+
+@pytest.mark.parametrize("table", ["cos", "lit"])
+def test_every_table_leaves_r_le_22_exactly_as_the_default(monkeypatch, table):
+    """Task "bo", rule A1 / set B: a table of ``V2_PI_QSO`` changes only the rows above r = 22 (the bin edges 18, 20, 21, 22 and a missing r included)."""
+    r = [-1.0, 15.0, 18.0, 18.01, 20.0, 20.5, 21.0, 21.99, 22.0, np.nan]
+    d = pd.DataFrame({"ls_r_mag": r})
+    base = QO.magnitude_prior(d)
+    monkeypatch.setenv("V2_PI_QSO", table)
+    same = QO.magnitude_prior(d)
+    assert np.array_equal(base, same, equal_nan=True)
+    above = pd.DataFrame({"ls_r_mag": [22.01, 22.5, 23.5, 24.5, 26.5]})
+    assert not np.array_equal(QO.magnitude_prior(above), np.full(5, QO.magnitude_prior(above)[0]))  # the faint rows are not all one value any more
