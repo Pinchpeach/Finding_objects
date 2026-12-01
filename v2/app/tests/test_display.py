@@ -575,3 +575,14 @@ def test_the_pchip_slopes_are_scipys_pchip_interpolator_inside_the_nodes():
         for i in range(5):
             ref = interp.PchipInterpolator(node[cols], logf[i, cols])(lam[ins]) if len(cols) > 2 else np.interp(lam[ins], node[cols], logf[i, cols])
             np.testing.assert_allclose(sub[i, ins], ref, atol=1e-9, rtol=0)
+
+
+def test_the_colour_help_and_the_readme_say_how_accurate_the_apparent_colour_is():
+    """Decision of the review session: the user is told that the colour is an approximation (M0 closure median 2.94 > JND 2.3; stars ~ 3, M stars ~ 8, galaxies ~ 10)."""
+    _qapp()
+    import qt_widgets
+
+    tip = qt_widgets.SkyView().cmb_colour.toolTip()
+    assert "approximation" in tip and "four filter magnitudes" in tip and "Delta E ~ 3" in tip and "M-type stars (~ 8)" in tip and "galaxies (~ 10)" in tip
+    readme = (Path(__file__).resolve().parents[3] / "README.md").read_text(encoding="utf-8")
+    assert "approximation built from four filter magnitudes" in readme and "about 8" in readme and "galaxies (about 10)" in readme
