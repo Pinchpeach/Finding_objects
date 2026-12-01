@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "commit": "2712b20a72a155b91294f2651f253b8ee3a13afe",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T05:33:05Z",
+  "finished_utc": "2026-12-01T06:00:20Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_results/m1/sample.csv",
+      "kind": "file",
+      "sha256": "049239e1108557bf15196631e713381cb948c94dcc03ed25fc830af085b0084d",
+      "size": 32339
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/truth_data/ground_truth.csv",
+      "kind": "file",
+      "sha256": "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9",
+      "size": 1843651
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/catalog_features/desi_legacy_trd.csv.gz",
+      "kind": "file",
+      "sha256": "96ba0d14a6a135c44d6d4550fa6fbe42e1ce41a662eeeb955ffc75839366d124",
+      "size": 1889935
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "917adb75087a9fde414ba9ca53ff2122b10a6940a9588a9a75ae26fce7ead6a5",
+      "size": 2682623
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/measure_real_spectra.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_results/m1",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m1",
+    "--n-star",
+    "300",
+    "--n-gal",
+    "100",
+    "--n-qso",
+    "100"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DISPLAY M1: photometric colour against the SDSS spectrum colour, set B sample",
+  "extra": {
+    "sample_sha256": "049239e1108557bf15196631e713381cb948c94dcc03ed25fc830af085b0084d",
+    "http_requests": 500,
+    "gaps_below_3s": 0
+  }
+}

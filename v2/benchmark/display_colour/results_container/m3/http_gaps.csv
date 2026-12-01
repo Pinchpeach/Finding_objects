@@ -1,0 +1,5 @@
+host,requests,min_gap_s,gaps_below_3s
+astrosparcl.datalab.noirlab.edu,42,3.0,0
+data.sdss.org,60,3.0,0
+dr5.lamost.org,12,3.0,0
+gaia.ari.uni-heidelberg.de,23,3.0,0

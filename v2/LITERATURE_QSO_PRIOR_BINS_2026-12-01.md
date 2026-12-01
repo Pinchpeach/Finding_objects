@@ -37,6 +37,6 @@ Chandra COSMOS Legacy 1형(Marchesi 2016, X선 선택이라 **하한**)을 천�
 * 읽지 않음: Peebles 1980, Peebles 1975, Myers 2007b(요약만), Starikova 2011, Krumpe, Ebrero 2009.
 
 ## 7. 정답(Chandra COSMOS Legacy 1형)의 깊이가 시야에서 균일하지 않다 (병합 검토 때 더함, 2026-12-01)
-* **Civano et al. 2016**(ApJ 819, 62; arXiv:1601.00941; "The Chandra COSMOS Legacy survey: overview and point source catalog"), 초록(원문, ADS·arXiv 초록면): 4.6 Ms, 2.2 deg², **유효 노출은 중앙 1.5 deg²에서 약 160 ks, 나머지 영역에서 약 80 ks**. 본문의 노출 지도와 깊이별 완전성 곡선은 읽지 않았다.
+* **Civano et al. 2016**(ApJ 819, 62; arXiv:1601.00941; "The Chandra COSMOS Legacy survey: overview and point source catalog"), 초록(원문, ADS·arXiv 초록면): 4.6 Ms, 2.2 deg², **유효 노출은 중앙 1.5 deg²에서 약 160 ks, 나머지 영역에서 약 80 ks**. 본문은 그림 4의 설명만 더 읽었다(원문 PDF): "uniform coverage of ~160 ks over the full HST area"(약 1.7 deg²)라고 써서 초록의 "중앙 1.5 deg²"와 서술이 둘이므로 경계의 정확한 모양은 노출 지도를 봐야 안다. 노출 지도와 깊이별 완전성 곡선은 읽지 않았다.
 * 쓰임: 과제 보의 1형 몫이 COSMOS 중심에서 멀수록 준다(24–25 Spearman −0.64)는 관찰과, 보정 영역(중심에서 평균 0.28°)과 확인 영역(0.66°)이 이 깊이와 얽혀 있을 수 있다는 단서. 그래서 두 표의 기각은 **지금의 정답 기준이고, 정답의 완전성은 확인하지 않았다**(보고서 c 9절).
 

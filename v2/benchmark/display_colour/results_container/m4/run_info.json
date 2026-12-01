@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "commit": "aec7bc8aa56b532820579bf4c76fb5859c4f73f6",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m4"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T06:11:54Z",
+  "finished_utc": "2026-12-01T06:24:18Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/display_colour/measure_services.py",
+    "line-positions",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_results/m4",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m4",
+    "--max-candidates",
+    "400",
+    "--target",
+    "100"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DISPLAY M4: marked H-alpha position against the maximum-flux pixel, SDSS set B galaxies with SPZLINE H_alpha S/N >= 10",
+  "extra": {
+    "http_requests": 230,
+    "gaps_below_3s": 0
+  }
+}

@@ -102,6 +102,8 @@ from PySide6.QtWidgets import (
 from progress import ProgressTracker  # noqa: E402
 from qt_models import DataFrameModel, ResultsFilter, literature_only  # noqa: E402
 from qt_widgets import DetailPanel, LogWindow, SkyView  # noqa: E402
+from qt_spectrum import SpectrumPanel  # noqa: E402
+import object_colour  # noqa: E402
 from app_log import AppLog  # noqa: E402
 from bookmarks import BookmarkStore  # noqa: E402
 from qt_bookmarks import BookmarksPage  # noqa: E402
@@ -165,6 +167,20 @@ def parse_coordinates(text: str) -> tuple[float, float] | None:
 
 def _designations():
     return _load_v2("v2_designations", "designations.py")
+
+
+def read_results(path) -> pd.DataFrame:
+    """The results table with every identifier column as text (2.65.0).  ``pd.read_csv`` without a dtype turned a 64-bit identifier column with a missing value into float64, which
+    loses the last digits (Gaia 3902903753300361600 -> 3.9029037533003617e+18); the table then showed them wrongly and the Export wrote them in that form.  The pipeline's own stages
+    read them as text since 2.23.0 (``Preprocess/table_io.py``, the same identifier list); LAMOST ``ObsID`` is read as text here as well."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("v2_table_io", V2 / "Preprocess" / "table_io.py")
+    tio = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tio)
+    head = pd.read_csv(path, nrows=0).columns
+    extra = {c: str for c in head if str(c).split("__")[-1].lower() == "obsid"}
+    return tio.read_table(path, dtype=extra)
 
 
 def coverage_text(results_dir: Path) -> str:
@@ -349,8 +365,11 @@ class MainWindow(QMainWindow):
         self.detail = DetailPanel()
         self.sky_view = SkyView()
         self.sky = self.sky_view.map
+        self.spectrum = SpectrumPanel(lines_for=self._spectral_marks)
+        self._colours = None  # object_colour.Colours of the shown frame in the colour mode, else None
         tabs.addTab(self.detail, "Object")
         tabs.addTab(self.sky_view, "Sky map")
+        tabs.addTab(self.spectrum, "Spectrum")
         self.tabs = tabs
         root.addWidget(tabs)
         root.setStretchFactor(0, 0)
@@ -371,6 +390,7 @@ class MainWindow(QMainWindow):
         self.chk_high.toggled.connect(self._filters_changed)
         self.table.selectionModel().currentRowChanged.connect(self._row_changed)
         self.sky.objectClicked.connect(self._select_source_row)
+        self.sky_view.colourChanged.connect(self._colour_changed)
         self.sky.centerPicked.connect(self._center_from_map)
         self.detail.btn_bookmark.clicked.connect(self.toggle_bookmark)
 
@@ -680,6 +700,7 @@ class MainWindow(QMainWindow):
         self.proc.errorOccurred.connect(self._proc_error)
         program, pre = worker_command()
         self.proc.start(program, [*pre, "--pipeline", *args])
+        self.spectrum.blocked = True  # no spectrum request while a search is running (the search speed must not change)
         self.btn_run.setEnabled(False)
         self.btn_cancel.setEnabled(True)
         self.progress.setVisible(True)
@@ -712,6 +733,7 @@ class MainWindow(QMainWindow):
                 self._status(msg)
 
     def _finished(self, code, status):
+        self.spectrum.blocked = False
         if self.proc is not None:
             self._read_output()
             if self._out_buf:
@@ -735,7 +757,7 @@ class MainWindow(QMainWindow):
     def load_results(self, path: Path) -> bool:
         """Show a results file; False (and the previous results kept) if it cannot be read."""
         try:
-            df = pd.read_csv(path, low_memory=False)
+            df = read_results(path)
         except Exception as exc:  # unreadable / malformed file chosen by the user
             QMessageBox.warning(self, APP_NAME, f"Could not read {path}:\n{exc}")
             return False
@@ -762,11 +784,13 @@ class MainWindow(QMainWindow):
                 )
             )
         self.sky.set_frame(self.model.frame(), self.model.kinds())
+        self._colour_changed()
         cols = [self.model.column_name(i) for i in range(self.model.columnCount())]
         if "separation_arcmin" in cols:  # nearest to the search centre first
             self.table.sortByColumn(cols.index("separation_arcmin"), Qt.AscendingOrder)
         self.table.resizeColumnsToContents()
         self.detail.show_object(None)
+        self.spectrum.set_object(None)
         self._filters_changed()
         self.setWindowTitle(f"{APP_NAME} — {path.parent}")
         return True
@@ -806,13 +830,50 @@ class MainWindow(QMainWindow):
     def _row_changed(self, current: QModelIndex, _prev):
         if not current.isValid():
             self.detail.show_object(None)
+            self.spectrum.set_object(None)
             self.sky.set_selected(None)
             return
         src = self.proxy.mapToSource(current).row()
         row = self.model.frame().iloc[src]
-        self.detail.show_object(row)
+        self.detail.show_object(row, self._detail_colour(src))
+        self.spectrum.set_object(row)
         self.detail.set_bookmarked(self._is_bookmarked(row))
         self.sky.set_selected(src)
+
+    # ------------------------------------------------------------ colour mode (2.65.0, display only)
+    def _colour_changed(self):
+        """Fill the sky-map glyphs with the apparent colours (or with the class colours again).  Nothing in the results frame changes."""
+        mode = self.sky_view.colour_mode
+        df = self.model.frame()
+        if mode == "class" or df is None or df.empty:
+            self._colours = None
+            self.sky.set_colours(None)
+            self.sky_view.set_colour_note("")
+            return
+        has_ls = "mw_transmission_g" in df or "desi_legacy_surveys_dr10__mw_transmission_g" in df
+        self.sky_view.chk_dered.setEnabled(bool(has_ls))
+        res = object_colour.apparent_colours(df, mode=mode, extinction_corrected=self.sky_view.colour_corrected)
+        self._colours = res
+        self.sky.set_colours(res.rgb, res.ok)
+        self.sky_view.set_colour_note(res.note)
+
+    def _detail_colour(self, src: int):
+        """(rgb or None, text) for the detail panel: the shown colour mode's colour, else the eye colour, of one object."""
+        try:
+            if self._colours is not None and src < len(self._colours.ok):
+                c = self._colours
+                i = src
+            else:
+                c = object_colour.apparent_colours(self.model.frame().iloc[[src]], mode="eye", extinction_corrected=False)
+                i = 0
+            return (tuple(int(v) for v in c.rgb[i]) if c.ok[i] else None, c.describe(i))
+        except Exception as exc:  # the colour is decoration: a failure must not stop the selection
+            return (None, f"colour unavailable ({type(exc).__name__})")
+
+    def _spectral_marks(self, row, spectrum):
+        from spectral_lines import marks_for
+
+        return marks_for(row, spectrum)
 
     # -------------------------------------------------------- bookmarks
     def selected_row(self):
