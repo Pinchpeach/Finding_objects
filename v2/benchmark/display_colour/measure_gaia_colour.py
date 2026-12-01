@@ -230,7 +230,7 @@ def main() -> int:
     spass = s[s.gate3 & s.delta_e_gaia_gated.notna()]
     g1 = wilson_free_summary(spass.delta_e_gaia_gated)
     ok1 = g1["n"] >= RULES["g1_min_n"] and g1["median"] <= RULES["g1_median"] and g1["p90"] <= RULES["g1_p90"]
-    add("G1", "sat, gate passed", g1["n"], "median Delta E", g1["median"], f"<= {RULES['g1_median']} (n >= {RULES['g1_min_n']})", "pass" if ok1 else "MISS")
+    add("G1", "sat, gate passed", g1["n"], "median Delta E", g1["median"], f"<= {RULES['g1_median']} (n >= {RULES['g1_min_n']})", "pass" if g1["n"] >= RULES["g1_min_n"] and g1["median"] <= RULES["g1_median"] else "MISS")  # the verdict of THIS line; G1 is the conjunction of the two lines (and was one row "ok1" in the run of 208e8f9: a label only)
     add("G1", "sat, gate passed", g1["n"], "p90 Delta E", g1["p90"], f"<= {RULES['g1_p90']}", "pass" if g1["p90"] <= RULES["g1_p90"] else "MISS")
     cpass = c[c.gate3 & c.delta_e_gaia_gated.notna() & c.delta_e_ls.notna()]
     paired = (cpass.delta_e_gaia_gated - cpass.delta_e_ls).median() if len(cpass) else np.nan
@@ -277,7 +277,7 @@ def main() -> int:
     si = s[s.ungated_ok & s.delta_e_gaia_ungated.notna()]
     e1 = wilson_free_summary(si.delta_e_gaia_ungated)
     ok_e1 = e1["n"] >= RULES["g1_min_n"] and e1["median"] <= RULES["g1_median"] and e1["p90"] <= RULES["g1_p90"]
-    add("E1", "sat, colour from the flux-column frame", e1["n"], "median Delta E", e1["median"], f"<= {RULES['g1_median']} (n >= {RULES['g1_min_n']})", "pass" if ok_e1 else "MISS")
+    add("E1", "sat, colour from the flux-column frame", e1["n"], "median Delta E", e1["median"], f"<= {RULES['g1_median']} (n >= {RULES['g1_min_n']})", "pass" if e1["n"] >= RULES["g1_min_n"] and e1["median"] <= RULES["g1_median"] else "MISS")  # this line only; E1 = both lines
     add("E1", "sat, colour from the flux-column frame", e1["n"], "p90 Delta E", e1["p90"], f"<= {RULES['g1_p90']}", "pass" if e1["p90"] <= RULES["g1_p90"] else "MISS")
     ci = c[c.ungated_ok & c.delta_e_gaia_ungated.notna() & c.delta_e_ls.notna()]
     paired_i = (ci.delta_e_gaia_ungated - ci.delta_e_ls).median() if len(ci) else np.nan

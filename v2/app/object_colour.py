@@ -49,6 +49,8 @@ MAG_RANGE = (5.0, 35.0)
 # the bands of such a row are valid when the corrected BP/RP flux excess is consistent, |C*| < N sigma_C*(G) (Riello et al. 2021, A&A 649, A3: eq. 6, table 2, eq. 18, sect. 9.4),
 # for G > 4 and -1 <= G_BP - G_RP <= 7 (the range of table 2).  C* cannot say which band is wrong, so the three bands are valid or invalid together.  Rows WITH flux columns keep the
 # S/N rule (unchanged).  "off": a row without flux columns has no Gaia colour (the behaviour of 2.65.0).
+# NOT ADOPTED (2026-12-01, PREREG_GAIA_COLOUR + ADDENDUM 1, results_container/gaia_colour): on 117 saturated stars the Gaia-only colour was Delta E 4.94 median but p90 10.16 (line <= 10),
+# so the pre-registered adoption rule failed and the default stays "off".  The gate does remove bad colours (the 23 stars it rejects: median Delta E 23.8 against 4.92).
 GAIA_CSTAR_GATE = "off"  # "off" / "cstar3" / "cstar5"
 CSTAR_COLOUR_RANGE = (-1.0, 7.0)
 CSTAR_MIN_G = 4.0

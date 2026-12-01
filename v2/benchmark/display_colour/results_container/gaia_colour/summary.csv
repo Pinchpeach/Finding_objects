@@ -1,0 +1,25 @@
+rule,population,n,statistic,value,line,verdict
+G1,"sat, gate passed",117,median Delta E,4.941,<= 5.0 (n >= 30),MISS
+G1,"sat, gate passed",117,p90 Delta E,10.157,<= 10.0,MISS
+G2,"ctrl, gate passed",236,median Delta E (Gaia),4.867,<= 5.0,pass
+G2,"ctrl, gate passed",236,median paired difference Gaia - LS,1.946,<= +2.0,pass
+G3,sat + ctrl,23,"median Delta E, gate failed minus passed (ungated colour)",18.928,> 0,pass
+coverage,sat,142,share with a gate-passed Gaia colour,0.958,(report),report
+coverage,sat,142,share with a gate-passed colour (5 sigma),0.972,(report only: not used for any decision),report
+consistency,sat + ctrl,371,same colour gated and ungated for the stars valid both ways,1.0,1,pass
+G5,"synthetic 252,780 rows without Gaia flux columns (this container, not the user's PC)",252780,"relative time overhead of the gate (median of 5, alternating)",0.018,<= 0.2,pass
+G5,"synthetic 252,780 rows (this container, not the user's PC)",252780,"seconds, gate cstar3 / gate off",0.523,(reference; off = 0.513),report
+(ii) eligible,,0,G1 and G2 and G3 (or not judged) and G5,0.0,all pass,NOT eligible
+E1,"sat, colour from the flux-column frame",121,median Delta E,4.941,<= 5.0 (n >= 30),MISS
+E1,"sat, colour from the flux-column frame",121,p90 Delta E,10.502,<= 10.0,MISS
+E2,"ctrl, colour from the flux-column frame",254,median Delta E (Gaia),4.976,<= 5.0,pass
+E2,"ctrl, colour from the flux-column frame",254,median paired difference Gaia - LS,2.201,<= +2.0,MISS
+CE,CE-A benchmark Gaia table,8782,share of rows whose stellar_family changes,0.0,<= 0.01,pass
+CE,CE-A benchmark Gaia table,8782,rows: signal changed / family changed / WD candidate lost / WD candidate new,1.0,3 / 1 / 0 / 0,report
+CE,CE-B reference tables (TAP path),1299,share of rows whose stellar_family changes,0.0,<= 0.01,pass
+CE,CE-B reference tables (TAP path),1299,rows: signal changed / family changed / WD candidate lost / WD candidate new,0.0,0 / 0 / 0 / 0,report
+(i) eligible,,0,E1 and E2 and CE,0.0,all pass,NOT eligible
+HELP,sat + ctrl,23,stars the flux rule colours but C* rejects; median Delta E of those / of the stars both accept,4.847,>= 2.0 with n >= 10,HELP
+COVER,sat,142,share coloured by the C* gate but not by the flux rule,0.0,>= 0.1,no
+selection,,0,(i) / (ii) / none,0.0,A1.5,none (default stays off; code as pushed)
+version,,1,stellar_family rows changed by (i) (both populations),1.0,"any change -> MINOR, none -> PATCH",MINOR
