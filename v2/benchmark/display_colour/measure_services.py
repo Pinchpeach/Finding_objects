@@ -191,7 +191,11 @@ def run_lines(a, spectra) -> int:
                 sel = [i for i, nm in enumerate(zl["LINENAME"]) if str(nm).strip() == "H_alpha"]
                 if sel:
                     ha = (float(zl["LINEAREA"][sel[0]]), float(zl["LINEAREA_ERR"][sel[0]]))
-        sp = spectra.parse_sdss_fits(blob, f"{plate}-{mjd}-{fiber}")
+        try:
+            sp = spectra.parse_sdss_fits(blob, f"{plate}-{mjd}-{fiber}")
+        except spectra.SpectrumError as exc:  # a candidate whose spectrum has no usable pixel is a row of the table, not a crash (first attempt of M4 stopped here)
+            rows.append(dict(benchmark_id=r.benchmark_id, status="no usable spectrum: " + str(exc)))
+            continue
         if ha is None or not ha[1] > 0 or ha[0] / ha[1] < 10 or sp.z is None:
             rows.append(dict(benchmark_id=r.benchmark_id, status="no H-alpha with S/N >= 10", snr=(ha[0] / ha[1] if ha and ha[1] > 0 else np.nan)))
         else:
