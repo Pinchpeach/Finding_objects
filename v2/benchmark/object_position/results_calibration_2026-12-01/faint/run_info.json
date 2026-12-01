@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "commit": "4fb625a7becbca3dea9cae5b629b045fbaa016ae",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T08:44:17Z",
+  "finished_utc": "2026-12-01T08:44:26Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cos9/members_manifest.csv",
+      "kind": "file",
+      "sha256": "df72029d6848880c13694e65ecabf4210d0f1a4f31ae0ed7f279760e2477dc63",
+      "size": 836
+    }
+  ],
+  "argv": [
+    "v2/benchmark/object_position/evaluate_position_rules.py",
+    "faint",
+    "--members",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cos9",
+    "--truth-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/cosmos9",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/faint",
+    "--label",
+    "calibration"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_BEST_POSITION ADDENDUM 1: the faint side (COSMOS2020, whole object), calibration",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cos9/members_manifest.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cos9/run_info.json",
+      "via": "folder of the file",
+      "sha256": "ea8e2fad9a0f933e1ee3e4be89aa91cf00bd17a259a06255de8d3a94cfe6ca48",
+      "commit": "4fb625a7becbca3dea9cae5b629b045fbaa016ae",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "label": "calibration",
+    "bootstrap": 4000,
+    "seed": 20261201
+  }
+}
