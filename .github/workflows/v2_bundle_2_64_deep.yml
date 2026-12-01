@@ -1,0 +1,213 @@
+name: v2 2.64.0 bundle - deep COSMOS 26 fields (blind)
+
+# Task #79, part 2 of the combined measurement of the 2.64.0 bundle (v2/WORK_REPORT_2026-12-01_bundle.md).
+# The 26 deep COSMOS fields (validation-data deep_cosmos1 / deep_cosmos2: blind raw files, COSMOS2020 truth) classified in the arms of
+# benchmark/lowlat_qso/faint_cost.py, every one with the defaults before 2.64.0 underneath (run_info.PRE_2_64):
+#   base                 the defaults before 2.64.0
+#   bundle_2_64          the 2.64.0 defaults at their own latitude limit (|b| = 42 deg here: the low-latitude switches do not act)
+#   bundle_2_64_alllat   the same with the latitude limit lifted (V2_LOWLAT_QSO_ABSB=90), as every single-switch row of the decision table
+#   fixed_only / same_nearest / surveys2_litkeep   one switch of the bundle each (limit lifted); V2_SPEC_Z has no effect without
+#                        spectra and literature (blind), so it has no arm here
+# Measured: the decision-table columns of faint_cost.py (type 1 AGN lost, claims, false QSO labels removed), the label changes and
+# the interactions (benchmark/bundle_2_64/compare_arms.py), the association metrics of benchmark/association_truth/METRICS.md
+# (measure_association.py + summarize_native_error_variants.py: right_object, wrong_object, shared, displaced, shifted_any_pct;
+# position_residual.py) and the label accuracy readings exists / exists_both_near with McNemar (regroup.py + rescore_labels.py),
+# base against bundle_2_64.  Results are committed to the branch the workflow runs on (never main).  Manual.
+on:
+  workflow_dispatch:
+    inputs:
+      note: {description: "why this run", default: "2.64.0 bundle, deep COSMOS"}
+
+  # a new workflow file can be dispatched only from the default branch: it runs once when the branch that adds it is pushed
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/v2_bundle_2_64_deep.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-bundle-2-64-deep-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
+jobs:
+  fields:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import csv, json
+          rows = [r["name"] for r in csv.DictReader(open("v2/benchmark/association_truth/fields_split.csv"))]
+          assert len(rows) == 26, rows
+          print("matrix=" + json.dumps({"f": rows}))
+          PY
+  field:
+    needs: fields
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix: ${{ fromJSON(needs.fields.outputs.matrix) }}
+    env:
+      F: ${{ matrix.f }}
+      PYTHONHASHSEED: "0"
+      V2_CACHE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: validation-data
+          path: vdata
+          fetch-depth: 1
+          sparse-checkout: |
+            deep_cosmos1/45325505343
+            deep_cosmos2/45322742717
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pandas numpy scipy requests astropy pyvo astroquery
+      - name: Raw files and the COSMOS2020 flux truth of the field
+        run: |
+          set -e
+          date -u +"$F started %FT%TZ" | tee /tmp/times.txt
+          n=${F#deep_cosmos_}
+          tgz=$(ls vdata/deep_cosmos1/45325505343/$F.tar.gz vdata/deep_cosmos2/45322742717/$F.tar.gz 2>/dev/null | head -1)
+          mkdir -p /tmp/deep/$F && tar -xzf "$tgz" -C /tmp/deep/$F
+          ls /tmp/deep/$F/raw/
+          python3 - <<'PY'
+          import os, pandas as pd
+          s = pd.read_csv("v2/benchmark/association_truth/fields_split.csv")
+          s[s.name == os.environ["F"]].to_csv("/tmp/one_split.csv", index=False)
+          a = pd.read_csv("v2/benchmark/deep_cosmos_confirmation/fields_all26.csv")
+          a[a.name == os.environ["F"]].to_csv("/tmp/one_field.csv", index=False)
+          PY
+          python -u v2/benchmark/association_truth/collect_truth_flux.py --out /tmp/flux --fields-file /tmp/one_split.csv
+      - name: Full runs of base and bundle_2_64 (kept for the association metrics and the label accuracy)
+        run: |
+          set -e
+          cd v2/benchmark/lowlat_qso
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          import pandas as pd
+          import faint_cost as FC
+          f = os.environ["F"]
+          deep = Path("/tmp/deep")
+          j = json.load(open(deep / f / "field.json"))
+          raw = next((deep / f / "raw").iterdir())
+          for v in ("base", "bundle_2_64"):
+              work = Path("/tmp/full") / v / f
+              cmd = [sys.executable, "../../pipeline.py", "--raw-dir", str(raw), "--ra", str(j["ra"]), "--dec", str(j["dec"]),
+                     "--radius", str(j.get("radius_arcmin", j.get("radius", 6.0))), "--work", str(work)]
+              subprocess.run(cmd, env=FC.variant_env(v), check=True, stdout=subprocess.DEVNULL)
+              d = pd.read_csv(work / "classified_objects.csv", low_memory=False, usecols=lambda c: c in set(FC.KEEP))
+              out = deep / f"run_{v}" / f / "classified_objects.csv"
+              out.parent.mkdir(parents=True, exist_ok=True)
+              d.to_csv(out, index=False)
+              print(f"[{v}] {f}: {len(d)} objects", flush=True)
+          PY
+      - name: The other arms (faint_cost.py classify)
+        run: |
+          cd v2/benchmark/lowlat_qso
+          python -u faint_cost.py classify --deep /tmp/deep --fields-file /tmp/one_field.csv \
+            --variants bundle_2_64_alllat,fixed_only,same_nearest,surveys2_litkeep --jobs 2
+      - name: Shifted-catalogue Stage 1 (chance joins) for base and bundle
+        run: |
+          set -e
+          cd v2/benchmark/association_truth
+          python -u run_variant.py --fields-root /tmp/deep --fields $F --out /tmp/shift/base_shift --shift \
+            --env PYTHONHASHSEED=0 V2_CACHE=0 V2_POSERR_UNITS=legacy V2_ASSOC_AMBIG=none V2_LOWLAT_QSO=off V2_SPEC_Z=legacy
+          python -u run_variant.py --fields-root /tmp/deep --fields $F --out /tmp/shift/bundle_2_64_shift --shift \
+            --env PYTHONHASHSEED=0 V2_CACHE=0 V2_POSERR_UNITS=fixed V2_ASSOC_AMBIG=same,nearest V2_LOWLAT_QSO=surveys2,lit_keep V2_SPEC_Z=ned,warnings
+          date -u +"$F finished %FT%TZ" | tee -a /tmp/times.txt
+      - name: Pack
+        run: |
+          set -e
+          mkdir -p /tmp/pack/times
+          cp /tmp/times.txt /tmp/pack/times/$F.txt
+          for v in base bundle_2_64; do
+            mkdir -p /tmp/pack/full/$v/$F
+            for t in classified_objects.csv source_association.csv objects_summary.csv; do
+              [ -f /tmp/full/$v/$F/$t ] && gzip -c /tmp/full/$v/$F/$t > /tmp/pack/full/$v/$F/$t.gz
+            done
+            mkdir -p /tmp/pack/shift/${v}_shift/$F
+            gzip -c /tmp/shift/${v}_shift/$F/source_association.csv > /tmp/pack/shift/${v}_shift/$F/source_association.csv.gz
+          done
+          mkdir -p /tmp/pack/slim /tmp/pack/flux
+          for d in /tmp/deep/run_*; do mkdir -p /tmp/pack/slim/$(basename $d); cp -r $d/$F /tmp/pack/slim/$(basename $d)/; done
+          cp /tmp/flux/$F.csv.gz /tmp/pack/flux/
+          du -sh /tmp/pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deep-${{ matrix.f }}
+          path: /tmp/pack/
+          retention-days: 30
+  score:
+    needs: field
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      PYTHONHASHSEED: "0"
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pandas numpy scipy astropy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deep-*
+          path: /tmp/pack
+          merge-multiple: true
+      - name: Unpack
+        run: |
+          find /tmp/pack/full /tmp/pack/shift -name "*.csv.gz" -exec gunzip {} +
+          mkdir -p /tmp/deep && cp -r /tmp/pack/slim/run_* /tmp/deep/
+          ls /tmp/deep; ls /tmp/pack/full/base | wc -l; ls /tmp/pack/full/bundle_2_64 | wc -l
+      - name: Score
+        env:
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          set -e
+          out=$PWD/v2/benchmark/bundle_2_64/deep_${{ github.run_id }}; mkdir -p $out
+          cat /tmp/pack/times/*.txt | sort > $out/times.txt
+          ALL=base,bundle_2_64,bundle_2_64_alllat,fixed_only,same_nearest,surveys2_litkeep
+          (cd v2/benchmark/lowlat_qso && python -u faint_cost.py tables --deep /tmp/deep --fields-file ../deep_cosmos_confirmation/fields_all26.csv \
+            --variants $ALL --out $out/faint_cost) | tee $out/faint_cost.log
+          a=""; for v in base bundle_2_64_alllat fixed_only same_nearest surveys2_litkeep; do a="$a --arm $v=/tmp/deep/run_$v"; done
+          python -u v2/benchmark/bundle_2_64/compare_arms.py $a --base base --bundle bundle_2_64_alllat --out $out/arms_alllat | tee $out/arms_alllat.log
+          python -u v2/benchmark/bundle_2_64/compare_arms.py --arm base=/tmp/deep/run_base --arm bundle_2_64=/tmp/deep/run_bundle_2_64 \
+            --base base --bundle bundle_2_64 --out $out/arms_native | tee $out/arms_native.log
+          cd v2/benchmark/association_truth
+          for v in base bundle_2_64; do
+            python -u measure_association.py --truth-flux /tmp/pack/flux --assoc-dir /tmp/pack/full/$v --shifted-dir /tmp/pack/shift/${v}_shift \
+              --variant $v --out /tmp/meas/meas_$v > $out/meas_$v.log 2>&1 || { tail -40 $out/meas_$v.log; exit 1; }
+            python -u regroup.py --runs /tmp/pack/full/$v --truth-flux /tmp/pack/flux --variant base --out /tmp/regroup/$v > $out/regroup_$v.log 2>&1 || { tail -40 $out/regroup_$v.log; exit 1; }
+          done
+          python -u summarize_native_error_variants.py --root /tmp/meas --out $out/assoc --variants base bundle_2_64 \
+            --cats AllWISE "2MASS PSC" "GALEX AIS" --stem right_object | tee $out/assoc.log
+          python -u position_residual.py --variants base=/tmp/pack/full/base bundle_2_64=/tmp/pack/full/bundle_2_64 \
+            --truth-flux /tmp/pack/flux --out $out/position | tee $out/position.log
+          python -u rescore_labels.py --pairs bundle_2_64=/tmp/regroup/base/regroup_labels_base.csv.gz:/tmp/regroup/bundle_2_64/regroup_labels_base.csv.gz \
+            --out $out/labels.csv | tee $out/labels.log
+          echo "$NOTE" > $out/note.txt
+      - name: Commit
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v2/benchmark/bundle_2_64
+          git commit -m "2.64.0 bundle measurement: deep COSMOS (run ${{ github.run_id }})" || exit 0
+          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"

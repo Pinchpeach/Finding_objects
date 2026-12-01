@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Label changes of the 2.64.0 bundle against the defaults before it, and whether the switches interact (task #79).
+
+    python compare_arms.py --arm base=DIR --arm bundle=DIR --arm fixed=DIR ... --base base --bundle bundle --out OUT
+
+Every ``DIR`` holds ``<field>/classified_objects.csv`` (``--table``: another file name, e.g. ``objects.csv.gz`` of
+``score_lowlat_qso.py compact``; any table with ``ra``, ``dec``, ``primary_class``; ``classification_status`` and ``subclass`` are
+compared when present).  Each arm is paired with the base arm field by field: mutual nearest objects within 0.3''
+(object ids are not stable when the association changes, ``same,nearest`` merges fragments).  An object of the base without a partner
+in an arm is ``unpaired`` there (merged or split by the association).
+
+Definitions (fixed before any number was looked at):
+
+  changed in an arm     paired and ``primary_class`` differs from the base, or unpaired
+  single arms           every arm other than the base and the bundle: one switch of the bundle on top of the base
+  interaction           ``only_bundle``: changed by the bundle and by no single arm (the switches together do something none does alone);
+                        ``only_singles``: changed by some single arm and not by the bundle (the switches cancel);
+                        ``disagree``: changed by exactly one single arm and by the bundle, but the bundle's label is not that arm's label
+                        (counted only where both are paired).  The three are what "contradictory interaction" means for this
+                        measurement; a field with none of them behaves as the sum of its switches.
+
+Outputs: ``summary.csv`` (field x arm: objects, paired, unpaired, primary changed, status changed, subclass changed, the from -> to
+counts), ``interactions.csv`` (field: bundle changed, union of singles, both, only_bundle, only_singles, disagree), ``changed_objects.csv``
+(every base object changed in any arm: its base label and the label in each arm, ``-`` = unpaired), and ``run_info.json``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))  # benchmark/: run_info
+import run_info as RI  # noqa: E402
+
+MATCH_ARCSEC = 0.3
+UNPAIRED = "-"
+
+
+def _show(v) -> str:
+    return "" if v is None or (isinstance(v, float) and v != v) or v is pd.NA else str(v)
+
+
+def _unit(ra, dec) -> np.ndarray:
+    r, d = np.radians(np.asarray(ra, float)), np.radians(np.asarray(dec, float))
+    return np.c_[np.cos(d) * np.cos(r), np.cos(d) * np.sin(r), np.sin(d)]
+
+
+def pair(a: pd.DataFrame, b: pd.DataFrame, arcsec: float = MATCH_ARCSEC) -> np.ndarray:
+    """For every row of ``a`` the row of ``b`` that is its mutual nearest neighbour within ``arcsec`` (-1: none)."""
+    out = np.full(len(a), -1)
+    if not len(a) or not len(b):
+        return out
+    from scipy.spatial import cKDTree
+
+    ua, ub = _unit(a.ra, a.dec), _unit(b.ra, b.dec)
+    ok_a, ok_b = np.isfinite(ua).all(1), np.isfinite(ub).all(1)
+    ia, ib = np.flatnonzero(ok_a), np.flatnonzero(ok_b)
+    if not len(ia) or not len(ib):
+        return out
+    chord = 2 * np.sin(np.radians(arcsec / 3600.0) / 2)
+    da, ja = cKDTree(ub[ib]).query(ua[ia])
+    db, jb = cKDTree(ua[ia]).query(ub[ib])
+    for k, (dist, j) in enumerate(zip(da, ja)):
+        if dist <= chord and jb[j] == k:
+            out[ia[k]] = ib[j]
+    return out
+
+
+TABLE = "classified_objects.csv"
+
+
+def load(root: Path, field: str) -> pd.DataFrame | None:
+    f = root / field / TABLE
+    if not f.exists():
+        return None
+    keep = {"ra", "dec", "primary_class", "classification_status", "subclass", "object_id"}
+    return pd.read_csv(f, low_memory=False, usecols=lambda c: c in keep).reset_index(drop=True)
+
+
+def compare(arms: dict[str, Path], base: str, bundle: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    singles = [a for a in arms if a not in (base, bundle)]
+    fields = sorted({p.name for root in arms.values() for p in root.iterdir() if (p / TABLE).exists()})
+    summary, inter, changed_rows = [], [], []
+    for field in fields:
+        b0 = load(arms[base], field)
+        if b0 is None:
+            continue
+        labels = {}  # arm -> label per base row ('-' unpaired)
+        for arm, root in arms.items():
+            if arm == base:
+                continue
+            t = load(root, field)
+            if t is None:
+                continue
+            j = pair(b0, t)
+            lab = np.where(j >= 0, t.primary_class.map(_show).to_numpy()[np.clip(j, 0, None)], UNPAIRED)
+            labels[arm] = lab
+            paired = j >= 0
+            base_lab = b0.primary_class.map(_show).to_numpy()
+            prim = paired & (lab != base_lab)
+            row = {"field": field, "arm": arm, "objects_base": len(b0), "objects_arm": len(t), "paired": int(paired.sum()),
+                   "unpaired": int((~paired).sum()), "primary_changed": int(prim.sum())}  # fmt: skip
+            for col in ("classification_status", "subclass"):
+                if col in b0 and col in t:
+                    x = b0[col].map(_show).to_numpy()
+                    y = np.where(paired, t[col].map(_show).to_numpy()[np.clip(j, 0, None)], "")
+                    row[f"{col}_changed"] = int((paired & (x != y)).sum())
+            moves = pd.Series([f"{a}->{c}" for a, c in zip(base_lab[prim], lab[prim])]).value_counts()
+            row["primary_moves"] = "; ".join(f"{k} {v}" for k, v in moves.items())
+            summary.append(row)
+        if bundle not in labels:
+            continue
+        base_lab = b0.primary_class.map(_show).to_numpy()
+        ch = {a: (lab != base_lab) for a, lab in labels.items()}  # unpaired counts as changed
+        cb = ch[bundle]
+        cs = np.zeros(len(b0), bool)
+        n_single = np.zeros(len(b0), int)
+        for a in singles:
+            if a in ch:
+                cs |= ch[a]
+                n_single += ch[a]
+        disagree = np.zeros(len(b0), bool)
+        for a in singles:
+            if a not in ch:
+                continue
+            only_this = ch[a] & (n_single == 1) & cb & (labels[a] != UNPAIRED) & (labels[bundle] != UNPAIRED)
+            disagree |= only_this & (labels[a] != labels[bundle])
+        inter.append({"field": field, "objects_base": len(b0), "bundle_changed": int(cb.sum()), "singles_union_changed": int(cs.sum()),
+                      "both": int((cb & cs).sum()), "only_bundle": int((cb & ~cs).sum()), "only_singles": int((cs & ~cb).sum()),
+                      "disagree": int(disagree.sum())})  # fmt: skip
+        anyc = cb | cs
+        for k in np.flatnonzero(anyc):
+            r = {"field": field, "ra": b0.ra.iat[k], "dec": b0.dec.iat[k], base: base_lab[k]}
+            r.update({a: labels[a][k] for a in labels})
+            r["kind"] = "only_bundle" if cb[k] and not cs[k] else ("only_singles" if cs[k] and not cb[k] else ("disagree" if disagree[k] else "both"))
+            changed_rows.append(r)
+    return pd.DataFrame(summary), pd.DataFrame(inter), pd.DataFrame(changed_rows)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--arm", action="append", required=True, help="NAME=DIR, DIR/<field>/classified_objects.csv")
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--bundle", required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--table", default="classified_objects.csv", help="file name of the table inside DIR/<field>/")
+    a = ap.parse_args()
+    global TABLE
+    TABLE = a.table
+    arms = {}
+    for kv in a.arm:
+        name, _, d = kv.partition("=")
+        arms[name] = Path(d)
+    if a.base not in arms or a.bundle not in arms:
+        ap.error("--base and --bundle must name arms")
+    t0 = RI.start()
+    a.out.mkdir(parents=True, exist_ok=True)
+    s, i, c = compare(arms, a.base, a.bundle)
+    s.to_csv(a.out / "summary.csv", index=False)
+    i.to_csv(a.out / "interactions.csv", index=False)
+    c.to_csv(a.out / "changed_objects.csv", index=False)
+    pd.set_option("display.width", 250)
+    if len(s):
+        tot = s.groupby("arm")[["objects_base", "paired", "unpaired", "primary_changed"]].sum()
+        print(tot.to_string())
+    if len(i):
+        print(i.drop(columns="field").sum().to_string())
+    RI.write(a.out, list(arms.values()), t0=t0, note=f"compare_arms base={a.base} bundle={a.bundle}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

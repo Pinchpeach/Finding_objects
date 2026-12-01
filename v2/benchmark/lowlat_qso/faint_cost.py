@@ -81,6 +81,8 @@ ENV = {  # variant -> environment
     # the three switches together with the literature QSO exempt from the survey-count rule (V2_LOWLAT_QSO=lit_keep, 2.62.4; order of 2026-11-28, task b: surveys2 is on by default
     # in the combination, so not erasing a NED / SIMBAD QSO label is the explainable behaviour)
     "fixed_same_nearest_surveys2_litkeep": {"V2_POSERR_UNITS": "fixed", "V2_ASSOC_AMBIG": "same,nearest", "V2_LOWLAT_QSO": "surveys2,lit_keep"},
+    # 2.64.0 (task #79): the position-error units alone, the one switch of the bundle no row above isolates
+    "fixed_only": {"V2_POSERR_UNITS": "fixed"},
     # 2.64.0: the approved bundle (= the defaults of 2.64.0), at its own latitude limit and with the limit lifted
     "bundle_2_64": {},  # filled from run_info.BUNDLE_2_64 below
     "bundle_2_64_alllat": {},

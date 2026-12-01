@@ -1,0 +1,21 @@
+# 2.64.0 묶음의 함께 켠 측정 (작업 #79)
+
+2.64.0은 기본값 다섯 가지를 한꺼번에 바꾼다(`v2/WORK_REPORT_2026-12-01_bundle.md`). 다섯 가지를 함께 켠 실행은 이전에 없었다. 이 폴더는 같은 원자료를 예전 기본값(`base` = `run_info.PRE_2_64`)과 묶음, 그리고 스위치 하나씩 켠 팔로 분류해 비교한 결과다.
+
+## 무엇을 재나 (측정 전에 정한 것)
+
+| 부분 | 워크플로 | 원자료 | 팔 | 지표 |
+|---|---|---|---|---|
+| 실사용 3곳(문헌 포함) | `v2_bundle_2_64_practical.yml` | validation-data `practical_probe/46494872563` (cosmos, ngc4522, plane_l30_bm2; NED는 0.4.11 답) | base, fixed, ambig, lowlat, specz, n36(NED만 N36.1), bundle(N36.1 NED) | 1차 라벨 변화, 상호작용 |
+| 깊은 COSMOS 26(블라인드) | `v2_bundle_2_64_deep.yml` | validation-data `deep_cosmos1`, `deep_cosmos2` | base, bundle_2_64, bundle_2_64_alllat, fixed_only, same_nearest, surveys2_litkeep (`faint_cost.py`) | 결정표 깊은 COSMOS 열(1형 AGN 손실, 주장의 순도·재현율), 1차 라벨 변화, 상호작용, METRICS.md 연관 지표, 위치 잔차, 라벨 정확도 `exists`·`exists_both_near`와 McNemar |
+| 저위도 보정 169·확인 140 | `v2_bundle_2_64_lowlat.yml` | 이번에 한 번 수집(예전 결정표의 원자료는 보관되지 않았다) | base, bundle, fixed, same_nearest, surveys2_litkeep / 분광 포함 base_spec, bundle_spec, surveys2_litkeep_spec | `combos_table.py`(표본 퀘이사 QSO, 표본 아닌 QSO 라벨 밀도, 위치 짝 교환), `spectro_held.py`, 상호작용 |
+| 세트 B A/B | `experiment-ab-fields.yml` (experiment `bundle_2_64`, variants `pre264 base`) | 세트 B 영역을 한 번 수집 | pre264, base(= 묶음) | 정확도, McNemar (`compare_ab_fields.py`) |
+
+- `V2_SPEC_Z`와 NED는 블라인드 원자료(분광·문헌 제외)에서는 효과가 없다. 그래서 깊은 COSMOS·저위도 블라인드 팔에는 그 스위치 팔이 없다. 실사용 3곳에서만 보인다.
+- **상호작용의 정의**(`compare_arms.py`): `only_bundle` = 묶음이 바꾸고 어느 단일 팔도 바꾸지 않은 천체, `only_singles` = 어떤 단일 팔이 바꾸고 묶음은 바꾸지 않은 천체, `disagree` = 단일 팔 하나만 바꾸고 묶음도 바꿨는데 라벨이 다른 천체. 짝은 위치로 짓는다(서로 가장 가까운 0.3″).
+- 이 셋이 0이 아니면 그 천체를 열어 원인을 적는다. 설명되지 않는 상호작용이 있으면 멈추고 보고한다(검토 세션 지시).
+- 실행 시각(`times.txt`)과 Gaia 출처(저위도 `gaia_source.txt`)를 남긴다. Gaia ESA 복귀(12-02)·12-03 기준선과 섞이지 않게 하기 위해서다. 각 비교의 두 팔은 같은 원자료를 쓰므로 Gaia 출처가 팔 사이 차이를 만들지는 않는다.
+
+## 결과
+
+각 실행이 `<부분>_<run id>/`에 결과를 커밋한다. 해석은 `v2/WORK_REPORT_2026-12-01_bundle.md`에 적는다.
