@@ -1,0 +1,15 @@
+task,arm,variant,quantity,old,new,differs
+rless_confirm,A_rless,ki_pzq,objects (label_changes_total),85289,85334,True
+rless_confirm,A_rless,ki_pzq,changed (label_changes_total),6093,6095,True
+rless_confirm,A_rless,ki_pzq,QSO labels of the candidate,582,583,True
+rless_confirm,B_control,ki_pzq,objects (label_changes_total),111217,111236,True
+rless_confirm,B_control,ki_pzq,changed (label_changes_total),42,42,False
+rless_confirm,B_control,ki_pzq,QSO labels of the candidate,414,414,False
+rless_density,A_rless,ki_pzq,changed_vs_default,9753,9738,True
+rless_density,A_rless,ki_pzq,qso_labels,856,856,False
+rless_density,A_rless,ki_pzq,qso_lost,3928,3928,False
+rless_density,A_rless,ki_pzq,qso_z_lt_limit,673,673,False
+rless_density,B_control,ki_pzq,changed_vs_default,59,56,True
+rless_density,B_control,ki_pzq,qso_labels,420,420,False
+rless_density,B_control,ki_pzq,qso_lost,32,32,False
+rless_density,B_control,ki_pzq,qso_z_lt_limit,201,201,False

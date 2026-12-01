@@ -22,6 +22,18 @@ the 46 QSO labels that ``surveys2`` leaves are such rows); at |b| > 45 deg none 
                      (``qso_options.r_mag`` and ``faint_class_prior.r_magnitude``).  An empirical stand-in (r - z ~ 0.3-1 for most faint sources): there is no literature on quasar counts in z or W1.
   prior_z_qso        post hoc (2.62.22, after the first calibration table showed that ``prior_z`` also moves STAR / GALAXY labels): ``prior_z`` for the QSO magnitude prior only
   prior_z_sg         post hoc: ``prior_z`` for the faint star / galaxy number-count prior only
+  prior_zr           (task "do", after the calibration showed that ``prior_z`` leaves 7-24 % of the extended sources at z 21.5-22.7 without a GALAXY label: a z magnitude stands in for r as if r = z,
+                     but r is fainter than z by 0.8-1.2 mag for the objects of the control bricks) ``prior_z`` for both priors with r = band + (r - band) of the control bricks: the first detected band of
+                     z, i, g, plus the median colour of the objects of the same Legacy Surveys type group (``STAND_IN_OFFSETS``, measured by ``benchmark/lowlat_qso/stand_in_offsets.py`` on the 120
+                     control cones of the calibration sample, colours only).  Replaces ``prior_z`` where both are set.
+  rchain_clean       (task "do") the r magnitude of ``qso_options.r_mag`` is read the way its comment says: every candidate of the chain (Legacy Surveys r, Pan-STARRS1 r, SDSS r, Gaia G)
+                     must be a magnitude (5 < m < 30) before it is taken, and the SDSS column is ``std_mag__sdss_r``.  Default: the raw Pan-STARRS1 column's missing-value code -999 counts as a
+                     measurement and hides the survey, the Gaia G and the ``prior_z`` stand-in behind it, and the SDSS column name matches no column (measured:
+                     ``benchmark/lowlat_qso/results_2026-11-30_rless_cause``).
+  hold_rless         (task "do") the simple prescription: a QSO label needs an r-band measurement (the clean chain above, or a Legacy Surveys r that was observed); an object without one is UNKNOWN
+                     (LOW_CONFIDENCE, secondary reading QSO with the reason, column ``lowlat_qso_hold``) unless its class is a spectrum or a NED / SIMBAD physical type.  Where there is no r the
+                     magnitude prior of the QSO odds is 1 (no suppression); the label then rests on colours that were built with r (Chaussidon et al. 2023: 16.5 < r < 23 and grzW1W2).
+  hold_rless_ls      the same for the rows of the Legacy Surveys only (the objects of the DR10 gaps without r imaging); objects without a Legacy Surveys row are left to the other rules
   zonly_independent  a Legacy Surveys row with no g, r, i observation (z only) is not an independent optical detection: (a) ``lowlat_qso.n_surveys`` does not count it, and (b) the
                      2.55.0 gate of ``detection_quality.flag_ls_z_only`` also holds a z-only row whose r was NOT OBSERVED (``flux_ivar_r = 0``; the gate had asked for ``flux_ivar_r > 0``) and
                      that no survey but Legacy Surveys and AllWISE (whose W1, W2 are the same WISE imaging as the Legacy Surveys forced photometry) sees.
@@ -34,7 +46,7 @@ import os
 import numpy as np
 import pandas as pd
 
-OPTIONS = ("knn_optical", "knn_imaged", "knn_robserved", "prior_z", "prior_z_qso", "prior_z_sg", "zonly_independent")
+OPTIONS = ("knn_optical", "knn_imaged", "knn_robserved", "prior_z", "prior_z_qso", "prior_z_sg", "zonly_independent", "rchain_clean", "hold_rless", "hold_rless_ls", "prior_zr")
 LS = "desi_legacy_surveys_dr10__"
 LS_CATALOG = "DESI Legacy Surveys DR10"
 
@@ -57,6 +69,32 @@ def observed(df: pd.DataFrame, band: str) -> np.ndarray:
     iv = _col(df, f"{LS}flux_ivar_{band}")
     with np.errstate(invalid="ignore"):
         return np.isfinite(iv) & (iv > 0)
+
+
+# median (r - b) of the objects of the 120 control cones of the calibration sample that have r and b detected, b in the window of ``stand_in_offsets.WINDOW``; by Legacy Surveys type group
+# (extended = REX, EXP, DEV, SER; PSF; all = every other type and rows without a type).  benchmark/lowlat_qso/results_2026-11-30_rless_cause/stand_in_offsets.csv
+STAND_IN_OFFSETS = {
+    "z": {"extended": 0.839, "PSF": 1.208, "all": 0.928},
+    "i": {"extended": 0.509, "PSF": 0.819, "all": 0.578},
+    "g": {"extended": -0.712, "PSF": -1.197, "all": -0.797},
+}
+EXTENDED_TYPES = ("REX", "EXP", "DEV", "SER")
+
+
+def stand_in_r(df: pd.DataFrame) -> np.ndarray:
+    """The r magnitude a row without r would have: its first detected band of z, i, g (dereddened AB) plus the median r - band colour of its type group; NaN where none of the three is detected."""
+    n = len(df)
+    typ = df[f"{LS}type"].astype(str).str.strip().str.upper().to_numpy() if f"{LS}type" in df else np.full(n, "")
+    group = np.where(np.isin(typ, EXTENDED_TYPES), "extended", np.where(typ == "PSF", "PSF", "all"))
+    out = np.full(n, np.nan)
+    for b in ("z", "i", "g"):
+        f, t = _col(df, f"{LS}flux_{b}"), _col(df, f"{LS}mw_transmission_{b}")
+        t = np.where(np.isfinite(t) & (t > 0), t, 1.0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            m = np.where(f > 0, 22.5 - 2.5 * np.log10(f / t), np.nan)
+        off = np.array([STAND_IN_OFFSETS[b][g] for g in group])
+        out = np.where(np.isfinite(out), out, m + off)
+    return out
 
 
 def optical_observed(df: pd.DataFrame) -> np.ndarray:

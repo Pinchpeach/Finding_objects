@@ -1,0 +1,5 @@
+variant,arm,qso_labels,per_deg2,basis_evidence,evidence_class_qso,qmag_is_1,r_observed,extended,rex,psf,median_w1_w2_vega,median_w1_w2_ab,w1_w2_missing,w1_w2_vega_ge_0p8_stern_of_measured,median_z,cknn_voter,cknn_qso_ge_0p5
+default,A_rless,7837,4677,1.0,1.0,0.9774,0.0098,0.7604,0.6243,0.2299,0.754,0.114,0.0063,0.4524,21.98,0.8889,0.6413
+default,B_control,880,525,1.0,1.0,0.6364,0.8864,0.2943,0.2602,0.6511,1.039,0.378,0.1784,0.7607,22.53,0.6932,0.6216
+candidate,A_rless,1439,859,1.0,0.9979,0.7158,0.0535,0.7081,0.5149,0.2391,0.765,0.099,0.0125,0.4687,21.32,0.7088,0.5149
+candidate,B_control,834,498,1.0,1.0,0.6139,0.9353,0.2662,0.2398,0.6763,1.055,0.388,0.1882,0.7799,22.65,0.6787,0.6103

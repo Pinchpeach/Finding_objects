@@ -1,0 +1,5 @@
+task,arm,cones,objects,qso_default,qso_candidate,area_deg2
+rless_confirm,A_rless,60,85334,3054,583,0.838
+rless_confirm,B_control,60,111236,428,414,0.838
+rless_density,A_rless,60,87524,4783,856,0.838
+rless_density,B_control,60,129064,452,420,0.838
