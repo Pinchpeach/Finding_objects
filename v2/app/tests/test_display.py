@@ -615,7 +615,8 @@ def test_a_gaia_xp_spectrum_gets_expected_lines_for_a_star_and_none_for_anything
 def test_the_gaia_fallback_needs_the_flux_columns_that_the_vizier_copy_of_gaia_does_not_give():
     """Found in the review of 2.65.0: the colour chain says LS -> PS1 -> SDSS -> Gaia, but with the columns the results have when Gaia came from the VizieR copy (magnitudes
     only: ``std_mag_gaia__bp/g/rp``, ``gaia_dr3__phot_*_mean_mag``, no ``*_mean_flux`` / ``_flux_error``; the stored Gaia raw tables of the real-use regions) the Gaia
-    band is never valid.  A star saturated in Legacy Surveys then has no colour.  With the flux columns (ESA archive; all 99 committed reference tables) it falls back to Gaia."""
+    band is never valid.  A star saturated in Legacy Surveys then has no colour.  With the flux columns (ESA archive: the 87 committed reference tables with a Gaia counterpart) it
+    falls back to Gaia.  (An earlier version of this text said "all 99": 11 of the 99 have no Gaia columns at all and 1 is a VizieR-copy table without the flux columns.)"""
     ls_saturated = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)  # Legacy Surveys g saturated (SATUR_G): no LS, PS1 or SDSS colour for this star
     vizier_columns = {"std_mag_gaia__bp": 11.3, "std_mag_gaia__g": 10.9, "std_mag_gaia__rp": 10.3, "gaia_dr3__phot_bp_mean_mag": 11.3, "gaia_dr3__phot_g_mean_mag": 10.9,
                       "gaia_dr3__phot_rp_mean_mag": 10.3, "gaia_dr3__bp_rp": 1.0, "gaia_dr3__phot_bp_rp_excess_factor": 1.2}

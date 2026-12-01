@@ -5,9 +5,12 @@ Method (``LITERATURE_DISPLAY.md`` has the sources and the alternatives that were
 1. Photometry: Legacy Surveys DR10 (g r i z) first, then Pan-STARRS1 (g r i z y), then SDSS (u g r i z), then Gaia (BP G RP); the first system that has BOTH
    the blue and the red band (g, r; BP, RP for Gaia) at S/N >= 5 and is not saturated.  A source saturated in Legacy Surveys (MASKBITS SATUR_G / R / Z / I)
    falls back to Gaia, as Pan-STARRS1 saturates at about the same brightness.  SDSS u is added as the blue end when it has S/N >= 5.  No such pair: no colour.
-   LIMIT (2026-12-01): the Gaia S/N needs the flux columns, which the results do not always have.  They are in the results when Gaia came from the ESA archive (all 99
-   committed reference tables) and NOT when the VizieR copy supplied Gaia (the collector's mapping carries magnitudes only; the stored Gaia raw tables of the real-use
-   regions are of that kind): there the Gaia fallback never applies, and a star saturated in Legacy Surveys that has no other usable system gets no colour (hollow glyph).
+   LIMIT (2026-12-01): the Gaia S/N needs the flux columns, which the results do not always have.  They are in the results when Gaia came from the ESA archive (TAP: 77
+   Gaia columns; every one of the 87 committed reference tables that has a Gaia counterpart) and NOT when the VizieR copy supplied Gaia (``gaia_base_query_status =
+   vizier_fallback``: 68 columns; the collector's mapping omits the 9 columns phot_{g,bp,rp}_mean_flux(_error), bp_g, g_rp and rv_nb_transits, so they are ABSENT, not empty;
+   the one committed reference table of that kind is GALAXY_ELLIPTICAL_J090259.20+061944.65, the other 11 of the 99 have no Gaia source in the field).  Where the VizieR copy
+   supplied Gaia the Gaia fallback never applies, and a star saturated in Legacy Surveys that has no other usable system gets no colour (hollow glyph).  While the ESA
+   archive is down every area is of that kind (the 60 areas of set C were all collected through the VizieR copy), so a real run then normally has no Gaia fallback.
 2. AB magnitude -> f_nu -> f_lambda = f_nu c / lambda_pivot^2 at the filter's pivot wavelength (SVO Filter Profile Service; Gaia: Riello et al. 2021 table 3).
 3. log f_lambda is carried between the bands by a monotone cubic (PCHIP; piecewise linear is an option) and extrapolated linearly (end segments) to 380-780 nm.  An object without u is
    flagged ``blue_extrapolated`` (the slope of its bluest two bands is continued to 380 nm).
