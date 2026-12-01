@@ -3,7 +3,8 @@
 
     python evaluate_position_rules.py bright --members DIR --out OUT [--label calibration]
     python evaluate_position_rules.py faint  --members DIR --truth-root ROOT --out OUT [--label calibration]
-    python evaluate_position_rules.py select --bright DIR --faint DIR --out OUT
+    python evaluate_position_rules.py select --bright DIR --faint DIR --out OUT [--metric M|U]
+    python evaluate_position_rules.py decide --bright DIR --faint DIR --out OUT
 
 ``bright`` (A1.2, the bright side M).  ``DIR`` holds the member tables of ``build_member_tables.py`` (one ``<region>.csv.gz`` per cone).  The test is that of ``validate_against_gaia.py`` (task "저"):
 the evaluable objects are the Stage 1 objects with exactly one Gaia DR3 row and at least one other member; the truth is the Gaia position (moved to the epoch of the chosen row by Gaia's proper
@@ -25,6 +26,9 @@ COSMOS2020 sources (``collect_deep_cosmos.py``).  The clean objects are those of
 to the WHOLE object (Gaia included - a Gaia row is the most accurate and wins whenever it is a member) and F = the share of the clean objects whose printed position lies more than 0.5'' from that
 source.  ``anchor`` here is the position of Stage 1 itself (Gaia included).  Written: ``faint_summary.csv`` (+ share beyond 0.3 / 1.0'', median, percentiles), ``faint_pair_vs_anchor.csv`` (region
 bootstrap, the regions are the fields), ``faint_by_imag.csv`` (F by HSC i bin: where a rule gains or loses), ``faint_by_catalogue.csv``, ``faint_residuals.csv.gz``.
+
+``decide`` (ADDENDUM 2, A2.3): the single confirmation.  Reads the pair tables of the confirmation (``bright_pair_vs_anchor.csv`` = M, ``bright_pair_vs_anchor_U.csv`` = U, ``faint_pair_vs_anchor.csv`` = F) and
+applies the three conditions to the rule D0: B-M upper bound <= +0.05 pp, B-U upper bound <= +0.05 pp, F upper bound <= -1.0 pp (the lines were fixed before any confirmation data was opened).  Written ``decision.json``.
 
 ``select`` (A1.3): the pre-registered selection, applied mechanically to the two summaries of the calibration.  A candidate is *eligible* when M_cal(c) <= M_cal(anchor) + 0.05 pp AND
 F(c) <= F(anchor) - 1.0 pp; the chosen one is the eligible with the smallest F, a tie (within 0.1 pp of the smallest) going to the simpler one (kind D before P, then the smaller sigma_mu);
@@ -58,6 +62,8 @@ SEED = 20261201
 BOOT = 4000
 BRIGHT_THRESHOLD, FAINT_THRESHOLD = 0.3, 0.5  # arcsec: the lines of M and F
 ELIGIBLE_BRIGHT_PP, ELIGIBLE_FAINT_PP, TIE_PP = 0.05, 1.0, 0.1  # A1.3
+B_M_UPPER, B_U_UPPER, F_UPPER = 0.05, 0.05, -1.0  # A2.3: the 95 % upper bounds of (D0 - anchor), percentage points, that make D0 an adoption candidate
+CONFIRMED_RULE = "D0"
 IBINS = [(-np.inf, 20.0, "i<20"), (20.0, 22.0, "20-22"), (22.0, 24.0, "22-24"), (24.0, 25.0, "24-25")]
 TRUTH_FILE = "J_ApJS_258_11_classic.csv.gz"
 
@@ -223,9 +229,20 @@ def select(bright: pd.DataFrame, faint: pd.DataFrame, metric: str = "M") -> tupl
     return t, dict(candidate=c.candidate, kind=c.kind, sigma_mu_mas_yr=float(c.sigma_mu), M_cal=float(c.M_cal), F_cal=float(c.F_cal), tie_set=list(near.candidate))
 
 
+def adoption(pair_m: pd.DataFrame, pair_u: pd.DataFrame, pair_f: pd.DataFrame, rule: str = CONFIRMED_RULE) -> dict:
+    """The three conditions of A2.3 for ``rule``, from the pair tables (percentage points, 95 % region bootstrap).  An interval that crosses a line fails it: the test is on the upper bound."""
+    out = {}
+    for key, tab, line in (("B-M", pair_m, B_M_UPPER), ("B-U", pair_u, B_U_UPPER), ("F", pair_f, F_UPPER)):
+        r = tab.set_index("variant").loc[rule]
+        out[key] = dict(point_pp=float(r.diff_vs_anchor_pp), lo95=float(r.lo95), hi95=float(r.hi95), upper_line_pp=line, passed=bool(r.hi95 <= line))
+    out["adoption_candidate"] = all(out[k]["passed"] for k in ("B-M", "B-U", "F"))
+    out["rule"] = rule
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["bright", "faint", "select"])
+    ap.add_argument("mode", choices=["bright", "faint", "select", "decide"])
     ap.add_argument("--members", type=Path)
     ap.add_argument("--truth-root", type=Path)
     ap.add_argument("--bright", type=Path)
@@ -236,6 +253,13 @@ def main() -> int:
     a = ap.parse_args()
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.mode == "decide":
+        dec = adoption(pd.read_csv(a.bright / "bright_pair_vs_anchor.csv"), pd.read_csv(a.bright / "bright_pair_vs_anchor_U.csv"), pd.read_csv(a.faint / "faint_pair_vs_anchor.csv"))
+        (a.out / "decision.json").write_text(json.dumps(dec, indent=1))
+        print(json.dumps(dec, indent=1))
+        RI.write(a.out, inputs=[a.bright / "bright_pair_vs_anchor.csv", a.bright / "bright_pair_vs_anchor_U.csv", a.faint / "faint_pair_vs_anchor.csv"], t0=t0,
+                 note="PREREG_BEST_POSITION ADDENDUM 2 A2.3: the single confirmation, the three conditions for the rule D0", extra={"decision": dec})
+        return 0
     if a.mode == "select":
         t, choice = select(pd.read_csv(a.bright / "bright_summary.csv"), pd.read_csv(a.faint / "faint_summary.csv"), a.metric)
         t.round(4).to_csv(a.out / "selection.csv", index=False)

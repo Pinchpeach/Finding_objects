@@ -116,3 +116,20 @@ def test_the_pair_table_can_compare_a_variant_with_another_variant_and_on_anothe
     pm = E.by_pm(d)
     assert pm[(pm.variant == "D0") & (pm.pm_bin == ">=50")].MU_gt_0p3_pct.iloc[0] == 100.0
     assert pm[(pm.variant == "P10") & (pm.pm_bin == ">=50")].MU_gt_0p3_pct.iloc[0] == 0.0
+
+
+def _pair(rule_point, lo, hi):
+    return pd.DataFrame(dict(variant=["anchor", "D0"], diff_vs_anchor_pp=[0.0, rule_point], lo95=[0.0, lo], hi95=[0.0, hi]))
+
+
+def test_the_adoption_conditions_of_addendum_2_are_on_the_upper_bounds_and_all_three_must_hold():
+    ok = E.adoption(_pair(0.014, -0.005, 0.035), _pair(0.005, -0.015, 0.026), _pair(-3.5, -3.9, -3.1))
+    assert ok["adoption_candidate"] and all(ok[k]["passed"] for k in ("B-M", "B-U", "F"))
+    # the point estimate is fine but the interval crosses the line: not a candidate
+    assert not E.adoption(_pair(0.02, -0.01, 0.051), _pair(0.005, -0.015, 0.026), _pair(-3.5, -3.9, -3.1))["B-M"]["passed"]
+    assert not E.adoption(_pair(0.014, -0.005, 0.035), _pair(0.03, 0.0, 0.0501), _pair(-3.5, -3.9, -3.1))["B-U"]["passed"]
+    # the faint side needs a real improvement: an interval that only excludes zero is not enough
+    weak = E.adoption(_pair(0.014, -0.005, 0.035), _pair(0.005, -0.015, 0.026), _pair(-0.8, -1.2, -0.4))
+    assert not weak["F"]["passed"] and not weak["adoption_candidate"]
+    # exactly on the line passes
+    assert E.adoption(_pair(0.0, -0.1, 0.05), _pair(0.0, -0.1, 0.05), _pair(-2.0, -3.0, -1.0))["adoption_candidate"]
