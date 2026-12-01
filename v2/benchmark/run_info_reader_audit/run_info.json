@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "commit": "ff0698d14a5ff6f4185a60595804666475e34bca",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T05:26:05Z",
+  "finished_utc": "2026-12-01T05:26:06Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "benchmark/run_info_reader_audit.py",
+    "--out",
+    "benchmark/run_info_reader_audit"
+  ],
+  "python": "3.13.18",
+  "note": "static audit of the committed run_info.json records of reader tools; reads no pipeline output",
+  "extra": {
+    "tools": {
+      "runner": 15,
+      "handled": 2,
+      "reader": 24
+    },
+    "records": 35
+  }
+}

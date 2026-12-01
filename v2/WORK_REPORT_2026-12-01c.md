@@ -62,3 +62,24 @@
 3. `rsn_post`는 로 때 결정대로 기본값 후보가 아니다. 표를 나눠도 대조 팔 비용이 절반 이하만 회복되므로(29 → 7 / 4) 그 결정을 바꿀 근거는 이번에 없다.
 3b. **후속 "보2"(기록만; 하지 않았다, 퍼의 위치 확인 표본과 섞지 않는다)**: (a) 26개 영역의 Chandra 노출 깊이를 공개 노출 지도에서 읽어 기록(워크플로로 받는다); (b) COSMOS에서 X선에 기댄 시험은 균일 깊이 영역으로 제한하거나 감도 곡선으로 보정; (c) 그 뒤에야 표에 대한 새 사전 등록. 이 순서 전에는 "기각"을 "정답 완전성 미확인" 단서와 함께 읽는다.
 4. 번호: 이 브랜치의 로·모·보는 병합 때 계획 세션이 번호를 고친다고 해서 CHANGELOG 행은 2.63.1·2.63.2·2.63.3(보, PATCH, 기본 꺼짐)으로 두었고 `VERSION`은 main의 2.64.0 그대로다.
+
+## 9. 다른 읽기 도구의 같은 오기록 점검 (계획 세션 요청: `run_info` effective of reader vs inputs)
+**이해한 것**: 보 때 `measure_rsn` 읽기 쪽이 `run_info.json`의 `effective`에 "입력을 만든 실행의 기본값"이 아니라 "도구를 돌린 프로세스의 기본값"을 적던 오류를 `stored_effective`로 고쳤다. 같은 오기록이 다른 읽기 전용 측정 도구에도 있는지 보라는 요청이다.
+
+**방법(정적, 파이프라인 재실행 없음)**: `benchmark/run_info_reader_audit.py`(규칙은 파일 맨 위 설명)가 `RI.write`/`RI.write_args`/`RI.RunInfo`를 호출하는 도구를 AST로 가려 (a) `effective=` 를 넘기면 `handled`, (b) `env=`를 넘기거나 subprocess로 파이프라인을 직접 시작하면 `runner`(자기 환경으로 만든 결과라 프로세스의 effective가 맞다), (c) 둘 다 아니고 분류기 출력 열(`primary_class` …)을 읽으면 `reader`로 나눈다. 결과 `benchmark/run_info_reader_audit/run_info_reader_audit.csv`(커밋된 깨끗한 상태에서 실행, `run_info.json` dirty=false).
+
+| 분류 | 도구 수 |
+|---|---|
+| `handled`(이미 `effective=` 전달) | 2 (`evaluate_bins`, `bootstrap_scores`) |
+| `runner`(자기 환경으로 실행) | 15 |
+| **`reader`(프로세스 기본값을 그대로 기록)** | **24** |
+
+`reader`가 커밋 저장소에 남긴 기록 35개의 판정(기록 자체가 보여주는 것만으로):
+* **`mismatch` 11개**: 입력 폴더·인자 이름이 기본값 아닌 설정(`fixed_same_nearest`, `sns2`, `surveys2`, `litkeep`)을 가리키는데 `effective`는 `legacy`(POSERR_UNITS=legacy, 나머지 스위치 없음)이고 기록에 `V2_*` 설정이 없다: `spectro_held` 6개(`held_{b,d}_fixed_same_nearest[_litkeep]`, 결과 폴더 2026-11-28 / 28b / 30), `real_use_counts` 3개, `label_changes` 2개(`lc_deep_litkeep`, `lc_real_litkeep`). 하나를 열어 확인했다(`held_b_fixed_same_nearest`): 입력은 `b_fixed_sn_base`·`b_fixed_sn_surveys2`인데 기록은 `legacy`, env는 `PYTHONHASHSEED`뿐이다.
+* **`multi_setting` 10개**: 설정이 다른 입력 여러 개(기본 팔 `run_base`와 묶음 팔)를 한 기록의 `effective` 하나(2.64.0 기본값)로 적는다: `compare_arms` 7개, `spectro_held` 2개(`bundle_2_64/`), `compare_by_members` 1개(`--a …/legacy --b …/fixed`). 기본 팔에는 이 값이 틀린 값이다.
+* **`no_evidence` 14개**: 기록이 `effective`와 모순되는 것을 보여주지 않는다. **맞다는 증명은 아니다**(입력 실행의 기록은 대부분 커밋되지 않은 scratch였다). 조사 한계: `run_info`의 탐침이 읽지 않는 스위치(`density`, `typed_close`, `lsbki`, 동점 순서 등)로 갈린 변형은 `effective`로 판단할 수 없어 어느 쪽으로도 세지 않았다.
+* 기록 35개 중 31개가 `dirty=true`(별개의 문제: 해시만으로 재현이 안 된다고 기록이 스스로 말한다).
+
+**영향**: **결과 표의 숫자에는 영향이 없다**(읽기 도구는 CSV만 읽는다). 틀리는 것은 출처 기록(provenance)이고, 위 기록들의 결과 폴더 README가 산문으로 설정을 쓴 곳에서는 사람이 알 수 있지만 기계가 읽는 `effective`로는 알 수 없다. 이미 쓴 기록을 지금 고쳐 쓰지는 않았다(입력 실행의 설정을 기록으로 증명할 수 없는 것이 많고, 소급해서 적으면 새 오기록이 된다).
+
+**왜 도구를 고치지 않았나 / 제안(미적용; 계획 세션 결정 요청)**: 읽기 도구 24개마다 `effective=`를 손으로 넘기게 하면 이 오류가 다시 생긴다(보 때와 같은 방식의 실수). 공용 도우미 쪽 해법이 맞다고 본다: `RI.write`가 입력 폴더에 `run_info.json`이 있으면 그 `commit·env·effective`를 `input_runs`로 함께 적고, 없으면 `input_runs: unknown`으로 적고, 읽는 쪽의 `effective`에는 `effective_scope: "this process"` 표시를 붙인다(덧붙이는 변경이라 기존 기록과 호환). 대안(도구마다 `effective=` 전달)은 위 이유로 버렸다. 이 변경은 모든 측정 도구의 기록 형식에 닿으므로 보·표시 작업과 섞지 않았다.
