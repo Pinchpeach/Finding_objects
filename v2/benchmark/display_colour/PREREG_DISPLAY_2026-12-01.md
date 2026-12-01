@@ -106,3 +106,43 @@ M1·M3·M4는 **한 번** 실행한다. 도구 오류로 다시 돌려야 하면
 
 ### 6. 이미 본 것 (추가)
 `--dev` 실행(M1 5개·M3 4개·M4 3개 후보, 개수만 출력). 본 것: 래퍼가 동작하고 호스트별 최소 간격이 3.0 s였다. 측정값(ΔE, 지연, 선 위치)은 보지 않았다.
+
+## ADDENDUM 2 (2026-12-01; 평가 세션의 결정 3에 따라; **새 표본의 어떤 스펙트럼도 요청하기 전에** 커밋·푸시) — Gaia XP 재시험
+**배경**: M3에서 Gaia XP는 17/20 = 85 %로 R4(≥ 90 %)에 **미달**했다. 사후 진단: 실패 3건 중 2건은 Gaia가 XP 스펙트럼을 발행하지 않은 천체(`has_xp_sampled = 0`, G = 14.95와 12.69), 1건은 프록시 오류였다(두 번째 요청에서는 받아졌다). 원 표본은 `reference_objects`에 식별자가 있는 별이라 XP가 없는 천체가 섞였다.
+
+### 1. 무엇이 그대로인가
+**R4의 Gaia XP 미달 판정과 85 % 기록은 바꾸지 않는다.** 사후 진단은 판정을 바꾸는 데 쓰지 않는다(위 §4의 "측정 뒤에 규칙을 바꾸지 않는다"). 아래 재시험은 별개의 새 사전 등록 측정이다. XP는 표시 전용이라 앱에서 끄지 않고 "(experimental)" 표시를 붙인다(코드 변경은 이 ADDENDUM 뒤 커밋).
+
+### 2. 새 표본 (측정 전에 고정, 선택에 쓴 것은 아카이브의 플래그뿐)
+* **고르는 방법** (`select_xp_sample.py`, 질의문은 파일 안 `QUERY`): ARI TAP 질의 한 번 — `SELECT TOP 200 source_id, phot_g_mean_mag, has_xp_sampled, random_index FROM gaiadr3.gaia_source WHERE random_index < 5000000 AND phot_g_mean_mag >= 8 AND phot_g_mean_mag < 15 ORDER BY random_index`. 이 아카이브의 ADQL 해석기는 `has_xp_sampled = 1`(boolean과 정수 비교 오류)과 `= TRUE`(문법 오류)를 받지 않아서 플래그는 열로 받아 **로컬에서** 1인 것만 남긴다. 그다음 M3 표본의 Gaia XP 20개(`results_container/m3/services_fetch.csv`)를 빼고, 남은 것의 **앞 20개**(`random_index` 오름차순)가 표본이다. 20개가 안 남으면 규칙을 넓히지 않고 멈춘다.
+* **결과**(질의 200행, 플래그 1이 179행, M3 표본과 겹침 0): `xp2/sample_xp2.csv`, SHA-256 `1cbae4c06a1dffd30ce58ce338c041a8755ccfd905b7289eab1352986ac456f1`. 질의 응답 원본은 `xp2/selection_query_result.csv`, 실행 기록은 `xp2/run_info.json`(커밋 `07dbcc0`, dirty false).
+* **독립성**: 이 20개 천체의 스펙트럼 요청은 이 ADDENDUM 전에 한 번도 없었다(질의는 식별자·G·플래그·`random_index`만 돌려준다).
+
+### 3. 측정 M3b (`measure_services.py xp-sample`, 네트워크; 실행은 **검토 세션**이 병합 전 재현 실행 `v2_display_measure.yml`에서 한다; 작업 세션은 이 20개를 요청하지 않는다)
+```
+python v2/benchmark/display_colour/measure_services.py xp-sample --sample v2/benchmark/display_colour/xp2/sample_xp2.csv --out <결과> --cache <저장소 밖>
+```
+표본 순서대로 한 건씩 **클릭 경로**(`spectra.fetch`, 요청 한 번, 같은 호스트 사이 ≥ 3 s, 재시도 없음)로 받고, 성공 = 343점 스펙트럼이 돌아옴. 실패는 이유와 함께 센다(분류: 접속·시간 초과·HTTP / 아카이브가 플래그와 달리 표에 행이 없음 / 파싱). 같은 표본을 한 번 더 받아 캐시 시간도 잰다. 실제 HTTP 요청 시각의 증인(`http_gaps.csv`)도 M1·M3·M4와 같다.
+
+### 4. 규칙과 결과별 조치
+| 규칙 | 내용 |
+|---|---|
+| **R4b** (M3b) | **19/20 이상**(≥ 95 %)이면 합격 |
+| 합격하면 | 문서에 "원 표본은 선택 오류로 미달, `has_xp_sampled` 표본에서 통과"로 적는다(R4의 85 % 기록은 그대로 둔다) |
+| 미달하면 | 2.65.0에서 Gaia XP 출처를 앱에서 **숨긴다**(`spectra.HIDDEN_SERVICES`에 `gaia_xp`를 넣는 한 줄; 시험이 이 경로를 덮는다) |
+
+### 5. 앱 변경 (이 ADDENDUM 뒤 커밋; M3b가 이 코드를 잰다)
+클릭할 때 **`has_xp_sampled`를 함께 조회**한다: 한 요청에서 `gaia_source`와 `xp_sampled_mean_spectrum`을 LEFT OUTER JOIN한다(ARI에서 되는 것을 확인했다). 실패 메시지는 가정이 아니라 그 조회 결과로 말한다: 플래그 0 → "Gaia DR3 did not publish an XP spectrum for this source (has_xp_sampled = false)", 플래그 1인데 표에 행이 없음 → 그렇게 말한다(아카이브 불일치), 행 자체가 없음 → "Gaia DR3 source not found in this archive". 서비스 이름 표시에 "(experimental)"을 붙인다.
+
+### 6. 예측 (측정 전)
+| # | 예측 |
+|---|---|
+| Q1 | R4b 통과(20/20 또는 19/20). 실패가 있다면 접속·프록시 오류이지 데이터 부재가 아니다 |
+| Q2 | 지연 중앙값 < 1.5 s(M3의 0.39 s보다 클 수 있다: LEFT JOIN이 `gaia_source`를 먼저 읽는다) |
+| Q3 | 이 질의 형태에서 실패 메시지의 분류(플래그 0)가 한 번도 나오지 않는다(표본이 플래그 1이라서) |
+
+### 7. 이미 본 것 (공개)
+* 선택 질의의 응답: 앞 200개 중 플래그 1이 179개(89.5 %). 이 비율이 M3의 3건 실패(2건 데이터 부재, 1건 프록시)와 같은 방향이다.
+* M3 실패 4건의 `gaia_source` 플래그 조회와, 프록시 오류 천체가 두 번째 요청에서 받아진 것.
+* 질의 형태 시험 3건(`ORDER BY`, `= 1` 오류, LEFT JOIN 한 건)은 위 4개 진단 천체와 임의의 `random_index < 100000` 행에서만 했다.
+* **개발 시험(`--dev`)은 이 20개를 쓰지 않고** 진단 천체 4개만 쓴다.

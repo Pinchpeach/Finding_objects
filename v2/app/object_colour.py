@@ -5,6 +5,9 @@ Method (``LITERATURE_DISPLAY.md`` has the sources and the alternatives that were
 1. Photometry: Legacy Surveys DR10 (g r i z) first, then Pan-STARRS1 (g r i z y), then SDSS (u g r i z), then Gaia (BP G RP); the first system that has BOTH
    the blue and the red band (g, r; BP, RP for Gaia) at S/N >= 5 and is not saturated.  A source saturated in Legacy Surveys (MASKBITS SATUR_G / R / Z / I)
    falls back to Gaia, as Pan-STARRS1 saturates at about the same brightness.  SDSS u is added as the blue end when it has S/N >= 5.  No such pair: no colour.
+   LIMIT (2026-12-01): the Gaia S/N needs the flux columns, which the results do not always have.  They are in the results when Gaia came from the ESA archive (all 99
+   committed reference tables) and NOT when the VizieR copy supplied Gaia (the collector's mapping carries magnitudes only; the stored Gaia raw tables of the real-use
+   regions are of that kind): there the Gaia fallback never applies, and a star saturated in Legacy Surveys that has no other usable system gets no colour (hollow glyph).
 2. AB magnitude -> f_nu -> f_lambda = f_nu c / lambda_pivot^2 at the filter's pivot wavelength (SVO Filter Profile Service; Gaia: Riello et al. 2021 table 3).
 3. log f_lambda is carried between the bands by a monotone cubic (PCHIP; piecewise linear is an option) and extrapolated linearly (end segments) to 380-780 nm.  An object without u is
    flagged ``blue_extrapolated`` (the slope of its bluest two bands is continued to 380 nm).
@@ -264,7 +267,9 @@ def _mag_block(df, system: str, names, ab_offset=None):
 
 
 def _gaia_block(df):
-    """Gaia BP, G, RP: Vega magnitudes of the harmonised table -> AB (Riello et al. 2021), S/N from the flux and its error."""
+    """Gaia BP, G, RP: Vega magnitudes of the harmonised table -> AB (Riello et al. 2021), S/N from the flux and its error.  Without the flux columns (the VizieR copy of Gaia
+    carries magnitudes only) no band is valid: the Gaia fallback never applies (see the module docstring; candidate for a later PATCH: the magnitudes with the C* criterion of
+    Riello et al. 2021 instead of an S/N)."""
     names = ("bp", "g", "rp")
     n = len(df)
     mag, val = np.full((n, 3), np.nan), np.zeros((n, 3), bool)

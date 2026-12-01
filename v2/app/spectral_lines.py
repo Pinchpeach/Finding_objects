@@ -84,9 +84,12 @@ def lines_for_class(cls: str, star_letter: str = "") -> pd.DataFrame:
 
 def marks_for(row, spectrum) -> list[LineMark]:
     """``LineMark`` list for ``spectrum`` of the object ``row``: positions from the spectrum's own redshift; measured (solid) or expected (dotted)."""
-    if spectrum is None or spectrum.z is None:
+    if spectrum is None:
         return []
     cls = str(row.get("primary_class", "UNKNOWN")) if hasattr(row, "get") else "UNKNOWN"
+    if spectrum.z is None and not (spectrum.service == "gaia_xp" and cls == "STAR"):
+        return []  # no redshift, no lines.  The exception: a STAR's Gaia XP spectrum has none, but its lines sit at their rest wavelength: a radial velocity of 100 km/s moves a line
+        # at 600 nm by 0.2 nm and the XP sampling is 2 nm.  Those lines are always "expected positions" (dotted), never detections (no catalogue fit exists for XP).
     out = []
     for r in lines_for_class(cls, _star_letter(row) if cls == "STAR" else "").itertuples():
         snr = catalogue_snr(row, spectrum.service, str(r.fit_key)) if r.kind in ("emission", "both") else None

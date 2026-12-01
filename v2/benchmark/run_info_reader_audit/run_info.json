@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "commit": "ff0698d14a5ff6f4185a60595804666475e34bca",
+  "commit": "4d7c87ff0f28a245d78e59fdc0af660efc50ca0d",
   "branch": "ccr-68f28268-l0opfu",
   "dirty": false,
   "dirty_files": 0,
@@ -23,8 +23,9 @@
     ],
     "LOWLAT_QSO_ABSB": 20.0
   },
-  "started_utc": "2026-12-01T05:26:05Z",
-  "finished_utc": "2026-12-01T05:26:06Z",
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T07:00:46Z",
+  "finished_utc": "2026-12-01T07:00:47Z",
   "status": "ok",
   "inputs": [],
   "argv": [
@@ -34,12 +35,13 @@
   ],
   "python": "3.13.18",
   "note": "static audit of the committed run_info.json records of reader tools; reads no pipeline output",
+  "input_runs": [],
   "extra": {
     "tools": {
       "runner": 15,
       "handled": 2,
-      "reader": 24
+      "reader": 23
     },
-    "records": 35
+    "records": 36
   }
 }

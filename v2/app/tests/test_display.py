@@ -521,8 +521,8 @@ def test_the_exact_identifiers_reach_the_requests(tmp_path):
     # the Gaia request asks for the exact source_id (no window)
     sent = {}
 
-    class Resp:
-        text = "source_id,phot_g_mean_mag,ra,dec,flux,flux_error\n"
+    class Resp:  # the source is in gaia_source, the archive says it has no XP spectrum
+        text = f"source_id,phot_g_mean_mag,ra,dec,has_xp_sampled,flux,flux_error\n{IDS['gaia_dr3__source_id']},12.5,1.0,2.0,0,,\n"
 
     def fake_call(session, service, method, url, pacer, **kw):
         sent.update(kw)
@@ -531,11 +531,12 @@ def test_the_exact_identifiers_reach_the_requests(tmp_path):
     old = spectra._call
     spectra._call = fake_call
     try:
-        with pytest.raises(spectra.SpectrumError, match="no sampled XP spectrum"):
+        with pytest.raises(spectra.SpectrumError, match="did not publish an XP spectrum"):
             spectra._fetch_gaia(refs["gaia_xp"], None, None)
     finally:
         spectra._call = old
     assert f"s.source_id = {IDS['gaia_dr3__source_id']}" in sent["data"]["QUERY"] and "BETWEEN" not in sent["data"]["QUERY"]
+    assert "LEFT OUTER JOIN" in sent["data"]["QUERY"] and "has_xp_sampled" in sent["data"]["QUERY"]  # the flag is asked for at the click
     app, panel, calls = _spec_panel(tmp_path, lambda r: _fake_spectrum("desi", 0.06))
     panel.set_object(df.iloc[0])
     panel.cmb_source.setCurrentIndex(panel.cmb_source.findText("DESI DR1", Qt_MatchStartsWith()))
@@ -574,3 +575,53 @@ def test_the_pchip_slopes_are_scipys_pchip_interpolator_inside_the_nodes():
         for i in range(5):
             ref = interp.PchipInterpolator(node[cols], logf[i, cols])(lam[ins]) if len(cols) > 2 else np.interp(lam[ins], node[cols], logf[i, cols])
             np.testing.assert_allclose(sub[i, ins], ref, atol=1e-9, rtol=0)
+
+
+def test_the_colour_help_and_the_readme_say_how_accurate_the_apparent_colour_is():
+    """Decision of the review session: the user is told that the colour is an approximation (M0 closure median 2.94 > JND 2.3; stars ~ 3, M stars ~ 8, galaxies ~ 10)."""
+    _qapp()
+    import qt_widgets
+
+    tip = qt_widgets.SkyView().cmb_colour.toolTip()
+    assert "approximation" in tip and "four filter magnitudes" in tip and "Delta E ~ 3" in tip and "M-type stars (~ 8)" in tip and "galaxies (~ 10)" in tip
+    readme = (Path(__file__).resolve().parents[3] / "README.md").read_text(encoding="utf-8")
+    assert "approximation built from four filter magnitudes" in readme and "about 8" in readme and "galaxies (about 10)" in readme
+
+
+def test_a_gaia_xp_spectrum_gets_expected_lines_for_a_star_and_none_for_anything_else(tmp_path):
+    """The XP spectrum has no redshift.  A STAR's lines sit at their rest wavelength (100 km/s moves a line at 600 nm by 0.2 nm, the XP sampling is 2 nm), so they are drawn,
+    always as expected positions and never as detections.  Any other class: no line, and the text says why.  Before this the note claimed \"lines are positions only\" and none was drawn."""
+    xp = type("S", (), {"service": "gaia_xp", "z": None})()
+    star = pd.Series({"primary_class": "STAR", "subclass_code": "STAR:G:V"})
+    marks = sl.marks_for(star, xp)
+    assert marks and all(m.status == "expected" and m.snr is None for m in marks)
+    assert {"Hα", "Ca II K"} <= {m.label for m in marks}
+    for cls in ("GALAXY", "QSO", "UNKNOWN"):
+        assert sl.marks_for(pd.Series({"primary_class": cls}), xp) == []
+    assert sl.marks_for(star, type("S", (), {"service": "sdss", "z": None})()) == []  # no other survey's spectrum without a redshift gets lines
+    ident = {"gaia_dr3__source_id": "4400000000000", "gaia_dr3__phot_g_mean_mag": 12.0}
+    for cls, text, n_marks in (("STAR", "expected positions only, not detections", True), ("GALAXY", "no redshift: no lines are marked", False)):
+        app, panel, calls = _spec_panel(tmp_path, lambda ref: _fake_spectrum("gaia_xp", None))
+        panel._lines_for = sl.marks_for
+        panel.set_object(pd.Series({"primary_class": cls, "subclass_code": "STAR:G:V" if cls == "STAR" else "", **ident}))
+        panel._start()
+        _wait(app, panel, calls)
+        assert text in panel.lbl_info.text() and "lines are positions only" not in panel.lbl_info.text()
+        assert bool(panel.view.lines) is n_marks and panel.view.spec.z is None
+        panel.deleteLater()
+        app.processEvents()
+
+
+def test_the_gaia_fallback_needs_the_flux_columns_that_the_vizier_copy_of_gaia_does_not_give():
+    """Found in the review of 2.65.0: the colour chain says LS -> PS1 -> SDSS -> Gaia, but with the columns the results have when Gaia came from the VizieR copy (magnitudes
+    only: ``std_mag_gaia__bp/g/rp``, ``gaia_dr3__phot_*_mean_mag``, no ``*_mean_flux`` / ``_flux_error``; the stored Gaia raw tables of the real-use regions) the Gaia
+    band is never valid.  A star saturated in Legacy Surveys then has no colour.  With the flux columns (ESA archive; all 99 committed reference tables) it falls back to Gaia."""
+    ls_saturated = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)  # Legacy Surveys g saturated (SATUR_G): no LS, PS1 or SDSS colour for this star
+    vizier_columns = {"std_mag_gaia__bp": 11.3, "std_mag_gaia__g": 10.9, "std_mag_gaia__rp": 10.3, "gaia_dr3__phot_bp_mean_mag": 11.3, "gaia_dr3__phot_g_mean_mag": 10.9,
+                      "gaia_dr3__phot_rp_mean_mag": 10.3, "gaia_dr3__bp_rp": 1.0, "gaia_dr3__phot_bp_rp_excess_factor": 1.2}
+    esa_columns = dict(vizier_columns, gaia_dr3__phot_bp_mean_flux=2.0e5, gaia_dr3__phot_bp_mean_flux_error=200.0, gaia_dr3__phot_g_mean_flux=6.0e5, gaia_dr3__phot_g_mean_flux_error=300.0,
+                       gaia_dr3__phot_rp_mean_flux=5.0e5, gaia_dr3__phot_rp_mean_flux_error=300.0)
+    res = oc.apparent_colours(_frame([dict(ls_saturated, **vizier_columns), dict(ls_saturated, **esa_columns)]))
+    assert list(res.ok) == [False, True]  # the same star: no colour without the flux columns, a colour from Gaia with them
+    assert list(res.system) == ["", "gaia"]
+    assert "no usable" in res.describe(0).lower() or "no colour" in res.describe(0).lower()

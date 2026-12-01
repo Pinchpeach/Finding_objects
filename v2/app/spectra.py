@@ -28,7 +28,9 @@ TIMEOUT_S = 30.0  # one request, connect + read
 MIN_INTERVAL_S = 3.0  # between two requests to the same service (the collectors' courtesy: Get_data/throttle.py pauses 3-5 s)
 G_XP_LIMIT = 15.0  # Gaia DR3 XP sampled spectra exist for G < 15 (De Angeli et al. 2023)
 SERVICES = ("sdss", "desi", "lamost", "gaia_xp")
-SERVICE_LABEL = {"sdss": "SDSS", "desi": "DESI DR1", "lamost": "LAMOST", "gaia_xp": "Gaia XP (sampled)"}
+SERVICE_LABEL = {"sdss": "SDSS", "desi": "DESI DR1", "lamost": "LAMOST", "gaia_xp": "Gaia XP (sampled, experimental)"}
+# Services that are not offered at all (empty = all offered).  Decision of ADDENDUM 2 of PREREG_DISPLAY: if the re-test of Gaia XP misses its line, "gaia_xp" goes in here.
+HIDDEN_SERVICES: frozenset = frozenset()
 
 
 class SpectrumError(Exception):
@@ -158,7 +160,7 @@ def refs_for_row(row) -> list[SpectrumRef]:
     g = _float(_get(row, "gaia_dr3__phot_g_mean_mag", "phot_g_mean_mag"))
     if src is not None and g is not None and g < G_XP_LIMIT:
         refs.append(SpectrumRef("gaia_xp", f"{src}", (("source_id", src),), None, "", f"Gaia DR3 {src} (G = {g:.2f})"))
-    return refs
+    return [r for r in refs if r.service not in HIDDEN_SERVICES]
 
 
 # ------------------------------------------------------------------------------------------------------------------------ cache
@@ -389,14 +391,22 @@ def parse_desi_records(records: list[dict], ref: "SpectrumRef") -> Spectrum:
 
 
 def parse_gaia_xp_csv(text: str, ref: "SpectrumRef") -> Spectrum:
-    """ARI TAP answer (source_id, phot_g_mean_mag, ra, dec, flux, flux_error; the arrays in {...}) for the exact source_id.  Sanity check: the row's position and magnitude."""
+    """ARI TAP answer (source_id, phot_g_mean_mag, ra, dec, has_xp_sampled, flux, flux_error; the arrays in {...}) for the exact source_id.  The reason of a missing spectrum is what the
+    archive says at the moment of the click (``has_xp_sampled``), not an assumption about G."""
     import csv
     import io
 
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
-        raise SpectrumError("this Gaia source has no sampled XP spectrum in Gaia DR3 (they are published for G < 15 only, and not for every source brighter than that)")
+        raise SpectrumError(f"Gaia DR3 source {ref.key} was not found in this archive (the ARI mirror of the Gaia archive)")
     r = rows[0]  # the exact source_id: one row
+    if (r.get("flux") or "").strip().lower() in ("", "null", "none"):  # a LEFT OUTER JOIN: the source is there, its XP spectrum row is not
+        flag = r.get("has_xp_sampled")
+        if flag is None:
+            raise SpectrumError("the archive returned no XP spectrum for this source (its answer carries no has_xp_sampled flag, so the reason is not known)")
+        if str(flag).strip().lower() in ("1", "t", "true"):
+            raise SpectrumError("the archive lists an XP spectrum for this source (has_xp_sampled = true) but its spectrum table returned none")
+        raise SpectrumError("Gaia DR3 did not publish an XP spectrum for this source (has_xp_sampled = false in the archive; this happens also for sources brighter than G = 15)")
     flux = np.array([float(x) for x in r["flux"].strip("{}").split(",")]) * W_M2_NM_TO_1E17_CGS_A
     err = np.array([float(x) for x in r["flux_error"].strip("{}").split(",")]) * W_M2_NM_TO_1E17_CGS_A
     if len(flux) != len(XP_WAVE_NM):
@@ -404,7 +414,7 @@ def parse_gaia_xp_csv(text: str, ref: "SpectrumRef") -> Spectrum:
     ivar = np.where(err > 0, 1.0 / np.where(err > 0, err, 1.0) ** 2, 0.0)
     return _spectrum(
         "gaia_xp", ref.key, XP_WAVE_NM * 10.0, flux, ivar, np.isfinite(flux) & (err > 0), None, "",
-        f"Gaia DR3 {int(r['source_id'])}: sampled XP spectrum (a smoothed reconstruction of the BP/RP spectrum, low resolution; wiggles are possible); no redshift, lines are positions only",
+        f"Gaia DR3 {int(r['source_id'])}: sampled XP spectrum (a smoothed reconstruction of the BP/RP spectrum, low resolution; wiggles are possible)",
     )
 
 
@@ -464,8 +474,8 @@ def _fetch_lamost(ref, session, pacer) -> Spectrum:
 def _fetch_gaia(ref, session, pacer) -> Spectrum:
     sid = int(ref.p()["source_id"])
     q = (
-        "SELECT s.source_id, s.phot_g_mean_mag, s.ra, s.dec, x.flux, x.flux_error FROM gaiadr3.xp_sampled_mean_spectrum AS x "
-        f"JOIN gaiadr3.gaia_source AS s USING (source_id) WHERE s.source_id = {sid}"
+        "SELECT s.source_id, s.phot_g_mean_mag, s.ra, s.dec, s.has_xp_sampled, x.flux, x.flux_error FROM gaiadr3.gaia_source AS s "
+        f"LEFT OUTER JOIN gaiadr3.xp_sampled_mean_spectrum AS x USING (source_id) WHERE s.source_id = {sid}"
     )
     r = _call(session, "gaia_xp", "POST", GAIA_XP_TAP, pacer, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": q})
     return parse_gaia_xp_csv(r.text, ref)

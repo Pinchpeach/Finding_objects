@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit of the committed ``run_info.json`` records of the tools that only READ the results of earlier pipeline runs (2026-12-01).
 
-    python run_info_reader_audit.py --out DIR            # writes DIR/run_info_reader_audit.csv and prints the counts
+    python run_info_reader_audit.py --out DIR            # writes DIR/run_info_reader_audit.csv and DIR/run_info_errata.csv (verdict mismatch or multi_setting) and prints the counts
 
 The problem (found in task 보, ``measure_rsn.stored_effective``): ``run_info.write`` records ``effective`` = what the code READS in the environment of the process that
 writes the record.  For a tool that starts the pipeline itself (subprocess with its own environment) that is what the result was made with.  A tool that only reads
@@ -39,6 +39,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_info as RI  # noqa: E402
 
+# Tools the static rule below calls readers because their source mentions a class column, but which read truth tables, reference tables or synthetic frames, NOT the output of an
+# earlier pipeline run: ``input_runs`` has nothing to say about them (2.65.2).
+NOT_RUN_READERS = frozenset({"measure_services", "paint_redraw"})
 CLASS_COLUMNS = re.compile(r"primary_class|secondary_class|p_qso|best_class|final_class")
 NON_DEFAULT = re.compile(r"fixed_same_nearest|fixed_sn|sns2|surveys2|litkeep|bundle_2_64|run_fixed|same_nearest")
 
@@ -107,7 +110,7 @@ def main() -> int:
         except Exception:
             continue
         stem = Path((rec.get("argv") or [""])[0]).stem
-        if kinds.get(stem) != "reader":
+        if kinds.get(stem) != "reader" or stem in NOT_RUN_READERS:
             continue
         eff = rec.get("effective") or {}
         rows.append(dict(record=p.relative_to(HERE.parent).as_posix(), tool=stem, commit=str(rec.get("commit"))[:7], dirty=rec.get("dirty"),
@@ -117,7 +120,8 @@ def main() -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "run_info_reader_audit.csv", index=False)
-    summary = {k: sum(1 for v in kinds.values() if v == k) for k in ("runner", "handled", "reader")}
+    df[df.verdict != "no_evidence"].to_csv(out / "run_info_errata.csv", index=False)  # the records whose verdict is mismatch or multi_setting (the errata list of 2.65.2)
+    summary = {k: sum(1 for n, v in kinds.items() if v == k and n not in NOT_RUN_READERS) for k in ("runner", "handled", "reader")}
     print("tools that write run_info and read classifier output or run pipelines:", summary)
     print("committed records written by readers:", len(df))
     print(df.verdict.value_counts().to_string() if len(df) else "none")

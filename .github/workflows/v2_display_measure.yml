@@ -6,6 +6,7 @@ name: v2 display (colour and spectrum) measurements
 #   M1 colour from photometry against the colour of the same SDSS spectrum   (network: SDSS SAS)
 #   M3 spectrum services SDSS / DESI (SPARCL) / LAMOST / Gaia XP (ARI)       (network)
 #   M4 position of the marked H-alpha line against the spectrum              (network: SDSS SAS)
+#   M3b Gaia XP on a NEW sample of 20 sources that have an XP spectrum (has_xp_sampled = 1; ADDENDUM 2, pass line 19/20)   (network: ARI TAP)
 # The first run of these tools was made in the work-session container (results in results_container/); this workflow is the second, independent run
 # on another network and machine, for the review session to run once before merge.  What has to AGREE between the two runs: the success rates of
 # M3, the line-position share of M4, the Delta E verdicts R1-R2 of M1 and the colour closure of M0.  Latencies (M3) and the speed (M2) are only a
@@ -65,6 +66,8 @@ jobs:
         run: python v2/benchmark/display_colour/measure_services.py services --out v2/benchmark/display_colour/results_actions/m3 --cache "$RUNNER_TEMP/spectra_cache_m3" --per-class 20
       - name: M4 H-alpha position (network)
         run: python v2/benchmark/display_colour/measure_services.py line-positions --out v2/benchmark/display_colour/results_actions/m4 --cache "$RUNNER_TEMP/spectra_cache_m4" --max-candidates 400 --target 100
+      - name: "M3b Gaia XP, new has_xp_sampled sample (ADDENDUM 2, R4b: 19 of 20)"
+        run: python v2/benchmark/display_colour/measure_services.py xp-sample --out v2/benchmark/display_colour/results_actions/m3b --cache "$RUNNER_TEMP/spectra_cache_m3b"
       - name: Commit the tables (no spectra)
         run: |
           set -e
