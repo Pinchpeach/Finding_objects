@@ -158,3 +158,36 @@ def test_a_cache_that_cannot_be_written_does_not_throw_away_the_fetched_spectrum
     ref = spectra.SpectrumRef("sdss", "k1", (("fiberid", 1), ("mjd", 2), ("plate", 3), ("specobjid", None)))
     got = spectra.fetch(ref, session=object(), pacer=spectra.Pacer(min_interval=0.0), use_cache=False)
     assert got is sp and "not cached (OSError)" in got.note
+
+
+def test_the_line_position_tool_records_a_run_with_no_measured_candidate(tmp_path, monkeypatch):
+    """M4 tool (``benchmark/display_colour/measure_services.py line-positions``): with no candidate measured (here none tried) it writes a zero-measurement summary and its
+    run record instead of stopping on the missing column (merge review of 2.65.0).  No request is made."""
+    import importlib.util
+    from types import SimpleNamespace
+
+    import spectra
+
+    p = Path(__file__).resolve().parents[2] / "benchmark" / "display_colour" / "measure_services.py"
+    spec = importlib.util.spec_from_file_location("measure_services_t", p)
+    ms = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ms)
+    out = tmp_path / "m4"
+    assert ms.run_lines(SimpleNamespace(out=out, dev=False, max_candidates=0, target=100), spectra) == 0
+    s = pd.read_csv(out / "line_positions_summary.csv")
+    assert int(s.candidates[0]) == 0 and int(s.measured[0]) == 0 and int(s.within_2_px[0]) == 0 and (out / "run_info.json").is_file()
+
+
+def test_the_speed_tool_keeps_the_prefixed_legacy_surveys_transmissions_of_a_real_frame(tmp_path):
+    """M2 tool: a results table names the LS dust transmissions ``desi_legacy_surveys_dr10__mw_transmission_*``; dropping them timed the uncorrected path as
+    "eye+extinction" (merge review of 2.65.0)."""
+    import importlib.util
+
+    p = Path(__file__).resolve().parents[2] / "benchmark" / "display_colour" / "speed_colour.py"
+    spec = importlib.util.spec_from_file_location("speed_colour_t", p)
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    cols = {"std_mag__ls_g": [18.0], "std_magerr__ls_g": [0.02], "desi_legacy_surveys_dr10__mw_transmission_g": [0.8], "desi_legacy_surveys_dr10__ra": [1.0]}
+    pd.DataFrame(cols).to_csv(tmp_path / "classified_objects.csv", index=False)
+    df = sc.real_frame(str(tmp_path / "*.csv"))
+    assert "desi_legacy_surveys_dr10__mw_transmission_g" in df.columns and "desi_legacy_surveys_dr10__ra" not in df.columns

@@ -140,3 +140,6 @@ eye 모드의 도움말과 README 앱 절에 "필터 측광 4점으로 만든 �
 
 ## 재현 실행 (검토 세션, GitHub 러너, 2026-12-01 07:13–08:02 UTC; 병합 때 더함)
 `../results_actions/README.md`: M0·M1·M4는 이 폴더와 같은 값이다(M1 `per_object.csv` 행 단위, M4 `line_positions.csv` 바이트 동일). M3는 일시적 접속 실패만 다르다: 러너는 SDSS 4건 `ConnectionError`(14초 구간), 이 폴더는 Gaia XP 1건 프록시 오류. 일시적이지 않은 실패는 두 실행 모두 XP가 발행되지 않은 같은 두 천체다. ADDENDUM 2의 Gaia XP 재시험(M3b, `has_xp_sampled = 1` 20개)은 **20/20, R4b 통과**. 위 R4의 Gaia XP 미달(17/20) 기록은 그대로 둔다.
+
+## 정정 (병합 검토, Codex PR #133)
+* **M2 실제 프레임의 "eye + 소광 보정" 0.364 s는 보정 없는 경로를 잰 값이다.** `speed_colour.real_frame`이 결과표의 LS 투과율 열(`desi_legacy_surveys_dr10__mw_transmission_*`, 접두어 붙음)을 버렸다. 그래서 `_ls_block`이 투과율을 받지 못했고 등급을 바꾸지 않았다. 합성 프레임의 행(0.477 s)은 접두어 없는 `mw_transmission_*`을 써서 보정 경로를 쟀다. 도구는 고쳤다(시험 고정). 실제 252,823행 프레임은 작업 세션 컨테이너에만 있어 다시 재지 않았다. **R3(eye 모드 < 0.5 s)의 판정에는 영향이 없다**: 판정은 eye 행으로 했다.
