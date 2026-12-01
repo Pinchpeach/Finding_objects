@@ -1,0 +1,9 @@
+interpolation,n,median,p90,max,sed_group
+linear,17,4.498,7.612,8.974,all
+pchip,17,2.936,5.074,5.46,all
+linear,12,4.598,7.8,8.974,black bodies
+pchip,12,3.41,5.181,5.46,black bodies
+linear,4,2.26,4.493,5.214,power laws
+pchip,4,1.989,3.106,3.463,power laws
+linear,1,6.541,6.541,6.541,break galaxy
+pchip,1,4.989,4.989,4.989,break galaxy
