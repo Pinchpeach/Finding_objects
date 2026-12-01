@@ -40,8 +40,22 @@ def test_options_parse_tokens_and_aliases_and_refuse_typos():
         spec_z.options("nde")
 
 
-def test_default_keeps_the_old_reading_of_ned_flags():
-    """Before 2.62.30: everything spectroscopic unless the flag contains PHOT or PZ (so PUN, UUN, S1L? all count)."""
+def test_unset_is_ned_warnings_since_2_64_and_empty_or_legacy_is_the_old_reading(monkeypatch):
+    """2.64.0 (approved bundle): an unset V2_SPEC_Z means ``ned,warnings``; ``simbad`` stays out (SIMBAD's redshift quality is
+    unverified); an empty value or ``legacy`` keeps the reading before 2.62.30."""
+    monkeypatch.delenv("V2_SPEC_Z", raising=False)
+    assert spec_z.options() == {"ned", "warnings"} and spec_z.DEFAULT == "ned,warnings"
+    assert not spec_z.ned_spectroscopic("PUN") and spec_z.ned_spectroscopic("SLS")
+    assert spec_z.row_spec_z({"sdss_dr18_spectroscopy__z": 0.5}) == (None, None)  # no zwarning: not a secure survey redshift
+    assert spec_z.row_spec_z({"sdss_dr18_spectroscopy__z": 0.5, "sdss_dr18_spectroscopy__zwarning": 0}) == (0.5, "SDSS")
+    for old in ("", "legacy"):
+        monkeypatch.setenv("V2_SPEC_Z", old)
+        assert spec_z.options() == frozenset() and spec_z.ned_spectroscopic("PUN")
+        assert spec_z.row_spec_z({"sdss_dr18_spectroscopy__z": 0.5}) == (0.5, "SDSS")
+
+
+def test_legacy_keeps_the_old_reading_of_ned_flags():
+    """Before 2.62.30 (2.64.0: ``legacy``): everything spectroscopic unless the flag contains PHOT or PZ (so PUN, UUN, S1L? all count)."""
     for f in SPECTROSCOPIC + NOT_SPECTROSCOPIC:
         assert spec_z.ned_spectroscopic(f, frozenset()), f
     assert not spec_z.ned_spectroscopic("PHOT", frozenset())

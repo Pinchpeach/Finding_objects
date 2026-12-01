@@ -130,10 +130,17 @@ def test_stage1_the_join_radius_moves_by_the_error_it_adds_not_by_orders_of_magn
     assert v0.object_id != p0.object_id
 
 
-def test_the_default_reading_is_legacy_until_the_documented_units_are_read():
-    """2.62.2: the merge keeps the 2.61.9 reading as the default (the units VizieR documents could not be read yet); ``fixed`` is the switch."""
-    env = {k: v for k, v in os.environ.items() if k != "V2_POSERR_UNITS"}
+def test_the_default_reading_is_fixed_since_2_64_and_legacy_stays_available():
+    """2.62.2 kept the 2.61.9 reading as the default until the units VizieR documents were read (UNITS.md section 1b: NVSS s, VLASS deg);
+    2.64.0 makes ``fixed`` the default (the approved bundle).  An empty value is the default too; ``legacy`` is the earlier reading."""
     code = "import association_model as am; print(am.POSERR_UNITS)"
-    r = subprocess.run([sys.executable, "-c", code], cwd=str(Path(am.__file__).parent), env=env, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    assert r.stdout.strip() == "legacy"
+
+    def read(value):
+        env = {k: v for k, v in os.environ.items() if k != "V2_POSERR_UNITS"}
+        if value is not None:
+            env["V2_POSERR_UNITS"] = value
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(Path(am.__file__).parent), env=env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return r.stdout.strip()
+
+    assert read(None) == "fixed" and read("") == "fixed" and read("legacy") == "legacy"

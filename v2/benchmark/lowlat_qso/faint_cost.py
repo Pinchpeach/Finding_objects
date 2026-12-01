@@ -23,6 +23,12 @@ and writes, against the first variant (``base``), by LS r bin and by the number 
   qso_labels_all_objects.csv  QSO labels of every object by r bin, base against variant
 
 Truth: Chandra type 1 misses non-X-ray quasars, so "false" claims are a lower bound of the contamination (as in faint_qso_candidates).
+
+2.64.0: the bundle made ``V2_POSERR_UNITS=fixed``, ``V2_ASSOC_AMBIG=same,nearest``, ``V2_LOWLAT_QSO=surveys2,lit_keep`` and
+``V2_SPEC_Z=ned,warnings`` the defaults.  Every variant below was measured against the defaults before that, so each now runs with
+``run_info.PRE_2_64`` underneath its own switches: ``base`` is still the base of the committed tables.  ``bundle_2_64`` is the 2.64.0
+default (``run_info.BUNDLE_2_64``) at its own latitude limit (20 deg: at |b| = 42 deg the low-latitude switches do not act), and
+``bundle_2_64_alllat`` the same with the limit lifted like the other variants.
 """
 
 from __future__ import annotations
@@ -75,12 +81,18 @@ ENV = {  # variant -> environment
     # the three switches together with the literature QSO exempt from the survey-count rule (V2_LOWLAT_QSO=lit_keep, 2.62.4; order of 2026-11-28, task b: surveys2 is on by default
     # in the combination, so not erasing a NED / SIMBAD QSO label is the explainable behaviour)
     "fixed_same_nearest_surveys2_litkeep": {"V2_POSERR_UNITS": "fixed", "V2_ASSOC_AMBIG": "same,nearest", "V2_LOWLAT_QSO": "surveys2,lit_keep"},
+    # 2.64.0: the approved bundle (= the defaults of 2.64.0), at its own latitude limit and with the limit lifted
+    "bundle_2_64": {},  # filled from run_info.BUNDLE_2_64 below
+    "bundle_2_64_alllat": {},
 }
 LIMIT_OFF = {"V2_LOWLAT_QSO_ABSB": "90"}  # the switches act at every latitude
+NATIVE_LIMIT = ("base", "bundle_2_64")  # variants that keep the default latitude limit
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # benchmark/: run_info
 import run_info as RI  # noqa: E402
+
+ENV["bundle_2_64"] = ENV["bundle_2_64_alllat"] = dict(RI.BUNDLE_2_64)
 
 
 def wilson(k, n):
@@ -92,11 +104,13 @@ def rname(lo, hi) -> str:
 
 
 def variant_env(v: str) -> dict:
-    """The environment the pipelines of variant ``v`` run in (the V2_* variables of the caller's shell are dropped except the cache ones)."""
+    """The environment the pipelines of variant ``v`` run in (the V2_* variables of the caller's shell are dropped except the cache ones;
+    the defaults before 2.64.0 underneath the variant's own switches, see the module docstring)."""
     env = {k: x for k, x in os.environ.items() if not k.startswith("V2_") or k in ("V2_CACHE", "V2_CACHE_DIR")}
     env.update({"PYTHONHASHSEED": "0", "V2_CACHE": "0"})
+    env.update(RI.PRE_2_64)
     env.update(ENV[v])
-    if v != "base":
+    if v not in NATIVE_LIMIT:
         env.update(LIMIT_OFF)
     return env
 

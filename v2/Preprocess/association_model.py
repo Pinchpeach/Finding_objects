@@ -100,39 +100,50 @@ DEFAULT_PROFILE = SurveyProfile(None, 0.6, None, 5.0)
 LS_RESOLVED_FLOOR_ARCSEC = 0.6
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Switches of the ambiguity study (2.61.7), all off by default: V2_ASSOC_AMBIG is a comma list of
+# Switches of the ambiguity study (2.61.7): V2_ASSOC_AMBIG is a comma list of
 #   profiles  SurveyProfiles and position errors for catalogues that fell to DEFAULT_PROFILE (0.6'') (this module)
 #   spectra   LAMOST and SDSS spectra are targets like the DESI ones (Stage 1)
 #   same      a detection is not ambiguous when its two best candidates are one object (Stage 1)
 #   nearest   ... or when the nearest candidate is clearly nearest (Stage 1)
 #   best      never ambiguous: join the best-scoring candidate, as Marrese et al. 2017/2019 do (reference only)
 # and ``all`` = profiles + spectra + same + nearest.  Unknown words raise: a typo must not look like a variant that did nothing.
+# 2.64.0 bundle (user approval relayed 2026-11-30): unset means AMBIG_DEFAULT = same,nearest (the association rules of the decision
+# table, benchmark/lowlat_qso/LOWLAT_QSO.md section 9; benchmark/association_truth/METRICS.md for what they change); ``none`` or an
+# empty value is the behaviour before 2.64.0 (no ambiguity fix).
 AMBIG_OPTIONS = frozenset({"profiles", "spectra", "same", "nearest", "best"})
+AMBIG_DEFAULT = "same,nearest"
+AMBIG_NONE = "none"
 
 
 def parse_ambig(text: str) -> frozenset:
     words = {w.strip().lower() for w in str(text or "").split(",") if w.strip()}
+    if AMBIG_NONE in words:
+        if len(words) > 1:
+            raise ValueError(f"V2_ASSOC_AMBIG: {AMBIG_NONE!r} cannot be combined with other options")
+        return frozenset()
     if "all" in words:
         words = (words - {"all"}) | {"profiles", "spectra", "same", "nearest"}
     bad = words - AMBIG_OPTIONS
     if bad:
-        raise ValueError(f"V2_ASSOC_AMBIG: unknown option(s) {sorted(bad)}; known: {sorted(AMBIG_OPTIONS)} and 'all'")
+        raise ValueError(f"V2_ASSOC_AMBIG: unknown option(s) {sorted(bad)}; known: {sorted(AMBIG_OPTIONS)}, 'all' and {AMBIG_NONE!r}")
     return frozenset(words)
 
 
-AMBIG_FIX = parse_ambig(os.environ.get("V2_ASSOC_AMBIG", ""))
+_ambig_env = os.environ.get("V2_ASSOC_AMBIG")
+AMBIG_FIX = parse_ambig(AMBIG_DEFAULT if _ambig_env is None else _ambig_env)
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Units of the catalogue position-error columns (2.62.0).  ``infer_poserr_arcsec`` used to read every ``e_RAJ2000`` / ``e_DEJ2000`` pair as
 # arcsec.  The stored rows show it is not (benchmark/position_errors/UNITS.md): VLASS e_RAJ2000 is in DEGREES (identical to its e_RAMdeg
 # column, 2e-5 -> 0.08'' after x3600), so a VLASS row had a position error of ~1e-4'' that only the 0.02'' pair floor held up; NVSS e_RAJ2000 is
 # in SECONDS OF TIME (e_RA x 15 cos(dec) / e_Dec = 0.99 for 47 rows, 0.067 read as arcsec), e_DEJ2000 in arcsec.  TGSS and LoTSS give arcsec.
-#   V2_POSERR_UNITS=fixed   the conversions below
-#   V2_POSERR_UNITS=legacy  (default, 2.62.2) the 2.61.9 reading (every e_RAJ2000 / e_DEJ2000 in arcsec)
-# The default stays legacy until the units VizieR documents for these columns are read (the evidence so far is the stored rows; the ReadMe could
-# not be reached: .github/workflows/v2_vizier_units.yml runs benchmark/position_errors/dump_vizier_units.py).  Making fixed the default changes
-# 27 primary labels of the 179 measured regions (WORK_REPORT_2026-11-27i.md; 28 before the comparison tool was corrected, 2.62.6), so it is a MINOR with a set C scoring of its own.
-POSERR_UNITS = os.environ.get("V2_POSERR_UNITS", "legacy").strip().lower()
+#   V2_POSERR_UNITS=fixed   the conversions below (default since 2.64.0, the bundle approved by the user on 2026-11-30)
+#   V2_POSERR_UNITS=legacy  (default 2.62.2 - 2.63.x) the 2.61.9 reading (every e_RAJ2000 / e_DEJ2000 in arcsec)
+# The default stayed legacy until the units VizieR documents for these columns were read: the column metadata of v2_vizier_units.yml (runs
+# 46087889093 and 46088138972, benchmark/position_errors/UNITS.md section 1b) gives NVSS e_RAJ2000 in s and VLASS e_RAJ2000 in deg, as the fix
+# reads them.  Making fixed the default changes 27 primary labels of the 179 measured regions (WORK_REPORT_2026-11-27i.md; 28 before the
+# comparison tool was corrected, 2.62.6); 2.64.0 makes it the default with the rest of the approved bundle, measured and scored on set C together.
+POSERR_UNITS = os.environ.get("V2_POSERR_UNITS", "fixed").strip().lower() or "fixed"
 if POSERR_UNITS not in ("fixed", "legacy"):
     raise ValueError(f"V2_POSERR_UNITS: unknown value {POSERR_UNITS!r}; known: 'fixed', 'legacy'")
 

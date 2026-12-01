@@ -45,16 +45,39 @@ def _run(tmp_path, s1, monkeypatch, fix=(), ls=(0.0, 0.2), other="SDSS DR18 Phot
 def test_parse_ambig():
     assert am.parse_ambig("") == frozenset()
     assert am.parse_ambig(None) == frozenset()
+    assert am.parse_ambig("none") == frozenset() and am.parse_ambig(" NONE ") == frozenset()  # 2.64.0: the behaviour before the bundle
+    with pytest.raises(ValueError, match="cannot be combined"):
+        am.parse_ambig("none,same")
     assert am.parse_ambig("all") == {"profiles", "spectra", "same", "nearest"}
     assert am.parse_ambig("same, best") == {"same", "best"}
     with pytest.raises(ValueError):
         am.parse_ambig("sam")  # a typo is an error, not a variant that did nothing
 
 
-def test_default_is_unchanged_and_writes_no_new_column(tmp_path, monkeypatch):
+def test_none_is_the_old_behaviour_and_writes_no_new_column(tmp_path, monkeypatch):
+    """``V2_ASSOC_AMBIG=none`` (2.64.0; the default before): the ambiguity stays and no column is added."""
     r, t = _run(tmp_path, _s1(), monkeypatch)
     assert r.association_status == "ambiguous_new"  # two Legacy Surveys fragments 0.2'' apart, the SDSS row between them
     assert "ambiguity_resolution" not in t.columns
+
+
+def test_the_default_is_same_nearest_since_2_64():
+    """2.64.0 (approved bundle): an unset V2_ASSOC_AMBIG means same,nearest; ``none`` or an empty value the behaviour before."""
+    import os
+    import subprocess
+
+    code = "import association_model as am; print(','.join(sorted(am.AMBIG_FIX)))"
+
+    def read(value):
+        env = {k: v for k, v in os.environ.items() if k != "V2_ASSOC_AMBIG"}
+        if value is not None:
+            env["V2_ASSOC_AMBIG"] = value
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(V2 / "Preprocess"), env=env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return r.stdout.strip()
+
+    assert read(None) == "nearest,same" and am.AMBIG_DEFAULT == "same,nearest"
+    assert read("none") == "" and read("") == "" and read("best") == "best"
 
 
 def test_same_object_joins_when_the_two_candidates_are_fragments_of_one_object(tmp_path, monkeypatch):

@@ -164,7 +164,7 @@ def harmonize(df: pd.DataFrame) -> pd.DataFrame:
     r14 = first.where(first > 0).fillna(nvss.where(nvss > 0))
     r14 = r14.fillna(lotss.where(lotss > 0) * (1400 / 144) ** ALPHA_RADIO)
     new["std_radio_1p4ghz_mjy"] = r14.fillna(vlass.where(vlass > 0) * (1400 / 3000) ** ALPHA_RADIO)
-    # Redshifts.  2.62.30: which ones count as spectroscopic is spec_z.py (switch V2_SPEC_Z; empty = as before)
+    # Redshifts.  2.62.30: which ones count as spectroscopic is spec_z.py (switch V2_SPEC_Z; 2.64.0 default ned,warnings, "legacy" = as before)
     spec_opts = _spec_z().options()
     sdss_ok, desi_ok = _spec_z().survey_ok_masks(df, spec_opts)
     zspec = pd.Series(np.nan, index=df.index, dtype=float)
