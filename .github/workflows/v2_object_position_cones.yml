@@ -93,6 +93,7 @@ jobs:
         run: |
           mkdir -p out && tar -C /tmp/cones/${{ matrix.name }} -czf out/${{ matrix.name }}.tar.gz .
           cp /tmp/cones/collection_state.json out/${{ matrix.name }}.collection_state.json
+          cp /tmp/cones/run_info.json out/${{ matrix.name }}.run_info.json
           ls -la out
       - uses: actions/upload-artifact@v4
         if: always()

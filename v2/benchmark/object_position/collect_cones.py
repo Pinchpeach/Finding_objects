@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
 sys.path.insert(0, str(V2 / "benchmark"))
 import collect_deep_cosmos as D  # noqa: E402  (the loader, the blind list and the Gaia-source check of the deep COSMOS collector)
+import run_info as RI  # noqa: E402
 
 RADIUS_ARCMIN = 3.0
 
@@ -61,6 +62,7 @@ def main() -> int:
     p.add_argument("--retries", type=int, default=2)
     p.add_argument("--require-gaia-tap", action="store_true", help="fail unless every cone's Gaia rows are the ESA archive's")
     a = p.parse_args()
+    t0 = RI.start()
     t = pd.read_csv(a.list)
     want = [n.strip() for n in a.names.split(",") if n.strip()] or list(t.name)
     unknown = [n for n in want if n not in set(t.name)]
@@ -73,10 +75,13 @@ def main() -> int:
         print(json.dumps(results[-1]), flush=True)
     (a.out / "collection_state.json").write_text(json.dumps(results, indent=1))
     copy = [r["field"] for r in results if r["gaia_source"] == "vizier_fallback"]
-    if a.require_gaia_tap and copy:
+    failed = any(r["key_failed"] for r in results)
+    rc = 2 if (a.require_gaia_tap and copy) else (1 if failed else 0)
+    if rc == 2:
         print(f"Gaia came from the VizieR copy in {len(copy)} cones: not a baseline collection (ESA archive down?)", flush=True)
-        return 2
-    return 1 if any(r["key_failed"] for r in results) else 0
+    RI.write(a.out, inputs=[a.list], t0=t0, status="ok" if rc == 0 else "failed", note="PREREG_BEST_POSITION part 1: the blind raw collection of the confirmation cones (collectors only)",
+             extra={"cones": len(results), "gaia_vizier_copy": copy, "key_failed": [r["field"] for r in results if r["key_failed"]], "require_gaia_tap": a.require_gaia_tap})
+    return rc
 
 
 if __name__ == "__main__":

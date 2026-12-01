@@ -30,6 +30,9 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
+sys.path.insert(0, str(V2 / "benchmark"))
+import run_info as RI  # noqa: E402
+
 AB_ZP_NMGY = 22.5
 
 # catalogue (Stage 1 name) -> list of (band, magnitude column, error column) in the order of preference
@@ -139,12 +142,14 @@ def main() -> int:
     ap.add_argument("--names", default="")
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
+    t0 = RI.start()
     names = [n for n in a.names.split(",") if n] or sorted(p.name for p in a.raw_root.iterdir() if (p / "raw").exists())
     a.out.mkdir(parents=True, exist_ok=True)
     jobs = [(a.raw_root / n, a.out) for n in names]
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:
         rows = list(ex.map(build_one, jobs))
     pd.DataFrame(rows).to_csv(a.out / "members_manifest.csv", index=False)
+    RI.write(a.out, inputs=[a.raw_root], t0=t0, note="PREREG_BEST_POSITION: Stage 1 tables with the magnitude and the signal-to-noise of every member row (offline)", extra={"cones": len(rows), "names": names, "jobs": a.jobs})
     print(f"{len(rows)} cones, {sum(r['rows'] for r in rows)} member rows, {sum(r['objects'] for r in rows)} objects -> {a.out}")
     return 0
 
