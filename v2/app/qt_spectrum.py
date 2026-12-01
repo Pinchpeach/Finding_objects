@@ -532,6 +532,16 @@ class SpectrumPanel(QWidget):
         if self._refs and self.view.spec is None and not self.blocked:
             self._timer.start()
 
+    def hideEvent(self, event):
+        """The tab was left: nothing is requested for a hidden panel (merge review of 2.65.0).  The pending debounce stops and queued work is invalidated;
+        a spectrum still on its way is dropped here (it lands in the cache) and ``showEvent`` asks again when the tab is shown."""
+        super().hideEvent(event)
+        if self._timer.isActive() or self.view.spec is None:
+            self._timer.stop()
+            self._rid += 1
+            if self._refs and self.view.spec is None:
+                self.view.set_message("Open this tab to load the spectrum.")
+
     # ------------------------------------------------------------------------------------------------------------ fetch
     def _start(self) -> None:
         if not self._refs:

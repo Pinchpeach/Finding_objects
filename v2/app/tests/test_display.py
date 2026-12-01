@@ -750,3 +750,22 @@ def test_the_offline_display_check_reads_the_line_list_and_fails_without_it(tmp_
             display_check.run()
     finally:
         sl.load_lines.cache_clear()
+
+
+def test_nothing_is_requested_for_a_spectrum_tab_that_was_left_before_the_debounce(tmp_path):
+    app, panel, calls = _spec_panel(tmp_path, lambda ref: _fake_spectrum())
+    row = pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 400, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15})
+    panel.show()
+    app.processEvents()
+    panel.set_object(row)  # shown: the debounce starts
+    assert panel._timer.isActive()
+    panel.hide()  # the user switches to another tab before it fires
+    app.processEvents()
+    assert not panel._timer.isActive()
+    _wait(app, panel, calls, timeout=panel.DEBOUNCE_MS / 1000 + 0.5)
+    assert calls == [] and "Open this tab" in panel.view.message
+    panel.show()  # back on the tab: asked again
+    app.processEvents()
+    assert panel._timer.isActive()
+    panel._timer.stop()
+    panel.deleteLater()

@@ -203,14 +203,19 @@ def _record_of(item) -> tuple[Path | None, str]:
     return None, ""
 
 
-def input_runs(inputs) -> list:
+def input_runs(inputs, exclude=None) -> list:
     """What the inputs of this run were made with (see the docstring: ``input_runs``).  Files without any record are left out (a CSV list is not a run), directories without one
-    are listed as unknown.  At most ``MAX_INPUT_RUNS`` entries."""
+    are listed as unknown.  At most ``MAX_INPUT_RUNS`` entries.  ``exclude``: the record being written now; an input that resolves to it is a file this run made in its own
+    output folder, not an earlier run's (merge review of 2.65.0: a re-run into an existing folder attributed its new sample to the previous record)."""
     out = []
+    excl = Path(exclude).resolve() if exclude is not None else None
     for item in inputs:
         if len(out) >= MAX_INPUT_RUNS:
             break
         rec, via = _record_of(item)
+        if rec is not None and excl is not None and Path(rec).resolve() == excl:
+            out.append(dict(path=str(item), run_info=None, note="made by this run in its own output folder"))
+            continue
         if rec is None:
             if Path(item).is_dir():
                 out.append(dict(path=str(item), run_info=None, note="no run_info.json in this folder: what it was made with is unknown"))
@@ -241,7 +246,7 @@ def write(out, inputs=(), t0: str | None = None, status: str = "ok", note: str =
     info = dict(schema=SCHEMA, **git_info(exclude=[Path(out), path]), env={k: full_env[k] for k in sorted(full_env) if k.startswith("V2_") or k in ENV_EXTRA},
                 effective=effective if effective is not None else effective_switches(full_env), effective_scope=scope, started_utc=t0 or now(),
                 finished_utc=None if status == "running" else now(), status=status, inputs=[describe_input(i, content) for i in inputs],
-                argv=sys.argv, python=platform.python_version(), note=note, input_runs=input_runs(inputs))  # fmt: skip
+                argv=sys.argv, python=platform.python_version(), note=note, input_runs=input_runs(inputs, exclude=path))  # fmt: skip
     if extra:
         info["extra"] = extra
     if path.exists():  # a directory that was written before: keep the earlier record when the setting differs (the files in it are then of more than one run)

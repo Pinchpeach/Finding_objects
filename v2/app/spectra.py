@@ -430,7 +430,10 @@ def fetch(ref: SpectrumRef, session=None, pacer: "Pacer | None" = None, use_cach
     pacer = pacer or PACER
     session = session or _session()
     sp = {"sdss": _fetch_sdss, "desi": _fetch_desi, "lamost": _fetch_lamost, "gaia_xp": _fetch_gaia}[ref.service](ref, session, pacer)
-    save_cache(sp)
+    try:
+        save_cache(sp)
+    except Exception as exc:  # the cache is best effort: a full disk or an unwritable folder must not throw away a spectrum already fetched (merge review of 2.65.0)
+        sp.note = (sp.note + f" · not cached ({type(exc).__name__})").strip(" ·")
     return sp
 
 

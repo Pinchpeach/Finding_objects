@@ -141,3 +141,20 @@ def test_gaia_xp_is_marked_experimental_and_can_be_hidden(monkeypatch):
     assert [r.service for r in spectra.refs_for_row(row)] == ["gaia_xp"]
     monkeypatch.setattr(spectra, "HIDDEN_SERVICES", frozenset({"gaia_xp"}))  # the ADDENDUM 2 fallback: one line
     assert spectra.refs_for_row(row) == []
+
+
+def test_a_cache_that_cannot_be_written_does_not_throw_away_the_fetched_spectrum(tmp_path, monkeypatch):
+    """A full disk or an unwritable cache folder: the spectrum that was fetched is still returned (merge review of 2.65.0)."""
+    import spectra
+
+    sp = spectra.Spectrum("sdss", "k1", np.linspace(4000, 5000, 10), np.ones(10), np.ones(10), np.ones(10, bool), 0.1, "SDSS pipeline", "a note")
+    monkeypatch.setenv("V2_CACHE_DIR", str(tmp_path))
+    monkeypatch.setitem(spectra.__dict__, "_fetch_sdss", lambda ref, session, pacer: sp)
+
+    def full(_sp):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(spectra, "save_cache", full)
+    ref = spectra.SpectrumRef("sdss", "k1", (("fiberid", 1), ("mjd", 2), ("plate", 3), ("specobjid", None)))
+    got = spectra.fetch(ref, session=object(), pacer=spectra.Pacer(min_interval=0.0), use_cache=False)
+    assert got is sp and "not cached (OSError)" in got.note
