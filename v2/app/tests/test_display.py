@@ -584,6 +584,7 @@ def test_the_colour_help_and_the_readme_say_how_accurate_the_apparent_colour_is(
 
     tip = qt_widgets.SkyView().cmb_colour.toolTip()
     assert "approximation" in tip and "four filter magnitudes" in tip and "Delta E ~ 3" in tip and "M-type stars (~ 8)" in tip and "galaxies (~ 10)" in tip
+    assert "p90 Delta E 10.5" in tip and "23 of 375" in tip and "gaia_colour/README.md" in tip  # the known limit of the Gaia colour and where it was measured
     readme = (Path(__file__).resolve().parents[3] / "README.md").read_text(encoding="utf-8")
     assert "approximation built from four filter magnitudes" in readme and "about 8" in readme and "galaxies (about 10)" in readme
 
