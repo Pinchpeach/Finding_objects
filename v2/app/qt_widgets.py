@@ -487,7 +487,9 @@ class SkyView(QWidget):
             "Class: the glyph colours of the classes (default).\n"
             "Apparent colour (eye): the colour a person would see, from the object's broad-band photometry (CIE 1931 -> sRGB;\n"
             "brightness is ignored, only the colour is shown). An approximation built from four filter magnitudes:\n"
-            "typical error for stars Delta E ~ 3 (barely visible), larger for M-type stars (~ 8) and galaxies (~ 10).\n"
+            "typical error for stars Delta E ~ 3 (barely visible), larger for M-type stars (~ 8) and galaxies (~ 10);\n"
+            "measured in a cloud container against SDSS spectra. Photometry: Legacy Surveys, Pan-STARRS1, SDSS. Gaia is used only\n"
+            "when the results carry its flux columns (not with the VizieR copy), so a bright, saturated star can have no colour (hollow glyph).\n"
             "Apparent colour (enhanced): g, r, z composite like the Legacy Surveys viewer; colours are exaggerated.\n"
             "Only the fill of the glyphs changes: the shapes still show the class."
         )

@@ -309,9 +309,9 @@ SIMBAD 유형은 SIMBAD `otypedef` 계층(`Classifier/reference/simbad_otypedef.
 - 실행 로그는 사용자별 **로그 파일 하나**에 쌓이고 View > Log 창에서 봅니다.
 - 배포: PyInstaller 폴더 빌드(Windows/macOS/Linux)를 GitHub Release에 올립니다.
 - **표시: 겉보기 색과 실제 스펙트럼(2.65.0; 표시 전용이고 분류 출력은 바이트 동일, 시험으로 고정)**:
-  - 하늘 지도의 `Colour by`: 기본은 클래스 색. `Apparent colour (eye)`는 측광(Legacy Surveys → PS1 → SDSS → Gaia, 쌍 S/N ≥ 5, 포화 없음)에서 log f_λ를 PCHIP 보간해 CIE 1931 2° → sRGB로(휘도 고정 0.40, 색역 밖은 부분 탈채도). 색을 못 만들면 추측하지 않고 속 빈 점선 글리프. `enhanced`는 Legacy Surveys 뷰어의 g r z 척도. 소광 보정은 기본 꺼짐.
+  - 하늘 지도의 `Colour by`: 기본은 클래스 색. `Apparent colour (eye)`는 측광(Legacy Surveys → PS1 → SDSS, 쌍 S/N ≥ 5, 포화 없음; **Gaia는 결과표에 Gaia 플럭스·플럭스 오차 열이 있을 때만 쓰인다: ESA 경로의 결과에는 있고 VizieR 사본으로 수집한 결과에는 없어서 그때는 Gaia 대체가 작동하지 않고, LS에서 포화된 밝은 별은 색이 없는 속 빈 글리프가 된다**)에서 log f_λ를 PCHIP 보간해 CIE 1931 2° → sRGB로(휘도 고정 0.40, 색역 밖은 부분 탈채도). 색을 못 만들면 추측하지 않고 속 빈 점선 글리프. `enhanced`는 Legacy Surveys 뷰어의 g r z 척도. 소광 보정은 기본 꺼짐.
   - 이 색은 측광 4점에서 재구성한 **근사**다(합성 SED 폐쇄 ΔE*ab 중앙값이 JND 2.3을 넘는다; `app/LITERATURE_DISPLAY.md`, `WORK_REPORT_2026-12-01_display.md`).
-  - `Spectrum` 탭: 천체를 고르면(검색 중에는 안 받는다) SDSS(SAS lite)·DESI DR1(SPARCL)·LAMOST DR5·Gaia XP(ARI TAP)의 실제 스펙트럼을 **한 번 클릭에 한 요청**, 같은 서비스에는 요청 사이 3 s 이상, 시간 제한 30 s, 배경 스레드로 받고 캐시한다(`V2_CACHE_DIR/spectra`, `V2_CACHE=0`이면 끔). 진공 파장 선 53개를 표시하되 **실선과 S/N은 서베이 카탈로그의 적합 S/N ≥ 3일 때만**, 그 외와 흡수선은 점선 "expected position"이다(앱은 선을 검출·측정하지 않는다).
+  - `Spectrum` 탭: 천체를 고르면(검색 중에는 안 받는다) SDSS(SAS lite)·DESI DR1(SPARCL)·LAMOST DR5·Gaia XP(ARI TAP)의 실제 스펙트럼을 **한 번 클릭에 한 요청**, 같은 서비스에는 요청 사이 3 s 이상, 시간 제한 30 s, 배경 스레드로 받고 캐시한다(`V2_CACHE_DIR/spectra`, `V2_CACHE=0`이면 끔). 진공 파장 선 53개를 표시하되(Gaia XP에는 적색이동이 없어 별은 정지 파장의 "예상 위치" 점선만, 별이 아니면 선 없음; XP는 experimental) **실선과 S/N은 서베이 카탈로그의 적합 S/N ≥ 3일 때만**, 그 외와 흡수선은 점선 "expected position"이다(앱은 선을 검출·측정하지 않는다).
 
 ## 10. 한계 (알고 있는 것)
 

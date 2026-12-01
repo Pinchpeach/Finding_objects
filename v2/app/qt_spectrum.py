@@ -267,7 +267,7 @@ class SpectrumView(QWidget):
 
         z = self.spec.z
         if z is None:
-            return
+            z = 0.0  # a star's Gaia XP spectrum (the only spectrum without a redshift that gets lines): rest wavelengths = observed ones
         shown = 1.0 if self.rest_frame else (1.0 + z)
         f = QFont(self.font())
         f.setPointSizeF(max(f.pointSizeF() - 2, 6.5))
@@ -546,6 +546,8 @@ class SpectrumPanel(QWidget):
         self.view.rest_frame = self.chk_rest.isChecked()
         self.view.set_spectrum(sp, marks)
         z = "" if sp.z is None else f"z = {sp.z:.5f} ({sp.z_source or 'survey'})"
+        if sp.z is None:  # what the user sees must say what the marks are
+            z = "low resolution (2 nm sampling): expected positions only, not detections" if marks else "no redshift: no lines are marked"
         self.lbl_info.setText("  ·  ".join(t for t in (self._spectra.SERVICE_LABEL.get(sp.service, sp.service), z, sp.note) if t))
 
     def _on_failed(self, rid: int, reason: str) -> None:

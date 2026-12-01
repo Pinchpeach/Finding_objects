@@ -414,7 +414,7 @@ def parse_gaia_xp_csv(text: str, ref: "SpectrumRef") -> Spectrum:
     ivar = np.where(err > 0, 1.0 / np.where(err > 0, err, 1.0) ** 2, 0.0)
     return _spectrum(
         "gaia_xp", ref.key, XP_WAVE_NM * 10.0, flux, ivar, np.isfinite(flux) & (err > 0), None, "",
-        f"Gaia DR3 {int(r['source_id'])}: sampled XP spectrum (a smoothed reconstruction of the BP/RP spectrum, low resolution; wiggles are possible); no redshift, lines are positions only",
+        f"Gaia DR3 {int(r['source_id'])}: sampled XP spectrum (a smoothed reconstruction of the BP/RP spectrum, low resolution; wiggles are possible)",
     )
 
 
