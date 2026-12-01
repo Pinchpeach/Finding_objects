@@ -44,3 +44,31 @@ def test_a_label_change_inside_a_shared_position_is_still_seen(tmp_path):
     _write(tmp_path / "bundle", "f", arm)
     s, i, c = CA.compare({"base": tmp_path / "base", "bundle": tmp_path / "bundle"}, "base", "bundle")
     assert s.primary_changed.tolist() == [1] and s.primary_moves.tolist() == ["QSO->UNKNOWN 1"]
+
+
+def test_spectro_held_follows_a_spectrum_by_position_when_the_association_renumbers(tmp_path):
+    """2.64.0 (task #79): with same,nearest a LAMOST-only spectral QSO joins its photometric object and the ids are renumbered; matching
+    by id then reads another object's label (the first bundle measurement counted 5 of 32 such QSO as held, all false)."""
+    import json
+    import subprocess
+
+    def root(name, rows):
+        d = tmp_path / name / "r1"
+        d.mkdir(parents=True)
+        pd.DataFrame(rows, columns=["object_id", "ra", "dec", "catalogs", "primary_class", "classification_status", "rules_QSO"]).to_csv(
+            d / "objects.csv.gz", index=False)
+        return tmp_path / name
+
+    spec_rule = "SPC-LAMOST-003"
+    base = root("base", [("OBJ1", 10.0, 5.0, "Gaia DR3|Pan-STARRS1 DR2 MeanObject", "STAR", "CLASSIFIED", ""),
+                         ("OBJ2", 10.01, 5.0, "LAMOST DR catalog", "QSO", "CLASSIFIED", spec_rule)])  # fmt: skip
+    bundle = root("bundle", [("OBJ1", 10.01, 5.0, "AllWISE|Gaia DR3|LAMOST DR catalog|Pan-STARRS1 DR2 MeanObject", "QSO", "CLASSIFIED", spec_rule),
+                             ("OBJ2", 10.0, 5.0, "Gaia DR3", "STAR", "CLASSIFIED", "")])  # fmt: skip
+    tool = V2 / "benchmark" / "lowlat_qso" / "spectro_held.py"
+    run = lambda match, out: subprocess.run([sys.executable, str(tool), "--base", str(base), "--variants", f"bundle={bundle}", "--match", match,
+                                            "--out", str(out)], capture_output=True, text=True, check=True).stdout
+    assert "1 are not" in run("id", tmp_path / "id.csv")  # the renumbered id names the star
+    assert "0 are not" in run("position", tmp_path / "pos.csv")
+    t = pd.read_csv(tmp_path / "pos.csv")
+    assert t.label_bundle.tolist() == ["QSO"] and t.n_surveys_bundle.tolist() == [4]  # AllWISE, Gaia, LAMOST, PS1
+    assert json.loads(json.dumps(t.object_id_bundle.tolist())) == ["OBJ1"]

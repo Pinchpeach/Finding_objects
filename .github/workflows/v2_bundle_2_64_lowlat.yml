@@ -106,7 +106,8 @@ jobs:
             echo "== $NAME ($RA, $DEC) $(date -u +%FT%TZ)" | tee -a /tmp/ll/times/$NAME.txt
             rm -rf /tmp/field /tmp/blindraw /tmp/specraw
             # the three spectroscopic surveys are collected; the other blind-dropped compilations are not asked at all
-            V2_SKIP_COLLECTORS=simbad,ned,bzcat,pn_spectroscopy,hash_pn,asas_sn_supernova,asiago_supernova,agb_suh2021,atnf_pulsar,galaxy_clusters \
+            # (the first runs listed pn_spectroscopy, which BLIND_DROPPED names but which is no collector: the guard refused it and nothing was collected)
+            V2_SKIP_COLLECTORS=simbad,ned,bzcat,agb_suh2021,atnf_pulsar,galaxy_clusters \
               python -u v2/pipeline.py --ra $RA --dec $DEC --radius 3 --work /tmp/field > /tmp/collect.log 2>&1 || { echo "collection failed: $NAME"; tail -20 /tmp/collect.log; continue; }
             python -u .github/scripts/retry_failed_archive.py /tmp/field $RA $DEC 3 --only desi_legacy --wait 120 || true
             raw=$(ls -d /tmp/field/raw/*/ | head -1)
