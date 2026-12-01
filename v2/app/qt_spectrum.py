@@ -12,12 +12,13 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
+
+from spectral_lines import LineMark  # noqa: F401  (defined without Qt; re-exported here)
 
 ELEMENT_COLOURS = {
     "H": "#d62728",
@@ -40,15 +41,6 @@ ELEMENT_COLOURS = {
 STRIP_H = 14
 MARGIN_L, MARGIN_R, MARGIN_T, MARGIN_B = 58, 12, 10, 40
 
-
-@dataclass(frozen=True)
-class LineMark:
-    wave_rest: float  # vacuum Angstrom
-    label: str  # "Hα", "[O III] 5007"
-    element: str  # key of ELEMENT_COLOURS ("" = grey)
-    status: str  # "measured" (catalogue fit, S/N >= 3) or "expected" (position only)
-    snr: float | None = None
-    group: str = ""
 
 
 class SpectrumView(QWidget):

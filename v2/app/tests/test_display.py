@@ -739,6 +739,10 @@ def test_the_offline_display_check_reads_the_line_list_and_fails_without_it(tmp_
     import json
 
     assert json.loads(out.read_text()) == json.loads(json.dumps(res))
+    # without Qt at all (the Linux build runner has no libEGL; a display is not needed to read the list and compute colours)
+    code = "import sys; sys.modules['PySide6'] = None; sys.path.insert(0, sys.argv[1]); import display_check; r = display_check.run(); print(r['n_lines'])"
+    q = subprocess.run([sys.executable, "-c", code, str(Path(__file__).resolve().parents[1])], capture_output=True, text=True, timeout=120)
+    assert q.returncode == 0 and q.stdout.strip() == str(res["n_lines"]), q.stderr[-2000:]
     monkeypatch.setattr(sl, "LINE_LIST", tmp_path / "missing" / "line_list.csv")  # a bundle without the data file
     sl.load_lines.cache_clear()
     try:
