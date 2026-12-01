@@ -41,6 +41,14 @@ GAIA_AB_OFFSET = {"g": 25.8010 - 25.6874, "bp": 25.3540 - 25.3385, "rp": 25.1040
 LS_SATUR_BIT = {"g": 2, "r": 3, "z": 4, "i": 14}
 MIN_SNR = 5.0
 MAG_RANGE = (5.0, 35.0)
+
+# Gaia bands of a row WITHOUT flux columns (the VizieR copy of Gaia carries magnitudes only; ``LITERATURE_GAIA_COLOUR_2026-12-01.md``): the S/N of the flux cannot be formed, so
+# the bands of such a row are valid when the corrected BP/RP flux excess is consistent, |C*| < N sigma_C*(G) (Riello et al. 2021, A&A 649, A3: eq. 6, table 2, eq. 18, sect. 9.4),
+# for G > 4 and -1 <= G_BP - G_RP <= 7 (the range of table 2).  C* cannot say which band is wrong, so the three bands are valid or invalid together.  Rows WITH flux columns keep the
+# S/N rule (unchanged).  "off": a row without flux columns has no Gaia colour (the behaviour of 2.65.0).
+GAIA_CSTAR_GATE = "off"  # "off" / "cstar3" / "cstar5"
+CSTAR_COLOUR_RANGE = (-1.0, 7.0)
+CSTAR_MIN_G = 4.0
 # the first / second band that must be present: (blue, red)
 PAIR = {"ls": ("g", "r"), "ps1": ("g", "r"), "sdss": ("g", "r"), "gaia": ("bp", "rp")}
 PRIORITY = ("ls", "ps1", "sdss", "gaia")
@@ -218,6 +226,31 @@ def _to_float(series):
     return pd.to_numeric(series, errors="coerce").to_numpy(float)
 
 
+def corrected_excess_factor(c, bp_rp):
+    """Riello et al. 2021 eq. 6 / table 2, vectorised: C* = C - f(G_BP - G_RP); NaN outside -1 <= G_BP - G_RP <= 7 (the range of the fit).  Same numbers as
+    ``Classifier/branches/star.py`` (a test compares them)."""
+    c, x = np.asarray(c, float), np.asarray(bp_rp, float)
+    with np.errstate(invalid="ignore"):
+        f = np.where(x < 0.5, 1.154360 + 0.033772 * x + 0.032277 * x * x,
+                     np.where(x < 4.0, 1.162004 + 0.011464 * x + 0.049255 * x * x - 0.005879 * x**3, 1.057572 + 0.140537 * x))  # fmt: skip
+        inside = (x >= CSTAR_COLOUR_RANGE[0]) & (x <= CSTAR_COLOUR_RANGE[1])
+    return np.where(inside, c - f, np.nan)
+
+
+def sigma_corrected_excess(g):
+    """Riello et al. 2021 eq. 18: the 1-sigma scatter of C* of well-behaved isolated sources, as a function of G."""
+    g = np.asarray(g, float)
+    with np.errstate(invalid="ignore", over="ignore"):
+        return 0.0059898 + 8.817481e-12 * g**7.618399
+
+
+def cstar_consistent(c, bp_rp, g, n_sigma: float) -> np.ndarray:
+    """|C*| < n_sigma * sigma(G) for G > ``CSTAR_MIN_G`` and a colour inside the range of table 2; False where any input is missing."""
+    cs, sg = corrected_excess_factor(c, bp_rp), sigma_corrected_excess(g)
+    with np.errstate(invalid="ignore"):
+        return np.isfinite(cs) & np.isfinite(sg) & (np.asarray(g, float) > CSTAR_MIN_G) & (np.abs(cs) < n_sigma * sg)
+
+
 def _valid_mag(m, snr):
     with np.errstate(invalid="ignore"):
         return np.isfinite(m) & (m > MAG_RANGE[0]) & (m < MAG_RANGE[1]) & np.isfinite(snr) & (snr >= MIN_SNR)
@@ -273,13 +306,26 @@ def _gaia_block(df):
     names = ("bp", "g", "rp")
     n = len(df)
     mag, val = np.full((n, 3), np.nan), np.zeros((n, 3), bool)
+    vega = np.full((n, 3), np.nan)
+    has_flux = np.ones(n, bool)  # every band of the row has a flux and a flux error: the S/N rule applies
     for k, b in enumerate(names):
         m = _num(df, f"std_mag_gaia__{b}", f"phot_{b}_mean_mag", f"gaia_dr3__phot_{b}_mean_mag")
         f = _num(df, f"phot_{b}_mean_flux", f"gaia_dr3__phot_{b}_mean_flux")
         fe = _num(df, f"phot_{b}_mean_flux_error", f"gaia_dr3__phot_{b}_mean_flux_error")
         with np.errstate(divide="ignore", invalid="ignore"):
             snr = np.where(fe > 0, f / fe, np.nan)
+        vega[:, k] = m
+        has_flux &= np.isfinite(f) & (fe > 0)
         mag[:, k], val[:, k] = m + GAIA_AB_OFFSET[b], _valid_mag(m, snr)
+    if GAIA_CSTAR_GATE != "off":  # the rows without flux columns: the C* gate instead of an S/N (rows with flux are left exactly as they were)
+        c = _num(df, "phot_bp_rp_excess_factor", "gaia_dr3__phot_bp_rp_excess_factor")
+        col = _num(df, "bp_rp", "gaia_dr3__bp_rp")
+        col = np.where(np.isfinite(col), col, vega[:, 0] - vega[:, 2])
+        ok = cstar_consistent(c, col, vega[:, 1], 3.0 if GAIA_CSTAR_GATE == "cstar3" else 5.0)
+        mags_ok = np.ones(n, bool)
+        for k in range(3):
+            mags_ok &= _valid_mag(vega[:, k], np.full(n, 1e9))  # no S/N here: only 'finite and in MAG_RANGE' (_valid_mag wants a finite S/N)
+        val = np.where((~has_flux & ok & mags_ok)[:, None], True, val)
     return names, mag, val
 
 

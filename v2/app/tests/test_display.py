@@ -625,3 +625,67 @@ def test_the_gaia_fallback_needs_the_flux_columns_that_the_vizier_copy_of_gaia_d
     assert list(res.ok) == [False, True]  # the same star: no colour without the flux columns, a colour from Gaia with them
     assert list(res.system) == ["", "gaia"]
     assert "no usable" in res.describe(0).lower() or "no colour" in res.describe(0).lower()
+
+
+# ---------------------------------------------------------------------------------------------------------- Gaia fallback without flux columns (C* gate)
+def test_the_corrected_excess_factor_is_the_papers_and_the_classifiers():
+    """Riello et al. 2021 eq. 6, table 2 (read in the original) and eq. 18; the same numbers as ``Classifier/branches/star.py``."""
+    V2 = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(V2))
+    from Classifier.branches import star
+
+    for x in np.linspace(-1.0, 7.0, 81):
+        assert oc.corrected_excess_factor(1.3, x) == pytest.approx(star.corrected_excess_factor(1.3, x), abs=1e-12)
+    for g in (4.5, 9.0, 13.0, 16.0, 19.0, 21.0):
+        assert oc.sigma_corrected_excess(g) == pytest.approx(star.sigma_corrected_excess(g), rel=1e-12)
+    assert oc.corrected_excess_factor(1.154360, 0.0) == pytest.approx(0.0, abs=1e-12)  # table 2, x < 0.5, a0
+    assert oc.corrected_excess_factor(1.162004 + 0.011464 + 0.049255 - 0.005879, 1.0) == pytest.approx(0.0, abs=1e-12)  # 0.5 <= x < 4.0 at x = 1
+    assert oc.corrected_excess_factor(1.057572 + 0.140537 * 5.0, 5.0) == pytest.approx(0.0, abs=1e-12)  # x >= 4.0 at x = 5
+    assert np.isnan(oc.corrected_excess_factor(1.3, 7.5)) and np.isnan(oc.corrected_excess_factor(1.3, -1.5))  # outside the range of the fit
+
+
+def test_the_cstar_gate_edges():
+    x, g = 1.0, 14.0
+    f = 1.162004 + 0.011464 * x + 0.049255 * x * x - 0.005879 * x**3
+    s = oc.sigma_corrected_excess(g)
+    ok = lambda dev, gg=g, xx=x, n=3.0: bool(oc.cstar_consistent(f + dev, xx, gg, n))  # noqa: E731
+    assert ok(0.0) and ok(2.9 * s) and ok(-2.9 * s) and not ok(3.1 * s) and not ok(-3.1 * s)  # |C*| < 3 sigma
+    assert not ok(4.0 * s) and ok(4.0 * s, n=5.0)  # 4 sigma passes the 5 sigma gate only
+    assert not ok(0.0, gg=4.0) and ok(0.0, gg=4.5)  # only for G > 4 (saturation, sect. 9.4)
+    assert not ok(0.0, xx=7.5) and not ok(0.0, xx=-1.5) and not ok(0.0, xx=np.nan)  # the colour must be inside table 2
+    assert not bool(oc.cstar_consistent(np.nan, x, g, 3.0)) and not bool(oc.cstar_consistent(f, x, np.nan, 3.0))
+
+
+def _vizier_row(base, g=14.2, bp_rp=1.0, dev=0.0):
+    """A row as the results carry it when Gaia came from the VizieR copy: magnitudes, bp_rp and the excess factor, NO flux columns."""
+    f = 1.162004 + 0.011464 * bp_rp + 0.049255 * bp_rp**2 - 0.005879 * bp_rp**3
+    s = oc.sigma_corrected_excess(g)
+    return dict(base, std_mag_gaia__bp=g + 0.5 * bp_rp, std_mag_gaia__g=g, std_mag_gaia__rp=g - 0.5 * bp_rp, gaia_dr3__bp_rp=bp_rp, gaia_dr3__phot_bp_rp_excess_factor=f + dev * s)
+
+
+def test_the_gaia_fallback_without_flux_columns_follows_the_cstar_gate(monkeypatch):
+    sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)  # LS g saturated: only Gaia is left
+    rows = [_vizier_row(sat), _vizier_row(sat, dev=4.0), _vizier_row(sat, bp_rp=7.5), _vizier_row(sat, g=3.0)]
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "off")
+    off = oc.apparent_colours(_frame(rows))
+    assert list(off.ok) == [False] * 4  # the behaviour of 2.65.0
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar3")
+    on = oc.apparent_colours(_frame(rows))
+    assert list(on.ok) == [True, False, False, False] and list(on.system) == ["gaia", "", "", ""]  # consistent; 4 sigma; colour outside table 2; G <= 4
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar5")
+    assert list(oc.apparent_colours(_frame(rows)).ok) == [True, True, False, False]  # 4 sigma passes the 5 sigma gate
+
+
+def test_the_gate_leaves_rows_with_flux_columns_and_every_other_system_exactly_as_they_were(monkeypatch):
+    ls_ok = _row_ls(5000.0)
+    sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
+    with_flux = dict(_vizier_row(sat, dev=50.0), gaia_dr3__phot_bp_mean_flux=2.0e5, gaia_dr3__phot_bp_mean_flux_error=200.0, gaia_dr3__phot_g_mean_flux=6.0e5,
+                     gaia_dr3__phot_g_mean_flux_error=300.0, gaia_dr3__phot_rp_mean_flux=5.0e5, gaia_dr3__phot_rp_mean_flux_error=300.0)  # a wildly inconsistent C*, but flux: S/N rule
+    rows = [ls_ok, with_flux, _vizier_row(sat), _vizier_row(sat, dev=9.0), {}]
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "off")
+    off = oc.apparent_colours(_frame(rows))
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar3")
+    on = oc.apparent_colours(_frame(rows))
+    assert list(off.system) == ["ls", "gaia", "", "", ""] and list(on.system) == ["ls", "gaia", "gaia", "", ""]
+    for i in (0, 1, 3, 4):  # every row that is not a no-flux row the gate admits: the very same colour
+        assert (off.rgb[i] == on.rgb[i]).all() and off.ok[i] == on.ok[i]
