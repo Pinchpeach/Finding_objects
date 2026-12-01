@@ -8,6 +8,7 @@ SPEED  ``--pairs`` alternating (off, on) grabs per mode and size (200, 5,000, 10
 COLD   the first grab after ``clear_glyph_cache()`` (compiling included) against a grab with the cache off, 200 and 10,000 objects, class mode.
 PANZOOM 10,000 objects, class and eye: 4 zoom-ins x1.25, 20 pans of 80 px, 4 zoom-outs per sequence, 3 alternating repeats; the redraws with >= 2,000 objects in view decide.
 MEM    the compiled glyphs held and the longest program.
+COMPARABLE (``--comparable``) the speed on the frame of ``paint_redraw.py`` (the table of 2.65.1), a report outside the rules.
 A      a QPixmap sprite blitted at the rounded position, against drawing directly (class mode, 2,000 glyphs): the share of differing pixels (reference only).
 Container values (software rendering, NOT the user's PC); the ratio on / off is the figure to trust.  ``--dev``: small sizes, 2 pairs, prints only whether the hashes agree.
 """
@@ -106,6 +107,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--pairs", type=int, default=15)
     ap.add_argument("--dev", action="store_true")
+    ap.add_argument("--comparable", action="store_true", help="only the speed of the earlier redraw table (paint_redraw.frame: five glyph kinds), class and eye, 5,000 and 10,000 objects; a report outside the adoption rules")
     a = ap.parse_args()
     from PySide6.QtCore import QPointF
     from PySide6.QtWidgets import QApplication
@@ -118,6 +120,43 @@ def main() -> int:
     m.resize(900, 900)
     m.show()
     app.processEvents()
+    if a.comparable:
+        # the frame and the colours of paint_redraw.py (the table of 2.65.1: 5,000 / 10,000 objects, class 167-177 / 342-350 ms), so the numbers can be compared with it
+        import object_colour as oc
+        import paint_redraw
+        import speed_colour as sc
+
+        a.out.mkdir(parents=True, exist_ok=True)
+        out = []
+        for md in ("class", "eye"):
+            for n in (5000, 10000):
+                m.set_frame(paint_redraw.frame(n))
+                if md == "eye":
+                    res = oc.apparent_colours(sc.synthetic_frame(n), mode="eye")
+                    m.set_colours(res.rgb, res.ok)
+                else:
+                    m.set_colours(None)
+                m.GLYPH_CACHE = False
+                grab_s(m)
+                m.GLYPH_CACHE = True
+                grab_s(m)
+                for i in range(a.pairs):
+                    t = {}
+                    for flag in ((False, True) if i % 2 == 0 else (True, False)):
+                        m.GLYPH_CACHE = flag
+                        t[flag] = grab_s(m) * 1000
+                    out.append(dict(mode=md, n=n, pair=i, off_ms=t[False], on_ms=t[True], ratio=t[True] / t[False]))
+        m.GLYPH_CACHE = False
+        d = pd.DataFrame(out)
+        d.round(3).to_csv(a.out / "speed_pairs_paint_redraw_frame.csv", index=False)
+        s = d.groupby(["mode", "n"]).agg(off_median_ms=("off_ms", "median"), on_median_ms=("on_ms", "median"), ratio_median=("ratio", "median")).reset_index()
+        s.round(3).to_csv(a.out / "speed_summary_paint_redraw_frame.csv", index=False)
+        print(s.to_string(index=False))
+        RI.write(a.out, t0=t0, note="paint_cache --comparable: the frame of paint_redraw.py (the table of 2.65.1), glyph cache off against on, alternating; the work-session container", extra={"pairs": a.pairs})
+        m.close()
+        m.deleteLater()
+        app.processEvents()
+        return 0
     pix_sizes, speed_sizes, cold_sizes, pairs, seeds = ((60, 200), (60, 200), (60, 200), 2, (1,)) if a.dev else ((200, 2000, 10000), (200, 5000, 10000), (200, 10000), a.pairs, (1, 2, 3))
     a.out.mkdir(parents=True, exist_ok=True)
     rows = []
