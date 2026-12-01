@@ -77,6 +77,7 @@ class SkyMap(QWidget):
         self._high = None  # high-confidence mask (2.36.0)
         self._rgb = None  # (N, 3) uint8 apparent colours, or None = the class colours (colour mode, 2.65.0)
         self._has_colour = None  # (N,) bool: False = no usable colour (drawn hollow)
+        self._qcolours = None  # one QColor per object (None = no usable colour), made ONCE when the mode is set, not at every redraw
         self.highlight = True
         self._extent = 1.0
         self._area: tuple[float, float, float] | None = None
@@ -122,7 +123,7 @@ class SkyMap(QWidget):
                 )
         self._visible = None
         self._selected = None
-        self._rgb = self._has_colour = None  # the owner sets the colours of the new frame
+        self._rgb = self._has_colour = self._qcolours = None  # the owner sets the colours of the new frame
         self._project(reset=True)
 
     def set_colours(self, rgb, has_colour=None) -> None:
@@ -131,7 +132,7 @@ class SkyMap(QWidget):
         import numpy as np
 
         if rgb is None:
-            self._rgb = self._has_colour = None
+            self._rgb = self._has_colour = self._qcolours = None
         else:
             rgb = np.asarray(rgb, np.uint8)
             n = len(self._kinds)
@@ -139,6 +140,7 @@ class SkyMap(QWidget):
                 raise ValueError(f"colours for {rgb.shape[0]} objects, the map holds {n}")
             self._rgb = rgb
             self._has_colour = np.ones(n, bool) if has_colour is None else np.asarray(has_colour, bool)
+            self._qcolours = [QColor(r, g, b) if h else None for (r, g, b), h in zip(rgb.tolist(), self._has_colour.tolist())]
         self.update()
 
     @property
@@ -303,9 +305,8 @@ class SkyMap(QWidget):
                 draw_highlight(p, QPointF(sx, sy), self.ICON)
             if self._rgb is None:
                 draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected))
-            elif self._has_colour[i]:
-                r, g, b = (int(v) for v in self._rgb[i])
-                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), fill=QColor(r, g, b))
+            elif self._qcolours[i] is not None:
+                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), fill=self._qcolours[i])
             else:
                 draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), no_colour=True)
         if len(in_view) <= self.LABEL_LIMIT:
