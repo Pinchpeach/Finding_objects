@@ -20,7 +20,7 @@ from __future__ import annotations
 import overview_content as C
 
 PROGRAM_VERSION = C.PROGRAM_VERSION
-DATE = "2026-11-25"
+DATE = "2026-12-01"
 FOOTER = f"Finding Objects · program version {PROGRAM_VERSION}"
 N_SLIDES = 12
 
@@ -83,12 +83,12 @@ GLANCE = {
     ],
     "not_title": "What is not claimed",
     "not_items": [
-        "**No novelty over Gaia DSC on the bright sky:** 99.8 % against 99.5 % for DSC alone on the same locked-set objects.",
-        "**Not an all-wavelength classifier:** X-ray and radio contribute nothing measurable to the coarse class.",
+        "**No novelty over Gaia DSC on the bright sky:** 99.81 % against 99.55 % for DSC alone on the same locked-set objects.",
+        "**Not an all-wavelength classifier:** switching X-ray and radio off changed no coarse label; they serve tags and sub-types.",
         "**No calibrated QSO probabilities at the faint end;** at r ≥ 24 quasars are not recovered (0 of 33 type-1 AGN).",
         "**Not a bulk tool, not a replacement for a spectrum:** sub-classes are mostly catalogue look-ups; own "
         "sub-type recovery is 45.8 % on the 520-object check.",
-        "**Not validated** for dense low-latitude fields at r > 20 (no truth there).",
+        "**Not validated** for stars and galaxies in dense low-latitude fields at r > 20; low-latitude quasars are measured, and weak.",
     ],
 }
 
@@ -110,7 +110,7 @@ PIPELINE = {
             "1",
             "Associate",
             "01_source_association",
-            "Positional likelihood ratio with each catalogue's error model; proper motion; chance coincidence",
+            "Positional likelihood ratio with each catalogue's error model; proper motion; chance coincidence; brightest first",
             False,
         ),
         (
@@ -146,7 +146,7 @@ PIPELINE = {
             "+",
             "Post-processing",
             "host_groups · high_confidence …",
-            "Galaxy fragments, duplicates, halos, unconfirmed detections, “QSO?” flag, archive warnings",
+            "Galaxy fragments, duplicates, halos, unconfirmed detections, “QSO?” flag, low-latitude QSO hold, archive warnings",
             False,
         ),
     ],
@@ -213,7 +213,7 @@ FUSION = {
     "rules_rows": [(r[0], r[1]) for r in _RULES["rows"]],
     "rules_note": (
         "Spectroscopic rules are excluded in validation, where spectra are the truth. LS-GBM: gradient boosting "
-        "trained on 149,769 DESI spectra, 95.6 % test accuracy."
+        "fitted on 132,207 DESI spectra, 96.0 % accuracy on 14,447 held-out spectra."
     ),
     "steps": [
         (
@@ -294,12 +294,12 @@ VALIDATION = {
         (
             "Locked test set C",
             "60 regions at least 3.5° from sets A, B and COSMOS. The list is locked by SHA-256; scored once "
-            "per release, aggregate only, with no tuning on its number.",
+            "per release, aggregate only, with no tuning on its number; expectations committed first.",
         ),
         (
             "Sky-cell split benchmark",
-            "SDSS spectra spread over 768 equal-area sky cells, split into train, calibration and test by cell; "
-            "objects used for tuning removed.",
+            "SDSS spectra in 355 cells of a 768-cell equal-area grid, split into train, calibration and test by "
+            "cell; objects used for tuning removed.",
         ),
         (
             "COSMOS deep fields",
@@ -331,13 +331,14 @@ PERFORMANCE = {
     "head": ["Test", "Result", "Sample and caveat"],
     "rows": [
         [
-            "**Locked test set C**\n60 regions, 12′ radius (2.60.4)",
-            "**99.65 %** (99.40–99.86)\n3,162 objects",
-            "About 95 % of the truth are stars: always answering STAR scores 95.26 %. Where Gaia DSC has a class, "
-            "DSC alone scores 99.52 % and the pipeline 99.81 %. Little information on galaxies and QSOs.",
+            "**Locked test set C**\n60 regions, 12′ radius (2.64.0)",
+            "**99.65 %** (99.40–99.85)\n3,170 objects",
+            "About 95 % of the truth are stars: always answering STAR scores 95.24 %. Where Gaia DSC has a class, "
+            "DSC alone scores 99.55 % and the pipeline 99.81 %. Little information on galaxies and QSOs. Every "
+            "criterion fixed before the scoring was met.",
         ],
         [
-            "**Sky-spread SDSS spectroscopic benchmark**\n768 sky cells (2.51.3)",
+            "**Sky-spread SDSS spectroscopic benchmark**\n355 of 768 sky cells (2.51.3)",
             "**93.79 %** (93.24–94.30)\n9,999 objects",
             "3,333 per class, so the class mix is artificial. Recall STAR / GALAXY / QSO 98.7 / 98.5 / 84.1 %. "
             "**r > 21: 87.99 %**, QSO recall 71.6 %, star precision 69.9 %.",
@@ -356,12 +357,13 @@ PERFORMANCE = {
         [
             "Blind fields, sets A and B\n200 regions each (2.46.0)",
             "99.30 % and 99.33 %\n24,663 objects together",
-            "**Development sets:** about 15 releases were built while looking at them. Not unbiased.",
+            "**Development sets:** about 15 releases were built while looking at them. Not unbiased. Set B "
+            "with the 2.64.0 defaults: 99.008 % against 99.067 % (p = 0.625).",
         ],
         [
             "Old SDSS / DESI benchmarks\ntest split (2.52.0)",
             "97.99 % / 90.33 %\nn = 1,991 / 962",
-            "**Not representative:** class-balanced, concentrated in 142 SDSS plates, about 4 points higher than "
+            "**Not representative:** class-balanced, concentrated in 84 SDSS plates, about 4 points higher than "
             "the sky-spread benchmark.",
         ],
     ],
@@ -408,12 +410,12 @@ OPERATION = {
     "section": "Operation",
     "title": "Speed, archives and failures",
     "lede": "The program is only as available as the archives it queries; a degraded run is marked, not hidden.",
-    "time_title": "First search of a new field, cold cache (measured 2026-11-24, three 1–2′ fields)",
+    "time_title": "First search of a new field, cold cache (2.60.2, three 1–2′ fields)",
     "time_table": _TIME,
     "time_items": [
         "Every request waits 3–5 s first, so run time is set mainly by the number of requests.",
         "Classification adds 4–39 s; searching the same field again uses the cache (11–46 s, measured at 2.54.0).",
-        "**Bulk use is limited:** about 2–4 minutes per field.",
+        "**Bulk use is limited:** about 2–4 minutes per field (VizieR requests 31 % fewer since 2.62.20).",
     ],
     "fallback_title": "Fallback routes",
     "fallback_head": ["Archive", "Fallback"],
@@ -422,7 +424,10 @@ OPERATION = {
         ["SIMBAD", "Harvard mirror if Strasbourg fails"],
         ["Gaia (ESA)", "VizieR copy; missing columns are named in the warning"],
         ["Pan-STARRS1 (MAST)", "VizieR DR2 copy"],
-        ["Legacy Surveys (Data Lab)", "viewer catalogue when Data Lab is slow (30 s) or fails"],
+        [
+            "Legacy Surveys (Data Lab)",
+            "viewer catalogue when Data Lab is slow (30 s) or fails; DR9 North only after a failure",
+        ],
         ["ATNF pulsars (HEASARC)", "VizieR copy after 30 s"],
     ],
     "marks": [
@@ -462,13 +467,13 @@ STACK = {
         ("Data", "pandas · NumPy · SciPy · Astropy", "Tables, neighbour search, coordinates and units"),
         (
             "Archive access",
-            "astroquery · PyVO (TAP) · Requests",
+            "astroquery 0.4.12 · PyVO (TAP) · Requests",
             "VizieR, ESA Gaia, NOIRLab Data Lab, MAST, SIMBAD, NED",
         ),
         (
             "Operations and QA",
             "GitHub Actions · pytest",
-            "Data collection, validation and app builds as workflows; 307 tests at 2.60.2",
+            "Data collection, validation and app builds as workflows; 913 tests at 2.64.1",
         ),
     ],
     "map_title": "Code map",
