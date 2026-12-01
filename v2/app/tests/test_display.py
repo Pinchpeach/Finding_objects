@@ -469,23 +469,84 @@ def test_a_late_answer_for_a_previous_selection_is_dropped_and_a_failure_shows_i
     app.processEvents()
 
 
-def test_the_exact_identifier_digits_reach_the_request(tmp_path):
-    """A DESI TargetID read as float64 is off in its last digits; the request uses the digits of the CSV text."""
-    csv = tmp_path / "r.csv"
-    csv.write_text("designation,desi_dr1_spectroscopy__TargetID,desi_dr1_spectroscopy__Survey,desi_dr1_spectroscopy__Prog,desi_dr1_spectroscopy__Healpix\nA,39628003621210079,main,bright,4239\nB,,,,\n")
+IDS = {"gaia_dr3__source_id": "3902903753300361600", "desi_dr1_spectroscopy__TargetID": "39628010558588344", "sdss_dr18_spectroscopy__specobjid": "1388316819500066816", "lamost_dr_catalog__ObsID": "180704054"}
+
+
+def _id_csv(tmp_path):
+    """Two rows; every identifier column has a missing value, so pandas without a dtype reads it as float64."""
+    rows = [dict(object_id="O1", designation="A", ra=1.0, dec=2.0, primary_class="STAR", gaia_dr3__phot_g_mean_mag=12.5, **IDS),
+            dict(object_id="O2", designation="B", ra=1.1, dec=2.1, primary_class="GALAXY", gaia_dr3__phot_g_mean_mag=np.nan, **{k: "" for k in IDS})]
+    path = tmp_path / "classified_objects.csv"
+    pd.DataFrame(rows).to_csv(path, index=False)
+    return path
+
+
+def test_the_results_table_keeps_64_bit_identifiers_exact_through_load_and_export(tmp_path, monkeypatch):
+    """Before 2.65.0 the app read the results with pandas defaults: an identifier column with a missing value became float64 (Gaia 3902903753300361600 -> 3.9029037533003617e+18) and
+    the table and the Export showed and wrote the damaged value."""
+    app = _qapp()
+    import qt_app
+
+    path = _id_csv(tmp_path)
+    naive = pd.read_csv(path)
+    assert str(naive["gaia_dr3__source_id"].iloc[0]).startswith("3.9029") or float(naive["gaia_dr3__source_id"].iloc[0]) != int(IDS["gaia_dr3__source_id"])  # the old read
+    df = qt_app.read_results(path)
+    for col, digits in IDS.items():
+        assert df[col].iloc[0] == digits and pd.api.types.is_string_dtype(df[col]) and pd.isna(df[col].iloc[1])  # text, missing stays missing
+    monkeypatch.setenv("FINDING_OBJECTS_LOG", str(tmp_path / "l.log"))
+    monkeypatch.setenv("FINDING_OBJECTS_BOOKMARKS", str(tmp_path / "b.json"))
+    w = qt_app.MainWindow()
+    assert w.load_results(path)
+    frame = w.model.frame()
+    out = tmp_path / "exported.csv"
+    frame.iloc[w._visible_source_rows()].to_csv(out, index=False)  # what Export writes
+    back = pd.read_csv(out, dtype=str)
+    for col, digits in IDS.items():
+        assert digits in back[col].tolist()  # the exported text is the identifier, not 3.9029037533003617e+18
+    assert "e+" not in out.read_text()
+    w.close()
+    w.deleteLater()
+    app.processEvents()
+
+
+def test_the_exact_identifiers_reach_the_requests(tmp_path):
     import spectra
 
-    row = pd.read_csv(csv).iloc[0]
-    assert int(row["desi_dr1_spectroscopy__TargetID"]) != 39628003621210079  # float64: the last digits are gone
-    ids = spectra.ExactIds(csv)
-    assert ids._df is None  # nothing is read until a spectrum is asked for
-    assert ids.at(0)["desi_dr1_spectroscopy__TargetID"] == "39628003621210079" and ids.at(1) == {} and ids.at(7) == {}
-    ref = spectra.refs_for_row(row, ids.at(0))[0]
-    assert ref.service == "desi" and ref.p()["targetid"] == 39628003621210079 and ref.p()["survey"] == "main" and ref.p()["healpix"] == 4239
+    df = _qapp() and __import__("qt_app").read_results(_id_csv(tmp_path))
+    refs = {r.service: r for r in spectra.refs_for_row(df.iloc[0])}
+    assert refs["desi"].p()["targetid"] == int(IDS["desi_dr1_spectroscopy__TargetID"])
+    assert refs["gaia_xp"].p()["source_id"] == int(IDS["gaia_dr3__source_id"]) and refs["lamost"].p()["obsid"] == 180704054
+    assert refs["sdss"].p()["specobjid"] == int(IDS["sdss_dr18_spectroscopy__specobjid"])
+    assert spectra._int("39628003621210079") == 39628003621210079 and spectra._int(3.5) == 3 and spectra._int("x") is None  # text is read exactly, a float as before
+    # the Gaia request asks for the exact source_id (no window)
+    sent = {}
+
+    class Resp:
+        text = "source_id,phot_g_mean_mag,ra,dec,flux,flux_error\n"
+
+    def fake_call(session, service, method, url, pacer, **kw):
+        sent.update(kw)
+        return Resp()
+
+    old = spectra._call
+    spectra._call = fake_call
+    try:
+        with pytest.raises(spectra.SpectrumError, match="no sampled XP spectrum"):
+            spectra._fetch_gaia(refs["gaia_xp"], None, None)
+    finally:
+        spectra._call = old
+    assert f"s.source_id = {IDS['gaia_dr3__source_id']}" in sent["data"]["QUERY"] and "BETWEEN" not in sent["data"]["QUERY"]
     app, panel, calls = _spec_panel(tmp_path, lambda r: _fake_spectrum("desi", 0.06))
-    panel.set_object(row, lambda: ids.at(0))
+    panel.set_object(df.iloc[0])
+    panel.cmb_source.setCurrentIndex(panel.cmb_source.findText("DESI DR1", Qt_MatchStartsWith()))
     panel._start()
     _wait(app, panel, calls)
-    assert calls and calls[0].p()["targetid"] == 39628003621210079
+    assert calls and calls[0].service == "desi" and calls[0].p()["targetid"] == int(IDS["desi_dr1_spectroscopy__TargetID"])
     panel.deleteLater()
     app.processEvents()
+
+
+def Qt_MatchStartsWith():
+    from PySide6.QtCore import Qt
+
+    return Qt.MatchStartsWith

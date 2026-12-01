@@ -449,7 +449,6 @@ class SpectrumPanel(QWidget):
         self._row = None
         self._refs: list = []
         self._rid = 0
-        self._ids = None
         self.blocked = False
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(1)  # one request at a time (the pacing is per service, the queue is one)
@@ -496,11 +495,9 @@ class SpectrumPanel(QWidget):
         self.set_object(None)
 
     # ------------------------------------------------------------------------------------------------------- selection
-    def set_object(self, row, ids=None) -> None:
-        """A new selection (or none).  Cancels what is pending and, if the tab is shown, requests the spectrum after the debounce.  ``ids``: a callable returning the exact
-        identifier digits of the row ({column: text}); it is called only when a request is made (reading them costs a pass over the results file)."""
+    def set_object(self, row) -> None:
+        """A new selection (or none).  Cancels what is pending and, if the tab is shown, requests the spectrum after the debounce."""
         self._row = row
-        self._ids = ids
         self._rid += 1  # whatever is still coming belongs to the previous object
         self._timer.stop()
         self.cmb_source.clear()
@@ -532,12 +529,6 @@ class SpectrumPanel(QWidget):
             self.view.set_message("A search is running: spectra are not requested meanwhile.")
             return
         ref = self.cmb_source.currentData() or self._refs[0]
-        if self._ids is not None:  # the exact identifiers (a float64 TargetID may be off in its last digits)
-            try:
-                exact = [r for r in self._spectra.refs_for_row(self._row, self._ids()) if r.service == ref.service]
-                ref = exact[0] if exact else ref
-            except Exception:
-                pass
         self._rid += 1
         rid = self._rid
         self.view.set_message(f"Loading {self._spectra.SERVICE_LABEL.get(ref.service, ref.service)} spectrum…")

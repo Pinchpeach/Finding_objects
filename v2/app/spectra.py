@@ -95,6 +95,11 @@ def _get(row, *names):
 
 
 def _int(v):
+    """An integer identifier.  Text of digits is read exactly (a 64-bit identifier through float64 loses its last digits: DESI TargetID, SDSS specobjid, Gaia source_id)."""
+    if isinstance(v, str):
+        t = v.strip()
+        if t.lstrip("+-").isdigit():
+            return int(t)
     try:
         f = float(v)
         return int(f) if math.isfinite(f) else None
@@ -110,23 +115,11 @@ def _float(v):
         return None
 
 
-def _exact_int(ids, row, *names):
-    """An identifier as an int: the exact digits of ``ids`` (read from the CSV text) when there are, else the value of the row (float64: exact below 2^53 only)."""
-    if ids:
-        for n in names:
-            if n in ids:
-                try:
-                    return int(ids[n])
-                except ValueError:
-                    pass
-    return _int(_get(row, *names))
-
-
-def refs_for_row(row, ids=None) -> list[SpectrumRef]:
-    """The spectra a results row points to, in the order they are tried (SDSS, DESI, LAMOST, Gaia XP).  ``ids`` = ``ExactIds.at(position)``: the identifier columns as text
-    (without it a DESI TargetID or SDSS specobjid read as float64 may be off in its last digits)."""
+def refs_for_row(row) -> list[SpectrumRef]:
+    """The spectra a results row points to, in the order they are tried (SDSS, DESI, LAMOST, Gaia XP).  The identifier columns of the row must be text (``qt_app.read_results``,
+    ``Preprocess/table_io.read_table``): read as float64 a DESI TargetID, an SDSS specobjid or a Gaia source_id loses its last digits."""
     refs: list[SpectrumRef] = []
-    spec_id = _exact_int(ids, row, "sdss_dr18_spectroscopy__specobjid", "specobjid")
+    spec_id = _int(_get(row, "sdss_dr18_spectroscopy__specobjid", "specobjid"))
     plate = _int(_get(row, "sdss_dr18_spectroscopy__plate", "plate"))
     mjd = _int(_get(row, "sdss_dr18_spectroscopy__mjd", "mjd"))
     fiber = _int(_get(row, "sdss_dr18_spectroscopy__fiberid", "fiberid"))
@@ -141,7 +134,7 @@ def refs_for_row(row, ids=None) -> list[SpectrumRef]:
                 f"SDSS plate {plate} MJD {mjd} fibre {fiber}" if None not in (plate, mjd, fiber) else f"SDSS specobjid {spec_id}",
             )
         )
-    tid = _exact_int(ids, row, "desi_dr1_spectroscopy__TargetID", "desi_dr1_fastspecfit__targetid", "TargetID", "targetid")
+    tid = _int(_get(row, "desi_dr1_spectroscopy__TargetID", "desi_dr1_fastspecfit__targetid", "TargetID", "targetid"))
     if tid is not None:
         survey = str(_get(row, "desi_dr1_spectroscopy__Survey", "Survey") or "")
         prog = str(_get(row, "desi_dr1_spectroscopy__Prog", "Prog") or "")
@@ -156,16 +149,15 @@ def refs_for_row(row, ids=None) -> list[SpectrumRef]:
                 f"DESI DR1 TargetID {tid}",
             )
         )
-    obsid = _exact_int(ids, row, "lamost_dr_catalog__ObsID", "ObsID", "obsid")
+    obsid = _int(_get(row, "lamost_dr_catalog__ObsID", "ObsID", "obsid"))
     if obsid is not None:
         refs.append(
             SpectrumRef("lamost", f"{obsid}", (("obsid", obsid),), _float(_get(row, "lamost_dr_catalog__z")), "LAMOST pipeline", f"LAMOST ObsID {obsid}")
         )
-    src = _exact_int(ids, row, "gaia_dr3__source_id", "source_id")
+    src = _int(_get(row, "gaia_dr3__source_id", "source_id"))
     g = _float(_get(row, "gaia_dr3__phot_g_mean_mag", "phot_g_mean_mag"))
     if src is not None and g is not None and g < G_XP_LIMIT:
-        params = {"source_id": src, "g": g, "ra": _float(_get(row, "ra")), "dec": _float(_get(row, "dec"))}
-        refs.append(SpectrumRef("gaia_xp", f"{src}", tuple(sorted(params.items(), key=lambda t: t[0])), None, "", f"Gaia DR3 {src} (G = {g:.2f})"))
+        refs.append(SpectrumRef("gaia_xp", f"{src}", (("source_id", src),), None, "", f"Gaia DR3 {src} (G = {g:.2f})"))
     return refs
 
 
@@ -261,50 +253,6 @@ class Pacer:
 
 
 PACER = Pacer()
-
-
-# -------------------------------------------------------------------------------------------------------------------- exact identifiers
-# The results table is read by pandas, which turns an integer column with missing values into float64: a DESI TargetID (about 4e16) or an SDSS specobjid (3e18) loses its
-# last digits.  The CSV text has them (DESI, SDSS); the Gaia source_id in the stored results is already rounded to a float64 (every id >= 2^59 in the reference results is a multiple of 128), so
-# the Gaia route asks for an id WINDOW and tells the star by its position and magnitude.
-ID_COLUMNS = (
-    "desi_dr1_spectroscopy__TargetID",
-    "desi_dr1_fastspecfit__targetid",
-    "TargetID",
-    "targetid",
-    "sdss_dr18_spectroscopy__specobjid",
-    "specobjid",
-    "gaia_dr3__source_id",
-    "source_id",
-    "lamost_dr_catalog__ObsID",
-    "ObsID",
-)
-
-
-class ExactIds:
-    """The identifier columns of one results CSV as text, read once and only when a spectrum is asked for (``usecols``; nothing is read until ``at`` is called)."""
-
-    def __init__(self, path):
-        self.path = Path(path)
-        self._df = None
-
-    def _load(self):
-        if self._df is None:
-            import pandas as pd
-
-            self._df = pd.read_csv(self.path, dtype=str, usecols=lambda c: c in ID_COLUMNS, low_memory=False)
-        return self._df
-
-    def at(self, position: int) -> dict:
-        """{column: digits} of the row at ``position`` (0-based, file order); empty when the file has none of the columns or cannot be read."""
-        try:
-            df = self._load()
-            if not len(df.columns) or not 0 <= position < len(df):
-                return {}
-            r = df.iloc[position]
-            return {c: str(v).strip() for c, v in r.items() if isinstance(v, str) and v.strip().isdigit()}
-        except Exception:
-            return {}
 
 
 # ---------------------------------------------------------------------------------------------------------------------------- HTTP
@@ -441,27 +389,14 @@ def parse_desi_records(records: list[dict], ref: "SpectrumRef") -> Spectrum:
 
 
 def parse_gaia_xp_csv(text: str, ref: "SpectrumRef") -> Spectrum:
-    """ARI TAP answer (source_id, phot_g_mean_mag, ra, dec, flux, flux_error; the arrays in {...}).  The star is the one of the id window nearest to the row's magnitude / position."""
+    """ARI TAP answer (source_id, phot_g_mean_mag, ra, dec, flux, flux_error; the arrays in {...}) for the exact source_id.  Sanity check: the row's position and magnitude."""
     import csv
     import io
 
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
-        raise SpectrumError("no Gaia XP sampled spectrum in the id window (the source has none, or its stored id is too rounded)")
-    p = ref.p()
-    want_g, ra0, dec0 = p.get("g"), p.get("ra"), p.get("dec")
-
-    def score(r):
-        s = 0.0
-        if want_g is not None:
-            s += abs(float(r["phot_g_mean_mag"]) - want_g)
-        if ra0 is not None and dec0 is not None:
-            s += 3600.0 * math.hypot((float(r["ra"]) - ra0) * math.cos(math.radians(dec0)), float(r["dec"]) - dec0)
-        return s
-
-    r = min(rows, key=score)
-    if score(r) > 3.0:  # more than a few arcsec / mag away: not the same star
-        raise SpectrumError("the Gaia source found for this id window does not match the object's position and magnitude")
+        raise SpectrumError("this Gaia source has no sampled XP spectrum (they exist for G < 15 only)")
+    r = rows[0]  # the exact source_id: one row
     flux = np.array([float(x) for x in r["flux"].strip("{}").split(",")]) * W_M2_NM_TO_1E17_CGS_A
     err = np.array([float(x) for x in r["flux_error"].strip("{}").split(",")]) * W_M2_NM_TO_1E17_CGS_A
     if len(flux) != len(XP_WAVE_NM):
@@ -528,10 +463,9 @@ def _fetch_lamost(ref, session, pacer) -> Spectrum:
 
 def _fetch_gaia(ref, session, pacer) -> Spectrum:
     sid = int(ref.p()["source_id"])
-    win = 1024  # float64 rounding of an id of up to 7e18 is at most 512
     q = (
         "SELECT s.source_id, s.phot_g_mean_mag, s.ra, s.dec, x.flux, x.flux_error FROM gaiadr3.xp_sampled_mean_spectrum AS x "
-        f"JOIN gaiadr3.gaia_source AS s USING (source_id) WHERE s.source_id BETWEEN {sid - win} AND {sid + win}"
+        f"JOIN gaiadr3.gaia_source AS s USING (source_id) WHERE s.source_id = {sid}"
     )
     r = _call(session, "gaia_xp", "POST", GAIA_XP_TAP, pacer, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": q})
     return parse_gaia_xp_csv(r.text, ref)

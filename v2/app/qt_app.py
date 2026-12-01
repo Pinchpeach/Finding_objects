@@ -169,6 +169,20 @@ def _designations():
     return _load_v2("v2_designations", "designations.py")
 
 
+def read_results(path) -> pd.DataFrame:
+    """The results table with every identifier column as text (2.65.0).  ``pd.read_csv`` without a dtype turned a 64-bit identifier column with a missing value into float64, which
+    loses the last digits (Gaia 3902903753300361600 -> 3.9029037533003617e+18); the table then showed them wrongly and the Export wrote them in that form.  The pipeline's own stages
+    read them as text since 2.23.0 (``Preprocess/table_io.py``, the same identifier list); LAMOST ``ObsID`` is read as text here as well."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("v2_table_io", V2 / "Preprocess" / "table_io.py")
+    tio = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tio)
+    head = pd.read_csv(path, nrows=0).columns
+    extra = {c: str for c in head if str(c).split("__")[-1].lower() == "obsid"}
+    return tio.read_table(path, dtype=extra)
+
+
 def coverage_text(results_dir: Path) -> str:
     """Missing-archive warning of a results folder ("" if none or unknown)."""
     try:
@@ -353,7 +367,6 @@ class MainWindow(QMainWindow):
         self.sky = self.sky_view.map
         self.spectrum = SpectrumPanel(lines_for=self._spectral_marks)
         self._colours = None  # object_colour.Colours of the shown frame in the colour mode, else None
-        self._exact_ids = None  # spectra.ExactIds of the shown results file (read when a spectrum is asked for)
         tabs.addTab(self.detail, "Object")
         tabs.addTab(self.sky_view, "Sky map")
         tabs.addTab(self.spectrum, "Spectrum")
@@ -744,7 +757,7 @@ class MainWindow(QMainWindow):
     def load_results(self, path: Path) -> bool:
         """Show a results file; False (and the previous results kept) if it cannot be read."""
         try:
-            df = pd.read_csv(path, low_memory=False)
+            df = read_results(path)
         except Exception as exc:  # unreadable / malformed file chosen by the user
             QMessageBox.warning(self, APP_NAME, f"Could not read {path}:\n{exc}")
             return False
@@ -755,9 +768,6 @@ class MainWindow(QMainWindow):
             )
         self.model.set_frame(df)
         self.results_path = path
-        import spectra
-
-        self._exact_ids = spectra.ExactIds(path)
         warn = coverage_text(path.parent)
         self.lbl_coverage.setText("⚠ " + warn if warn else "")
         self.lbl_coverage.setVisible(bool(warn))
@@ -826,7 +836,7 @@ class MainWindow(QMainWindow):
         src = self.proxy.mapToSource(current).row()
         row = self.model.frame().iloc[src]
         self.detail.show_object(row, self._detail_colour(src))
-        self.spectrum.set_object(row, lambda src=src, ids=self._exact_ids: ids.at(src) if ids is not None else {})
+        self.spectrum.set_object(row)
         self.detail.set_bookmarked(self._is_bookmarked(row))
         self.sky.set_selected(src)
 
