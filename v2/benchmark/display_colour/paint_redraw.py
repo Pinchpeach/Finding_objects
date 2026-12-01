@@ -76,6 +76,8 @@ def main() -> int:
             rows.append(dict(objects_in_view=n, mode=mode, redraw_median_ms=round(q(ts, 50), 1), redraw_p90_ms=round(q(ts, 90), 1), redraw_max_ms=round(max(ts) * 1000.0, 1),
                              mode_change_plus_redraw_median_ms=round(q(change[1:], 50), 1)))
     v.close()
+    v.deleteLater()  # destroy the widget before the application: a run ended in a segmentation fault at exit once (not in the numbers, after run_info)
+    app.processEvents()
     t = pd.DataFrame(rows)
     a.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(a.out / "redraw_ms.csv", index=False)

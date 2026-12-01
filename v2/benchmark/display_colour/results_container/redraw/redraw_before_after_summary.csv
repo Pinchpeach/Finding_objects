@@ -1,0 +1,9 @@
+objects_in_view,mode,state,redraw_median_ms,min_of_run_medians,max_of_run_medians
+5000,class,after,167.0,162.0,195.0
+5000,class,before,177.0,163.0,184.0
+5000,eye,after,215.0,213.0,218.0
+5000,eye,before,245.0,227.0,273.0
+10000,class,after,342.0,329.0,355.0
+10000,class,before,350.0,343.0,379.0
+10000,eye,after,459.0,434.0,493.0
+10000,eye,before,479.0,468.0,509.0
