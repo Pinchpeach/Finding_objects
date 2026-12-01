@@ -27,8 +27,11 @@ HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
 sys.path.insert(0, str(V2 / "app"))
 sys.path.insert(0, str(V2 / "benchmark"))
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(V2 / "Preprocess"))
 import run_info as RI  # noqa: E402
+import http_log  # noqa: E402
+from http_log import LoggedSession  # noqa: E402
 import table_io  # noqa: E402
 
 SEED = 20261201
@@ -107,12 +110,13 @@ def run_services(a, spectra) -> int:
     if a.dev:
         refs = [x for x in refs if True][:0] + [next(x for x in refs if x[1].service == s) for s in ("sdss", "desi", "lamost", "gaia_xp") if any(y[1].service == s for y in refs)]
     pacer = TimedPacer(spectra)
+    logged = LoggedSession(spectra._session())
     rows = []
     for cls, ref in refs:  # cold pass
         w0 = pacer.waited
         t = time.perf_counter()
         try:
-            spectra.fetch(ref, pacer=pacer, use_cache=False)
+            spectra.fetch(ref, session=logged, pacer=pacer, use_cache=False)
             ok, err = True, ""
         except spectra.SpectrumError as exc:
             ok, err = False, str(exc)
@@ -124,7 +128,7 @@ def run_services(a, spectra) -> int:
     for cls, ref in refs:
         t1 = time.perf_counter()
         try:
-            spectra.fetch(ref, pacer=pacer, use_cache=True)
+            spectra.fetch(ref, session=logged, pacer=pacer, use_cache=True)
             hit = True
         except spectra.SpectrumError:
             hit = False
@@ -132,6 +136,7 @@ def run_services(a, spectra) -> int:
     t["cache_hit_ms"] = warm
     a.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(a.out / "services_fetch.csv", index=False)
+    http = http_log.write([logged], a.out)
     if a.dev:
         print("dev run:", len(t), "requests; ok:", int(t.ok.sum()))
         RI.write(a.out, t0=t0, note="DEV run: counts only")
@@ -146,7 +151,7 @@ def run_services(a, spectra) -> int:
                          cache_median_ms=hit.median(), cache_p95_ms=hit.quantile(0.95) if len(hit) else np.nan))
     pd.DataFrame(summ).round(3).to_csv(a.out / "services_summary.csv", index=False)
     t[~t.ok].groupby(["service", "error"]).size().rename("n").reset_index().to_csv(a.out / "services_failures.csv", index=False)
-    RI.write(a.out, t0=t0, note="PREREG_DISPLAY M3: spectrum services, one at a time through spectra.fetch", extra={"per_class": a.per_class})
+    RI.write(a.out, t0=t0, note="PREREG_DISPLAY M3: spectrum services, one at a time through spectra.fetch", extra={"per_class": a.per_class, **http})
     print(pd.DataFrame(summ).round(2).to_string(index=False))
     return 0
 
@@ -161,7 +166,7 @@ def run_lines(a, spectra) -> int:
     rng = np.random.default_rng(SEED)
     order = rng.permutation(len(gal))
     pacer = spectra.Pacer()
-    sess = spectra._session()
+    sess = LoggedSession(spectra._session())
     rows = []
     cand = 3 if a.dev else a.max_candidates
     for j in order[:cand]:
@@ -205,6 +210,7 @@ def run_lines(a, spectra) -> int:
     t = pd.DataFrame(rows)
     a.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(a.out / "line_positions.csv", index=False)
+    http = http_log.write([sess], a.out)
     m = t[t.status == "measured"]
     if a.dev:
         print("dev run:", len(t), "candidates; measured:", len(m))
@@ -214,7 +220,7 @@ def run_lines(a, spectra) -> int:
     lo, hi = wilson(k, n)
     pd.DataFrame([dict(candidates=len(t), measured=n, within_2_px=k, share=round(k / n, 3) if n else np.nan, share_lo=round(lo, 3), share_hi=round(hi, 3), offset_median_A=round(float(m.offset_A.median()), 2) if n else np.nan,
                        offset_p90_A=round(float(m.offset_A.quantile(0.9)), 2) if n else np.nan)]).to_csv(a.out / "line_positions_summary.csv", index=False)
-    RI.write(a.out, t0=t0, note="PREREG_DISPLAY M4: marked H-alpha position against the maximum-flux pixel, SDSS set B galaxies with SPZLINE H_alpha S/N >= 10")
+    RI.write(a.out, t0=t0, note="PREREG_DISPLAY M4: marked H-alpha position against the maximum-flux pixel, SDSS set B galaxies with SPZLINE H_alpha S/N >= 10", extra=http)
     print(f"H-alpha within 2 pixels: {k}/{n} = {k / n:.3f} (Wilson 1 sigma {lo:.3f}-{hi:.3f})")
     return 0
 

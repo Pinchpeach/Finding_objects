@@ -25,7 +25,10 @@ HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
 sys.path.insert(0, str(V2 / "app"))
 sys.path.insert(0, str(V2 / "benchmark"))
+sys.path.insert(0, str(HERE))
 import run_info as RI  # noqa: E402
+from http_log import LoggedSession  # noqa: E402
+import http_log  # noqa: E402
 
 SEED = 20261201
 
@@ -80,11 +83,12 @@ def main() -> int:
         phot[mode] = oc.apparent_colours(smp)
     oc.INTERPOLATION = "pchip"
     rows, log = [], []
+    logged = LoggedSession(spectra._session())
     for i, r in smp.iterrows():
         ref = spectra.SpectrumRef("sdss", f"{int(r.plate)}-{int(r.mjd)}-{int(r.fiberid)}", tuple(sorted({"specobjid": int(r.specobjid), "plate": int(r.plate), "mjd": int(r.mjd), "fiberid": int(r.fiberid)}.items())), None, "", "")
         t = time.perf_counter()
         try:
-            sp = spectra.fetch(ref)
+            sp = spectra.fetch(ref, session=logged)
             ok, err = True, ""
         except spectra.SpectrumError as exc:
             sp, ok, err = None, False, str(exc)
@@ -114,6 +118,7 @@ def main() -> int:
         rows.append(row)
     t = pd.DataFrame(rows)
     pd.DataFrame(log).to_csv(a.out / "fetch_log.csv", index=False)
+    http = http_log.write([logged], a.out)
     t.round(3).to_csv(a.out / "per_object.csv", index=False)
     if a.dev:
         print("dev run:", len(t), "objects,", int(t.get("delta_e_pchip", pd.Series(dtype=float)).notna().sum()), "with a colour pair; fetch ok:", int(sum(x["ok"] for x in log)))
@@ -137,7 +142,7 @@ def main() -> int:
     st.groupby("spectral_type").delta_e_pchip.agg(n="size", median="median", p90=lambda x: float(np.percentile(x, 90))).round(3).reset_index().to_csv(a.out / "by_spectral_type.csv", index=False)
     t.sort_values("delta_e_pchip", ascending=False).head(10).round(3).to_csv(a.out / "worst10.csv", index=False)
     RI.write(a.out, inputs=[a.out / "sample.csv", V2 / "benchmark/truth_data/ground_truth.csv", V2 / "benchmark/catalog_features/desi_legacy_trd.csv.gz", V2 / "benchmark/catalog_features/gaia_dr3_trd.csv.gz"], t0=t0,
-             note="PREREG_DISPLAY M1: photometric colour against the SDSS spectrum colour, set B sample", extra={"sample_sha256": sha})
+             note="PREREG_DISPLAY M1: photometric colour against the SDSS spectrum colour, set B sample", extra={"sample_sha256": sha, **http})
     print(pd.DataFrame(summ).round(2).to_string(index=False))
     return 0
 
