@@ -1,0 +1,212 @@
+name: v2 2.64.0 bundle - low-latitude cones from the stored raw data (offline)
+
+# Task #79, part 3 of the combined measurement of the 2.64.0 bundle (v2/WORK_REPORT_2026-12-01_bundle.md), as decided by the review
+# session on 2026-12-01: the raw data of the decision table (collected 2026-11-27 by the work session, validation-data
+# raw_archive/lowlat_cal, lowlat_conf, lowlat_spectra; transferred from commit ebdcd44 with transfer-raw-to-validation-data.yml) are
+# classified again without collecting anything, so the bundle is compared with the numbers already reported on the same data.
+#   blind (the stored raw):   base (run_info.PRE_2_64), bundle (the 2.64.0 defaults), fixed, same_nearest, surveys2_litkeep
+#   with the spectra:         base_spec, bundle_spec, surveys2_litkeep_spec, for the cones whose stored spectra have a row
+# Scored with combos_table.py per cone set, spectro_held.py and benchmark/bundle_2_64/compare_arms.py (interactions).  Results are
+# committed to the branch the workflow runs on (never main).  Manual: dispatch by workflow id.
+on:
+  workflow_dispatch:
+    inputs:
+      note: {description: "why this run", default: "2.64.0 bundle, low-latitude cones, stored raw data"}
+  # makes the workflow known when this file reaches the branch (a new workflow cannot be dispatched before); the run does nothing until the
+  # three archives are on validation-data (job lock, output ready).  Removed afterwards.
+  push:
+    branches: [claude/code-review-7ox8zn]
+    paths:
+      - .github/workflows/v2_bundle_2_64_lowlat_offline.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-bundle-2-64-lowlat-offline-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  LOCK_SHA256: 8b0f52e28ea3819fd6a9ea97ab922c305acd2a404c5dcc8df9981337a7e4d0d7
+  PER_JOB: "20"
+  # SHA-256 of the three tarballs, as listed by the work session (SHA256SUMS of commit ebdcd44)
+  SHA_CAL: fc2db01f2981a76318a95bf4ca7ef2705abb2d7d71dbb79fa19bd546376bed6c
+  SHA_CONF: 5f59bc6da783c44bc5ec1a9d7357a722aa41cd632d125568cb90710c541c3c81
+  SHA_SPEC: 9480c55af11f76269c5d13d862ef489d028687c191e5ba09e6e4e217ec36ee5d
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      ready: ${{ steps.r.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: validation-data
+          path: vdata
+          fetch-depth: 1
+          sparse-checkout: |
+            raw_archive/lowlat_cal
+            raw_archive/lowlat_conf
+            raw_archive/lowlat_spectra
+          sparse-checkout-cone-mode: false
+      - id: r
+        name: Are the three transferred archives there yet
+        run: |
+          ok=true
+          for f in lowlat_cal/lowlat_cal_raw.tar.gz lowlat_conf/lowlat_conf_raw.tar.gz lowlat_spectra/lowlat_spectra_raw.tar.gz; do
+            [ -f "vdata/raw_archive/$f" ] || { echo "not yet on validation-data: raw_archive/$f"; ok=false; }
+          done
+          echo "ready=$ok" >> "$GITHUB_OUTPUT"
+      - id: m
+        run: |
+          echo "$LOCK_SHA256  v2/benchmark/lowlat_qso/fields_lowlat.csv" | sha256sum -c - || { echo "fields_lowlat.csv differs from the locked list"; exit 1; }
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import csv, json, os
+          rows = [r["name"] for r in csv.DictReader(open("v2/benchmark/lowlat_qso/fields_lowlat.csv"))]
+          rows += [r["name"] for r in csv.DictReader(open("v2/benchmark/lowlat_qso/fields_lowlat_confirm.csv"))]
+          assert len(rows) == len(set(rows)) == 309, len(rows)
+          k = int(os.environ["PER_JOB"])
+          print("matrix=" + json.dumps({"shard": [" ".join(rows[i:i + k]) for i in range(0, len(rows), k)]}))
+          PY
+  cones:
+    needs: lock
+    if: ${{ needs.lock.outputs.ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.lock.outputs.matrix) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+      PYTHONHASHSEED: "0"
+      V2_CACHE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: validation-data
+          path: vdata
+          fetch-depth: 1
+          sparse-checkout: |
+            raw_archive/lowlat_cal
+            raw_archive/lowlat_conf
+            raw_archive/lowlat_spectra
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pandas numpy scipy requests astropy pyvo astroquery
+      - name: The stored raw data (checked against the SHA-256 the work session listed)
+        run: |
+          set -e
+          echo "$SHA_CAL  vdata/raw_archive/lowlat_cal/lowlat_cal_raw.tar.gz" | sha256sum -c -
+          echo "$SHA_CONF  vdata/raw_archive/lowlat_conf/lowlat_conf_raw.tar.gz" | sha256sum -c -
+          echo "$SHA_SPEC  vdata/raw_archive/lowlat_spectra/lowlat_spectra_raw.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/blind /tmp/spectra
+          tar -xzf vdata/raw_archive/lowlat_cal/lowlat_cal_raw.tar.gz -C /tmp/blind
+          tar -xzf vdata/raw_archive/lowlat_conf/lowlat_conf_raw.tar.gz -C /tmp/blind
+          tar -xzf vdata/raw_archive/lowlat_spectra/lowlat_spectra_raw.tar.gz -C /tmp/spectra
+          echo "blind cones: $(ls /tmp/blind | wc -l), cones with spectra files: $(ls /tmp/spectra | wc -l)"
+      - name: Classify every cone of the shard in every arm
+        run: |
+          PRE="V2_POSERR_UNITS=legacy V2_ASSOC_AMBIG=none V2_LOWLAT_QSO=off V2_SPEC_Z=legacy"
+          declare -A ARM=(
+            [base]="blind|$PRE"
+            [bundle]="blind|"
+            [fixed]="blind|$PRE V2_POSERR_UNITS=fixed"
+            [same_nearest]="blind|$PRE V2_ASSOC_AMBIG=same,nearest"
+            [surveys2_litkeep]="blind|$PRE V2_LOWLAT_QSO=surveys2,lit_keep"
+            [base_spec]="spec|$PRE"
+            [bundle_spec]="spec|"
+            [surveys2_litkeep_spec]="spec|$PRE V2_LOWLAT_QSO=surveys2,lit_keep"
+          )
+          mkdir -p /tmp/ll/times
+          for NAME in $SHARD; do
+            read RA DEC < <(python3 -c "
+          import csv, sys
+          for f in ('v2/benchmark/lowlat_qso/fields_lowlat.csv', 'v2/benchmark/lowlat_qso/fields_lowlat_confirm.csv'):
+              for r in csv.DictReader(open(f)):
+                  if r['name'] == '$NAME':
+                      print(r['ra'], r['dec']); sys.exit()
+          ")
+            raw=/tmp/blind/$NAME/raw
+            [ -d "$raw" ] || { echo "no stored raw for $NAME"; continue; }
+            arms="base bundle fixed same_nearest surveys2_litkeep"
+            # the spectra arms only where a stored spectrum file has a row (otherwise they are the blind arms)
+            if python3 - "/tmp/spectra/$NAME/raw" <<'PY'
+          import glob, sys
+          files = glob.glob(sys.argv[1] + "/*.csv")
+          sys.exit(0 if any(sum(1 for _ in open(f)) > 1 for f in files) else 1)
+          PY
+            then
+              rm -rf /tmp/specraw && mkdir -p /tmp/specraw && cp $raw/* /tmp/specraw/ && cp /tmp/spectra/$NAME/raw/* /tmp/specraw/
+              arms="$arms base_spec bundle_spec surveys2_litkeep_spec"
+            fi
+            echo "== $NAME ($RA, $DEC) arms: $arms $(date -u +%FT%TZ)" | tee -a /tmp/ll/times/$NAME.txt
+            for arm in $arms; do
+              side=${ARM[$arm]%%|*}; vars=${ARM[$arm]#*|}
+              src=$([ $side = spec ] && echo /tmp/specraw || echo $raw)
+              env $vars python -u v2/pipeline.py --raw-dir $src --ra $RA --dec $DEC --radius 3 --work /tmp/w_$arm > /tmp/w_$arm.log 2>&1 \
+                || { echo "pipeline failed: $NAME $arm"; tail -20 /tmp/w_$arm.log; continue; }
+              python -u v2/benchmark/lowlat_qso/score_lowlat_qso.py compact --work /tmp/w_$arm --out /tmp/ll/$arm/$NAME > /dev/null || echo "compact failed: $NAME $arm"
+              rm -rf /tmp/w_$arm
+            done
+            cp $raw/collection_summary_*.csv /tmp/ll/base/$NAME/collection_summary.csv 2>/dev/null || true
+            echo "done $NAME $(date -u +%FT%TZ)" | tee -a /tmp/ll/times/$NAME.txt
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: llo-${{ strategy.job-index }}
+          path: /tmp/ll/
+          retention-days: 30
+          if-no-files-found: ignore
+  score:
+    needs: [lock, cones]
+    if: ${{ !cancelled() && needs.lock.result == 'success' && needs.lock.outputs.ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pandas numpy scipy astropy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: llo-*
+          path: /tmp/ll
+          merge-multiple: true
+      - name: Score
+        env:
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          set -e
+          out=$PWD/v2/benchmark/bundle_2_64/lowlat_offline_${{ github.run_id }}; mkdir -p $out
+          for f in /tmp/ll/times/*.txt; do sed "s/^/$(basename $f .txt) /" $f; done > $out/times.txt
+          for arm in base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec; do
+            echo "$arm $(ls /tmp/ll/$arm 2>/dev/null | wc -l) cones"; done | tee $out/cones_per_arm.txt
+          cd v2/benchmark/lowlat_qso
+          V="--variants base=/tmp/ll/base bundle=/tmp/ll/bundle fixed=/tmp/ll/fixed same_nearest=/tmp/ll/same_nearest surveys2_litkeep=/tmp/ll/surveys2_litkeep"
+          python -u combos_table.py $V --regions fields_lowlat.csv --truth lowlat_truth.csv.gz --out $out/combos_calibration.csv | tee $out/combos_calibration.log
+          python -u combos_table.py $V --regions fields_lowlat_confirm.csv --truth lowlat_truth.csv.gz --out $out/combos_confirmation.csv | tee $out/combos_confirmation.log
+          python -u spectro_held.py --base /tmp/ll/base_spec --variants bundle=/tmp/ll/bundle_spec surveys2_litkeep=/tmp/ll/surveys2_litkeep_spec \
+            --out $out/spectro_held.csv | tee $out/spectro_held.log
+          cd ../bundle_2_64
+          a=""; for arm in base bundle fixed same_nearest surveys2_litkeep; do a="$a --arm $arm=/tmp/ll/$arm"; done
+          python -u compare_arms.py $a --base base --bundle bundle --table objects.csv.gz --out $out/arms | tee $out/arms.log
+          echo "$NOTE" > $out/note.txt
+      - name: Commit
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v2/benchmark/bundle_2_64
+          git commit -m "2.64.0 bundle measurement: low-latitude cones from the stored raw data (run ${{ github.run_id }})" || exit 0
+          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"
