@@ -23,6 +23,8 @@ Definitions (fixed before any number was looked at):
                         (counted only where both are paired).  The three are what "contradictory interaction" means for this
                         measurement; a field with none of them behaves as the sum of its switches.
 
+Only the fields that every arm has are compared; the others go to ``excluded_fields.csv`` (and an INCOMPLETE line).
+
 Outputs: ``summary.csv`` (field x arm: objects, paired, unpaired, primary changed, status changed, subclass changed, the from -> to
 counts), ``interactions.csv`` (field: bundle changed, union of singles, both, only_bundle, only_singles, disagree), ``changed_objects.csv``
 (every base object changed in any arm: its base label and the label in each arm, ``-`` = unpaired), and ``run_info.json``.
@@ -128,21 +130,24 @@ def load(root: Path, field: str) -> pd.DataFrame | None:
     return pd.read_csv(f, low_memory=False, usecols=lambda c: c in keep).reset_index(drop=True)
 
 
-def compare(arms: dict[str, Path], base: str, bundle: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def compare(arms: dict[str, Path], base: str, bundle: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """(summary, interactions, changed objects, excluded fields).  Only the fields that EVERY arm has are compared (Codex review of 2.64.0:
+    a field an arm lacks would let the other arms report an interaction the missing arm explains, or hide one); the rest are listed
+    with the arms that lack them, as ``lowlat_qso.combos_table`` does."""
     singles = [a for a in arms if a not in (base, bundle)]
-    fields = sorted({p.name for root in arms.values() for p in root.iterdir() if (p / TABLE).exists()})
+    have = {a: {p.name for p in root.iterdir() if (p / TABLE).exists()} if root.is_dir() else set() for a, root in arms.items()}
+    every = set().union(*have.values())
+    fields = sorted(set.intersection(*have.values())) if have else []
+    excluded = pd.DataFrame([{"field": f, "missing_in": "|".join(sorted(a for a in arms if f not in have[a]))} for f in sorted(every - set(fields))],
+                            columns=["field", "missing_in"])  # fmt: skip
     summary, inter, changed_rows = [], [], []
     for field in fields:
         b0 = load(arms[base], field)
-        if b0 is None:
-            continue
         labels = {}  # arm -> label per base row ('-' unpaired)
         for arm, root in arms.items():
             if arm == base:
                 continue
             t = load(root, field)
-            if t is None:
-                continue
             j = pair_rows(b0, t)
             lab = np.where(j >= 0, t.primary_class.map(_show).to_numpy()[np.clip(j, 0, None)], UNPAIRED)
             labels[arm] = lab
@@ -159,8 +164,6 @@ def compare(arms: dict[str, Path], base: str, bundle: str) -> tuple[pd.DataFrame
             moves = pd.Series([f"{a}->{c}" for a, c in zip(base_lab[prim], lab[prim])]).value_counts()
             row["primary_moves"] = "; ".join(f"{k} {v}" for k, v in moves.items())
             summary.append(row)
-        if bundle not in labels:
-            continue
         base_lab = b0.primary_class.map(_show).to_numpy()
         ch = {a: (lab != base_lab) for a, lab in labels.items()}  # unpaired counts as changed
         cb = ch[bundle]
@@ -185,7 +188,7 @@ def compare(arms: dict[str, Path], base: str, bundle: str) -> tuple[pd.DataFrame
             r.update({a: labels[a][k] for a in labels})
             r["kind"] = "only_bundle" if cb[k] and not cs[k] else ("only_singles" if cs[k] and not cb[k] else ("disagree" if disagree[k] else "both"))
             changed_rows.append(r)
-    return pd.DataFrame(summary), pd.DataFrame(inter), pd.DataFrame(changed_rows)
+    return pd.DataFrame(summary), pd.DataFrame(inter), pd.DataFrame(changed_rows), excluded
 
 
 def main() -> int:
@@ -206,10 +209,14 @@ def main() -> int:
         ap.error("--base and --bundle must name arms")
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
-    s, i, c = compare(arms, a.base, a.bundle)
+    s, i, c, x = compare(arms, a.base, a.bundle)
     s.to_csv(a.out / "summary.csv", index=False)
     i.to_csv(a.out / "interactions.csv", index=False)
     c.to_csv(a.out / "changed_objects.csv", index=False)
+    x.to_csv(a.out / "excluded_fields.csv", index=False)
+    if len(x):
+        print(f"INCOMPLETE: {len(x)} field(s) lack a table in at least one arm and are left out of every arm: "
+              + ", ".join(f"{r.field} ({r.missing_in})" for r in x.itertuples()))
     pd.set_option("display.width", 250)
     if len(s):
         tot = s.groupby("arm")[["objects_base", "paired", "unpaired", "primary_changed"]].sum()

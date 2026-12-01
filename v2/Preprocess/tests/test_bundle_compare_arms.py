@@ -28,7 +28,7 @@ def test_objects_at_one_position_are_matched_by_label_not_by_an_arbitrary_twin(t
     _write(tmp_path / "arm", "f", arm)
     changed = list(base[:3]) + [("D", 150.001, 2.0, "GALAXY")]  # one real change
     _write(tmp_path / "bundle", "f", changed)
-    s, i, c = CA.compare({"base": tmp_path / "base", "arm": tmp_path / "arm", "bundle": tmp_path / "bundle"}, "base", "bundle")
+    s, i, c, x = CA.compare({"base": tmp_path / "base", "arm": tmp_path / "arm", "bundle": tmp_path / "bundle"}, "base", "bundle")
     s = s.set_index("arm")
     assert (s.loc["arm", "unpaired"], s.loc["arm", "primary_changed"]) == (0, 0)
     assert (s.loc["bundle", "unpaired"], s.loc["bundle", "primary_changed"]) == (0, 1)
@@ -42,9 +42,20 @@ def test_a_label_change_inside_a_shared_position_is_still_seen(tmp_path):
     arm = [("X", 150.0, 2.0, "GALAXY"), ("Y", 150.0, 2.0, "UNKNOWN")]
     _write(tmp_path / "base", "f", base)
     _write(tmp_path / "bundle", "f", arm)
-    s, i, c = CA.compare({"base": tmp_path / "base", "bundle": tmp_path / "bundle"}, "base", "bundle")
+    s, i, c, x = CA.compare({"base": tmp_path / "base", "bundle": tmp_path / "bundle"}, "base", "bundle")
     assert s.primary_changed.tolist() == [1] and s.primary_moves.tolist() == ["QSO->UNKNOWN 1"]
 
+
+def test_a_field_one_arm_lacks_is_left_out_of_every_arm_and_listed(tmp_path):
+    """Codex review of 2.64.0: a single arm without field g must not leave the bundle's change there unexplained (only_bundle)."""
+    rows = [("A", 150.0, 2.0, "GALAXY")]
+    for arm in ("base", "single", "bundle"):
+        _write(tmp_path / arm, "f", rows)
+    _write(tmp_path / "base", "g", rows)
+    _write(tmp_path / "bundle", "g", [("A", 150.0, 2.0, "QSO")])  # the single arm failed on g
+    s, i, c, x = CA.compare({a: tmp_path / a for a in ("base", "single", "bundle")}, "base", "bundle")
+    assert i.field.tolist() == ["f"] and int(i.only_bundle.sum()) == 0
+    assert x.to_dict("records") == [{"field": "g", "missing_in": "single"}]
 
 def test_spectro_held_follows_a_spectrum_by_position_when_the_association_renumbers(tmp_path):
     """2.64.0 (task #79): with same,nearest a LAMOST-only spectral QSO joins its photometric object and the ids are renumbered; matching
