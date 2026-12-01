@@ -1,0 +1,21 @@
+# 별의 먼지 보정(SFD 시선 기둥)의 저위도 보호: 문헌과 우리 측정 (과제 모, 2026-12-01)
+
+CLAUDE.md 규칙 1: 보호를 만들기 전에 근거를 모았다. 측정과 판정은 `benchmark/dust_guard/`와 `WORK_REPORT_2026-12-01b.md`.
+확인 표시: ✔원문 = 보조 에이전트가 arXiv 원문(PDF 텍스트 추출; 프리프린트 판이라 저널 판과 문구·번호가 조금 다를 수 있음)을 읽고 인용해 왔다. ○ = 읽지 않음. 에이전트에게 준 arXiv 번호 하나가 틀렸고(RJCE = 1106.2542) 바로잡았다.
+
+## 1. 코드에서 본 것
+* 별의 색 보정(`subclass._bprp0`, `_ag`)은 GSP-Phot 소광이 없으면 `std_ebv`(SFD98 E(B−V))에 **시선 먼지의 앞쪽 몫**(`_dust_fraction`)을 곱한다. 앞쪽 몫은 시차 S/N ≥ 5일 때만 구하고(`_parallax(min_snr=5)`) 아니면 **1.0(전체 기둥)** 이다. 은하면 영역(|b| ≈ 2°)에서 별의 97 %가 몫 1.0이다(노 과제 측정): 이유는 코드가 아니라 시차가 나쁘기 때문이다(`_dust_fraction`의 앞쪽 몫 모형은 시차 S/N ≥ 5인 별에서 작동한다).
+* 거성 변형(`axes/physical.teff_from_colour`)은 색에 `_bprp0`를 쓰고, "보정 못 한 색"(`not dereddened`)이면 |b| ≥ 10°에서만 쓴다(가드). 먼지 값이 들어가면 가드가 걸리지 않는다.
+
+## 2. 문헌 (✔원문)
+1. **Schlegel, Finkbeiner & Davis 1998**(SFD98, ApJ 500, 525; astro-ph/9710327): 정확도는 **분수 오차 16 %**(배경 타원은하로 잼; `σ = f E(B−V)`, f = 0.16), 칼리브레이션 불확도 10 %. 해상도 FWHM 6.1′. **§8: "the accuracy of the maps at |b| < 10° has yet to be established."** 지도는 시선 전체의 먼지 기둥이고 "such a map can be used as a measure of extinction for extragalactic objects"(외부은하용); **별이 먼지 안쪽에 있다는 언급은 없다.** 높은 E(B−V)에서 "highest reddening values appear to be overestimated"(통계적으로 유의하지 않음). 저위도에서 "temperature-to-column conversion may be inadequate towards complex, dense clouds"(§1).
+2. **Schlafly & Finkbeiner 2011**(SF11, ApJ 737, 103; 1012.4804): 재보정 **E(B−V) = 0.86 E(B−V)_SFD**(본문; 근거는 S10의 푸른 끝 별과 SDSS 별 261,496개, 1–6 kpc; S10은 ○ 읽지 못함); 표 6(R_V = 3.1)의 B, V 계수로 계산하면 0.884. **"In the Galactic plane, the stars used for the reddening measurements may not be behind the entire dust column, and so it is unsurprising that their reddening is less than that predicted by SFD"**(§4.3). 재보정은 E(B−V) < 1(대부분 < 0.3)의 고위도 별에서 정했다.
+3. **Drimmel & Spergel 2001**(ApJ 556, 181; astro-ph/0101259): 먼지 원반 `ρ = ρ0 exp(−r/h_r) sech²(z/h_d)`, 눈금 높이 134 pc(안쪽)에서 태양 거리의 **188 pc**까지 펼쳐짐(표 3: h_0,d = 134.4, h_1,d = 14.8 pc/kpc, r_f = 4.4 kpc): `subclass.DUST_SCALE_HEIGHT_PC = 188`의 근거. **바깥 경계는 표준 모형에 없다**(§6: "not sensitive to a cutoff"; 1.75 R⊙ 시험은 같은 결과): 우리 코드의 원반 가장자리 15 kpc는 우리 근사다. 원반은 적외선 방출에 맞춘 것이지 별 소광에 맞춘 것이 아니고 팔·국부 구조가 없다.
+4. **Majewski, Zasowski & Nidever 2011**(RJCE, ApJ 739, 25; 1106.2542): 별마다 `A(Ks) = 0.918 (H − [4.5µ] − 0.08)`, 불확도 ≲ 0.11 mag(Ks). **SFD로 보정하면 저위도에서 "the bulk of the stars have had their reddening grossly overcorrected, as evidenced by the extraordinarily blue and obviously incorrect colors"; "these maps are not just off by a scale factor"**(§4.4, 그림 6). 즉 별 서열 밖으로 나간 색을 버리는 안전장치의 문헌 근거. (SFD가 A(V) > 0.5에서 30–50 % 과대라는 선행 연구 인용과 Bonifacio+2000의 식은 2차 인용, ○ 안 읽음.)
+5. **Zasowski+2013**(AJ 146, 81; 1308.0351 §4.3.1): APOGEE 표적 선정은 SFD를 **고위도 할로 시야(|b| ≥ 16°)에서만, RJCE 값이 SFD 값의 1.2배를 넘을 때 상한으로** 썼다(`A(Ks) = 0.302 E(B−V)_SFD`); "the SFD map values are not applicable in the midplane and in regions of high extinction". 선례가 "SFD를 상한으로 쓰고 저위도에서는 안 쓴다"는 것이다. **APOGEE `AK_TARG`·`AK_WISE`의 DR17 산출 식은 확인하지 못했고(데이터 모형 쪽은 한 줄 정의뿐), 우리 표본에는 그 열이 없다.**
+6. **Green+2019**(Bayestar19; 1905.02734): Dec > −30°, 거리 63 pc–63 kpc 격자 120칸, 화소 3.4′–13.7′; **별이 먼지 뒤에 있는 곳까지만** 추적한다("our method relies on observing stars behind the dust, and therefore cannot trace reddening to as great a depth"); **저위도 SFD와의 직접 비교는 논문에 없다**(Planck14와 |b| > 15°에서 E(g−r) ≈ 1까지 일치). 거리별 소광이라 앞쪽 몫 문제를 직접 푸는 후보지만 GB 자료라 이번에 쓰지 않는다.
+7. **Bailer-Jones+2021**(AJ 161, 147; 2012.05220): 시차가 나쁘면 분포가 사전에 지배되고(σ/ϖ > 1), "sweet spot" 0.1 < σ/ϖ < 1; **시차 S/N ≥ 5 문턱은 논문에 없다(우리 프로젝트의 선택)**. 사전은 GeDR3mock(Besançon) 은하 모형으로 만든다.
+8. **Andrae+2023**(GSP-Phot, A&A 674, A27; 2206.06138): 소광 A0와 Teff의 퇴화; 은하면에서 Teff를 과대 추정하는 경향; "GSP-Phot predicts a higher extinction than Bayestar19", 차이는 소광이 클수록 커짐; 거리를 3 kpc 넘어서 체계적으로 과소 추정. **노 과제의 "SFD 기반 E(BP−RP)가 GSP-Phot의 1.5배를 넘는 별 51 %"는 GSP-Phot이 정답이 아니므로 과보정의 단서일 뿐이었다**: 그래서 이번에는 GSP-Phot이 아니라 APOGEE 분광 Teff로 만든 적색화를 기준으로 삼았다.
+
+## 3. 이 저장소에서 잰 것(이 문서의 근거는 아님; 같은 결과가 `benchmark/dust_guard/`에 있다)
+기준: APOGEE 7,943개 별(`benchmark/giants/calibration`)의 **분광 적색화** E(BP−RP) = 관측 (BP−RP) − 그 별의 APOGEE Teff·log g·[Fe/H]가 예측하는 본연의 색. 본연의 색 관계는 먼지가 거의 없는 별(|b| > 30°, SFD E(B−V) < 0.03, 1,217개)로 적합했다(5겹 교차검증 rms 0.039, MAD 0.026 mag). 먼지 지도·Gaia 거리·GSP-Phot을 쓰지 않는다. 한계: 이 기준도 APOGEE Teff와 선형 관계 가정에 기댄다. `AK_TARG`(RJCE)와의 독립 확인은 이번에 못 했다.
