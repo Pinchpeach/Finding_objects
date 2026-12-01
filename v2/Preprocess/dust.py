@@ -8,6 +8,8 @@
 
 The one reader of ``std_ebv`` in the classifier is ``Classifier/subclass._ebv`` (the colour correction of stars and ``_sfd_ebv_in_front``); a value the switch adds is read there.  Failure of the
 request: no value (``std_ebv`` stays empty for the objects without Legacy Surveys / GALEX E(B-V); the |b| >= 10 deg guard of the giant-star colour route remains the fallback).
+
+Low latitude: SFD98 is the whole dust column along the line of sight, so for nearby stars at low Galactic latitude (|b| < 10 deg especially) it over-corrects (task 노: in the plane field, E(B-V) 2.12, the 83 stars whose subclass rule changed all had (BP-RP)0 <= -0.27, bluer than normal stars, and for 51 % of the 68 stars with a Gaia GSP-Phot extinction the SFD value exceeded 1.5 x GSP-Phot). Until a low-latitude guard exists (next task, 모), use the switch for high-latitude fields only.
 """
 
 from __future__ import annotations
