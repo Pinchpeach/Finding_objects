@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit of the committed ``run_info.json`` records of the tools that only READ the results of earlier pipeline runs (2026-12-01).
 
-    python run_info_reader_audit.py --out DIR            # writes DIR/run_info_reader_audit.csv and prints the counts
+    python run_info_reader_audit.py --out DIR            # writes DIR/run_info_reader_audit.csv and DIR/run_info_errata.csv (verdict mismatch or multi_setting) and prints the counts
 
 The problem (found in task 보, ``measure_rsn.stored_effective``): ``run_info.write`` records ``effective`` = what the code READS in the environment of the process that
 writes the record.  For a tool that starts the pipeline itself (subprocess with its own environment) that is what the result was made with.  A tool that only reads
@@ -98,7 +98,6 @@ def verdict(rec: dict) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="result directory (the table and its run_info.json)")
-    ap.add_argument("--errata", type=Path, default=None, help="also write the records whose verdict is mismatch or multi_setting here (the errata list of 2.65.2)")
     a = ap.parse_args()
     t0 = RI.start()
     kinds = tools()
@@ -121,8 +120,7 @@ def main() -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "run_info_reader_audit.csv", index=False)
-    if a.errata is not None:
-        df[df.verdict != "no_evidence"].to_csv(a.errata, index=False)
+    df[df.verdict != "no_evidence"].to_csv(out / "run_info_errata.csv", index=False)  # the records whose verdict is mismatch or multi_setting (the errata list of 2.65.2)
     summary = {k: sum(1 for n, v in kinds.items() if v == k and n not in NOT_RUN_READERS) for k in ("runner", "handled", "reader")}
     print("tools that write run_info and read classifier output or run pipelines:", summary)
     print("committed records written by readers:", len(df))
