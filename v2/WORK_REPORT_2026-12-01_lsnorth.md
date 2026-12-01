@@ -12,12 +12,13 @@
 - `desi_legacy.viewer_fallback_usable(ra, dec, r)`: viewer 크기 조건(≤ 20′, 극 근처 제외, 타일 ≤ 4)을 만족하면서 DR10 South에 다 들어가지 않는 원뿔이다. 기존 `viewer_usable`(hedge, DR10 South)과 겹치지 않는다.
 - `_query_with_retries(fallback=True)`
   - viewer를 hedge와 같은 때(TAP 무응답 `hedge_delay_s` 또는 첫 실패)에 시작한다.
-  - TAP 시도가 아직 답할 수 있는 동안에는 viewer 행을 쓰지 않는다. 시도가 실패한 뒤에만 쓰고, 실패한 시도는 viewer를 그 시도 예산만큼 기다린다.
-  - 그래서 TAP이 느리기만 하고 예산 안에 답하면 TAP 행을 쓴다.
+  - 첫 시도가 아직 답할 수 있는 동안에는 viewer 행을 쓰지 않는다. 시도가 실패한 뒤에만 쓴다: 실패한 그때, 다음 시도 전 쉬는 동안, 또는 다음 시도가 `hedge_delay_s`(10′ 이하 30초) 동안 답하지 않았을 때다(§6, Codex 검토로 고침).
+  - 그래서 TAP이 느리기만 하고 예산 안에 답하면 TAP 행을 쓴다. 실패 뒤 다시 살아난 TAP도 정상 응답 시간 안에 답하면 TAP 행을 쓴다.
 - 대체 행의 처리
   - `legacy_query_status = viewer_fallback_dr9north`로 표시하고, 캐시는 하루만 둔다(`archive_cache.FALLBACK_STATUS`).
   - DR9 North 행(release < 10000)의 i 밴드 네 열은 NaN으로 둔다.
-- 북쪽 큰 원뿔(> 10′)의 재시도 예산은 hedge 원뿔과 같은 식으로 잡는다. 10′ 이하는 90초다(실패한 첫 시도 80초 안에 viewer가 답한다).
+- 북쪽 큰 원뿔(> 10′)의 재시도 예산은 hedge 원뿔과 같은 식으로 잡는다. 10′ 이하는 90초다(viewer 상자 하나는 약 15초에 답한다).
+- 대체 행으로 끝난 검색은 축소된 대체 원천으로 보고한다(`catalog_coverage.ALTERNATIVE`; §6). 그래서 `--retry-failed`가 장애가 끝난 뒤 Data Lab에 다시 묻는다.
 - 측정 워크플로 `v2_ls_north_fallback_compare.yml`
   - 원뿔: 북쪽 8곳, 남쪽 hedge 4곳. 세트 C 영역 중심에서 3–22° 떨어진 곳이다.
   - 출력: 원뿔별 LS 행 비교(열 차이, 위치 ″, 위치 오차, FITS 형식, 한쪽에만 있는 열), 천체 1:1 비교, 연관 상대가 바뀐 LS 행.
@@ -71,3 +72,26 @@
   - 하루 캐시
 - `test_the_retry_budget_fits_the_viewer_of_large_cones`의 북쪽 20′ 단언은 새 예산으로 바꿨다(북쪽 큰 원뿔도 viewer 시간을 받는다).
 - 결과 변화: **정상일 때(TAP이 답할 때) 출력은 바뀌지 않는다.** 장애 때만 "북쪽 LS 없음"이 "viewer 행"으로 바뀐다(MINOR).
+
+## 6. Codex 검토(f39ad4b)에서 고친 것
+
+두 지적 모두 코드로 확인했고 고쳤다. 새 시험 3개는 고치기 전 코드에서 실패한다.
+
+- **(a) 대체 행을 축소된 대체 원천으로 등록하지 않았다.**
+  - 증상: 북쪽 검색이 대체 행으로 끝나면 수집 요약은 `ok`였다. 그러면 `catalog_coverage.summarize`는 `complete`를 냈고, `controller.failed_collectors`는 `--retry-failed all`에서도 LS를 빼 버렸다. 장애가 끝나도 Data Lab의 행을 되찾을 길이 없었다.
+  - 남쪽 hedge를 등록하지 않은 근거는 "행과 열이 같다"였다. 북쪽 대체 행은 i 밴드와 fracflux가 다르므로 그 근거가 서지 않는다.
+  - 고침: `catalog_coverage.ALTERNATIVE`에 `desi_legacy`(`legacy_query_status = viewer_fallback_dr9north`)를 넣었다. 잃는 것으로 "DR9 North 행의 i 밴드"와 "Data Lab의 fracflux_*"를 적는다.
+  - 결과: 그 검색은 `degraded`, `run_archives_missing = desi_legacy:alternative_source`가 되고 경고 한 줄이 붙는다. `--retry-failed`(key·all 모두)가 LS를 다시 묻는다. 재시도는 하루 캐시를 건너뛰고 Data Lab에 묻는다(`archive_cache.fallback`, 2.57.0).
+  - 영향: 검증 워크플로의 `retry_failed_archive.py`(2분 뒤 `desi_legacy` 한 번 더)와 `collect_deep_cosmos.py`(재시도 횟수 제한)도 이 검색을 다시 묻는다. 둘 다 횟수가 정해져 있어 끝없이 돌지 않는다.
+- **(b) 실패한 시도가 viewer를 시도 예산(80초)만큼 기다렸다.**
+  - 증상: 재시도나 최근 실패 뒤의 검색은 `controller._budget`이 90초만 준다. 첫 시도가 곧바로 실패(HTTP 502)하고 viewer가 멈추면 다음 TAP 시도가 약 82초에야 시작했다. 다시 살아난 TAP(10′에 5–16초)이 답하기 전에 controller가 끊었다. 대체 경로가 생기기 전에는 2초 쉬고 다음 시도를 했다.
+  - 고침: 그 기다림을 없앴다. 다음 시도는 평소처럼 2·4초 쉬고 시작한다. 쉬는 동안에는 viewer 답이 오는 즉시 쓴다(시도가 돌고 있지 않다).
+  - 다음 시도가 돌 때 viewer 답을 언제 쓸지가 남는다. 곧바로 쓰면 다시 살아난 TAP이 10초 뒤 답할 수 있어도 viewer 행이 이긴다. 대체 경로의 원칙("TAP이 제때 답하면 TAP 행")과 맞지 않는다. 그래서 그 시도가 `hedge_delay_s`(정상 응답 시간의 약 두 배, 10′ 30초) 동안 답하지 않았을 때만 쓴다.
+  - 비용: 장애가 이어질 때 viewer 행이 최대 `hedge_delay_s`만큼 늦게 나온다. 10′ 이하에서 최악은 약 32초로 90초 예산 안이다. 첫 시도는 전처럼 예산 전체를 받는다(실패의 증거가 아직 없다).
+  - 남쪽 hedge는 바뀌지 않는다. 같은 행을 주므로 전처럼 먼저 온 답을 쓰고, 쉬는 동안 온 답을 그때 쓰게 된 것만 다르다(같은 행이 조금 일찍 나온다).
+- **시험**
+  - `test_a_pending_fallback_does_not_hold_back_the_next_tap_attempt`: 502 뒤 다시 살아난 TAP이 멈춘 viewer에 막히지 않는다(고치기 전 6.3초, 지금 약 2.3초).
+  - `test_after_a_failure_the_next_attempt_keeps_its_healthy_answering_time`: 다음 시도 중 온 viewer 답은 그 시도가 정상 응답 시간 안에 답하면 버려지고, 답하지 않으면 쓰인다.
+  - `test_a_northern_ls_search_served_by_the_viewer_fallback_is_reduced_and_retryable`: 대체 행은 `degraded`이고 다시 묻는 대상이며, 남쪽 hedge와 Data Lab 자체 답은 `complete`다.
+- **기본 출력**: 저장된 원자료(COSMOS, NGC 4522)로 main과 이 브랜치를 돌려 csv·json이 바이트 단위로 같았다. 두 고침은 TAP이 실패한 경우에만 동작한다.
+

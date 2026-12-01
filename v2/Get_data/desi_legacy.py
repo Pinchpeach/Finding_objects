@@ -39,7 +39,9 @@ None of these columns enters the LS-GBM features (Preprocess/ls_gbm.py); the i b
 i magnitude (subclass.qso_i_mag).  The DR9 North rows of a fallback get NaN i-band columns (DR9 North has no i band)
 and ``legacy_query_status`` = NORTH_FALLBACK_STATUS.  Before this, a Data Lab outage left a northern field without
 Legacy Surveys photometry (the field validation at RA 245, Dec 43 on 2026-11-30); the classification change the
-fallback brings is measured in v2_ls_north_fallback_compare.yml (WORK_REPORT_2026-12-01_lsnorth.md).
+fallback brings is measured in v2_ls_north_fallback_compare.yml (WORK_REPORT_2026-12-01_lsnorth.md).  A search served
+by it is reported as a reduced alternative source (catalog_coverage.ALTERNATIVE), so ``--retry-failed`` asks the Data
+Lab again once the outage is over (2.63.0 review, Codex).
 """
 
 from pathlib import Path
@@ -169,8 +171,11 @@ def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, h
     (the TAP's when both are there).
 
     ``fallback`` (2.63.0, task #74): the second path gives close but not identical rows (the DR9 North part of
-    ls_dr10), so it is started at the same moments but its answer is taken only once a TAP attempt has failed, never
-    while an attempt may still answer: the TAP's own rows win whenever the Data Lab answers within its budget."""
+    ls_dr10), so it is started at the same moments but its answer is taken only once a TAP attempt has failed: at the
+    failure, during the pause before the next attempt, or while that attempt has run HEDGE_DELAY_S (``hedge_delay``)
+    without an answer.  The first attempt keeps its whole budget, and a later one its healthy answering time, so the
+    TAP's own rows win whenever the Data Lab answers in time.  The next attempt is never held back for the viewer
+    (2.63.0 review, Codex: a retry or a search after a remembered failure has 90 s in all, ``retry_budget_s``)."""
     import threading, time
 
     delay = HEDGE_DELAY_S if hedge_delay is None else hedge_delay
@@ -191,6 +196,7 @@ def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, h
         return hedged.get("value")
 
     last = None
+    failed = False  # a TAP attempt has failed: from now on a fallback's rows may be taken
     for attempt in range(attempts):
         box = {}
         t0 = time.monotonic()
@@ -198,21 +204,26 @@ def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, h
         t.start()
         while t.is_alive() and time.monotonic() - t0 < budget:
             t.join(0.25)
-            if not fallback and hedge_value() is not None and "value" not in box:
+            waited = time.monotonic() - t0
+            if hedge_value() is not None and "value" not in box and (not fallback or (failed and waited >= delay)):
                 return hedge_value()
-            if time.monotonic() - t0 >= delay:
+            if waited >= delay:
                 start_hedge(f"has not answered in {delay:.0f} s")
         if "value" in box:
             return box["value"]
         last = box.get("error") or TimeoutError(f"Data Lab TAP exceeded {budget:.0f} s")
+        failed = True
         start_hedge("attempt failed")
-        if fallback and hedged.get("thread") is not None and hedge_value() is None:
-            # the attempt failed: the fallback may now answer; wait for it as long as the next attempt would take
-            hedged["thread"].join(budget)
         if hedge_value() is not None:
             return hedge_value()
         if attempt + 1 < attempts:
-            time.sleep(2.0 * (attempt + 1))
+            # no attempt is running: the second path's answer is taken as soon as it is there, and the next attempt
+            # starts on time (2.63.0 review: it used to wait for a pending fallback as long as an attempt takes)
+            resume = time.monotonic() + 2.0 * (attempt + 1)
+            while time.monotonic() < resume:
+                if hedge_value() is not None:
+                    return hedge_value()
+                time.sleep(min(0.25, max(0.0, resume - time.monotonic())))
     if hedged.get("thread") is not None:  # the viewer may still be on its way
         hedged["thread"].join(VIEWER_JOIN_S)
         if hedge_value() is not None:

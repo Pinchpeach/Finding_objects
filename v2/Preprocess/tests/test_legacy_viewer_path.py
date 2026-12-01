@@ -486,8 +486,61 @@ def test_the_fallback_answers_once_a_tap_attempt_has_failed(monkeypatch):
         time.sleep(0.5)
         return "viewer"
 
-    # a quick error starts the viewer at once, and the failed attempt waits for it
+    # a quick error starts the viewer at once; it is taken as soon as it answers while no attempt runs
     assert ls._query_with_retries(tap_error, viewer_slow, fallback=True) == "viewer"
+
+
+def test_a_pending_fallback_does_not_hold_back_the_next_tap_attempt(monkeypatch):
+    """2.63.0 review (Codex): the failed attempt used to wait for a stalled viewer as long as an attempt takes (80 s),
+    so after a quick 502 the next TAP attempt started too late for a retry's 90 s (controller._budget) even when the
+    Data Lab had recovered.  Now it starts after the usual pause, and its rows win."""
+    monkeypatch.setattr(ls, "HEDGE_DELAY_S", 0.5)
+    monkeypatch.setattr(ls, "ATTEMPT_BUDGET_S", 4.0)
+    monkeypatch.setattr(ls, "ATTEMPTS", 3)
+    calls = []
+
+    def tap_recovers():  # HTTP 502 at once, then a healthy answer
+        calls.append(1)
+        if len(calls) == 1:
+            raise ConnectionError("HTTP 502")
+        time.sleep(0.3)
+        return "tap"
+
+    def viewer_stalls():
+        time.sleep(8.0)
+        return "viewer"
+
+    t0 = time.monotonic()
+    assert ls._query_with_retries(tap_recovers, viewer_stalls, fallback=True) == "tap"
+    assert time.monotonic() - t0 < 3.5  # the 2 s pause and the answer, not the attempt budget spent on the viewer
+
+
+def test_after_a_failure_the_next_attempt_keeps_its_healthy_answering_time(monkeypatch):
+    """A viewer answer that arrives while the next attempt runs is taken only once that attempt has had
+    HEDGE_DELAY_S: a recovered Data Lab that answers in time keeps its own rows, a silent one gives way."""
+    monkeypatch.setattr(ls, "HEDGE_DELAY_S", 1.5)
+    monkeypatch.setattr(ls, "ATTEMPT_BUDGET_S", 6.0)
+    monkeypatch.setattr(ls, "ATTEMPTS", 2)
+
+    def viewer_after_the_pause():  # started at the first failure, answers ~0.3 s into the second attempt
+        time.sleep(2.3)
+        return "viewer"
+
+    def tap(second):
+        calls = []
+
+        def run():
+            calls.append(1)
+            if len(calls) == 1:
+                raise ConnectionError("HTTP 502")
+            return second()
+
+        return run
+
+    assert ls._query_with_retries(tap(lambda: time.sleep(0.6) or "tap"), viewer_after_the_pause, fallback=True) == "tap"
+    t0 = time.monotonic()
+    out = ls._query_with_retries(tap(lambda: time.sleep(10.0) or "tap"), viewer_after_the_pause, fallback=True)
+    assert out == "viewer" and time.monotonic() - t0 < 5.0  # at HEDGE_DELAY_S into the silent attempt
 
 
 def test_both_paths_failing_in_the_north_raise_the_tap_error(monkeypatch):
