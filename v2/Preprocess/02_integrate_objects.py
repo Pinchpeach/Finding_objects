@@ -56,6 +56,15 @@ def _units():
     return m
 
 
+def _dust():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("v2_preprocess_dust", Path(__file__).resolve().parent / "dust.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 # WISE at the optical position (experiment, opt-in V2_WISE_FROM_LS=1).
 # AllWISE profile-fit photometry blends sources within its 6" PSF, and the
 # AllWISE row can be associated with the wrong optical neighbour (2.48.0:
@@ -274,6 +283,9 @@ def run(associations, raw_dir, out):
         rows.append(rec)
     flag_large_galaxy_hosts(rows)
     df = pd.DataFrame(rows)
+    dust = _dust()
+    if dust.irsa_on():  # V2_DUST=irsa (2.62.32): the dust value of the cone, the last source of std_ebv (units.harmonize)
+        df[dust.COLUMN] = dust.cone_value(raw_dir)
     # One unit system for quantities measured by several catalogues (AB
     # magnitudes, mJy, spectroscopic z, ...): std_* columns (units.py).
     df = _units().harmonize(df)

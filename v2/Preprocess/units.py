@@ -17,7 +17,9 @@ Gaia G / BP / RP         kept in the Gaia (Vega) system,               not conve
                                                                        Gentile Fusillo+2021 WD locus)
 Galactic reddening       ``std_ebv`` = SFD E(B-V)                      Legacy Surveys mw_transmission_g with
                                                                        R_g = 3.214 (Legacy Surveys DR9/DR10 DECam coefficient),
-                                                                       else GALEX E(B-V)
+                                                                       else GALEX E(B-V); with V2_DUST=irsa
+                                                                       (2.62.32) else the IRSA DUST value at the
+                                                                       cone centre, and ``std_ebv_source`` says which
 radio flux density       mJy at the native frequency, and              FIRST/NVSS 1.4 GHz as published; LoTSS
                          ``std_radio_1p4ghz_mjy``                      144 MHz and VLASS 3 GHz scaled with
                                                                        alpha = -0.7 (Condon 1992)
@@ -144,7 +146,13 @@ def harmonize(df: pd.DataFrame) -> pd.DataFrame:
     new["std_pm_mas_yr"] = np.hypot(_col(df, f"{GAIA}pmra"), _col(df, f"{GAIA}pmdec"))
     # Reddening
     t = _col(df, f"{LS}mw_transmission_g")
-    new["std_ebv"] = (-2.5 * np.log10(t.where((t > 0) & (t <= 1))) / R_DECAM_G).fillna(_col(df, f"{GALEX}E(B-V)"))
+    ls_ebv = -2.5 * np.log10(t.where((t > 0) & (t <= 1))) / R_DECAM_G
+    galex_ebv = _col(df, f"{GALEX}E(B-V)")
+    new["std_ebv"] = ls_ebv.fillna(galex_ebv)
+    if "irsa_dust__ebv_sfd" in df:  # V2_DUST=irsa (2.62.32): the cone-centre value of the IRSA DUST service (SFD98) is the last source; ``std_ebv_source`` names the source of every row
+        irsa = _col(df, "irsa_dust__ebv_sfd").where(lambda v: v >= 0)
+        new["std_ebv"] = new["std_ebv"].fillna(irsa)
+        new["std_ebv_source"] = np.where(ls_ebv.notna(), "LS mw_transmission_g (SFD98)", np.where(galex_ebv.notna(), "GALEX E(B-V) (SFD98)", np.where(irsa.notna(), "IRSA DUST SFD98 at the cone centre", "")))
     # Radio flux densities (mJy)
     first, nvss = _col(df, "first__Fint"), _col(df, "nvss__S1.4")
     lotss = (
