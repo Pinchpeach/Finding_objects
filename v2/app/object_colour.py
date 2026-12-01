@@ -51,7 +51,8 @@ MAG_RANGE = (5.0, 35.0)
 # S/N rule (unchanged).  "off": a row without flux columns has no Gaia colour (the behaviour of 2.65.0).
 # NOT ADOPTED (2026-12-01, PREREG_GAIA_COLOUR + ADDENDUM 1, results_container/gaia_colour): on 117 saturated stars the Gaia-only colour was Delta E 4.94 median but p90 10.16 (line <= 10),
 # so the pre-registered adoption rule failed and the default stays "off".  The gate does remove bad colours (the 23 stars it rejects: median Delta E 23.8 against 4.92).
-GAIA_CSTAR_GATE = "off"  # "off" / "cstar3" / "cstar5"
+GAIA_CSTAR_GATE = "off"  # "off" / "cstar3" / "cstar5" (rows WITHOUT flux columns) / "cstar3all" (additionally the rows WITH flux columns must pass |C*| < 3 sigma: arm B of the Gaia-handling measurement)
+GAIA_FALLBACK = True  # False: Gaia is never used for a colour, a star saturated in Legacy Surveys is hollow (arm C of the Gaia-handling measurement, PREREG_GAIA_ARMS_2026-12-01)
 CSTAR_COLOUR_RANGE = (-1.0, 7.0)
 CSTAR_MIN_G = 4.0
 # the first / second band that must be present: (blue, red)
@@ -326,11 +327,15 @@ def _gaia_block(df):
         c = _num(df, "phot_bp_rp_excess_factor", "gaia_dr3__phot_bp_rp_excess_factor")
         col = _num(df, "bp_rp", "gaia_dr3__bp_rp")
         col = np.where(np.isfinite(col), col, vega[:, 0] - vega[:, 2])
-        ok = cstar_consistent(c, col, vega[:, 1], 3.0 if GAIA_CSTAR_GATE == "cstar3" else 5.0)
+        ok = cstar_consistent(c, col, vega[:, 1], 5.0 if GAIA_CSTAR_GATE == "cstar5" else 3.0)
         mags_ok = np.ones(n, bool)
         for k in range(3):
             mags_ok &= _valid_mag(vega[:, k], np.full(n, 1e9))  # no S/N here: only 'finite and in MAG_RANGE' (_valid_mag wants a finite S/N)
         val = np.where((~has_flux & ok & mags_ok)[:, None], True, val)
+        if GAIA_CSTAR_GATE == "cstar3all":  # rows WITH flux columns: the S/N rule AND the C* criterion (a row without the excess factor is dropped too)
+            val = np.where((has_flux & ~ok)[:, None], False, val)
+    if not GAIA_FALLBACK:
+        val = np.zeros_like(val)
     return names, mag, val
 
 

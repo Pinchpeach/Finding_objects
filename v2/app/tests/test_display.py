@@ -691,3 +691,48 @@ def test_the_gate_leaves_rows_with_flux_columns_and_every_other_system_exactly_a
     assert list(off.system) == ["ls", "gaia", "", "", ""] and list(on.system) == ["ls", "gaia", "gaia", "", ""]
     for i in (0, 1, 3, 4):  # every row that is not a no-flux row the gate admits: the very same colour
         assert (off.rgb[i] == on.rgb[i]).all() and off.ok[i] == on.ok[i]
+
+
+def _flux_row(base, g=14.2, bp_rp=1.0, dev=0.0):
+    """The row of the ESA-archive path: the VizieR-shaped row plus Gaia flux columns with a high S/N (the S/N rule alone accepts every band)."""
+    return dict(_vizier_row(base, g, bp_rp, dev), **{f"gaia_dr3__phot_{b}_mean_flux": 2.0e5 for b in ("bp", "g", "rp")}, **{f"gaia_dr3__phot_{b}_mean_flux_error": 200.0 for b in ("bp", "g", "rp")})
+
+
+def test_the_cstar_gate_for_all_rows_also_checks_the_rows_that_have_flux_columns(monkeypatch):
+    """Arm B of the Gaia-handling measurement (PREREG_GAIA_ARMS_2026-12-01): ``cstar3all`` asks the rows WITH flux columns for |C*| < 3 sigma on top of the S/N rule; rows without flux columns
+    are judged as with ``cstar3``; the colour of a row that passes is the same as without the gate."""
+    sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
+    flux_rows = [_flux_row(sat), _flux_row(sat, dev=4.0), _flux_row(sat, bp_rp=7.5)]
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "off")
+    off = oc.apparent_colours(_frame(flux_rows))
+    assert list(off.ok) == [True, True, True]  # the S/N rule alone: the 4-sigma star and the colour outside table 2 keep a colour (2.65.0)
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar3")
+    assert list(oc.apparent_colours(_frame(flux_rows)).ok) == [True, True, True]  # "cstar3" leaves rows with flux columns alone
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar3all")
+    allrows = oc.apparent_colours(_frame(flux_rows))
+    assert list(allrows.ok) == [True, False, False] and list(allrows.system) == ["gaia", "", ""]
+    assert (allrows.rgb[0] == off.rgb[0]).all()  # the star that passes has the colour it had
+    vz = [_vizier_row(sat), _vizier_row(sat, dev=4.0)]
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar3")
+    a = oc.apparent_colours(_frame(vz))
+    monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "cstar3all")
+    b = oc.apparent_colours(_frame(vz))
+    assert list(a.ok) == list(b.ok) == [True, False] and (a.rgb[0] == b.rgb[0]).all()
+    ls_ok = _row_ls(5000.0)  # a star that is not saturated: Legacy Surveys is used, Gaia is not asked
+    assert (oc.apparent_colours(_frame([ls_ok])).rgb == oc.apparent_colours(_frame([ls_ok])).rgb).all()
+
+
+def test_with_the_gaia_fallback_off_a_saturated_star_is_hollow_and_nothing_else_changes(monkeypatch):
+    """Arm C of the Gaia-handling measurement: no Gaia colour at all; a star saturated in Legacy Surveys has none, a star that is not saturated keeps its Legacy Surveys colour."""
+    sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
+    normal = _row_ls(5000.0)
+    rows = [_flux_row(sat), normal]
+    on = oc.apparent_colours(_frame(rows))
+    monkeypatch.setattr(oc, "GAIA_FALLBACK", False)
+    off = oc.apparent_colours(_frame(rows))
+    assert list(on.ok) == [True, True] and list(off.ok) == [False, True]
+    assert (off.rgb[1] == on.rgb[1]).all() and off.system[1] == on.system[1]
+
+
+def test_the_gaia_handling_switches_are_at_the_default_until_the_measurement_adopts_one():
+    assert oc.GAIA_CSTAR_GATE == "off" and oc.GAIA_FALLBACK is True  # PREREG_GAIA_ARMS: the default changes only through the adoption rule
