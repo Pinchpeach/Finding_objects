@@ -58,6 +58,11 @@ def _worker_main(argv: list[str]) -> int:
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--pipeline":
     raise SystemExit(_worker_main(sys.argv[2:]))
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--display-check":  # offline self-check of the display code (packaging/smoke_test.py)
+    _worker_stdio()
+    import display_check  # noqa: E402
+
+    raise SystemExit(display_check.main(sys.argv[2]))
 
 import pandas as pd  # noqa: E402
 from PySide6.QtCore import (

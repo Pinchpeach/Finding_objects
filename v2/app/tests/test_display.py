@@ -722,3 +722,27 @@ def test_a_request_queued_before_a_search_started_is_not_sent_during_the_search(
     panel.blocked = False
     panel.deleteLater()
 
+
+
+def test_the_offline_display_check_reads_the_line_list_and_fails_without_it(tmp_path, monkeypatch):
+    """``display_check`` is what ``packaging/smoke_test.py`` runs inside the frozen build (``--display-check``) and compares with the source run."""
+    import subprocess
+
+    import display_check
+
+    res = display_check.run()
+    assert res["n_lines"] == len(sl.load_lines()) > 0 and res["n_marks_galaxy"] > 0 and res["ok"] == [True, True, True, True, True, False]
+    out = tmp_path / "chk.json"  # the app's own entry point gives the same answer
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    p = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "qt_app.py"), "--display-check", str(out)], capture_output=True, text=True, timeout=120, env=env)
+    assert p.returncode == 0, p.stderr[-2000:]
+    import json
+
+    assert json.loads(out.read_text()) == json.loads(json.dumps(res))
+    monkeypatch.setattr(sl, "LINE_LIST", tmp_path / "missing" / "line_list.csv")  # a bundle without the data file
+    sl.load_lines.cache_clear()
+    try:
+        with pytest.raises(FileNotFoundError):
+            display_check.run()
+    finally:
+        sl.load_lines.cache_clear()
