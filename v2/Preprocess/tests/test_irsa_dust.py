@@ -153,3 +153,25 @@ def test_std_ebv_takes_the_dust_value_last_and_says_where_every_value_came_from(
     assert n.std_ebv.isna().tolist() == [False, False, True, True] and n.std_ebv_source.tolist()[2:] == ["", ""]
     # the values the objects had without the switch are unchanged
     assert on.std_ebv.iloc[:2].tolist() == off.std_ebv.iloc[:2].tolist()
+
+
+def test_the_dust_value_is_reused_only_at_the_same_centre(tmp_path, monkeypatch):
+    """Codex review of 2.62.32: the value is measured AT the cone centre, so a cached 10' cone must not answer a 1' cone 8' away (more than
+    the 6.1' resolution of the SFD map) with its own centre's value; the same centre at another radius is fine.  ``CACHE_SAME_CENTRE``
+    of the collector, read by the controller, asks ``archive_cache.get`` for that; other collectors keep the containing-cone rule."""
+    AC = _load("Get_data/archive_cache.py", "archive_cache_dust_t")
+    monkeypatch.setenv("V2_CACHE_DIR", str(tmp_path / "c"))
+    monkeypatch.delenv("V2_CACHE", raising=False)
+    src = V2 / "Get_data" / "irsa_dust.py"
+    row = pd.DataFrame({"catalog": ["IRSA DUST"], "catalog_object_id": ["x"], "object_name": ["x"], "ra": [150.0], "dec": [2.0], "ebv_sfd": [0.02]})
+    AC.put("irsa_dust", src, 150.0, 2.0, 10.0, row)
+    offset = (150.0, 2.0 + 8.0 / 60.0, 1.0)
+    assert AC.get("irsa_dust", src, *offset, same_centre=True) is None  # asked again
+    # the containing-cone rule answers the offset cone either way: an empty table (no dust value) without a margin, the other centre's
+    # value with the 1e4' margin the collector had: both wrong for a value measured at the centre
+    assert len(AC.get("irsa_dust", src, *offset)) == 0
+    assert len(AC.get("irsa_dust", src, *offset, 1.0e4)) == 1
+    same = AC.get("irsa_dust", src, 150.0, 2.0, 2.0, same_centre=True)
+    assert same is not None and float(same.ebv_sfd.iloc[0]) == 0.02
+    assert ID.CACHE_SAME_CENTRE is True and not hasattr(ID, "CACHE_FILTER_MARGIN_ARCMIN")
+    assert "same_centre=bool(getattr(module, \"CACHE_SAME_CENTRE\", False))" in (V2 / "Get_data" / "controller.py").read_text(encoding="utf-8")

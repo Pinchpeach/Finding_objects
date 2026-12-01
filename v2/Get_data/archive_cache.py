@@ -344,9 +344,11 @@ def cacheable(df: pd.DataFrame) -> bool:
 
 
 def get(
-    name: str, source: Path, ra: float, dec: float, radius_arcmin: float, margin_arcmin: float = 0.0
+    name: str, source: Path, ra: float, dec: float, radius_arcmin: float, margin_arcmin: float = 0.0, same_centre: bool = False
 ) -> pd.DataFrame | None:
-    """Rows inside the requested cone from a containing cached cone, or None."""
+    """Rows inside the requested cone from a containing cached cone, or None.  ``same_centre`` (2.62.32, a collector's
+    ``CACHE_SAME_CENTRE``): only a cached cone with the same centre answers (any radius); a value measured AT the centre (the
+    IRSA dust value) must not answer an offset cone (Codex review of 2.62.32)."""
     if not enabled():
         return None
     d = _dir(name, source)
@@ -356,6 +358,7 @@ def get(
         for e in _index(d)
         if now - e["t"] <= _ttl(name, e["rows"], e.get("fallback", False)) * 86400
         and _sep_arcmin(ra, dec, e["ra"], e["dec"]) + radius_arcmin <= e["r"] + SAME_TOL_ARCMIN
+        and (not same_centre or _sep_arcmin(ra, dec, e["ra"], e["dec"]) < SAME_TOL_ARCMIN)
     ]
     # Smallest containing cone first; one whose file was pruned or is
     # unreadable falls through to the next instead of forcing a re-fetch (2.23.0).

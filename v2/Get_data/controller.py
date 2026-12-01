@@ -230,7 +230,13 @@ def _collect_one(
             return result
         source = GET_DATA / f"{name}.py"
         df = archive_cache.get(
-            name, source, ra, dec, radius_arcmin, float(getattr(module, "CACHE_FILTER_MARGIN_ARCMIN", 0.0))
+            name,
+            source,
+            ra,
+            dec,
+            radius_arcmin,
+            float(getattr(module, "CACHE_FILTER_MARGIN_ARCMIN", 0.0)),
+            same_centre=bool(getattr(module, "CACHE_SAME_CENTRE", False)),
         )
         if retry and df is not None and archive_cache.fallback(df):
             df = None  # asked again to get the primary source: not the alternative source's cached copy (2.57.0)

@@ -9,9 +9,9 @@ and of GALEX E(B-V); ``std_ebv`` is this quantity), ``refPixelValueSandF`` = the
 pipeline: a column for information only), and the mean / standard deviation of SFD over the box.  Measured on 40 Legacy Surveys positions: median ``refPixelValueSFD`` / ``std_ebv`` of the
 Legacy Surveys = 1.0007 (IQR 0.997-1.004, largest deviation 3.8 %), ``benchmark/giants/results_2026-11-30_dust/ls_ebv_vs_irsa_sfd.csv``.
 
-The row sits at the QUERY centre.  ``archive_cache`` may answer a smaller cone inside a cached larger one with that cone's row (the cache reuses what a bigger cone holds); the value is then the one
-of the cached centre, at most the cached radius away, far below the 6.1' resolution of the map for the cones of the pipeline (<= 10'); ``CACHE_FILTER_MARGIN_ARCMIN`` keeps that row.  A cone
-larger than the map resolution gets a CENTRE value, not an average.
+The row sits at the QUERY centre.  ``CACHE_SAME_CENTRE``: ``archive_cache`` answers this collector only from a cached cone with the same centre (any radius: the value
+is the one of that centre); an offset cone is asked again.  Without it, a cached 10' cone answered a 1' cone 8' away with its own centre's value, more than the 6.1' resolution
+of the map (Codex review of 2.62.32).  A cone larger than the map resolution gets a CENTRE value, not an average.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ CATALOG = "IRSA DUST"
 URL = "https://irsa.ipac.caltech.edu/cgi-bin/DUST/nph-dust"
 REG_SIZE_DEG = 2.0  # the service's smallest box (2.0-37.5 deg, measured); the mean / std columns describe it, the reference-pixel value does not depend on it
 BUDGET_S = 60.0  # two attempts of 25 s plus the 3-5 s pause of throttle.py before each request
-CACHE_FILTER_MARGIN_ARCMIN = 1.0e4  # keep the row of a containing cached cone (see the module text)
+CACHE_SAME_CENTRE = True  # a cache hit only from the same centre (see the module text); the row then sits at 0' from it, inside any radius
 _NUM = re.compile(r"\s*([-+0-9.eE]+)\s*\(mag\)\s*")
 FIELDS = {
     "ebv_sfd": "refPixelValueSFD",
