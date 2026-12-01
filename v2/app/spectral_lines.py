@@ -12,14 +12,16 @@ from __future__ import annotations
 
 import math
 from functools import lru_cache
-from pathlib import Path
 
 import pandas as pd
 
+import app_paths
 from qt_spectrum import LineMark
 
 SNR_MEASURED = 3.0
-LINE_LIST = Path(__file__).with_name("line_list.csv")
+# the frozen app bundles the v2 tree as data under <bundle>/v2 and the module sits elsewhere: resolve through app_paths (merge review of 2.65.0; the
+# packaged app raised FileNotFoundError here and the spectrum never appeared)
+LINE_LIST = app_paths.v2_root() / "app" / "line_list.csv"
 # the columns of the catalogue fits per survey, {k} = fit_key of the line list
 FIT_COLUMNS = {
     "sdss": ("sdss_dr18_spectroscopy__line_{k}_flux", "sdss_dr18_spectroscopy__line_{k}_flux_err"),

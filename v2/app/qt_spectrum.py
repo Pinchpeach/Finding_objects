@@ -90,6 +90,16 @@ class SpectrumView(QWidget):
         self._cache = None
         self.update()
 
+    def set_rest_frame(self, on: bool) -> None:
+        """Switch between the observed and the rest frame.  A zoomed view is converted by the factor 1 + z so that the same spectral region stays in view
+        (``_xlim`` is in the displayed frame; merge review of 2.65.0)."""
+        on = bool(on)
+        if on != self.rest_frame and self._xlim is not None and self.spec is not None and self.spec.z is not None:
+            f = 1.0 + self.spec.z
+            self._xlim = (self._xlim[0] / f, self._xlim[1] / f) if on else (self._xlim[0] * f, self._xlim[1] * f)
+        self.rest_frame = on
+        self.refresh()
+
     # ---------------------------------------------------------------------------------------------------- geometry
     def _scale(self) -> float:
         """Displayed wavelength = observed / scale (scale 1 + z in the rest frame, else 1)."""
@@ -417,12 +427,15 @@ class _Signals(QObject):
 class _FetchTask(QRunnable):
     """One request, in the thread pool.  ``fetch`` is ``spectra.fetch`` (injected in the tests)."""
 
-    def __init__(self, rid: int, fetch, ref):
+    def __init__(self, rid: int, fetch, ref, is_current=None):
         super().__init__()
         self.rid, self.fetch, self.ref = rid, fetch, ref
+        self.is_current = is_current  # callable(rid) -> bool; False = the selection changed while this task waited in the queue
         self.signals = _Signals()
 
     def run(self):
+        if self.is_current is not None and not self.is_current(self.rid):
+            return  # obsolete before it started: no request (merge review of 2.65.0: queued tasks of objects the user has left must not delay the current one)
         try:
             sp = self.fetch(self.ref)
         except Exception as exc:  # the reason is shown in the panel; nothing may kill the pool thread
@@ -489,7 +502,8 @@ class SpectrumPanel(QWidget):
         self._timer.timeout.connect(self._start)
         self.btn_load.clicked.connect(self._start)
         self.cmb_source.activated.connect(lambda _i: self._start())
-        for chk, attr in ((self.chk_rest, "rest_frame"), (self.chk_smooth, "smooth"), (self.chk_err, "show_error"), (self.chk_lines, "show_lines")):
+        self.chk_rest.toggled.connect(self.view.set_rest_frame)  # converts a zoomed view to the new frame
+        for chk, attr in ((self.chk_smooth, "smooth"), (self.chk_err, "show_error"), (self.chk_lines, "show_lines")):
             chk.toggled.connect(lambda on, a=attr: (setattr(self.view, a, on), self.view.refresh()))
         self.view.show_lines = True
         self.set_object(None)
@@ -532,7 +546,7 @@ class SpectrumPanel(QWidget):
         self._rid += 1
         rid = self._rid
         self.view.set_message(f"Loading {self._spectra.SERVICE_LABEL.get(ref.service, ref.service)} spectrum…")
-        task = _FetchTask(rid, self._fetch, ref)
+        task = _FetchTask(rid, self._fetch, ref, is_current=lambda r: r == self._rid)
         task.signals.done.connect(self._on_done)
         task.signals.failed.connect(self._on_failed)
         self._tasks = getattr(self, "_tasks", [])
@@ -542,7 +556,11 @@ class SpectrumPanel(QWidget):
     def _on_done(self, rid: int, sp) -> None:
         if rid != self._rid:
             return  # the selection changed meanwhile
-        marks = self._lines_for(self._row, sp) if self._lines_for is not None else []
+        try:
+            marks = self._lines_for(self._row, sp) if self._lines_for is not None else []
+        except Exception as exc:  # the lines are decoration: the spectrum is shown without them
+            marks = []
+            sp.note = (sp.note + f" · lines unavailable ({type(exc).__name__})").strip(" ·")
         self.view.rest_frame = self.chk_rest.isChecked()
         self.view.set_spectrum(sp, marks)
         z = "" if sp.z is None else f"z = {sp.z:.5f} ({sp.z_source or 'survey'})"

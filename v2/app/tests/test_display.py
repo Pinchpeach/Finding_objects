@@ -626,3 +626,67 @@ def test_the_gaia_fallback_needs_the_flux_columns_that_the_vizier_copy_of_gaia_d
     assert list(res.ok) == [False, True]  # the same star: no colour without the flux columns, a colour from Gaia with them
     assert list(res.system) == ["", "gaia"]
     assert "no usable" in res.describe(0).lower() or "no colour" in res.describe(0).lower()
+
+
+# ---------------------------------------------------------------------------------------------------------------- merge review of 2.65.0 (Codex, PR #133)
+def test_the_line_list_is_found_through_app_paths_as_the_frozen_app_bundles_it():
+    """The packaged app puts the v2 tree under <bundle>/v2 (``packaging/finding_objects.spec``: INCLUDE_DIRS has "app", csv files are not skipped) while the
+    module itself is elsewhere: the list must be resolved through ``app_paths.v2_root()``, not beside ``__file__``."""
+    import app_paths
+
+    assert sl.LINE_LIST == app_paths.v2_root() / "app" / "line_list.csv" and sl.LINE_LIST.is_file()
+    spec = (Path(__file__).resolve().parents[1] / "packaging" / "finding_objects.spec").read_text()
+    assert '"app"' in spec.split("INCLUDE_DIRS", 1)[1].split("\n", 1)[0]
+
+
+def test_extinction_corrected_legacy_surveys_colour_does_not_mix_in_an_observed_sdss_u():
+    t = {f"mw_transmission_{b}": v for b, v in zip("griz", (0.55, 0.70, 0.80, 0.85))}
+    row = _row_ls(6000.0, **t, **{"std_mag__sdss_u": 19.5, "std_magerr__sdss_u": 0.05})
+    plain = oc.apparent_colours(_frame([row]))
+    dered = oc.apparent_colours(_frame([row]), extinction_corrected=True)
+    assert "u(sdss)" in plain.bands(0) and not plain.blue_extrapolated[0]  # observed: the observed u is a node
+    assert "u(sdss)" not in dered.bands(0) and dered.blue_extrapolated[0] and dered.corrected[0]  # corrected: u (no MW_TRANSMISSION) is left out
+    no_t = oc.apparent_colours(_frame([_row_ls(6000.0, **{"std_mag__sdss_u": 19.5, "std_magerr__sdss_u": 0.05})]), extinction_corrected=True)
+    assert "u(sdss)" in no_t.bands(0) and not no_t.corrected[0]  # nothing was corrected: the observed u stays
+
+
+def test_switching_the_rest_frame_keeps_the_zoomed_region_in_view():
+    _qapp()
+    import qt_spectrum
+
+    view = qt_spectrum.SpectrumView()
+    view.set_spectrum(_fake_spectrum(z=1.0))
+    view._xlim = (6000.0, 7000.0)  # zoomed, observed frame
+    view.set_rest_frame(True)
+    assert view._xlim == pytest.approx((3000.0, 3500.0)) and view.rest_frame
+    view.set_rest_frame(False)
+    assert view._xlim == pytest.approx((6000.0, 7000.0)) and not view.rest_frame
+    view.set_spectrum(_fake_spectrum(z=None))
+    view._xlim = (6000.0, 7000.0)
+    view.set_rest_frame(True)  # no redshift: the displayed frame does not change
+    assert view._xlim == (6000.0, 7000.0)
+    view.deleteLater()
+
+
+def test_a_queued_request_of_an_object_the_user_has_left_is_not_sent(tmp_path):
+    import threading
+
+    gate = threading.Event()
+
+    def slow(ref):
+        gate.wait(5.0)
+        return _fake_spectrum()
+
+    app, panel, calls = _spec_panel(tmp_path, slow)
+    rows = [pd.Series({"primary_class": "GALAXY", "sdss_dr18_spectroscopy__plate": 266 + k, "sdss_dr18_spectroscopy__mjd": 51630, "sdss_dr18_spectroscopy__fiberid": 15}) for k in range(3)]
+    for r in rows:  # three selections while the first request is still waiting for its service
+        panel.set_object(r)
+        panel._timer.stop()
+        panel._start()
+        app.processEvents()
+    gate.set()
+    _wait(app, panel, calls, n=2)
+    keys = [c.key for c in calls]
+    assert keys == ["266-51630-15", "268-51630-15"], keys  # the first was already running; the second was left before it started and was never sent
+    assert panel.view.spec is not None  # the current object's spectrum arrives
+    panel.deleteLater()

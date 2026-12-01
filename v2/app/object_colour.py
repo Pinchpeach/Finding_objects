@@ -434,7 +434,10 @@ def apparent_colours(df, mode: str = "eye", extinction_corrected: bool = False) 
         names, mag, val = blocks[s]
         system[rows] = s
         if mode == "eye":
-            xyz, has_u = _eye_xyz(s, names, mag, val, rows, u)
+            uu = u
+            if s == "ls" and extinction_corrected and u is not None:  # SDSS u has no MW_TRANSMISSION: an observed u next to corrected LS bands would bend the blue end (merge review of 2.65.0)
+                uu = (u[0], u[1] & ~ls_corr.any(axis=1))
+            xyz, has_u = _eye_xyz(s, names, mag, val, rows, uu)
             rgb[rows] = xyz_to_rgb8(xyz)
             used = val[rows]
             blue_ext[rows] = ~(has_u | (used[:, 0] if s == "sdss" else False))
