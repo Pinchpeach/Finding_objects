@@ -12,12 +12,6 @@ on:
   workflow_dispatch:
     inputs:
       note: {description: "why this run", default: "2.64.0 bundle, low-latitude cones, stored raw data"}
-  # makes the workflow known when this file reaches the branch (a new workflow cannot be dispatched before); the run does nothing until the
-  # three archives are on validation-data (job lock, output ready).  Removed afterwards.
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths:
-      - .github/workflows/v2_bundle_2_64_lowlat_offline.yml
 
 permissions:
   contents: write
