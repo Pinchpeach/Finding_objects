@@ -127,3 +127,27 @@ def test_rsn_post_is_stable_for_a_very_negative_flux(monkeypatch):
     # a very shallow row with a very negative flux: the posterior is broad, the fraction lies between the faintest and the brightest bin
     sh = pd.DataFrame({P + "flux_r": [-30.0], P + "flux_ivar_r": [1 / 25.0], P + "mw_transmission_r": 1.0})
     assert QO.PI_QSO[-1] < QO.rsn_post_pi(sh)[0] < max(QO.PI_QSO)
+
+
+def test_pi_qso_tables_split_the_bin_above_22_and_the_default_is_unchanged(monkeypatch):
+    """Task "bo": ``V2_PI_QSO`` names a table of the QSO fraction per r bin; empty = the single bin r > 22 (0.0011)."""
+    d = pd.DataFrame({"ls_r_mag": [21.5, 22.5, 23.5, 24.5, 25.5]})
+    base = QO.magnitude_prior(d)
+    assert base[1] == base[2] == base[3] == base[4]  # one bin above 22
+    monkeypatch.setitem(QO.PI_QSO_TABLES, "t", ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 0.008, 0.004, 0.0011, 0.0003)))
+    monkeypatch.setenv("V2_PI_QSO", "t")
+    f = QO.magnitude_prior(d)
+    assert f[0] == base[0]  # r <= 22 untouched
+    assert f[1] > f[2] > f[3] > f[4] and f[1] > base[1] and f[4] < base[4]
+    odds_ratio = lambda p: min((p / (1 - p)) / 0.5, 1.0)  # the factor on the QSO odds: odds of the bin over the odds of the training prior 1/3 (half=False)
+    assert f[2] == pytest.approx(odds_ratio(0.004), rel=1e-9)
+    assert QO.magnitude_prior(d, half=True)[2] == pytest.approx(odds_ratio(0.004) ** 0.5, rel=1e-9)  # the pipeline uses the square root (half=True)
+    monkeypatch.setenv("V2_PI_QSO", "nope")
+    with pytest.raises(ValueError, match="nope"):
+        QO.magnitude_prior(d)
+    # rsn_post follows the table in force: a deep S/N 2 object sits in the faintest bin
+    monkeypatch.setenv("V2_PI_QSO", "t")
+    monkeypatch.setenv("V2_LS_BANDS", "rsn_post")
+    z = pd.DataFrame({P + "flux_r": [2 * SIGMA], P + "flux_ivar_r": [1 / SIGMA**2], P + "mw_transmission_r": 1.0})  # r ~ 24.5 + : 0.1 nmgy = 25.0 mag
+    pi = QO.rsn_post_pi(z)[0]
+    assert 0.0003 <= pi <= 0.0011  # mass in the two faint bins, none above 24

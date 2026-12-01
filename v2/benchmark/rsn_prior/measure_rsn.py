@@ -35,6 +35,15 @@ import faint_qso_candidates as FQ  # noqa: E402  (truth table, matching, candida
 import run_info as RI  # noqa: E402  (what the result directory was made with, including the defaults the code read)
 
 VARIANT_TOKENS = {"none": "", "rsn_flux": "rsn_flux", "rsn_limit": "rsn_limit", "rsn_post": "rsn_post", "probe24": ""}
+# task "bo" (QSO fraction per r bin split at r > 22): the V2_PI_QSO table of a variant (the V2_LS_BANDS token stays as above); ``<table>_post`` = that table with rsn_post
+PI_TABLES = ("lit", "cos")
+for _t in PI_TABLES:
+    VARIANT_TOKENS[_t] = ""
+    VARIANT_TOKENS[_t + "_post"] = "rsn_post"
+
+
+def pi_table_of(variant: str) -> str:
+    return variant.split("_post")[0] if variant.split("_post")[0] in PI_TABLES else ""
 PROBE_R = 24.0
 L = "desi_legacy_surveys_dr10__"
 KEEP = ["object_id", "parent_object_id", "ra", "dec", "primary_class", "p_star", "p_galaxy", "p_qso", "secondary_class", "secondary_class_reason", "prior_qso_magnitude", "std_mag__ls_r"]
@@ -64,6 +73,7 @@ def _field_job(job):
     orig_r_mag = LV.QSO_OPT.r_mag
     for v in variants:
         os.environ["V2_LS_BANDS"] = VARIANT_TOKENS[v]
+        os.environ["V2_PI_QSO"] = pi_table_of(v)
         LV.QSO_OPT.r_mag = orig_r_mag
         if v == "probe24":
             LV.QSO_OPT.r_mag = lambda d, _o=orig_r_mag: np.where(_o(d) >= PROBE_R, np.nan, _o(d))
@@ -81,6 +91,7 @@ def _field_job(job):
         d.mkdir(parents=True, exist_ok=True)
         t.to_csv(d / f"{field}.csv.gz", index=False)
     os.environ["V2_LS_BANDS"] = ""
+    os.environ["V2_PI_QSO"] = ""
     ev_path.unlink(missing_ok=True)
     out_path.unlink(missing_ok=True)
     return field, int(touched.sum()), len(df)
@@ -280,12 +291,14 @@ def _cone_job(job):
     cols = {}
     for v in variants:
         os.environ["V2_LS_BANDS"] = VARIANT_TOKENS[v]
+        os.environ["V2_PI_QSO"] = pi_table_of(v)
         ev.to_csv(ev_path, index=False)
         LV.run(ev_path, out_path)
         o = table_io.read_table(out_path)
         cols[v] = o.primary_class.to_numpy()
         cols[f"pq_{v}"] = o.p_qso.to_numpy()
     os.environ["V2_LS_BANDS"] = ""
+    os.environ["V2_PI_QSO"] = ""
     ev_path.unlink(missing_ok=True)
     out_path.unlink(missing_ok=True)
     d = pd.DataFrame(cols)[top]
