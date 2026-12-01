@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "commit": "84571450e501d3fdcba673e0ad111571e9cc821c",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T03:05:40Z",
+  "finished_utc": "2026-12-01T03:05:43Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/ll/base_spec",
+      "kind": "directory",
+      "sha256": "0fc78fcb1e5c335fee2505ee52b3c5552fd2dbad8518a925e4f0388e3eb9b988",
+      "n_files": 609,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/ll/bundle_spec",
+      "kind": "directory",
+      "sha256": "ad5e968a40d22404f1097b637dd22ab25ec12d1d889219fb54295bdf54e94702",
+      "n_files": 609,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/ll/surveys2_litkeep_spec",
+      "kind": "directory",
+      "sha256": "af48704b045fe5eefad64523373f12f5bcc48bda57fafd8dc155d2f1bb6aab43",
+      "n_files": 609,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "spectro_held.py",
+    "--base",
+    "/tmp/ll/base_spec",
+    "--variants",
+    "bundle=/tmp/ll/bundle_spec",
+    "surveys2_litkeep=/tmp/ll/surveys2_litkeep_spec",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/rescore_46565797271/lowlat_spectro_held.csv"
+  ],
+  "python": "3.11.18",
+  "note": ""
+}

@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "commit": "3b92ca05756560c97fb09dab1ce48b0df81b8d37",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:54:28Z",
+  "finished_utc": "2026-12-01T02:54:37Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/ll/base",
+      "kind": "directory",
+      "sha256": "0235fa8f644df5d8b92ece9e908f250c9f936e88e0fde07ab2f4351d9aef16f8",
+      "n_files": 1236,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/ll/bundle",
+      "kind": "directory",
+      "sha256": "9ef768f70bdc27b0ed2fb886a99d280417d2fb0f2d2eb80c0fd159c26e0caba3",
+      "n_files": 927,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/ll/fixed",
+      "kind": "directory",
+      "sha256": "dd5c3d1ca0657a4075a785268dbac6d18df8c5a15bb0592540be594f28395882",
+      "n_files": 927,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/ll/same_nearest",
+      "kind": "directory",
+      "sha256": "69ce44e70092922d9e090bce6944e947ed75b1e945f0235b3865ae6cb42dcce7",
+      "n_files": 927,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/ll/surveys2_litkeep",
+      "kind": "directory",
+      "sha256": "ffaf19dea3c8aeb9b4506b84ed279c6d9a96c16dcbe0ddb88a8929986e2968c0",
+      "n_files": 927,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "fields_lowlat_confirm.csv",
+      "kind": "file",
+      "sha256": "8638a9dff5a583420b44e347f418974c0cad9511a08a6155eed986ac8fc75a09",
+      "size": 13728
+    },
+    {
+      "path": "lowlat_truth.csv.gz",
+      "kind": "file",
+      "sha256": "35955f978cf6d10bdf9da20bf7ffb6226999fd57ec5e0c3ffc3df0df42d0ea89",
+      "size": 77850
+    }
+  ],
+  "argv": [
+    "combos_table.py",
+    "--variants",
+    "base=/tmp/ll/base",
+    "bundle=/tmp/ll/bundle",
+    "fixed=/tmp/ll/fixed",
+    "same_nearest=/tmp/ll/same_nearest",
+    "surveys2_litkeep=/tmp/ll/surveys2_litkeep",
+    "--regions",
+    "fields_lowlat_confirm.csv",
+    "--truth",
+    "lowlat_truth.csv.gz",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/lowlat_offline_46559835997/combos_confirmation.csv"
+  ],
+  "python": "3.11.18",
+  "note": ""
+}

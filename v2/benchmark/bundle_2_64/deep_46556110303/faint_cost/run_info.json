@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "commit": "19e83c89db6c6b3d53012958947533dfc883c2a3",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "PYTHONHASHSEED": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:37:53Z",
+  "finished_utc": "2026-12-01T02:38:07Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/deep",
+      "kind": "directory",
+      "sha256": "8095ec0a28c132d403c21f73a5f72a10713f77fd78a133fce6ac343eeb6e1f7b",
+      "n_files": 156,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "../deep_cosmos_confirmation/fields_all26.csv",
+      "kind": "file",
+      "sha256": "c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100",
+      "size": 854
+    }
+  ],
+  "argv": [
+    "faint_cost.py",
+    "tables",
+    "--deep",
+    "/tmp/deep",
+    "--fields-file",
+    "../deep_cosmos_confirmation/fields_all26.csv",
+    "--variants",
+    "base,bundle_2_64,bundle_2_64_alllat,fixed_only,same_nearest,surveys2_litkeep",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/deep_46556110303/faint_cost"
+  ],
+  "python": "3.11.18",
+  "note": "faint_cost tables of base,bundle_2_64,bundle_2_64_alllat,fixed_only,same_nearest,surveys2_litkeep"
+}

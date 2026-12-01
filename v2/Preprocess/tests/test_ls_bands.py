@@ -322,9 +322,10 @@ def test_hold_rless_withholds_the_qso_label_in_stage_5_but_not_a_spectrum(tmp_pa
     )
     d.to_csv(tmp_path / "e.csv", index=False)
     monkeypatch.setenv("V2_LOWLAT_QSO_ABSB", "0")  # the low-latitude switches have nothing to do with this
+    monkeypatch.setenv("V2_LOWLAT_QSO", "off")  # ... and are off (2.64.0: surveys2,lit_keep is the default and writes the hold column)
     s5.run(tmp_path / "e.csv", tmp_path / "off.csv")
     off = pd.read_csv(tmp_path / "off.csv", keep_default_na=False).set_index("object_id")
-    assert off.primary_class.tolist() == ["QSO"] * 3 and "lowlat_qso_hold" not in off  # default: nothing held, no column
+    assert off.primary_class.tolist() == ["QSO"] * 3 and "lowlat_qso_hold" not in off  # no label switch: nothing held, no column
     monkeypatch.setenv("V2_LS_BANDS", "hold_rless")
     s5.run(tmp_path / "e.csv", tmp_path / "on.csv")
     on = pd.read_csv(tmp_path / "on.csv", keep_default_na=False).set_index("object_id")

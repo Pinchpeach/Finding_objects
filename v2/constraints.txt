@@ -2,7 +2,7 @@
 # CI reads this file through PIP_CONSTRAINT (every workflow that checks the repository out at its root), v2/app/requirements.txt through "-c".
 # Each bound is the next minor release above the version CI was verified on (2026-11-30); the weekly dependency canary installs without it.
 # A canary failure: put the breaking release under its bound here (PATCH), adapt the code, then raise the bound (PATCH, or MINOR if results change).
-astroquery<0.4.12   # 0.4.12 moved NED to the N36.1 API (2.62.25, 2.62.28); lifted only after the practical-field comparison
+astroquery<0.4.13   # 0.4.12 moved NED to the N36.1 API (2.62.25, 2.62.28); allowed since 2.64.0 after the practical-field comparison (benchmark/ned_pin_compare/)
 pyvo<1.11
 astropy<8.1
 numpy<2.6

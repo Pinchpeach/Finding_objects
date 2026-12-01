@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "commit": "84571450e501d3fdcba673e0ad111571e9cc821c",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T03:05:32Z",
+  "finished_utc": "2026-12-01T03:05:40Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/pack/slim/run_base",
+      "kind": "directory",
+      "sha256": "5d4968c997899c053e50af8d9ba6db30905969b9e80179438c29bde0e1f430af",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/slim/run_bundle_2_64",
+      "kind": "directory",
+      "sha256": "f332b782b53d3cde9df5437a2e00bd6e0f0e20a76f0bdb5e396121eeed00a4e0",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "compare_arms.py",
+    "--arm",
+    "base=/tmp/pack/slim/run_base",
+    "--arm",
+    "bundle_2_64=/tmp/pack/slim/run_bundle_2_64",
+    "--base",
+    "base",
+    "--bundle",
+    "bundle_2_64",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/rescore_46565797271/deep_arms_native"
+  ],
+  "python": "3.11.18",
+  "note": "compare_arms base=base bundle=bundle_2_64"
+}

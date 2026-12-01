@@ -1,0 +1,13 @@
+                    objects_base  paired  unpaired  primary_changed
+arm                                                                
+bundle_2_64_alllat        253818  252780      1038              199
+fixed_only                253818  253794        24                2
+same_nearest              253818  252795      1023              165
+surveys2_litkeep          253818  253818         0               36
+objects_base             253818
+bundle_changed             1237
+singles_union_changed      1240
+both                       1237
+only_bundle                   0
+only_singles                  3
+disagree                      0

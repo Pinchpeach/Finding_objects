@@ -1,0 +1,2 @@
+variant,reference,paired_sources,median_diff,mean_diff,worse_gt_0p1,better_gt_0p1,crossed_out_of_0p5,crossed_into_0p5,worse_anchor_transitions,better_anchor_transitions
+bundle_2_64,base,133627,0.0,-0.0,2,11,0,3,VLASS->AllWISE: 1; VLASS->Pan-STARRS1 DR2 MeanObject: 1,VLASS->Pan-STARRS1 DR2 MeanObject: 11

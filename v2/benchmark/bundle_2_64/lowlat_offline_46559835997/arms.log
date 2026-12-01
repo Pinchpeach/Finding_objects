@@ -1,0 +1,13 @@
+                  objects_base  paired  unpaired  primary_changed
+arm                                                              
+bundle                  294053  293446       607              251
+fixed                   294053  293988        65                4
+same_nearest            294053  293501       552               84
+surveys2_litkeep        294053  294053         0              176
+objects_base             294053
+bundle_changed              858
+singles_union_changed       861
+both                        858
+only_bundle                   0
+only_singles                  3
+disagree                      0

@@ -1,0 +1,22 @@
+parent identical to the run's own grouping: 253818/253818 objects
+truth label accuracy (STAR/GALAXY, F814W<24.5): 61973 truth sources, 61065 with an object, correct 58978 (96.582 %)
+split                   calibration    test
+truth_sources                 20717   16428
+truth_with_object             20248   16023
+truth_with_fragments           1217    1018
+extra_fragment_objects         1288    1072
+extra_same_truth                229     193
+extra_other_truth                38      32
+extra_no_truth                 1021     847
+top_level_objects            143165  104479
+grouped                        2313    1419
+grouped_label_differs          1704    1036
+                                 n  same  none  wrong
+split       role                                     
+calibration bright_star_halo   639     4   627      8
+            fragment          1207   671   486     50
+            ps1_duplicate      467   286   177      4
+test        bright_star_halo   302     7   295      0
+            fragment           825   454   330     41
+            ps1_duplicate      292   202    89      1
+{"variant": "base", "same_parent": 253818, "objects": 253818}

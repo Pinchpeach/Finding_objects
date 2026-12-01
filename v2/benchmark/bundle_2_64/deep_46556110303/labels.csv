@@ -1,0 +1,13 @@
+comparison,half,reading,truth_sources,correct_base,correct_variant,broken,fixed,net,mcnemar_p,labels_changed,lost_every_object_within_0p5,gained_object_within_0p5
+bundle_2_64,calibration,pick,35894,34156,34158,0,2,2,0.5,2.0,,
+bundle_2_64,calibration,exists,35894,32422,32423,1,2,1,1.0,,1.0,2.0
+bundle_2_64,calibration,every,35894,32391,32402,1,12,11,0.0034,,,
+bundle_2_64,calibration,exists_both_near,33584,32421,32421,0,0,0,1.0,,,
+bundle_2_64,test,pick,26079,24822,24824,2,4,2,0.6875,6.0,,
+bundle_2_64,test,exists,26079,23626,23624,2,0,-2,0.5,,2.0,0.0
+bundle_2_64,test,every,26079,23601,23603,2,4,2,0.6875,,,
+bundle_2_64,test,exists_both_near,24470,23625,23624,1,0,-1,1.0,,,
+bundle_2_64,all,pick,61973,58978,58982,2,6,4,0.2891,8.0,,
+bundle_2_64,all,exists,61973,56048,56047,3,2,-1,1.0,,3.0,2.0
+bundle_2_64,all,every,61973,55992,56005,3,16,13,0.0044,,,
+bundle_2_64,all,exists_both_near,58054,56046,56045,1,0,-1,1.0,,,

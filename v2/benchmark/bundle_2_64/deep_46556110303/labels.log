@@ -1,0 +1,9 @@
+ comparison        half          reading  truth_sources  correct_base  correct_variant  broken  fixed  net  mcnemar_p  labels_changed
+bundle_2_64 calibration             pick          35894         34156            34158       0      2    2     0.5000             2.0
+bundle_2_64 calibration           exists          35894         32422            32423       1      2    1     1.0000             NaN
+bundle_2_64 calibration            every          35894         32391            32402       1     12   11     0.0034             NaN
+bundle_2_64 calibration exists_both_near          33584         32421            32421       0      0    0     1.0000             NaN
+bundle_2_64        test             pick          26079         24822            24824       2      4    2     0.6875             6.0
+bundle_2_64        test           exists          26079         23626            23624       2      0   -2     0.5000             NaN
+bundle_2_64        test            every          26079         23601            23603       2      4    2     0.6875             NaN
+bundle_2_64        test exists_both_near          24470         23625            23624       1      0   -1     1.0000             NaN

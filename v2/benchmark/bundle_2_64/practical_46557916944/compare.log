@@ -1,0 +1,15 @@
+        objects_base  paired  unpaired  primary_changed
+arm                                                    
+ambig           3166    3146        20                2
+bundle          3166    3133        33               49
+fixed           3166    3166         0                0
+lowlat          3166    3166         0                0
+n36             3166    3153        13               48
+specz           3166    3166         0                0
+objects_base             3166
+bundle_changed             82
+singles_union_changed      82
+both                       82
+only_bundle                 0
+only_singles                0
+disagree                    0

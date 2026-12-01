@@ -1,0 +1,37 @@
+variant,r,claim,n_type1,claims,type1_among_claims,purity,recall
+base,22-24,label QSO,139,29,26,0.8966,0.1871
+base,22-24,label QSO or candidate,139,79,65,0.8228,0.4676
+base,22-24,label QSO or candidate or held,139,79,65,0.8228,0.4676
+base,all,label QSO,327,138,123,0.8913,0.3761
+base,all,label QSO or candidate,327,188,162,0.8617,0.4954
+base,all,label QSO or candidate or held,327,188,162,0.8617,0.4954
+bundle_2_64,22-24,label QSO,139,29,26,0.8966,0.1871
+bundle_2_64,22-24,label QSO or candidate,139,79,65,0.8228,0.4676
+bundle_2_64,22-24,label QSO or candidate or held,139,79,65,0.8228,0.4676
+bundle_2_64,all,label QSO,327,138,124,0.8986,0.3792
+bundle_2_64,all,label QSO or candidate,327,188,163,0.867,0.4985
+bundle_2_64,all,label QSO or candidate or held,327,188,163,0.867,0.4985
+bundle_2_64_alllat,22-24,label QSO,139,29,26,0.8966,0.1871
+bundle_2_64_alllat,22-24,label QSO or candidate,139,79,65,0.8228,0.4676
+bundle_2_64_alllat,22-24,label QSO or candidate or held,139,79,65,0.8228,0.4676
+bundle_2_64_alllat,all,label QSO,327,138,124,0.8986,0.3792
+bundle_2_64_alllat,all,label QSO or candidate,327,188,163,0.867,0.4985
+bundle_2_64_alllat,all,label QSO or candidate or held,327,188,163,0.867,0.4985
+fixed_only,22-24,label QSO,139,29,26,0.8966,0.1871
+fixed_only,22-24,label QSO or candidate,139,79,65,0.8228,0.4676
+fixed_only,22-24,label QSO or candidate or held,139,79,65,0.8228,0.4676
+fixed_only,all,label QSO,327,138,123,0.8913,0.3761
+fixed_only,all,label QSO or candidate,327,188,162,0.8617,0.4954
+fixed_only,all,label QSO or candidate or held,327,188,162,0.8617,0.4954
+same_nearest,22-24,label QSO,139,29,26,0.8966,0.1871
+same_nearest,22-24,label QSO or candidate,139,79,65,0.8228,0.4676
+same_nearest,22-24,label QSO or candidate or held,139,79,65,0.8228,0.4676
+same_nearest,all,label QSO,327,138,124,0.8986,0.3792
+same_nearest,all,label QSO or candidate,327,188,163,0.867,0.4985
+same_nearest,all,label QSO or candidate or held,327,188,163,0.867,0.4985
+surveys2_litkeep,22-24,label QSO,139,29,26,0.8966,0.1871
+surveys2_litkeep,22-24,label QSO or candidate,139,79,65,0.8228,0.4676
+surveys2_litkeep,22-24,label QSO or candidate or held,139,79,65,0.8228,0.4676
+surveys2_litkeep,all,label QSO,327,137,123,0.8978,0.3761
+surveys2_litkeep,all,label QSO or candidate,327,187,162,0.8663,0.4954
+surveys2_litkeep,all,label QSO or candidate or held,327,188,162,0.8617,0.4954

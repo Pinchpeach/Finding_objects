@@ -1,0 +1,7 @@
+started 2026-12-01T02:03:21Z
+astroquery 0.4.12
+cosmos: stored NED rows 1635, N36.1 rows 1713
+ngc4522: stored NED rows 205, N36.1 rows 206
+plane_l30_bm2: stored NED rows 95, N36.1 rows 95
+classified 2026-12-01T02:08:27Z
+finished 2026-12-01T02:08:31Z
