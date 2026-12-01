@@ -159,3 +159,14 @@ def test_the_cos_table_is_the_calibration_half_census():
     edges, pis = QO.PI_QSO_TABLES["cos"]
     assert edges[:5] == QO.MAG_EDGES[:5] and pis[:4] == QO.PI_QSO[:4]  # up to r = 22 the default
     assert list(pis[4:]) == pytest.approx(list(cal.n_type1 / cal.n_objects), rel=1e-12)
+
+
+def test_the_lit_table_is_pd16_table_7_over_the_census():
+    edges, pis = QO.PI_QSO_TABLES["lit"]
+    assert edges[:5] == QO.MAG_EDGES[:5] and pis[:4] == QO.PI_QSO[:4] and pis[6] == QO.PI_QSO[4]  # up to r = 22 and above 24 the default
+    ple = (649595 + 841048, 1083262 + 1390804)  # Table 7 (PLE), the two 0.5 mag rows of 22-23 and of 23-24, per 10,000 deg^2
+    lede = (600426 + 754956, 948101 + 1190284)
+    assert pis[4] == pytest.approx((ple[0] + lede[0]) / 2e4 / 17395) and pis[5] == pytest.approx((ple[1] + lede[1]) / 2e4 / 41054)
+    c = pd.read_csv(V2 / "benchmark" / "qso_prior_bins" / "results" / "census" / "census_pooled.csv")
+    all26 = c[(c.half == "all") & c.r_lo.isin([22.0, 23.0])].sort_values("r_lo")
+    assert list(all26.dens_objects_deg2) == [17395, 41054]

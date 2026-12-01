@@ -84,6 +84,10 @@ PI_QSO_TABLES: dict = {
     # ``cos``: Chandra COSMOS Legacy type-1 AGN per detected independent object of the calibration fields (deep_cosmos_1-9; 32 / 4,686, 31 / 10,796, 24 / 20,506, 8 / 25,900 at 22-23, 23-24, 24-25, 25-26;
     # benchmark/qso_prior_bins/results/census/census_pooled.csv): a LOWER bound (X-ray selection), used above 25 as well.  Up to r = 22 the default values.
     "cos": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 32 / 4686, 31 / 10796, 24 / 20506, 8 / 25900)),
+    # ``lit``: the quasar surface density of Palanque-Delabrouille et al. 2016, A&A 587, A41, Table 7 (r band, per 10,000 deg^2 per 0.5 mag; mean of PLE and PLE+LEDE; model values: the fit data end at g_dered = 22.5)
+    # over the surface density of the independent objects the pipeline detects in the 26 deep COSMOS fields (17,395 and 41,054 deg^-2 at 22-23 and 23-24):
+    #   22-23: (149.0643 + 135.5382) / 2 = 142.30125 deg^-2;  23-24: (247.4066 + 213.8385) / 2 = 230.62255 deg^-2.  Table 7 ends at r < 24: above 24 the default 0.0011 stays (no literature value).
+    "lit": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 142.30125 / 17395, 230.62255 / 41054, 0.0011)),
 }
 MAG_COLUMNS = ("ls_r_mag", "pan_starrs1_dr2_meanobject__rMeanPSFMag", "sdss_dr18_photoobj__r", "gaia_dr3__phot_g_mean_mag")
 # V2_LS_BANDS=rchain_clean (task "do", 2026-11-30): the chain as its comment above and the documentation say.  Two faults of MAG_COLUMNS are measured in
