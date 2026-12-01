@@ -1,0 +1,6 @@
+variant,control_qso_default,lost_all,lost_r_observed,lost_ls_row_without_r,lost_no_ls_row,control_density_all_mags_default,control_density_all_mags_variant
+none,340,0,0,0,0,406,406
+ki_pzq,340,37,0,37,0,406,362
+pzr_rc,340,56,0,56,0,406,339
+hold,340,83,0,56,27,406,307
+hold_ls,340,56,0,56,0,406,339

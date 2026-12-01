@@ -1,0 +1,5 @@
+arm,variant,cones,area_deg2,objects,qso_labels,qso_per_deg2,qso_z_lt_limit,qso_z_lt_limit_per_deg2,qso_z_lt_22p3_per_deg2,qso_z_lt_23p0_per_deg2,changed_vs_default,qso_lost
+A_rless,none,60,0.838,87524,4783,5709,3941,4704,3765,5122,0,0
+A_rless,ki_pzq,60,0.838,87524,856,1022,673,803,752,826,9738,3928
+B_control,none,60,0.838,129064,452,540,232,277,234,306,0,0
+B_control,ki_pzq,60,0.838,129064,420,501,201,240,210,269,56,32

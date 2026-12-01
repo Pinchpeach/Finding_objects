@@ -1,0 +1,6 @@
+variant,qso_A_per_deg2_z_lt_22p7,qso_B_per_deg2_z_lt_22p7,control_default_per_deg2,default_A_per_deg2,changed_r_observed,r_observed_objects,qso_lost_r_observed,qso_default_r_observed,R0,R1,R2,R3,R4,R5,passes
+none,4408,210,210,4408,0,116433,0,265,True,True,False,False,True,False,False
+ki_pzq,683,175,210,4408,0,116433,0,265,True,True,False,False,True,False,False
+pzr_rc,218,173,210,4408,0,116433,0,265,True,True,True,True,True,True,True
+hold,184,173,210,4408,0,116433,0,265,True,True,True,True,True,False,False
+hold_ls,184,173,210,4408,0,116433,0,265,True,True,True,True,True,False,False

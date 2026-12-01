@@ -112,7 +112,10 @@ def r_magnitude(df: pd.DataFrame) -> np.ndarray:
         ~np.isfinite(r) & np.isfinite(f) & (f <= 0) & np.isfinite(lim) & (zmag >= UNDETECTED_Z_MIN) & ~seen_elsewhere
     )
     r = np.where(undetected, lim, r)
-    if _ls_bands().options() & {"prior_z", "prior_z_sg"}:
+    if "prior_zr" in _ls_bands().options():
+        # V2_LS_BANDS=prior_zr (task "do"): r not observed and no survey measures the object -> the first detected band of z, i, g plus the control-brick colour stands in for r
+        r = np.where(np.isfinite(r) | (num(LS + "flux_ivar_r") > 0) | seen_elsewhere, r, _ls_bands().stand_in_r(df))
+    elif _ls_bands().options() & {"prior_z", "prior_z_sg"}:
         # V2_LS_BANDS=prior_z (2.62.22): r not observed (flux_ivar_r = 0) -> the observed AB z magnitude of the same row stands in for r
         n_r = num(LS + "flux_ivar_r")
         with np.errstate(divide="ignore", invalid="ignore"):

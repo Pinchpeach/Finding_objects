@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "commit": "357f0562f57968c48974896d6050ad0a51c0a25b",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-11-30T21:16:32Z",
+  "finished_utc": "2026-11-30T21:57:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "rless_third/arms.csv",
+      "kind": "file",
+      "sha256": "ce60a62708b56cab289dd06b79f9bf0de5817de362e24828161e171fb4a2eca4",
+      "size": 8816
+    }
+  ],
+  "argv": [
+    "rless_confirm.py",
+    "collect",
+    "--arms",
+    "rless_third/arms.csv",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/third",
+    "--jobs",
+    "3",
+    "--no-spectra",
+    "--out",
+    "rless_third/collect"
+  ],
+  "python": "3.13.18",
+  "note": ""
+}
