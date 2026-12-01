@@ -23,3 +23,11 @@
 ## 결과 폴더의 상태
 
 - `practical_46556110330/`: **대체됨.** 이 실행의 `compare_arms.py`는 위치가 완전히 같은 천체(COSMOS의 NED 전용 행 세 개: GALAXY·QSO·QSO)를 임의의 쌍둥이와 짝지었다. 그래서 모든 팔에서 4개가 "짝 없음"으로 세어졌고, `ambig` 팔의 GALAXY→QSO 1개가 `only_singles`로 나왔다. 로컬에서 그 천체들을 열어 보니 세 행의 라벨은 모든 팔에서 같았다(가짜 변화). 같은 위치의 행을 라벨로 먼저 짝짓도록 도구를 고쳤고(`pair_rows`, `Preprocess/tests/test_bundle_compare_arms.py`), 다시 실행한 결과가 대신한다. 이 폴더는 기록으로 남긴다.
+- `practical_46557916944/`: 실사용 3곳, 고친 짝짓기. 상호작용 0.
+- `deep_46556110303/`: 깊은 COSMOS 26. `faint_cost/`, `assoc/`, `position/`, `labels.csv`는 유효하다. `arms_*`는 옛 짝짓기로 셌으므로 `rescore_46565797271/deep_arms_*`가 대신한다.
+- `lowlat_offline_46559835997/`: 저위도 보정 169·확인 140(결정표의 원자료). `combos_*.csv`와 `arms/`는 유효하다. `spectro_held.csv`는 id로 짝지어 묶음의 분류를 잘못 셌으므로(5/32, 실제 0/32) `rescore_46565797271/lowlat_spectro_held.csv`가 대신한다.
+- `rescore_46565797271/`: 위 두 실행의 아티팩트를 고친 도구로 다시 채점(분류·수집 없음).
+- `lowlat_46556110310/`, `lowlat_46556197530/`: 다시 수집하는 실행. 건너뛸 수집기 목록에 수집기가 아닌 이름이 들어 있어 가드가 거부했고, 아무것도 모으지 않았다(결과 0개; 서비스 부담 없음). 목록은 고쳤다.
+- 세트 B A/B는 `../experiments/bundle_2_64/`(`pre264` 대 `base`).
+- 해석과 판정은 `v2/WORK_REPORT_2026-12-01_bundle.md` §5.
+

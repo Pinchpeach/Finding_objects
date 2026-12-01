@@ -11,11 +11,6 @@ on:
     inputs:
       deep_run: {description: "run id of v2_bundle_2_64_deep.yml", default: "46556110303"}
       offline_run: {description: "run id of v2_bundle_2_64_lowlat_offline.yml", default: "46559835997"}
-  # makes the workflow known when this file reaches the branch, and scores the default runs once; removed afterwards
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths:
-      - .github/workflows/v2_bundle_2_64_rescore.yml
 
 permissions:
   contents: write
