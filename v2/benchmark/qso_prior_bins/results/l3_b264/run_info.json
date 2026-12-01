@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "commit": "68f6b6557ac4509f1652063a0521894155c383eb",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 16,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T04:15:09Z",
+  "finished_utc": "2026-12-01T04:21:33Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/third_b264/var/none",
+      "kind": "directory",
+      "sha256": "b9a7fcef6dc27cddc7c022302d6877b202483b49e919bafc43b1fed2d4bfa518",
+      "n_files": 60,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/lowlat_qso/rless_third/arms.csv",
+      "kind": "file",
+      "sha256": "ce60a62708b56cab289dd06b79f9bf0de5817de362e24828161e171fb4a2eca4",
+      "size": 8816
+    }
+  ],
+  "argv": [
+    "benchmark/rsn_prior/measure_rsn.py",
+    "l3",
+    "--cones",
+    "rless_third=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/third_b264",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/bo_l3_b264",
+    "--variants",
+    "none,rsn_post,lit,lit_post,cos,cos_post",
+    "--jobs",
+    "4"
+  ],
+  "python": "3.13.18",
+  "note": "task ro, L3: Stage 5 re-run on the control cones of the r-less samples"
+}

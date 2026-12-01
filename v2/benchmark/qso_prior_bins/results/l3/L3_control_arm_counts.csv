@@ -1,0 +1,7 @@
+task,variant,cones,area_deg2,independent,touched,qso_all,qso_touched,qso_density_all,qso_density_touched
+rless_third,none,60,0.838,126062,6914,342,134,408.2,160.0
+rless_third,rsn_post,60,0.838,126062,6914,208,0,248.3,0.0
+rless_third,lit,60,0.838,126062,6914,383,134,457.2,160.0
+rless_third,lit_post,60,0.838,126062,6914,250,1,298.4,1.2
+rless_third,cos,60,0.838,126062,6914,375,134,447.6,160.0
+rless_third,cos_post,60,0.838,126062,6914,242,1,288.9,1.2
