@@ -100,3 +100,44 @@ def test_pacer_waits_the_interval_between_two_requests_to_one_service_only():
     t[0] += 10.0
     assert pc.wait("sdss") == 0.0
     assert slept == [pytest.approx(2.0)]
+
+
+def _xp_answer(flag=None, with_flux=True, sid="4044444444444444444"):
+    """What the ARI TAP returns for the click query (CSV; the arrays in {...})."""
+    import csv
+    import io
+
+    cols = ["source_id", "phot_g_mean_mag", "ra", "dec"] + (["has_xp_sampled"] if flag is not None else []) + ["flux", "flux_error"]
+    flux = "{" + ",".join(["1.5e-17"] * len(spectra.XP_WAVE_NM)) + "}" if with_flux else ""
+    err = "{" + ",".join(["1.0e-19"] * len(spectra.XP_WAVE_NM)) + "}" if with_flux else ""
+    row = [sid, "12.5", "10.0", "-5.0"] + ([flag] if flag is not None else []) + [flux, err]
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(cols)
+    w.writerow(row)
+    return out.getvalue()
+
+
+_XP_REF = spectra.SpectrumRef("gaia_xp", "4044444444444444444", (("source_id", 4044444444444444444),), None, "", "Gaia DR3 4044444444444444444 (G = 12.50)")
+
+
+def test_gaia_xp_failure_messages_come_from_what_the_archive_says_at_the_click():
+    sp = spectra.parse_gaia_xp_csv(_xp_answer("1"), _XP_REF)
+    assert len(sp.wave) == len(spectra.XP_WAVE_NM) == 343
+    with pytest.raises(spectra.SpectrumError, match=r"did not publish an XP spectrum .*has_xp_sampled = false"):
+        spectra.parse_gaia_xp_csv(_xp_answer("0", with_flux=False), _XP_REF)  # the flag says there is none
+    with pytest.raises(spectra.SpectrumError, match=r"has_xp_sampled = true\) but its spectrum table returned none"):
+        spectra.parse_gaia_xp_csv(_xp_answer("1", with_flux=False), _XP_REF)  # the archive contradicts itself
+    with pytest.raises(spectra.SpectrumError, match="was not found in this archive"):
+        spectra.parse_gaia_xp_csv("source_id,phot_g_mean_mag,ra,dec,has_xp_sampled,flux,flux_error\n", _XP_REF)  # no such source
+    with pytest.raises(spectra.SpectrumError, match="the reason is not known") as e:
+        spectra.parse_gaia_xp_csv(_xp_answer(None, with_flux=False), _XP_REF)  # an answer without the flag: nothing is claimed about the cause
+    assert "has_xp_sampled = false" not in str(e.value)
+
+
+def test_gaia_xp_is_marked_experimental_and_can_be_hidden(monkeypatch):
+    assert "experimental" in spectra.SERVICE_LABEL["gaia_xp"]
+    row = _row(gaia_dr3__source_id=4400000000000, gaia_dr3__phot_g_mean_mag=14.2)
+    assert [r.service for r in spectra.refs_for_row(row)] == ["gaia_xp"]
+    monkeypatch.setattr(spectra, "HIDDEN_SERVICES", frozenset({"gaia_xp"}))  # the ADDENDUM 2 fallback: one line
+    assert spectra.refs_for_row(row) == []

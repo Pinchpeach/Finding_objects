@@ -3,6 +3,7 @@
 
     python measure_services.py services --out DIR [--per-class 20] [--cache DIR] [--dev]
     python measure_services.py line-positions --out DIR [--max-candidates 400] [--target 100] [--cache DIR] [--dev]
+    python measure_services.py xp-sample --out DIR [--sample xp2/sample_xp2.csv] [--cache DIR] [--dev]       # M3b of ADDENDUM 2: Gaia XP on the new has_xp_sampled sample
 
 ``services``: per service (SDSS, DESI DR1, LAMOST, Gaia XP) and class (STAR, GALAXY, QSO) up to ``--per-class`` objects, fetched ONE AT A TIME through ``spectra.fetch`` (the app's pacing: at least 3 s between two requests
 to one service): success, latency (call time minus the pacing wait), the reason of a failure; then the same objects again for the local cache time (ms).  SDSS objects come from set B, the others from the committed
@@ -229,6 +230,65 @@ def run_lines(a, spectra) -> int:
     return 0
 
 
+def run_xp_sample(a, spectra) -> int:
+    """M3b of ADDENDUM 2: the click path of Gaia XP on the NEW sample (``xp2/sample_xp2.csv``, chosen by has_xp_sampled = 1).  One request per source, the pacer keeps >= 3 s, no retry.
+    ``--dev`` uses the four sources that M3 diagnosed (never the sample) and prints counts only."""
+    import hashlib
+
+    t0 = RI.start()
+    if a.dev:
+        ids = ["74993878495208320", "4050346677743390080", "4564460241668270464", "4050346677752701696"]
+        sample = a.sample
+    else:
+        s = pd.read_csv(a.sample, dtype={"source_id": str})
+        ids, sample = list(s.source_id), a.sample
+    pacer = TimedPacer(spectra)
+    logged = LoggedSession(spectra._session())
+    rows = []
+    for sid in ids:  # cold pass: the click path, nothing from the cache
+        ref = spectra.SpectrumRef("gaia_xp", sid, (("source_id", int(sid)),), None, "", f"Gaia DR3 {sid}")
+        w0 = pacer.waited
+        t = time.perf_counter()
+        try:
+            sp = spectra.fetch(ref, session=logged, pacer=pacer, use_cache=False)
+            ok, err, kind, n_pts = True, "", "", len(sp.wave)
+        except spectra.SpectrumError as exc:
+            ok, err, n_pts = False, str(exc), 0
+            kind = ("flag_false" if "did not publish" in err else "archive_mismatch" if "lists an XP spectrum" in err else "not_found" if "not found in this archive" in err
+                    else "access" if any(k in err for k in ("could not be reached", "did not answer", "answered HTTP", "limiting requests")) else "parse")
+        rows.append(dict(source_id=sid, ok=ok, failure_kind=kind, points=n_pts, latency_s=round(time.perf_counter() - t - (pacer.waited - w0), 3), error=err))
+    t = pd.DataFrame(rows)
+    warm = []
+    for sid in ids:  # warm pass: what the cold pass cached
+        ref = spectra.SpectrumRef("gaia_xp", sid, (("source_id", int(sid)),), None, "", f"Gaia DR3 {sid}")
+        t1 = time.perf_counter()
+        try:
+            spectra.fetch(ref, session=logged, pacer=pacer, use_cache=True)
+            warm.append(round((time.perf_counter() - t1) * 1000.0, 2))
+        except spectra.SpectrumError:
+            warm.append(np.nan)
+    t["cache_hit_ms"] = warm
+    a.out.mkdir(parents=True, exist_ok=True)
+    t.to_csv(a.out / "xp_sample_fetch.csv", index=False)
+    http = http_log.write([logged], a.out)
+    n, k = len(t), int(t.ok.sum())
+    if a.dev:
+        print("dev run:", n, "requests; ok:", k)
+        RI.write(a.out, t0=t0, note="DEV run: counts only (the four diagnosed sources, not the sample)")
+        return 0
+    lo, hi = wilson(k, n)
+    lat = t[t.ok].latency_s
+    hit = t[t.ok].cache_hit_ms.dropna()
+    pd.DataFrame([dict(n=n, ok=k, success=round(k / n, 3), success_lo=round(lo, 3), success_hi=round(hi, 3), r4b_line=19, r4b_pass=bool(n == 20 and k >= 19),
+                       latency_median_s=round(float(lat.median()), 3) if len(lat) else np.nan, latency_p95_s=round(float(lat.quantile(0.95)), 3) if len(lat) else np.nan,
+                       cache_median_ms=round(float(hit.median()), 2) if len(hit) else np.nan)]).to_csv(a.out / "xp_sample_summary.csv", index=False)
+    t[~t.ok].groupby("failure_kind").size().rename("n").reset_index().to_csv(a.out / "xp_sample_failures.csv", index=False)
+    sha = hashlib.sha256(Path(sample).read_bytes()).hexdigest()
+    RI.write(a.out, inputs=[sample], t0=t0, note="PREREG_DISPLAY ADDENDUM 2, M3b: Gaia XP click path on the new sample (has_xp_sampled = 1)", extra={"sample_sha256": sha, **http})
+    print(f"Gaia XP, new sample: {k}/{n} = {k / n:.3f} (Wilson 1 sigma {lo:.3f}-{hi:.3f}); R4b line 19/20: {'PASS' if n == 20 and k >= 19 else 'MISS'}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -237,6 +297,11 @@ def main() -> int:
         s.add_argument("--out", type=Path, required=True)
         s.add_argument("--cache", type=Path, default=None)
         s.add_argument("--dev", action="store_true", help="a handful of requests, prints counts only")
+    s = sub.add_parser("xp-sample")  # ADDENDUM 2, M3b
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--cache", type=Path, default=None)
+    s.add_argument("--sample", type=Path, default=HERE / "xp2/sample_xp2.csv")
+    s.add_argument("--dev", action="store_true", help="the four sources diagnosed in M3 (not the sample), prints counts only")
     sub.choices["services"].add_argument("--per-class", type=int, default=20)
     sub.choices["line-positions"].add_argument("--max-candidates", type=int, default=400)
     sub.choices["line-positions"].add_argument("--target", type=int, default=100)
@@ -245,7 +310,7 @@ def main() -> int:
     os.environ.pop("V2_CACHE", None)
     import spectra
 
-    return run_services(a, spectra) if a.cmd == "services" else run_lines(a, spectra)
+    return run_services(a, spectra) if a.cmd == "services" else run_xp_sample(a, spectra) if a.cmd == "xp-sample" else run_lines(a, spectra)
 
 
 if __name__ == "__main__":

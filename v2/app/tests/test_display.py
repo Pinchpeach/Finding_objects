@@ -521,8 +521,8 @@ def test_the_exact_identifiers_reach_the_requests(tmp_path):
     # the Gaia request asks for the exact source_id (no window)
     sent = {}
 
-    class Resp:
-        text = "source_id,phot_g_mean_mag,ra,dec,flux,flux_error\n"
+    class Resp:  # the source is in gaia_source, the archive says it has no XP spectrum
+        text = f"source_id,phot_g_mean_mag,ra,dec,has_xp_sampled,flux,flux_error\n{IDS['gaia_dr3__source_id']},12.5,1.0,2.0,0,,\n"
 
     def fake_call(session, service, method, url, pacer, **kw):
         sent.update(kw)
@@ -531,11 +531,12 @@ def test_the_exact_identifiers_reach_the_requests(tmp_path):
     old = spectra._call
     spectra._call = fake_call
     try:
-        with pytest.raises(spectra.SpectrumError, match="no sampled XP spectrum"):
+        with pytest.raises(spectra.SpectrumError, match="did not publish an XP spectrum"):
             spectra._fetch_gaia(refs["gaia_xp"], None, None)
     finally:
         spectra._call = old
     assert f"s.source_id = {IDS['gaia_dr3__source_id']}" in sent["data"]["QUERY"] and "BETWEEN" not in sent["data"]["QUERY"]
+    assert "LEFT OUTER JOIN" in sent["data"]["QUERY"] and "has_xp_sampled" in sent["data"]["QUERY"]  # the flag is asked for at the click
     app, panel, calls = _spec_panel(tmp_path, lambda r: _fake_spectrum("desi", 0.06))
     panel.set_object(df.iloc[0])
     panel.cmb_source.setCurrentIndex(panel.cmb_source.findText("DESI DR1", Qt_MatchStartsWith()))
