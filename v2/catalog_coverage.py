@@ -87,7 +87,9 @@ IMPACT = {
 # source, what the classification lacks).  The Gaia list is what _vizier_fallback leaves empty
 # (WORK_REPORT_2026-11-23b.md measures what that changes); the PS1 copy: practical-use probe,
 # 2026-11-15 (panstarrs1.py).  The Legacy Surveys viewer catalogue serves the same rows and columns
-# as the Data Lab TAP, so it is not listed.
+# as the Data Lab TAP in DR10 South (the hedge, desi_legacy.HEDGE_STATUS), so that is not listed; its DR9 North
+# rows (the 2.63.0 fallback after a failed Data Lab attempt) differ, so that is (2.63.0 review, Codex: without it a
+# northern search served by the viewer was "complete" and --retry-failed could not ask the Data Lab again).
 ALTERNATIVE = {
     "gaia_dr3": (
         "gaia_dr3_ra",
@@ -107,6 +109,17 @@ ALTERNATIVE = {
         "vizier_fallback",
         "the VizieR II/389 copy",
         ("aperture magnitudes", "objects with only two detections"),
+    ),
+    # desi_legacy.NORTH_FALLBACK_STATUS; what differs: desi_legacy module docstring, WORK_REPORT_2026-12-01_lsnorth.md
+    "desi_legacy": (
+        "desi_legacy_ra",
+        "legacy_query_status",
+        "viewer_fallback_dr9north",
+        "the Legacy Surveys viewer catalogue (DR9 North part)",
+        (
+            "the i band of DR9 North rows (NaN in this path: BASS / MzLS took none)",
+            "the Data Lab's fracflux_* (the viewer's differ by up to 3 %, or are 0 deep in the north)",
+        ),
     ),
 }
 

@@ -1,0 +1,26 @@
+field,match,designation,ra,dec,changed,primary_class_tap,primary_class_fallback,classification_status_tap,classification_status_fallback,primary_provenance_tap,primary_provenance_fallback,classification_basis_tap,classification_basis_fallback,high_confidence_tap,high_confidence_fallback,secondary_class_tap,secondary_class_fallback,subclass_tap,subclass_fallback,subclass_tags_tap,subclass_tags_fallback,host_redshift_tap,host_redshift_fallback,n_components_tap,n_components_fallback,primary_confidence_tap,primary_confidence_fallback,catalogs_tap,catalogs_fallback
+n_150p50,only TAP,PSO J150.0197+49.9996,150.01969113,49.99957864,object present on one side only,GALAXY,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only TAP,PSO J149.9758+49.9777,149.97582698,49.97768569,object present on one side only,GALAXY,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only TAP,PSO J149.9865+49.9888,149.98650032,49.9887954,object present on one side only,GALAXY,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only TAP,PSO J150.0097+50.0257,150.00967697,50.02566506,object present on one side only,GALAXY,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only TAP,WISEA J100001.34+495855.6,150.005586,49.9821176,object present on one side only,GALAXY,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only TAP,WISEA J095958.01+500115.0,149.9917084,50.0208418,object present on one side only,GALAXY,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only TAP,LS DR10 9907737568937698,150.0112085777893,50.00890325620906,object present on one side only,QSO,,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,WISEA J100001.34+495855.6,150.0056332409898,49.981774290553595,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,PSO J150.0097+50.0257,150.00981574628918,50.025388160057034,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,PSO J150.0197+49.9996,150.0198054681892,49.99932934249887,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,SDSS J149.957675+49.992242,149.95781164972504,49.99246254184571,object present on one side only,,STAR,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,PSO J149.9758+49.9777,149.97570412146308,49.97761939465789,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,LS DR10 9907737568937585,149.99912200950683,50.014832831911576,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,LS DR10 9907737568937365,149.9774813335763,49.98151467672274,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,WISEA J095958.01+500115.0,149.9921173941954,50.020888728366465,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,PSO J149.9865+49.9888,149.9863878837454,49.98863031741505,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,LS DR10 9907737568937326,149.97415320730303,49.98484124964437,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,only fallback,LS DR10 9907737568937132,149.95322497316667,49.988566154697224,object present on one side only,,GALAXY,,,,,,,,,,,,,,,,,,,,,,
+n_150p50,matched,Gaia DR3 826993272785731200,150.01120857131,50.00890329101,"primary_class,high_confidence,subclass",STAR,QSO,CLASSIFIED,CLASSIFIED,INFERRED,INFERRED,evidence,evidence,True,False,,,G3 V (G-type dwarf),Quasar (photometric z < 2.1),,,,,0,0,0.5026,0.9784,2MASS PSC|Gaia DR3|Pan-STARRS1 DR2 MeanObject,2MASS PSC|DESI Legacy Surveys DR10|Gaia DR3|Pan-STARRS1 DR2 MeanObject
+n_150p50,matched,PSO J149.9525+49.9886,149.95254855,49.98855019,high_confidence,GALAXY,GALAXY,CLASSIFIED,CLASSIFIED,INFERRED,INFERRED,evidence,evidence,True,False,,,,,,,,,0,0,0.925,0.7045,DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject,Pan-STARRS1 DR2 MeanObject
+n_150p50,matched,PSO J149.9733+49.9840,149.97327431,49.9839678,classification_status,UNKNOWN,UNKNOWN,NO_EVIDENCE,UNCONFIRMED,NONE,NONE,evidence,evidence,False,False,,,,,,,,,0,0,0.3333,0.3333,Pan-STARRS1 DR2 MeanObject,Pan-STARRS1 DR2 MeanObject
+n_150p50,matched,PSO J149.9779+49.9819,149.97790944,49.98185517,"primary_class,classification_status,primary_provenance",GALAXY,UNKNOWN,CLASSIFIED,NO_EVIDENCE,INFERRED,NONE,evidence,evidence,False,False,,,,,,,,,0,0,0.5202,0.4707,DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject,Pan-STARRS1 DR2 MeanObject
+n_150p50,matched,PSO J149.9985+50.0149,149.99851771,50.01486182,"primary_class,classification_status,primary_provenance,high_confidence,subclass",GALAXY,UNKNOWN,CLASSIFIED,NO_EVIDENCE,INFERRED,NONE,evidence,evidence,True,False,,,Star-forming galaxy,,,,,,0,0,0.9713,0.4707,DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject,Pan-STARRS1 DR2 MeanObject
+n_150p50,matched,PSO J149.9732+49.9843,149.97316875,49.98433024,"primary_class,classification_status,primary_provenance,high_confidence",GALAXY,UNKNOWN,CLASSIFIED,UNCONFIRMED,INFERRED,NONE,evidence,evidence,True,False,,,,,,,,,0,0,0.6894,0.3333,DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject,Pan-STARRS1 DR2 MeanObject
+n_150p50,matched,SDSS J149.957675+49.992242,149.95692864,49.99251026,"primary_class,classification_status,primary_provenance",STAR,UNKNOWN,CLASSIFIED,UNCONFIRMED,INFERRED,NONE,evidence,evidence,False,False,,,,,,,,,0,0,0.8603,0.4707,DESI Legacy Surveys DR10|Pan-STARRS1 DR2 MeanObject|SDSS DR18 PhotoObj,Pan-STARRS1 DR2 MeanObject

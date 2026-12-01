@@ -284,6 +284,32 @@ def test_an_empty_ps1_answer_from_the_vizier_copy_is_still_an_alternative_source
     assert cov.status(cov.summarize(raw)) == "complete" and not archive_cache.fallback(pd.DataFrame(columns=cols[:-1]))
 
 
+def test_a_northern_ls_search_served_by_the_viewer_fallback_is_reduced_and_retryable(tmp_path):
+    """2.63.0 review (Codex): the DR9 North fallback's rows differ from the Data Lab's (no i band, other fracflux), so
+    such a search is "degraded", names what it lacks, and --retry-failed asks the Data Lab again.  The DR10-South hedge
+    (identical rows) stays complete."""
+    raw = tmp_path / "raw"
+    _summary(raw, [{"collector": "desi_legacy", "status": "ok", "rows": 1, "error": ""}])
+
+    def ls_raw(status):
+        pd.DataFrame(
+            {"catalog_object_id": ["1"], "ra": [245.0], "dec": [43.0], "legacy_query_status": [status]}
+        ).to_csv(raw / "desi_legacy_ra245_dec43_r3arcmin.csv", index=False)
+
+    ls_raw("viewer_fallback_dr9north")
+    c = cov.summarize(raw)
+    assert [a["collector"] for a in c["alternative"]] == ["desi_legacy"] and cov.status(c) == "degraded"
+    assert cov.missing(c) == "desi_legacy:alternative_source"
+    assert "viewer catalogue (DR9 North part)" in cov.message(c) and "i band" in cov.message(c)
+    assert controller.failed_collectors(raw, "key") == ["desi_legacy"] == controller.failed_collectors(raw, "all")
+    ls_raw("viewer_fallback")  # the hedge
+    assert cov.status(cov.summarize(raw)) == "complete" and controller.failed_collectors(raw, "all") == []
+    pd.DataFrame({"catalog_object_id": ["1"], "ra": [245.0], "dec": [43.0]}).to_csv(  # the Data Lab's own answer
+        raw / "desi_legacy_ra245_dec43_r3arcmin.csv", index=False
+    )
+    assert cov.status(cov.summarize(raw)) == "complete"
+
+
 def test_retry_gets_the_primary_source_instead_of_the_cached_copy(world):
     calls = []
     answers = iter(["vizier_fallback", "tap"])
