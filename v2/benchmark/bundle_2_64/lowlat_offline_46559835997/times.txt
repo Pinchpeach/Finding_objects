@@ -1,0 +1,618 @@
+lc_000 == lc_000 (41.79454, 56.01038) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:41:18Z
+lc_000 done lc_000 2026-12-01T02:41:46Z
+lc_001 == lc_001 (80.50769, 32.31874) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:41:46Z
+lc_001 done lc_001 2026-12-01T02:42:07Z
+lc_002 == lc_002 (84.55048, 27.60199) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:42:07Z
+lc_002 done lc_002 2026-12-01T02:42:37Z
+lc_003 == lc_003 (2.32002, 60.20351) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:42:37Z
+lc_003 done lc_003 2026-12-01T02:43:06Z
+lc_004 == lc_004 (39.92784, 62.01275) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:43:06Z
+lc_004 done lc_004 2026-12-01T02:43:36Z
+lc_005 == lc_005 (89.50051, 47.43361) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:43:36Z
+lc_005 done lc_005 2026-12-01T02:43:55Z
+lc_006 == lc_006 (79.60404, 50.39483) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:43:55Z
+lc_006 done lc_006 2026-12-01T02:44:21Z
+lc_007 == lc_007 (101.16491, 6.11065) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:44:21Z
+lc_007 done lc_007 2026-12-01T02:44:52Z
+lc_008 == lc_008 (110.65958, 4.479) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:44:52Z
+lc_008 done lc_008 2026-12-01T02:45:11Z
+lc_009 == lc_009 (299.11957, 45.81609) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:45:11Z
+lc_009 done lc_009 2026-12-01T02:45:41Z
+lc_010 == lc_010 (61.50069, 56.38005) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:20:36Z
+lc_010 done lc_010 2026-12-01T02:21:14Z
+lc_011 == lc_011 (75.04826, 47.86135) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:21:14Z
+lc_011 done lc_011 2026-12-01T02:21:43Z
+lc_012 == lc_012 (94.83086, 15.03833) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:21:43Z
+lc_012 done lc_012 2026-12-01T02:22:14Z
+lc_013 == lc_013 (87.30931, 32.24055) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:22:14Z
+lc_013 done lc_013 2026-12-01T02:22:47Z
+lc_014 == lc_014 (80.03548, 33.0053) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:22:47Z
+lc_014 done lc_014 2026-12-01T02:23:14Z
+lc_015 == lc_015 (76.87349, 37.3345) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:23:14Z
+lc_015 done lc_015 2026-12-01T02:23:40Z
+lc_016 == lc_016 (82.58766, 38.26659) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:23:40Z
+lc_016 done lc_016 2026-12-01T02:24:09Z
+lc_017 == lc_017 (73.72791, 37.45694) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:24:10Z
+lc_017 done lc_017 2026-12-01T02:24:36Z
+lc_018 == lc_018 (89.26926, 60.00721) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:24:36Z
+lc_018 done lc_018 2026-12-01T02:24:58Z
+lq0_000 == lq0_000 (82.06551, 27.30718) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:14Z
+lq0_000 done lq0_000 2026-12-01T02:28:50Z
+lq0_001 == lq0_001 (88.72971, 15.91469) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:50Z
+lq0_001 done lq0_001 2026-12-01T02:29:36Z
+lq0_002 == lq0_002 (336.58816, 53.6049) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:29:36Z
+lq0_002 done lq0_002 2026-12-01T02:30:21Z
+lq0_003 == lq0_003 (55.48905, 50.36788) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:21Z
+lq0_003 done lq0_003 2026-12-01T02:30:57Z
+lq0_004 == lq0_004 (90.81798, 27.81961) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:57Z
+lq0_004 done lq0_004 2026-12-01T02:31:47Z
+lq0_005 == lq0_005 (77.71407, 40.51388) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:47Z
+lq0_005 done lq0_005 2026-12-01T02:32:28Z
+lq0_006 == lq0_006 (103.37834, 9.45132) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:28Z
+lq0_006 done lq0_006 2026-12-01T02:33:26Z
+lq0_007 == lq0_007 (359.10032, 57.28597) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:26Z
+lq0_007 done lq0_007 2026-12-01T02:34:10Z
+lq0_008 == lq0_008 (38.09111, 55.2805) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:10Z
+lq0_008 done lq0_008 2026-12-01T02:34:58Z
+lq0_009 == lq0_009 (95.76893, 3.25315) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:58Z
+lq0_009 done lq0_009 2026-12-01T02:35:35Z
+lq0_010 == lq0_010 (75.8939, 45.83226) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:35Z
+lq0_010 done lq0_010 2026-12-01T02:36:18Z
+lq0_011 == lq0_011 (99.13737, 6.2523) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:18Z
+lq0_011 done lq0_011 2026-12-01T02:36:59Z
+lq0_012 == lq0_012 (41.38637, 54.84295) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:59Z
+lq0_012 done lq0_012 2026-12-01T02:37:43Z
+lq0_013 == lq0_013 (102.89197, 8.30315) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:43Z
+lq0_013 done lq0_013 2026-12-01T02:38:34Z
+lq0_014 == lq0_014 (80.57161, 36.83304) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:38:34Z
+lq0_014 done lq0_014 2026-12-01T02:39:09Z
+lq0_015 == lq0_015 (25.28859, 57.24308) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:09Z
+lq0_015 done lq0_015 2026-12-01T02:39:56Z
+lq0_016 == lq0_016 (103.31672, 6.18879) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:56Z
+lq0_016 done lq0_016 2026-12-01T02:40:34Z
+lq0_017 == lq0_017 (17.50855, 58.16093) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:34Z
+lq0_017 done lq0_017 2026-12-01T02:41:11Z
+lq0_018 == lq0_018 (90.54362, 28.47208) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:41:11Z
+lq0_018 done lq0_018 2026-12-01T02:42:32Z
+lq0_019 == lq0_019 (100.86945, 14.84049) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:42:32Z
+lq0_019 done lq0_019 2026-12-01T02:43:15Z
+lq1_000 == lq1_000 (297.2681, 15.27123) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:12Z
+lq1_000 done lq1_000 2026-12-01T02:33:06Z
+lq1_001 == lq1_001 (293.6937, 37.77694) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:06Z
+lq1_001 done lq1_001 2026-12-01T02:34:56Z
+lq1_002 == lq1_002 (31.14572, 52.20353) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:56Z
+lq1_002 done lq1_002 2026-12-01T02:35:40Z
+lq1_003 == lq1_003 (104.21023, 13.06666) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:40Z
+lq1_003 done lq1_003 2026-12-01T02:36:41Z
+lq1_004 == lq1_004 (276.83693, 8.14737) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:41Z
+lq1_004 done lq1_004 2026-12-01T02:38:49Z
+lq1_005 == lq1_005 (319.10383, 37.15477) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:38:49Z
+lq1_005 done lq1_005 2026-12-01T02:39:29Z
+lq1_006 == lq1_006 (350.60828, 50.96445) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:29Z
+lq1_006 done lq1_006 2026-12-01T02:40:39Z
+lq1_007 == lq1_007 (43.0342, 48.23209) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:39Z
+lq1_007 done lq1_007 2026-12-01T02:41:22Z
+lq1_008 == lq1_008 (36.75412, 53.88534) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:41:22Z
+lq1_008 done lq1_008 2026-12-01T02:42:10Z
+lq1_009 == lq1_009 (105.75896, 15.95986) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:42:10Z
+lq1_009 done lq1_009 2026-12-01T02:42:58Z
+lq1_010 == lq1_010 (102.58984, 16.94964) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:42:58Z
+lq1_010 done lq1_010 2026-12-01T02:44:00Z
+lq1_011 == lq1_011 (99.1079, 23.5302) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:44:00Z
+lq1_011 done lq1_011 2026-12-01T02:44:58Z
+lq1_012 == lq1_012 (292.53482, 2.08036) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:44:58Z
+lq1_012 done lq1_012 2026-12-01T02:46:24Z
+lq1_013 == lq1_013 (3.97576, 56.04931) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:46:24Z
+lq1_013 done lq1_013 2026-12-01T02:47:26Z
+lq1_014 == lq1_014 (20.49221, 53.17561) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:47:26Z
+lq1_014 done lq1_014 2026-12-01T02:48:20Z
+lq1_015 == lq1_015 (105.6731, 14.70344) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:48:20Z
+lq1_015 done lq1_015 2026-12-01T02:49:06Z
+lq1_016 == lq1_016 (286.27637, 20.28532) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:49:06Z
+lq1_016 done lq1_016 2026-12-01T02:50:45Z
+lq1_017 == lq1_017 (305.20579, 20.5653) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:50:45Z
+lq1_017 done lq1_017 2026-12-01T02:51:42Z
+lq1_018 == lq1_018 (350.02543, 50.38641) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:51:42Z
+lq1_018 done lq1_018 2026-12-01T02:52:38Z
+lq1_019 == lq1_019 (33.93162, 52.01504) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:52:38Z
+lq1_019 done lq1_019 2026-12-01T02:53:31Z
+lq1_020 == lq1_020 (8.12318, 56.43342) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:26:12Z
+lq1_020 done lq1_020 2026-12-01T02:26:36Z
+lq1_021 == lq1_021 (102.143, 18.45359) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:36Z
+lq1_021 done lq1_021 2026-12-01T02:27:27Z
+lq1_022 == lq1_022 (87.98753, 13.58525) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:27Z
+lq1_022 done lq1_022 2026-12-01T02:28:19Z
+lq1_023 == lq1_023 (304.23735, 19.16208) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:19Z
+lq1_023 done lq1_023 2026-12-01T02:28:59Z
+lq1_024 == lq1_024 (338.7684, 49.19388) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:59Z
+lq1_024 done lq1_024 2026-12-01T02:29:36Z
+lq1_025 == lq1_025 (78.66441, 50.28952) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:36Z
+lq1_025 done lq1_025 2026-12-01T02:30:15Z
+lq1_026 == lq1_026 (105.00224, 15.38144) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:15Z
+lq1_026 done lq1_026 2026-12-01T02:30:45Z
+lq1_027 == lq1_027 (320.01452, 37.79315) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:45Z
+lq1_027 done lq1_027 2026-12-01T02:31:21Z
+lq1_028 == lq1_028 (317.91317, 37.96665) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:21Z
+lq1_028 done lq1_028 2026-12-01T02:32:02Z
+lq1_029 == lq1_029 (17.87663, 53.13188) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:03Z
+lq1_029 done lq1_029 2026-12-01T02:32:43Z
+lq1_030 == lq1_030 (99.69201, 26.72275) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:43Z
+lq1_030 done lq1_030 2026-12-01T02:33:42Z
+lq1_031 == lq1_031 (93.25836, -1.39472) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:42Z
+lq1_031 done lq1_031 2026-12-01T02:34:31Z
+lq1_032 == lq1_032 (293.01767, -0.73065) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:31Z
+lq1_032 done lq1_032 2026-12-01T02:36:11Z
+lq1_033 == lq1_033 (294.20514, 40.10616) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:11Z
+lq1_033 done lq1_033 2026-12-01T02:36:45Z
+lq1_034 == lq1_034 (79.06613, 49.78814) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:45Z
+lq1_034 done lq1_034 2026-12-01T02:37:25Z
+lq1_035 == lq1_035 (101.97859, 23.49328) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:25Z
+lq1_035 done lq1_035 2026-12-01T02:38:10Z
+lq1_036 == lq1_036 (342.14891, 48.8599) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:38:10Z
+lq1_036 done lq1_036 2026-12-01T02:38:57Z
+lq1_037 == lq1_037 (357.22142, 52.6313) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:38:57Z
+lq1_037 done lq1_037 2026-12-01T02:39:42Z
+lq1_038 == lq1_038 (43.02887, 49.1146) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:42Z
+lq1_038 done lq1_038 2026-12-01T02:40:12Z
+lq1_039 == lq1_039 (105.63759, 8.90409) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:12Z
+lq1_039 done lq1_039 2026-12-01T02:41:10Z
+lq1_040 == lq1_040 (101.54608, 16.18892) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:03Z
+lq1_040 done lq1_040 2026-12-01T02:24:36Z
+lq1_041 == lq1_041 (293.79526, 34.98655) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:24:36Z
+lq1_041 done lq1_041 2026-12-01T02:25:28Z
+lq1_042 == lq1_042 (86.89956, 43.41539) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:28Z
+lq1_042 done lq1_042 2026-12-01T02:26:01Z
+lq1_043 == lq1_043 (118.07867, -8.48519) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:01Z
+lq1_043 done lq1_043 2026-12-01T02:26:45Z
+lq1_044 == lq1_044 (340.25474, 48.08267) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:26:45Z
+lq1_044 done lq1_044 2026-12-01T02:27:18Z
+lq1_045 == lq1_045 (354.16018, 52.06736) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:27:18Z
+lq1_045 done lq1_045 2026-12-01T02:27:42Z
+lq1_046 == lq1_046 (53.6237, 47.39926) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:42Z
+lq1_046 done lq1_046 2026-12-01T02:28:17Z
+lq1_047 == lq1_047 (102.92954, 18.20946) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:17Z
+lq1_047 done lq1_047 2026-12-01T02:29:01Z
+lq1_048 == lq1_048 (98.18505, 28.89012) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:01Z
+lq1_048 done lq1_048 2026-12-01T02:29:41Z
+lq1_049 == lq1_049 (352.23816, 51.5264) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:41Z
+lq1_049 done lq1_049 2026-12-01T02:30:34Z
+lq2_000 == lq2_000 (284.41168, -29.37671) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:34Z
+lq2_000 done lq2_000 2026-12-01T02:31:40Z
+lq2_001 == lq2_001 (2.50018, 49.1109) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:40Z
+lq2_001 done lq2_001 2026-12-01T02:32:14Z
+lq2_002 == lq2_002 (55.51062, 42.27479) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:14Z
+lq2_002 done lq2_002 2026-12-01T02:32:43Z
+lq2_003 == lq2_003 (114.5656, 9.96424) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:43Z
+lq2_003 done lq2_003 2026-12-01T02:33:24Z
+lq2_004 == lq2_004 (303.75777, 8.51449) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:33:24Z
+lq2_004 done lq2_004 2026-12-01T02:33:54Z
+lq2_005 == lq2_005 (273.55092, 7.31374) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:54Z
+lq2_005 done lq2_005 2026-12-01T02:34:58Z
+lq2_006 == lq2_006 (290.79787, 47.37648) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:58Z
+lq2_006 done lq2_006 2026-12-01T02:35:36Z
+lq2_007 == lq2_007 (359.9187, 48.05452) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:36Z
+lq2_007 done lq2_007 2026-12-01T02:36:08Z
+lq2_008 == lq2_008 (339.73089, 47.03294) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:08Z
+lq2_008 done lq2_008 2026-12-01T02:36:34Z
+lq2_009 == lq2_009 (38.88695, 44.42073) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:34Z
+lq2_009 done lq2_009 2026-12-01T02:37:07Z
+lq2_010 == lq2_010 (35.81599, 47.25261) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:25Z
+lq2_010 done lq2_010 2026-12-01T02:28:51Z
+lq2_011 == lq2_011 (69.53679, 29.68922) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:51Z
+lq2_011 done lq2_011 2026-12-01T02:29:13Z
+lq2_012 == lq2_012 (107.59881, 21.97111) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:13Z
+lq2_012 done lq2_012 2026-12-01T02:29:58Z
+lq2_013 == lq2_013 (110.11935, 16.60581) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:58Z
+lq2_013 done lq2_013 2026-12-01T02:30:29Z
+lq2_014 == lq2_014 (82.76406, 7.30523) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:29Z
+lq2_014 done lq2_014 2026-12-01T02:31:04Z
+lq2_015 == lq2_015 (305.02503, 11.61298) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:04Z
+lq2_015 done lq2_015 2026-12-01T02:31:31Z
+lq2_016 == lq2_016 (48.51875, 43.63841) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:32Z
+lq2_016 done lq2_016 2026-12-01T02:32:00Z
+lq2_017 == lq2_017 (252.41526, -27.12916) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:32:00Z
+lq2_017 done lq2_017 2026-12-01T02:33:10Z
+lq2_018 == lq2_018 (303.10837, 6.87214) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:33:10Z
+lq2_018 done lq2_018 2026-12-01T02:33:39Z
+lq2_019 == lq2_019 (271.06374, 3.47294) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:40Z
+lq2_019 done lq2_019 2026-12-01T02:34:40Z
+lq2_020 == lq2_020 (356.52403, 47.01469) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:40Z
+lq2_020 done lq2_020 2026-12-01T02:35:05Z
+lq2_021 == lq2_021 (292.03222, 47.91342) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:05Z
+lq2_021 done lq2_021 2026-12-01T02:35:31Z
+lq2_022 == lq2_022 (351.90169, 45.71392) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:31Z
+lq2_022 done lq2_022 2026-12-01T02:35:56Z
+lq2_023 == lq2_023 (39.20051, 44.42228) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:56Z
+lq2_023 done lq2_023 2026-12-01T02:36:23Z
+lq2_024 == lq2_024 (93.82133, 45.16023) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:23Z
+lq2_024 done lq2_024 2026-12-01T02:36:46Z
+lq2_025 == lq2_025 (32.81214, 48.31224) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:46Z
+lq2_025 done lq2_025 2026-12-01T02:37:09Z
+lq2_026 == lq2_026 (111.83992, 15.91032) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:09Z
+lq2_026 done lq2_026 2026-12-01T02:37:30Z
+lq2_027 == lq2_027 (111.75315, 15.38541) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:30Z
+lq2_027 done lq2_027 2026-12-01T02:37:55Z
+lq2_028 == lq2_028 (98.69539, 31.77678) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:56Z
+lq2_028 done lq2_028 2026-12-01T02:38:26Z
+lq2_029 == lq2_029 (305.1101, 17.51146) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:38:26Z
+lq2_029 done lq2_029 2026-12-01T02:39:00Z
+lq2_030 == lq2_030 (96.25417, 34.90565) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:22:01Z
+lq2_030 done lq2_030 2026-12-01T02:22:54Z
+lq2_031 == lq2_031 (97.82657, -22.66232) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:22:54Z
+lq2_031 done lq2_031 2026-12-01T02:23:24Z
+lq2_032 == lq2_032 (275.8078, 18.72709) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:24Z
+lq2_032 done lq2_032 2026-12-01T02:24:20Z
+lq2_033 == lq2_033 (305.06013, 10.06868) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:24:20Z
+lq2_033 done lq2_033 2026-12-01T02:24:55Z
+lq2_034 == lq2_034 (292.4215, 48.87086) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:55Z
+lq2_034 done lq2_034 2026-12-01T02:25:40Z
+lq2_035 == lq2_035 (0.35598, 48.12594) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:40Z
+lq2_035 done lq2_035 2026-12-01T02:26:21Z
+lq2_036 == lq2_036 (341.8685, 43.41154) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:26:21Z
+lq2_036 done lq2_036 2026-12-01T02:26:48Z
+lq2_037 == lq2_037 (38.16705, 44.21164) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:48Z
+lq2_037 done lq2_037 2026-12-01T02:27:41Z
+lq2_038 == lq2_038 (17.20475, 49.58738) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:41Z
+lq2_038 done lq2_038 2026-12-01T02:28:18Z
+lq2_039 == lq2_039 (15.8971, 51.63001) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:18Z
+lq2_039 done lq2_039 2026-12-01T02:28:58Z
+lq3_000 == lq3_000 (276.04348, 29.33475) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:58Z
+lq3_000 done lq3_000 2026-12-01T02:29:37Z
+lq3_001 == lq3_001 (277.92202, 36.2398) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:37Z
+lq3_001 done lq3_001 2026-12-01T02:31:04Z
+lq3_002 == lq3_002 (76.56385, 68.45482) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:04Z
+lq3_002 done lq3_002 2026-12-01T02:31:22Z
+lq3_003 == lq3_003 (123.15083, -4.10872) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:22Z
+lq3_003 done lq3_003 2026-12-01T02:31:54Z
+lq3_004 == lq3_004 (307.35679, 8.39523) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:54Z
+lq3_004 done lq3_004 2026-12-01T02:32:55Z
+lq3_005 == lq3_005 (264.5633, 6.47064) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:55Z
+lq3_005 done lq3_005 2026-12-01T02:34:23Z
+lq3_006 == lq3_006 (305.23842, 9.29419) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:34:23Z
+lq3_006 done lq3_006 2026-12-01T02:35:04Z
+lq3_007 == lq3_007 (276.07964, 33.69852) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:35:04Z
+lq3_007 done lq3_007 2026-12-01T02:36:00Z
+lq3_008 == lq3_008 (354.28014, 45.76698) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:00Z
+lq3_008 done lq3_008 2026-12-01T02:36:43Z
+lq3_009 == lq3_009 (351.15602, 43.50336) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:43Z
+lq3_009 done lq3_009 2026-12-01T02:37:06Z
+lq3_010 == lq3_010 (20.17928, 46.1054) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:06Z
+lq3_010 done lq3_010 2026-12-01T02:23:51Z
+lq3_011 == lq3_011 (16.05756, 46.01037) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:51Z
+lq3_011 done lq3_011 2026-12-01T02:24:41Z
+lq3_012 == lq3_012 (51.9575, 33.98414) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:41Z
+lq3_012 done lq3_012 2026-12-01T02:25:16Z
+lq3_013 == lq3_013 (121.4026, 5.0691) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:16Z
+lq3_013 done lq3_013 2026-12-01T02:26:51Z
+lq3_014 == lq3_014 (75.66309, 9.90021) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:51Z
+lq3_014 done lq3_014 2026-12-01T02:27:53Z
+lq3_015 == lq3_015 (70.88526, 14.75925) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:53Z
+lq3_015 done lq3_015 2026-12-01T02:28:44Z
+lq3_016 == lq3_016 (292.83641, -18.33254) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:44Z
+lq3_016 done lq3_016 2026-12-01T02:30:05Z
+lq3_017 == lq3_017 (331.61239, 33.9402) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:05Z
+lq3_017 done lq3_017 2026-12-01T02:30:32Z
+lq3_018 == lq3_018 (38.59385, 43.71788) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:32Z
+lq3_018 done lq3_018 2026-12-01T02:31:19Z
+lq3_019 == lq3_019 (80.18658, 1.81444) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:19Z
+lq3_019 done lq3_019 2026-12-01T02:31:39Z
+lq3_020 == lq3_020 (306.85189, 6.12769) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:39Z
+lq3_020 done lq3_020 2026-12-01T02:32:28Z
+lq3_021 == lq3_021 (303.76599, 7.06844) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:32:28Z
+lq3_021 done lq3_021 2026-12-01T02:33:16Z
+lq3_022 == lq3_022 (267.5046, 4.83484) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:16Z
+lq3_022 done lq3_022 2026-12-01T02:34:36Z
+lq3_023 == lq3_023 (3.38211, 43.58844) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:36Z
+lq3_023 done lq3_023 2026-12-01T02:35:12Z
+lq3_024 == lq3_024 (352.26743, 41.53787) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:35:12Z
+lq3_024 done lq3_024 2026-12-01T02:35:35Z
+lq3_025 == lq3_025 (350.0244, 42.74098) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:35Z
+lq3_025 done lq3_025 2026-12-01T02:36:11Z
+lq3_026 == lq3_026 (20.17679, 43.12615) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:11Z
+lq3_026 done lq3_026 2026-12-01T02:36:55Z
+lq3_027 == lq3_027 (47.60223, 39.18279) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:55Z
+lq3_027 done lq3_027 2026-12-01T02:37:44Z
+lq3_028 == lq3_028 (84.62571, 65.89924) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:37:44Z
+lq3_028 done lq3_028 2026-12-01T02:38:06Z
+lq3_029 == lq3_029 (108.39355, 31.24002) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:38:06Z
+lq3_029 done lq3_029 2026-12-01T02:39:23Z
+lq3_030 == lq3_030 (76.13613, 10.93624) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:17Z
+lq3_030 done lq3_030 2026-12-01T02:34:50Z
+lq3_031 == lq3_031 (75.67523, 15.10839) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:50Z
+lq3_031 done lq3_031 2026-12-01T02:35:38Z
+lq3_032 == lq3_032 (262.92742, 4.72488) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:38Z
+lq3_032 done lq3_032 2026-12-01T02:36:22Z
+lq3_033 == lq3_033 (299.68221, 61.89046) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:22Z
+lq3_033 done lq3_033 2026-12-01T02:36:52Z
+lq3_034 == lq3_034 (80.89215, 67.64309) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:52Z
+lq3_034 done lq3_034 2026-12-01T02:37:06Z
+lq3_035 == lq3_035 (118.3686, 7.26184) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:06Z
+lq3_035 done lq3_035 2026-12-01T02:37:53Z
+lq3_036 == lq3_036 (306.74877, 6.19415) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:37:53Z
+lq3_036 done lq3_036 2026-12-01T02:38:29Z
+lq3_037 == lq3_037 (305.23638, 8.44818) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:38:29Z
+lq3_037 done lq3_037 2026-12-01T02:39:07Z
+lq3_038 == lq3_038 (267.12696, 4.99097) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:07Z
+lq3_038 done lq3_038 2026-12-01T02:40:13Z
+lq3_039 == lq3_039 (289.85975, 50.59718) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:13Z
+lq3_039 done lq3_039 2026-12-01T02:41:18Z
+lqc1_000 == lqc1_000 (324.31793, 40.36303) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:58Z
+lqc1_000 done lqc1_000 2026-12-01T02:26:03Z
+lqc1_001 == lqc1_001 (75.55682, 30.17048) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:03Z
+lqc1_001 done lqc1_001 2026-12-01T02:26:46Z
+lqc1_002 == lqc1_002 (119.13217, -14.85293) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:26:46Z
+lqc1_002 done lqc1_002 2026-12-01T02:27:27Z
+lqc1_003 == lqc1_003 (341.10342, 48.58188) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:27:27Z
+lqc1_003 done lqc1_003 2026-12-01T02:28:01Z
+lqc1_004 == lqc1_004 (358.42623, 55.3113) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:01Z
+lqc1_004 done lqc1_004 2026-12-01T02:29:06Z
+lqc1_005 == lqc1_005 (36.00822, 53.99586) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:07Z
+lqc1_005 done lqc1_005 2026-12-01T02:30:02Z
+lqc1_006 == lqc1_006 (96.63347, 31.18958) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:02Z
+lqc1_006 done lqc1_006 2026-12-01T02:31:12Z
+lqc1_007 == lqc1_007 (315.44895, 31.37334) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:12Z
+lqc1_007 done lqc1_007 2026-12-01T02:31:57Z
+lqc1_008 == lqc1_008 (87.0654, 47.61776) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:57Z
+lqc1_008 done lqc1_008 2026-12-01T02:32:48Z
+lqc1_009 == lqc1_009 (105.04315, 16.25687) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:48Z
+lqc1_009 done lqc1_009 2026-12-01T02:33:30Z
+lqc1_010 == lqc1_010 (305.44536, 19.87584) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:33:30Z
+lqc1_010 done lqc1_010 2026-12-01T02:34:21Z
+lqc1_011 == lqc1_011 (320.81626, 39.98791) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:09Z
+lqc1_011 done lqc1_011 2026-12-01T02:25:12Z
+lqc1_012 == lqc1_012 (53.20111, 46.35306) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:12Z
+lqc1_012 done lqc1_012 2026-12-01T02:25:51Z
+lqc1_013 == lqc1_013 (92.27073, 0.39829) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:51Z
+lqc1_013 done lqc1_013 2026-12-01T02:26:29Z
+lqc1_014 == lqc1_014 (292.91436, 37.21267) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:29Z
+lqc1_014 done lqc1_014 2026-12-01T02:27:42Z
+lqc1_015 == lqc1_015 (33.86532, 51.64478) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:42Z
+lqc1_015 done lqc1_015 2026-12-01T02:28:17Z
+lqc1_016 == lqc1_016 (109.62937, 8.71338) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:17Z
+lqc1_016 done lqc1_016 2026-12-01T02:28:46Z
+lqc1_017 == lqc1_017 (316.78548, 35.59052) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:46Z
+lqc1_017 done lqc1_017 2026-12-01T02:29:22Z
+lqc1_018 == lqc1_018 (305.60164, 20.94103) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:29:22Z
+lqc1_018 done lqc1_018 2026-12-01T02:30:00Z
+lqc1_019 == lqc1_019 (13.91344, 56.00796) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:00Z
+lqc1_019 done lqc1_019 2026-12-01T02:30:40Z
+lqc1_020 == lqc1_020 (335.3216, 47.67617) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:40Z
+lqc1_020 done lqc1_020 2026-12-01T02:31:14Z
+lqc1_021 == lqc1_021 (47.65106, 47.18857) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:14Z
+lqc1_021 done lqc1_021 2026-12-01T02:31:47Z
+lqc1_022 == lqc1_022 (102.70038, 13.67511) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:47Z
+lqc1_022 done lqc1_022 2026-12-01T02:32:24Z
+lqc1_023 == lqc1_023 (316.64733, 35.6019) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:32:24Z
+lqc1_023 done lqc1_023 2026-12-01T02:33:00Z
+lqc1_024 == lqc1_024 (0.25784, 57.13583) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:00Z
+lqc1_024 done lqc1_024 2026-12-01T02:33:48Z
+lqc1_025 == lqc1_025 (8.5789, 56.19366) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:48Z
+lqc1_025 done lqc1_025 2026-12-01T02:34:31Z
+lqc1_026 == lqc1_026 (328.4914, 42.69328) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:34:31Z
+lqc1_026 done lqc1_026 2026-12-01T02:35:02Z
+lqc1_027 == lqc1_027 (33.27728, 55.20169) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:02Z
+lqc1_027 done lqc1_027 2026-12-01T02:35:44Z
+lqc1_028 == lqc1_028 (123.11877, -18.80362) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:35:44Z
+lqc1_028 done lqc1_028 2026-12-01T02:36:11Z
+lqc1_029 == lqc1_029 (316.10933, 33.93501) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:12Z
+lqc1_029 done lqc1_029 2026-12-01T02:36:49Z
+lqc1_030 == lqc1_030 (359.6261, 52.73672) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:49Z
+lqc1_030 done lqc1_030 2026-12-01T02:37:30Z
+lqc1_031 == lqc1_031 (51.56932, 46.39851) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:38:40Z
+lqc1_031 done lqc1_031 2026-12-01T02:39:08Z
+lqc1_032 == lqc1_032 (348.41131, 52.42743) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:08Z
+lqc1_032 done lqc1_032 2026-12-01T02:39:50Z
+lqc1_033 == lqc1_033 (86.67816, 41.97988) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:50Z
+lqc1_033 done lqc1_033 2026-12-01T02:40:21Z
+lqc1_034 == lqc1_034 (88.16867, 15.69103) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:22Z
+lqc1_034 done lqc1_034 2026-12-01T02:40:55Z
+lqc1_035 == lqc1_035 (2.16082, 52.51706) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:55Z
+lqc1_035 done lqc1_035 2026-12-01T02:41:27Z
+lqc1_036 == lqc1_036 (36.94944, 55.30542) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:41:27Z
+lqc1_036 done lqc1_036 2026-12-01T02:42:03Z
+lqc1_037 == lqc1_037 (343.24445, 50.53293) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:42:03Z
+lqc1_037 done lqc1_037 2026-12-01T02:42:41Z
+lqc1_038 == lqc1_038 (29.78719, 51.84029) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:42:41Z
+lqc1_038 done lqc1_038 2026-12-01T02:42:59Z
+lqc1_039 == lqc1_039 (118.88269, -10.17449) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:42:59Z
+lqc1_039 done lqc1_039 2026-12-01T02:43:37Z
+lqc1_040 == lqc1_040 (354.16249, 51.95855) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:43:37Z
+lqc1_040 done lqc1_040 2026-12-01T02:43:58Z
+lqc1_041 == lqc1_041 (17.91327, 52.93872) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:43:58Z
+lqc1_041 done lqc1_041 2026-12-01T02:44:28Z
+lqc1_042 == lqc1_042 (355.62219, 53.00707) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:44:28Z
+lqc1_042 done lqc1_042 2026-12-01T02:44:53Z
+lqc1_043 == lqc1_043 (34.52532, 55.21817) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:44:53Z
+lqc1_043 done lqc1_043 2026-12-01T02:45:26Z
+lqc1_044 == lqc1_044 (119.4521, -12.95541) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:45:26Z
+lqc1_044 done lqc1_044 2026-12-01T02:45:50Z
+lqc1_045 == lqc1_045 (4.85374, 54.30503) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:45:50Z
+lqc1_045 done lqc1_045 2026-12-01T02:46:27Z
+lqc1_046 == lqc1_046 (21.65062, 56.9731) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:46:27Z
+lqc1_046 done lqc1_046 2026-12-01T02:46:46Z
+lqc1_047 == lqc1_047 (340.82749, 47.8451) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:46:46Z
+lqc1_047 done lqc1_047 2026-12-01T02:47:24Z
+lqc1_048 == lqc1_048 (32.06338, 51.45781) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:47:24Z
+lqc1_048 done lqc1_048 2026-12-01T02:47:52Z
+lqc1_049 == lqc1_049 (104.28542, 19.40507) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:47:52Z
+lqc1_049 done lqc1_049 2026-12-01T02:48:21Z
+lqc1_050 == lqc1_050 (0.50007, 52.40104) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:48:21Z
+lqc1_050 done lqc1_050 2026-12-01T02:48:53Z
+lqc1_051 == lqc1_051 (48.88796, 46.97771) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:32Z
+lqc1_051 done lqc1_051 2026-12-01T02:25:00Z
+lqc1_052 == lqc1_052 (293.5173, 33.51179) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:25:00Z
+lqc1_052 done lqc1_052 2026-12-01T02:25:50Z
+lqc1_053 == lqc1_053 (32.82748, 51.03665) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:50Z
+lqc1_053 done lqc1_053 2026-12-01T02:26:25Z
+lqc1_054 == lqc1_054 (115.59584, -3.08024) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:25Z
+lqc1_054 done lqc1_054 2026-12-01T02:26:54Z
+lqc1_055 == lqc1_055 (321.35479, 37.95896) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:54Z
+lqc1_055 done lqc1_055 2026-12-01T02:27:42Z
+lqc1_056 == lqc1_056 (34.66131, 54.96492) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:42Z
+lqc1_056 done lqc1_056 2026-12-01T02:28:17Z
+lqc1_057 == lqc1_057 (288.35435, 29.571) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:28:17Z
+lqc1_057 done lqc1_057 2026-12-01T02:29:17Z
+lqc1_058 == lqc1_058 (47.63094, 48.16347) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:17Z
+lqc1_058 done lqc1_058 2026-12-01T02:29:52Z
+lqc1_059 == lqc1_059 (121.61313, -21.27278) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:29:52Z
+lqc1_059 done lqc1_059 2026-12-01T02:30:16Z
+lqc2_000 == lqc2_000 (288.83063, -21.21121) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:16Z
+lqc2_000 done lqc2_000 2026-12-01T02:31:36Z
+lqc2_001 == lqc2_001 (83.12659, 13.29213) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:36Z
+lqc2_001 done lqc2_001 2026-12-01T02:32:01Z
+lqc2_002 == lqc2_002 (303.4554, 7.95583) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:32:01Z
+lqc2_002 done lqc2_002 2026-12-01T02:32:35Z
+lqc2_003 == lqc2_003 (279.23613, 17.35034) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:32:36Z
+lqc2_003 done lqc2_003 2026-12-01T02:33:18Z
+lqc2_004 == lqc2_004 (291.78703, 49.67921) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:18Z
+lqc2_004 done lqc2_004 2026-12-01T02:33:57Z
+lqc2_005 == lqc2_005 (337.13785, 43.95155) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:33:57Z
+lqc2_005 done lqc2_005 2026-12-01T02:34:21Z
+lqc2_006 == lqc2_006 (344.07474, 45.97079) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:34:21Z
+lqc2_006 done lqc2_006 2026-12-01T02:34:45Z
+lqc2_007 == lqc2_007 (41.49498, 43.17418) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:45Z
+lqc2_007 done lqc2_007 2026-12-01T02:35:19Z
+lqc2_008 == lqc2_008 (31.15899, 46.33462) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:19Z
+lqc2_008 done lqc2_008 2026-12-01T02:35:44Z
+lqc2_009 == lqc2_009 (65.89462, 28.97623) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:45Z
+lqc2_009 done lqc2_009 2026-12-01T02:36:20Z
+lqc2_010 == lqc2_010 (105.66366, 23.79668) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:20Z
+lqc2_010 done lqc2_010 2026-12-01T02:37:04Z
+lqc2_011 == lqc2_011 (110.63271, 16.88606) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:07Z
+lqc2_011 done lqc2_011 2026-12-01T02:31:46Z
+lqc2_012 == lqc2_012 (97.66023, 33.32905) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:46Z
+lqc2_012 done lqc2_012 2026-12-01T02:32:25Z
+lqc2_013 == lqc2_013 (281.86777, 28.3153) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:25Z
+lqc2_013 done lqc2_013 2026-12-01T02:33:12Z
+lqc2_014 == lqc2_014 (118.74784, -4.32195) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:12Z
+lqc2_014 done lqc2_014 2026-12-01T02:34:02Z
+lqc2_015 == lqc2_015 (270.63222, 5.10058) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:34:02Z
+lqc2_015 done lqc2_015 2026-12-01T02:35:19Z
+lqc2_016 == lqc2_016 (276.33369, 16.28848) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:35:19Z
+lqc2_016 done lqc2_016 2026-12-01T02:36:06Z
+lqc2_017 == lqc2_017 (290.94188, 47.65353) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:06Z
+lqc2_017 done lqc2_017 2026-12-01T02:36:47Z
+lqc2_018 == lqc2_018 (352.27849, 47.37925) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:36:47Z
+lqc2_018 done lqc2_018 2026-12-01T02:37:34Z
+lqc2_019 == lqc2_019 (350.70745, 50.35558) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:37:34Z
+lqc2_019 done lqc2_019 2026-12-01T02:38:28Z
+lqc2_020 == lqc2_020 (39.03368, 44.32865) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:38:28Z
+lqc2_020 done lqc2_020 2026-12-01T02:39:03Z
+lqc2_021 == lqc2_021 (50.69001, 44.3846) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:03Z
+lqc2_021 done lqc2_021 2026-12-01T02:39:45Z
+lqc2_022 == lqc2_022 (15.60012, 51.9485) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:39:45Z
+lqc2_022 done lqc2_022 2026-12-01T02:40:19Z
+lqc2_023 == lqc2_023 (105.04672, 29.92581) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:40:19Z
+lqc2_023 done lqc2_023 2026-12-01T02:41:19Z
+lqc2_024 == lqc2_024 (110.33716, 14.97578) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:41:19Z
+lqc2_024 done lqc2_024 2026-12-01T02:42:10Z
+lqc2_025 == lqc2_025 (98.96477, 32.22124) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:42:10Z
+lqc2_025 done lqc2_025 2026-12-01T02:42:49Z
+lqc2_026 == lqc2_026 (300.94609, 4.7061) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:42:49Z
+lqc2_026 done lqc2_026 2026-12-01T02:43:31Z
+lqc2_027 == lqc2_027 (109.6043, 19.68541) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:43:31Z
+lqc2_027 done lqc2_027 2026-12-01T02:44:29Z
+lqc2_028 == lqc2_028 (304.32552, 8.37948) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:44:29Z
+lqc2_028 done lqc2_028 2026-12-01T02:45:03Z
+lqc2_029 == lqc2_029 (277.55784, 18.62382) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:45:03Z
+lqc2_029 done lqc2_029 2026-12-01T02:45:38Z
+lqc2_030 == lqc2_030 (290.69544, 48.03408) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:45:38Z
+lqc2_030 done lqc2_030 2026-12-01T02:47:38Z
+lqc2_031 == lqc2_031 (352.83958, 46.28964) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:20:22Z
+lqc2_031 done lqc2_031 2026-12-01T02:21:01Z
+lqc2_032 == lqc2_032 (345.34576, 45.44255) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:21:01Z
+lqc2_032 done lqc2_032 2026-12-01T02:21:33Z
+lqc2_033 == lqc2_033 (38.4198, 44.27072) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:21:33Z
+lqc2_033 done lqc2_033 2026-12-01T02:22:15Z
+lqc2_034 == lqc2_034 (33.72056, 46.27115) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:22:15Z
+lqc2_034 done lqc2_034 2026-12-01T02:22:44Z
+lqc2_035 == lqc2_035 (14.78659, 52.26148) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:22:44Z
+lqc2_035 done lqc2_035 2026-12-01T02:23:15Z
+lqc2_036 == lqc2_036 (112.27697, 9.66522) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:15Z
+lqc2_036 done lqc2_036 2026-12-01T02:23:57Z
+lqc2_037 == lqc2_037 (103.06169, 26.98162) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:57Z
+lqc2_037 done lqc2_037 2026-12-01T02:24:40Z
+lqc2_038 == lqc2_038 (99.80859, 30.48412) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:40Z
+lqc2_038 done lqc2_038 2026-12-01T02:25:21Z
+lqc2_039 == lqc2_039 (284.67132, -27.22103) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:25:21Z
+lqc2_039 done lqc2_039 2026-12-01T02:26:17Z
+lqc3_000 == lqc3_000 (308.57945, 8.38621) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:26:17Z
+lqc3_000 done lqc3_000 2026-12-01T02:27:03Z
+lqc3_001 == lqc3_001 (296.33106, 60.68473) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:27:03Z
+lqc3_001 done lqc3_001 2026-12-01T02:27:43Z
+lqc3_002 == lqc3_002 (12.34758, 45.23279) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:43Z
+lqc3_002 done lqc3_002 2026-12-01T02:28:07Z
+lqc3_003 == lqc3_003 (77.64923, 7.03029) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:07Z
+lqc3_003 done lqc3_003 2026-12-01T02:28:24Z
+lqc3_004 == lqc3_004 (306.38977, 3.43626) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:24Z
+lqc3_004 done lqc3_004 2026-12-01T02:29:01Z
+lqc3_005 == lqc3_005 (305.12619, 7.5743) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:29:01Z
+lqc3_005 done lqc3_005 2026-12-01T02:29:38Z
+lqc3_006 == lqc3_006 (266.48201, 4.07386) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:29:38Z
+lqc3_006 done lqc3_006 2026-12-01T02:30:18Z
+lqc3_007 == lqc3_007 (356.15721, 43.93341) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:18Z
+lqc3_007 done lqc3_007 2026-12-01T02:30:39Z
+lqc3_008 == lqc3_008 (0.55124, 45.16389) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:39Z
+lqc3_008 done lqc3_008 2026-12-01T02:31:03Z
+lqc3_009 == lqc3_009 (350.89168, 45.14994) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:03Z
+lqc3_009 done lqc3_009 2026-12-01T02:31:37Z
+lqc3_010 == lqc3_010 (34.51225, 43.69953) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:31:37Z
+lqc3_010 done lqc3_010 2026-12-01T02:32:04Z
+lqc3_011 == lqc3_011 (29.38306, 44.7386) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:12Z
+lqc3_011 done lqc3_011 2026-12-01T02:23:45Z
+lqc3_012 == lqc3_012 (49.79777, 35.34203) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:23:45Z
+lqc3_012 done lqc3_012 2026-12-01T02:24:12Z
+lqc3_013 == lqc3_013 (113.42798, 13.10449) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:24:12Z
+lqc3_013 done lqc3_013 2026-12-01T02:25:17Z
+lqc3_014 == lqc3_014 (77.12593, 5.40805) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:17Z
+lqc3_014 done lqc3_014 2026-12-01T02:25:58Z
+lqc3_015 == lqc3_015 (271.4764, 20.97258) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:25:58Z
+lqc3_015 done lqc3_015 2026-12-01T02:26:56Z
+lqc3_016 == lqc3_016 (100.29689, 47.01387) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:26:56Z
+lqc3_016 done lqc3_016 2026-12-01T02:27:51Z
+lqc3_017 == lqc3_017 (127.69571, -4.15604) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:27:51Z
+lqc3_017 done lqc3_017 2026-12-01T02:28:58Z
+lqc3_018 == lqc3_018 (306.82791, 2.72988) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:28:58Z
+lqc3_018 done lqc3_018 2026-12-01T02:29:35Z
+lqc3_019 == lqc3_019 (304.74233, 6.80616) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:29:35Z
+lqc3_019 done lqc3_019 2026-12-01T02:30:08Z
+lqc3_020 == lqc3_020 (304.83249, 7.16581) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:30:08Z
+lqc3_020 done lqc3_020 2026-12-01T02:30:44Z
+lqc3_021 == lqc3_021 (287.21691, 48.59862) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:30:44Z
+lqc3_021 done lqc3_021 2026-12-01T02:31:47Z
+lqc3_022 == lqc3_022 (351.51311, 42.46824) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:31:47Z
+lqc3_022 done lqc3_022 2026-12-01T02:32:11Z
+lqc3_023 == lqc3_023 (350.33776, 44.49584) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:32:11Z
+lqc3_023 done lqc3_023 2026-12-01T02:32:29Z
+lqc3_024 == lqc3_024 (19.72607, 44.07461) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:32:29Z
+lqc3_024 done lqc3_024 2026-12-01T02:33:02Z
+lqc3_025 == lqc3_025 (84.15766, 63.84716) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:33:02Z
+lqc3_025 done lqc3_025 2026-12-01T02:33:18Z
+lqc3_026 == lqc3_026 (58.89918, 30.33684) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:18Z
+lqc3_026 done lqc3_026 2026-12-01T02:33:40Z
+lqc3_027 == lqc3_027 (121.89598, 4.78299) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:33:40Z
+lqc3_027 done lqc3_027 2026-12-01T02:35:09Z
+lqc3_028 == lqc3_028 (74.90411, 9.79135) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:35:09Z
+lqc3_028 done lqc3_028 2026-12-01T02:36:00Z
+lqc3_029 == lqc3_029 (271.17728, 17.93302) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:00Z
+lqc3_029 done lqc3_029 2026-12-01T02:36:40Z
+lqc3_030 == lqc3_030 (85.77372, 63.82937) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:36:40Z
+lqc3_030 done lqc3_030 2026-12-01T02:36:56Z
+lqc3_031 == lqc3_031 (105.66892, 30.50229) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:41:06Z
+lqc3_031 done lqc3_031 2026-12-01T02:42:12Z
+lqc3_032 == lqc3_032 (305.84112, 5.72505) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:42:12Z
+lqc3_032 done lqc3_032 2026-12-01T02:42:57Z
+lqc3_033 == lqc3_033 (305.80264, 8.30335) arms: base bundle fixed same_nearest surveys2_litkeep 2026-12-01T02:42:57Z
+lqc3_033 done lqc3_033 2026-12-01T02:43:46Z
+lqc3_034 == lqc3_034 (8.35112, 45.58451) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:43:46Z
+lqc3_034 done lqc3_034 2026-12-01T02:44:24Z
+lqc3_035 == lqc3_035 (345.25147, 38.17751) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:44:24Z
+lqc3_035 done lqc3_035 2026-12-01T02:44:55Z
+lqc3_036 == lqc3_036 (342.75207, 41.34036) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:44:55Z
+lqc3_036 done lqc3_036 2026-12-01T02:45:36Z
+lqc3_037 == lqc3_037 (32.80135, 44.76445) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:45:36Z
+lqc3_037 done lqc3_037 2026-12-01T02:46:18Z
+lqc3_038 == lqc3_038 (16.97847, 47.53559) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:46:18Z
+lqc3_038 done lqc3_038 2026-12-01T02:46:57Z
+lqc3_039 == lqc3_039 (57.13579, 29.67176) arms: base bundle fixed same_nearest surveys2_litkeep base_spec bundle_spec surveys2_litkeep_spec 2026-12-01T02:46:57Z
+lqc3_039 done lqc3_039 2026-12-01T02:47:31Z
