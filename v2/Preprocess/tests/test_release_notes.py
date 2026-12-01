@@ -46,3 +46,32 @@ def test_the_real_changelog_has_notes_for_the_current_version():
     version = (ROOT / "v2" / "VERSION").read_text().strip()
     notes = rn.release_notes(version, (ROOT / "v2" / "CHANGELOG.md").read_text(encoding="utf-8"))
     assert notes.startswith(f"## Finding Objects v{version}") and len(notes) > 300
+
+
+def test_notes_written_for_the_release_win_over_the_changelog(tmp_path):
+    """2.64.1: an English notes file for the release is used as is; without one the changelog row is used as before."""
+    (tmp_path / "v2.60.2.md").write_text("## Finding Objects v2.60.2\n\nwritten for the release\n", encoding="utf-8")
+    assert rn.release_notes("v2.60.2", TABLE, tmp_path) == "## Finding Objects v2.60.2\n\nwritten for the release"
+    assert rn.release_notes("2.60.1", TABLE, tmp_path).count("older row") == 1  # no file for this version
+    assert rn.release_notes("2.60.2", TABLE).count("First") == 1  # no notes directory given
+
+
+def test_the_command_reads_the_notes_directory(tmp_path):
+    import subprocess
+    import sys
+
+    (tmp_path / "CHANGELOG.md").write_text(TABLE, encoding="utf-8")
+    (tmp_path / "notes").mkdir()
+    (tmp_path / "notes" / "v2.60.2.md").write_text("## Finding Objects v2.60.2\n\nfrom the file\n", encoding="utf-8")
+    script = str(ROOT / ".github" / "scripts" / "release_notes.py")
+    run = lambda *a: subprocess.run([sys.executable, script, *a], capture_output=True, text=True, check=True).stdout
+    assert "from the file" in run("2.60.2", str(tmp_path / "CHANGELOG.md"), str(tmp_path / "notes"))
+    assert "older row" in run("2.60.1", str(tmp_path / "CHANGELOG.md"), str(tmp_path / "notes"))
+
+
+def test_written_notes_in_the_repository_name_their_version():
+    for f in sorted((ROOT / "v2" / "document" / "release_notes").glob("v*.md")):
+        version = f.stem.lstrip("v")
+        text = f.read_text(encoding="utf-8")
+        assert text.startswith(f"## Finding Objects v{version}"), f.name
+        assert not __import__("re").search(r"[가-힣]", text), f.name  # English, like the README

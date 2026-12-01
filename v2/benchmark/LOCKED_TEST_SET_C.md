@@ -69,6 +69,7 @@
 | 2.52.0 | 60 (59 with truth) | 3,170 | 99.65 % (99.40–99.86) | 94.03 % (81.87–99.45) | 2026-11-14, commit `16cfdc3`. Third attempt: the first two (11-13, 11-14) stopped at the archive gate when Legacy Surveys timed out. No core collector failed this time. See the reading notes. |
 | 2.60.4 | 60 (59 with truth) | 3,162 | 99.65 % (99.40–99.86) | 94.02 % (81.87–99.45) | 2026-11-25, commit `a1dc84f`, run 45590188973. Coarse code of 2.60.2 / 2.60.3. Second attempt: the first (run 45583226997, same day) stopped at the archive gate when the Data Lab TAP answered 502 in 40 regions. No core collector failed this time. Gaia: ESA archive in 57 regions, VizieR DR3 copy in 3. First look with the pool split. See the reading notes. |
 | 2.61.0 | 60 (59 with truth) | 3,170 | 99.65 % (99.40–99.86) | 94.03 % (81.87–99.45) | 2026-11-27, commit `e857c19`, run 45989734347. Stage 1 row-order independence (2.61.0), the first coarse change since 2.60.4. Gaia: VizieR DR3 copy in all 60 regions (the ESA archive is down from 2026-11-25 to 12-02). Legacy Surveys: Data Lab TAP in 44 regions, empty answer in 14, viewer copy in 2. No core collector failed. See the reading notes. |
+| 2.64.0 | 60 (59 with truth) | 3,170 | 99.65 % (99.40–99.85) | 94.25 % (82.24–99.69) | 2026-12-01, commit `c29b68c`, run 46567746438. The five changed defaults of 2.64.0 (`v2/WORK_REPORT_2026-12-01_bundle.md`). **First look with the expectation and pass criteria committed before it** (`LOCKED_TEST_SET_C_PREREG_2.64.0.md`): passed. Gaia: VizieR DR3 copy in all 60 regions. Legacy Surveys: Data Lab TAP 41, empty 14, viewer copy 5. No core collector failed. See the reading notes. |
 
 **Reading the 2.51.0 score**
 - **Composition:** the truth mix is about 95.5 % stars. The majority-class baseline is 95.46 %.
@@ -129,3 +130,32 @@
 - **Fragments 555 → 742** (`truth_with_fragments`, every row within the match radius, grouped rows included). The set B A/B of the same commit (`experiments/assoc_order_2_61_0/`, 78 regions with truth, 3,427 objects) **rules out the new order as the cause**: it lowers the count rather than raising it (base 881 against 910 with the old file order and 913 with position order; top-level only 198 against 217 and 220). The deep COSMOS fields showed the same direction (1,532 → 1,217, `WORK_REPORT_2026-11-25g.md`). The 2.61.0 look instead matches 2.52.0 on every input-dependent column: objects 3,170 (2.52.0: 3,170), unmatched truth 1.61 % (1.61 %), DSC coverage 97.8 % (97.8 %), fragments 742 (744). 2.60.4 is the outlier on all of them (3,162, 1.86 %, 98.0 %, 555). So the likeliest cause is that day's collection: the Data Lab TAP answered 502 that morning, and the per-region Legacy Surveys source was not yet recorded. Fewer Legacy Surveys rows would mean fewer LS-only fragments and fewer matched truth objects, which is what 2.60.4 shows. This is not proven: per-object records are not kept (rule 2).
 - **New column:** `truth_with_fragments_top` = 245 (2.60.11: top-level objects only, so grouping shows in it). There is no earlier set C value to compare it with.
 - **The README / overview row keeps 2.60.4** (the score of the documented program 2.60.2) until the next release documents 2.61.x.
+
+**Reading the 2.64.0 score (2026-12-01)**
+- **Why now:** 2.64.0 changed five defaults at once (radio position-error units, association of ambiguous detections, the low-latitude QSO hold, which redshifts count as spectroscopic, astroquery 0.4.12 for NED). The expectation and the pass criteria were committed before the scoring (`LOCKED_TEST_SET_C_PREREG_2.64.0.md`, commit `c29b68c`, in the same merge as the code).
+- **Against the pre-registration** (section 2 of that file; all four criteria met):
+
+  | Criterion | Required | 2.64.0 | Met |
+  |---|---|---|---|
+  | Archive gate | core collectors failed in ≤ 10 % of regions, ≥ 54 regions finished | 0 failures in every core collector, 60 regions | yes |
+  | Accuracy | ≥ 99.40 % (lower end of the 2.61.0 interval) | 99.65 % (99.40–99.85) | yes |
+  | Balanced accuracy | ≥ 81.87 % | 94.25 % (82.24–99.69) | yes |
+  | Recall STAR / GALAXY / QSO | ≥ 99.61 / 92.13 / 48.69 % | 99.80 / 97.22 / 85.71 % | yes |
+  | Errors (expected, not a criterion) | 11 ± 3 | 11 | as expected |
+
+- **Same as 2.52.0, 2.60.4 and 2.61.0 within the noise:** 11 errors in 3,170 objects: stars 6, galaxies 4, QSO 1 (2.61.0: 5, 5, 1), with the same class totals 3,019 / 144 / 7. One star more and one galaxy fewer is a swap inside the noise; both are in the clam pool.
+- **By pool** (`summary_by_pool.csv`, reported, not judged, as pre-registered):
+
+  | Pool | Regions with truth | Objects (STAR / GALAXY / QSO) | Accuracy (95 % CI) | Balanced accuracy | Majority class | DSC / pipeline on DSC (coverage) |
+  |---|---|---|---|---|---|---|
+  | clam | 30 | 2,073 (2,015 / 51 / 7) | 99.61 % (99.33–99.87) | 93.85 % | 97.20 % | 99.46 / 99.76 % (98.6 %) |
+  | cpln | 11 | 879 (879 / 0 / 0) | 99.89 % (99.61–100) | – | 100 % | 100 / 100 % (99.2 %) |
+  | csth | 18 | 218 (125 / 93 / 0) | 99.08 % (97.22–100) | 98.92 % | 57.34 % | 98.31 / 99.44 % (81.7 %) |
+
+  The pre-registered pool expectations held: cpln and csth unchanged (accuracy identical to 2.61.0), clam unchanged in accuracy and in its QSO recall (6 of 7, as before).
+- **What this look can and cannot see:** the input is blind (NED, SIMBAD and spectra removed), so `V2_SPEC_Z` and the NED interface are invisible; the low-latitude truth (cpln) is stars only, so the QSO hold can change nothing there. The score tests that the association changes did not damage bright spectroscopic objects. The evidence for the other defaults is the combined measurement (`benchmark/bundle_2_64/`).
+- **Fragments 742 → 714, top level 245 → 237**, as expected: `same,nearest` joins fragments of one object. It does not enter the accuracy.
+- **Baselines:** majority class 95.24 %. On the 97.6 % with Gaia DSC (2.61.0: 97.8 %), DSC scores 99.55 % and the pipeline 99.81 %.
+- **Collection conditions** (`run.json`): no core collector failed. Gaia from the VizieR copy in all 60 regions (the ESA archive returns on 12-02). Legacy Surveys: Data Lab TAP 41, empty 14, viewer copy 5 (2.61.0: 44, 14, 2). Unmatched truth 1.61 % (2.61.0: 1.61 %).
+- **The README / overview row now shows this score** (release v2.64.1, whose default output is that of 2.64.0).
+

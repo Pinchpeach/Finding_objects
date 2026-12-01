@@ -11,6 +11,12 @@ The summary stays in the changelog's language (Korean); the release page is the 
 English overview is linked in the notes.
 
 Past releases are not touched; the notes only apply to the next ``gh release create``.
+
+2.64.1: a release can carry notes written for it, ``v2/document/release_notes/v<version>.md`` (English, the release page is
+read by users of the app; the changelog row is Korean and one cell long).  When that file exists it is the notes; otherwise
+the heading section or the table row is used as before.
+
+    python3 .github/scripts/release_notes.py VERSION [CHANGELOG [NOTES_DIR]]
 """
 
 from __future__ import annotations
@@ -20,6 +26,7 @@ import sys
 from pathlib import Path
 
 REPO = "https://github.com/Pinchpeach/Finding_objects"
+NOTES_DIR = Path("v2/document/release_notes")
 
 
 def _section(version: str, text: str) -> str:
@@ -57,9 +64,16 @@ def _row(version: str, text: str) -> str:
     return ""
 
 
-def release_notes(version: str, changelog_text: str) -> str:
+def written_notes(version: str, notes_dir: Path) -> str:
+    """The notes written for this release (``<notes_dir>/v<version>.md``), or ''."""
+    f = Path(notes_dir) / f"v{version.strip().lstrip('v')}.md"
+    return f.read_text(encoding="utf-8").strip() if f.is_file() else ""
+
+
+def release_notes(version: str, changelog_text: str, notes_dir: Path | None = None) -> str:
     version = version.strip().lstrip("v")
-    return _section(version, changelog_text) or _row(version, changelog_text)
+    written = written_notes(version, notes_dir) if notes_dir is not None else ""
+    return written or _section(version, changelog_text) or _row(version, changelog_text)
 
 
 def main(argv: list[str]) -> int:
@@ -67,7 +81,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     path = Path(argv[1]) if len(argv) > 1 else Path("v2/CHANGELOG.md")
-    notes = release_notes(argv[0], path.read_text(encoding="utf-8"))
+    notes_dir = Path(argv[2]) if len(argv) > 2 else NOTES_DIR
+    notes = release_notes(argv[0], path.read_text(encoding="utf-8"), notes_dir)
     if notes:
         print(notes)
     return 0

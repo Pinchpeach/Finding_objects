@@ -1,0 +1,26 @@
+{
+ "version": "2.64.0",
+ "commit": "c29b68cc4d44e0cb18ca8f4ece5a2df8a23b95a2",
+ "fields_scored": 60,
+ "fields_locked": 60,
+ "list_sha256": "21c42406ce3700ce7c271f2773a81297484e4f7543a821aaa05cf521f378b7e4",
+ "date": "2026-12-01",
+ "note": "2.64.0 release scoring, pre-registered in v2/benchmark/LOCKED_TEST_SET_C_PREREG_2.64.0.md",
+ "gaia_release": "DR3",
+ "gaia_source_regions": {
+  "vizier_fallback": 60
+ },
+ "ls_source_regions": {
+  "tap": 41,
+  "empty": 14,
+  "viewer_fallback": 5
+ },
+ "core_failed_regions": {
+  "gaia_dr3": 0,
+  "desi_legacy": 0,
+  "panstarrs1": 0,
+  "allwise": 0,
+  "twomass": 0
+ },
+ "regions_with_summary": 60
+}
