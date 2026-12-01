@@ -103,6 +103,7 @@ python v2/app/packaging/smoke_test.py dist/FindingObjects/FindingObjects   # Win
 ```
 - 결과: `dist/FindingObjects/` 폴더(실행 파일 + `_internal/`). 폴더째 복사하면 Python 설치 없이 실행됩니다.
 - GitHub Actions `Build desktop app`이 Windows·macOS·Linux에서 빌드하고, 오프라인 스모크 테스트(번들 실행 파일의 `--pipeline` 결과 = 소스 실행 결과, 표준 출력에 진행 줄)를 통과한 것만 아티팩트로 올립니다.
+- 실행 조건(2.65.1, 사용자 결정 2026-11-30): `Build desktop app`은 **수동 실행(workflow_dispatch) 또는 `v*` 태그 push에서만** 돕니다. main 병합이나 가지 push로는 돌지 않습니다. 배포 전에는 병합한 main(또는 확인할 가지)에서 `release=false`로 한 번 수동 실행해 세 OS 빌드와 오프라인 스모크를 확인하고, 이어서 `release=true`로 게시합니다. 같은 ref의 실행은 동시 실행 그룹이 진행 중인 것을 취소하므로 한 번에 하나만 돌립니다. 앱의 소스 시험은 PR마다 `unit-tests.yml`에서 계속 돕니다.
 - 창 모드(콘솔 없음) 빌드는 표준 출력이 없는 상태로 시작합니다. 작업자 모드는 상속된 표준 핸들을 다시 열어 GUI가 진행률을 읽을 수 있게 합니다(`qt_app._worker_stdio`).
 - 학습·검증 전용 패키지(scikit-learn, joblib)와 `benchmark/`, `rawdata/`는 묶지 않습니다.
 - 빌드 환경에 pytest가 있으면 PyInstaller의 astropy 훅이 실패합니다(astropy의 시각화 하위 모듈이 pytest로 matplotlib을 건너뜀). 실행에 필요한 패키지만 있는 깨끗한 환경에서 빌드합니다.
