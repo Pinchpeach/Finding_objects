@@ -11,7 +11,7 @@
     "from_source_commit": "1afaf878703162f4b9147519aa653c4a3d852977",
     "rows": 500
   },
-  "changed_objects": 2,
+  "changed_objects": 1,
   "code_compared": "different",
   "code_compared_carried": {
     "classes": [
@@ -21,13 +21,13 @@
     "code_sha256": null,
     "compared": "unknown"
   },
-  "code_sha256": "b0992b12c1489b2da69827ca4243073775d9b856837eae16cd9419efb95ccbe6",
-  "code_version": "2.62.32",
+  "code_sha256": "0937853f1a662301fe9c3825c9dedb3f81e163a0c06331f55a8539540822442d",
+  "code_version": "2.63.0",
   "compared_rows": 1703,
   "compared_with": {
-    "code_sha256": "4df3508284395b47df5eb54f11d4ddca0864d53ae45c87b4971f499f44516f05",
+    "code_sha256": "b0992b12c1489b2da69827ca4243073775d9b856837eae16cd9419efb95ccbe6",
     "rows": 1703,
-    "source_commit": "c2ca9a3c0708586dea54b14ea956694feff03cd4"
+    "source_commit": "cd4fc09f9e145d8cc0a90c1c94b5e7a049985b72"
   },
   "coverage_baseline": false,
   "coverage_drops": [],
@@ -39,7 +39,7 @@
     "phenomenon|SN"
   ],
   "rows": 1703,
-  "source_commit": "cd4fc09f9e145d8cc0a90c1c94b5e7a049985b72",
+  "source_commit": "e6db3a5dd38fad6f738c4a4a0c9dc2ffb7f31c3e",
   "status": "CHANGED",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"

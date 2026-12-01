@@ -87,6 +87,7 @@ def test_qso_radio_loudness():
             "first__Fint": 10.0,
             "pan_starrs1_dr2_meanobject__iMeanPSFMag": 18.0,
             "sdss_dr18_spectroscopy__z": 2.5,
+            "sdss_dr18_spectroscopy__zwarning": 0,  # 2.64.0: V2_SPEC_Z=ned,warnings is the default
             "catalogs": "FIRST|eROSITA eRASS1",
         }
     )
@@ -134,6 +135,7 @@ def test_galaxy_green_valley_dwarf_and_agn_type():
             "desi_legacy_surveys_dr10__flux_g": f(17.0),
             "desi_legacy_surveys_dr10__flux_r": f(16.6),
             "sdss_dr18_spectroscopy__z": 0.01,
+            "sdss_dr18_spectroscopy__zwarning": 0,
         }
     )
     assert any(t["tag"] == "DWARF" for t in dw["tags"]) and dw["subclass"].lower().startswith("dwarf galaxy")
@@ -147,11 +149,11 @@ def test_qso_luminosity_and_distance():
     sc = _sc()
     assert abs(sc.luminosity_distance_mpc(1.0) - 6607.7) < 1.0  # flat LCDM, H0 = 70, Om = 0.3
     bright = sc.classify(
-        {"primary_class": "QSO", "pan_starrs1_dr2_meanobject__iMeanPSFMag": 19.0, "sdss_dr18_spectroscopy__z": 2.0}
+        {"primary_class": "QSO", "pan_starrs1_dr2_meanobject__iMeanPSFMag": 19.0, "sdss_dr18_spectroscopy__z": 2.0, "sdss_dr18_spectroscopy__zwarning": 0}
     )
     assert any(t["tag"] == "QUASAR_LUMINOSITY" for t in bright["tags"])
     faint = sc.classify(
-        {"primary_class": "QSO", "pan_starrs1_dr2_meanobject__iMeanPSFMag": 19.0, "sdss_dr18_spectroscopy__z": 0.05}
+        {"primary_class": "QSO", "pan_starrs1_dr2_meanobject__iMeanPSFMag": 19.0, "sdss_dr18_spectroscopy__z": 0.05, "sdss_dr18_spectroscopy__zwarning": 0}
     )
     assert any(t["tag"] == "SEYFERT_LUMINOSITY" for t in faint["tags"])
 
@@ -166,7 +168,9 @@ def test_luminosity_needs_a_spectroscopic_redshift_and_a_physical_value():
     }
     lum = lambda r: {t["tag"] for t in sc.classify(r)["tags"]} & {"DWARF", "LUMINOUS", "SPEC_Z"}
     assert not lum(dict(row, simbad__rvz_redshift=0.01))  # SIMBAD z: source unknown
-    assert lum(dict(row, sdss_dr18_spectroscopy__z=0.01)) == {"SPEC_Z"}  # M_B ~ -8.8: no luminosity label
+    assert lum(dict(row, sdss_dr18_spectroscopy__z=0.01, sdss_dr18_spectroscopy__zwarning=0)) == {"SPEC_Z"}  # M_B ~ -8.8: no luminosity label
+    # 2.64.0 (V2_SPEC_Z=ned,warnings by default): an SDSS redshift without zwarning == 0 is not a spectroscopic one
+    assert not lum(dict(row, sdss_dr18_spectroscopy__z=0.01)) and not lum(dict(row, sdss_dr18_spectroscopy__z=0.01, sdss_dr18_spectroscopy__zwarning=4))
 
 
 def test_more_star_galaxy_qso_attributes():
@@ -211,6 +215,7 @@ def test_more_star_galaxy_qso_attributes():
             "desi_legacy_surveys_dr10__flux_r": f(22.8),
             "allwise__W2mag": 15.5,
             "sdss_dr18_spectroscopy__z": 5.3,
+            "sdss_dr18_spectroscopy__zwarning": 0,
             "pan_starrs1_dr2_meanobject__iMeanPSFMag": 21.0,
         }
     )
@@ -592,7 +597,7 @@ def test_2_28_qso_photometric_low_z():
     q = sc.classify(dict(_ls_row(mags), primary_class="QSO"))
     assert q["redshift_class"] == "LOW_Z" and q["rule"] == "PHOT_Z_KNN" and "photometric z < 2.1" in q["subclass"]
     # A spectroscopic redshift always decides.
-    q = sc.classify(dict(_ls_row(mags), primary_class="QSO", desi_dr1_spectroscopy__z=2.5))
+    q = sc.classify(dict(_ls_row(mags), primary_class="QSO", desi_dr1_spectroscopy__z=2.5, desi_dr1_spectroscopy__ZWARN=0))
     assert q["redshift_class"] == "HIGH_Z" and q["rule"] == "SPEC_Z"
     # Noisy colours (S/N 3) give no photometric class.
     noisy = {k: (v / 278.0 if "ivar" in k else v) for k, v in _ls_row(mags).items()}

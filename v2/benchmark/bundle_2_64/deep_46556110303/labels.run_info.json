@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "commit": "19e83c89db6c6b3d53012958947533dfc883c2a3",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "PYTHONHASHSEED": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:45:12Z",
+  "finished_utc": "2026-12-01T02:45:13Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/regroup/base/regroup_labels_base.csv.gz",
+      "kind": "file",
+      "sha256": "fc2e269fa12106c73fc3da6df61c3a1c6d48f81c38f9caa6722fd5c45286b4d5",
+      "size": 631482
+    },
+    {
+      "path": "/tmp/regroup/bundle_2_64/regroup_labels_base.csv.gz",
+      "kind": "file",
+      "sha256": "4ab86d04ddaaf9e332f3cacb730c8f888984a05f707825391d3ec2764ea4806b",
+      "size": 630770
+    }
+  ],
+  "argv": [
+    "rescore_labels.py",
+    "--pairs",
+    "bundle_2_64=/tmp/regroup/base/regroup_labels_base.csv.gz:/tmp/regroup/bundle_2_64/regroup_labels_base.csv.gz",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/deep_46556110303/labels.csv"
+  ],
+  "python": "3.11.18",
+  "note": "rescore_labels"
+}

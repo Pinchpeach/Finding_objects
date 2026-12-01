@@ -4,7 +4,8 @@ name: Experiment A/B on independent fields
 # (v2/benchmark/compare_ab_fields.py).  Each field (set B, truth from the
 # validation-data branch) is collected once; the blind evidence is then run
 # once per variant.  Variants are environment switches:
-#   base: defaults      phot: V2_ASSOC_PHOT_PRIOR=1 (NWAY photometric prior)
+#   base: defaults (2.64.0: the approved bundle; pre264 = the defaults before it)
+#   phot: V2_ASSOC_PHOT_PRIOR=1 (NWAY photometric prior)
 #   cand: V2_ASSOC_CANDIDATE_DENSITY=1 (chance coincidence from the counterparts' density)
 #   both: phot + cand
 # A shifted copy (AllWISE and 2MASS moved by 2') measures false associations
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       experiment: {description: "results folder under v2/benchmark/experiments", default: "wise_from_ls"}
-      variants: {description: "space-separated variants (base phot cand both old lsw nominp minp minp_lsw cgbm cfusion unified legacy ucosmos gbmobs gbmdet snr3 fraghc fragm15hc halo1 tieorderfile tieorderposition llsurveys2 llsurveys3 llwise2 llsurveys2wise2 llsurveys2spectro llsurveys3spectro lsbki_pzq fw-<file> off-<rules>)", default: "base lsw"}
+      variants: {description: "space-separated variants (base phot cand both old lsw nominp minp minp_lsw cgbm cfusion unified legacy ucosmos gbmobs gbmdet snr3 fraghc fragm15hc halo1 tieorderfile tieorderposition llsurveys2 llsurveys3 llwise2 llsurveys2wise2 llsurveys2spectro llsurveys3spectro lsbki_pzq pre264 fw-<file> off-<rules>)", default: "base lsw"}
       fieldset: {description: "b = independent set B (truth from validation-data), deep = COSMOS deep fields (COSMOS2020 truth), all", default: "b"}
   # Dispatch only (since 2.48.1): the former push trigger on a trigger file
   # re-ran the whole experiment whenever the work branch was reset to main.
@@ -210,7 +211,7 @@ jobs:
           # base = current defaults; phot/cand/both = the 2.48.0 association
           # switches against a no-prior baseline; lsw = WISE from LS forced photometry.
           for v in ${{ github.event.inputs.variants || 'base lsw' }}; do
-            unset V2_LS_BANDS V2_ASSOC_PHOT_PRIOR V2_ASSOC_CANDIDATE_DENSITY V2_WISE_FROM_LS V2_ASSOC_MAX_NSEP V2_DISABLE_RULES V2_COARSE_MODEL V2_FUSION_WEIGHTS V2_PRIOR_LAYER V2_FAINT_PRIOR V2_LS_GBM_DOMAIN V2_FAINT_PRIOR_UNDETECTED V2_FRAG_HOST_CANDIDATE V2_FRAG_MIN_ARCSEC V2_FRAG_FAINTER_MAG V2_HALO_FRACTION V2_ASSOC_TIE_ORDER V2_LOWLAT_QSO V2_LOWLAT_QSO_ABSB
+            unset V2_LS_BANDS V2_ASSOC_PHOT_PRIOR V2_ASSOC_CANDIDATE_DENSITY V2_WISE_FROM_LS V2_ASSOC_MAX_NSEP V2_DISABLE_RULES V2_COARSE_MODEL V2_FUSION_WEIGHTS V2_PRIOR_LAYER V2_FAINT_PRIOR V2_LS_GBM_DOMAIN V2_FAINT_PRIOR_UNDETECTED V2_FRAG_HOST_CANDIDATE V2_FRAG_MIN_ARCSEC V2_FRAG_FAINTER_MAG V2_HALO_FRACTION V2_ASSOC_TIE_ORDER V2_LOWLAT_QSO V2_LOWLAT_QSO_ABSB V2_POSERR_UNITS V2_ASSOC_AMBIG V2_SPEC_Z
             case $v in
               phot) export V2_ASSOC_PHOT_PRIOR=1 V2_ASSOC_CANDIDATE_DENSITY=0 V2_ASSOC_MAX_NSEP=0;;
               cand) export V2_ASSOC_PHOT_PRIOR=0 V2_ASSOC_CANDIDATE_DENSITY=1 V2_ASSOC_MAX_NSEP=0;;
@@ -244,6 +245,9 @@ jobs:
               llsurveys2wise2) export V2_LOWLAT_QSO=surveys2,wise_second;;
               llsurveys2spectro) export V2_LOWLAT_QSO=surveys2,spectro_keep;;  # 2.61.5: a spectral class QSO is never held back
               llsurveys3spectro) export V2_LOWLAT_QSO=surveys3,spectro_keep;;
+              # 2.64.0: base = the approved bundle (POSERR fixed, AMBIG same,nearest, LOWLAT surveys2,lit_keep, SPEC_Z ned,warnings);
+              # pre264 = every default before it (v2/benchmark/run_info.py PRE_2_64), the other arm of the bundle A/B
+              pre264) export V2_POSERR_UNITS=legacy V2_ASSOC_AMBIG=none V2_LOWLAT_QSO=off V2_SPEC_Z=legacy;;
               # 2.62.22: Legacy Surveys rows without optical bands (Preprocess/ls_bands.py, off by default); the candidate of task kkeo
               lsbki_pzq) export V2_LS_BANDS=knn_imaged,prior_z_qso;;
               nominp) export V2_ASSOC_MAX_NSEP=0;;

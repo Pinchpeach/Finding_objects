@@ -11,5 +11,6 @@ astropy
 # 2.62.28: ned.py now works on both (N36.1 columns mapped to the legacy ones); the pin stays because 0.4.12 reads NED's current content
 # (the legacy API is frozen since January 2026) and changes evidence: lifted in a MINOR after the practical-field comparison.
 # 2.62.29: the bound itself now lives in v2/constraints.txt (with the other upper bounds).
+# 2.64.0: the bound allows 0.4.12 (NED's current content through N36.1; the legacy NED API is frozen since January 2026).
 astroquery
 pyvo

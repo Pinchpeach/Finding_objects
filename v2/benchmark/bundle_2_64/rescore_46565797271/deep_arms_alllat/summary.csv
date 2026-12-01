@@ -1,0 +1,105 @@
+field,arm,objects_base,objects_arm,paired,unpaired,primary_changed,classification_status_changed,primary_moves
+deep_cosmos_1,bundle_2_64_alllat,9915,9893,9892,23,7,5,QSO->UNKNOWN 4; STAR->GALAXY 2; UNKNOWN->GALAXY 1
+deep_cosmos_1,fixed_only,9915,9915,9915,0,0,0,
+deep_cosmos_1,same_nearest,9915,9893,9892,23,3,1,STAR->GALAXY 2; UNKNOWN->GALAXY 1
+deep_cosmos_1,surveys2_litkeep,9915,9915,9915,0,4,4,QSO->UNKNOWN 4
+deep_cosmos_10,bundle_2_64_alllat,9038,9002,9002,36,7,5,UNKNOWN->GALAXY 5; STAR->GALAXY 2
+deep_cosmos_10,fixed_only,9038,9038,9038,0,0,0,
+deep_cosmos_10,same_nearest,9038,9002,9002,36,7,5,UNKNOWN->GALAXY 5; STAR->GALAXY 2
+deep_cosmos_10,surveys2_litkeep,9038,9038,9038,0,0,0,
+deep_cosmos_11,bundle_2_64_alllat,9265,9216,9216,49,8,5,STAR->GALAXY 3; UNKNOWN->GALAXY 3; QSO->UNKNOWN 1; UNKNOWN->STAR 1
+deep_cosmos_11,fixed_only,9265,9265,9265,0,0,0,
+deep_cosmos_11,same_nearest,9265,9216,9216,49,7,4,STAR->GALAXY 3; UNKNOWN->GALAXY 3; UNKNOWN->STAR 1
+deep_cosmos_11,surveys2_litkeep,9265,9265,9265,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_12,bundle_2_64_alllat,10588,10554,10553,35,5,3,UNKNOWN->GALAXY 3; STAR->GALAXY 2
+deep_cosmos_12,fixed_only,10588,10588,10588,0,0,0,
+deep_cosmos_12,same_nearest,10588,10554,10553,35,5,3,UNKNOWN->GALAXY 3; STAR->GALAXY 2
+deep_cosmos_12,surveys2_litkeep,10588,10588,10588,0,0,0,
+deep_cosmos_13,bundle_2_64_alllat,9844,9829,9828,16,6,6,UNKNOWN->GALAXY 4; QSO->UNKNOWN 2
+deep_cosmos_13,fixed_only,9844,9845,9844,0,0,0,
+deep_cosmos_13,same_nearest,9844,9828,9828,16,4,4,UNKNOWN->GALAXY 4
+deep_cosmos_13,surveys2_litkeep,9844,9844,9844,0,2,2,QSO->UNKNOWN 2
+deep_cosmos_14,bundle_2_64_alllat,9640,9613,9610,30,5,2,STAR->GALAXY 3; UNKNOWN->GALAXY 2
+deep_cosmos_14,fixed_only,9640,9641,9638,2,0,0,
+deep_cosmos_14,same_nearest,9640,9612,9612,28,5,2,STAR->GALAXY 3; UNKNOWN->GALAXY 2
+deep_cosmos_14,surveys2_litkeep,9640,9640,9640,0,0,0,
+deep_cosmos_15,bundle_2_64_alllat,9335,9306,9304,31,7,3,STAR->GALAXY 4; QSO->UNKNOWN 2; UNKNOWN->GALAXY 1
+deep_cosmos_15,fixed_only,9335,9335,9335,0,0,0,
+deep_cosmos_15,same_nearest,9335,9306,9304,31,5,1,STAR->GALAXY 4; UNKNOWN->GALAXY 1
+deep_cosmos_15,surveys2_litkeep,9335,9335,9335,0,3,3,QSO->UNKNOWN 3
+deep_cosmos_16,bundle_2_64_alllat,9790,9755,9753,37,9,4,STAR->GALAXY 5; UNKNOWN->GALAXY 4
+deep_cosmos_16,fixed_only,9790,9790,9789,1,0,0,
+deep_cosmos_16,same_nearest,9790,9755,9754,36,9,4,STAR->GALAXY 5; UNKNOWN->GALAXY 4
+deep_cosmos_16,surveys2_litkeep,9790,9790,9790,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_17,bundle_2_64_alllat,10394,10361,10356,38,7,5,QSO->UNKNOWN 3; STAR->GALAXY 2; UNKNOWN->GALAXY 1; UNKNOWN->STAR 1
+deep_cosmos_17,fixed_only,10394,10394,10393,1,0,0,
+deep_cosmos_17,same_nearest,10394,10361,10357,37,4,2,STAR->GALAXY 2; UNKNOWN->GALAXY 1; UNKNOWN->STAR 1
+deep_cosmos_17,surveys2_litkeep,10394,10394,10394,0,3,3,QSO->UNKNOWN 3
+deep_cosmos_18,bundle_2_64_alllat,8507,8485,8483,24,5,3,STAR->GALAXY 3; QSO->UNKNOWN 2
+deep_cosmos_18,fixed_only,8507,8504,8503,4,1,1,STAR->GALAXY 1
+deep_cosmos_18,same_nearest,8507,8487,8486,21,2,0,STAR->GALAXY 2
+deep_cosmos_18,surveys2_litkeep,8507,8507,8507,0,2,2,QSO->UNKNOWN 2
+deep_cosmos_19,bundle_2_64_alllat,9760,9733,9733,27,2,1,STAR->GALAXY 1; UNKNOWN->GALAXY 1
+deep_cosmos_19,fixed_only,9760,9760,9760,0,0,0,
+deep_cosmos_19,same_nearest,9760,9733,9733,27,2,1,STAR->GALAXY 1; UNKNOWN->GALAXY 1
+deep_cosmos_19,surveys2_litkeep,9760,9760,9760,0,0,0,
+deep_cosmos_2,bundle_2_64_alllat,9948,9888,9887,61,8,6,UNKNOWN->GALAXY 5; STAR->GALAXY 2; QSO->UNKNOWN 1
+deep_cosmos_2,fixed_only,9948,9948,9948,0,0,0,
+deep_cosmos_2,same_nearest,9948,9888,9887,61,7,5,UNKNOWN->GALAXY 5; STAR->GALAXY 2
+deep_cosmos_2,surveys2_litkeep,9948,9948,9948,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_20,bundle_2_64_alllat,9579,9534,9531,48,10,6,UNKNOWN->GALAXY 5; STAR->GALAXY 4; QSO->UNKNOWN 1
+deep_cosmos_20,fixed_only,9579,9579,9579,0,0,0,
+deep_cosmos_20,same_nearest,9579,9534,9531,48,9,5,UNKNOWN->GALAXY 5; STAR->GALAXY 4
+deep_cosmos_20,surveys2_litkeep,9579,9579,9579,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_21,bundle_2_64_alllat,9941,9886,9885,56,12,10,UNKNOWN->GALAXY 6; QSO->UNKNOWN 2; GALAXY->UNKNOWN 2; STAR->GALAXY 2
+deep_cosmos_21,fixed_only,9941,9940,9939,2,0,0,
+deep_cosmos_21,same_nearest,9941,9887,9887,54,10,8,UNKNOWN->GALAXY 6; GALAXY->UNKNOWN 2; STAR->GALAXY 2
+deep_cosmos_21,surveys2_litkeep,9941,9941,9941,0,2,2,QSO->UNKNOWN 2
+deep_cosmos_22,bundle_2_64_alllat,9877,9842,9838,39,8,5,UNKNOWN->GALAXY 5; STAR->GALAXY 2; QSO->GALAXY 1
+deep_cosmos_22,fixed_only,9877,9877,9876,1,1,1,UNKNOWN->GALAXY 1
+deep_cosmos_22,same_nearest,9877,9842,9839,38,7,4,UNKNOWN->GALAXY 4; STAR->GALAXY 2; QSO->GALAXY 1
+deep_cosmos_22,surveys2_litkeep,9877,9877,9877,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_23,bundle_2_64_alllat,10810,10763,10763,47,7,3,STAR->GALAXY 4; UNKNOWN->GALAXY 2; QSO->UNKNOWN 1
+deep_cosmos_23,fixed_only,10810,10810,10810,0,0,0,
+deep_cosmos_23,same_nearest,10810,10763,10763,47,6,2,STAR->GALAXY 4; UNKNOWN->GALAXY 2
+deep_cosmos_23,surveys2_litkeep,10810,10810,10810,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_24,bundle_2_64_alllat,10202,10144,10143,59,10,8,UNKNOWN->GALAXY 7; STAR->GALAXY 2; QSO->UNKNOWN 1
+deep_cosmos_24,fixed_only,10202,10202,10201,1,0,0,
+deep_cosmos_24,same_nearest,10202,10144,10144,58,9,7,UNKNOWN->GALAXY 7; STAR->GALAXY 2
+deep_cosmos_24,surveys2_litkeep,10202,10202,10202,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_25,bundle_2_64_alllat,10320,10271,10270,50,10,5,STAR->GALAXY 5; UNKNOWN->GALAXY 5
+deep_cosmos_25,fixed_only,10320,10320,10320,0,0,0,
+deep_cosmos_25,same_nearest,10320,10271,10270,50,10,5,STAR->GALAXY 5; UNKNOWN->GALAXY 5
+deep_cosmos_25,surveys2_litkeep,10320,10320,10320,0,0,0,
+deep_cosmos_26,bundle_2_64_alllat,10785,10749,10745,40,6,6,UNKNOWN->GALAXY 6
+deep_cosmos_26,fixed_only,10785,10785,10785,0,0,0,
+deep_cosmos_26,same_nearest,10785,10749,10745,40,6,6,UNKNOWN->GALAXY 6
+deep_cosmos_26,surveys2_litkeep,10785,10785,10785,0,0,0,
+deep_cosmos_3,bundle_2_64_alllat,9112,9072,9070,42,16,10,UNKNOWN->GALAXY 7; STAR->GALAXY 6; QSO->UNKNOWN 3
+deep_cosmos_3,fixed_only,9112,9112,9112,0,0,0,
+deep_cosmos_3,same_nearest,9112,9072,9070,42,13,7,UNKNOWN->GALAXY 7; STAR->GALAXY 6
+deep_cosmos_3,surveys2_litkeep,9112,9112,9112,0,3,3,QSO->UNKNOWN 3
+deep_cosmos_4,bundle_2_64_alllat,9035,8982,8981,54,15,13,QSO->UNKNOWN 7; UNKNOWN->GALAXY 5; STAR->GALAXY 3
+deep_cosmos_4,fixed_only,9035,9032,9032,3,0,1,
+deep_cosmos_4,same_nearest,9035,8982,8981,54,9,7,UNKNOWN->GALAXY 6; STAR->GALAXY 3
+deep_cosmos_4,surveys2_litkeep,9035,9035,9035,0,7,7,QSO->UNKNOWN 7
+deep_cosmos_5,bundle_2_64_alllat,9855,9807,9806,49,6,5,UNKNOWN->GALAXY 5; STAR->GALAXY 1
+deep_cosmos_5,fixed_only,9855,9855,9855,0,0,0,
+deep_cosmos_5,same_nearest,9855,9807,9806,49,6,5,UNKNOWN->GALAXY 5; STAR->GALAXY 1
+deep_cosmos_5,surveys2_litkeep,9855,9855,9855,0,0,0,
+deep_cosmos_6,bundle_2_64_alllat,8626,8596,8596,30,3,1,STAR->GALAXY 2; UNKNOWN->GALAXY 1
+deep_cosmos_6,fixed_only,8626,8626,8626,0,0,0,
+deep_cosmos_6,same_nearest,8626,8596,8596,30,3,1,STAR->GALAXY 2; UNKNOWN->GALAXY 1
+deep_cosmos_6,surveys2_litkeep,8626,8626,8626,0,0,0,
+deep_cosmos_7,bundle_2_64_alllat,9651,9617,9614,37,7,4,STAR->GALAXY 3; UNKNOWN->GALAXY 3; QSO->UNKNOWN 1
+deep_cosmos_7,fixed_only,9651,9652,9650,1,0,0,
+deep_cosmos_7,same_nearest,9651,9616,9615,36,6,3,STAR->GALAXY 3; UNKNOWN->GALAXY 3
+deep_cosmos_7,surveys2_litkeep,9651,9651,9651,0,1,1,QSO->UNKNOWN 1
+deep_cosmos_8,bundle_2_64_alllat,10258,10227,10226,32,7,6,UNKNOWN->GALAXY 4; QSO->UNKNOWN 2; STAR->GALAXY 1
+deep_cosmos_8,fixed_only,10258,10258,10257,1,0,0,
+deep_cosmos_8,same_nearest,10258,10227,10227,31,5,4,UNKNOWN->GALAXY 4; STAR->GALAXY 1
+deep_cosmos_8,surveys2_litkeep,10258,10258,10258,0,2,2,QSO->UNKNOWN 2
+deep_cosmos_9,bundle_2_64_alllat,9743,9698,9695,48,6,3,STAR->GALAXY 3; UNKNOWN->GALAXY 3
+deep_cosmos_9,fixed_only,9743,9737,9736,7,0,0,
+deep_cosmos_9,same_nearest,9743,9700,9697,46,6,3,STAR->GALAXY 3; UNKNOWN->GALAXY 3
+deep_cosmos_9,surveys2_litkeep,9743,9743,9743,0,0,0,

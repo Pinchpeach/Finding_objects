@@ -49,13 +49,22 @@ def test_the_helper_rotation_round_trips():
     assert float(LL.galactic_centre_distance(ra, dec)) < 0.01  # arccos near 1 amplifies the 1e-10 rounding of the matrix
 
 
-def test_everything_is_off_by_default():
+def test_the_default_is_surveys2_lit_keep_and_off_is_the_old_behaviour(monkeypatch):
+    """2.64.0: unset means surveys2,lit_keep (the approved bundle); ``off`` or an empty value turns every switch off (the default
+    before 2.64.0), and ``off`` cannot be mixed with switches."""
     ra, dec = eq(150.0, 5.0)
     df = frame([dict(ra=ra, dec=dec, catalogs="AllWISE")])
-    assert LL.options() == frozenset()
-    assert not LL.qso_forbidden(df).any()
-    assert LL.wise_rule_allowed("WISE-AGN-001", df.iloc[0], ra, dec)
-    assert LL.wise_rule_allowed("WISE-AGN-R90-001", df.iloc[0], ra, dec)
+    assert LL.options() == frozenset({"surveys2", "lit_keep"}) and LL.DEFAULT == "surveys2,lit_keep"
+    assert LL.qso_forbidden(df).all()  # one survey at b = 5 deg
+    for off in ("off", "", " off "):
+        monkeypatch.setenv("V2_LOWLAT_QSO", off)
+        assert LL.options() == frozenset()
+        assert not LL.qso_forbidden(df).any()
+        assert LL.wise_rule_allowed("WISE-AGN-001", df.iloc[0], ra, dec)
+        assert LL.wise_rule_allowed("WISE-AGN-R90-001", df.iloc[0], ra, dec)
+    monkeypatch.setenv("V2_LOWLAT_QSO", "off,surveys2")
+    with pytest.raises(ValueError, match="cannot be combined"):
+        LL.options()
 
 
 def test_unknown_and_exclusive_options(monkeypatch):
@@ -235,6 +244,7 @@ def test_held_back_qso_is_visible_with_its_reason(tmp_path, monkeypatch):
                       "std_mag__ls_r": [19.0] * 3, "evidence_json": [json.dumps(ev)] * 3})  # fmt: skip
     d.to_csv(tmp_path / "e.csv", index=False)
     monkeypatch.setenv("V2_LOWLAT_QSO_ABSB", "90")  # a high-latitude field, so the sky priors let the evidence say QSO
+    monkeypatch.setenv("V2_LOWLAT_QSO", "off")  # 2.64.0: surveys2,lit_keep is the default
     s5.run(tmp_path / "e.csv", tmp_path / "off.csv")
     off = pd.read_csv(tmp_path / "off.csv", keep_default_na=False).set_index("object_id")
     assert off.primary_class.tolist() == ["QSO"] * 3 and LL.HOLD_COLUMN not in off
@@ -258,7 +268,7 @@ def test_held_back_qso_is_visible_with_its_reason(tmp_path, monkeypatch):
                        "std_mag__ls_r": [19.0], "evidence_json": [json.dumps(sure)]})  # fmt: skip
     d2.to_csv(tmp_path / "e2.csv", index=False)
     monkeypatch.setattr(s5.BGS, "galaxy_test", lambda frame: np.ones(len(frame), bool))
-    monkeypatch.delenv("V2_LOWLAT_QSO")
+    monkeypatch.setenv("V2_LOWLAT_QSO", "off")
     s5.run(tmp_path / "e2.csv", tmp_path / "bgs_off.csv")
     r = pd.read_csv(tmp_path / "bgs_off.csv", keep_default_na=False).iloc[0]
     assert r.primary_class == "QSO" and r.primary_confidence >= s5.BGS_KEEP_P  # settled: the BGS override does not apply

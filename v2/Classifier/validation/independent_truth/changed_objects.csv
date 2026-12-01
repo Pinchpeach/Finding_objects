@@ -1,3 +1,2 @@
 axis,truth_class,truth_id,change,changed_columns,old_predicted_class,new_predicted_class,old_status,new_status,code_compared
 physical,AGB,4772014,changed,sep_arcsec,UNKNOWN,UNKNOWN,STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE,STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE,different
-physical,AGB,7889000,changed,sep_arcsec,RED_GIANT,RED_GIANT,RED_GIANT_GAIA_LOGG,RED_GIANT_GAIA_LOGG,different

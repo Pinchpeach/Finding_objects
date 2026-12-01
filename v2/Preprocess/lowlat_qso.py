@@ -1,4 +1,5 @@
-"""Switches that limit the QSO label at low Galactic latitude (2.61.3).  Every switch is off by default.
+"""Switches that limit the QSO label at low Galactic latitude (2.61.3).  2.64.0: ``surveys2,lit_keep`` is the default (``DEFAULT``);
+``V2_LOWLAT_QSO=off`` (or an empty value) is the behaviour before 2.64.0, every switch off.
 
 At |b| < 20 deg most of what the classifier calls QSO is not a quasar (benchmark/lowlat_qso/LOWLAT_QSO.md: 170 objects that are
 not sample quasars in 1.18 deg^2, 144 deg^-2, against 5-8 deg^-2 quasars expected to i ~ 19.3 at high latitude).  The 2.61.3
@@ -6,7 +7,10 @@ dissection (WORK_REPORT_2026-11-27b.md, LITERATURE_LOWLAT_QSO_2026-11-27.md) fou
 Surveys colours alone 28 %, AllWISE colours alone 16 %), that the Gaia proper motion is no help for the faint ones (all 33 with a
 Gaia row pass the cut), and that the AllWISE colour rules are applied where the literature built them only for high latitude.
 
-``V2_LOWLAT_QSO`` is a comma list of
+``V2_LOWLAT_QSO`` is a comma list of the words below; unset means ``DEFAULT``, ``off`` or an empty value means none of them.
+2.64.0 bundle (user approval relayed 2026-11-30): ``surveys2,lit_keep``, the combination of row 10 of the decision table
+(benchmark/lowlat_qso/LOWLAT_QSO.md section 9); with the 2.64.0 association rules (V2_ASSOC_AMBIG=same,nearest) no spectroscopic QSO
+is held back (0 of 32), so ``spectro_keep`` is not part of it.
 
   surveys2 / surveys3   a QSO label needs measurements from at least 2 / 3 different surveys (annotation catalogues -- NED,
                         SIMBAD, ... -- do not count); otherwise the object is UNKNOWN (status LOW_CONFIDENCE, the way a
@@ -82,12 +86,21 @@ def _ls_bands():
     return m
 
 
+DEFAULT = "surveys2,lit_keep"  # 2.64.0: what an unset V2_LOWLAT_QSO means
+OFF = "off"  # the behaviour before 2.64.0 (every switch off), like an empty value
+
+
 def options() -> frozenset:
-    raw = os.environ.get("V2_LOWLAT_QSO", "").strip()
+    raw = os.environ.get("V2_LOWLAT_QSO")
+    raw = DEFAULT if raw is None else raw.strip()
     got = [t.strip() for t in raw.split(",") if t.strip()]
+    if OFF in got:
+        if len(got) > 1:
+            raise ValueError(f"V2_LOWLAT_QSO={raw!r}: {OFF!r} cannot be combined with switches")
+        return frozenset()
     bad = [t for t in got if t not in OPTIONS]
     if bad:
-        raise ValueError(f"V2_LOWLAT_QSO={raw!r}: unknown {bad}; known: {list(OPTIONS)}")
+        raise ValueError(f"V2_LOWLAT_QSO={raw!r}: unknown {bad}; known: {list(OPTIONS)} and {OFF!r}")
     if "surveys2" in got and "surveys3" in got:
         raise ValueError("V2_LOWLAT_QSO: surveys2 and surveys3 exclude each other")
     return frozenset(got)

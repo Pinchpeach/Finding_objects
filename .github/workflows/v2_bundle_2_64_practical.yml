@@ -1,0 +1,115 @@
+name: v2 2.64.0 bundle - practical fields (literature included)
+
+# Task #79, part 1 of the combined measurement of the 2.64.0 bundle (v2/WORK_REPORT_2026-12-01_bundle.md).
+# The three practical fields of the practical probe (validation-data practical_probe/<run>: cosmos, ngc4522, plane_l30_bm2, collected
+# with astroquery 0.4.11 = the legacy NED answer) are classified from the same raw files in seven arms:
+#   base    the defaults before 2.64.0 (benchmark/run_info.py PRE_2_64), stored NED
+#   fixed / ambig / lowlat / specz   base + ONE switch of the bundle (V2_POSERR_UNITS=fixed / V2_ASSOC_AMBIG=same,nearest /
+#           V2_LOWLAT_QSO=surveys2,lit_keep / V2_SPEC_Z=ned,warnings), stored NED
+#   n36     base with the NED file replaced by the N36.1 answer of astroquery 0.4.12 (ned.fetch, 2.62.28 column mapping)
+#   bundle  the 2.64.0 defaults (no V2_* switch set) with the N36.1 NED file
+# benchmark/bundle_2_64/compare_arms.py pairs every arm with base by position and counts the label changes and the interactions
+# (objects the bundle changes that no single switch changes, and the reverse).  The results are committed to the branch the
+# workflow runs on (never main).  Manual (dispatch by workflow id from the branch; the push trigger that started the
+# first runs was removed so that other branches merging main do not start this measurement).
+on:
+  workflow_dispatch:
+    inputs:
+      probe_run: {description: "validation-data practical_probe/<run> with the raw tarballs", default: "46494872563"}
+
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-bundle-2-64-practical-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md); 2.64.0 allows astroquery 0.4.12
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
+jobs:
+  practical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROBE_RUN: ${{ inputs.probe_run || '46494872563' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: validation-data
+          path: vdata
+          fetch-depth: 1
+          sparse-checkout: practical_probe/${{ inputs.probe_run || '46494872563' }}
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pandas numpy scipy requests astropy pyvo astroquery
+      - name: Raw files, stored NED and N36.1 NED
+        run: |
+          set -e
+          date -u +"started %FT%TZ" | tee /tmp/times.txt
+          python -c "import astroquery; print('astroquery', astroquery.__version__)" | tee -a /tmp/times.txt
+          for f in vdata/practical_probe/$PROBE_RUN/*_raw.tar.gz; do
+            name=$(basename "$f" _raw.tar.gz)
+            mkdir -p "/tmp/S/$name" "/tmp/N/$name"
+            tar -xzf "$f" -C "/tmp/S/$name"; tar -xzf "$f" -C "/tmp/N/$name"
+            field=$(ls "/tmp/S/$name")
+            ned=$(ls /tmp/N/$name/$field/ned_*.csv)
+            ( cd v2/Get_data && python - "/tmp/N/$name/$field" "$ned" <<'PY'
+          import json, sys
+          import astroquery, ned
+          raw, out = sys.argv[1], sys.argv[2]
+          s = json.load(open(f"{raw}/search.json"))
+          r = s.get("radius_arcmin", s.get("radius"))
+          df = ned.fetch(float(s["ra"]), float(s["dec"]), float(r))
+          ned.save(df, out)
+          print(f"astroquery {astroquery.__version__}: NED N36.1 rows {len(df)} -> {out}")
+          PY
+            )
+            echo "$name: stored NED rows $(($(wc -l < /tmp/S/$name/$field/$(basename $ned)) - 1)), N36.1 rows $(($(wc -l < $ned) - 1))" | tee -a /tmp/times.txt
+          done
+      - name: Classify every field in seven arms
+        run: |
+          set -e
+          PRE="V2_POSERR_UNITS=legacy V2_ASSOC_AMBIG=none V2_LOWLAT_QSO=off V2_SPEC_Z=legacy"
+          declare -A ARM=(
+            [base]="S|$PRE"
+            [fixed]="S|$PRE V2_POSERR_UNITS=fixed"
+            [ambig]="S|$PRE V2_ASSOC_AMBIG=same,nearest"
+            [lowlat]="S|$PRE V2_LOWLAT_QSO=surveys2,lit_keep"
+            [specz]="S|$PRE V2_SPEC_Z=ned,warnings"
+            [n36]="N|$PRE"
+            [bundle]="N|"
+          )
+          for name in $(ls /tmp/S); do
+            field=$(ls "/tmp/S/$name")
+            for arm in base fixed ambig lowlat specz n36 bundle; do
+              side=${ARM[$arm]%%|*}; vars=${ARM[$arm]#*|}
+              env -u V2_POSERR_UNITS -u V2_ASSOC_AMBIG -u V2_LOWLAT_QSO -u V2_SPEC_Z PYTHONHASHSEED=0 V2_CACHE=0 $vars \
+                python -u v2/pipeline.py --raw-dir "/tmp/$side/$name/$field" --work "/tmp/work/$arm/$name" 2>&1 \
+                | grep -E "^\[pipeline\] [0-9]+ objects" | tail -1 | sed "s/^/$name $arm: /"
+              mkdir -p "/tmp/arms/$arm/$name"
+              cp "/tmp/work/$arm/$name/classified_objects.csv" "/tmp/arms/$arm/$name/"
+              rm -rf "/tmp/work/$arm/$name"
+            done
+          done
+          date -u +"classified %FT%TZ" | tee -a /tmp/times.txt
+      - name: Compare the arms
+        run: |
+          out=v2/benchmark/bundle_2_64/practical_${{ github.run_id }}
+          mkdir -p $out
+          a=""; for arm in base fixed ambig lowlat specz n36 bundle; do a="$a --arm $arm=/tmp/arms/$arm"; done
+          python -u v2/benchmark/bundle_2_64/compare_arms.py $a --base base --bundle bundle --out $out | tee $out/compare.log
+          date -u +"finished %FT%TZ" | tee -a /tmp/times.txt
+          cp /tmp/times.txt $out/times.txt
+      - name: Commit
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v2/benchmark/bundle_2_64
+          git commit -m "2.64.0 bundle measurement: practical fields (run ${{ github.run_id }})" || exit 0
+          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"

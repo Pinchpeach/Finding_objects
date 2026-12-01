@@ -88,9 +88,21 @@ def _jobs():
             yield path.name, name, job
 
 
+# "--ra" as a whole option: "pipeline.py --raw-dir" classifies stored raw files and asks no archive (pipeline.run: collect = raw_dir is
+# None), so a matrix of such jobs is not a concurrent NED client (2.64.0: the first form matched --raw-dir as a prefix)
+COLLECTING = re.compile(r"pipeline\.py --ra\b|controller\.py --ra\b|validate_reference_objects\.py run")
+
+
 def _runs_collectors(job) -> bool:
     body = "\n".join(str(s.get("run", "")) for s in job.get("steps") or [] if isinstance(s, dict))
-    return bool(re.search(r"pipeline\.py --ra|controller\.py --ra|validate_reference_objects\.py run", body))
+    return bool(COLLECTING.search(body))
+
+
+def test_a_collecting_call_counts_and_a_raw_dir_call_does_not():
+    step = lambda cmd: {"steps": [{"run": cmd}]}
+    assert _runs_collectors(step("python -u v2/pipeline.py --ra $RA --dec $DEC --radius 3 --work /tmp/field"))
+    assert _runs_collectors(step("python v2/Get_data/controller.py --ra 1 --dec 2 --radius 3"))
+    assert not _runs_collectors(step("python -u v2/pipeline.py --raw-dir /tmp/blind/$NAME/raw --ra $RA --dec $DEC --radius 3 --work /tmp/w"))
 
 
 def _matrix_size(job) -> int:
