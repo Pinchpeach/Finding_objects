@@ -221,11 +221,16 @@ def draw(
         p.setBrush(QColor(fill) if fill is not None and not no_colour else Qt.NoBrush)
         p.drawEllipse(c, size * 0.45, size * 0.45)
     if selected:
-        p.resetTransform()
-        p.setPen(QPen(QColor("#111111"), 2))
-        p.setBrush(Qt.NoBrush)
-        p.drawEllipse(c, size * 1.9, size * 1.9)
+        _ring(p, c, size)
     p.restore()
+
+
+def _ring(p: QPainter, c: QPointF, size: float) -> None:
+    """The selection ring (black, 2 px), drawn in device coordinates.  Shared by ``draw`` and the compiled path so that both draw the same ring."""
+    p.resetTransform()
+    p.setPen(QPen(QColor("#111111"), 2))
+    p.setBrush(Qt.NoBrush)
+    p.drawEllipse(c, size * 1.9, size * 1.9)
 
 
 HIGHLIGHT = QColor("#e0a800")  # gold: high-confidence objects (2.36.0)
@@ -236,6 +241,108 @@ def draw_highlight(p: QPainter, c: QPointF, size: float = 9.0) -> None:
     p.save()
     p.setRenderHint(QPainter.Antialiasing)
     p.setPen(QPen(HIGHLIGHT, max(1.6, size * 0.25)))
+    p.setBrush(Qt.NoBrush)
+    p.drawEllipse(c, size * 1.55, size * 1.55)
+    p.restore()
+
+
+# ---------------------------------------------------------------------------------------------------- compiled glyphs (2.65.4)
+# ``draw`` spends about 70 % of its time on Python-side preparation (QColor / QPen objects, the star polygon by trigonometry, enum access) and about 25 % in the C++
+# drawing (profile, 10,000 objects; ``LITERATURE_PAINT_CACHE_2026-12-01.md``).  The compiled path runs ``draw`` ONCE per glyph kind on a recording painter at the origin and
+# replays the recorded calls under ``translate(position)``: the same painter, the same antialiasing and the same raster path as drawing directly, so the pixels are the
+# same (a test compares the RGBA bytes).  The geometry therefore stays defined in ``draw`` alone.  A QPixmap sprite was NOT used: a pixmap blitted at an integer position
+# cannot carry the sub-pixel position of an antialiased glyph (and ``QPixmapCache`` is main-thread only, string-keyed and shared by the whole application).
+GLYPH_FIELDS = ("cls", "code", "letter", "lum", "halo", "binary", "activity", "profile", "dwarf", "host", "radio", "xray")  # what draw() reads from a kind (a test checks)
+
+
+def glyph_key(k: dict) -> tuple:
+    """Everything of a kind that changes the drawing (hashable)."""
+    return tuple(k.get(f) for f in GLYPH_FIELDS)
+
+
+MODE_CLASS, MODE_FILL, MODE_HOLLOW = 0, 1, 2  # class colours / the object's own fill colour / no usable colour (hollow, dashed)
+_ORIGIN = QPointF(0.0, 0.0)
+_PROBE = QColor(3, 5, 7)  # stands for the fill colour while a glyph is recorded; the colours draw() derives from a fill are the four of ``_variant``
+
+
+def _variant(base: QColor, slot: int) -> QColor:
+    """The colours ``draw`` derives from a fill colour: the fill itself (0), with alpha 70 (1: the halo of a giant), alpha 170 (2: the body of a galaxy), darker(130) (3: the companion of a binary)."""
+    if slot == 0:
+        return base
+    if slot == 3:
+        return base.darker(130)
+    c = QColor(base)
+    c.setAlpha(70 if slot == 1 else 170)
+    return c
+
+
+class _Recorder:
+    """Stands in for the QPainter while ``draw`` runs once: keeps (method name, unbound QPainter method, arguments) of every call."""
+
+    def __init__(self):
+        self.ops = []
+
+    def __getattr__(self, name):
+        fn = getattr(QPainter, name)
+
+        def record(*args):
+            self.ops.append((name, fn, args))
+
+        return record
+
+
+def compile_glyph(k: dict, size: float, mode: int = MODE_CLASS, probe: QColor = _PROBE) -> tuple:
+    """The calls ``draw(k, size)`` makes, at the origin, as ``((name, method, args, slot), ...)``; ``slot`` is None, or 0-3 for a brush that is the (derived) fill colour (mode ``MODE_FILL``)."""
+    rec = _Recorder()
+    if mode == MODE_FILL:
+        draw(rec, k, _ORIGIN, size, fill=probe)
+    elif mode == MODE_HOLLOW:
+        draw(rec, k, _ORIGIN, size, no_colour=True)
+    else:
+        draw(rec, k, _ORIGIN, size)
+    ops = rec.ops
+    assert ops[0][0] == "save" and ops[-1][0] == "restore", "draw() no longer wraps its calls in save / restore"
+    variants = [_variant(probe, s) for s in range(4)] if mode == MODE_FILL else []
+    out = []
+    for name, fn, args in ops[1:-1]:  # draw's own save / restore are replaced by the replay's
+        if name == "setRenderHint":  # antialiasing is on in the painter the map gives (SkyMap sets it)
+            continue
+        slot = None
+        if variants and name == "setBrush" and isinstance(args[0], QColor):
+            slot = next((s for s, v in enumerate(variants) if args[0] == v), None)
+        out.append((name, fn, args, slot))
+    return tuple(out)
+
+
+def draw_compiled(p: QPainter, ops: tuple, c: QPointF, fill: QColor | None = None) -> None:
+    """Replay a compiled glyph centred on ``c`` (``fill``: the object's colour for ``MODE_FILL`` glyphs).  The painter must have Antialiasing on."""
+    p.save()
+    p.translate(c)
+    for _name, fn, args, slot in ops:
+        if slot is None:
+            fn(p, *args)
+        else:
+            fn(p, _variant(fill, slot))
+    p.restore()
+
+
+def draw_ring(p: QPainter, c: QPointF, size: float) -> None:
+    """The selection ring of an object drawn by ``draw_compiled`` (``draw`` draws it itself)."""
+    p.save()
+    _ring(p, c, size)
+    p.restore()
+
+
+_HL_PENS: dict = {}
+
+
+def draw_highlight_compiled(p: QPainter, c: QPointF, size: float) -> None:
+    """``draw_highlight`` with the pen made once per size (the painter has Antialiasing on)."""
+    pen = _HL_PENS.get(size)
+    if pen is None:
+        pen = _HL_PENS[size] = QPen(HIGHLIGHT, max(1.6, size * 0.25))
+    p.save()
+    p.setPen(pen)
     p.setBrush(Qt.NoBrush)
     p.drawEllipse(c, size * 1.55, size * 1.55)
     p.restore()
