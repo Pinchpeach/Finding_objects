@@ -491,7 +491,7 @@ def select_density(a) -> int:
         rows.append(dict(arm="B_control", brickname=c.brickname, ra=c.ra, dec=c.dec, pattern=c.pattern, absb=round(c.absb, 2), matched_to=r.brickname, matched_sep_deg=round(float(sep[j]), 3)))
     A = pd.DataFrame(dict(arm="A_rless", brickname=arm_a.brickname, ra=arm_a.ra, dec=arm_a.dec, pattern=arm_a.pattern, absb=arm_a.absb.round(2), matched_to="", matched_sep_deg=np.nan))
     out = pd.concat([A, pd.DataFrame(rows)], ignore_index=True)
-    out["region"] = [("dA_" if x == "A_rless" else "dB_") + n for x, n in zip(out.arm, out.brickname)]
+    out["region"] = [f"{a.prefix}{'A' if x == 'A_rless' else 'B'}_" + n for x, n in zip(out.arm, out.brickname)]  # prefix "d": the density check (task "go"); "t": the third sample (task "do")
     a.out.mkdir(parents=True, exist_ok=True)
     out.to_csv(a.out / "arms.csv", index=False)
     print(out.groupby(["arm", "pattern"]).size().to_string())
@@ -671,6 +671,7 @@ def main() -> int:
     sd.add_argument("--out", type=Path, required=True)
     sd.add_argument("--seed", type=int, required=True)
     sd.add_argument("--n", type=int, default=60)
+    sd.add_argument("--prefix", default="d", help="first letter of the region names (d: density check, t: third sample)")
     dn = sub.add_parser("density")
     dn.add_argument("--arms", type=Path, required=True)
     dn.add_argument("--scratch", type=Path, required=True)

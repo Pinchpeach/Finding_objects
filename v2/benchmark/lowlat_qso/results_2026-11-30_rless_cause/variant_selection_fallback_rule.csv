@@ -1,0 +1,14 @@
+variant,tokens,A1_both,A2_both,A3_both,A4_both,max_A4_violation,density_A_confirm,density_A_density,A1_A3
+pzr_rc,2,True,True,True,False,0.0266,192,224,True
+ki_pzr_rc,3,True,True,True,False,0.029,171,222,True
+kr_pzr_rc,3,True,True,True,False,0.039,101,64,True
+ki_pz_rc,3,True,True,True,False,0.1182,203,321,True
+pz_rc,2,True,True,True,False,0.1182,235,326,True
+kr_pz_rc,3,True,True,True,False,0.1357,112,81,True
+cand_rc,3,True,True,True,False,0.7781,203,321,True
+hold,1,True,True,True,False,0.8643,245,165,True
+hold_ls,1,True,True,True,False,0.8643,245,165,True
+pz,1,False,True,True,False,0.1411,565,816,False
+candidate,2,False,True,True,False,0.7803,495,803,False
+emu_imaged,2,False,True,True,False,0.7803,495,803,False
+rc,1,False,True,True,False,0.8637,2855,4647,False

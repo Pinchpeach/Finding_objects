@@ -700,11 +700,20 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
     # Low-latitude limits on the QSO label (2.61.3, lowlat_qso.py; V2_LOWLAT_QSO, off by default): held back like a faint QSO
     # (kept apart from `faint`: a held QSO must abstain, not open the BGS galaxy override that an unsettled label opens)
     lowlat_hold = LOWLAT.hold_details(df)
+    lowlat_raw = list(lowlat_hold)  # before the spectral / literature exemptions (for the catalogue-free decision below)
     if LOWLAT.spectro_keep():  # 2.61.5: a spectral class QSO is not held back (V2_LOWLAT_QSO=spectro_keep)
         lowlat_hold = LOWLAT.exempt_spectroscopic(lowlat_hold, [_spectroscopic_qso(items) for items in item_lists])
     if LOWLAT.lit_keep():  # 2.62.4: a NED / SIMBAD physical type QSO is not held back (V2_LOWLAT_QSO=lit_keep)
         lowlat_hold = LOWLAT.exempt_literature(lowlat_hold, [_literature_qso(items) for items in item_lists])
+    if QSO_OPT.rless_hold_on():  # V2_LS_BANDS=hold_rless / hold_rless_ls (task "do"): a QSO label needs an r-band measurement; a spectrum or a NED / SIMBAD physical type is exempt
+        rless = QSO_OPT.rless_hold_details(df)
+        lowlat_hold = [a or ("" if (b and (_spectroscopic_qso(items) or _literature_qso(items))) else b) for a, b, items in zip(lowlat_hold, rless, item_lists)]
+        lowlat_raw = [a or b for a, b in zip(lowlat_raw, rless)]
     ll_held = np.array([bool(x) for x in lowlat_hold], dtype=bool)
+    # The class without the catalogue labels (below) judges the measurements alone, so the holds there carry no exemption that a spectrum or a
+    # NED / SIMBAD type bought (spectro_keep, lit_keep, the hold_rless exemption): otherwise a catalogue-dependent QSO reads as INFERRED
+    # (Classifier/provenance.of_primary; Codex review of 2.62.31).  Without the switches both masks are all False.
+    ll_held_meas = np.array([bool(x) for x in lowlat_raw], dtype=bool)
     # Bright clean 2MASS point sources (2.41.0, nir_star.py): where the
     # evidence is absent or conflicting with STAR among it, the sky counts
     # decide (stars outnumber galaxies >= 25:1 and quasars >= 10^4:1 at
@@ -864,7 +873,7 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
                 or (len(strong) > 1 and (not model or c < CONFLICT_RESOLVED_P))
                 or c < min_conf
                 or m < min_margin
-                or (top_m == "QSO" and (c < qso_min[i] or faint[i] or ll_held[i]))
+                or (top_m == "QSO" and (c < qso_min[i] or faint[i] or ll_held_meas[i]))
             )
             without_catalog[i] = "UNKNOWN" if gated else top_m
     literature = literature_only(item_lists, basis)
@@ -937,7 +946,7 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
     # Faint quasar candidates (2.57.0, qso_options.faint_candidates): next to a label that is not QSO
     sec, why = QSO_OPT.faint_candidates(df, labels, np.asarray(result_columns["p_qso"], dtype=float), sec, why)
     # QSO readings the low-latitude switches held back (2.61.3 review): visible as a reading with its reason, not only as UNKNOWN
-    if LOWLAT.label_switches_on():
+    if LOWLAT.label_switches_on() or QSO_OPT.rless_hold_on():
         sec, why, held = LOWLAT.held_readings(lowlat_hold, labels, statuses, best_candidates, sec, why)
         result_columns[LOWLAT.HOLD_COLUMN] = held
     result_columns["secondary_class"] = sec

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 from pathlib import Path
 
@@ -243,3 +244,134 @@ def test_the_variant_tables_count_the_independent_objects_only(tmp_path):
     t = pd.read_csv(tmp_path / "out" / "variants_total.csv").set_index("variant")
     assert t.loc["none", "objects"] == 2 and t.loc["none", "qso_labels_not_sample"] == 1  # the QSO component is not an object
     assert t.loc["knn_imaged", "objects_changed_vs_no_switch"] == 1 and t.loc["knn_imaged", "qso_lost"] == 1
+
+
+def test_rchain_clean_reads_the_chain_the_comment_describes(monkeypatch):
+    """Task "do": the raw Pan-STARRS1 column's -999 is read as a magnitude and hides what is behind it; the SDSS column name matches no column."""
+    d = pd.DataFrame(
+        {
+            "ls_r_mag": [np.nan] * 5,
+            "pan_starrs1_dr2_meanobject__rMeanPSFMag": [-999.0, -999.0, 21.0, np.nan, 0.0],
+            "std_mag__sdss_r": [np.nan, 19.0, np.nan, np.nan, np.nan],
+            "gaia_dr3__phot_g_mean_mag": [20.5, 20.5, 20.5, np.nan, 20.5],
+        }
+    )
+    default = QO.r_mag(d)
+    assert np.isnan(default[0]) and np.isnan(default[1])  # -999 is "finite": nothing behind it is looked at, and SDSS never matches
+    assert default[2] == 21.0 and np.isnan(default[3]) and np.isnan(default[4])
+    assert QO.magnitude_prior(d)[0] == 1.0  # no magnitude, no prior
+    monkeypatch.setenv("V2_LS_BANDS", "rchain_clean")
+    clean = QO.r_mag(d)
+    assert list(clean[:3]) == [20.5, 19.0, 21.0] and np.isnan(clean[3]) and clean[4] == 20.5
+    assert QO.magnitude_prior(d)[0] < 1.0
+    # prior_z behind a Pan-STARRS1 -999: the stand-in only works with the clean chain
+    z = pd.DataFrame({"ls_r_mag": [np.nan], "pan_starrs1_dr2_meanobject__rMeanPSFMag": [-999.0], P + "flux_z": [2.0], P + "mw_transmission_z": [0.9], P + "flux_ivar_r": [0.0]})
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z")
+    assert np.isnan(QO.r_mag(z)[0])
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z,rchain_clean")
+    assert math.isclose(QO.r_mag(z)[0], 22.5 - 2.5 * math.log10(2.0 / 0.9), abs_tol=1e-9)
+
+
+def _hold_frame():
+    return pd.DataFrame(
+        {
+            "catalogs": ["DESI Legacy Surveys DR10|AllWISE", "DESI Legacy Surveys DR10|AllWISE", "AllWISE", "Gaia DR3", "DESI Legacy Surveys DR10", "DESI Legacy Surveys DR10"],
+            "ls_r_mag": [20.0, np.nan, np.nan, np.nan, np.nan, np.nan],
+            "gaia_dr3__phot_g_mean_mag": [np.nan, np.nan, np.nan, 20.0, np.nan, np.nan],
+            P + "flux_ivar_r": [100.0, 0.0, np.nan, np.nan, 50.0, 0.0],  # row 4: r observed, not detected; row 1 and 5: r not observed
+        }
+    )
+
+
+def test_hold_rless_needs_a_measured_or_observed_r_and_is_off_by_default(monkeypatch):
+    d = _hold_frame()
+    assert QO.rless_hold_details(d) == [""] * len(d) and not QO.rless_hold_on()
+    monkeypatch.setenv("V2_LS_BANDS", "hold_rless")
+    assert QO.rless_hold_on()
+    held = [bool(x) for x in QO.rless_hold_details(d)]
+    assert held == [False, True, True, False, False, True]  # r measured / none (LS row) / none (AllWISE only) / Gaia G / observed non-detection / none
+    assert "no r-band measurement" in QO.rless_hold_details(d)[1]
+    monkeypatch.setenv("V2_LS_BANDS", "hold_rless_ls")
+    held = [bool(x) for x in QO.rless_hold_details(d)]
+    assert held == [False, True, False, False, False, True]  # the row without a Legacy Surveys row (AllWISE only) is left alone
+    # the z stand-in of prior_z is not a measurement
+    monkeypatch.setenv("V2_LS_BANDS", "hold_rless,prior_z")
+    assert [bool(x) for x in QO.rless_hold_details(d)][1] is True
+
+
+def test_hold_rless_withholds_the_qso_label_in_stage_5_but_not_a_spectrum(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("s5_rless_hold", V2 / "Preprocess" / "05_likelihood_vectors.py")
+    s5 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(s5)
+    qso = [
+        {"rule_id": "LS-GBM-001", "class": "QSO", "score": 0.97, "raw_score": 0.97, "kind": "direct_probability"},
+        {"rule_id": "WISE-AGN-001", "class": "EXTRAGALACTIC", "score": 0.95, "raw_score": 0.95, "kind": "binary_evidence"},
+        {"rule_id": "DSC-001", "class": "QSO", "score": 0.95, "raw_score": 0.95, "kind": "direct_probability"},
+    ]
+    spectrum = qso + [{"rule_id": "SPC-SDSS-003", "class": "QSO", "score": 0.99, "raw_score": 0.99, "kind": "direct_probability"}]
+    d = pd.DataFrame(
+        {
+            "object_id": ["HAS_R", "NO_R", "NO_R_SPEC"],
+            "ra": [150.10, 150.11, 150.12],
+            "dec": [2.20, 2.21, 2.22],
+            "catalogs": ["DESI Legacy Surveys DR10|AllWISE"] * 3,
+            "ls_r_mag": [np.nan, np.nan, np.nan],  # no magnitude column: the magnitude prior is 1 for all three, so only the hold differs
+            P + "flux_ivar_r": [100.0, 0.0, 0.0],  # HAS_R: r observed (an observed non-detection is information)
+            "evidence_json": [json.dumps(qso), json.dumps(qso), json.dumps(spectrum)],
+        }
+    )
+    d.to_csv(tmp_path / "e.csv", index=False)
+    monkeypatch.setenv("V2_LOWLAT_QSO_ABSB", "0")  # the low-latitude switches have nothing to do with this
+    s5.run(tmp_path / "e.csv", tmp_path / "off.csv")
+    off = pd.read_csv(tmp_path / "off.csv", keep_default_na=False).set_index("object_id")
+    assert off.primary_class.tolist() == ["QSO"] * 3 and "lowlat_qso_hold" not in off  # default: nothing held, no column
+    monkeypatch.setenv("V2_LS_BANDS", "hold_rless")
+    s5.run(tmp_path / "e.csv", tmp_path / "on.csv")
+    on = pd.read_csv(tmp_path / "on.csv", keep_default_na=False).set_index("object_id")
+    assert on.loc["HAS_R", "primary_class"] == "QSO" and on.loc["HAS_R", "lowlat_qso_hold"] == ""
+    r = on.loc["NO_R"]
+    assert (r.primary_class, r.classification_status, r.best_candidate_class) == ("UNKNOWN", "LOW_CONFIDENCE", "QSO")
+    assert (r.secondary_class, r.secondary_class_reason) == ("QSO", LL.HELD_REASON) and "no r-band measurement" in r.lowlat_qso_hold
+    assert on.loc["NO_R_SPEC", "primary_class"] == "QSO"  # a spectral class is a measurement of the class itself
+    # ... but the class WITHOUT the catalogue labels judges the measurements alone: the exemption the spectrum bought does not apply there,
+    # so the QSO stays catalogue-dependent (provenance CATALOG, not INFERRED; Codex review of 2.62.31)
+    assert on.loc["NO_R_SPEC", "primary_without_catalog"] == "UNKNOWN"
+    assert off.loc["NO_R_SPEC", "primary_without_catalog"] == "QSO"  # default: unchanged
+
+
+def test_prior_zr_stand_in_uses_the_first_detected_band_and_the_control_brick_colour(monkeypatch):
+    """Task "do": r = band + the median (r - band) of the control bricks, by Legacy Surveys type group; a measured r, an observed r and a survey's magnitude are never replaced."""
+    d = pd.DataFrame(
+        {
+            P + "type": ["REX", "PSF", "DUP", "REX", "REX", "REX"],
+            P + "flux_z": [2.0, 2.0, 2.0, 0.0, 0.0, 2.0],
+            P + "flux_i": [0.0, 0.0, 0.0, 3.0, 0.0, 0.0],
+            P + "flux_g": [0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+            P + "mw_transmission_z": [0.9] * 6,
+            P + "mw_transmission_i": [0.9] * 6,
+            P + "mw_transmission_g": [0.9] * 6,
+            P + "flux_ivar_r": [0.0, 0.0, 0.0, 0.0, 0.0, 50.0],  # row 5: r observed
+            "gaia_dr3__phot_g_mean_mag": [np.nan] * 6,
+        }
+    )
+    z, i, g = (22.5 - 2.5 * math.log10(f / 0.9) for f in (2.0, 3.0, 1.0))
+    s = LB.stand_in_r(d)
+    assert np.allclose(s[:5], [z + 0.839, z + 1.208, z + 0.928, i + 0.509, g - 0.712]) and np.isfinite(s[5])  # z first, then i, then g
+    assert np.isnan(LB.stand_in_r(d.iloc[[0]].assign(**{P + "flux_z": [0.0]}))[0])  # no detected band: nothing
+    assert np.isnan(QO.r_mag(d)).all()  # off by default
+    monkeypatch.setenv("V2_LS_BANDS", "prior_zr")
+    r = QO.r_mag(d)
+    assert np.allclose(r[:5], s[:5]) and np.isnan(r[5])  # row 5: r observed (not detected), left alone
+    d["gaia_dr3__phot_g_mean_mag"] = [np.nan, 19.5, np.nan, np.nan, np.nan, np.nan]
+    assert QO.r_mag(d)[1] == 19.5  # a survey's magnitude comes first
+    monkeypatch.setenv("V2_LS_BANDS", "prior_z")  # the older switch is unchanged: r = z
+    assert math.isclose(QO.r_mag(d.assign(**{"gaia_dr3__phot_g_mean_mag": np.nan}))[0], z, abs_tol=1e-9)
+    # the faint star / galaxy prior reads the same stand-in
+    monkeypatch.setenv("V2_LS_BANDS", "prior_zr")
+    d2 = d.assign(**{"gaia_dr3__phot_g_mean_mag": np.nan, "std_mag__ls_r": np.nan, "std_mag__ps1_r": np.nan, "std_mag__sdss_r": np.nan})
+    fr = FCP.r_magnitude(d2)
+    assert np.allclose(fr[:5], s[:5]) and np.isnan(fr[5])
+    # the stand-in is dereddened; the faint prior was built on the OBSERVED std_mag__ls_r, so it gets the r-band extinction back
+    # (A_r = -2.5 log10 mw_transmission_r), while the QSO magnitude prior keeps the dereddened value (Codex review of 2.62.31)
+    d3 = d2.assign(**{P + "mw_transmission_r": [0.8] * 6})
+    assert np.allclose(FCP.r_magnitude(d3)[:5], s[:5] - 2.5 * math.log10(0.8)) and np.allclose(QO.r_mag(d3)[:5], s[:5])

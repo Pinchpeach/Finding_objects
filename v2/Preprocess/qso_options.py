@@ -79,6 +79,12 @@ VETO = 0.1
 MAG_EDGES = (-np.inf, 18.0, 20.0, 21.0, 22.0, np.inf)
 PI_QSO = (0.0007, 0.0037, 0.0056, 0.0077, 0.0011)
 MAG_COLUMNS = ("ls_r_mag", "pan_starrs1_dr2_meanobject__rMeanPSFMag", "sdss_dr18_photoobj__r", "gaia_dr3__phot_g_mean_mag")
+# V2_LS_BANDS=rchain_clean (task "do", 2026-11-30): the chain as its comment above and the documentation say.  Two faults of MAG_COLUMNS are measured in
+# benchmark/lowlat_qso/results_2026-11-30_rless_cause: (1) the raw Pan-STARRS1 column holds the missing-value code -999 for a row without an r detection, which the
+# chain read as a magnitude (finite), so Gaia G, SDSS r and the z stand-in of V2_LS_BANDS=prior_z behind it were never looked at (the final test 5 < r < 30 came after the
+# first finite value); (2) "sdss_dr18_photoobj__r" is not a column of any table (the SDSS r columns are ``..._modelMag_r`` / ``..._psfMag_r`` and the harmonised
+# ``std_mag__sdss_r``), so SDSS never contributed.  The clean chain tests every candidate for 5 < m < 30 before it takes it and reads ``std_mag__sdss_r``.
+MAG_COLUMNS_CLEAN = ("ls_r_mag", "pan_starrs1_dr2_meanobject__rMeanPSFMag", "std_mag__sdss_r", "gaia_dr3__phot_g_mean_mag")
 # Gaia DR3 sources per deg^2 of the training sky: median of the 200-region
 # fields at |b| > 30 deg away from the Clouds (2026-10-24 counts).
 # 2.60.6: the value lives in gaia_assumptions.py, per Gaia release; RHO_REF is the DR3 one (benchmarks, stored features).
@@ -187,15 +193,54 @@ def _col(df, name):
     return pd.to_numeric(df[name], errors="coerce").to_numpy(float) if name in df else np.full(len(df), np.nan)
 
 
-def r_mag(df) -> np.ndarray:
+def r_chain(df, clean: bool = False) -> np.ndarray:
+    """The measured r magnitude of each object: the first survey of the chain that has one (NaN where none has).  ``clean``: every candidate must be 5 < m < 30 before it
+    is taken and the SDSS column is ``std_mag__sdss_r`` (``MAG_COLUMNS_CLEAN``); default: the original chain, whose first finite value wins, whatever it is."""
     r = np.full(len(df), np.nan)
-    for c in MAG_COLUMNS:
-        r = np.where(np.isfinite(r), r, _col(df, c))
-    if LS_BANDS.options() & {"prior_z", "prior_z_qso"}:
+    for c in MAG_COLUMNS_CLEAN if clean else MAG_COLUMNS:
+        v = _col(df, c)
+        if clean:
+            v = np.where((v > 5) & (v < 30), v, np.nan)
+        r = np.where(np.isfinite(r), r, v)
+    return r
+
+
+def r_mag(df) -> np.ndarray:
+    r = r_chain(df, clean="rchain_clean" in LS_BANDS.options())
+    if "prior_zr" in LS_BANDS.options():
+        # V2_LS_BANDS=prior_zr (task "do"): no r from any survey and the Legacy Surveys r NOT observed -> the first detected band of z, i, g plus the control-brick colour (ls_bands.stand_in_r)
+        r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, LS_BANDS.stand_in_r(df))
+    elif LS_BANDS.options() & {"prior_z", "prior_z_qso"}:
         # V2_LS_BANDS=prior_z (2.62.22): no r magnitude from any survey -> the (dereddened AB) z magnitude of the Legacy Surveys row stands in for it
         zm = _ls_ab(df, "z")
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, np.where(np.isfinite(zm), zm, np.nan))  # an r that was observed but not detected keeps its (absent) value
     return np.where((r > 5) & (r < 30), r, np.nan)
+
+
+RLESS_HELD_REASON = "no r-band measurement"
+
+
+def rless_hold_on() -> bool:
+    """``V2_LS_BANDS=hold_rless`` or ``hold_rless_ls``: a QSO label needs an r-band measurement."""
+    return bool(LS_BANDS.options() & {"hold_rless", "hold_rless_ls"})
+
+
+def rless_hold_details(df) -> list[str]:
+    """Why the switch forbids the QSO label of each object ('' where it does not).  An object has an r-band measurement when the clean chain (``r_chain(clean=True)``: Legacy
+    Surveys r, Pan-STARRS1 r, SDSS r, Gaia G) gives a magnitude, or when the Legacy Surveys r was observed (``flux_ivar_r > 0``; an observed non-detection is information).
+    ``hold_rless_ls`` asks this of the rows of the Legacy Surveys only (the gap of the DR10 coverage); ``hold_rless`` of every object.  The z stand-in of ``prior_z`` is not a measurement."""
+    out = [""] * len(df)
+    opts = LS_BANDS.options()
+    if not len(df) or not opts & {"hold_rless", "hold_rless_ls"}:
+        return out
+    need = ~np.isfinite(r_chain(df, clean=True)) & ~LS_BANDS.observed(df, "r")
+    if "hold_rless" not in opts:
+        cats = df["catalogs"].astype(str) if "catalogs" in df else pd.Series("", index=df.index)
+        need &= cats.str.contains(LS_BANDS.LS_CATALOG, regex=False).to_numpy()
+    why = f"QSO label withheld: {RLESS_HELD_REASON} (Legacy Surveys r not observed, no Pan-STARRS1, SDSS or Gaia magnitude; V2_LS_BANDS={'hold_rless' if 'hold_rless' in opts else 'hold_rless_ls'})"
+    for i in np.flatnonzero(need):
+        out[i] = why
+    return out
 
 
 def _ls_ab(df, band):

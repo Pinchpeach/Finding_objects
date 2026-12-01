@@ -1,0 +1,11 @@
+selected variant S = pzr_rc  (V2_LS_BANDS=prior_zr,rchain_clean)
+
+Rule applied: PREREG_RLESS_VARIANTS_2026-11-30.md section 2 (A1-A5) and addendum 1 (section 4), on the 240-cone calibration sample (tasks "teo" and "go").
+No variant of either list satisfies A1-A4 in both samples, so the fallback of the addendum applies: among the variants that satisfy A1-A3 in both samples, the one with the smallest largest violation
+of A4 (violation of a cell = max(|GALAXY(arm A, no r) - GALAXY(arm B, r)| - 0.10, STAR(arm A, no r) - 0.10, 0); four cells: two samples x two z bins).
+  pzr_rc 0.0266 (tokens 2) < ki_pzr_rc 0.0290 < kr_pzr_rc 0.0390 < ki_pz_rc = pz_rc 0.1182 < kr_pz_rc 0.1357 < cand_rc 0.778 < hold = hold_ls 0.864.
+A4 is met by pzr_rc in the density sample (go) and missed in the spectroscopic-check sample (teo) in the lower z bin (21.5-22.0): GALAXY 0.8595 against 0.9743 (-11.5 pp), STAR 0.127.
+Tables: results_2026-11-30_rless_cause/variant_selection*.csv, variant_rex_composition.csv, variant_selection_fallback_rule.csv.
+
+Third sample (PREREG_RLESS_THIRD_2026-11-30.md): classified with none, ki_pzq, hold, hold_ls (started before this file) and pzr_rc (after this file is committed).
+No table of the third sample has been opened before this commit.
