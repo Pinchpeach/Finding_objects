@@ -21,13 +21,13 @@
     "code_sha256": null,
     "compared": "unknown"
   },
-  "code_sha256": "4df3508284395b47df5eb54f11d4ddca0864d53ae45c87b4971f499f44516f05",
-  "code_version": "2.62.31",
+  "code_sha256": "b0992b12c1489b2da69827ca4243073775d9b856837eae16cd9419efb95ccbe6",
+  "code_version": "2.62.32",
   "compared_rows": 1703,
   "compared_with": {
-    "code_sha256": "f221b774cb727c457145323ed90205023529fcdd9b2038ac3641afc6f7794f6e",
+    "code_sha256": "4df3508284395b47df5eb54f11d4ddca0864d53ae45c87b4971f499f44516f05",
     "rows": 1703,
-    "source_commit": "df5422115c1788d56697c0272ddf466097b753cf"
+    "source_commit": "c2ca9a3c0708586dea54b14ea956694feff03cd4"
   },
   "coverage_baseline": false,
   "coverage_drops": [],
@@ -39,7 +39,7 @@
     "phenomenon|SN"
   ],
   "rows": 1703,
-  "source_commit": "c2ca9a3c0708586dea54b14ea956694feff03cd4",
+  "source_commit": "cd4fc09f9e145d8cc0a90c1c94b5e7a049985b72",
   "status": "CHANGED",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"
