@@ -78,6 +78,17 @@ VETO = 0.1
 # 0.64 / 0.67 %).  Faint quasars are reported as candidates instead (faint_candidates below).
 MAG_EDGES = (-np.inf, 18.0, 20.0, 21.0, 22.0, np.inf)
 PI_QSO = (0.0007, 0.0037, 0.0056, 0.0077, 0.0011)
+# V2_PI_QSO (task "bo", 2026-12-01; empty = the table above): other tables of the QSO fraction per r bin.  They split the bin r > 22 (0.0011 is the share of 24-25, 3-7 times too low at 22-24, see the
+# known inconsistency above); the values and where they come from are in ``PI_QSO_TABLES`` (filled by ``benchmark/qso_prior_bins``).
+PI_QSO_TABLES: dict = {
+    # ``cos``: Chandra COSMOS Legacy type-1 AGN per detected independent object of the calibration fields (deep_cosmos_1-9; 32 / 4,686, 31 / 10,796, 24 / 20,506, 8 / 25,900 at 22-23, 23-24, 24-25, 25-26;
+    # benchmark/qso_prior_bins/results/census/census_pooled.csv): a LOWER bound (X-ray selection), used above 25 as well.  Up to r = 22 the default values.
+    "cos": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 32 / 4686, 31 / 10796, 24 / 20506, 8 / 25900)),
+    # ``lit``: the quasar surface density of Palanque-Delabrouille et al. 2016, A&A 587, A41, Table 7 (r band, per 10,000 deg^2 per 0.5 mag; mean of PLE and PLE+LEDE; model values: the fit data end at g_dered = 22.5)
+    # over the surface density of the independent objects the pipeline detects in the 26 deep COSMOS fields (17,395 and 41,054 deg^-2 at 22-23 and 23-24):
+    #   22-23: (149.0643 + 135.5382) / 2 = 142.30125 deg^-2;  23-24: (247.4066 + 213.8385) / 2 = 230.62255 deg^-2.  Table 7 ends at r < 24: above 24 the default 0.0011 stays (no literature value).
+    "lit": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 142.30125 / 17395, 230.62255 / 41054, 0.0011)),
+}
 MAG_COLUMNS = ("ls_r_mag", "pan_starrs1_dr2_meanobject__rMeanPSFMag", "sdss_dr18_photoobj__r", "gaia_dr3__phot_g_mean_mag")
 # V2_LS_BANDS=rchain_clean (task "do", 2026-11-30): the chain as its comment above and the documentation say.  Two faults of MAG_COLUMNS are measured in
 # benchmark/lowlat_qso/results_2026-11-30_rless_cause: (1) the raw Pan-STARRS1 column holds the missing-value code -999 for a row without an r detection, which the
@@ -253,14 +264,15 @@ def rsn_post_pi(df) -> np.ndarray:
     idx = np.flatnonzero(low & np.isfinite(sigma))
     if not len(idx):
         return out
-    # bins in the order of PI_QSO: (-inf,18], (18,20], (20,21], (21,22], (22,inf)  <->  fluxes [f18,inf), [f20,f18), [f21,f20), [f22,f21), [0,f22)
-    f18, f20, f21, f22 = (10 ** ((22.5 - m) / 2.5) for m in (18.0, 20.0, 21.0, 22.0))
-    bounds = [(f18, np.inf), (f20, f18), (f21, f20), (f22, f21), (0.0, f22)]
+    # bins of the table in force (decreasing magnitude = increasing flux): the bin (lo, hi] of magnitudes is the flux interval [f(hi), f(lo)) with f(m) = 10^((22.5 - m) / 2.5)
+    edges, pis = pi_table()
+    flux = lambda m: np.inf if m == -np.inf else (0.0 if m == np.inf else 10 ** ((22.5 - m) / 2.5))
+    bounds = [(flux(hi), flux(lo)) for lo, hi in zip(edges[:-1], edges[1:])]
     mu, sg = f[idx], sigma[idx]
     logsf = lambda x: log_ndtr(-x)  # log of the survival function of the standard normal
     log_norm = logsf(-mu / sg)
     pi = np.zeros(len(idx))
-    for (lo, hi), p in zip(bounds, PI_QSO):
+    for (lo, hi), p in zip(bounds, pis):
         log_lo = logsf((lo - mu) / sg)
         if np.isinf(hi):
             frac = np.exp(log_lo - log_norm)
@@ -336,11 +348,23 @@ def wise_vega(df):
     return np.where(np.isfinite(w1), w1, l1), np.where(np.isfinite(w2), w2, l2)
 
 
+def pi_table() -> tuple:
+    """(edges, fractions) of the QSO fraction per r bin: the default, or the table named by ``V2_PI_QSO``."""
+    name = os.environ.get("V2_PI_QSO", "").strip()
+    if not name:
+        return MAG_EDGES, PI_QSO
+    if name not in PI_QSO_TABLES:
+        raise ValueError(f"V2_PI_QSO={name!r}; known: {sorted(PI_QSO_TABLES)}")
+    edges, pis = PI_QSO_TABLES[name]
+    return tuple(edges), tuple(pis)
+
+
 def magnitude_prior(df, half=False) -> np.ndarray:
     """c1a: factor on the QSO odds from the real-sky QSO fraction of the object's r bin."""
     r = r_mag(df)
     pi = np.full(len(df), np.nan)
-    for lo, hi, p in zip(MAG_EDGES[:-1], MAG_EDGES[1:], PI_QSO):
+    edges, pis = pi_table()
+    for lo, hi, p in zip(edges[:-1], edges[1:], pis):
         pi = np.where((r > lo) & (r <= hi), p, pi)
     if rsn_mode() == "rsn_post":
         pi = np.where(np.isfinite(pi), pi, rsn_post_pi(df))  # V2_LS_BANDS=rsn_post (task "ro"): the objects without a magnitude whose r was observed with S/N < 3

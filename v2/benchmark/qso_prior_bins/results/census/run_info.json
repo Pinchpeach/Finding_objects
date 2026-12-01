@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "commit": "68f6b6557ac4509f1652063a0521894155c383eb",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 5,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T03:50:25Z",
+  "finished_utc": "2026-12-01T03:50:28Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "results/census/census_by_field.csv",
+      "kind": "file",
+      "sha256": "9d38d040624724263b07aaf96ea96b6b9403577f01c642128bd92050255a0c8c",
+      "size": 6883
+    },
+    {
+      "path": "../deep_cosmos_confirmation/fields_all26.csv",
+      "kind": "file",
+      "sha256": "c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100",
+      "size": 854
+    }
+  ],
+  "argv": [
+    "dispersion_vs_poisson.py",
+    "--census",
+    "results/census/census_by_field.csv",
+    "--fields-file",
+    "../deep_cosmos_confirmation/fields_all26.csv",
+    "--out",
+    "results/census"
+  ],
+  "python": "3.13.18",
+  "note": "task bo: dispersion of the per-field type-1 counts against Poisson (P7) and densities against the literature (P8)",
+  "previous": [
+    {
+      "commit": "d097005c8d21d0346505e3a7e7228e8550061d49",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-12-01T02:58:48Z",
+      "finished_utc": "2026-12-01T02:59:20Z",
+      "status": "ok",
+      "note": "task bo: census of the deep COSMOS fields per r bin"
+    }
+  ],
+  "mixed": true
+}
