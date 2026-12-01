@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "commit": "7f8cda609edcf7a47481328882a5eabd71abe56a",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/nonsat_cache"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T08:52:14Z",
+  "finished_utc": "2026-12-01T08:55:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/truth_data/ground_truth.csv",
+      "kind": "file",
+      "sha256": "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9",
+      "size": 1843651
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/measure_gaia_nonsat.py",
+    "--out",
+    "v2/benchmark/display_colour/results_container/gaia_nonsat",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/nonsat_cache"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_GAIA_NONSAT: the Gaia colour of the non-saturated stars painted from Gaia, against the SDSS spectrum colour",
+  "input_runs": [],
+  "extra": {
+    "population_sha256": "7f1137f1813499ae3e81a2555a70aeb6bec9c0d12a130b8d15d5a58fe8679977",
+    "counts": {
+      "sdss_sky": {
+        "stars": 3333,
+        "saturated": 122,
+        "gaia_painted": 25,
+        "nonsaturated_gaia": 25
+      },
+      "setB": {
+        "stars": 3333,
+        "saturated": 143,
+        "gaia_painted": 34,
+        "nonsaturated_gaia": 34
+      }
+    },
+    "overlap": {
+      "first_study": 0,
+      "second_study": 0
+    },
+    "http_requests": 59,
+    "gaps_below_3s": 0
+  }
+}
