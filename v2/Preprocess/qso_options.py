@@ -78,6 +78,17 @@ VETO = 0.1
 # 0.64 / 0.67 %).  Faint quasars are reported as candidates instead (faint_candidates below).
 MAG_EDGES = (-np.inf, 18.0, 20.0, 21.0, 22.0, np.inf)
 PI_QSO = (0.0007, 0.0037, 0.0056, 0.0077, 0.0011)
+# V2_PI_QSO (task "bo", 2026-12-01; empty = the table above): other tables of the QSO fraction per r bin.  They split the bin r > 22 (0.0011 is the share of 24-25, 3-7 times too low at 22-24, see the
+# known inconsistency above); the values and where they come from are in ``PI_QSO_TABLES`` (filled by ``benchmark/qso_prior_bins``).
+PI_QSO_TABLES: dict = {
+    # ``cos``: Chandra COSMOS Legacy type-1 AGN per detected independent object of the calibration fields (deep_cosmos_1-9; 32 / 4,686, 31 / 10,796, 24 / 20,506, 8 / 25,900 at 22-23, 23-24, 24-25, 25-26;
+    # benchmark/qso_prior_bins/results/census/census_pooled.csv): a LOWER bound (X-ray selection), used above 25 as well.  Up to r = 22 the default values.
+    "cos": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 32 / 4686, 31 / 10796, 24 / 20506, 8 / 25900)),
+    # ``lit``: the quasar surface density of Palanque-Delabrouille et al. 2016, A&A 587, A41, Table 7 (r band, per 10,000 deg^2 per 0.5 mag; mean of PLE and PLE+LEDE; model values: the fit data end at g_dered = 22.5)
+    # over the surface density of the independent objects the pipeline detects in the 26 deep COSMOS fields (17,395 and 41,054 deg^-2 at 22-23 and 23-24):
+    #   22-23: (149.0643 + 135.5382) / 2 = 142.30125 deg^-2;  23-24: (247.4066 + 213.8385) / 2 = 230.62255 deg^-2.  Table 7 ends at r < 24: above 24 the default 0.0011 stays (no literature value).
+    "lit": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 142.30125 / 17395, 230.62255 / 41054, 0.0011)),
+}
 MAG_COLUMNS = ("ls_r_mag", "pan_starrs1_dr2_meanobject__rMeanPSFMag", "sdss_dr18_photoobj__r", "gaia_dr3__phot_g_mean_mag")
 # V2_LS_BANDS=rchain_clean (task "do", 2026-11-30): the chain as its comment above and the documentation say.  Two faults of MAG_COLUMNS are measured in
 # benchmark/lowlat_qso/results_2026-11-30_rless_cause: (1) the raw Pan-STARRS1 column holds the missing-value code -999 for a row without an r detection, which the
@@ -205,8 +216,84 @@ def r_chain(df, clean: bool = False) -> np.ndarray:
     return r
 
 
+RSN_TOKENS = ("rsn_flux", "rsn_limit", "rsn_post")
+RSN_SNR = 3.0  # ``03_extract_features.ls_mag`` defines ``ls_r_mag`` for S/N >= 3 only; the objects below it are the ones the three tokens read
+
+
+def rsn_mode() -> str:
+    """``V2_LS_BANDS`` token of task "ro" ('' = off): how an object whose Legacy Surveys r was observed with S/N < 3 enters the QSO magnitude prior."""
+    got = [t for t in RSN_TOKENS if t in LS_BANDS.options()]
+    if len(got) > 1:
+        raise ValueError(f"V2_LS_BANDS: at most one of {RSN_TOKENS}, got {got}")
+    return got[0] if got else ""
+
+
+def _ls_r_low_sn(df):
+    """Dereddened flux and its sigma (nanomaggies) of the Legacy Surveys r, and the mask of the objects it observed with S/N < RSN_SNR (flux <= 0 included).  The S/N is the one of ``ls_mag``."""
+    f, iv = _col(df, "desi_legacy_surveys_dr10__flux_r"), _col(df, "desi_legacy_surveys_dr10__flux_ivar_r")
+    t = _col(df, "desi_legacy_surveys_dr10__mw_transmission_r")
+    t = np.where(np.isfinite(t) & (t > 0), t, 1.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sigma = 1.0 / np.sqrt(iv)
+        low = np.isfinite(f) & np.isfinite(iv) & (iv > 0) & (f * np.sqrt(iv) < RSN_SNR)
+    return f / t, sigma / t, low
+
+
+def rsn_mag(df, mode: str) -> np.ndarray:
+    """The magnitude ``rsn_flux`` / ``rsn_limit`` give an object of S/N < 3 (NaN elsewhere, and for ``rsn_flux`` where the flux is not positive)."""
+    f, sigma, low = _ls_r_low_sn(df)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if mode == "rsn_flux":
+            m = np.where(f > 0, 22.5 - 2.5 * np.log10(f), np.nan)
+        elif mode == "rsn_limit":
+            m = 22.5 - 2.5 * np.log10(RSN_SNR * sigma)
+        else:
+            return np.full(len(df), np.nan)
+    return np.where(low & np.isfinite(m), m, np.nan)
+
+
+def rsn_post_pi(df) -> np.ndarray:
+    """``rsn_post``: PI_QSO averaged over the posterior of the true r flux S of an object of S/N < 3: p(S) ~ N(S; measured flux, sigma) for S > 0 (flat prior, so the weight on the bright bins is
+    an upper bound: the counts rise to the faint end and push the true flux fainter, Hogg & Turner 1998).  NaN where the object is not of that kind.
+    The mass of a bin [lo, hi] of the truncated normal is sf(u) - sf(v) over sf(u0) with u = (lo - mu) / sigma, v = (hi - mu) / sigma, u0 = -mu / sigma; it is computed from log survival functions
+    (a measured flux of -10 sigma or less underflows the plain cdf form: 1 - cdf(10) = 0 in double precision)."""
+    from scipy.special import log_ndtr
+
+    f, sigma, low = _ls_r_low_sn(df)
+    out = np.full(len(df), np.nan)
+    idx = np.flatnonzero(low & np.isfinite(sigma))
+    if not len(idx):
+        return out
+    # bins of the table in force (decreasing magnitude = increasing flux): the bin (lo, hi] of magnitudes is the flux interval [f(hi), f(lo)) with f(m) = 10^((22.5 - m) / 2.5)
+    edges, pis = pi_table()
+    flux = lambda m: np.inf if m == -np.inf else (0.0 if m == np.inf else 10 ** ((22.5 - m) / 2.5))
+    bounds = [(flux(hi), flux(lo)) for lo, hi in zip(edges[:-1], edges[1:])]
+    mu, sg = f[idx], sigma[idx]
+    logsf = lambda x: log_ndtr(-x)  # log of the survival function of the standard normal
+    log_norm = logsf(-mu / sg)
+    pi = np.zeros(len(idx))
+    for (lo, hi), p in zip(bounds, pis):
+        log_lo = logsf((lo - mu) / sg)
+        if np.isinf(hi):
+            frac = np.exp(log_lo - log_norm)
+        else:
+            log_hi = logsf((hi - mu) / sg)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                frac = np.exp(log_lo - log_norm) * -np.expm1(log_hi - log_lo)
+        pi += p * np.clip(np.nan_to_num(frac), 0.0, 1.0)
+    out[idx] = pi
+    return out
+
+
 def r_mag(df) -> np.ndarray:
     r = r_chain(df, clean="rchain_clean" in LS_BANDS.options())
+    mode = rsn_mode()
+    if mode in ("rsn_flux", "rsn_limit"):
+        # V2_LS_BANDS=rsn_flux / rsn_limit (task "ro"): an object whose Legacy Surveys r was observed with S/N < 3 and that no survey measures gets the magnitude of the token instead of no prior.
+        # A chain value outside 5 < r < 30 is no measurement (the Pan-STARRS1 missing-value code -999 of the default chain, see MAG_COLUMNS_CLEAN), so it does not block the fill
+        # (Codex review of 2.64.2; rsn_post already filled these objects, at the prior).  Where the token gives no magnitude the chain value stays as it was.
+        fill = rsn_mag(df, mode)
+        r = np.where(((r > 5) & (r < 30)) | ~np.isfinite(fill), r, fill)
     if "prior_zr" in LS_BANDS.options():
         # V2_LS_BANDS=prior_zr (task "do"): no r from any survey and the Legacy Surveys r NOT observed -> the first detected band of z, i, g plus the control-brick colour (ls_bands.stand_in_r)
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, LS_BANDS.stand_in_r(df))
@@ -261,12 +348,26 @@ def wise_vega(df):
     return np.where(np.isfinite(w1), w1, l1), np.where(np.isfinite(w2), w2, l2)
 
 
+def pi_table() -> tuple:
+    """(edges, fractions) of the QSO fraction per r bin: the default, or the table named by ``V2_PI_QSO``."""
+    name = os.environ.get("V2_PI_QSO", "").strip()
+    if not name:
+        return MAG_EDGES, PI_QSO
+    if name not in PI_QSO_TABLES:
+        raise ValueError(f"V2_PI_QSO={name!r}; known: {sorted(PI_QSO_TABLES)}")
+    edges, pis = PI_QSO_TABLES[name]
+    return tuple(edges), tuple(pis)
+
+
 def magnitude_prior(df, half=False) -> np.ndarray:
     """c1a: factor on the QSO odds from the real-sky QSO fraction of the object's r bin."""
     r = r_mag(df)
     pi = np.full(len(df), np.nan)
-    for lo, hi, p in zip(MAG_EDGES[:-1], MAG_EDGES[1:], PI_QSO):
+    edges, pis = pi_table()
+    for lo, hi, p in zip(edges[:-1], edges[1:], pis):
         pi = np.where((r > lo) & (r <= hi), p, pi)
+    if rsn_mode() == "rsn_post":
+        pi = np.where(np.isfinite(pi), pi, rsn_post_pi(df))  # V2_LS_BANDS=rsn_post (task "ro"): the objects without a magnitude whose r was observed with S/N < 3
     train = 1.0 / 3.0  # fusion training prior (fusion_weights.json, about equal classes)
     f = (pi / (1 - pi)) / (train / (1 - train))
     f = np.sqrt(f) if half else f

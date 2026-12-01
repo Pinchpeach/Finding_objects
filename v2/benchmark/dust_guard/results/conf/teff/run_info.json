@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "commit": "50e40ab54aff5e1ac7c972f6624e7eca1bdf75b2",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "V2_DUST_GUARD": "scale,cap,sequence",
+    "V2_GIANT_EVIDENCE": "teff_colour_guarded"
+  },
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:51:08Z",
+  "finished_utc": "2026-12-01T02:51:10Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "results/apogee_spec_reddening.csv.gz",
+      "kind": "file",
+      "sha256": "ff468d1910e13f9424bd9ae4f1b27812db8a5ca7e39003fb383b97c5a8e4e816",
+      "size": 768984
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/giants/calibration/apogee.csv.gz",
+      "kind": "file",
+      "sha256": "25bb197cdf2e151ce4333eb3fe9c3590d19eb499aa8b2389fb4eca9840dd72aa",
+      "size": 479241
+    }
+  ],
+  "argv": [
+    "evaluate_teff_colour.py",
+    "--table",
+    "results/apogee_spec_reddening.csv.gz",
+    "--out",
+    "results/conf/teff",
+    "--halves",
+    "conf",
+    "--policies",
+    "",
+    "scale,cap",
+    "scale,cap,sequence"
+  ],
+  "python": "3.13.18",
+  "note": "task mo: Teff from the dereddened colour of the APOGEE red giants, policies ['', 'scale,cap', 'scale,cap,sequence']"
+}

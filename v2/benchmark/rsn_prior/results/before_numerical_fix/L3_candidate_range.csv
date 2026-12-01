@@ -1,0 +1,13 @@
+task,variant,touched_with_std_r_22_24,qso_label,candidate_p_ge_0_1
+rless_confirm,none,404,2,45
+rless_confirm,rsn_flux,404,0,1
+rless_confirm,rsn_limit,404,0,1
+rless_confirm,rsn_post,404,0,0
+rless_density,none,907,7,88
+rless_density,rsn_flux,907,0,6
+rless_density,rsn_limit,907,0,9
+rless_density,rsn_post,907,0,2
+rless_third,none,320,8,29
+rless_third,rsn_flux,320,0,3
+rless_third,rsn_limit,320,0,3
+rless_third,rsn_post,320,0,2

@@ -1,0 +1,82 @@
+name: v2 display (colour and spectrum) measurements
+
+# Task "색·스펙트럼 표시 A+C" (2.65.0).  The five measurements of v2/benchmark/display_colour/PREREG_DISPLAY_2026-12-01.md (ADDENDUM 1) on a GitHub-hosted runner:
+#   M0 closure on synthetic SEDs        (offline)
+#   M2 speed of the colour computation  (offline; the synthetic frame only: the real 252,823-row frame exists only in the work-session container)
+#   M1 colour from photometry against the colour of the same SDSS spectrum   (network: SDSS SAS)
+#   M3 spectrum services SDSS / DESI (SPARCL) / LAMOST / Gaia XP (ARI)       (network)
+#   M4 position of the marked H-alpha line against the spectrum              (network: SDSS SAS)
+#   M3b Gaia XP on a NEW sample of 20 sources that have an XP spectrum (has_xp_sampled = 1; ADDENDUM 2, pass line 19/20)   (network: ARI TAP)
+# The first run of these tools was made in the work-session container (results in results_container/); this workflow is the second, independent run
+# on another network and machine, for the review session to run once before merge.  What has to AGREE between the two runs: the success rates of
+# M3, the line-position share of M4, the Delta E verdicts R1-R2 of M1 and the colour closure of M0.  Latencies (M3) and the speed (M2) are only a
+# reference: they depend on the machine and the network.  Each tool writes http_gaps.csv: the smallest gap between two requests to one host (>= 3 s).
+# No raw spectra are committed (the cache goes to the runner's temp folder).  Results go to the branch the workflow runs on (never main).
+# Manual only: dispatch by workflow id from the branch.
+on:
+  workflow_dispatch:
+    inputs:
+      note: {description: "why this run", default: "display measurements, independent run"}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-display-measure-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  QT_QPA_PLATFORM: offscreen
+  PYTHONHASHSEED: "0"
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: v2/app/requirements.txt
+      - name: System libraries Qt needs to start without a display
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglib2.0-0
+      - name: Python packages
+        run: python -m pip install --upgrade pip && python -m pip install -r v2/app/requirements.txt
+      - name: Record where this runs
+        run: |
+          mkdir -p v2/benchmark/display_colour/results_actions
+          {
+            date -u +"started %FT%TZ"
+            echo "runner: ${RUNNER_OS} ${RUNNER_ARCH}, $(nproc) cores, python $(python -V 2>&1)"
+            echo "commit: $(git rev-parse HEAD)"
+          } | tee v2/benchmark/display_colour/results_actions/where.txt
+      - name: M0 closure (offline)
+        run: python v2/benchmark/display_colour/closure_synthetic.py --out v2/benchmark/display_colour/results_actions/m0
+      - name: M2 speed (offline)
+        run: python v2/benchmark/display_colour/speed_colour.py --out v2/benchmark/display_colour/results_actions/m2
+      - name: M1 colour against the SDSS spectrum (network, one request at a time, >= 3 s apart)
+        run: python v2/benchmark/display_colour/measure_real_spectra.py --out v2/benchmark/display_colour/results_actions/m1 --cache "$RUNNER_TEMP/spectra_cache" --n-star 300 --n-gal 100 --n-qso 100
+      - name: M3 spectrum services (network)
+        run: python v2/benchmark/display_colour/measure_services.py services --out v2/benchmark/display_colour/results_actions/m3 --cache "$RUNNER_TEMP/spectra_cache_m3" --per-class 20
+      - name: M4 H-alpha position (network)
+        run: python v2/benchmark/display_colour/measure_services.py line-positions --out v2/benchmark/display_colour/results_actions/m4 --cache "$RUNNER_TEMP/spectra_cache_m4" --max-candidates 400 --target 100
+      - name: "M3b Gaia XP, new has_xp_sampled sample (ADDENDUM 2, R4b: 19 of 20)"
+        run: python v2/benchmark/display_colour/measure_services.py xp-sample --out v2/benchmark/display_colour/results_actions/m3b --cache "$RUNNER_TEMP/spectra_cache_m3b"
+      - name: Commit the tables (no spectra)
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # a guard: nothing but small tables, text and run records goes in (no FITS, no .npz, no cache folder)
+          if find v2/benchmark/display_colour/results_actions \( -name '*.fits*' -o -name '*.npz' -o -name cache -o -name '*.gz' \) | grep -q .; then
+            echo "raw spectra or a cache inside the results folder: not committed"; exit 1
+          fi
+          git add v2/benchmark/display_colour/results_actions
+          git commit -m "display measurements (GitHub-hosted runner): M0 closure, M1 colour, M2 speed, M3 services, M4 line position; tables only" || echo "nothing to commit"
+          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"

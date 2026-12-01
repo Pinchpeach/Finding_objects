@@ -1,0 +1,5 @@
+objects_in_view,mode,redraw_median_ms,redraw_p90_ms,redraw_max_ms,mode_change_plus_redraw_median_ms
+5000,class,167.7,197.7,209.3,180.0
+5000,eye,240.3,261.4,265.1,241.6
+10000,class,414.8,479.8,497.7,355.2
+10000,eye,452.5,483.7,549.6,502.4

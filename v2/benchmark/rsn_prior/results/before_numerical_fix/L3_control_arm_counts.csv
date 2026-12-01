@@ -1,0 +1,13 @@
+task,variant,cones,area_deg2,independent,touched,qso_all,qso_touched,qso_density_all,qso_density_touched
+rless_confirm,none,60,0.838,111236,13239,439,245,524.0,292.4
+rless_confirm,rsn_flux,60,0.838,111236,13239,244,50,291.3,59.7
+rless_confirm,rsn_limit,60,0.838,111236,13239,197,3,235.2,3.6
+rless_confirm,rsn_post,60,0.838,111236,13239,195,1,232.8,1.2
+rless_density,none,60,0.838,129064,11743,455,229,543.1,273.3
+rless_density,rsn_flux,60,0.838,129064,11743,289,63,345.0,75.2
+rless_density,rsn_limit,60,0.838,129064,11743,239,13,285.3,15.5
+rless_density,rsn_post,60,0.838,129064,11743,229,3,273.3,3.6
+rless_third,none,60,0.838,126062,6914,342,134,408.2,160.0
+rless_third,rsn_flux,60,0.838,126062,6914,235,27,280.5,32.2
+rless_third,rsn_limit,60,0.838,126062,6914,213,5,254.3,6.0
+rless_third,rsn_post,60,0.838,126062,6914,208,0,248.3,0.0

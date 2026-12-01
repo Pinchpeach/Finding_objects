@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "commit": "dc643b1149c8b89f3e173d2c43011180865c90da",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 6,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:24:45Z",
+  "finished_utc": "2026-12-01T02:25:01Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+      "kind": "file",
+      "sha256": "c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100",
+      "size": 854
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/deep26/root/run_base",
+      "kind": "directory",
+      "sha256": "3b0811535484eb4941af409c78f0389f3bc501295851de517caf0f08f19675ae",
+      "n_files": 286,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/s5",
+      "kind": "directory",
+      "sha256": "d540d28efd75ec95ac42b37a4a0cba38a3c09c5bd6b5865fb4e8b213ebf4386a",
+      "n_files": 132,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "benchmark/rsn_prior/measure_rsn.py",
+    "tables",
+    "--deep",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/deep26/root",
+    "--fields-file",
+    "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+    "--s5",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/s5",
+    "--out",
+    "benchmark/rsn_prior/results/cosmos"
+  ],
+  "python": "3.13.18",
+  "note": "task ro, tables: variants none,rsn_flux,rsn_limit,rsn_post,probe24"
+}

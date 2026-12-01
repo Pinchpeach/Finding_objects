@@ -1,0 +1,13 @@
+set,truth,n,QSO_none,QSO_rsn_flux,QSO_rsn_limit,QSO_rsn_post,QSO_probe24,correct_none,correct_rsn_flux,correct_rsn_limit,correct_rsn_post,correct_probe24
+cal,GALAXY,26,1,1,0,0,1,9,10,11,11,9
+cal,STAR,24,0,0,0,0,0,22,22,22,22,22
+cal,TYPE1,1,0,0,0,0,0,0,0,0,0,0
+cal,TYPE2,3,2,1,0,0,2,0,1,2,2,0
+conf,GALAXY,31,0,0,0,0,0,9,9,9,9,9
+conf,STAR,16,0,0,0,0,0,16,16,16,16,16
+conf,TYPE1,0,0,0,0,0,0,0,0,0,0,0
+conf,TYPE2,1,0,0,0,0,0,1,1,1,1,1
+all,GALAXY,57,1,1,0,0,1,18,19,20,20,18
+all,STAR,40,0,0,0,0,0,38,38,38,38,38
+all,TYPE1,1,0,0,0,0,0,0,0,0,0,0
+all,TYPE2,4,2,1,0,0,2,1,2,3,3,1

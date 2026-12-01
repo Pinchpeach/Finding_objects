@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "commit": "6eeee92af455356aae22c494661d4b4d9c28b551",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "PYTHONHASHSEED": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T07:13:54Z",
+  "finished_utc": "2026-12-01T07:13:55Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/display_colour/closure_synthetic.py",
+    "--out",
+    "v2/benchmark/display_colour/results_actions/m0"
+  ],
+  "python": "3.12.16",
+  "note": "PREREG_DISPLAY M0: closure of the photometric colour on synthetic SEDs; INTERPOLATION pchip and linear",
+  "input_runs": []
+}

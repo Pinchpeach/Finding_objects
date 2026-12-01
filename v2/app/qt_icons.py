@@ -85,8 +85,17 @@ def _star_path(c: QPointF, r: float, points=5, inner=0.45) -> QPolygonF:
     return poly
 
 
-def draw(p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = False) -> None:
-    """Draw the glyph for kind ``k`` centred on ``c``; ``size`` is the radius in px."""
+NO_COLOUR = QColor("#8a8f98")  # outline of an object that has no apparent colour (colour mode, 2.65.0)
+
+
+def draw(
+    p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = False, fill: QColor | None = None, no_colour: bool = False
+) -> None:
+    """Draw the glyph for kind ``k`` centred on ``c``; ``size`` is the radius in px.
+
+    ``fill`` (colour mode, 2.65.0) replaces the fill of the glyph by the object's apparent colour; the shape and the
+    outline, rays and arms that carry the class stay as they are.  ``no_colour`` draws the glyph hollow with a dashed
+    grey outline (the object has no usable colour).  Both ``None`` / ``False`` draw exactly what was drawn before."""
     p.save()
     p.setRenderHint(QPainter.Antialiasing)
     cls = k.get("cls")
@@ -100,6 +109,8 @@ def draw(p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = F
             p.drawEllipse(c, size * 0.8, size * 0.8)
         else:
             col = QColor("#b3261e") if code == "STAR:C" else QColor(STAR_COLORS.get(k.get("letter") or "", "#d8d8d8"))
+            if fill is not None:
+                col = QColor(fill)
             r = size * (1.35 if k.get("lum") in GIANT_LUM else 1.0)
             if k.get("lum") in GIANT_LUM:
                 halo = QColor(col)
@@ -107,8 +118,12 @@ def draw(p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = F
                 p.setPen(Qt.NoPen)
                 p.setBrush(halo)
                 p.drawEllipse(c, r * 1.15, r * 1.15)
-            p.setPen(QPen(OUTLINE, 1.0, Qt.DashLine if k.get("halo") else Qt.SolidLine))
-            p.setBrush(col)
+            if no_colour:
+                p.setPen(QPen(NO_COLOUR, 1.1, Qt.DashLine))
+                p.setBrush(Qt.NoBrush)
+            else:
+                p.setPen(QPen(OUTLINE, 1.0, Qt.DashLine if k.get("halo") else Qt.SolidLine))
+                p.setBrush(col)
             p.drawPolygon(_star_path(c, r))
             if k.get("binary"):  # unresolved companion
                 p.setPen(QPen(OUTLINE, 0.8))
@@ -135,10 +150,14 @@ def draw(p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = F
         p.rotate(-30)
         sz = size * (0.7 if k.get("dwarf") else 1.0)
         rx, ry = sz * 1.25, sz * (0.55 if disk else 0.8)
-        fill = QColor(col)
-        fill.setAlpha(170)
-        p.setPen(QPen(col.darker(150), 1.0))
-        p.setBrush(fill)
+        body = QColor(fill) if fill is not None else QColor(col)
+        body.setAlpha(170)
+        if no_colour:
+            p.setPen(QPen(NO_COLOUR, 1.1, Qt.DashLine))
+            p.setBrush(Qt.NoBrush)
+        else:
+            p.setPen(QPen(col.darker(150), 1.0))
+            p.setBrush(body)
         p.drawEllipse(QPointF(0, 0), rx, ry)
         if disk:  # two spiral arms
             p.setPen(QPen(QColor("white"), 1.1))
@@ -181,8 +200,12 @@ def draw(p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = F
         diamond = QPolygonF(
             [QPointF(c.x(), c.y() - r), QPointF(c.x() + r, c.y()), QPointF(c.x(), c.y() + r), QPointF(c.x() - r, c.y())]
         )
-        p.setPen(QPen(col.darker(140), 1.0))
-        p.setBrush(col)
+        if no_colour:
+            p.setPen(QPen(NO_COLOUR, 1.1, Qt.DashLine))
+            p.setBrush(Qt.NoBrush)
+        else:
+            p.setPen(QPen(col.darker(140), 1.0))
+            p.setBrush(QColor(fill) if fill is not None else col)
         p.drawPolygon(diamond)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor("white"))
@@ -194,8 +217,8 @@ def draw(p: QPainter, k: dict, c: QPointF, size: float = 9.0, selected: bool = F
             p.drawLine(QPointF(bx - 3, by + 3), QPointF(bx + 3, by - 3))
     else:
         col = QColor(UNKNOWN_COLOR)
-        p.setPen(QPen(col, 1.2))
-        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(col, 1.2, Qt.DashLine if no_colour else Qt.SolidLine))
+        p.setBrush(QColor(fill) if fill is not None and not no_colour else Qt.NoBrush)
         p.drawEllipse(c, size * 0.45, size * 0.45)
     if selected:
         p.resetTransform()

@@ -1,0 +1,8 @@
+cls,interpolation,n,n_excluded,median,p16,p84,p90,share_le_2p3,note
+STAR,pchip,257,43.0,2.786,1.195,5.986,7.45,0.424,
+STAR,linear,257,43.0,2.986,1.275,6.479,8.099,0.401,
+STAR,control: GSP-Phot Teff black body,185,,6.201,3.125,9.312,10.144,0.108,pchip on the same 185 stars: median 2.42
+GALAXY,pchip,89,11.0,9.592,4.921,13.873,14.951,0.056,
+GALAXY,linear,89,11.0,10.564,5.598,15.898,17.152,0.045,
+QSO,pchip,81,19.0,6.665,3.66,12.104,13.295,0.074,
+QSO,linear,81,19.0,6.616,3.439,11.442,14.228,0.099,

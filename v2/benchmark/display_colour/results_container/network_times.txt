@@ -1,0 +1,10 @@
+M1 start 2026-12-01T05:33:05Z
+M1 end 2026-12-01T06:00:20Z (exit 0)
+M3 start 2026-12-01T06:00:20Z
+M3 end 2026-12-01T06:07:29Z (exit 0)
+M4 start 2026-12-01T06:07:29Z
+M4 end 2026-12-01T06:11:15Z (exit 1)
+ALL_DONE
+M4 second attempt start 2026-12-01T06:11:49Z (commit aec7bc8)
+exit 0
+M4 second attempt end 2026-12-01T06:24:18Z

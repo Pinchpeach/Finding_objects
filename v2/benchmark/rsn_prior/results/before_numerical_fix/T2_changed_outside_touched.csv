@@ -1,0 +1,7 @@
+variant,set,rows,touched_rows,changed_outside_touched,changed_in_touched
+rsn_flux,cal,86143,1808,0,1272
+rsn_flux,conf,167675,1790,0,1377
+rsn_limit,cal,86143,1808,0,1781
+rsn_limit,conf,167675,1790,0,1776
+rsn_post,cal,86143,1808,0,1808
+rsn_post,conf,167675,1790,0,1790

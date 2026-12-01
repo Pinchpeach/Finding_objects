@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "commit": "2712b20a72a155b91294f2651f253b8ee3a13afe",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T05:32:13Z",
+  "finished_utc": "2026-12-01T05:32:45Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/deep26/root/run_b264/deep_cosmos_1/classified_objects.csv",
+      "kind": "file",
+      "sha256": "1f49f7bdc750e83b1f0d8243bedaa65a4d91cfea74cf808ae0dc4e5470ef24f4",
+      "size": 91015325
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/speed_colour.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_results/m2",
+    "--real-glob",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/deep26/root/run_b264/*/classified_objects.csv"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DISPLAY M2: apparent_colours time and SkyMap.grab() time",
+  "extra": {
+    "cpu_count": 4
+  }
+}

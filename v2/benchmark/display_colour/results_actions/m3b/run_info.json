@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "commit": "6eeee92af455356aae22c494661d4b4d9c28b551",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_CACHE_DIR": "/home/runner/work/_temp/spectra_cache_m3b"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T08:00:51Z",
+  "finished_utc": "2026-12-01T08:02:04Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/display_colour/xp2/sample_xp2.csv",
+      "kind": "file",
+      "sha256": "1cbae4c06a1dffd30ce58ce338c041a8755ccfd905b7289eab1352986ac456f1",
+      "size": 767
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/measure_services.py",
+    "xp-sample",
+    "--out",
+    "v2/benchmark/display_colour/results_actions/m3b",
+    "--cache",
+    "/home/runner/work/_temp/spectra_cache_m3b"
+  ],
+  "python": "3.12.16",
+  "note": "PREREG_DISPLAY ADDENDUM 2, M3b: Gaia XP click path on the new sample (has_xp_sampled = 1)",
+  "input_runs": [
+    {
+      "path": "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/display_colour/xp2/sample_xp2.csv",
+      "run_info": "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/display_colour/xp2/run_info.json",
+      "via": "folder of the file",
+      "sha256": "21dafc1bc2d879b11a04fb4a78ba5d535fbc8f3a9ee1a458558bc7c1d583d69a",
+      "commit": "07dbcc07b922ca0af05e618e9d3ee4f905e1cdcf",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "sample_sha256": "1cbae4c06a1dffd30ce58ce338c041a8755ccfd905b7289eab1352986ac456f1",
+    "http_requests": 20,
+    "gaps_below_3s": 0
+  }
+}
