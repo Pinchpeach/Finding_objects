@@ -1,0 +1,22 @@
+# 목록별 천체측정 정확도와 관측 시점: `best` 출력 좌표 규칙 재설계의 근거 (과제 퍼, 2026-12-01)
+
+지시(평가 세션): 순위를 측정 오차 대신 **목록별 문서 천체측정 정확도(등급 의존, 문헌 원문)**와 **관측 시점 차이**로 정한다. 아래는 서브에이전트가 가져온 **원 문서의 짧은 인용**(ar5iv HTML, IRSA 문서, LS 문서 페이지)이다. **✔원문** = 페이지 본문의 문장을 그대로 읽었다; **요약** = 가져온 도구가 긴 페이지의 뒷부분을 모형 요약으로 돌려줘서 원문 문장을 확인하지 못했다; **미확인** = 찾지 못했다. 어느 쪽이든 규칙의 숫자는 사전 등록(`PREREG_BEST_POSITION_2026-12-01.md`)에 따로 고정한다.
+
+## 1. 목록별 (✔원문 / 요약 / 미확인)
+| 목록 | 정확도 (원 문서의 문장) | 시점 | 이 연구가 쓰는 값과 한계 |
+|---|---|---|---|
+| **Gaia DR3** (Lindegren+2021, Brown+2021) | ✔초록: "median uncertainty in parallax and annual proper motion is 0.02–0.03 mas at magnitude G=9 to 14", "around 0.5 mas at G=20". **요약**(Brown Table 3): 위치 0.01–0.02 mas(G<15), 0.05(G=17), 0.4(G=20), 1.0 mas(G=21); 고유운동 0.02–0.03, 0.07, 0.5, 1.4 mas/yr; 계통 오차 < 0.05 mas. | ✔"positions at epoch J2016.0"; 2변수 해(위치만, 고유운동 없음) 3.44억 개, 대부분 어두움 | 모든 다른 목록보다 두 자릿수 이상 정밀하다(mas 대 수십–수백 mas). 표의 값은 요약 경유라 **원문 문장은 미확인** |
+| **2MASS PSC** (IRSA 설명서) | ✔"are accurate to 70-80 mas over the magnitude range of 9 < Ks < 14 mag"; ✔"The astrometric accuracy of brighter sources is approximately 120 mas."; ✔"Fainter sources have astrometric accuracies that decrease monotonically with decreasing source brightness."; ✔반복성 "40-50 mas on both axes"; ✔`err_maj`: "Semi-major axis length of the one sigma position uncertainty ellipse" | ✔북쪽 1997-06–2000-12, 남쪽 1998-03–2001-02; "essentially a single-epoch survey"; 위치는 "J2000 ... with respect to the ICRS" (**관측 시점 자체는 문서에 한 해로 적혀 있지 않다**; Stage 1은 2000.0을 쓴다) | 밝은 쪽 바닥 0.075–0.12″; 어두운 쪽 숫자 없음(`err_maj`가 형식 오차) |
+| **AllWISE** (IRSA 설명서; Wright+2010) | ✔"The latter has an accuracy of ~ 0.1″ (1-σ per axis) for high S/N sources over the sky"; ✔"accurate to ~50 mas radially with respect to those of the quasars that define the ICRF"; ✔"AllWISE position accuracy gradually decreases with decreasing source brightness."; ✔퀘이사 잔차 σ ≈ 90 mas; ✔Wright+2010 §3: "At lower SNRs, an additional error of about FWHM/(2 SNR) must be added in quadrature."(**WISE 자료에 대한 경험 규칙**이고 FWHM 6″, SNR 20 예시: 0.15″) | ✔"computed for epoch MJD=55400.0 (UTC 2010.5589)" | 바닥 0.1″; 어두운 쪽은 위 FWHM/(2 SNR) 항; 적색 천체는 ecliptic 방향으로 최대 70 mas 어긋날 수 있다(✔) |
+| **Pan-STARRS1** (Magnier+2020, Flewelling+2020) | ✔"The Pan-STARRS Data Release 2 (DR2) astrometry is tied to the Gaia DR1 release."; ✔§7.1.3 "median per-measurement error floor of ∼22 mas" (밝은 별, 15<i<17); ✔§7.3 PS1–Gaia 표준편차 (4,3) mas; ✔Table 22 `raMeanErr`: "Right ascension standard deviation from single epoch detections." (**오차가 아니라 흩어짐**) | ✔평균 시점은 행마다 `epochMean`; 문서: "PS1 epoch (∼2012)" | 바닥 0.022″; 등급 의존 숫자는 **미확인**(데이터베이스 논문에 없다) |
+| **Legacy Surveys DR10** (문서 페이지; Dey+2019) | ✔"Starting with DR8, astrometry is tied entirely to Gaia Data Release 2."; ✔"Astrometric residuals are typically smaller than ±0.03″."; ✔Dey+2019 §7.1 "MzLS and DECaLS have rms scatters of ≈20 mas"; ✔"affect the astrometric accuracy on individual CCDs at the level of ≈10-30 mas" | ✔Gaia 기준 시점 2015.0 ("an epoch of 2015.0"); `ref_epoch` 정의는 **미확인** | 바닥 0.02–0.03″; 등급 의존 **미확인**; `ra_ivar`·`dec_ivar` 정의 페이지는 읽지 못했다 |
+| **SDSS** (Pier+2003) | ✔"45 milliarcseconds (mas) rms per coordinate"(r≲20, UCAC 기준), "75 mas rms when reduced against Tycho-2", 계통 20–30 mas; ✔§6.3 "The rms errors increase from about 40 mas at r∼20 to about 100 mas at the survey limit of r∼22." | 계통의 시점 **미확인**; DR9 이후 Gaia/UCAC 재보정은 **미확인** | 등급 의존이 **문서에 있는** 유일한 목록: 0.045″(r ≤ 20) → 0.100″(r = 22) |
+| **GALEX** (Morrissey+2007) | ✔"Astrometric precision is of order 0.5″ RMS in both bands."; ✔"0.49″ RMS in the NUV and 0.59″ RMS in the FUV" (S/N ≥ 10) | 2003–(약 4년) | 바닥 0.5″; 등급 의존 **미확인** |
+
+## 2. 문서가 말해 주는 것과 말해 주지 않는 것
+* 등급(S/N) 의존 숫자가 문서에 있는 목록은 **SDSS와 2MASS(밝은 쪽 두 구간)**뿐이다. PS1·LS·AllWISE의 어두운 쪽은 "나빠진다"만 있고 숫자가 없다. 그래서 어두운 쪽을 문서의 바닥만으로는 모형화할 수 없다: 이 연구는 **사전에 선언한 모형 선택**으로 광자 잡음 항 `FWHM/(2 S/N)`을 후보에 넣는다(근거: Wright+2010 §3의 WISE 문장 ✔원문; 다른 목록에 같은 꼴을 쓰는 것은 **문헌이 증명한 법칙이 아니라 표준 중심 결정 오차의 꼴이라는 가정**이다; Condon 1997과 King 1983은 원문에 닿지 못했다).
+* PS1의 `raMeanErr`는 문서가 "단일 에포크 검출의 표준편차"로 정의한다: 오차(평균의 오차)가 아니라 흩어짐이다. 지금 코드가 이것을 위치 오차로 쓰는 것이 과제 버·저에서 PS1 바닥 0.6″가 필요했던 원인이다.
+* **시점**: 2MASS ≈ 2000, PS1 ≈ 2012–2014, AllWISE 2010.56, LS ≈ 2015(Gaia 기준), Gaia 2016.0, GALEX 2003–2007. 옛 시점 목록(2MASS, AllWISE)의 위치는 고유운동이 있는 별에서 Gaia 2016.0 위치와 최대 `|μ| × Δt`만큼 어긋난다(2MASS Δt ≈ 16 yr; μ = 100 mas/yr이면 1.6″).
+
+## 3. 이 노트가 정하지 않는 것
+규칙의 숫자(바닥, `σ_μ`, 보정에서 고르는 값)는 사전 등록 ADDENDUM 1에 둔다. 이 노트의 값은 **근거**이고, 측정이 아니다.
