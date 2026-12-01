@@ -64,3 +64,8 @@ P1 ✓ (비 0.108) · P2 ✓ (−0.02) · P3 ✓ (선택 + 버리기 2.34 대 0.
 * 처음 분할 전에 **전체 표본의 기술 통계를 봤다**(사전 등록 §0): 정책 족(scale·cap)을 고른 것에는 확인 반쪽의 정보도 일부 들어갔다. 선택된 상수(0.78, 2.0)와 판정은 보정 반쪽의 규칙으로 정했다.
 * "버리기"가 정직하게 드러내는 이점(기본에서 `not dereddened` 표시)은 지표에 넣지 않았다. 큰 소광에서 어떤 값을 쓰든 부정확하다는 사실은 남는다: 선택 정책에서도 거리 없는 저위도 별의 34 %가 0.3 mag 넘게 틀린다(`share_gt_0p3` 0.344).
 * 외부은하 쪽 `_ebv` 경로(NUV−r, u−r 등)는 바꾸지 않았다.
+
+## 병합 검토에서 고친 것 (Codex, 2.64.3)
+- **`sequence`가 버린 SFD 보정을 등급에도 버린다**: 첫 판은 `sequence`가 색 보정을 버려도(`_bprp0` → 관측 색, `not dereddened`) `_ag`가 같은 SFD 소광을 등급에서 뺐다. 그래서 `cmd_position`이 보정 안 된 색과 보정된 절대등급을 짝지어 왜성을 거성으로 만들 수 있었다(검토의 예: 5 kpc, BP−RP 1, `std_ebv` 10 → 주계열 위 6.09 mag, III; 고친 뒤 0.61 mag, V). 한 판정(`subclass._sequence_rejects_sfd`)을 색과 등급이 함께 쓰게 고쳤다(시험 `test_sequence_drops_the_sfd_correction_for_the_magnitude_too`, 고치기 전 실패). 토큰이 비면 영향 없다.
+- **이 폴더의 결과에 미치는 영향**: `evaluate_policies.py`는 색(E(BP−RP))만 쓰므로 영향 없다. `evaluate_teff_colour.py`(확인 반쪽, 세 정책)를 고친 코드로 다시 돌린 `conf/teff/teff_colour_by_policy.csv`와 행별 파일은 커밋된 것과 바이트 단위로 같다. 은하면 영역 표(`conf/plane_field_dust_guard.csv`)는 만든 도구가 커밋되지 않았고 원자료도 다르다. 그래서 로컬 저장 원자료(실사용 은하면 1′, IRSA 값 2.1167을 넣음)로 다섯 구성을 고치기 전·후 코드로 돌려 짝지어 비교했다. 천체 719개의 1차 클래스·하위 분류·규칙·물리 상태가 모두 같았다(거부된 별에 쓸 만한 시차가 없어 CMD 경로를 타지 않음).
+- **입력 해시**: `conf/teff/run_info.json` 등이 적은 `apogee_spec_reddening.csv.gz`의 SHA-256(ff468d…)은 첫 커밋 판의 것이다. 지금 커밋된 판(002f36…)과 압축을 푼 내용은 같고 gzip 머리의 시각만 다르다(위 다시 돌린 결과가 같은 이유).

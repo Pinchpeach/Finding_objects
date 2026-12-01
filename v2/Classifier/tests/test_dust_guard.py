@@ -67,3 +67,23 @@ def test_sequence_drops_a_correction_that_leaves_the_stellar_sequence(monkeypatc
 def test_the_constants_are_the_ones_chosen_on_the_calibration_half():
     sel = json.loads((V2 / "benchmark" / "dust_guard" / "results" / "cal" / "selected.json").read_text())
     assert SC.DUST_SCALE == sel["scale"] and SC.DUST_CAP == sel["cap"] and sel["b0"] == 0.0  # the drop of a star without a distance was not chosen (rule S3)
+
+
+def test_sequence_drops_the_sfd_correction_for_the_magnitude_too(monkeypatch):
+    """Codex review of 2.64.3: where ``sequence`` drops the SFD correction of the colour, ``_ag`` must drop it as well, or ``cmd_position`` pairs an uncorrected colour with
+    a corrected absolute magnitude (the example of the review: 5 kpc star, BP-RP 1, std_ebv 10 -> 6.09 mag above the main sequence, class III, instead of 0.61, class V)."""
+    far = {"ra": 283.789, "dec": -2.112, "std_ebv": 10.0, "gaia_dr3__bp_rp": 1.0, "gaia_dr3__phot_g_mean_mag": 18.5,
+           "gaia_dr3__parallax": 0.2, "gaia_dr3__parallax_error": 0.01}  # fmt: skip
+    assert SC._ag(far) > 5.0 and SC._bprp0(far)[1].startswith("SFD")  # empty: the old behaviour (colour and magnitude both corrected)
+    monkeypatch.setenv("V2_DUST_GUARD", "scale,cap,sequence")
+    assert SC._bprp0(far) == (1.0, "not dereddened")
+    assert SC._ag(far) == 0.0
+    mg, dm, bprp0 = SC.cmd_position(far)
+    assert bprp0 == 1.0 and dm == pytest.approx(-0.61, abs=0.02)  # 0.61 mag above (brighter than) the dwarf sequence
+    assert SC.star_luminosity_class(far)[0] == "V"
+    # a colour from GSP-Phot is not the SFD colour: the guard does not touch the magnitude then
+    gsp = {**far, "gaia_dr3__ebpminrp_gspphot": 0.3}
+    assert SC._ag(gsp) > 0.0
+    # where the corrected colour stays on the sequence, both keep the correction
+    ok = {**far, "std_ebv": 0.2}
+    assert SC._ag(ok) > 0.0 and SC._bprp0(ok)[1].startswith("SFD")

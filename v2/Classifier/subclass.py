@@ -364,13 +364,25 @@ def _sfd_ebv_in_front(row):
     return e
 
 
+def _sequence_rejects_sfd(row, ebv) -> bool:
+    """``V2_DUST_GUARD=sequence``: the SFD correction ``ebv`` would take the Gaia (BP-RP)0 out of the stellar sequence, so it is dropped.  One decision for the colour
+    (``_bprp0``) and the magnitude (``_ag``): dropping it for the colour only would pair an uncorrected colour with a corrected absolute magnitude in ``cmd_position``
+    and could make a giant of a dwarf (Codex review of 2.64.3).  Only where the colour itself would come from SFD (no GSP-Phot E(BP-RP)) and a colour exists."""
+    if ebv is None or "sequence" not in _dust_guard():
+        return False
+    bprp = _num(row, "gaia_dr3__bp_rp", "bp_rp")
+    if bprp is None or _num(row, "gaia_dr3__ebpminrp_gspphot", "ebpminrp_gspphot") is not None:
+        return False
+    return not BPRP_SEQ_MIN <= bprp - E_BPRP_PER_EBV * ebv <= BPRP_SEQ_MAX
+
+
 def _ag(row):
-    """A_G: GSP-Phot, else the SFD column in front of the star x 2.74 (one fallback for all callers)."""
+    """A_G: GSP-Phot, else the SFD column in front of the star x 2.74 (one fallback for all callers); 0 where ``V2_DUST_GUARD=sequence`` drops that SFD correction."""
     ag = _num(row, "gaia_dr3__ag_gspphot", "ag_gspphot")
     if ag is not None:
         return ag
     ebv = _sfd_ebv_in_front(row)
-    return A_G_PER_EBV * ebv if ebv is not None else 0.0
+    return A_G_PER_EBV * ebv if ebv is not None and not _sequence_rejects_sfd(row, ebv) else 0.0
 
 
 def _result(subclass, code, conf, rule, basis, **extra):
@@ -400,10 +412,9 @@ def _bprp0(row):
         return bprp - e, "Gaia GSP-Phot E(BP-RP)"
     ebv = _sfd_ebv_in_front(row)
     if ebv is not None:
-        out = bprp - E_BPRP_PER_EBV * ebv
-        if "sequence" in _dust_guard() and not BPRP_SEQ_MIN <= out <= BPRP_SEQ_MAX:
-            return bprp, "not dereddened"  # the correction would leave the stellar sequence (V2_DUST_GUARD=sequence)
-        return out, "SFD E(B-V) x 1.339 (part in front of the star)"
+        if _sequence_rejects_sfd(row, ebv):
+            return bprp, "not dereddened"  # the correction would leave the stellar sequence (V2_DUST_GUARD=sequence; _ag drops it too)
+        return bprp - E_BPRP_PER_EBV * ebv, "SFD E(B-V) x 1.339 (part in front of the star)"
     return bprp, "not dereddened"
 
 
