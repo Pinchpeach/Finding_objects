@@ -321,9 +321,47 @@ def dust_fraction_in_front(d_pc, lon_deg, b_deg):
     return math.tanh(d_pc / lam) / math.tanh(path / lam)
 
 
+# Protections of the SFD column of a STAR (task "mo", 2026-12-01; ``V2_DUST_GUARD``, comma list, empty = the behaviour above).  Measured on the APOGEE stars against their spectroscopic
+# reddening (``benchmark/dust_guard/``): the column of SFD98 is about 1/0.78 times the reddening of the distant stars at moderate E(B-V) and saturates above E(B-V) ~ 1.5-2, and the full
+# column of a star without a distance (parallax S/N < 5) is wrong by > 1 mag in E(BP-RP) at low latitude.
+#   scale        multiply the SFD E(B-V) by DUST_SCALE (the median E_spec(B-V) / E_SFD of the distant stars at |b| >= 10 deg, nearest grid value)
+#   cap          E(B-V) in front of the star at most DUST_CAP
+#   nodist_lowb  a star without a parallax of S/N >= 5 at |b| < DUST_NODIST_B0 gets no correction (``not dereddened``; measured WORSE than scale + cap: kept for the comparison)
+#   sequence     a correction that takes (BP-RP)0 out of the stellar sequence (+-0.15 mag of ``sequence()``) is dropped (``not dereddened``)
+DUST_GUARD_TOKENS = ("scale", "cap", "nodist_lowb", "sequence")
+DUST_SCALE = 0.78
+DUST_CAP = 2.0
+DUST_NODIST_B0 = 5.0
+BPRP_SEQ_MIN, BPRP_SEQ_MAX = -0.12 - 0.15, 5.1 + 0.15  # the range of sequence()["Bp-Rp"] and the tolerance of ``_nearest``
+
+
+def _dust_guard() -> frozenset:
+    import os
+
+    got = frozenset(t.strip() for t in os.environ.get("V2_DUST_GUARD", "").split(",") if t.strip())
+    bad = got - set(DUST_GUARD_TOKENS)
+    if bad:
+        raise ValueError(f"V2_DUST_GUARD: unknown {sorted(bad)}; known: {list(DUST_GUARD_TOKENS)}")
+    return got
+
+
 def _sfd_ebv_in_front(row):
     ebv = _ebv(row)
-    return None if ebv is None else ebv * _dust_fraction(row)
+    if ebv is None:
+        return None
+    guard = _dust_guard()
+    if not guard:
+        return ebv * _dust_fraction(row)
+    if "nodist_lowb" in guard and _parallax(row) is None:
+        lb = _galactic_lb(row)
+        if lb is not None and abs(lb[1]) < DUST_NODIST_B0:
+            return None
+    e = ebv * _dust_fraction(row)
+    if "scale" in guard:
+        e *= DUST_SCALE
+    if "cap" in guard:
+        e = min(e, DUST_CAP)
+    return e
 
 
 def _ag(row):
@@ -362,7 +400,10 @@ def _bprp0(row):
         return bprp - e, "Gaia GSP-Phot E(BP-RP)"
     ebv = _sfd_ebv_in_front(row)
     if ebv is not None:
-        return bprp - E_BPRP_PER_EBV * ebv, "SFD E(B-V) x 1.339 (part in front of the star)"
+        out = bprp - E_BPRP_PER_EBV * ebv
+        if "sequence" in _dust_guard() and not BPRP_SEQ_MIN <= out <= BPRP_SEQ_MAX:
+            return bprp, "not dereddened"  # the correction would leave the stellar sequence (V2_DUST_GUARD=sequence)
+        return out, "SFD E(B-V) x 1.339 (part in front of the star)"
     return bprp, "not dereddened"
 
 

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "commit": "50e40ab54aff5e1ac7c972f6624e7eca1bdf75b2",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 5,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:56:02Z",
+  "finished_utc": "2026-12-01T02:56:03Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../giants/calibration/apogee.csv.gz",
+      "kind": "file",
+      "sha256": "25bb197cdf2e151ce4333eb3fe9c3590d19eb499aa8b2389fb4eca9840dd72aa",
+      "size": 479241
+    },
+    {
+      "path": "../giants/calibration/apogee_sfd_ebv.csv.gz",
+      "kind": "file",
+      "sha256": "7ffda01a17d615f445c0ba303c0ca41f95d23a08a22ca719d12170e7762046df",
+      "size": 79835
+    }
+  ],
+  "argv": [
+    "build_spec_reddening.py",
+    "--giants",
+    "../giants/calibration",
+    "--out",
+    "results/apogee_spec_reddening.csv.gz"
+  ],
+  "python": "3.13.18",
+  "note": "task mo: spectroscopic reddening of the APOGEE calibration stars; intrinsic-colour fit {'n': 1217, 'cv_rms': 0.03905331470330256, 'cv_mad': 0.025582462602579643}"
+}
