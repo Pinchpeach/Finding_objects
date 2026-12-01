@@ -1,0 +1,9 @@
+    variant slice_kind slice  objects   median      p90     p99  beyond_0.3_pct  beyond_0.5_pct  beyond_0.7_pct  beyond_1.0_pct
+       base        all   all   136820 0.072253 0.288875 1.48528            9.49            4.51            2.78            1.94
+bundle_2_64        all   all   136039 0.072101 0.288587 1.48830            9.47            4.52            2.79            1.95
+    variant reference  paired_sources  median_diff  mean_diff  worse_gt_0p1  better_gt_0p1  crossed_out_of_0p5  crossed_into_0p5                                worse_anchor_transitions             better_anchor_transitions
+bundle_2_64      base          133627          0.0       -0.0             2             11                   0                 3 VLASS->AllWISE: 1; VLASS->Pan-STARRS1 DR2 MeanObject: 1 VLASS->Pan-STARRS1 DR2 MeanObject: 11
+     design slice_kind slice  objects   median      p90      p99  beyond_0.3_pct  beyond_0.5_pct  beyond_0.7_pct  beyond_1.0_pct
+     anchor        all   all   136820 0.072253 0.288875 1.485280            9.49            4.51            2.78            1.94
+best_member        all   all   136820 0.070310 0.258235 1.196357            7.89            3.16            1.72            1.24
+   ivw_mean        all   all   136820 0.071550 0.263190 1.049151            8.15            3.28            1.63            1.05

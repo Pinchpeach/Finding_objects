@@ -1,0 +1,132 @@
+== type1_loss_by_r
+           variant               truth     r   n  qso_base  qso_variant  lost  lost_frac  lost_lo  lost_hi  recall_base  recall_variant
+       bundle_2_64               type1   <20  16        15           15     0        0.0     -0.0   0.2039       0.9375          0.9375
+       bundle_2_64               type1 20-21  48        41           41     0        0.0      0.0   0.0857       0.8542          0.8542
+       bundle_2_64               type1 21-22  59        41           41     0        0.0      0.0   0.0857       0.6949          0.6949
+       bundle_2_64               type1 22-23  78        22           22     0        0.0      0.0   0.1487       0.2821          0.2821
+       bundle_2_64               type1 23-24  61         4            4     0        0.0      0.0   0.4899       0.0656          0.0656
+       bundle_2_64               type1  >=24  54         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+       bundle_2_64               type1   all 327       123          124     0        0.0      0.0   0.0303       0.3761          0.3792
+       bundle_2_64 type1_spectroscopic   <20  15        14           14     0        0.0      0.0   0.2153       0.9333          0.9333
+       bundle_2_64 type1_spectroscopic 20-21  44        38           38     0        0.0      0.0   0.0918       0.8636          0.8636
+       bundle_2_64 type1_spectroscopic 21-22  54        37           37     0        0.0      0.0   0.0941       0.6852          0.6852
+       bundle_2_64 type1_spectroscopic 22-23  58        14           14     0        0.0      0.0   0.2153       0.2414          0.2414
+       bundle_2_64 type1_spectroscopic 23-24  37         4            4     0        0.0      0.0   0.4899       0.1081          0.1081
+       bundle_2_64 type1_spectroscopic  >=24  22         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+       bundle_2_64 type1_spectroscopic   all 231       107          108     0        0.0      0.0   0.0347       0.4632          0.4675
+bundle_2_64_alllat               type1   <20  16        15           15     0        0.0     -0.0   0.2039       0.9375          0.9375
+bundle_2_64_alllat               type1 20-21  48        41           41     0        0.0      0.0   0.0857       0.8542          0.8542
+bundle_2_64_alllat               type1 21-22  59        41           41     0        0.0      0.0   0.0857       0.6949          0.6949
+bundle_2_64_alllat               type1 22-23  78        22           22     0        0.0      0.0   0.1487       0.2821          0.2821
+bundle_2_64_alllat               type1 23-24  61         4            4     0        0.0      0.0   0.4899       0.0656          0.0656
+bundle_2_64_alllat               type1  >=24  54         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+bundle_2_64_alllat               type1   all 327       123          124     0        0.0      0.0   0.0303       0.3761          0.3792
+bundle_2_64_alllat type1_spectroscopic   <20  15        14           14     0        0.0      0.0   0.2153       0.9333          0.9333
+bundle_2_64_alllat type1_spectroscopic 20-21  44        38           38     0        0.0      0.0   0.0918       0.8636          0.8636
+bundle_2_64_alllat type1_spectroscopic 21-22  54        37           37     0        0.0      0.0   0.0941       0.6852          0.6852
+bundle_2_64_alllat type1_spectroscopic 22-23  58        14           14     0        0.0      0.0   0.2153       0.2414          0.2414
+bundle_2_64_alllat type1_spectroscopic 23-24  37         4            4     0        0.0      0.0   0.4899       0.1081          0.1081
+bundle_2_64_alllat type1_spectroscopic  >=24  22         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+bundle_2_64_alllat type1_spectroscopic   all 231       107          108     0        0.0      0.0   0.0347       0.4632          0.4675
+        fixed_only               type1   <20  16        15           15     0        0.0     -0.0   0.2039       0.9375          0.9375
+        fixed_only               type1 20-21  48        41           41     0        0.0      0.0   0.0857       0.8542          0.8542
+        fixed_only               type1 21-22  59        41           41     0        0.0      0.0   0.0857       0.6949          0.6949
+        fixed_only               type1 22-23  78        22           22     0        0.0      0.0   0.1487       0.2821          0.2821
+        fixed_only               type1 23-24  61         4            4     0        0.0      0.0   0.4899       0.0656          0.0656
+        fixed_only               type1  >=24  54         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+        fixed_only               type1   all 327       123          123     0        0.0      0.0   0.0303       0.3761          0.3761
+        fixed_only type1_spectroscopic   <20  15        14           14     0        0.0      0.0   0.2153       0.9333          0.9333
+        fixed_only type1_spectroscopic 20-21  44        38           38     0        0.0      0.0   0.0918       0.8636          0.8636
+        fixed_only type1_spectroscopic 21-22  54        37           37     0        0.0      0.0   0.0941       0.6852          0.6852
+        fixed_only type1_spectroscopic 22-23  58        14           14     0        0.0      0.0   0.2153       0.2414          0.2414
+        fixed_only type1_spectroscopic 23-24  37         4            4     0        0.0      0.0   0.4899       0.1081          0.1081
+        fixed_only type1_spectroscopic  >=24  22         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+        fixed_only type1_spectroscopic   all 231       107          107     0        0.0      0.0   0.0347       0.4632          0.4632
+      same_nearest               type1   <20  16        15           15     0        0.0     -0.0   0.2039       0.9375          0.9375
+      same_nearest               type1 20-21  48        41           41     0        0.0      0.0   0.0857       0.8542          0.8542
+      same_nearest               type1 21-22  59        41           41     0        0.0      0.0   0.0857       0.6949          0.6949
+      same_nearest               type1 22-23  78        22           22     0        0.0      0.0   0.1487       0.2821          0.2821
+      same_nearest               type1 23-24  61         4            4     0        0.0      0.0   0.4899       0.0656          0.0656
+      same_nearest               type1  >=24  54         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+      same_nearest               type1   all 327       123          124     0        0.0      0.0   0.0303       0.3761          0.3792
+      same_nearest type1_spectroscopic   <20  15        14           14     0        0.0      0.0   0.2153       0.9333          0.9333
+      same_nearest type1_spectroscopic 20-21  44        38           38     0        0.0      0.0   0.0918       0.8636          0.8636
+      same_nearest type1_spectroscopic 21-22  54        37           37     0        0.0      0.0   0.0941       0.6852          0.6852
+      same_nearest type1_spectroscopic 22-23  58        14           14     0        0.0      0.0   0.2153       0.2414          0.2414
+      same_nearest type1_spectroscopic 23-24  37         4            4     0        0.0      0.0   0.4899       0.1081          0.1081
+      same_nearest type1_spectroscopic  >=24  22         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+      same_nearest type1_spectroscopic   all 231       107          108     0        0.0      0.0   0.0347       0.4632          0.4675
+  surveys2_litkeep               type1   <20  16        15           15     0        0.0     -0.0   0.2039       0.9375          0.9375
+  surveys2_litkeep               type1 20-21  48        41           41     0        0.0      0.0   0.0857       0.8542          0.8542
+  surveys2_litkeep               type1 21-22  59        41           41     0        0.0      0.0   0.0857       0.6949          0.6949
+  surveys2_litkeep               type1 22-23  78        22           22     0        0.0      0.0   0.1487       0.2821          0.2821
+  surveys2_litkeep               type1 23-24  61         4            4     0        0.0      0.0   0.4899       0.0656          0.0656
+  surveys2_litkeep               type1  >=24  54         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+  surveys2_litkeep               type1   all 327       123          123     0        0.0      0.0   0.0303       0.3761          0.3761
+  surveys2_litkeep type1_spectroscopic   <20  15        14           14     0        0.0      0.0   0.2153       0.9333          0.9333
+  surveys2_litkeep type1_spectroscopic 20-21  44        38           38     0        0.0      0.0   0.0918       0.8636          0.8636
+  surveys2_litkeep type1_spectroscopic 21-22  54        37           37     0        0.0      0.0   0.0941       0.6852          0.6852
+  surveys2_litkeep type1_spectroscopic 22-23  58        14           14     0        0.0      0.0   0.2153       0.2414          0.2414
+  surveys2_litkeep type1_spectroscopic 23-24  37         4            4     0        0.0      0.0   0.4899       0.1081          0.1081
+  surveys2_litkeep type1_spectroscopic  >=24  22         0            0     0        NaN      NaN      NaN       0.0000          0.0000
+  surveys2_litkeep type1_spectroscopic   all 231       107          107     0        0.0      0.0   0.0347       0.4632          0.4632
+== type1_loss_by_surveys
+           variant surveys  n_type1  qso_base  lost  lost_frac  lost_lo  lost_hi
+       bundle_2_64       1       28         0     0        NaN      NaN      NaN
+       bundle_2_64       2       62         0     0        NaN      NaN      NaN
+       bundle_2_64       3       46         4     0        0.0      0.0   0.4899
+       bundle_2_64      4+      191       119     0        0.0      0.0   0.0313
+bundle_2_64_alllat       1       28         0     0        NaN      NaN      NaN
+bundle_2_64_alllat       2       62         0     0        NaN      NaN      NaN
+bundle_2_64_alllat       3       46         4     0        0.0      0.0   0.4899
+bundle_2_64_alllat      4+      191       119     0        0.0      0.0   0.0313
+        fixed_only       1       28         0     0        NaN      NaN      NaN
+        fixed_only       2       62         0     0        NaN      NaN      NaN
+        fixed_only       3       46         4     0        0.0      0.0   0.4899
+        fixed_only      4+      191       119     0        0.0      0.0   0.0313
+      same_nearest       1       28         0     0        NaN      NaN      NaN
+      same_nearest       2       62         0     0        NaN      NaN      NaN
+      same_nearest       3       46         4     0        0.0      0.0   0.4899
+      same_nearest      4+      191       119     0        0.0      0.0   0.0313
+  surveys2_litkeep       1       28         0     0        NaN      NaN      NaN
+  surveys2_litkeep       2       62         0     0        NaN      NaN      NaN
+  surveys2_litkeep       3       46         4     0        0.0      0.0   0.4899
+  surveys2_litkeep      4+      191       119     0        0.0      0.0   0.0313
+== claims
+           variant     r                          claim  n_type1  claims  type1_among_claims  purity  recall
+              base 22-24                      label QSO      139      29                  26  0.8966  0.1871
+              base 22-24         label QSO or candidate      139      79                  65  0.8228  0.4676
+              base 22-24 label QSO or candidate or held      139      79                  65  0.8228  0.4676
+              base   all                      label QSO      327     138                 123  0.8913  0.3761
+              base   all         label QSO or candidate      327     188                 162  0.8617  0.4954
+              base   all label QSO or candidate or held      327     188                 162  0.8617  0.4954
+       bundle_2_64 22-24                      label QSO      139      29                  26  0.8966  0.1871
+       bundle_2_64 22-24         label QSO or candidate      139      79                  65  0.8228  0.4676
+       bundle_2_64 22-24 label QSO or candidate or held      139      79                  65  0.8228  0.4676
+       bundle_2_64   all                      label QSO      327     138                 124  0.8986  0.3792
+       bundle_2_64   all         label QSO or candidate      327     188                 163  0.8670  0.4985
+       bundle_2_64   all label QSO or candidate or held      327     188                 163  0.8670  0.4985
+bundle_2_64_alllat 22-24                      label QSO      139      29                  26  0.8966  0.1871
+bundle_2_64_alllat 22-24         label QSO or candidate      139      79                  65  0.8228  0.4676
+bundle_2_64_alllat 22-24 label QSO or candidate or held      139      79                  65  0.8228  0.4676
+bundle_2_64_alllat   all                      label QSO      327     138                 124  0.8986  0.3792
+bundle_2_64_alllat   all         label QSO or candidate      327     188                 163  0.8670  0.4985
+bundle_2_64_alllat   all label QSO or candidate or held      327     188                 163  0.8670  0.4985
+        fixed_only 22-24                      label QSO      139      29                  26  0.8966  0.1871
+        fixed_only 22-24         label QSO or candidate      139      79                  65  0.8228  0.4676
+        fixed_only 22-24 label QSO or candidate or held      139      79                  65  0.8228  0.4676
+        fixed_only   all                      label QSO      327     138                 123  0.8913  0.3761
+        fixed_only   all         label QSO or candidate      327     188                 162  0.8617  0.4954
+        fixed_only   all label QSO or candidate or held      327     188                 162  0.8617  0.4954
+      same_nearest 22-24                      label QSO      139      29                  26  0.8966  0.1871
+      same_nearest 22-24         label QSO or candidate      139      79                  65  0.8228  0.4676
+      same_nearest 22-24 label QSO or candidate or held      139      79                  65  0.8228  0.4676
+      same_nearest   all                      label QSO      327     138                 124  0.8986  0.3792
+      same_nearest   all         label QSO or candidate      327     188                 163  0.8670  0.4985
+      same_nearest   all label QSO or candidate or held      327     188                 163  0.8670  0.4985
+  surveys2_litkeep 22-24                      label QSO      139      29                  26  0.8966  0.1871
+  surveys2_litkeep 22-24         label QSO or candidate      139      79                  65  0.8228  0.4676
+  surveys2_litkeep 22-24 label QSO or candidate or held      139      79                  65  0.8228  0.4676
+  surveys2_litkeep   all                      label QSO      327     137                 123  0.8978  0.3761
+  surveys2_litkeep   all         label QSO or candidate      327     187                 162  0.8663  0.4954
+  surveys2_litkeep   all label QSO or candidate or held      327     188                 162  0.8617  0.4954
