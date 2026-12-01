@@ -564,6 +564,8 @@ class SkyView(QWidget):
             "typical error for stars Delta E ~ 3 (barely visible), larger for M-type stars (~ 8) and galaxies (~ 10);\n"
             "measured in a cloud container against SDSS spectra. Photometry: Legacy Surveys, Pan-STARRS1, SDSS. Gaia is used only\n"
             "when the results carry its flux columns (not with the VizieR copy), so a bright, saturated star can have no colour (hollow glyph).\n"
+            "Known limit of that Gaia colour (ESA-archive results; bright saturated stars): p90 Delta E 10.5 on 121 stars, above the 10 asked for, and about 6 %\n"
+            "of Gaia colours (23 of 375 stars) are far off (median Delta E 24); to be handled in a following patch. Source: benchmark/display_colour/results_container/gaia_colour/README.md (E1, G3).\n"
             "Apparent colour (enhanced): g, r, z composite like the Legacy Surveys viewer; colours are exaggerated.\n"
             "Only the fill of the glyphs changes: the shapes still show the class."
         )
