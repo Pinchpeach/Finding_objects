@@ -1,0 +1,3 @@
+weights,n,median,p90,median_lo90,median_hi90,p90_lo90,p90_hi90
+none (as measured),257,2.786,7.45,,,,
+sdss_sky composition,257,3.161,9.644,2.7823641432495103,3.3691194624270677,7.717363186442794,12.19

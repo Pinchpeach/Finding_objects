@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "commit": "b0885d04cc0f51d0f9bb619ac2f360ad906b9d0a",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T08:49:45Z",
+  "finished_utc": "2026-12-01T08:49:49Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m1/per_object.csv",
+      "kind": "file",
+      "sha256": "1a52b5ec1cfc87375784a5c3d0c13478c7205b0f38b4d79bde07fca058952f6f",
+      "size": 50313
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/truth_data/ground_truth.csv",
+      "kind": "file",
+      "sha256": "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9",
+      "size": 1843651
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/weight_m1_by_composition.py",
+    "--out",
+    "v2/benchmark/display_colour/results_container/m1_weighted"
+  ],
+  "python": "3.13.18",
+  "note": "review session 2026-12-01 item 2: M1 R1 re-weighted to the sdss_sky composition (post hoc, no verdict changed)",
+  "input_runs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m1/per_object.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m1/run_info.json",
+      "via": "folder of the file",
+      "sha256": "38ed75eb1eeb99aabb6f26801757a0a4d701ea1748d6b2b14705916fa3a67c48",
+      "commit": "2712b20a72a155b91294f2651f253b8ee3a13afe",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "seed": 20261201,
+    "boot": 4000,
+    "line_median": 4.0,
+    "line_p90": 10.0
+  }
+}
