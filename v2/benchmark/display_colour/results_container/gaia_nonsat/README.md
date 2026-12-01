@@ -65,3 +65,6 @@
 (`run_info.json`에는 실행이 둘 들어 있다: 측정 = 커밋 `7f8cda6`, 사후 기술 `nonsat_post_hoc.py` = 커밋 `0ef66b6`; 앞의 것이 `previous`에 있다. 이후 도구의 스위치 설정을 고쳤고(결정 뒤 기본값이 바뀌어도 재현되게) 숫자는 같다.)
 
 `summary.csv`(판정), `per_star.csv`(별별 값), `composition_by_group.csv`·`composition_by_letter.csv`, `post_hoc_bins.csv`·`post_hoc_reference_280.csv`, `fetch_log.csv`, `http_requests.csv`·`http_gaps.csv`, `populations.sha256`, `run_info.json`, `run.log`.
+
+## 정답 쪽 타당성 한계 (평가 세션 09:04)
+**정답(SDSS 스펙트럼)의 타당성: 밝은 별에서는 확인하지 않았다**(평가 세션 09:04 지적). SDSS 표적 선택은 포화·누화를 피하려고 3″ 섬유 등급 g = 15, r = 15, i = 14.5에서 밝은 쪽을 잘랐고(SDSS DR2 Target Selection 문서), MaStar는 밝은 한계를 g·i = 12.7로, 나중에 11.7로 두었다(Yan et al. 2019, arXiv:1812.02745). 그래서 G ≲ 14인 별의 SDSS 스펙트럼 색을 정답으로 쓴 것은 검증되지 않았다. 이 두 근거는 평가 세션이 제시한 것이고 **이 세션에서 원문을 확인하지 못했다(미확인)**. 판정은 그대로 둔다. 이 표본: Gaia G < 14가 59개 중 14개(24 %); PSF r 등급이 있는 12개(`sdss_sky` 25개 중, 세트 B는 PSF r 열이 없다) 중 PSF r < 15는 1개. **후속 후보(기록만, 퍼 다음, 우선순위 낮음)**: "Gaia 색 재검증" — 정답으로 Gaia XP sampled 스펙트럼(G < 15, 336–1020 nm, SDSS 포화와 무관, 앱이 이미 받음)을 쓰고, 실제 280개와 같은 분포(G·BP−RP)로 층을 나눈 표본으로 재서, 통과한 범위만 다시 켠다. 어두운 쪽(G ≈ 19)은 XP continuous와 GaiaXPy가 필요하니 그때 판단한다.

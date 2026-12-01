@@ -49,3 +49,6 @@
 
 ## 파일
 `summary.csv`(판정), `per_star.csv`(별별 값), `fetch_log.csv`, `http_requests.csv`·`http_gaps.csv`, `populations.sha256`, `run_info.json`, `run.log`.
+
+## 정답 쪽 타당성 한계 (평가 세션 09:04)
+**정답(SDSS 스펙트럼)의 타당성: 밝은 별에서는 확인하지 않았다**(평가 세션 09:04 지적). SDSS 표적 선택은 포화·누화를 피하려고 3″ 섬유 등급 g = 15, r = 15, i = 14.5에서 밝은 쪽을 잘랐고(SDSS DR2 Target Selection 문서), MaStar는 밝은 한계를 g·i = 12.7로, 나중에 11.7로 두었다(Yan et al. 2019, arXiv:1812.02745). 그래서 G ≲ 14인 별의 SDSS 스펙트럼 색을 정답으로 쓴 것은 검증되지 않았다. 이 두 근거는 평가 세션이 제시한 것이고 **이 세션에서 원문을 확인하지 못했다(미확인)**. 판정은 그대로 둔다. 이 표본: Gaia G < 14가 117개 중 12개(10 %); `sdss_sky`의 PSF r 등급이 있는 106개 중 PSF r < 15(섬유 등급 한계 근처의 대용, PSF 등급이라 같지 않다)가 28개(26 %).
