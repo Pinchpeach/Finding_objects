@@ -211,7 +211,7 @@ def test_the_2_64_bundle_constants_match_what_the_code_reads():
     assert set(RI.PRE_2_64) == set(RI.BUNDLE_2_64)
 
 
-# ---------------------------------------------------------------------------------------------------------------------- 2.65.2: effective_scope and input_runs
+# ---------------------------------------------------------------------------------------------------------------------- 2.65.0: effective_scope and input_runs
 OLD_KEYS = {"schema", "commit", "branch", "dirty", "dirty_files", "env", "effective", "started_utc", "finished_utc", "status", "inputs", "argv", "python", "note"}
 
 
