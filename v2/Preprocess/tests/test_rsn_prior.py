@@ -151,3 +151,11 @@ def test_pi_qso_tables_split_the_bin_above_22_and_the_default_is_unchanged(monke
     z = pd.DataFrame({P + "flux_r": [2 * SIGMA], P + "flux_ivar_r": [1 / SIGMA**2], P + "mw_transmission_r": 1.0})  # r ~ 24.5 + : 0.1 nmgy = 25.0 mag
     pi = QO.rsn_post_pi(z)[0]
     assert 0.0003 <= pi <= 0.0011  # mass in the two faint bins, none above 24
+
+
+def test_the_cos_table_is_the_calibration_half_census():
+    c = pd.read_csv(V2 / "benchmark" / "qso_prior_bins" / "results" / "census" / "census_pooled.csv")
+    cal = c[(c.half == "cal") & (c.r_lo >= 22) & (c.r_lo <= 25)].sort_values("r_lo")
+    edges, pis = QO.PI_QSO_TABLES["cos"]
+    assert edges[:5] == QO.MAG_EDGES[:5] and pis[:4] == QO.PI_QSO[:4]  # up to r = 22 the default
+    assert list(pis[4:]) == pytest.approx(list(cal.n_type1 / cal.n_objects), rel=1e-12)

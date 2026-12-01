@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "commit": "d097005c8d21d0346505e3a7e7228e8550061d49",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [],
+    "LOWLAT_QSO": [],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:58:48Z",
+  "finished_utc": "2026-12-01T02:59:20Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+      "kind": "file",
+      "sha256": "c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100",
+      "size": 854
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/../deep26/root/run_base",
+      "kind": "directory",
+      "sha256": "3b0811535484eb4941af409c78f0389f3bc501295851de517caf0f08f19675ae",
+      "n_files": 286,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "benchmark/qso_prior_bins/census_by_field.py",
+    "--deep",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/../deep26/root",
+    "--fields-file",
+    "benchmark/deep_cosmos_confirmation/fields_all26.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ro/bo_census"
+  ],
+  "python": "3.13.18",
+  "note": "task bo: census of the deep COSMOS fields per r bin"
+}

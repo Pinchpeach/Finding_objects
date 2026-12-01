@@ -80,7 +80,11 @@ MAG_EDGES = (-np.inf, 18.0, 20.0, 21.0, 22.0, np.inf)
 PI_QSO = (0.0007, 0.0037, 0.0056, 0.0077, 0.0011)
 # V2_PI_QSO (task "bo", 2026-12-01; empty = the table above): other tables of the QSO fraction per r bin.  They split the bin r > 22 (0.0011 is the share of 24-25, 3-7 times too low at 22-24, see the
 # known inconsistency above); the values and where they come from are in ``PI_QSO_TABLES`` (filled by ``benchmark/qso_prior_bins``).
-PI_QSO_TABLES: dict = {}
+PI_QSO_TABLES: dict = {
+    # ``cos``: Chandra COSMOS Legacy type-1 AGN per detected independent object of the calibration fields (deep_cosmos_1-9; 32 / 4,686, 31 / 10,796, 24 / 20,506, 8 / 25,900 at 22-23, 23-24, 24-25, 25-26;
+    # benchmark/qso_prior_bins/results/census/census_pooled.csv): a LOWER bound (X-ray selection), used above 25 as well.  Up to r = 22 the default values.
+    "cos": ((-np.inf, 18.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, np.inf), (0.0007, 0.0037, 0.0056, 0.0077, 32 / 4686, 31 / 10796, 24 / 20506, 8 / 25900)),
+}
 MAG_COLUMNS = ("ls_r_mag", "pan_starrs1_dr2_meanobject__rMeanPSFMag", "sdss_dr18_photoobj__r", "gaia_dr3__phot_g_mean_mag")
 # V2_LS_BANDS=rchain_clean (task "do", 2026-11-30): the chain as its comment above and the documentation say.  Two faults of MAG_COLUMNS are measured in
 # benchmark/lowlat_qso/results_2026-11-30_rless_cause: (1) the raw Pan-STARRS1 column holds the missing-value code -999 for a row without an r detection, which the
