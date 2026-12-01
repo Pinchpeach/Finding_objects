@@ -114,6 +114,10 @@ jobs:
           a["k"], b["k"] = a.catalog_object_id.astype(str), b.catalog_object_id.astype(str)
           m = a.merge(b, on="k", suffixes=("_a", "_b"))
           print(f"{name}: LS rows TAP {len(a)}, fallback {len(b)}, same ls_id {len(m)}, only TAP {len(a) - len(m)}, only fallback {len(b) - len(m)}")
+          # a column on one side only (e.g. the TAP answer without the astrometric columns, desi_legacy.fetch's RuntimeError path) is reported,
+          # not skipped: the first run (46525109889) could not show why its TAP-only re-fetch of n_150p50 classified differently
+          one_sided = sorted(set(cur.columns) ^ set(fb.columns))
+          print(f"   columns on one side only: {one_sided or 'none'}; TAP astrometry status: {sorted(set(cur.get('legacy_astrometry_query_status', pd.Series(dtype=str)).dropna().astype(str))) or ['complete']}")
           for c in dl.TAP_COLUMNS:
               if c in ("ls_id", "type") or f"{c}_a" not in m:
                   continue

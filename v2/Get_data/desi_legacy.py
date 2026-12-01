@@ -39,7 +39,7 @@ None of these columns enters the LS-GBM features (Preprocess/ls_gbm.py); the i b
 i magnitude (subclass.qso_i_mag).  The DR9 North rows of a fallback get NaN i-band columns (DR9 North has no i band)
 and ``legacy_query_status`` = NORTH_FALLBACK_STATUS.  Before this, a Data Lab outage left a northern field without
 Legacy Surveys photometry (the field validation at RA 245, Dec 43 on 2026-11-30); the classification change the
-fallback brings is measured in v2_ls_north_fallback_compare.yml (WORK_REPORT_2026-11-30_lsnorth.md).
+fallback brings is measured in v2_ls_north_fallback_compare.yml (WORK_REPORT_2026-12-01_lsnorth.md).
 """
 
 from pathlib import Path
