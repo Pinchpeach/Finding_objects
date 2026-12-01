@@ -550,3 +550,27 @@ def Qt_MatchStartsWith():
     from PySide6.QtCore import Qt
 
     return Qt.MatchStartsWith
+
+
+def test_the_pchip_slopes_are_scipys_pchip_interpolator_inside_the_nodes():
+    """The literature note cites Fritsch & Carlson 1980 / Fritsch & Butland 1984 for the interpolation; the implementation here is a vectorised copy of scipy's
+    ``PchipInterpolator`` (no scipy call per object).  Same values inside the nodes, for random data that is monotone in some segments and not in others."""
+    interp = pytest.importorskip("scipy.interpolate")
+    rng = np.random.default_rng(3)
+    node = np.array([4770.0, 6231.0, 7625.0, 9134.0])  # Legacy Surveys g r i z pivot wavelengths (Angstrom)
+    logf = rng.normal(0.0, 0.3, (60, 4)) + np.linspace(1.0, -1.0, 4)
+    assert oc.INTERPOLATION == "pchip"
+    got = oc._interp_grid(node, logf)
+    lam = oc.LAM_NM * 10.0
+    inside = (lam >= node[0]) & (lam <= node[-1])
+    assert inside.sum() > 30
+    for i in range(len(logf)):
+        ref = interp.PchipInterpolator(node, logf[i])(lam[inside])
+        np.testing.assert_allclose(got[i, inside], ref, atol=1e-9, rtol=0)
+    # three nodes (one band missing) and two nodes (a straight line in lambda) as well
+    for cols in ([0, 1, 3], [0, 3]):
+        sub = oc._interp_grid(node[cols], logf[:, cols])
+        ins = (lam >= node[cols][0]) & (lam <= node[cols][-1])
+        for i in range(5):
+            ref = interp.PchipInterpolator(node[cols], logf[i, cols])(lam[ins]) if len(cols) > 2 else np.interp(lam[ins], node[cols], logf[i, cols])
+            np.testing.assert_allclose(sub[i, ins], ref, atol=1e-9, rtol=0)

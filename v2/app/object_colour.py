@@ -311,8 +311,9 @@ INTERPOLATION = "pchip"  # "pchip" (default) or "linear": how log10 f_lambda is 
 
 
 def _pchip_slopes(h, delta):
-    """Derivatives at the nodes of the monotone piecewise cubic Hermite interpolant (Fritsch & Carlson 1980; end slopes by the shape-preserving three-point formula of
-    Fritsch & Butland 1984, the same as scipy's ``PchipInterpolator``).  ``h`` (m-1,) node spacings, ``delta`` (n, m-1) secant slopes -> (n, m)."""
+    """Derivatives at the nodes of the monotone piecewise cubic Hermite interpolant: the weighted harmonic mean of the neighbouring secant slopes and the shape-preserving
+    three-point end formula of Fritsch & Butland 1984 (SIAM J. Sci. Stat. Comput. 5, 300), the same as scipy's ``PchipInterpolator``; the monotonicity conditions it
+    satisfies are those of Fritsch & Carlson 1980 (SIAM J. Numer. Anal. 17, 238).  ``h`` (m-1,) node spacings, ``delta`` (n, m-1) secant slopes -> (n, m)."""
     n, k = delta.shape
     d = np.zeros((n, k + 1))
     if k == 1:
@@ -340,7 +341,7 @@ def _interp_grid(node_lam_A, logf):
 
     Inside the nodes ``INTERPOLATION``: a monotone cubic (PCHIP; no overshoot) or piecewise linear in lambda; outside them (blue of the first band, red of the last) the line
     of the end segment.  PCHIP is the default because it closes best on synthetic SEDs (black bodies 3000-30000 K, power laws, a break galaxy: median Delta E*ab 3.2 against
-    4.6 for piecewise linear; ``LITERATURE_DISPLAY.md``)."""
+    4.6 for piecewise linear on the 12 development SEDs; the registered M0 on 17 SEDs: 2.94 against 4.50; ``LITERATURE_DISPLAY.md``)."""
     lam = LAM_NM * 10.0
     m = len(node_lam_A)
     h = np.diff(node_lam_A)

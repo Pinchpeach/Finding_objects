@@ -395,7 +395,7 @@ def parse_gaia_xp_csv(text: str, ref: "SpectrumRef") -> Spectrum:
 
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
-        raise SpectrumError("this Gaia source has no sampled XP spectrum (they exist for G < 15 only)")
+        raise SpectrumError("this Gaia source has no sampled XP spectrum in Gaia DR3 (they are published for G < 15 only, and not for every source brighter than that)")
     r = rows[0]  # the exact source_id: one row
     flux = np.array([float(x) for x in r["flux"].strip("{}").split(",")]) * W_M2_NM_TO_1E17_CGS_A
     err = np.array([float(x) for x in r["flux_error"].strip("{}").split(",")]) * W_M2_NM_TO_1E17_CGS_A
