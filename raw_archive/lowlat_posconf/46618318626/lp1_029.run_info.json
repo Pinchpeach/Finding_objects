@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "commit": "5a82bacc2628d762f8e913e2d4972f573df6745d",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T09:46:19Z",
+  "finished_utc": "2026-12-01T09:47:49Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/object_position/fields_lowlat_posconf.csv",
+      "kind": "file",
+      "sha256": "76d989bfdf7111ecf8e5d70014b7b109aa25ba8c0cb63ab1f5be928054958e97",
+      "size": 12598
+    }
+  ],
+  "argv": [
+    "v2/benchmark/object_position/collect_cones.py",
+    "--list",
+    "v2/benchmark/object_position/fields_lowlat_posconf.csv",
+    "--names",
+    "lp1_029",
+    "--out",
+    "/tmp/cones"
+  ],
+  "python": "3.11.18",
+  "note": "PREREG_BEST_POSITION part 1: the blind raw collection of the confirmation cones (collectors only)",
+  "input_runs": [],
+  "extra": {
+    "cones": 1,
+    "gaia_vizier_copy": [
+      "lp1_029"
+    ],
+    "key_failed": [],
+    "require_gaia_tap": false
+  }
+}

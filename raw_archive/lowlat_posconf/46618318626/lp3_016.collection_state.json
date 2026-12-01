@@ -1,0 +1,11 @@
+[
+ {
+  "field": "lp3_016",
+  "gaia_source": "vizier_fallback",
+  "failed": [],
+  "alternative": [
+   "gaia_dr3"
+  ],
+  "key_failed": false
+ }
+]

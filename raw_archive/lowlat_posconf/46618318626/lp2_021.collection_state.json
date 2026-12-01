@@ -1,0 +1,13 @@
+[
+ {
+  "field": "lp2_021",
+  "gaia_source": "vizier_fallback",
+  "failed": [
+   "sdss_dr18"
+  ],
+  "alternative": [
+   "gaia_dr3"
+  ],
+  "key_failed": false
+ }
+]
