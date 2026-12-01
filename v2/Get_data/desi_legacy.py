@@ -30,6 +30,18 @@ Data Lab has not answered within HEDGE_DELAY_S or an attempt failed; a healthy
 day sends it nothing.  It is a visualisation server, not a TAP service: only
 cones up to MAX_VIEWER_RADIUS_ARCMIN (a 30' cone in one box is 688 MB and 88 s), wholly
 in DR10 South, and not near a pole.
+
+2.63.0 (task #74): in the DR9 North part the viewer is a *fallback* (``viewer_fallback_usable``).  It is started at
+the same moments as the hedge, but its rows are taken only once a TAP attempt has failed, never while an attempt may
+still answer, because they are close to the TAP's but not identical (2026-11-30, NGC at Dec 32.45, 219 rows, same
+ls_id: fluxes within 7e-5 relative, fiberflux_r 1e-4, fracflux_* within 3.2 %, the i band 0 against the TAP's value).
+None of these columns enters the LS-GBM features (Preprocess/ls_gbm.py); the i band is the third choice of the QSO
+i magnitude (subclass.qso_i_mag).  The DR9 North rows of a fallback get NaN i-band columns (DR9 North has no i band)
+and ``legacy_query_status`` = NORTH_FALLBACK_STATUS.  Before this, a Data Lab outage left a northern field without
+Legacy Surveys photometry (the field validation at RA 245, Dec 43 on 2026-11-30); the classification change the
+fallback brings is measured in v2_ls_north_fallback_compare.yml (WORK_REPORT_2026-12-01_lsnorth.md).  A search served
+by it is reported as a reduced alternative source (catalog_coverage.ALTERNATIVE), so ``--retry-failed`` asks the Data
+Lab again once the outage is over (2.63.0 review, Codex).
 """
 
 from pathlib import Path
@@ -88,6 +100,14 @@ VIEWER_MAX_BYTES = 250_000_000  # one answer; a denser field than COSMOS (a Gala
 VIEWER_BUDGET_S = 170.0  # all tiles of one cone
 VIEWER_JOIN_S = 180.0  # how long a failed TAP waits for the viewer thread (it started a few seconds into the failure)
 HEDGE_STATUS = "viewer_fallback"  # legacy_query_status; archive_cache keeps such a result one day
+# 2.63.0 (task #74): the viewer rows of a cone that reaches the DR9 North part of ls_dr10, used only after a Data Lab
+# attempt has failed.  A status of its own: these rows are close to the TAP's but not identical (module docstring), and
+# archive_cache keeps them one day like the hedge's.
+NORTH_FALLBACK_STATUS = "viewer_fallback_dr9north"
+# DR9 North (BASS g, r + MzLS z; Dey et al. 2019, AJ 157, 168) has no i-band imaging; DECam i is a DR10-South addition.
+# In a north fallback these columns of the DR9 North rows (release < 10000) are not read from the viewer (near the
+# split it fills them with 0, deep in the north it has no column): NaN, "not observed in this path".
+I_BAND_COLUMNS = ("flux_i", "flux_ivar_i", "mw_transmission_i", "nobs_i")
 # The columns of the TAP query below, in its order (a test keeps the two in step).
 TAP_COLUMNS = (
     "ls_id ra dec type release brickid objid ra_ivar dec_ivar ref_epoch "
@@ -138,17 +158,24 @@ def retry_budget_s(ra: float, dec: float, radius_arcmin: float) -> float:
     the cone plus all its tiles (20': up to 80 s + 170 s; 101 s measured for the four tiles): with 90 s a working
     viewer could never finish during a Data Lab outage.  Cones the viewer does not serve keep 90 s."""
     r = float(radius_arcmin)
-    if r <= 10.0 or not viewer_usable(ra, dec, r):
+    if r <= 10.0 or not (viewer_usable(ra, dec, r) or viewer_fallback_usable(ra, dec, r)):
         return RETRY_BUDGET_S
     return max(RETRY_BUDGET_S, hedge_delay_s(r) + VIEWER_BUDGET_S + 10.0)
 
 
-def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, hedge_delay=None):
+def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, hedge_delay=None, fallback=False):
     """Result of ``run()`` (the Data Lab TAP), in up to ATTEMPTS attempts of
     ATTEMPT_BUDGET_S each.  ``hedge`` (2.57.0): a second path to the same rows,
     started once, in its own thread, when an attempt fails or the first one has
     not answered within HEDGE_DELAY_S; the first answer of either is returned
-    (the TAP's when both are there)."""
+    (the TAP's when both are there).
+
+    ``fallback`` (2.63.0, task #74): the second path gives close but not identical rows (the DR9 North part of
+    ls_dr10), so it is started at the same moments but its answer is taken only once a TAP attempt has failed: at the
+    failure, during the pause before the next attempt, or while that attempt has run HEDGE_DELAY_S (``hedge_delay``)
+    without an answer.  The first attempt keeps its whole budget, and a later one its healthy answering time, so the
+    TAP's own rows win whenever the Data Lab answers in time.  The next attempt is never held back for the viewer
+    (2.63.0 review, Codex: a retry or a search after a remembered failure has 90 s in all, ``retry_budget_s``)."""
     import threading, time
 
     delay = HEDGE_DELAY_S if hedge_delay is None else hedge_delay
@@ -169,6 +196,7 @@ def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, h
         return hedged.get("value")
 
     last = None
+    failed = False  # a TAP attempt has failed: from now on a fallback's rows may be taken
     for attempt in range(attempts):
         box = {}
         t0 = time.monotonic()
@@ -176,18 +204,26 @@ def _query_with_retries(run, hedge=None, attempts=None, attempt_budget_s=None, h
         t.start()
         while t.is_alive() and time.monotonic() - t0 < budget:
             t.join(0.25)
-            if hedge_value() is not None and "value" not in box:
+            waited = time.monotonic() - t0
+            if hedge_value() is not None and "value" not in box and (not fallback or (failed and waited >= delay)):
                 return hedge_value()
-            if time.monotonic() - t0 >= delay:
+            if waited >= delay:
                 start_hedge(f"has not answered in {delay:.0f} s")
         if "value" in box:
             return box["value"]
         last = box.get("error") or TimeoutError(f"Data Lab TAP exceeded {budget:.0f} s")
+        failed = True
         start_hedge("attempt failed")
         if hedge_value() is not None:
             return hedge_value()
         if attempt + 1 < attempts:
-            time.sleep(2.0 * (attempt + 1))
+            # no attempt is running: the second path's answer is taken as soon as it is there, and the next attempt
+            # starts on time (2.63.0 review: it used to wait for a pending fallback as long as an attempt takes)
+            resume = time.monotonic() + 2.0 * (attempt + 1)
+            while time.monotonic() < resume:
+                if hedge_value() is not None:
+                    return hedge_value()
+                time.sleep(min(0.25, max(0.0, resume - time.monotonic())))
     if hedged.get("thread") is not None:  # the viewer may still be on its way
         hedged["thread"].join(VIEWER_JOIN_S)
         if hedge_value() is not None:
@@ -231,6 +267,18 @@ def viewer_usable(ra: float, dec: float, radius_arcmin: float) -> bool:
     if not (0 < r <= MAX_VIEWER_RADIUS_ARCMIN) or abs(float(dec)) + r / 60.0 >= 89.0:
         return False
     return _wholly_south(ra, dec, r / 60.0) and len(viewer_tiles(ra, dec, r)) <= VIEWER_MAX_TILES
+
+
+def viewer_fallback_usable(ra: float, dec: float, radius_arcmin: float) -> bool:
+    """The viewer catalogue is a fallback for this cone (2.63.0, task #74): the size, pole and tile conditions of
+    ``viewer_usable``, but the cone reaches the DR9 North part of ls_dr10, where the viewer rows are close to the TAP's
+    but not identical (fluxes within 1e-4 relative, fracflux_* within 3 %, no i band; module docstring).  Before this,
+    such a cone had no second path, and a Data Lab outage left the field without Legacy Surveys photometry (the field
+    validation at RA 245, Dec 43 failed so on 2026-11-30)."""
+    r = float(radius_arcmin)
+    if not (0 < r <= MAX_VIEWER_RADIUS_ARCMIN) or abs(float(dec)) + r / 60.0 >= 89.0:
+        return False
+    return not _wholly_south(ra, dec, r / 60.0) and len(viewer_tiles(ra, dec, r)) <= VIEWER_MAX_TILES
 
 
 def viewer_boxes(ra: float, dec: float, radius_arcmin: float) -> list[tuple[float, float, float, float]]:
@@ -331,11 +379,12 @@ def _viewer_read(resp, limit: int = None, deadline: float = None) -> bytes:
     return resp.content
 
 
-def _viewer_fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
+def _viewer_fetch(ra: float, dec: float, radius_arcmin: float, status: str = HEDGE_STATUS) -> pd.DataFrame:
     """The Tractor rows of the cone from the viewer catalogue, as the TAP query returns them.
 
     Same columns in the same order (TAP_COLUMNS), the primary (non-duplicate) rows inside the
-    cone, ``legacy_query_status`` = HEDGE_STATUS.  A box without catalogue sources is answered
+    cone, ``legacy_query_status`` = ``status`` (HEDGE_STATUS; NORTH_FALLBACK_STATUS for a north fallback, whose
+    DR9 North rows get NaN i-band columns, I_BAND_COLUMNS).  A box without catalogue sources is answered
     with a one-line text, i.e. an empty table (outside the footprint: the Galactic-plane field)."""
     import io
 
@@ -407,7 +456,11 @@ def _viewer_fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
     h = np.sin((d - d0) / 2) ** 2 + np.cos(d0) * np.cos(d) * np.sin((a - a0) / 2) ** 2
     sep_arcmin = np.degrees(2 * np.arcsin(np.sqrt(np.clip(h, 0.0, 1.0)))) * 60.0
     df = df[sep_arcmin <= float(radius_arcmin)].reset_index(drop=True)
-    df["legacy_query_status"] = HEDGE_STATUS
+    if status == NORTH_FALLBACK_STATUS:
+        north = pd.to_numeric(df["release"], errors="coerce").lt(10000).to_numpy()
+        for name in I_BAND_COLUMNS:
+            df[name] = pd.to_numeric(df[name], errors="coerce").astype(float).where(~north)
+    df["legacy_query_status"] = status
     return df
 
 
@@ -448,9 +501,18 @@ def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
             ra, dec, {float(ra):.10f}, {float(dec):.10f}, {radius_deg:.10f}
         )
     """
-    hedge = (lambda: _viewer_fetch(ra, dec, radius_arcmin)) if viewer_usable(ra, dec, radius_arcmin) else None
+    fallback = False
+    if viewer_usable(ra, dec, radius_arcmin):
+        hedge = lambda: _viewer_fetch(ra, dec, radius_arcmin)
+    elif viewer_fallback_usable(ra, dec, radius_arcmin):  # 2.63.0: DR9 North, only after a failed attempt
+        hedge, fallback = (lambda: _viewer_fetch(ra, dec, radius_arcmin, NORTH_FALLBACK_STATUS)), True
+    else:
+        hedge = None
     run = lambda q: _query_with_retries(
-        lambda: _service().search(q).to_table().to_pandas(), hedge, hedge_delay=hedge_delay_s(radius_arcmin)
+        lambda: _service().search(q).to_table().to_pandas(),
+        hedge,
+        hedge_delay=hedge_delay_s(radius_arcmin),
+        fallback=fallback,
     )
     try:
         df = run(query.replace("{extra}", extra))
