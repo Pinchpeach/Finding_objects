@@ -40,7 +40,7 @@ sys.path.insert(0, str(HERE))
 import run_info as RI  # noqa: E402
 
 # Tools the static rule below calls readers because their source mentions a class column, but which read truth tables, reference tables or synthetic frames, NOT the output of an
-# earlier pipeline run: ``input_runs`` has nothing to say about them (2.65.2).
+# earlier pipeline run: ``input_runs`` has nothing to say about them (2.65.0; numbered 2.65.2 on the work branch).
 NOT_RUN_READERS = frozenset({"measure_services", "paint_redraw"})
 CLASS_COLUMNS = re.compile(r"primary_class|secondary_class|p_qso|best_class|final_class")
 NON_DEFAULT = re.compile(r"fixed_same_nearest|fixed_sn|sns2|surveys2|litkeep|bundle_2_64|run_fixed|same_nearest")
@@ -120,7 +120,7 @@ def main() -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "run_info_reader_audit.csv", index=False)
-    df[df.verdict != "no_evidence"].to_csv(out / "run_info_errata.csv", index=False)  # the records whose verdict is mismatch or multi_setting (the errata list of 2.65.2)
+    df[df.verdict != "no_evidence"].to_csv(out / "run_info_errata.csv", index=False)  # the records whose verdict is mismatch or multi_setting (the errata list of 2.65.0)
     summary = {k: sum(1 for n, v in kinds.items() if v == k and n not in NOT_RUN_READERS) for k in ("runner", "handled", "reader")}
     print("tools that write run_info and read classifier output or run pipelines:", summary)
     print("committed records written by readers:", len(df))
