@@ -138,7 +138,7 @@ def test_photometric_colour_closes_on_the_black_body_colour():
     assert np.median(de) < 5.0 and de.max() < 6.0, de  # the blue end is extrapolated from g and r: the cool and the hottest stars carry the largest error
 
 
-def test_band_selection_priority_saturation_and_no_colour():
+def test_band_selection_priority_saturation_and_no_colour(monkeypatch):
     ls = _row_ls(5000.0)
     ps1 = {f"std_mag__ps1_{b}": m for b, m in _ab(5000.0, ("g", "r", "i", "z", "y"), "ps1").items()}
     ps1.update({f"std_magerr__ps1_{b}": 0.02 for b in "grizy"})
@@ -148,6 +148,9 @@ def test_band_selection_priority_saturation_and_no_colour():
     sat_g = dict(ls, desi_legacy_surveys_dr10__maskbits=1 << 2)  # SATUR_G
     sat_z = dict(ls, desi_legacy_surveys_dr10__maskbits=1 << 4)  # SATUR_Z: only the z band is dropped
     rows = [dict(ls, **ps1), dict(faint_ls, **ps1), dict(sat_g, **ps1, **gaia), dict(sat_g, **ps1), sat_z, {}, dict(faint_ls)]
+    assert oc.GAIA_FOR_SATURATED is False  # the default since 2026-12-01: a star saturated in Legacy Surveys is hollow, Gaia is not asked for it
+    assert list(oc.apparent_colours(_frame(rows)).system) == ["ls", "ps1", "", "", "ls", "", ""]
+    monkeypatch.setattr(oc, "GAIA_FOR_SATURATED", True)  # the mechanism: Gaia is what is left for a saturated star
     res = oc.apparent_colours(_frame(rows))
     assert list(res.system) == ["ls", "ps1", "gaia", "", "ls", "", ""]
     assert list(res.ok) == [True, True, True, False, True, False, False]
@@ -584,7 +587,7 @@ def test_the_colour_help_and_the_readme_say_how_accurate_the_apparent_colour_is(
 
     tip = qt_widgets.SkyView().cmb_colour.toolTip()
     assert "approximation" in tip and "four filter magnitudes" in tip and "Delta E ~ 3" in tip and "M-type stars (~ 8)" in tip and "galaxies (~ 10)" in tip
-    assert "p90 Delta E 10.5" in tip and "23 of 375" in tip and "gaia_colour/README.md" in tip  # the known limit of the Gaia colour and where it was measured
+    assert "NO colour (hollow glyph)" in tip and "Delta E ~ 8 (median)" in tip and "gaia_arms/README.md" in tip  # a saturated star is hollow, and where the Gaia colour was measured
     readme = (Path(__file__).resolve().parents[3] / "README.md").read_text(encoding="utf-8")
     assert "approximation built from four filter magnitudes" in readme and "about 8" in readme and "galaxies (about 10)" in readme
 
@@ -613,11 +616,12 @@ def test_a_gaia_xp_spectrum_gets_expected_lines_for_a_star_and_none_for_anything
         app.processEvents()
 
 
-def test_the_gaia_fallback_needs_the_flux_columns_that_the_vizier_copy_of_gaia_does_not_give():
+def test_the_gaia_fallback_needs_the_flux_columns_that_the_vizier_copy_of_gaia_does_not_give(monkeypatch):
     """Found in the review of 2.65.0: the colour chain says LS -> PS1 -> SDSS -> Gaia, but with the columns the results have when Gaia came from the VizieR copy (magnitudes
     only: ``std_mag_gaia__bp/g/rp``, ``gaia_dr3__phot_*_mean_mag``, no ``*_mean_flux`` / ``_flux_error``; the stored Gaia raw tables of the real-use regions) the Gaia
     band is never valid.  A star saturated in Legacy Surveys then has no colour.  With the flux columns (ESA archive: the 87 committed reference tables with a Gaia counterpart) it
     falls back to Gaia.  (An earlier version of this text said "all 99": 11 of the 99 have no Gaia columns at all and 1 is a VizieR-copy table without the flux columns.)"""
+    monkeypatch.setattr(oc, "GAIA_FOR_SATURATED", True)  # the mechanism of the Gaia fallback; the default is hollow since the measurement of 2026-12-01 (PREREG_GAIA_ARMS)
     ls_saturated = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)  # Legacy Surveys g saturated (SATUR_G): no LS, PS1 or SDSS colour for this star
     vizier_columns = {"std_mag_gaia__bp": 11.3, "std_mag_gaia__g": 10.9, "std_mag_gaia__rp": 10.3, "gaia_dr3__phot_bp_mean_mag": 11.3, "gaia_dr3__phot_g_mean_mag": 10.9,
                       "gaia_dr3__phot_rp_mean_mag": 10.3, "gaia_dr3__bp_rp": 1.0, "gaia_dr3__phot_bp_rp_excess_factor": 1.2}
@@ -666,6 +670,7 @@ def _vizier_row(base, g=14.2, bp_rp=1.0, dev=0.0):
 
 
 def test_the_gaia_fallback_without_flux_columns_follows_the_cstar_gate(monkeypatch):
+    monkeypatch.setattr(oc, "GAIA_FOR_SATURATED", True)  # the mechanism of the Gaia fallback; the default is hollow since the measurement of 2026-12-01 (PREREG_GAIA_ARMS)
     sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)  # LS g saturated: only Gaia is left
     rows = [_vizier_row(sat), _vizier_row(sat, dev=4.0), _vizier_row(sat, bp_rp=7.5), _vizier_row(sat, g=3.0)]
     monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "off")
@@ -679,6 +684,7 @@ def test_the_gaia_fallback_without_flux_columns_follows_the_cstar_gate(monkeypat
 
 
 def test_the_gate_leaves_rows_with_flux_columns_and_every_other_system_exactly_as_they_were(monkeypatch):
+    monkeypatch.setattr(oc, "GAIA_FOR_SATURATED", True)  # the mechanism of the Gaia fallback; the default is hollow since the measurement of 2026-12-01 (PREREG_GAIA_ARMS)
     ls_ok = _row_ls(5000.0)
     sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
     with_flux = dict(_vizier_row(sat, dev=50.0), gaia_dr3__phot_bp_mean_flux=2.0e5, gaia_dr3__phot_bp_mean_flux_error=200.0, gaia_dr3__phot_g_mean_flux=6.0e5,
@@ -701,6 +707,7 @@ def _flux_row(base, g=14.2, bp_rp=1.0, dev=0.0):
 def test_the_cstar_gate_for_all_rows_also_checks_the_rows_that_have_flux_columns(monkeypatch):
     """Arm B of the Gaia-handling measurement (PREREG_GAIA_ARMS_2026-12-01): ``cstar3all`` asks the rows WITH flux columns for |C*| < 3 sigma on top of the S/N rule; rows without flux columns
     are judged as with ``cstar3``; the colour of a row that passes is the same as without the gate."""
+    monkeypatch.setattr(oc, "GAIA_FOR_SATURATED", True)  # the mechanism of the Gaia fallback; the default is hollow since the measurement of 2026-12-01 (PREREG_GAIA_ARMS)
     sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
     flux_rows = [_flux_row(sat), _flux_row(sat, dev=4.0), _flux_row(sat, bp_rp=7.5)]
     monkeypatch.setattr(oc, "GAIA_CSTAR_GATE", "off")
@@ -724,6 +731,7 @@ def test_the_cstar_gate_for_all_rows_also_checks_the_rows_that_have_flux_columns
 
 def test_with_the_gaia_fallback_off_a_saturated_star_is_hollow_and_nothing_else_changes(monkeypatch):
     """Arm C of the Gaia-handling measurement: no Gaia colour at all; a star saturated in Legacy Surveys has none, a star that is not saturated keeps its Legacy Surveys colour."""
+    monkeypatch.setattr(oc, "GAIA_FOR_SATURATED", True)  # the mechanism of the Gaia fallback; the default is hollow since the measurement of 2026-12-01 (PREREG_GAIA_ARMS)
     sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
     normal = _row_ls(5000.0)
     rows = [_flux_row(sat), normal]
@@ -734,5 +742,17 @@ def test_with_the_gaia_fallback_off_a_saturated_star_is_hollow_and_nothing_else_
     assert (off.rgb[1] == on.rgb[1]).all() and off.system[1] == on.system[1]
 
 
-def test_the_gaia_handling_switches_are_at_the_default_until_the_measurement_adopts_one():
-    assert oc.GAIA_CSTAR_GATE == "off" and oc.GAIA_FALLBACK is True  # PREREG_GAIA_ARMS: the default changes only through the adoption rule
+def test_the_gaia_handling_switches_are_at_what_the_measurement_adopted():
+    """PREREG_GAIA_ARMS (results_container/gaia_arms): B (S/N and C*) missed both lines on 100 independent saturated stars (median Delta E 7.7, p90 12.2) so the rule gave C: no Gaia colour for a star
+    saturated in Legacy Surveys.  The gate switch stays off (the flux-column rule of the other stars is untouched); Gaia as such is still used."""
+    assert oc.GAIA_FOR_SATURATED is False and oc.GAIA_FALLBACK is True and oc.GAIA_CSTAR_GATE == "off"
+
+
+def test_a_saturated_star_is_hollow_by_default_while_gaia_still_colours_a_star_nothing_else_has():
+    """The adoption is narrower than switching Gaia off: on the 99 committed reference tables only 9 of the 289 Gaia colours belong to saturated stars; the other 280 (stars that Legacy Surveys,
+    Pan-STARRS1 and SDSS do not cover, not measured here) keep their colour."""
+    sat = dict(_row_ls(5000.0), desi_legacy_surveys_dr10__maskbits=1 << 2)
+    uncovered = {}  # no photometry of any other system
+    rows = [_flux_row(sat), _flux_row(uncovered)]
+    res = oc.apparent_colours(_frame(rows))
+    assert list(res.ok) == [False, True] and list(res.system) == ["", "gaia"]

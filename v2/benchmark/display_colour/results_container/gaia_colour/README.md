@@ -76,3 +76,6 @@ C\*의 문턱 N을 바꾸면(각 줄: 그 N 이하만 받은 별):
 
 ## 파일
 `summary.csv`(판정), `per_star.csv`(별별 값), `classification_effect.csv`, `fetch_log.csv`(스펙트럼 142건의 시간·오류), `http_requests.csv`·`http_gaps.csv`(요청 기록), `populations.sha256`, `run_info.json`, `run.log`(표준 출력).
+
+## 정정 (2026-12-01, 독립 표본 측정 뒤)
+이 폴더의 표본(세트 B의 포화 별)은 **뜨거운 별(O/B/A)이 25 %로 너그러운 구성**이었다: 독립 표본(`../gaia_arms/README.md`, K/M/L 35 %)에서는 같은 규칙(플럭스 S/N)의 ΔE가 중앙값 8.19·p90 12.69로 훨씬 나빴다. 위 표의 판정(미채택)은 그대로이고, "p90 10.5로 근소하게 못 미침"은 이 표본의 값으로만 읽어야 한다.

@@ -1,0 +1,16 @@
+rule,population,n,statistic,value,line,verdict
+sample,"saturated stars of sdss_sky with Gaia data, after the independence check",117,of which with a usable SDSS spectrum,100.0,first-study saturated 142; same specobjid 0; within 2 arcsec 0,report
+arm,A flux S/N (2.65.0),100,median Delta E,8.185,"90 % bootstrap interval [7.16, 8.91]",report
+arm,A flux S/N (2.65.0),100,p90 Delta E,12.691,"90 % bootstrap interval [11.84, 14.64]",report
+arm,A flux S/N (2.65.0),100,share Delta E <= 2.3 (one just-noticeable difference),0.04,(report),report
+grey,A flux S/N (2.65.0),117,saturated stars without a colour (hollow),0.0,0.0% of the saturated stars; 0.00% of all 3333 stars of sdss_sky,report
+arm,B S/N and C*,97,median Delta E,7.748,"90 % bootstrap interval [6.67, 8.82]",report
+arm,B S/N and C*,97,p90 Delta E,12.212,"90 % bootstrap interval [10.97, 13.06]",report
+arm,B S/N and C*,97,share Delta E <= 2.3 (one just-noticeable difference),0.041,(report),report
+grey,B S/N and C*,117,saturated stars without a colour (hollow),4.0,3.4% of the saturated stars; 0.12% of all 3333 stars of sdss_sky,report
+grey,C no Gaia colour,117,saturated stars without a colour (hollow),117.0,100 % of the saturated stars; 3.51% of all 3333 stars of sdss_sky,report
+bright,"G < 14, arm A",12,median / p90 Delta E; stars without a colour,11.71,p90 14.50; hollow 0 of 12,report (too few to decide)
+bright,"G < 14, arm B",12,median / p90 Delta E; stars without a colour,11.71,p90 14.50; hollow 0 of 12,report (too few to decide)
+DECISION,B on the stars it colours,97,median Delta E,7.748,<= 5.0 (n >= 30),MISS
+DECISION,B on the stars it colours,97,p90 Delta E,12.212,<= 10.0,MISS
+DECISION,,0,B (median and p90) else C,0.0,rule of the review session,ADOPT C (no Gaia colour)

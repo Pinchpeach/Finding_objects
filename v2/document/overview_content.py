@@ -795,6 +795,8 @@ section(
         "selecting an object makes one request, at least 3 s after the previous one to the same service. "
         "**The apparent colour is an approximation built from four filter magnitudes: the typical error is Delta E "
         "about 3 for stars (barely visible), larger for M-type stars (about 8) and galaxies (about 10).** "
+        "A star saturated in Legacy Surveys gets no colour (a hollow glyph): the Gaia colour that could stand in for it was measured at "
+        "Delta E about 8 (median, 100 stars) and is not used. "
         "A line is drawn solid, with its S/N, only if the survey's own catalogue fit of that line has S/N of at least 3; "
         "every other line, and every absorption line, is an expected position (dotted). "
         "Gaia XP spectra are marked experimental. The classification output is the same with or without these displays."
