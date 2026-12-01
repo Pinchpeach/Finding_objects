@@ -1,0 +1,28 @@
+rule,population,statistic,value,line,verdict
+R1,3 modes x 3 sizes x 3 view states x 3 seeds,hash pairs identical / total,81.0,= 81 (all),pass
+R2,"10,000 objects, class",ratio on / off (median of pairs),0.5337,<= 0.65,pass
+R2,"10,000 objects, eye",ratio on / off (median of pairs),0.5414,<= 0.75,pass
+R2,"10,000 objects, enhanced",ratio on / off (median of pairs),0.5772,<= 0.75,pass
+R3,"200 objects, class",ratio on / off,0.5798,<= 1.05,pass
+R3,"200 objects, eye",ratio on / off,0.602,<= 1.05,pass
+R3,"200 objects, enhanced",ratio on / off,0.5821,<= 1.05,pass
+R3,"5,000 objects, class",ratio on / off,0.5672,<= 0.75,pass
+R3,"5,000 objects, eye",ratio on / off,0.5806,<= 0.8,pass
+report,"200 objects, class",median ms off / on,7.0474,off 12.2 ms; p90 off 12.9 on 7.4,report
+report,"5,000 objects, class",median ms off / on,190.9508,off 341.5 ms; p90 off 356.7 on 227.5,report
+report,"10,000 objects, class",median ms off / on,385.2905,off 731.5 ms; p90 off 793.0 on 418.3,report
+report,"200 objects, eye",median ms off / on,7.7325,off 12.8 ms; p90 off 13.6 on 7.9,report
+report,"5,000 objects, eye",median ms off / on,227.3535,off 386.9 ms; p90 off 509.9 on 260.5,report
+report,"10,000 objects, eye",median ms off / on,437.109,off 803.6 ms; p90 off 885.1 on 492.3,report
+report,"200 objects, enhanced",median ms off / on,7.7534,off 13.0 ms; p90 off 14.3 on 8.0,report
+report,"5,000 objects, enhanced",median ms off / on,205.3091,off 360.7 ms; p90 off 430.4 on 237.1,report
+report,"10,000 objects, enhanced",median ms off / on,426.5102,off 736.5 ms; p90 off 787.4 on 467.7,report
+R4,"first grab after clearing the cache, 200 objects, class",ratio on / off,0.7703,<= 1.25,pass
+R4,"first grab after clearing the cache, 10,000 objects, class",ratio on / off,0.558,<= 1.0,pass
+R5,"class: redraws with >= 2,000 objects in view (n off 75, on 75)",ratio of median redraw time on / off,0.5616,<= 0.75,pass
+report,"class: all redraws (n off 84, on 84)",ratio of median redraw time on / off,0.5395,(report; p90 off 505 on 274 ms),report
+R5,"eye: redraws with >= 2,000 objects in view (n off 75, on 75)",ratio of median redraw time on / off,0.5687,<= 0.75,pass
+report,"eye: all redraws (n off 84, on 84)",ratio of median redraw time on / off,0.57,(report; p90 off 541 on 315 ms),report
+R6,"10,000 objects, 14 kinds x 3 modes at most",compiled glyphs held (eye mode) / kinds in the frame / longest program,142.0,<= 512; kinds 72; longest 16 calls,pass
+A,"QPixmap sprite at the rounded position, class mode, 2,000 glyphs",share of non-background pixels that differ,0.6976,reference only (identity required: R1),differs
+adoption,,R1 and R2 and R3 and R4 and R5 and R6,1.0,all pass,ADOPT

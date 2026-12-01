@@ -182,7 +182,7 @@ def test_the_sky_map_grab_is_identical_with_and_without_the_glyph_cache(n):
         m.GLYPH_CACHE = False
 
 
-def test_the_glyph_cache_is_off_by_default_until_the_measurement_adopts_it():
+def test_the_glyph_cache_is_on_by_default_because_the_measurement_adopted_it():
     import qt_widgets
 
-    assert qt_widgets.SkyMap.GLYPH_CACHE is False  # (PREREG_PAINT_CACHE: the default changes only through the adoption rule)
+    assert qt_widgets.SkyMap.GLYPH_CACHE is True  # PREREG_PAINT_CACHE: R1-R6 passed (results_container/paint_cache); the identity tests above compare it with drawing every glyph

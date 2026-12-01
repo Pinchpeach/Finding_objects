@@ -70,7 +70,7 @@ class SkyMap(QWidget):
     MARGIN = 24
     ICON = 7.5
     LABEL_LIMIT = 40  # draw names when at most this many objects are in view
-    GLYPH_CACHE = False  # compiled glyphs (qt_icons.compile_glyph): the same pixels as drawing each glyph, with the Python-side preparation done once per kind (2.65.4)
+    GLYPH_CACHE = True  # compiled glyphs (qt_icons.compile_glyph): the same pixels as drawing each glyph, with the Python-side preparation done once per kind. ON since the pre-registered measurement passed (PREREG_PAINT_CACHE R1-R6: 81 of 81 RGBA hashes equal, redraw time x0.53 at 10,000 objects); set False to draw every glyph directly
 
     def __init__(self, parent=None):
         super().__init__(parent)
