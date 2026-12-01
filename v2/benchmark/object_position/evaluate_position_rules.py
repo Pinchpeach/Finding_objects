@@ -1,22 +1,35 @@
 #!/usr/bin/env python3
-"""The candidate rules of the output-position study against Gaia, with Gaia taken out of the candidates (task "퍼", 2026-12-01; ``PREREG_BEST_POSITION_2026-12-01.md`` ADDENDUM 1, A1.2 bright side).
+"""The candidate rules of the output-position study (task "퍼", 2026-12-01; ``PREREG_BEST_POSITION_2026-12-01.md`` ADDENDUM 1, A1.2 - A1.4).
 
     python evaluate_position_rules.py bright --members DIR --out OUT [--label calibration]
+    python evaluate_position_rules.py faint  --members DIR --truth-root ROOT --out OUT [--label calibration]
+    python evaluate_position_rules.py select --bright DIR --faint DIR --out OUT
 
-``DIR`` holds the member tables of ``build_member_tables.py`` (one ``<region>.csv.gz`` per cone).  The test is that of ``validate_against_gaia.py`` (task "저"): the evaluable objects are the
-Stage 1 objects with exactly one Gaia DR3 row and at least one other member; the truth is the Gaia position (moved to the epoch of the chosen row by Gaia's proper motion); Gaia is then taken out and
-the printed position is chosen from the other members by each variant: ``anchor`` (the association order without Gaia), ``best_current`` (``object_position`` with the Pan-STARRS1 floor of 0.6'') and the six
-candidates ``D0, D10, D20, P0, P10, P20`` (kind D / P, sigma_mu 0 / 10 / 20 mas/yr; ``position_rules.py``).  Written:
+``bright`` (A1.2, the bright side M).  ``DIR`` holds the member tables of ``build_member_tables.py`` (one ``<region>.csv.gz`` per cone).  The test is that of ``validate_against_gaia.py`` (task "저"):
+the evaluable objects are the Stage 1 objects with exactly one Gaia DR3 row and at least one other member; the truth is the Gaia position (moved to the epoch of the chosen row by Gaia's proper
+motion); Gaia is then taken out and the printed position is chosen from the other members by each variant: ``anchor`` (the association order without Gaia), ``best_current``
+(``object_position`` with the Pan-STARRS1 floor of 0.6'') and the six candidates ``D0, D10, D20, P0, P10, P20`` (kind D / P, sigma_mu 0 / 10 / 20 mas/yr; ``position_rules.py``).  Written:
 
     bright_summary.csv         per variant: objects, regions, M = share beyond 0.3'' (%), median, 90 / 99 percentile, share beyond 0.5 / 1.0''
     bright_pair_vs_anchor.csv  per variant: M(variant) - M(anchor) in percentage points, with a region bootstrap 95 % interval (whole regions resampled, 4,000 draws, seed 20261201)
     bright_by_catalogue.csv    per variant: how often each catalogue's row is printed, and M inside each
     bright_residuals.csv.gz    the residual of every evaluable object and variant (the raw material of the three tables)
+
+``faint`` (A1.2, the faint side F): the COSMOS2020 test of ``cosmos2020_floor_check.py``.  ``ROOT/<region>/field.json`` gives the field centre and ``ROOT/<region>/truth/J_ApJS_258_11_classic.csv.gz`` the
+COSMOS2020 sources (``collect_deep_cosmos.py``).  The clean objects are those of ``position_residual.py`` (their resolving rows reach exactly ONE COSMOS2020 source with HSC i < 25); the rule is applied
+to the WHOLE object (Gaia included - a Gaia row is the most accurate and wins whenever it is a member) and F = the share of the clean objects whose printed position lies more than 0.5'' from that
+source.  ``anchor`` here is the position of Stage 1 itself (Gaia included).  Written: ``faint_summary.csv`` (+ share beyond 0.3 / 1.0'', median, percentiles), ``faint_pair_vs_anchor.csv`` (region
+bootstrap, the regions are the fields), ``faint_by_imag.csv`` (F by HSC i bin: where a rule gains or loses), ``faint_by_catalogue.csv``, ``faint_residuals.csv.gz``.
+
+``select`` (A1.3): the pre-registered selection, applied mechanically to the two summaries of the calibration.  A candidate is *eligible* when M_cal(c) <= M_cal(anchor) + 0.05 pp AND
+F(c) <= F(anchor) - 1.0 pp; the chosen one is the eligible with the smallest F, a tie (within 0.1 pp of the smallest) going to the simpler one (kind D before P, then the smaller sigma_mu);
+nothing eligible = the study stops.  Written ``selection.csv`` (every candidate with its two numbers and eligibility) and ``selection.json`` (the choice, or null).
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -28,20 +41,37 @@ V2 = HERE.parents[1]
 sys.path.insert(0, str(V2))
 sys.path.insert(0, str(V2 / "benchmark"))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(V2 / "benchmark" / "association_truth"))
+import measure_association as MA  # noqa: E402
 import object_position as OP  # noqa: E402
+import position_residual as PR  # noqa: E402
 import position_rules as R  # noqa: E402
 import run_info as RI  # noqa: E402
 import validate_against_gaia as VG  # noqa: E402
 
 SEED = 20261201
 BOOT = 4000
+BRIGHT_THRESHOLD, FAINT_THRESHOLD = 0.3, 0.5  # arcsec: the lines of M and F
+ELIGIBLE_BRIGHT_PP, ELIGIBLE_FAINT_PP, TIE_PP = 0.05, 1.0, 0.1  # A1.3
+IBINS = [(-np.inf, 20.0, "i<20"), (20.0, 22.0, "20-22"), (22.0, 24.0, "22-24"), (24.0, 25.0, "24-25")]
+TRUTH_FILE = "J_ApJS_258_11_classic.csv.gz"
 
 
-def variants() -> list[tuple[str, callable]]:
-    out = [("anchor", lambda o: _anchor(o)), ("best_current", lambda o: _best_current(o))]
+def candidate_name(kind: str, mu: float) -> str:
+    return f"{kind}{int(mu)}"
+
+
+def variants(whole_object: bool = False) -> list[tuple[str, callable]]:
+    """The two references and the six candidates.  ``whole_object``: the anchor is Stage 1's own position (Gaia included; the faint side) instead of the association order without Gaia (the bright side)."""
+    out = [("anchor", _anchor_whole if whole_object else _anchor), ("best_current", _best_current)]
     for kind, mu in R.CANDIDATES:
-        out.append((f"{kind}{int(mu)}", (lambda o, k=kind, m=mu: R.choose(o, k, m, OP.TIE_PRIORITY))))
+        out.append((candidate_name(kind, mu), (lambda o, k=kind, m=mu: R.choose(o, k, m, OP.TIE_PRIORITY))))
     return out
+
+
+def _anchor_whole(o: pd.DataFrame) -> pd.DataFrame:
+    t = o.drop_duplicates("object_id").set_index("object_id")
+    return pd.DataFrame(dict(ra=t.object_ra, dec=t.object_dec, epoch=np.nan, source=t.object_anchor_catalog))
 
 
 def _anchor(o: pd.DataFrame) -> pd.DataFrame:
@@ -81,9 +111,9 @@ def summary(d: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def pair_vs_anchor(d: pd.DataFrame) -> pd.DataFrame:
-    """M(variant) - M(anchor), percentage points, and the region bootstrap interval (the objects are the same for every variant: only the regions are resampled)."""
-    d = d.assign(exceed=(d.residual > 0.3).astype(int))
+def pair_vs_anchor(d: pd.DataFrame, threshold: float = BRIGHT_THRESHOLD) -> pd.DataFrame:
+    """share(variant) - share(anchor) beyond ``threshold``, percentage points, and the region bootstrap interval (the objects are the same for every variant: only the regions are resampled)."""
+    d = d.assign(exceed=(d.residual > threshold).astype(int))
     cnt = d.pivot_table(index="region", columns="variant", values="exceed", aggfunc="sum", fill_value=0)
     n = d.pivot_table(index="region", columns="variant", values="exceed", aggfunc="size", fill_value=0)["anchor"].to_numpy(float)
     rng = np.random.default_rng(SEED)
@@ -98,23 +128,115 @@ def pair_vs_anchor(d: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def by_catalogue(d: pd.DataFrame) -> pd.DataFrame:
+def by_catalogue(d: pd.DataFrame, threshold: float = BRIGHT_THRESHOLD, column: str = "M_gt_0p3_pct") -> pd.DataFrame:
     rows = []
     for (v, s), g in d.groupby(["variant", "source"], sort=False):
         tot = int((d.variant == v).sum())
-        rows.append(dict(variant=v, source=s, objects=len(g), share_pct=100 * len(g) / tot, M_gt_0p3_pct=100 * float((g.residual > 0.3).mean())))
+        rows.append({"variant": v, "source": s, "objects": len(g), "share_pct": 100 * len(g) / tot, column: 100 * float((g.residual > threshold).mean())})
     return pd.DataFrame(rows)
+
+
+def faint_residuals(a: pd.DataFrame, truth: pd.DataFrame, region: str) -> pd.DataFrame:
+    """The residual (arcsec) of every clean object of one field for each variant (the whole object, Gaia included)."""
+    clean = PR.clean_objects(a, truth).drop(columns=["object_ra", "object_dec"])
+    rows = []
+    for name, choose in variants(whole_object=True):
+        ch = choose(a)
+        x = clean.copy()
+        x["residual"] = PR.sep_arcsec(ch.ra.reindex(x.object_id).to_numpy(), ch.dec.reindex(x.object_id).to_numpy(), x.truth_ra.to_numpy(), x.truth_dec.to_numpy())
+        x["source"] = ch.source.reindex(x.object_id).to_numpy()
+        x.insert(0, "variant", name)
+        x.insert(0, "region", region)
+        rows.append(x[["region", "variant", "object_id", "imag", "residual", "source"]])
+    return pd.concat(rows, ignore_index=True)
+
+
+def run_faint(members: Path, truth_root: Path) -> pd.DataFrame:
+    rows = []
+    for f in sorted(members.glob("*.csv.gz")):
+        name = f.name.removesuffix(".csv.gz")
+        a = VG.read_table(f)
+        if a.empty:
+            continue
+        a["object_id"] = a.object_id.astype(str)
+        info = json.loads((truth_root / name / "field.json").read_text())
+        truth = MA.load_truth(truth_root / name / "truth" / TRUTH_FILE, (info["ra"], info["dec"]))
+        rows.append(faint_residuals(a, truth, name))
+    return pd.concat(rows, ignore_index=True)
+
+
+def faint_summary(d: pd.DataFrame) -> pd.DataFrame:
+    out = []
+    for v, g in d.groupby("variant", sort=False):
+        r = g.residual.to_numpy()
+        out.append(dict(variant=v, objects=len(g), regions=g.region.nunique(), F_gt_0p5_pct=100 * float((r > 0.5).mean()), gt_0p3_pct=100 * float((r > 0.3).mean()), gt_1p0_pct=100 * float((r > 1.0).mean()),
+                        median_arcsec=float(np.median(r)), p90_arcsec=float(np.quantile(r, 0.9)), p99_arcsec=float(np.quantile(r, 0.99))))
+    return pd.DataFrame(out)
+
+
+def faint_by_imag(d: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for v, g in d.groupby("variant", sort=False):
+        for lo, hi, lab in IBINS:
+            s = g[(g.imag >= lo) & (g.imag < hi)]
+            if len(s):
+                rows.append(dict(variant=v, imag_bin=lab, objects=len(s), F_gt_0p5_pct=100 * float((s.residual > 0.5).mean()), median_arcsec=float(s.residual.median())))
+    return pd.DataFrame(rows)
+
+
+def select(bright: pd.DataFrame, faint: pd.DataFrame) -> tuple[pd.DataFrame, dict | None]:
+    """A1.3, mechanically: eligible = M(c) <= M(anchor) + 0.05 pp and F(c) <= F(anchor) - 1.0 pp; the smallest F wins; within 0.1 pp of it the simpler one (D before P, then the smaller sigma_mu)."""
+    m = bright.set_index("variant").M_gt_0p3_pct
+    f = faint.set_index("variant").F_gt_0p5_pct
+    rows = []
+    for kind, mu in R.CANDIDATES:
+        n = candidate_name(kind, mu)
+        rows.append(dict(candidate=n, kind=kind, sigma_mu=mu, M_cal=m[n], dM_vs_anchor_pp=m[n] - m["anchor"], F_cal=f[n], dF_vs_anchor_pp=f[n] - f["anchor"]))
+    t = pd.DataFrame(rows)
+    t["bright_ok"] = t.dM_vs_anchor_pp <= ELIGIBLE_BRIGHT_PP
+    t["faint_ok"] = t.dF_vs_anchor_pp <= -ELIGIBLE_FAINT_PP
+    t["eligible"] = t.bright_ok & t.faint_ok
+    e = t[t.eligible]
+    if e.empty:
+        return t, None
+    near = e[e.F_cal <= e.F_cal.min() + TIE_PP].sort_values(["kind", "sigma_mu"])
+    c = near.iloc[0]
+    return t, dict(candidate=c.candidate, kind=c.kind, sigma_mu_mas_yr=float(c.sigma_mu), M_cal=float(c.M_cal), F_cal=float(c.F_cal), tie_set=list(near.candidate))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["bright"])
-    ap.add_argument("--members", type=Path, required=True)
+    ap.add_argument("mode", choices=["bright", "faint", "select"])
+    ap.add_argument("--members", type=Path)
+    ap.add_argument("--truth-root", type=Path)
+    ap.add_argument("--bright", type=Path)
+    ap.add_argument("--faint", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--label", default="")
     a = ap.parse_args()
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.mode == "select":
+        t, choice = select(pd.read_csv(a.bright / "bright_summary.csv"), pd.read_csv(a.faint / "faint_summary.csv"))
+        t.round(4).to_csv(a.out / "selection.csv", index=False)
+        (a.out / "selection.json").write_text(json.dumps(dict(choice=choice, eligible=list(t[t.eligible].candidate), rule=f"M_cal <= M_cal(anchor) + {ELIGIBLE_BRIGHT_PP} pp and F_cal <= F_cal(anchor) - {ELIGIBLE_FAINT_PP} pp; smallest F; tie within {TIE_PP} pp: D before P, smaller sigma_mu"), indent=1))
+        print(t.round(3).to_string(index=False))
+        print("choice:", choice)
+        RI.write(a.out, inputs=[a.bright / "bright_summary.csv", a.faint / "faint_summary.csv"], t0=t0, note="PREREG_BEST_POSITION ADDENDUM 1 A1.3: the selection on the calibration", extra={"choice": choice})
+        return 0
+    if a.mode == "faint":
+        d = run_faint(a.members, a.truth_root)
+        d.to_csv(a.out / "faint_residuals.csv.gz", index=False)
+        s, p, imag = faint_summary(d), pair_vs_anchor(d, FAINT_THRESHOLD), faint_by_imag(d)
+        c = by_catalogue(d, FAINT_THRESHOLD, "F_gt_0p5_pct")
+        s.round(4).to_csv(a.out / "faint_summary.csv", index=False)
+        p.round(4).to_csv(a.out / "faint_pair_vs_anchor.csv", index=False)
+        imag.round(4).to_csv(a.out / "faint_by_imag.csv", index=False)
+        c.round(4).to_csv(a.out / "faint_by_catalogue.csv", index=False)
+        print(s.round(3).to_string(index=False))
+        print(p.round(3).to_string(index=False))
+        RI.write(a.out, inputs=[a.members / "members_manifest.csv"], t0=t0, note=f"PREREG_BEST_POSITION ADDENDUM 1: the faint side (COSMOS2020, whole object), {a.label}", extra={"label": a.label, "bootstrap": BOOT, "seed": SEED})
+        return 0
     d = run(a.members)
     d.to_csv(a.out / "bright_residuals.csv.gz", index=False)
     s, p, c = summary(d), pair_vs_anchor(d), by_catalogue(d)
