@@ -52,5 +52,24 @@
 * 어두운 쪽 보정은 COSMOS 한 하늘 9개 영역이다. COSMOS 26개가 **이미 이전 `best`(PS1 바닥 0.6″)를 고를 때 쓰였다**(`PREREG` 서문): 이 표의 어두운 쪽은 신선한 확인이 아니다.
 * **사전에 본 것의 공개**: 이 깨끗한 실행 전에, 푸시 전 상태의 `faint` 모드를 같은 9개 영역에 한 번 시험 실행해 숫자를 봤다(위와 같은 값이었다: 후보 여섯 모두 어두운 쪽 −3.5 %p). 선택 규칙은 기계적이므로 재량은 없었고, 판정에 쓴 값은 푸시된 커밋 `4fb625a`의 실행이다.
 
+## 6. 시점 지표 U (평가 세션 08:47 요청; 보정 169 안에서만; 커밋 `15e79b6`에서 같은 깨끗한 실행)
+M은 Gaia를 **고른 행의 시점으로** 옮겨 재기 때문에 옛 시점 행의 값을 못 본다(§5 첫 항목). U는 고른 행의 좌표를 **옮기지 않은 Gaia J2016.0 위치**와 비교한다: 좌표를 J2016.0으로 읽는 사용자가 겪는 오차(고유운동 × Δt 포함). `bright_u/`(M 열은 위 §1과 **소수점 6자리까지 같다**), `selection_U/`.
+
+| 변형 | U (> 0.3″, %) | 앵커와의 차이 (%p) [95 % 구간] | D0와의 차이 (%p) [95 % 구간] |
+|---|---|---|---|
+| anchor | 1.153 | | −0.005 [−0.026, +0.015] |
+| best_current | 8.479 | +7.326 [+6.77, +7.91] | +7.321 |
+| **D0** | **1.158** | **+0.005** [−0.015, +0.026] | |
+| D10 | 1.163 | +0.010 [−0.016, +0.035] | +0.005 [−0.010, +0.019] |
+| D20 | 1.250 | +0.096 [+0.041, +0.163] | +0.091 [+0.042, +0.156] |
+| P0 | 1.227 | +0.074 [+0.038, +0.110] | +0.069 [+0.033, +0.106] |
+| P10 | 1.193 | +0.040 [+0.005, +0.075] | +0.035 [+0.002, +0.069] |
+| P20 | 1.294 | +0.141 [+0.081, +0.208] | +0.136 [+0.079, +0.205] |
+
+* **선택은 U로도 D0**: 적격(밝은 쪽 U ≤ 앵커 + 0.05 %p 그리고 F ≤ 앵커 − 1.0 %p) = {D0, D10, P10}(P0는 +0.074로 탈락), F가 0.1 %p 안 동점이라 가장 단순한 D0(`selection_U/selection.csv`).
+* **시점 벌점은 U에서도 이득이 없다**: D10은 D0와 같고(+0.005, 구간이 0을 포함) P·D20은 나쁘다. 관찰된 이유: Gaia를 뺀 천체가 고르는 행은 PS1 94 %·LS 5 %이고(시점 2012–2015, 2016.0과 1–4년 차) 2MASS·AllWISE는 합쳐 0.15 %뿐이라, 시점 벌점이 바꿀 천체가 거의 없고 바꾸면 통계적으로 더 나쁜 행을 고른다.
+* 고유운동별 U(`bright_u/bright_by_pm.csv`): < 5 mas/yr 0.8 %(앵커·D0), 5–20 1.25–1.28 %, 20–50 1.38 % / D0 0.61 %, **≥ 50 (62개)**: 앵커·D0·D10 모두 30.6 %, P·D20 34–39 %, 현재 `best` 83.9 %. 고유운동이 큰 별의 큰 U는 고른 행과 2016.0의 시점 차이 × 고유운동이고, 어떤 후보 규칙으로도 줄지 않는다(이 62개는 표본이 작아 결론은 아니다).
+* 판정 지표의 정리는 사전 등록 2부(`../PREREG_BEST_POSITION_2026-12-01.md` ADDENDUM 2, §A2.2·A2.3): M과 U 둘 다 비열등 조건을 건다.
+
 ## 파일
-`bright/`, `faint/`, `selection/`(표 + `run_info.json`), `gaia_source_by_cone.csv`, `SHA256SUMS_not_committed.txt`(커밋하지 않은 잔차 파일 `bright_residuals.csv.gz` 12.7 MB·`faint_residuals.csv.gz` 6.3 MB와 구성원 표 목록의 SHA-256; 원자료는 `validation-data`의 `raw_archive/lowlat_cal`과 `deep_cosmos1/45325505343`). 다시 만들기: 구성원 표 `build_member_tables.py --raw-root <원뿔 폴더> --out DIR` → `evaluate_position_rules.py bright|faint|select`.
+`bright/`, `bright_u/`, `faint/`, `selection/`, `selection_U/`(표 + `run_info.json`), `gaia_source_by_cone.csv`, `SHA256SUMS_not_committed.txt`(커밋하지 않은 잔차 파일 `bright_residuals.csv.gz` 12.7 MB·`faint_residuals.csv.gz` 6.3 MB와 구성원 표 목록의 SHA-256; 원자료는 `validation-data`의 `raw_archive/lowlat_cal`과 `deep_cosmos1/45325505343`). 다시 만들기: 구성원 표 `build_member_tables.py --raw-root <원뿔 폴더> --out DIR` → `evaluate_position_rules.py bright|faint|select`.
