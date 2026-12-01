@@ -34,6 +34,12 @@ the 46 QSO labels that ``surveys2`` leaves are such rows); at |b| > 45 deg none 
                      (LOW_CONFIDENCE, secondary reading QSO with the reason, column ``lowlat_qso_hold``) unless its class is a spectrum or a NED / SIMBAD physical type.  Where there is no r the
                      magnitude prior of the QSO odds is 1 (no suppression); the label then rests on colours that were built with r (Chaussidon et al. 2023: 16.5 < r < 23 and grzW1W2).
   hold_rless_ls      the same for the rows of the Legacy Surveys only (the objects of the DR10 gaps without r imaging); objects without a Legacy Surveys row are left to the other rules
+  rsn_flux, rsn_limit, rsn_post   (task "ro", 2026-12-01; at most one of the three) the QSO magnitude prior of an object whose Legacy Surveys r was OBSERVED (``flux_ivar_r > 0``) but has S/N < 3 and
+                     that no survey measures (the chain of ``qso_options.r_mag`` is empty, so the prior was 1): ``ls_r_mag`` is defined only for S/N >= 3 (``03_extract_features.ls_mag``), whereas the
+                     faint star / galaxy prior has always read these objects.  ``rsn_flux``: the plain dereddened AB magnitude of the positive flux (Hogg & Turner 1998: biased bright at S/N < 4, undefined for
+                     flux <= 0, which then keep no prior); ``rsn_limit``: the dereddened 3 sigma upper-limit magnitude for every such object (flux <= 0 included; Lupton, Gunn & Szalay 1999 call the
+                     replacement of a flux by an upper limit a loss of information); ``rsn_post``: no magnitude, the prior fraction is the average of ``PI_QSO`` over the posterior of the true flux (Gaussian
+                     likelihood of the measured flux, flat prior, true flux > 0; Benitez 2000 Eq. 10 in spirit; flux <= 0 included).  ``LITERATURE_RSN_PRIOR_2026-12-01.md``.
   zonly_independent  a Legacy Surveys row with no g, r, i observation (z only) is not an independent optical detection: (a) ``lowlat_qso.n_surveys`` does not count it, and (b) the
                      2.55.0 gate of ``detection_quality.flag_ls_z_only`` also holds a z-only row whose r was NOT OBSERVED (``flux_ivar_r = 0``; the gate had asked for ``flux_ivar_r > 0``) and
                      that no survey but Legacy Surveys and AllWISE (whose W1, W2 are the same WISE imaging as the Legacy Surveys forced photometry) sees.
@@ -46,7 +52,7 @@ import os
 import numpy as np
 import pandas as pd
 
-OPTIONS = ("knn_optical", "knn_imaged", "knn_robserved", "prior_z", "prior_z_qso", "prior_z_sg", "zonly_independent", "rchain_clean", "hold_rless", "hold_rless_ls", "prior_zr")
+OPTIONS = ("knn_optical", "knn_imaged", "knn_robserved", "prior_z", "prior_z_qso", "prior_z_sg", "zonly_independent", "rchain_clean", "hold_rless", "hold_rless_ls", "prior_zr", "rsn_flux", "rsn_limit", "rsn_post")
 LS = "desi_legacy_surveys_dr10__"
 LS_CATALOG = "DESI Legacy Surveys DR10"
 
