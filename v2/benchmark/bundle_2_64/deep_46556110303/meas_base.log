@@ -1,0 +1,53 @@
+deep_cosmos_1 {'n_rows': 12019, 'n_objects': 9920, 'merged_objects_gt1': 0, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 4771, 'field': 'deep_cosmos_1', 'summary_rows': 9656}
+deep_cosmos_2 {'n_rows': 12614, 'n_objects': 9950, 'merged_objects_gt1': 3, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5544, 'field': 'deep_cosmos_2', 'summary_rows': 9644}
+deep_cosmos_3 {'n_rows': 11589, 'n_objects': 9115, 'merged_objects_gt1': 1, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5475, 'field': 'deep_cosmos_3', 'summary_rows': 8877}
+deep_cosmos_4 {'n_rows': 11409, 'n_objects': 9038, 'merged_objects_gt1': 5, 'merged_objects_gt2': 1, 'objects_with_resolved_rows': 5112, 'field': 'deep_cosmos_4', 'summary_rows': 8809}
+deep_cosmos_5 {'n_rows': 12364, 'n_objects': 9859, 'merged_objects_gt1': 2, 'merged_objects_gt2': 1, 'objects_with_resolved_rows': 5603, 'field': 'deep_cosmos_5', 'summary_rows': 9535}
+deep_cosmos_6 {'n_rows': 11180, 'n_objects': 8630, 'merged_objects_gt1': 0, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 4907, 'field': 'deep_cosmos_6', 'summary_rows': 8430}
+deep_cosmos_7 {'n_rows': 12215, 'n_objects': 9653, 'merged_objects_gt1': 3, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5520, 'field': 'deep_cosmos_7', 'summary_rows': 9467}
+deep_cosmos_8 {'n_rows': 12842, 'n_objects': 10264, 'merged_objects_gt1': 1, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5361, 'field': 'deep_cosmos_8', 'summary_rows': 9905}
+deep_cosmos_9 {'n_rows': 12700, 'n_objects': 9750, 'merged_objects_gt1': 1, 'merged_objects_gt2': 1, 'objects_with_resolved_rows': 5895, 'field': 'deep_cosmos_9', 'summary_rows': 9459}
+deep_cosmos_10 {'n_rows': 11127, 'n_objects': 9041, 'merged_objects_gt1': 0, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 4280, 'field': 'deep_cosmos_10', 'summary_rows': 8771}
+deep_cosmos_11 {'n_rows': 11422, 'n_objects': 9267, 'merged_objects_gt1': 1, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 4514, 'field': 'deep_cosmos_11', 'summary_rows': 9001}
+deep_cosmos_12 {'n_rows': 13284, 'n_objects': 10595, 'merged_objects_gt1': 0, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5822, 'field': 'deep_cosmos_12', 'summary_rows': 10360}
+deep_cosmos_13 {'n_rows': 11958, 'n_objects': 9846, 'merged_objects_gt1': 3, 'merged_objects_gt2': 1, 'objects_with_resolved_rows': 5135, 'field': 'deep_cosmos_13', 'summary_rows': 9670}
+deep_cosmos_14 {'n_rows': 12059, 'n_objects': 9643, 'merged_objects_gt1': 1, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5086, 'field': 'deep_cosmos_14', 'summary_rows': 9459}
+deep_cosmos_15 {'n_rows': 11807, 'n_objects': 9343, 'merged_objects_gt1': 3, 'merged_objects_gt2': 1, 'objects_with_resolved_rows': 5603, 'field': 'deep_cosmos_15', 'summary_rows': 9099}
+deep_cosmos_16 {'n_rows': 12384, 'n_objects': 9794, 'merged_objects_gt1': 5, 'merged_objects_gt2': 2, 'objects_with_resolved_rows': 5536, 'field': 'deep_cosmos_16', 'summary_rows': 9616}
+deep_cosmos_17 {'n_rows': 13078, 'n_objects': 10398, 'merged_objects_gt1': 4, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5349, 'field': 'deep_cosmos_17', 'summary_rows': 10124}
+deep_cosmos_18 {'n_rows': 10614, 'n_objects': 8513, 'merged_objects_gt1': 2, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 4538, 'field': 'deep_cosmos_18', 'summary_rows': 8408}
+deep_cosmos_19 {'n_rows': 12115, 'n_objects': 9766, 'merged_objects_gt1': 3, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5135, 'field': 'deep_cosmos_19', 'summary_rows': 9526}
+deep_cosmos_20 {'n_rows': 12127, 'n_objects': 9589, 'merged_objects_gt1': 2, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5377, 'field': 'deep_cosmos_20', 'summary_rows': 9374}
+deep_cosmos_21 {'n_rows': 12383, 'n_objects': 9946, 'merged_objects_gt1': 4, 'merged_objects_gt2': 1, 'objects_with_resolved_rows': 5908, 'field': 'deep_cosmos_21', 'summary_rows': 9738}
+deep_cosmos_22 {'n_rows': 12129, 'n_objects': 9877, 'merged_objects_gt1': 3, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5267, 'field': 'deep_cosmos_22', 'summary_rows': 9683}
+deep_cosmos_23 {'n_rows': 13439, 'n_objects': 10812, 'merged_objects_gt1': 3, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5445, 'field': 'deep_cosmos_23', 'summary_rows': 10522}
+deep_cosmos_24 {'n_rows': 12600, 'n_objects': 10208, 'merged_objects_gt1': 0, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 4949, 'field': 'deep_cosmos_24', 'summary_rows': 9923}
+deep_cosmos_25 {'n_rows': 12788, 'n_objects': 10329, 'merged_objects_gt1': 1, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5628, 'field': 'deep_cosmos_25', 'summary_rows': 10090}
+deep_cosmos_26 {'n_rows': 13186, 'n_objects': 10787, 'merged_objects_gt1': 3, 'merged_objects_gt2': 0, 'objects_with_resolved_rows': 5364, 'field': 'deep_cosmos_26', 'summary_rows': 10498}
+             truth_sources  ...  top_level_objects
+split                       ...                   
+calibration          20717  ...             143165
+test                 16428  ...             104479
+
+[2 rows x 5 columns]
+  variant         half    catalog  fields   rows  with_expected  matched  correct  false  unknown  missed  rightly_alone  alone_identified  alone_wrong  alone_unidentified  shared  displaced  false_pct_of_matched_known false_wilson false_boot  \
+0    base  calibration    AllWISE      15   6651           6609     4485     4102     81      266     871           1289              1576           48                 536     218        795                        1.94      1.6-2.4    1.5-2.4   
+1    base  calibration  2MASS PSC      15    813            661      796      642      1        5      10              3                 4            0                   9      38         11                        0.16      0.0-0.9    0.0-0.5   
+2    base  calibration  GALEX AIS      15   1919           1654     1476      958     63      248     347             38                27            0                 358      51        582                        6.17      4.9-7.8    4.2-8.4   
+3    base         test    AllWISE      11   5007           4981     3444     3177     74      173     665            892              1115           42                 400     171        582                        2.28      1.8-2.8    1.7-2.9   
+4    base         test  2MASS PSC      11    613            418      602      408      0        3       6              1                 1            0                   6      25          8                        0.00      0.0-0.9    0.0-0.0   
+5    base         test  GALEX AIS      11   1434           1344     1117      797     53      200     269             25                17            0                 277      29        478                        6.24      4.8-8.1    4.4-8.5   
+6    base          all    AllWISE      26  11658          11590     7929     7279    155      439    1536           2181              2691           90                 936     389       1377                        2.09      1.8-2.4    1.7-2.5   
+7    base          all  2MASS PSC      26   1426           1079     1398     1050      1        8      16              4                 5            0                  15      63         19                        0.10      0.0-0.5    0.0-0.3   
+8    base          all  GALEX AIS      26   3353           2998     2593     1755    116      448     616             63                44            0                 635      80       1060                        6.20      5.2-7.4    4.9-7.8   
+
+   missed_pct_of_unjoined  missed_pct_of_expected  strict_false_pct  shifted_false_pct  right_object  wrong_object  unidentified  right_object_pct_of_expected  shifted_any_pct  
+0                   40.32                   13.18              3.73               7.74          5678           129           802                         85.91            20.60  
+1                   76.92                    1.51              0.31               3.20           646             1            14                         97.73            19.93  
+2                   90.13                   20.98             12.05              31.94           985            63           606                         59.55            33.19  
+3                   42.71                   13.35              4.00               7.47          4292           116           573                         86.17            20.73  
+4                   85.71                    1.44              0.00               4.24           409             0             9                         97.85            16.80  
+5                   91.50                   20.01             11.18              27.96           814            53           477                         60.57            29.50  
+6                   41.32                   13.25              3.85               7.63          9970           245          1375                         86.02            20.66  
+7                   80.00                    1.48              0.19               3.65          1055             1            23                         97.78            18.58  
+8                   90.72                   20.55             11.65              30.24          1799           116          1083                         60.01            31.61  

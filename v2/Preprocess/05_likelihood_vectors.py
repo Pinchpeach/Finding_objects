@@ -697,7 +697,7 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
     qveto = qf / qmag  # literature cuts failed (VETO each), evidence rather than a prior
     qso_min = QSO_OPT.desi_threshold(df) if "c3b" in opts else np.zeros(len(df))
     faint = QSO_OPT.r_mag(df) > 22 if "c8" in opts else np.zeros(len(df), bool)
-    # Low-latitude limits on the QSO label (2.61.3, lowlat_qso.py; V2_LOWLAT_QSO, off by default): held back like a faint QSO
+    # Low-latitude limits on the QSO label (2.61.3, lowlat_qso.py; V2_LOWLAT_QSO, default surveys2,lit_keep since 2.64.0): held back like a faint QSO
     # (kept apart from `faint`: a held QSO must abstain, not open the BGS galaxy override that an unsettled label opens)
     lowlat_hold = LOWLAT.hold_details(df)
     lowlat_raw = list(lowlat_hold)  # before the spectral / literature exemptions (for the catalogue-free decision below)

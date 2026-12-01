@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "commit": "19e83c89db6c6b3d53012958947533dfc883c2a3",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {
+    "PYTHONHASHSEED": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:45:07Z",
+  "finished_utc": "2026-12-01T02:45:12Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/pack/flux",
+      "kind": "directory",
+      "sha256": "9d8d88ffadc77011e44e82be5ff6e8af0ccf1683d4b5a0fed349036e14d4daa9",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/full/base",
+      "kind": "directory",
+      "sha256": "26bb75daef57b3b523065c47d8304aeb3d1ce5615b19133baa0a45fb3b8ad297",
+      "n_files": 78,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/full/bundle_2_64",
+      "kind": "directory",
+      "sha256": "9eb65a8e41bfa739bae485e6792c5f2beda4bfeb7635e2f765caf51709a4bc06",
+      "n_files": 78,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "position_residual.py",
+    "--variants",
+    "base=/tmp/pack/full/base",
+    "bundle_2_64=/tmp/pack/full/bundle_2_64",
+    "--truth-flux",
+    "/tmp/pack/flux",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/deep_46556110303/position"
+  ],
+  "python": "3.11.18",
+  "note": "variants: base=/tmp/pack/full/base bundle_2_64=/tmp/pack/full/bundle_2_64"
+}

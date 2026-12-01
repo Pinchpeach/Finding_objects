@@ -1,0 +1,73 @@
+name: v2 2.64.0 bundle - rescore the measurement artifacts with the corrected comparison tools
+
+# Task #79.  Two comparison tools were corrected after the first runs of the combined measurement (v2/benchmark/bundle_2_64/README.md):
+#   compare_arms.py   objects at one exact position were paired with an arbitrary twin (the deep COSMOS run 46556110303 used the old pairing)
+#   spectro_held.py   matched the variants by object id, which the association renumbers (the offline low-latitude run 46559835997 counted
+#                     5 of 32 spectral QSO as held by the bundle; all five are LAMOST-only objects the bundle joins to 4-7-survey QSO)
+# This workflow scores the artifacts those runs uploaded again (nothing is classified or collected) and commits the tables to the branch
+# it runs on (never main).
+on:
+  workflow_dispatch:
+    inputs:
+      deep_run: {description: "run id of v2_bundle_2_64_deep.yml", default: "46556110303"}
+      offline_run: {description: "run id of v2_bundle_2_64_lowlat_offline.yml", default: "46559835997"}
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: v2-bundle-2-64-rescore-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2.62.29: upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  DEEP_RUN: ${{ inputs.deep_run || '46556110303' }}
+  OFFLINE_RUN: ${{ inputs.offline_run || '46559835997' }}
+
+jobs:
+  rescore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q pandas numpy scipy astropy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deep-*
+          path: /tmp/pack
+          merge-multiple: true
+          run-id: ${{ env.DEEP_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: llo-*
+          path: /tmp/ll
+          merge-multiple: true
+          run-id: ${{ env.OFFLINE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Score again
+        run: |
+          set -e
+          out=$PWD/v2/benchmark/bundle_2_64/rescore_${{ github.run_id }}; mkdir -p $out
+          echo "deep run $DEEP_RUN, offline low-latitude run $OFFLINE_RUN, commit ${{ github.sha }}" > $out/source.txt
+          ls /tmp/pack/slim
+          cd v2/benchmark/bundle_2_64
+          a=""; for v in base bundle_2_64_alllat fixed_only same_nearest surveys2_litkeep; do a="$a --arm $v=/tmp/pack/slim/run_$v"; done
+          python -u compare_arms.py $a --base base --bundle bundle_2_64_alllat --out $out/deep_arms_alllat | tee $out/deep_arms_alllat.log
+          python -u compare_arms.py --arm base=/tmp/pack/slim/run_base --arm bundle_2_64=/tmp/pack/slim/run_bundle_2_64 \
+            --base base --bundle bundle_2_64 --out $out/deep_arms_native | tee $out/deep_arms_native.log
+          cd ../lowlat_qso
+          python -u spectro_held.py --base /tmp/ll/base_spec --variants bundle=/tmp/ll/bundle_spec surveys2_litkeep=/tmp/ll/surveys2_litkeep_spec \
+            --out $out/lowlat_spectro_held.csv | tee $out/lowlat_spectro_held.log
+      - name: Commit
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v2/benchmark/bundle_2_64
+          git commit -m "2.64.0 bundle measurement: deep COSMOS and low-latitude spectra scored again with the corrected tools (run ${{ github.run_id }})" || exit 0
+          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"

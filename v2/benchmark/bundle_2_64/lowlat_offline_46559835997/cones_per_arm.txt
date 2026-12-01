@@ -1,0 +1,8 @@
+base 309 cones
+bundle 309 cones
+fixed 309 cones
+same_nearest 309 cones
+surveys2_litkeep 309 cones
+base_spec 203 cones
+bundle_spec 203 cones
+surveys2_litkeep_spec 203 cones

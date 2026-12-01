@@ -58,7 +58,8 @@ def test_the_environment_of_a_pipeline_a_tool_starts_can_replace_its_own(tmp_pat
     monkeypatch.setenv("V2_LOWLAT_QSO", "surveys3")  # the shell of the tool
     RI.write(tmp_path / "a", [], env={"V2_POSERR_UNITS": "legacy", "PYTHONHASHSEED": "0"}, replace_env=True)
     r = read(tmp_path / "a")
-    assert r["env"] == {"PYTHONHASHSEED": "0", "V2_POSERR_UNITS": "legacy"} and r["effective"]["LOWLAT_QSO"] == []  # the pipelines never saw surveys3
+    # the pipelines never saw surveys3: they read the default (2.64.0: surveys2,lit_keep)
+    assert r["env"] == {"PYTHONHASHSEED": "0", "V2_POSERR_UNITS": "legacy"} and r["effective"]["LOWLAT_QSO"] == ["lit_keep", "surveys2"]
     RI.write(tmp_path / "b", [], env={"V2_POSERR_UNITS": "legacy"})
     assert read(tmp_path / "b")["env"]["V2_LOWLAT_QSO"] == "surveys3"  # added to the shell's
 
@@ -131,7 +132,7 @@ def test_run_stage1_records_the_environment_of_its_workers_not_the_callers_shell
     assert env["V2_POSERR_UNITS"] == "fixed" and "V2_ASSOC_AMBIG" not in env and env["PYTHONHASHSEED"] == "0"
     rec = read(RI.write(tmp_path / "out", [], env=env, replace_env=True).parent)
     assert rec["env"].get("V2_POSERR_UNITS") == "fixed" and "V2_ASSOC_AMBIG" not in rec["env"]
-    assert rec["effective"]["POSERR_UNITS"] == "fixed" and rec["effective"]["AMBIG_FIX"] == []
+    assert rec["effective"]["POSERR_UNITS"] == "fixed" and rec["effective"]["AMBIG_FIX"] == ["nearest", "same"]  # the default (2.64.0), not "best"
 
 
 def test_a_file_result_gets_a_sibling_record_and_a_directory_its_own(tmp_path):
@@ -196,3 +197,15 @@ def test_a_tool_with_an_output_argument_writes_run_info_or_is_on_the_pending_lis
 @pytest.mark.parametrize("script", ["association_truth/run_full.sh", "association_truth/run_native_error_variants.sh"])
 def test_the_shell_runners_record_their_runs(script):
     assert "run_info.py" in (V2 / "benchmark" / script).read_text()
+
+
+def test_the_2_64_bundle_constants_match_what_the_code_reads():
+    """run_info.BUNDLE_2_64 is what an unset environment reads in 2.64.0, and PRE_2_64 restores every default before it."""
+    clean = {k: v for k, v in os.environ.items() if k not in RI.BUNDLE_2_64}
+    unset = RI.effective_switches(clean)
+    assert RI.effective_switches({**clean, **RI.BUNDLE_2_64}) == unset
+    assert (unset["POSERR_UNITS"], unset["AMBIG_FIX"], unset["LOWLAT_QSO"], unset["SPEC_Z"]) == (
+        "fixed", ["nearest", "same"], ["lit_keep", "surveys2"], ["ned", "warnings"])  # fmt: skip
+    pre = RI.effective_switches({**clean, **RI.PRE_2_64})
+    assert (pre["POSERR_UNITS"], pre["AMBIG_FIX"], pre["LOWLAT_QSO"], pre["SPEC_Z"]) == ("legacy", [], [], [])
+    assert set(RI.PRE_2_64) == set(RI.BUNDLE_2_64)

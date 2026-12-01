@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "commit": "3db3e33789b00acb6f466bf7e656146c49ee85e7",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T02:08:28Z",
+  "finished_utc": "2026-12-01T02:08:30Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/arms/base",
+      "kind": "directory",
+      "sha256": "26fd5244c2f693bf61d0466d2865d4b394b11bafa7e0df7b7473829b67cb0212",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/arms/fixed",
+      "kind": "directory",
+      "sha256": "26fd5244c2f693bf61d0466d2865d4b394b11bafa7e0df7b7473829b67cb0212",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/arms/ambig",
+      "kind": "directory",
+      "sha256": "094e4512a241375e19757b8d2fd8d95da2040ee60da906faddd1197a768808d7",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/arms/lowlat",
+      "kind": "directory",
+      "sha256": "3789e9aab9d36a4f2f5ccfdaec0c49c7ce82948611e0739a9547e8269c3638df",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/arms/specz",
+      "kind": "directory",
+      "sha256": "e1741d56c69e0aab602782d67b5c53fdaf9cc2cfef526f3e3a46843dc6de71b3",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/arms/n36",
+      "kind": "directory",
+      "sha256": "84b10879814d772297cf47ef1cc72dabb98b2b46c761c00bb0b91bbfdeeedc41",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/arms/bundle",
+      "kind": "directory",
+      "sha256": "3b94356f44af3d62ad1750e83e4307528e11f1dafa009223cc0aeb4533b716b8",
+      "n_files": 3,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "v2/benchmark/bundle_2_64/compare_arms.py",
+    "--arm",
+    "base=/tmp/arms/base",
+    "--arm",
+    "fixed=/tmp/arms/fixed",
+    "--arm",
+    "ambig=/tmp/arms/ambig",
+    "--arm",
+    "lowlat=/tmp/arms/lowlat",
+    "--arm",
+    "specz=/tmp/arms/specz",
+    "--arm",
+    "n36=/tmp/arms/n36",
+    "--arm",
+    "bundle=/tmp/arms/bundle",
+    "--base",
+    "base",
+    "--bundle",
+    "bundle",
+    "--out",
+    "v2/benchmark/bundle_2_64/practical_46557916944"
+  ],
+  "python": "3.11.18",
+  "note": "compare_arms base=base bundle=bundle"
+}

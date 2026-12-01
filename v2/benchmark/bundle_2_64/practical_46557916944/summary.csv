@@ -1,0 +1,19 @@
+field,arm,objects_base,objects_arm,paired,unpaired,primary_changed,classification_status_changed,subclass_changed,primary_moves
+cosmos,fixed,1771,1771,1771,0,0,0,0,
+cosmos,ambig,1771,1763,1762,9,2,1,3,STAR->GALAXY 1; UNKNOWN->GALAXY 1
+cosmos,lowlat,1771,1771,1771,0,0,0,0,
+cosmos,specz,1771,1771,1771,0,0,0,417,
+cosmos,n36,1771,1843,1758,13,48,43,203,UNKNOWN->GALAXY 42; STAR->GALAXY 5; UNKNOWN->QSO 1
+cosmos,bundle,1771,1835,1749,22,49,43,504,UNKNOWN->GALAXY 42; STAR->GALAXY 6; UNKNOWN->QSO 1
+ngc4522,fixed,673,673,673,0,0,0,0,
+ngc4522,ambig,673,665,665,8,0,0,6,
+ngc4522,lowlat,673,673,673,0,0,0,0,
+ngc4522,specz,673,673,673,0,0,0,0,
+ngc4522,n36,673,674,673,0,0,0,0,
+ngc4522,bundle,673,666,665,8,0,0,6,
+plane_l30_bm2,fixed,722,722,722,0,0,0,0,
+plane_l30_bm2,ambig,722,719,719,3,0,0,0,
+plane_l30_bm2,lowlat,722,722,722,0,0,0,0,
+plane_l30_bm2,specz,722,722,722,0,0,0,0,
+plane_l30_bm2,n36,722,722,722,0,0,0,0,
+plane_l30_bm2,bundle,722,719,719,3,0,0,0,

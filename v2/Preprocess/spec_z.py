@@ -25,7 +25,9 @@ The 2.62.30 survey of every such place found two more of the same kind:
 * ``host_groups`` takes SIMBAD ``rvz_redshift``, whose method (spectroscopic or photometric) the collector does not
   carry; ``subclass.spectroscopic_z`` has excluded it since it gave impossible luminosities in COSMOS.
 
-``V2_SPEC_Z`` names the corrections to apply (comma-separated; empty = none, the default until the 2.63.0 approval):
+``V2_SPEC_Z`` names the corrections to apply (comma-separated).  2.64.0: unset means ``DEFAULT`` = ``ned,warnings`` (the bundle
+approved by the user on 2026-11-30; ``simbad`` stays out until SIMBAD's redshift quality can be checked, because dropping the
+SIMBAD redshift removes evidence from the host test); ``legacy`` or an empty value is the behaviour before 2.64.0 (no correction):
 
 * ``ned``: an NED redshift is spectroscopic only with technique S and a secure quality (no ``?``).  ``?`` is treated
   like a pipeline warning: the authors themselves call the value uncertain, and a warned SDSS/DESI redshift is not a
@@ -58,12 +60,16 @@ import pandas as pd
 ENV = "V2_SPEC_Z"
 TOKENS = ("ned", "warnings", "simbad")
 ALIASES = {"secure": TOKENS, "legacy": ()}
+DEFAULT = "ned,warnings"  # 2.64.0: what an unset V2_SPEC_Z means
 C_KMS = 299792.458
 
 
 def options(raw: str | None = None) -> frozenset:
-    """The corrections ``V2_SPEC_Z`` asks for; an unknown token stops the run (a typo must not silently mean "none")."""
-    raw = os.environ.get(ENV, "") if raw is None else raw
+    """The corrections ``V2_SPEC_Z`` asks for (unset: ``DEFAULT``); an unknown token stops the run (a typo must not silently mean
+    "none")."""
+    if raw is None:
+        raw = os.environ.get(ENV)
+        raw = DEFAULT if raw is None else raw
     got = set()
     for t in (s.strip().lower() for s in str(raw).split(",")):
         if not t:

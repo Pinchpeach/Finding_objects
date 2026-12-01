@@ -56,6 +56,7 @@ def _frame():
             host_large_galaxy=365058,
             host_elliptical_radius=0.01,
             sdss_dr18_spectroscopy__z=0.0077,
+            sdss_dr18_spectroscopy__zwarning=0,  # 2.64.0: V2_SPEC_Z=ned,warnings is the default
         ),
         # shredded knot in the disc -> component
         dict(
@@ -94,6 +95,7 @@ def _frame():
             host_large_galaxy=365058,
             host_elliptical_radius=0.4,
             sdss_dr18_spectroscopy__z=1.8,
+            sdss_dr18_spectroscopy__zwarning=0,  # 2.64.0: V2_SPEC_Z=ned,warnings is the default
         ),
         # outside the D26 ellipse -> independent
         dict(

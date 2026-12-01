@@ -42,6 +42,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parent
+
+# 2.64.0: the defaults the approved bundle changed, spelled out both ways.  A tool whose committed rows were measured against the defaults
+# before 2.64.0 sets PRE_2_64 (so running it again reproduces them); BUNDLE_2_64 is the same as leaving the four variables unset in 2.64.0.
+# The fifth change of the bundle, astroquery 0.4.12 for NED (v2/constraints.txt), is not an environment variable.
+PRE_2_64 = {"V2_POSERR_UNITS": "legacy", "V2_ASSOC_AMBIG": "none", "V2_LOWLAT_QSO": "off", "V2_SPEC_Z": "legacy"}
+BUNDLE_2_64 = {"V2_POSERR_UNITS": "fixed", "V2_ASSOC_AMBIG": "same,nearest", "V2_LOWLAT_QSO": "surveys2,lit_keep", "V2_SPEC_Z": "ned,warnings"}
 ENV_EXTRA = ("PYTHONHASHSEED", "XDG_CACHE_HOME")
 SCHEMA = 1
 

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "commit": "84571450e501d3fdcba673e0ad111571e9cc821c",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "started_utc": "2026-12-01T03:05:02Z",
+  "finished_utc": "2026-12-01T03:05:32Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/pack/slim/run_base",
+      "kind": "directory",
+      "sha256": "5d4968c997899c053e50af8d9ba6db30905969b9e80179438c29bde0e1f430af",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/slim/run_bundle_2_64_alllat",
+      "kind": "directory",
+      "sha256": "168965d13d98e99f7fade391d29c58262f042c68bb53420ca569f00b101fb689",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/slim/run_fixed_only",
+      "kind": "directory",
+      "sha256": "a51661215276394083c35c2405abd9b3c2d2f0253e47e7434815a735837a6a97",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/slim/run_same_nearest",
+      "kind": "directory",
+      "sha256": "ac305774036ed57edaa1fc299ab6b099747e7648bec7a07941a2d2cf8aaf3cf9",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/pack/slim/run_surveys2_litkeep",
+      "kind": "directory",
+      "sha256": "8c84a3c5f8ee960608cccf6a714952768ddd10d41245314f029e9728b287d417",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "compare_arms.py",
+    "--arm",
+    "base=/tmp/pack/slim/run_base",
+    "--arm",
+    "bundle_2_64_alllat=/tmp/pack/slim/run_bundle_2_64_alllat",
+    "--arm",
+    "fixed_only=/tmp/pack/slim/run_fixed_only",
+    "--arm",
+    "same_nearest=/tmp/pack/slim/run_same_nearest",
+    "--arm",
+    "surveys2_litkeep=/tmp/pack/slim/run_surveys2_litkeep",
+    "--base",
+    "base",
+    "--bundle",
+    "bundle_2_64_alllat",
+    "--out",
+    "/home/runner/work/Finding_objects/Finding_objects/v2/benchmark/bundle_2_64/rescore_46565797271/deep_arms_alllat"
+  ],
+  "python": "3.11.18",
+  "note": "compare_arms base=base bundle=bundle_2_64_alllat"
+}

@@ -10,9 +10,6 @@ name: v2 LS DR9 North fallback comparison (Data Lab TAP rows vs viewer fallback 
 # full table as CSV in the log).  The cones are 3-22 degrees from every locked set C field.  Nothing is committed.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/v2_ls_north_fallback_compare.yml
 
 permissions:
   contents: read
