@@ -205,8 +205,73 @@ def r_chain(df, clean: bool = False) -> np.ndarray:
     return r
 
 
+RSN_TOKENS = ("rsn_flux", "rsn_limit", "rsn_post")
+RSN_SNR = 3.0  # ``03_extract_features.ls_mag`` defines ``ls_r_mag`` for S/N >= 3 only; the objects below it are the ones the three tokens read
+
+
+def rsn_mode() -> str:
+    """``V2_LS_BANDS`` token of task "ro" ('' = off): how an object whose Legacy Surveys r was observed with S/N < 3 enters the QSO magnitude prior."""
+    got = [t for t in RSN_TOKENS if t in LS_BANDS.options()]
+    if len(got) > 1:
+        raise ValueError(f"V2_LS_BANDS: at most one of {RSN_TOKENS}, got {got}")
+    return got[0] if got else ""
+
+
+def _ls_r_low_sn(df):
+    """Dereddened flux and its sigma (nanomaggies) of the Legacy Surveys r, and the mask of the objects it observed with S/N < RSN_SNR (flux <= 0 included).  The S/N is the one of ``ls_mag``."""
+    f, iv = _col(df, "desi_legacy_surveys_dr10__flux_r"), _col(df, "desi_legacy_surveys_dr10__flux_ivar_r")
+    t = _col(df, "desi_legacy_surveys_dr10__mw_transmission_r")
+    t = np.where(np.isfinite(t) & (t > 0), t, 1.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sigma = 1.0 / np.sqrt(iv)
+        low = np.isfinite(f) & np.isfinite(iv) & (iv > 0) & (f * np.sqrt(iv) < RSN_SNR)
+    return f / t, sigma / t, low
+
+
+def rsn_mag(df, mode: str) -> np.ndarray:
+    """The magnitude ``rsn_flux`` / ``rsn_limit`` give an object of S/N < 3 (NaN elsewhere, and for ``rsn_flux`` where the flux is not positive)."""
+    f, sigma, low = _ls_r_low_sn(df)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if mode == "rsn_flux":
+            m = np.where(f > 0, 22.5 - 2.5 * np.log10(f), np.nan)
+        elif mode == "rsn_limit":
+            m = 22.5 - 2.5 * np.log10(RSN_SNR * sigma)
+        else:
+            return np.full(len(df), np.nan)
+    return np.where(low & np.isfinite(m), m, np.nan)
+
+
+def rsn_post_pi(df) -> np.ndarray:
+    """``rsn_post``: PI_QSO averaged over the posterior of the true r flux S of an object of S/N < 3: p(S) ~ N(S; measured flux, sigma) for S > 0 (flat prior, so the weight on the bright bins is
+    an upper bound: the counts rise to the faint end and push the true flux fainter, Hogg & Turner 1998).  NaN where the object is not of that kind."""
+    from scipy.stats import norm
+
+    f, sigma, low = _ls_r_low_sn(df)
+    out = np.full(len(df), np.nan)
+    idx = np.flatnonzero(low & np.isfinite(sigma))
+    if not len(idx):
+        return out
+    # bins in the order of PI_QSO: (-inf,18], (18,20], (20,21], (21,22], (22,inf)  <->  fluxes [f18,inf), [f20,f18), [f21,f20), [f22,f21), [0,f22)
+    f18, f20, f21, f22 = (10 ** ((22.5 - m) / 2.5) for m in (18.0, 20.0, 21.0, 22.0))
+    bounds = [(f18, np.inf), (f20, f18), (f21, f20), (f22, f21), (0.0, f22)]
+    mu, sg = f[idx], sigma[idx]
+    z0 = norm.cdf((0.0 - mu) / sg)
+    norm_z = np.maximum(1.0 - z0, 1e-300)
+    pi = np.zeros(len(idx))
+    for (lo, hi), p in zip(bounds, PI_QSO):
+        upper = 1.0 if np.isinf(hi) else norm.cdf((hi - mu) / sg)
+        lower = norm.cdf((lo - mu) / sg) if lo > 0 else z0
+        pi += p * np.clip(upper - lower, 0.0, None) / norm_z
+    out[idx] = pi
+    return out
+
+
 def r_mag(df) -> np.ndarray:
     r = r_chain(df, clean="rchain_clean" in LS_BANDS.options())
+    mode = rsn_mode()
+    if mode in ("rsn_flux", "rsn_limit"):
+        # V2_LS_BANDS=rsn_flux / rsn_limit (task "ro"): an object whose Legacy Surveys r was observed with S/N < 3 and that no survey measures gets the magnitude of the token instead of no prior
+        r = np.where(np.isfinite(r), r, rsn_mag(df, mode))
     if "prior_zr" in LS_BANDS.options():
         # V2_LS_BANDS=prior_zr (task "do"): no r from any survey and the Legacy Surveys r NOT observed -> the first detected band of z, i, g plus the control-brick colour (ls_bands.stand_in_r)
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, LS_BANDS.stand_in_r(df))
@@ -267,6 +332,8 @@ def magnitude_prior(df, half=False) -> np.ndarray:
     pi = np.full(len(df), np.nan)
     for lo, hi, p in zip(MAG_EDGES[:-1], MAG_EDGES[1:], PI_QSO):
         pi = np.where((r > lo) & (r <= hi), p, pi)
+    if rsn_mode() == "rsn_post":
+        pi = np.where(np.isfinite(pi), pi, rsn_post_pi(df))  # V2_LS_BANDS=rsn_post (task "ro"): the objects without a magnitude whose r was observed with S/N < 3
     train = 1.0 / 3.0  # fusion training prior (fusion_weights.json, about equal classes)
     f = (pi / (1 - pi)) / (train / (1 - train))
     f = np.sqrt(f) if half else f
