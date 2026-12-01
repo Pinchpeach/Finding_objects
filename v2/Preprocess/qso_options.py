@@ -277,8 +277,11 @@ def r_mag(df) -> np.ndarray:
     r = r_chain(df, clean="rchain_clean" in LS_BANDS.options())
     mode = rsn_mode()
     if mode in ("rsn_flux", "rsn_limit"):
-        # V2_LS_BANDS=rsn_flux / rsn_limit (task "ro"): an object whose Legacy Surveys r was observed with S/N < 3 and that no survey measures gets the magnitude of the token instead of no prior
-        r = np.where(np.isfinite(r), r, rsn_mag(df, mode))
+        # V2_LS_BANDS=rsn_flux / rsn_limit (task "ro"): an object whose Legacy Surveys r was observed with S/N < 3 and that no survey measures gets the magnitude of the token instead of no prior.
+        # A chain value outside 5 < r < 30 is no measurement (the Pan-STARRS1 missing-value code -999 of the default chain, see MAG_COLUMNS_CLEAN), so it does not block the fill
+        # (Codex review of 2.64.2; rsn_post already filled these objects, at the prior).  Where the token gives no magnitude the chain value stays as it was.
+        fill = rsn_mag(df, mode)
+        r = np.where(((r > 5) & (r < 30)) | ~np.isfinite(fill), r, fill)
     if "prior_zr" in LS_BANDS.options():
         # V2_LS_BANDS=prior_zr (task "do"): no r from any survey and the Legacy Surveys r NOT observed -> the first detected band of z, i, g plus the control-brick colour (ls_bands.stand_in_r)
         r = np.where(np.isfinite(r) | LS_BANDS.observed(df, "r"), r, LS_BANDS.stand_in_r(df))

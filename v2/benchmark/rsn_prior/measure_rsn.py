@@ -112,6 +112,29 @@ def correct(truth: pd.Series, label: pd.Series, type2_is_galaxy: bool = True) ->
     return ok
 
 
+def rule_a2(e: pd.DataFrame) -> pd.DataFrame:
+    """Rule A2 of the pre-registration (L1: objects with a chain r >= 24 and S/N >= 3, the prior on in ``none`` and off in ``probe24``), per set.
+    ``type2_is_galaxy=True``: TYPE2 counts as GALAXY (the accuracy of the rule).  ``False``: the value "with TYPE2 left out" of section 3 -- the TYPE2 objects are removed
+    from every count of the row (Codex review of 2.64.2: the first version marked them wrong and kept them in the denominator)."""
+    a2 = []
+    prec = lambda z: (float((z.truth == "TYPE1").sum()) / len(z)) if len(z) else float("nan")
+    for s in ("cal", "conf", "all"):
+        xs = e if s == "all" else e[e.set == s]
+        for t2g in (True, False):
+            x = xs if t2g else xs[xs.truth != "TYPE2"]
+            rem = x[(x.lab_probe24 == "QSO") & (x.lab_none != "QSO")]
+            t1p = x[(x.truth == "TYPE1") & (x.lab_probe24 == "QSO")]
+            q_n, q_p = x[x.lab_none == "QSO"], x[x.lab_probe24 == "QSO"]
+            ok_n, ok_p = correct(x.truth, x.lab_none, t2g), correct(x.truth, x.lab_probe24, t2g)
+            a2.append(dict(set=s, type2_is_galaxy=t2g, graded=len(x), n_removed_by_prior=len(rem), removed_truth_not_type1=int((rem.truth != "TYPE1").sum()),
+                           share_not_type1=round(float((rem.truth != "TYPE1").mean()), 4) if len(rem) else float("nan"),
+                           type1_qso_with_prior_off=len(t1p), type1_lost_by_prior=int(((t1p.lab_none != "QSO")).sum()),
+                           qso_labels_prior_on=len(q_n), qso_labels_prior_off=len(q_p), qso_precision_prior_on=round(prec(q_n), 4), qso_precision_prior_off=round(prec(q_p), 4),
+                           acc_prior_on=round(float(ok_n.mean()), 5), acc_prior_off=round(float(ok_p.mean()), 5), fixes_by_prior=int((ok_n & ~ok_p).sum()), breaks_by_prior=int((~ok_n & ok_p).sum()),
+                           mcnemar_p=exact_mcnemar(int((ok_n & ~ok_p).sum()), int((~ok_n & ok_p).sum()))))
+    return pd.DataFrame(a2)
+
+
 def load_s5(s5: Path, variant: str, field: str) -> pd.DataFrame:
     return pd.read_csv(s5 / variant / f"{field}.csv.gz", low_memory=False)
 
@@ -207,22 +230,7 @@ def tables(a) -> int:
                 rows.append(dict(set=s, rbin=rb, truth=tr, n=len(z), **{f"QSO_{v}": int((z[f"lab_{v}"] == "QSO").sum()) for v in ("none", "probe24")},
                                  changed=int((z.lab_none != z.lab_probe24).sum())))
     pd.DataFrame(rows).to_csv(a.out / "T3_L1_probe_by_truth.csv", index=False)
-    a2 = []
-    for s in ("cal", "conf", "all"):
-        x = e if s == "all" else e[e.set == s]
-        rem = x[(x.lab_probe24 == "QSO") & (x.lab_none != "QSO")]
-        t1p = x[(x.truth == "TYPE1") & (x.lab_probe24 == "QSO")]
-        q_n, q_p = x[x.lab_none == "QSO"], x[x.lab_probe24 == "QSO"]
-        prec = lambda z: (float((z.truth == "TYPE1").sum()) / len(z)) if len(z) else float("nan")
-        for t2g in (True, False):
-            ok_n, ok_p = correct(x.truth, x.lab_none, t2g), correct(x.truth, x.lab_probe24, t2g)
-            a2.append(dict(set=s, type2_is_galaxy=t2g, graded=len(x), n_removed_by_prior=len(rem), removed_truth_not_type1=int((rem.truth != "TYPE1").sum()),
-                           share_not_type1=round(float((rem.truth != "TYPE1").mean()), 4) if len(rem) else float("nan"),
-                           type1_qso_with_prior_off=len(t1p), type1_lost_by_prior=int(((t1p.lab_none != "QSO")).sum()),
-                           qso_labels_prior_on=len(q_n), qso_labels_prior_off=len(q_p), qso_precision_prior_on=round(prec(q_n), 4), qso_precision_prior_off=round(prec(q_p), 4),
-                           acc_prior_on=round(float(ok_n.mean()), 5), acc_prior_off=round(float(ok_p.mean()), 5), fixes_by_prior=int((ok_n & ~ok_p).sum()), breaks_by_prior=int((~ok_n & ok_p).sum()),
-                           mcnemar_p=exact_mcnemar(int((ok_n & ~ok_p).sum()), int((~ok_n & ok_p).sum()))))
-    pd.DataFrame(a2).to_csv(a.out / "T3_L1_rule_A2.csv", index=False)
+    rule_a2(e).to_csv(a.out / "T3_L1_rule_A2.csv", index=False)
     cols = ["field", "set", "truth", "spec", "ra", "dec", "o_object_id", "o_r_chain", "o_std_mag__ls_r", "o_touched"] + [c for c in m.columns if c.startswith(("lab_", "pq_"))]
     m[m.o_touched.astype(bool) | (m.o_r_chain >= PROBE_R)][cols].to_csv(a.out / "graded_touched_or_r24_objects.csv.gz", index=False)
     # T4 (L2): graded objects the switch touches
