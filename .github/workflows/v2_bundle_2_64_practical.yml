@@ -10,17 +10,13 @@ name: v2 2.64.0 bundle - practical fields (literature included)
 #   bundle  the 2.64.0 defaults (no V2_* switch set) with the N36.1 NED file
 # benchmark/bundle_2_64/compare_arms.py pairs every arm with base by position and counts the label changes and the interactions
 # (objects the bundle changes that no single switch changes, and the reverse).  The results are committed to the branch the
-# workflow runs on (never main).  Manual.
+# workflow runs on (never main).  Manual (dispatch by workflow id from the branch; the push trigger that started the
+# first runs was removed so that other branches merging main do not start this measurement).
 on:
   workflow_dispatch:
     inputs:
       probe_run: {description: "validation-data practical_probe/<run> with the raw tarballs", default: "46494872563"}
 
-  # a new workflow file can be dispatched only from the default branch: it runs once when the branch that adds it is pushed
-  push:
-    branches-ignore: [main]
-    paths:
-      - .github/workflows/v2_bundle_2_64_practical.yml
 
 permissions:
   contents: write

@@ -12,17 +12,14 @@ name: v2 2.64.0 bundle - deep COSMOS 26 fields (blind)
 # the interactions (benchmark/bundle_2_64/compare_arms.py), the association metrics of benchmark/association_truth/METRICS.md
 # (measure_association.py + summarize_native_error_variants.py: right_object, wrong_object, shared, displaced, shifted_any_pct;
 # position_residual.py) and the label accuracy readings exists / exists_both_near with McNemar (regroup.py + rescore_labels.py),
-# base against bundle_2_64.  Results are committed to the branch the workflow runs on (never main).  Manual.
+# base against bundle_2_64.  Results are committed to the branch the workflow runs on (never main).
+# Manual: dispatch by workflow id from the branch (the push trigger that started the first run was removed, so that other branches
+# merging main do not start this measurement).
 on:
   workflow_dispatch:
     inputs:
       note: {description: "why this run", default: "2.64.0 bundle, deep COSMOS"}
 
-  # a new workflow file can be dispatched only from the default branch: it runs once when the branch that adds it is pushed
-  push:
-    branches-ignore: [main]
-    paths:
-      - .github/workflows/v2_bundle_2_64_deep.yml
 
 permissions:
   contents: write

@@ -12,17 +12,14 @@ name: v2 2.64.0 bundle - low-latitude calibration and confirmation cones
 # Scored with the tools of the decision table (benchmark/lowlat_qso/LOWLAT_QSO.md section 9): combos_table.py per cone set (sample
 # quasars labelled QSO, QSO labels not on a sample quasar per deg^2, the position-matched exchange), spectro_held.py, and
 # benchmark/bundle_2_64/compare_arms.py (interactions).  Cones are processed five per job (309 cones exceed the 256 jobs of a matrix).
-# Results are committed to the branch the workflow runs on (never main).  Manual.
+# Results are committed to the branch the workflow runs on (never main).
+# Manual: dispatch by workflow id from the branch (the push trigger that started the first run was removed, so that other branches
+# merging main do not start this measurement).
 on:
   workflow_dispatch:
     inputs:
       note: {description: "why this run", default: "2.64.0 bundle, low-latitude cones"}
 
-  # a new workflow file can be dispatched only from the default branch: it runs once when the branch that adds it is pushed
-  push:
-    branches-ignore: [main]
-    paths:
-      - .github/workflows/v2_bundle_2_64_lowlat.yml
 
 permissions:
   contents: write
