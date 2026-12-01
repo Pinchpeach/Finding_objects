@@ -1,0 +1,7 @@
+set,type2_is_galaxy,graded,n_removed_by_prior,removed_truth_not_type1,share_not_type1,type1_qso_with_prior_off,type1_lost_by_prior,qso_labels_prior_on,qso_labels_prior_off,qso_precision_prior_on,qso_precision_prior_off,acc_prior_on,acc_prior_off,fixes_by_prior,breaks_by_prior,mcnemar_p
+cal,True,9515,69,68,0.9855,1,1,0,69,,0.0145,0.93516,0.92675,81,1,3.432799542095065e-23
+cal,False,9515,69,68,0.9855,1,1,0,69,,0.0145,0.92517,0.9175,74,1,4.0234064994579266e-21
+conf,True,10785,87,87,1.0,0,0,0,87,,0.0,0.94233,0.9325,106,0,2.465190328815662e-32
+conf,False,10785,87,87,1.0,0,0,0,87,,0.0,0.92694,0.91785,98,0,6.310887241768095e-30
+all,True,20300,156,155,0.9936,1,1,0,156,,0.0064,0.93897,0.9298,187,1,9.635019878529071e-55
+all,False,20300,156,155,0.9936,1,1,0,156,,0.0064,0.92611,0.91768,172,1,2.906631622225263e-50

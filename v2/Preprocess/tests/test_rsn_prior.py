@@ -114,3 +114,16 @@ def test_the_switch_does_not_touch_the_candidate_range_or_the_other_readers_of_r
         r = QO.r_mag(d)
         keep = np.isfinite(r0)
         assert (r[keep] == r0[keep]).all()
+
+
+def test_rsn_post_is_stable_for_a_very_negative_flux(monkeypatch):
+    """A measured flux of -10 sigma or less underflowed the plain cdf form (1 - cdf(10) = 0 in double precision) and gave the prior fraction 0, i.e. no QSO at all; the true flux of such an object is just as faint as any."""
+    monkeypatch.setenv("V2_LS_BANDS", "rsn_post")
+    fl = np.array([-70, -12, -8, -5, -1, 0, 1, 2.9]) * SIGMA
+    d = pd.DataFrame({P + "flux_r": fl, P + "flux_ivar_r": 1 / SIGMA**2, P + "mw_transmission_r": 1.0})
+    pi = QO.rsn_post_pi(d)
+    assert np.isfinite(pi).all() and np.allclose(pi, QO.PI_QSO[-1], rtol=1e-9)
+    assert (QO.magnitude_prior(d) > 0).all()
+    # a very shallow row with a very negative flux: the posterior is broad, the fraction lies between the faintest and the brightest bin
+    sh = pd.DataFrame({P + "flux_r": [-30.0], P + "flux_ivar_r": [1 / 25.0], P + "mw_transmission_r": 1.0})
+    assert QO.PI_QSO[-1] < QO.rsn_post_pi(sh)[0] < max(QO.PI_QSO)

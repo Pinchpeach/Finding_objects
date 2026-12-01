@@ -243,8 +243,10 @@ def rsn_mag(df, mode: str) -> np.ndarray:
 
 def rsn_post_pi(df) -> np.ndarray:
     """``rsn_post``: PI_QSO averaged over the posterior of the true r flux S of an object of S/N < 3: p(S) ~ N(S; measured flux, sigma) for S > 0 (flat prior, so the weight on the bright bins is
-    an upper bound: the counts rise to the faint end and push the true flux fainter, Hogg & Turner 1998).  NaN where the object is not of that kind."""
-    from scipy.stats import norm
+    an upper bound: the counts rise to the faint end and push the true flux fainter, Hogg & Turner 1998).  NaN where the object is not of that kind.
+    The mass of a bin [lo, hi] of the truncated normal is sf(u) - sf(v) over sf(u0) with u = (lo - mu) / sigma, v = (hi - mu) / sigma, u0 = -mu / sigma; it is computed from log survival functions
+    (a measured flux of -10 sigma or less underflows the plain cdf form: 1 - cdf(10) = 0 in double precision)."""
+    from scipy.special import log_ndtr
 
     f, sigma, low = _ls_r_low_sn(df)
     out = np.full(len(df), np.nan)
@@ -255,13 +257,18 @@ def rsn_post_pi(df) -> np.ndarray:
     f18, f20, f21, f22 = (10 ** ((22.5 - m) / 2.5) for m in (18.0, 20.0, 21.0, 22.0))
     bounds = [(f18, np.inf), (f20, f18), (f21, f20), (f22, f21), (0.0, f22)]
     mu, sg = f[idx], sigma[idx]
-    z0 = norm.cdf((0.0 - mu) / sg)
-    norm_z = np.maximum(1.0 - z0, 1e-300)
+    logsf = lambda x: log_ndtr(-x)  # log of the survival function of the standard normal
+    log_norm = logsf(-mu / sg)
     pi = np.zeros(len(idx))
     for (lo, hi), p in zip(bounds, PI_QSO):
-        upper = 1.0 if np.isinf(hi) else norm.cdf((hi - mu) / sg)
-        lower = norm.cdf((lo - mu) / sg) if lo > 0 else z0
-        pi += p * np.clip(upper - lower, 0.0, None) / norm_z
+        log_lo = logsf((lo - mu) / sg)
+        if np.isinf(hi):
+            frac = np.exp(log_lo - log_norm)
+        else:
+            log_hi = logsf((hi - mu) / sg)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                frac = np.exp(log_lo - log_norm) * -np.expm1(log_hi - log_lo)
+        pi += p * np.clip(np.nan_to_num(frac), 0.0, 1.0)
     out[idx] = pi
     return out
 

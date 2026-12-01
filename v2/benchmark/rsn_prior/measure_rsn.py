@@ -32,6 +32,7 @@ sys.path.insert(0, str(B))
 sys.path.insert(0, str(B / "lowlat_qso"))
 import dissect_rless_labels as R  # noqa: E402  (Stage 5 loader and the list of the Stage 5 columns)
 import faint_qso_candidates as FQ  # noqa: E402  (truth table, matching, candidate rule)
+import run_info as RI  # noqa: E402  (what the result directory was made with, including the defaults the code read)
 
 VARIANT_TOKENS = {"none": "", "rsn_flux": "rsn_flux", "rsn_limit": "rsn_limit", "rsn_post": "rsn_post", "probe24": ""}
 PROBE_R = 24.0
@@ -172,9 +173,26 @@ def tables(a) -> int:
                            **{f"none_{c}": int(((b.primary_class == c) & top & b.touched).sum()) for c in ("QSO", "GALAXY", "STAR", "UNKNOWN")},
                            qso_all=int(((b.primary_class == "QSO") & top).sum()), gate_mismatch_qso=int(((b.primary_class == "QSO") != (b.stored_class == "QSO")).sum()), stored_qso=int((b.stored_class == "QSO").sum())))
     pd.DataFrame(counts).to_csv(a.out / "T1_counts_by_field.csv", index=False)
+    # ---- T7: do the tokens agree on the objects they touch
+    rows7 = []
+    for st in ("cal", "conf"):
+        n = fl = lm = no = 0
+        qs = {v: 0 for v in ("none", "rsn_flux", "rsn_limit", "rsn_post")}
+        for f in [x for x in fields if set_of(x) == st]:
+            t = {v: load_s5(a.s5, v, f) for v in qs}
+            top = (t["rsn_post"].parent_object_id.isna() & t["rsn_post"].touched).to_numpy()
+            c = {v: t[v].primary_class.to_numpy() for v in qs}
+            n += int(top.sum())
+            fl += int((c["rsn_flux"][top] == c["rsn_post"][top]).sum())
+            lm += int((c["rsn_limit"][top] == c["rsn_post"][top]).sum())
+            no += int((c["none"][top] == c["rsn_post"][top]).sum())
+            for v in qs:
+                qs[v] += int(((c[v] == "QSO") & top).sum())
+        rows7.append(dict(set=st, touched=n, flux_same_as_post=fl, limit_same_as_post=lm, none_same_as_post=no, **{f"qso_{v}": q for v, q in qs.items()}))
+    pd.DataFrame(rows7).to_csv(a.out / "T7_token_agreement_on_touched.csv", index=False)
     # ---- matched truth
     m = matched_frame(a.deep, a.s5, variants, fields)
-    m.to_pickle(a.out / "matched.pkl")
+    m.to_pickle(a.s5 / "matched.pkl")  # not a result (large); the thin table below is
     r_chain = m.o_r_chain
     # T3 (L1): objects with a chain r >= 24 and S/N >= 3 (not touched): the prior is on in none, off in probe24
     e = m[(~m.o_touched.astype(bool)) & (r_chain >= PROBE_R)].copy()
@@ -205,6 +223,8 @@ def tables(a) -> int:
                            acc_prior_on=round(float(ok_n.mean()), 5), acc_prior_off=round(float(ok_p.mean()), 5), fixes_by_prior=int((ok_n & ~ok_p).sum()), breaks_by_prior=int((~ok_n & ok_p).sum()),
                            mcnemar_p=exact_mcnemar(int((ok_n & ~ok_p).sum()), int((~ok_n & ok_p).sum()))))
     pd.DataFrame(a2).to_csv(a.out / "T3_L1_rule_A2.csv", index=False)
+    cols = ["field", "set", "truth", "spec", "ra", "dec", "o_object_id", "o_r_chain", "o_std_mag__ls_r", "o_touched"] + [c for c in m.columns if c.startswith(("lab_", "pq_"))]
+    m[m.o_touched.astype(bool) | (m.o_r_chain >= PROBE_R)][cols].to_csv(a.out / "graded_touched_or_r24_objects.csv.gz", index=False)
     # T4 (L2): graded objects the switch touches
     t = m[m.o_touched.astype(bool)]
     rows = []
@@ -262,11 +282,14 @@ def _cone_job(job):
         os.environ["V2_LS_BANDS"] = VARIANT_TOKENS[v]
         ev.to_csv(ev_path, index=False)
         LV.run(ev_path, out_path)
-        cols[v] = table_io.read_table(out_path).primary_class.to_numpy()
+        o = table_io.read_table(out_path)
+        cols[v] = o.primary_class.to_numpy()
+        cols[f"pq_{v}"] = o.p_qso.to_numpy()
     os.environ["V2_LS_BANDS"] = ""
     ev_path.unlink(missing_ok=True)
     out_path.unlink(missing_ok=True)
     d = pd.DataFrame(cols)[top]
+    d["std_r"] = pd.to_numeric(df.get("std_mag__ls_r"), errors="coerce").to_numpy()[top] if "std_mag__ls_r" in df else np.nan
     d.insert(0, "object_id", df.object_id.to_numpy()[top])
     d.insert(0, "region", region)
     d.insert(0, "arm", arm)
@@ -293,7 +316,7 @@ def l3(a) -> int:
                 print(f"{i + 1}/{len(jobs)} ({time.time() - t0:.0f} s)", flush=True)
     X = pd.concat(parts, ignore_index=True)
     a.out.mkdir(parents=True, exist_ok=True)
-    X.to_csv(a.out / "L3_control_arm_objects.csv.gz", index=False)
+    X[X.touched].to_csv(a.out / "L3_control_arm_touched_objects.csv.gz", index=False)  # the objects the switch touches (the counts below use every independent object)
     area = R.AREA_EACH
     rows, moves = [], []
     for task, g in X.groupby("task"):
@@ -306,6 +329,12 @@ def l3(a) -> int:
                 for c1 in ("GALAXY", "STAR", "UNKNOWN", "QSO"):
                     moves.append(dict(task=task, variant=v, qso_none_to=c1, objects=int(((g["none"] == "QSO") & (g[v] == c1)).sum())))
                 moves.append(dict(task=task, variant=v, qso_none_to="(other->QSO)", objects=int(((g["none"] != "QSO") & (g[v] == "QSO")).sum())))
+    cand = []
+    for task, g in X.groupby("task"):
+        rr = (g.std_r >= 22.0) & (g.std_r < 24.0) & g.touched
+        for v in a.variants.split(","):
+            cand.append(dict(task=task, variant=v, touched_with_std_r_22_24=int(rr.sum()), qso_label=int((rr & (g[v] == "QSO")).sum()), candidate_p_ge_0_1=int((rr & (g[v] != "QSO") & (g[f"pq_{v}"] >= 0.1)).sum())))
+    pd.DataFrame(cand).to_csv(a.out / "L3_candidate_range.csv", index=False)
     pd.DataFrame(rows).to_csv(a.out / "L3_control_arm_counts.csv", index=False)
     pd.DataFrame(moves).to_csv(a.out / "L3_control_arm_moves.csv", index=False)
     print(pd.DataFrame(rows).to_string(index=False))
@@ -336,10 +365,15 @@ def main() -> int:
         sp.add_argument("--fields-file", type=Path, required=True)
         sp.add_argument("--variants", default="none,rsn_flux,rsn_limit,rsn_post,probe24")
     a = ap.parse_args()
+    t0 = RI.start()
     if a.cmd == "l3":
-        return l3(a)
+        rc = l3(a)
+        RI.write(a.out, inputs=[Path(c.split("=", 1)[1]) / "var" / "none" for c in a.cones] + [B / "lowlat_qso" / c.split("=", 1)[0] / "arms.csv" for c in a.cones], t0=t0, note="task ro, L3: Stage 5 re-run on the control cones of the r-less samples")
+        return rc
     FQ.FIELDS = FQ.load_fields(a.fields_file)
-    return stage5(a) if a.cmd == "stage5" else tables(a)
+    rc = stage5(a) if a.cmd == "stage5" else tables(a)
+    RI.write(a.out, inputs=[a.fields_file, a.deep / f"run_{getattr(a, 'run', 'base')}"] + ([a.s5] if a.cmd == "tables" else []), t0=t0, note=f"task ro, {a.cmd}: variants {a.variants}")
+    return rc
 
 
 if __name__ == "__main__":
