@@ -1,0 +1,7 @@
+config,stars,subclass_changed,rule_changed,rule_PS1_IZ_or_blank_from_BPRP0,red_giants,giants_change,basis_not_dereddened
+dust,428,130,85,85,19,0,0
+dust_sc,428,142,16,16,19,0,0
+dust_scs,428,126,0,0,19,0,16
+dust_seq,428,57,0,0,19,0,85
+dust_g,428,130,85,85,20,1,0
+dust_gc,428,126,0,0,20,1,16
