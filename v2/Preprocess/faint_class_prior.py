@@ -114,7 +114,13 @@ def r_magnitude(df: pd.DataFrame) -> np.ndarray:
     r = np.where(undetected, lim, r)
     if "prior_zr" in _ls_bands().options():
         # V2_LS_BANDS=prior_zr (task "do"): r not observed and no survey measures the object -> the first detected band of z, i, g plus the control-brick colour stands in for r
-        r = np.where(np.isfinite(r) | (num(LS + "flux_ivar_r") > 0) | seen_elsewhere, r, _ls_bands().stand_in_r(df))
+        # stand_in_r is a DEREDDENED magnitude (its colours were measured dereddened), but this prior was built on the observed
+        # std_mag__ls_r (benchmark/build_faint_prior_cosmos.py; the limit and the prior_z stand-in above are observed too): put the r-band
+        # extinction back, A_r = -2.5 log10(mw_transmission_r) (Codex review of 2.62.31)
+        tr = num(LS + "mw_transmission_r")
+        tr = np.where(np.isfinite(tr) & (tr > 0), tr, 1.0)
+        stand_in_obs = _ls_bands().stand_in_r(df) - 2.5 * np.log10(tr)
+        r = np.where(np.isfinite(r) | (num(LS + "flux_ivar_r") > 0) | seen_elsewhere, r, stand_in_obs)
     elif _ls_bands().options() & {"prior_z", "prior_z_sg"}:
         # V2_LS_BANDS=prior_z (2.62.22): r not observed (flux_ivar_r = 0) -> the observed AB z magnitude of the same row stands in for r
         n_r = num(LS + "flux_ivar_r")
