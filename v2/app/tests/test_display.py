@@ -769,3 +769,35 @@ def test_nothing_is_requested_for_a_spectrum_tab_that_was_left_before_the_deboun
     assert panel._timer.isActive()
     panel._timer.stop()
     panel.deleteLater()
+
+
+def test_the_object_tab_follows_a_change_of_the_colour_mode_for_the_selected_object(tmp_path, monkeypatch):
+    """Selecting first and switching the mode afterwards: the Object tab shows the colour of the mode now on the map (merge review of 2.65.0)."""
+    app = _qapp()
+    import qt_app
+
+    monkeypatch.setenv("FINDING_OBJECTS_LOG", str(tmp_path / "l.log"))
+    monkeypatch.setenv("FINDING_OBJECTS_BOOKMARKS", str(tmp_path / "b.json"))
+    w = qt_app.MainWindow()
+    assert w.load_results(_results_csv(tmp_path))
+    w.sky_view.set_colour_mode("eye")
+    app.processEvents()
+    w._select_source_row(0)
+    app.processEvents()
+    observed = w.detail.lbl_colour.text()
+    assert "rgb(" in observed and "observed" in observed
+    spec_row = w.spectrum._row
+    w.sky_view.chk_dered.setChecked(True)  # after the selection
+    app.processEvents()
+    assert "corrected" in w.detail.lbl_colour.text() and w.detail.lbl_colour.text() != observed
+    w.sky_view.set_colour_mode("enhanced")
+    app.processEvents()
+    enhanced = w.detail.lbl_colour.text()
+    assert enhanced != observed and "rgb(" in enhanced
+    w.sky_view.set_colour_mode("class")  # back to the class colours: the detail shows the eye colour again (the documented fallback), not the enhanced one
+    app.processEvents()
+    assert w.detail.lbl_colour.text() != enhanced
+    assert w.spectrum._row is spec_row  # the spectrum selection is not reset
+    w.close()
+    w.deleteLater()
+    app.processEvents()

@@ -191,3 +191,17 @@ def test_the_speed_tool_keeps_the_prefixed_legacy_surveys_transmissions_of_a_rea
     pd.DataFrame(cols).to_csv(tmp_path / "classified_objects.csv", index=False)
     df = sc.real_frame(str(tmp_path / "*.csv"))
     assert "desi_legacy_surveys_dr10__mw_transmission_g" in df.columns and "desi_legacy_surveys_dr10__ra" not in df.columns
+
+
+def test_the_colour_tool_records_a_run_with_no_colour_comparison(tmp_path):
+    """M1 tool (``benchmark/display_colour/measure_real_spectra.py``): a run where no comparison succeeds writes its summary and run record (here an empty sample, so
+    no request is made) instead of stopping on the missing Delta E columns (merge review of 2.65.0)."""
+    import subprocess
+    import sys
+
+    p = Path(__file__).resolve().parents[2] / "benchmark" / "display_colour" / "measure_real_spectra.py"
+    out = tmp_path / "m1"
+    q = subprocess.run([sys.executable, str(p), "--out", str(out), "--cache", str(tmp_path / "c"), "--n-star", "0", "--n-gal", "0", "--n-qso", "0"], capture_output=True, text=True, timeout=300)
+    assert q.returncode == 0, q.stderr[-2000:]
+    s = pd.read_csv(out / "summary.csv")
+    assert (s.n == 0).all() and (out / "run_info.json").is_file() and (out / "by_spectral_type.csv").is_file()

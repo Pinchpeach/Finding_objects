@@ -610,6 +610,11 @@ class DetailPanel(QWidget):
             "Remove from the Bookmarks page (Ctrl+D)" if on else "Add this object to the Bookmarks page (Ctrl+D)"
         )
 
+    def set_colour(self, colour: tuple | None) -> None:
+        """Refresh only the apparent-colour line of the shown object (the colour mode or the extinction switch changed; merge review of 2.65.0)."""
+        if self._row is not None:
+            self.lbl_colour.setText(_colour_html(colour))
+
     def show_object(self, row: pd.Series | None, colour: tuple | None = None) -> None:
         """``colour`` = (rgb tuple or None, text) of the apparent colour (display only), computed by the owner."""
         self._row = row

@@ -117,6 +117,12 @@ def main() -> int:
             row["excluded"] = "no spectrum: " + err
         rows.append(row)
     t = pd.DataFrame(rows)
+    for c in ("cls", "subclass"):  # a run where no comparison succeeded (every fetch failed, or every spectrum below the coverage rule) still writes its tables and record
+        if c not in t:
+            t[c] = pd.Series(dtype=object)
+    for c in ("delta_e_pchip", "delta_e_linear"):
+        if c not in t:
+            t[c] = np.nan
     pd.DataFrame(log).to_csv(a.out / "fetch_log.csv", index=False)
     http = http_log.write([logged], a.out)
     t.round(3).to_csv(a.out / "per_object.csv", index=False)
