@@ -12,12 +12,17 @@ import argparse
 import math
 from pathlib import Path
 
+import sys
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import RidgeCV
 from sklearn.model_selection import KFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import run_info as RI  # noqa: E402
 
 E_BPRP_PER_EBV = 1.339  # Classifier/subclass.py (the factor the classifier itself uses)
 
@@ -59,10 +64,12 @@ def main():
     ap.add_argument("--giants", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
+    t0 = RI.start()
     d = build(a.giants)
     keep = ["cal_id", "ra", "dec", "l", "b", "gaia_dr3__phot_g_mean_mag", "gaia_dr3__bp_rp", "gaia_dr3__parallax", "gaia_dr3__parallax_error", "plx_snr", "gaia_dr3__ruwe", "truth_apogee_teff", "truth_apogee_logg", "truth_apogee_feh",
             "truth_group", "sfd_ebv", "bprp0_spec", "e_bprp_spec", "e_bprp_sfd_full"]
     d[keep].to_csv(a.out, index=False)
+    RI.write(a.out, inputs=[a.giants / "apogee.csv.gz", a.giants / "apogee_sfd_ebv.csv.gz"], t0=t0, note=f"task mo: spectroscopic reddening of the APOGEE calibration stars; intrinsic-colour fit {d.attrs['fit']}")
     print(d.attrs["fit"])
 
 
