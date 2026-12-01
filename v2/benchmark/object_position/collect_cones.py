@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect the raw catalogues of the new low-latitude confirmation cones of the output-position study (task "퍼", 2026-12-01).
 
-    python collect_cones.py --list fields_lowlat_posconf.csv --out DIR [--names lp1_000,lp1_001] [--workers 6] [--retries 2] [--require-gaia-tap]
+    python collect_cones.py --list fields_lowlat_posconf.csv --out DIR [--names lp1_000,lp1_001] [--workers 6] [--retries 2] [--require-gaia-tap] [--cosmos-truth]
 
 The cones: ``fields_lowlat_posconf.csv`` (130 cones drawn from the pool that remains after the 169 calibration and 140 confirmation cones of the low-latitude quasar study, by the rule of
 ``benchmark/lowlat_qso/select_fields_lowlat.py``; SHA-256 locked in ``PREREG_BEST_POSITION_2026-12-01.md`` and in the workflow).  Every collector except the spectroscopic and literature ones
@@ -26,13 +26,19 @@ import run_info as RI  # noqa: E402
 RADIUS_ARCMIN = 3.0
 
 
-def collect_cone(name: str, ra: float, dec: float, out: Path, workers: int, retries: int) -> dict:
+TRUTH_MARGIN_ARCMIN = 0.35  # the COSMOS2020 rows are asked for the disc + this margin (the deep COSMOS fields do the same: 6' disc, 6.35' truth), so a source just outside the disc can still match
+
+
+def collect_cone(name: str, ra: float, dec: float, out: Path, workers: int, retries: int, cosmos_truth: bool = False) -> dict:
     ctl = D._load(V2 / "Get_data" / "controller.py", "cone_controller")
     cov = D._load(V2 / "catalog_coverage.py", "cone_coverage")
     fdir = out / name
     raw = fdir / "raw" / ctl._tag(ra, dec, RADIUS_ARCMIN)
     (fdir).mkdir(parents=True, exist_ok=True)
     (fdir / "field.json").write_text(json.dumps({"ra": ra, "dec": dec, "radius_arcmin": RADIUS_ARCMIN}))
+    if cosmos_truth and not (fdir / "truth" / "J_ApJS_258_11_classic.csv.gz").exists():  # the truth of the faint side (collect_deep_cosmos.py does the same for the 6' fields)
+        truth = D._load(D.REPO / ".github" / "scripts" / "independent_truth_field.py", "cone_truth")
+        truth.truth_deep(ra, dec, RADIUS_ARCMIN + TRUTH_MARGIN_ARCMIN, fdir / "truth")
     full = list(ctl.COLLECTORS)
     ctl.COLLECTORS[:] = [c for c in full if c not in D.NOT_BLIND]
     try:
@@ -61,9 +67,12 @@ def main() -> int:
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--retries", type=int, default=2)
     p.add_argument("--require-gaia-tap", action="store_true", help="fail unless every cone's Gaia rows are the ESA archive's")
+    p.add_argument("--cosmos-truth", action="store_true", help="also fetch the COSMOS2020 Classic rows of every disc (the faint-side truth; needs VizieR)")
     a = p.parse_args()
     t0 = RI.start()
     t = pd.read_csv(a.list)
+    if "r" in t and not (t.r.astype(float) == RADIUS_ARCMIN).all():
+        p.error(f"every disc of {a.list} must have radius {RADIUS_ARCMIN}'")
     want = [n.strip() for n in a.names.split(",") if n.strip()] or list(t.name)
     unknown = [n for n in want if n not in set(t.name)]
     if unknown:
@@ -71,7 +80,7 @@ def main() -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     results = []
     for r in t[t.name.isin(want)].itertuples():
-        results.append(collect_cone(r.name, float(r.ra), float(r.dec), a.out, a.workers, a.retries))
+        results.append(collect_cone(r.name, float(r.ra), float(r.dec), a.out, a.workers, a.retries, a.cosmos_truth))
         print(json.dumps(results[-1]), flush=True)
     (a.out / "collection_state.json").write_text(json.dumps(results, indent=1))
     copy = [r["field"] for r in results if r["gaia_source"] == "vizier_fallback"]
