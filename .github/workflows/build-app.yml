@@ -8,6 +8,11 @@ name: Build desktop app
 # Release named v<VERSION> (the manual run creates that tag on the built
 # commit), so a version stays downloadable after the 30-day artifact
 # retention.
+# Runs only by hand (workflow_dispatch) or when a "v*" tag is pushed (user
+# decision, 2026-11-30): pushes to branches and merges to main no longer build
+# the three OS bundles.  The app's source tests still run on every pull request
+# (unit-tests.yml); run this workflow by hand with release=false to check the
+# frozen builds and their offline smoke test before a release.
 on:
   workflow_dispatch:
     inputs:
@@ -17,11 +22,6 @@ on:
         default: false
   push:
     tags: ['v*']
-    branches: [main, claude/code-review-7ox8zn]
-    paths:
-      - 'v2/app/**'
-      - 'v2/VERSION'
-      - '.github/workflows/build-app.yml'
 
 concurrency:
   group: build-app-${{ github.ref }}
