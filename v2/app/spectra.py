@@ -158,7 +158,11 @@ def refs_for_row(row) -> list[SpectrumRef]:
         )
     src = _int(_get(row, "gaia_dr3__source_id", "source_id"))
     g = _float(_get(row, "gaia_dr3__phot_g_mean_mag", "phot_g_mean_mag"))
-    if src is not None and g is not None and g < G_XP_LIMIT:
+    # The sampled spectra and the query below are DR3's (``gaiadr3.xp_sampled_mean_spectrum``).  A source_id of another release is a different number for the same star and may be
+    # the id of ANOTHER star in DR3 (3.0.0: DR4 ids are independent), so a row of a release other than DR3 is not offered a Gaia XP spectrum.  DR4 publishes XP only as continuous
+    # coefficients (DataLink MEAN_SPECTRUM_XP, sampled with GaiaXPy 3.0.0): not implemented here.
+    release = str(_get(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper()
+    if src is not None and g is not None and g < G_XP_LIMIT and release in ("DR3", "NAN", "NONE", "<NA>"):
         refs.append(SpectrumRef("gaia_xp", f"{src}", (("source_id", src),), None, "", f"Gaia DR3 {src} (G = {g:.2f})"))
     return [r for r in refs if r.service not in HIDDEN_SERVICES]
 
