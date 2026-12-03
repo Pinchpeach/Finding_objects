@@ -33,8 +33,10 @@ DRAFT = Path(__file__).resolve().parents[1] / "benchmark" / "gaia_dr4" / "dr4_dr
 WANTED_DR4 = [
     "gaia_source", "all_source_astrometry", "all_source_photometry", "all_source_flags",
     "ap_xp", "ap_rvs", "ap_class", "ap_emission", "vari_summary", "vari_classifier_result",
-    "xp_continuous_mean_spectrum", "dr3_neighbourhood",
+    "xp_summary", "dr3_neighbourhood",
 ]  # fmt: skip
+# ``xp_continuous_mean_spectrum`` is NOT a TAP table in DR4: it is a DataLink product (the documentation, 2026-12-03); the TAP table that says which sources have XP data is ``xp_summary``
+# (and the flag ``all_source_flags.has_xp``).  The first check of 2026-12-03 reported it as a missing table: a false alarm of this list, corrected the same day.
 # DR3 columns without which the classification loses evidence (everything else degrades gracefully)
 NEEDED_DR3_COLUMNS = [
     "source_id", "ra", "dec", "parallax", "parallax_error", "pmra", "pmra_error", "pmdec", "pmdec_error", "ruwe",
@@ -66,6 +68,23 @@ def where_is(columns: list[str], live: dict) -> dict:
             if c.lower() in have:
                 found[c].append(t)
     return found
+
+
+def _launch_with_retry(Gaia, adql: str, tries: int = 8, wait_s: float = 45.0):
+    """``Gaia.launch_job`` that waits out the archive's 429 ("maximum number of jobs allowed per user in the queue"): the anonymous pool is shared by every anonymous user (the day DR4 opened it was full for hours)."""
+    import time
+
+    last = None
+    for k in range(tries):
+        try:
+            return Gaia.launch_job(adql).get_results()
+        except Exception as exc:  # noqa: BLE001 - astroquery raises its own HTTP error type
+            last = exc
+            if "429" not in str(exc) and "maximum number of jobs" not in str(exc):
+                raise
+            print(f"  429 from the archive queue (try {k + 1}/{tries}); waiting {wait_s:.0f} s", flush=True)
+            time.sleep(wait_s)
+    raise last
 
 
 def _meta(Gaia, name: str):
@@ -106,6 +125,11 @@ def check_dr4(Gaia, schema: str | None) -> bool:
         print("no DR4 schema found: give --schema NAME (the ESA pages name only bare table names)")
         return True
     print(f"schema {used}: gaia_source has {len(live['gaia_source'])} columns")
+    try:  # every table of the schema (metadata endpoint, not a job): the record of what the archive holds on the day of the check
+        names = sorted(t.name for t in Gaia.load_tables(only_names=True) if t.name.startswith(f"{used}."))
+        print(f"  {len(names)} tables in {used}: {', '.join(n.split('.', 1)[1] for n in names)}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  table list not readable ({type(exc).__name__}: {str(exc)[:100]})")
     print("  DR4 marker tentative_parallax_bias in gaia_source:", "tentative_parallax_bias" in live["gaia_source"])
     for t in WANTED_DR4:
         if t in live:
@@ -138,7 +162,7 @@ def check_dr4(Gaia, schema: str | None) -> bool:
     # The collector stamps every row with gaia_release.py's epoch, not the archive's, and Stage 1 propagates proper
     # motions with it: an epoch that differs or cannot be read fails the check, as on the DR3 path (2.60.6 review).
     try:
-        r = Gaia.launch_job(f"SELECT TOP 1 ref_epoch FROM {used}.gaia_source").get_results()
+        r = _launch_with_retry(Gaia, f"SELECT TOP 1 ref_epoch FROM {used}.gaia_source")
         ep = float(r["ref_epoch"][0])
         print(f"\nref_epoch on the archive: {ep} (gaia_release.py: {RELEASES['DR4'].ref_epoch})")
         bad |= abs(ep - RELEASES["DR4"].ref_epoch) > 1e-6
