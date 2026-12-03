@@ -1,0 +1,127 @@
+name: v2 Gaia DR3 + DR4 pair (collect the Gaia cones of the paired comparison, same day, store on validation-data)
+
+# Gaia DR4 transition (3.0.0), protocol (b) of v2/GAIA_DR4_READINESS_2026-11-25.md, pre-registration v2/benchmark/gaia_dr4/PREREG_DR4_PAIRED_2026-12-03.md.
+# For each of the 29 regions of v2/benchmark/gaia_dr4/regions_pair.csv (the 26 deep COSMOS fields and the 3 real-use regions) this collects the Gaia cone from the ESA archive TWICE, as DR3 and as DR4,
+# on the same day (v2/benchmark/gaia_dr4/collect_gaia_pair.py), and keeps them on validation-data as raw_archive/gaia_dr4_pair/<run id>/.  The other archives' raw files are the stored ones (deep_cosmos1 /
+# deep_cosmos2 / practical_probe on validation-data): they are not collected again, so the only thing that differs between the two variants is the Gaia file.
+# Nothing is classified or measured here.  A cone whose rows are not the asked release's, or are the VizieR copy's, is retried and then recorded as incomplete (the job fails): the copy is never passed off as DR4.
+# The anonymous ESA TAP has a shared queue (HTTP 429 on busy days): few jobs at a time, a random start delay, retries inside the collector.
+# Manual only.  Run it from the branch that holds this file; it commits to validation-data.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "space-separated region names (default: all 29)"
+        default: ""
+      note:
+        description: "free text for the commit message"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-gaia-dr4-pair
+  cancel-in-progress: false
+
+env:
+  # upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  LOCK_SHA256: 51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas
+      - name: The region list is the locked one
+        run: |
+          echo "$LOCK_SHA256  v2/benchmark/gaia_dr4/regions_pair.csv" | sha256sum -c - || { echo "the region list differs from the locked one"; exit 1; }
+      - id: p
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python - <<'PY'
+          import json, os
+          import pandas as pd
+          names = list(pd.read_csv("v2/benchmark/gaia_dr4/regions_pair.csv").name)
+          only = os.environ.get("ONLY", "").split()
+          if only:
+              unknown = [n for n in only if n not in names]
+              assert not unknown, f"not in the list: {unknown}"
+              names = [n for n in names if n in only]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\n")
+          print(len(names), "regions")
+          PY
+
+  region:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        name: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Collect Gaia DR3 and DR4 (ESA archive only)
+        run: |
+          d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
+          python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/regions_pair.csv \
+            --names ${{ matrix.name }} --out /tmp/pair --tries 8 --wait 90
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out && [ -d /tmp/pair/${{ matrix.name }} ] && tar -C /tmp/pair/${{ matrix.name }} -czf out/${{ matrix.name }}.tar.gz .
+          cp /tmp/pair/collection_state.json out/${{ matrix.name }}.collection_state.json || true
+          cp /tmp/pair/run_info.json out/${{ matrix.name }}.run_info.json || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pair-${{ matrix.name }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  store:
+    needs: region
+    if: ${{ !cancelled() && needs.region.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/download-artifact@v4
+        with: {pattern: pair-*, path: /tmp/pair, merge-multiple: true}
+      - name: Commit to validation-data
+        working-directory: data
+        run: |
+          d=raw_archive/gaia_dr4_pair/${{ github.run_id }}
+          mkdir -p $d && cp /tmp/pair/* $d/
+          cp ../code/v2/benchmark/gaia_dr4/regions_pair.csv $d/
+          (cd $d && sha256sum *.tar.gz regions_pair.csv > SHA256SUMS)
+          python3 - <<'PY' > $d/ANSWERS.txt
+          import glob, json
+          for f in sorted(glob.glob("/tmp/pair/*.collection_state.json")):
+              for name, r in json.load(open(f))["regions"].items():
+                  print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r})
+          PY
+          ls -la $d | head -20; cat $d/ANSWERS.txt
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add $d && git commit -qm "Gaia DR3+DR4 pair of the paired comparison: Gaia cones of 29 regions ${{ github.run_id }} ${{ github.event.inputs.note }}"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data
