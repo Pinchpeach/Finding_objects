@@ -11,6 +11,11 @@ name: v2 Gaia DR3 + DR4 pair (collect the Gaia cones of the paired comparison, s
 on:
   workflow_dispatch:
     inputs:
+      list:
+        description: "pair = the 29 regions of the paired comparison (arm A/B rows, NSS, C* UDF probe); ruwe_cal = the 36 Gaia-only cones of the RUWE-threshold calibration (DR3 + DR4 + NSS)"
+        default: "pair"
+        type: choice
+        options: [pair, ruwe_cal]
       only:
         description: "space-separated region names (default: all 29)"
         default: ""
@@ -28,7 +33,10 @@ concurrency:
 env:
   # upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
   PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
-  LOCK_SHA256: 51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e
+  # SHA-256 of the two locked region lists (pre-registration v2/benchmark/gaia_dr4/PREREG_DR4_PAIRED_2026-12-03.md)
+  LOCK_PAIR_SHA256: 51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e
+  LOCK_RUWE_CAL_SHA256: 7ca3571d840c38510995c56d2b3c59040e53acbe76947c67a51d816a41ec9f07
+  LIST: ${{ github.event.inputs.list || 'pair' }}
 
 jobs:
   plan:
@@ -36,6 +44,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.p.outputs.matrix }}
+      regions: ${{ steps.p.outputs.regions }}
+      extras: ${{ steps.p.outputs.extras }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,7 +53,12 @@ jobs:
       - run: pip install pandas
       - name: The region list is the locked one
         run: |
-          echo "$LOCK_SHA256  v2/benchmark/gaia_dr4/regions_pair.csv" | sha256sum -c - || { echo "the region list differs from the locked one"; exit 1; }
+          case "$LIST" in
+            pair) f=regions_pair.csv; lock=$LOCK_PAIR_SHA256 ;;
+            ruwe_cal) f=regions_ruwe_cal.csv; lock=$LOCK_RUWE_CAL_SHA256 ;;
+            *) echo "unknown list $LIST"; exit 1 ;;
+          esac
+          echo "$lock  v2/benchmark/gaia_dr4/$f" | sha256sum -c - || { echo "the region list differs from the locked one"; exit 1; }
       - id: p
         env:
           ONLY: ${{ github.event.inputs.only }}
@@ -51,13 +66,15 @@ jobs:
           python - <<'PY'
           import json, os
           import pandas as pd
-          names = list(pd.read_csv("v2/benchmark/gaia_dr4/regions_pair.csv").name)
+          regions = {"pair": "regions_pair.csv", "ruwe_cal": "regions_ruwe_cal.csv"}[os.environ["LIST"]]
+          extras = {"pair": "b_rows,nss_two_body_orbit,cstar_udf", "ruwe_cal": "nss_two_body_orbit"}[os.environ["LIST"]]
+          names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
           only = os.environ.get("ONLY", "").split()
           if only:
               unknown = [n for n in only if n not in names]
               assert not unknown, f"not in the list: {unknown}"
               names = [n for n in names if n in only]
-          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\n")
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\nregions=" + regions + "\nextras=" + extras + "\n")
           print(len(names), "regions")
           PY
 
@@ -78,8 +95,8 @@ jobs:
       - name: Collect Gaia DR3 and DR4 (ESA archive only)
         run: |
           d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
-          python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/regions_pair.csv \
-            --names ${{ matrix.name }} --out /tmp/pair --tries 8 --wait 90
+          python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/${{ needs.plan.outputs.regions }} \
+            --names ${{ matrix.name }} --out /tmp/pair --tries 8 --wait 90 --extras ${{ needs.plan.outputs.extras }}
       - name: Pack
         if: always()
         run: |
@@ -96,7 +113,7 @@ jobs:
           if-no-files-found: ignore
 
   store:
-    needs: region
+    needs: [plan, region]
     if: ${{ !cancelled() && needs.region.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
@@ -113,8 +130,8 @@ jobs:
         run: |
           d=raw_archive/gaia_dr4_pair/${{ github.run_id }}
           mkdir -p $d && cp /tmp/pair/* $d/
-          cp ../code/v2/benchmark/gaia_dr4/regions_pair.csv $d/
-          (cd $d && sha256sum *.tar.gz regions_pair.csv > SHA256SUMS)
+          cp ../code/v2/benchmark/gaia_dr4/${{ needs.plan.outputs.regions }} $d/
+          (cd $d && sha256sum *.tar.gz ${{ needs.plan.outputs.regions }} > SHA256SUMS)
           python3 - <<'PY' > $d/ANSWERS.txt
           import glob, json
           for f in sorted(glob.glob("/tmp/pair/*.collection_state.json")):
@@ -126,5 +143,5 @@ jobs:
           ls -la $d | head -20; cat $d/ANSWERS.txt
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add $d && git commit -qm "Gaia DR3+DR4 pair of the paired comparison: Gaia cones of 29 regions ${{ github.run_id }} ${{ github.event.inputs.note }}"
+          git add $d && git commit -qm "Gaia DR3+DR4 pair of the paired comparison (${{ needs.plan.outputs.regions }}): Gaia cones ${{ github.run_id }} ${{ github.event.inputs.note }}"
           bash ../code/.github/scripts/push_with_retry.sh validation-data

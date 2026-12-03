@@ -78,17 +78,46 @@ def test_the_retry_loop_waits_and_gives_up_without_accepting_the_copy(monkeypatc
 
 
 LOCK = "51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e"  # also in the workflow and in PREREG_DR4_PAIRED_2026-12-03.md
+LOCK_RUWE_CAL = "7ca3571d840c38510995c56d2b3c59040e53acbe76947c67a51d816a41ec9f07"
+LOCK_AB = "dc63afd59a02c68bbf5c2be127e3c4334cab89c9c57a1347b569cf19fd1e124b"
 
 
-def test_the_workflow_locks_the_region_list_and_only_collects():
+def test_the_workflow_locks_both_region_lists_and_only_collects():
     import hashlib
     import re
 
-    assert hashlib.sha256((V2 / "benchmark" / "gaia_dr4" / "regions_pair.csv").read_bytes()).hexdigest() == LOCK
+    sha = lambda f: hashlib.sha256((V2 / "benchmark" / "gaia_dr4" / f).read_bytes()).hexdigest()  # noqa: E731
+    assert sha("regions_pair.csv") == LOCK and sha("regions_ruwe_cal.csv") == LOCK_RUWE_CAL and sha("ab_subset.csv") == LOCK_AB
     wf = (V2.parent / ".github" / "workflows" / "v2_gaia_dr4_pair.yml").read_text()
-    assert re.search(r"LOCK_SHA256:\s*" + LOCK, wf) and "\t" not in wf
-    assert "collect_gaia_pair.py" in wf and "pipeline.py" not in wf  # nothing is classified in the collecting job
-    assert "raw_archive/gaia_dr4_pair/" in wf and "max-parallel: 3" in wf  # the anonymous ESA queue is shared
+    assert re.search(r"LOCK_PAIR_SHA256:\s*" + LOCK, wf) and re.search(r"LOCK_RUWE_CAL_SHA256:\s*" + LOCK_RUWE_CAL, wf) and "\t" not in wf
+    assert "sha256sum -c" in wf and "collect_gaia_pair.py" in wf
+    # nothing is classified or measured in this workflow
+    assert "pipeline.py" not in wf and "score_" not in wf and "paired_compare" not in wf
+    assert "needs: [plan, region]" in wf  # the store job knows which list it stores
+
+
+def test_the_ruwe_calibration_lattice_is_36_galactic_cones_and_the_ab_subset_is_every_fifth_name_sorted_field():
+    import json
+
+    lat = pd.read_csv(V2 / "benchmark" / "gaia_dr4" / "regions_ruwe_cal.csv")
+    assert len(lat) == 36 and lat.name.is_unique and set(lat.r) == {8.0} and set(lat.group) == {"ruwe_cal"}
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+
+    g = SkyCoord(ra=lat.ra.to_numpy() * u.deg, dec=lat.dec.to_numpy() * u.deg).galactic
+    assert sorted(set(np.round(g.b.deg).astype(int))) == [-15, -7, 7, 15] and sorted(set(np.round(g.l.deg).astype(int) % 360)) == [20, 60, 100, 140, 180, 220, 260, 300, 340]
+    ab = pd.read_csv(V2 / "benchmark" / "gaia_dr4" / "ab_subset.csv")
+    for tag, f in (("A", "independent_fields_scores"), ("B", "independent_fields_b_scores")):
+        names = sorted(x["field"] for x in json.loads((V2 / "benchmark" / f / "fields_blind.json").read_text()))
+        assert ab[ab["set"] == tag].field.tolist() == names[4::5]  # the 5th, 10th, ...
+    assert (ab.every10 == (ab["rank"] % 10 == 0)).all() and len(ab) == 76
+
+
+def test_a_full_anonymous_page_is_not_taken_for_a_complete_answer():
+    full = pd.DataFrame(dict(source_id=range(C.ANON_ROW_LIMIT), gaia_release=["DR4"] * C.ANON_ROW_LIMIT, gaia_base_query_status=["tap"] * C.ANON_ROW_LIMIT))
+    assert "limit" in C.check(full, "DR4", False)
+    assert C.check(full.iloc[:-1], "DR4", False) is None
+
 
 
 # ------------------------------------------------------------------ the extra files (arm B rows, NSS orbits, C* UDF probe)
@@ -176,3 +205,26 @@ def test_an_extra_that_fails_is_recorded_after_its_retries_and_does_not_raise(mo
     monkeypatch.setattr("time.sleep", lambda s: None)
     df, rec = C.collect_extra(g, "cstar_udf", 150.0, 2.0, 3.0, tries=2, wait=0)
     assert df is None and rec["ok"] is False and rec["attempts"] == 2 and "function not found" in rec["reason"]
+
+
+def test_the_attempt_that_was_kept_is_timed_and_its_requests_counted_without_the_waits(monkeypatch):
+    import throttle
+
+    C.count_requests()
+    C.count_requests()  # idempotent: a second call does not stack a second counter
+    monkeypatch.delenv("V2_GAIA_RELEASE", raising=False)
+    monkeypatch.delenv("V2_GAIA_SOURCE", raising=False)
+    answers = [pd.DataFrame(), _rows()]
+
+    class G:
+        @staticmethod
+        def fetch(ra, dec, r):
+            for _ in range(3):
+                throttle._log("gea.esac.esa.int", "ok", 0.0)  # what each archive request does once
+            return answers.pop(0)
+
+    slept = []
+    monkeypatch.setattr("time.sleep", lambda s: slept.append(s))
+    df, rec = C.collect_one(G, "DR4", 150.0, 2.0, 3.0, tries=3, wait=90.0, allow_empty=False)
+    assert rec["ok"] and rec["attempts"] == 2 and slept == [90.0]  # one wait between the two attempts
+    assert rec["last_attempt_requests"] == 3 and rec["last_attempt_seconds"] < 5  # only the kept attempt, not the 90 s wait nor the first attempt's requests

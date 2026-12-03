@@ -13,7 +13,7 @@ ones, identical for both variants.  Nothing is accepted from the VizieR copy: a 
 answer ``ok`` is retried (``--tries``, ``--wait`` s between, the anonymous TAP queue answers HTTP 429 on busy days) and, failing that, the region is recorded as incomplete and the exit code is 1.
 Requests are paced by ``Get_data/throttle.py`` (3-5 s per host).
 
-Three EXTRA files per region are collected for the DR4 answer (``--no-extras`` skips them); none of them is read by the pipeline, and a failure of one is recorded in the state file
+Three EXTRA files per region are collected for the DR4 answer (``--extras`` names the ones to take, default all three, empty none); none of them is read by the pipeline, and a failure of one is recorded in the state file
 (``extras``) without failing the region, because the DR3/DR4 pair itself is complete without them:
 
 * ``dr4/extras_b_rows_<tag>.csv`` -- arm B of the paired comparison: the sources of ``gaiadr4.all_source_astrometry`` in the cone that are NOT in ``gaia_source``
@@ -47,6 +47,7 @@ def cone_tag(ra: float, dec: float, radius_arcmin: float) -> str:
     return f"ra{clean(ra)}_dec{clean(dec)}_r{clean(radius_arcmin)}arcmin"
 
 
+ANON_ROW_LIMIT = 50_000
 STATUS_COLUMNS = ("gaia_base_query_status", "gaia_ap_query_status", "gaia_vari_classifier_query_status", "gaia_vari_summary_query_status")
 
 
@@ -54,6 +55,8 @@ def check(df, release: str, allow_empty: bool) -> str | None:
     """None when the row set is what was asked for, else the reason it is not."""
     if df.empty:
         return None if allow_empty else "no rows (an empty answer cannot be told from a failed one)"
+    if len(df) >= ANON_ROW_LIMIT:  # the anonymous archive stops at 50,000 rows without an error (documentation "anonymous 50 000 rows"): a full page cannot be told from a complete answer
+        return f"{len(df)} rows: possibly cut at the anonymous limit of {ANON_ROW_LIMIT}"
     got = sorted(set(df["gaia_release"].astype(str)))
     if got != [release]:
         return f"rows labelled {got}, asked {release}"
@@ -65,22 +68,45 @@ def check(df, release: str, allow_empty: bool) -> str | None:
     return None
 
 
+_REQUESTS = {"n": 0}
+
+
+def count_requests() -> None:
+    """Count every archive request the throttle layer logs (``Get_data/throttle._log`` is called once per request, whether or not V2_HTTP_LOG prints it): the request number of a release's
+    collection (protocol item 6) without parsing a log.  Idempotent."""
+    import throttle
+
+    if getattr(throttle._log, "_counting", False):
+        return
+    inner = throttle._log
+
+    def counting(host, outcome, started):
+        _REQUESTS["n"] += 1
+        return inner(host, outcome, started)
+
+    counting._counting = True
+    throttle._log = counting
+
+
 def collect_one(gaia, release: str, ra: float, dec: float, r: float, tries: int, wait: float, allow_empty: bool) -> tuple["object", dict]:
     """(rows, record).  The release is chosen through ``V2_GAIA_RELEASE`` (read at every call); ``V2_GAIA_SOURCE`` is left unset so the archive is asked first."""
     saved = {k: os.environ.get(k) for k in ("V2_GAIA_RELEASE", "V2_GAIA_SOURCE")}  # put back afterwards: this function is also called from tests in one process
     os.environ["V2_GAIA_RELEASE"] = release
     os.environ.pop("V2_GAIA_SOURCE", None)
-    rec = {"release": release, "attempts": 0, "seconds": 0.0, "ok": False, "reason": None, "rows": 0}
+    rec = {"release": release, "attempts": 0, "seconds": 0.0, "ok": False, "reason": None, "rows": 0, "last_attempt_seconds": 0.0, "last_attempt_requests": 0}
     df = None
     t0 = time.monotonic()
     try:
         for k in range(1, tries + 1):
             rec["attempts"] = k
+            t_attempt, n_attempt = time.monotonic(), _REQUESTS["n"]
             try:
                 df = gaia.fetch(ra, dec, r)
                 why = check(df, release, allow_empty)
             except Exception as exc:  # a collector error is a failed attempt, not a stop
                 df, why = None, f"{type(exc).__name__}: {exc}"
+            # the time and the requests of the attempt that was kept (or the last one): the waits between attempts are not collection time (protocol item 6)
+            rec["last_attempt_seconds"], rec["last_attempt_requests"] = round(time.monotonic() - t_attempt, 1), _REQUESTS["n"] - n_attempt
             rec["reason"] = why
             if why is None:
                 rec["ok"] = True
@@ -133,6 +159,8 @@ def collect_b_rows(gaia, ra: float, dec: float, r: float):
     q = f"SELECT {','.join(B_ASTROMETRY)} FROM {gaia._table(rel, 'all_source_astrometry')} WHERE {_cone(ra, dec, r)}"
     df = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q)
     n_all = len(df)
+    if n_all >= ANON_ROW_LIMIT:
+        raise RuntimeError(f"all_source_astrometry cone: {n_all} rows, possibly cut at the anonymous limit of {ANON_ROW_LIMIT}")
     df = df[not_in_gaia_source(df["in_gaia_source"])].copy() if n_all else df
     if df.empty:
         return df, {"all_source_rows": int(n_all), "extra_rows": 0}
@@ -206,7 +234,7 @@ def main() -> int:
     ap.add_argument("--wait", type=float, default=90.0)
     ap.add_argument("--allow-empty", action="store_true")
     ap.add_argument("--releases", default="DR3,DR4")
-    ap.add_argument("--no-extras", action="store_true", help="skip the arm B rows, the NSS orbits and the C* UDF probe")
+    ap.add_argument("--extras", default=",".join(EXTRAS), help=f"comma list of the extra files to collect for the DR4 answer ({', '.join(EXTRAS)}); empty: none")
     ap.add_argument("--extras-tries", type=int, default=3)
     a = ap.parse_args()
 
@@ -217,6 +245,8 @@ def main() -> int:
     t0 = RI.start()
     import gaia_dr3 as gaia
 
+    count_requests()
+
     regions = pd.read_csv(a.regions)
     if a.names:
         want = [x for x in a.names.replace(",", " ").split() if x]
@@ -225,6 +255,11 @@ def main() -> int:
             print("not in the region list:", unknown, file=sys.stderr)
             return 2
         regions = regions[regions["name"].isin(want)]
+    wanted_extras = [x.strip() for x in a.extras.split(",") if x.strip()]
+    unknown = [x for x in wanted_extras if x not in EXTRAS]
+    if unknown:
+        print("unknown extras:", unknown, file=sys.stderr)
+        return 2
     a.out.mkdir(parents=True, exist_ok=True)
     state: dict = {"regions": {}, "tool": "collect_gaia_pair.py"}
     failed = 0
@@ -240,9 +275,9 @@ def main() -> int:
             if not rec["ok"]:
                 failed += 1
             print(f"[collect_gaia_pair] {row.name} {release}: {rec['rows']} rows, ok={rec['ok']}, {rec['seconds']} s", flush=True)
-        if not a.no_extras and entry.get("DR4", {}).get("ok"):
+        if wanted_extras and entry.get("DR4", {}).get("ok"):
             entry["extras"] = {}
-            for name in EXTRAS:
+            for name in wanted_extras:
                 df, rec = collect_extra(gaia, name, float(row.ra), float(row.dec), float(row.r), a.extras_tries, a.wait)
                 entry["extras"][name] = rec
                 if df is not None and not df.empty:
