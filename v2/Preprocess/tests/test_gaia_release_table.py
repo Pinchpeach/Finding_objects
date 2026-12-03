@@ -108,7 +108,11 @@ def _one_row():
     return df
 
 
-def test_dr4_without_a_product_map_asks_no_dr4_table_and_uses_the_dr3_copy(monkeypatch, capsys):
+def test_a_release_without_a_product_map_asks_no_table_and_uses_the_dr3_copy(monkeypatch, capsys):
+    """The safety net kept for any release whose tables have not been checked: DR4 had none until 2026-12-03 (3.0.0), so the case is built from a copy of its entry."""
+    import dataclasses
+
+    monkeypatch.setitem(gr.RELEASES, "DR4", dataclasses.replace(gr.RELEASES["DR4"], products=None))
     monkeypatch.setenv("V2_GAIA_RELEASE", "DR4")
     monkeypatch.delenv("V2_GAIA_SOURCE", raising=False)
     asked = []
@@ -121,7 +125,7 @@ def test_dr4_without_a_product_map_asks_no_dr4_table_and_uses_the_dr3_copy(monke
     assert asked == []  # no query was built from DR3's lists for a DR4 table
     assert set(out["gaia_release"]) == {"DR3"} and set(out["ref_epoch"]) == {2016.0}  # honestly labelled
     assert set(out["gaia_base_query_status"]) == {"vizier_fallback"}
-    assert gr.RELEASES["DR4"].products is None and gr.RELEASES["DR4"].ref_epoch == 2017.5
+    assert gr.RELEASES["DR4"].ref_epoch == 2017.5
     # not silent: the run log says DR4 was asked and the DR3 copy answered (2.60.6 review)
     assert "Gaia DR4 was requested; answered by the VizieR DR3 copy" in capsys.readouterr().out
 
