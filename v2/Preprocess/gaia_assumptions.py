@@ -1,4 +1,4 @@
-"""What the classification assumes about the Gaia release its Gaia columns come from (2.60.6, DR4 readiness).
+"""What the classification assumes about the Gaia release its Gaia columns come from (2.60.6, DR4 readiness; DR4 filled in 3.0.0).
 
 Collection (tables, columns, epoch) is in ``Get_data/gaia_release.py``.  This module holds the *classification-side*
 constants that are properties of one Gaia release, so that they live in one table keyed by the release name and a
@@ -6,27 +6,39 @@ different release cannot silently inherit DR3's values.  The release of a data s
 ``gaia_release`` column (each Gaia row records the release it really holds, 2.9.0); no column means DR3 (the stored
 benchmark features, and every raw file collected before DR4).
 
-DR3 is the only release with values.  ``for_release("DR4")`` raises ``LookupError``: the DR4 values are decided by the
-protocol locked in ``v2/GAIA_DR4_READINESS_2026-11-25.md`` after the release, not guessed now.  The classification then
-stops with a message instead of running DR4 columns through DR3 assumptions (a wrong zero point or a wrong C* cut would
-change labels without any warning).
+DR3 values are the ones the stages always used.  DR4 (3.0.0, documentation read 2026-12-03, ``v2/LITERATURE_GAIA_DR4_2026-12-03.md``):
+what the documentation changes is changed (the parallax zero point is read per source, C* does not exist), and every constant the
+documentation says nothing usable about is the DR3 value, listed in ``unvalidated`` -- a carried-over number, not a validated one.
+A release that is known to the collector but has no entry here (a future DR5) still raises ``LookupError``: the classification then
+stops with a message instead of running its columns through another release's assumptions.
 
-========================  =====================================================  ================================
-constant                  DR3 value and basis                                    why it can change in DR4
-========================  =====================================================  ================================
-parallax_offset_mas       0.017, added to the parallax: the Gaia-CRF3 quasar     DR4 ``gaia_source`` has
-                          zero point (Lindegren+2021 A&A 649 A2; Klioner+2022    ``tentative_parallax_bias``
-                          Eq. 2)                                                 (subtract), per source
-ext_max_parallax_error    0.3 mas: AST-EXT-001 is informative only when the      DR4 errors differ
+========================  =====================================================  ==========================================================
+constant                  DR3 value and basis                                    DR4 (documentation 2026-12-03; unvalidated = carried over)
+========================  =====================================================  ==========================================================
+parallax zero point       +0.017 mas added to the parallax: the Gaia-CRF3        per source: parallax - tentative_parallax_bias ("note the
+(parallax_shift)          quasar zero point (Lindegren+2021 A&A 649 A2;          minus sign!"); where the bias is null (233.7 million rows
+                          Klioner+2022 Eq. 2)                                    of gaia_source) the documentation gives no rule: no shift
+                                                                                 (``parallax_offset_mas`` = 0, unvalidated); the CRF4 quasar
+                                                                                 median -0.046 mas is a measured variant, not the default
+ext_max_parallax_error    0.3 mas: AST-EXT-001 is informative only when the     0.3, unvalidated (DR4 errors are re-derived)
                           parallax error is small (2.16.0)
-crf_error_scale           1.1: Gaia-CRF3 quasar astrometry is 1.05-1.1 times     CRF4, new astrometric solution
-                          wider than the formal errors (Lindegren+2021)
-ruwe_binary               1.4 (Lindegren+2018; Belokurov+2020)                   RUWE is re-derived per solution
-density_reference_deg2    5,000 deg^-2: the local Gaia density at which the      DR4 has more sources
-                          position prior of GALAXY and QSO starts to fall
-C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     DR4 passbands are revised; the
-                                                                                 draft has no excess factor column
-========================  =====================================================  ================================
+crf_error_scale           1.1: Gaia-CRF3 quasar astrometry is 1.05-1.1 times     1.1, unvalidated: the documentation says formal errors are
+                          wider than the formal errors (Lindegren+2021)          "generally underestimated ... usually in the range 1.05 to
+                                                                                 1.3" and gives no quasar value
+ruwe_binary               1.4 (Lindegren+2018; Belokurov+2020)                   1.4, unvalidated: "ruwe is retained with the same name and
+                                                                                 nominal meaning" but re-normalised, no threshold named
+density_reference_deg2    5,000 deg^-2: the local Gaia density at which the      5,000, unvalidated: to be re-measured on DR4 regions
+                          position prior of GALAXY and QSO starts to fall        (protocol item C11); DR4 has more sources
+C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     NOT AVAILABLE: phot_bp_rp_excess_factor is in no DR4 table
+                                                                                 and no DR4 coefficients are documented (``has_cstar`` False)
+========================  =====================================================  ==========================================================
+
+What a missing C* does (DR4), written down because several rules read it:
+* Stage 4 ``cstar_sigma`` is None, so no ``cstar_sigma`` tag; Stage 5 ``_point_like`` then keeps "not measured: keep the old behaviour" (point-like),
+  i.e. the protection against spurious proper motions of extended sources is only as good as the rest of the evidence (fidelity is also absent);
+* ``Classifier.axes.physical.hot_subdwarf_evidence`` needs |C*| < 0.6 and returns None (no hot-subdwarf evidence from Gaia);
+* the HR-locus gates that need C* (``plx4_cstar*``) abstain; the default gate ``plx4_or_pm10_p75`` does not read it;
+* the display colour's C* gate is off by default (``GAIA_CSTAR_GATE = "off"``).
 """
 
 # No ``from __future__ import annotations``: the stage modules load this file by path without registering it in
@@ -44,10 +56,28 @@ class GaiaAssumptions:
     crf_error_scale: float
     ruwe_binary: float
     density_reference_deg2: float
+    # DR4: the column that carries the per-source parallax bias (subtract it).  None: the constant ``parallax_offset_mas`` is added (DR3).
+    parallax_bias_column: str | None = None
+    # False where the release has no BP/RP excess factor column and no documented coefficients (DR4)
+    has_cstar: bool = True
+    # names of the constants above that are carried over from DR3 without validation on this release
+    unvalidated: tuple = ()
+
+    def parallax_shift(self, bias=None):
+        """The shift (mas) ADDED to a parallax to correct its zero point.
+
+        DR3: the constant ``parallax_offset_mas`` (+0.017), whatever ``bias`` is.  DR4: ``-tentative_parallax_bias`` for each source that has one (ESA: the corrected parallax
+        is ``parallax - tentative_parallax_bias``); a source without a bias (None / NaN) gets ``parallax_offset_mas`` (0.0: no shift is made up).  ``bias`` may be a number or an array;
+        a number gives a float, an array gives an array."""
+        if self.parallax_bias_column is None or bias is None:
+            return self.parallax_offset_mas
+        b = np.asarray(bias, dtype=float)
+        shift = np.where(np.isfinite(b), -b, self.parallax_offset_mas)
+        return float(shift) if shift.ndim == 0 else shift
 
     def cstar_correction(self, bp_rp):
         """f(BP-RP) of Riello+2021 Eq. 6 / Table 2: C* = C - f (isolated-source locus of the BP/RP flux excess)."""
-        if self.release != "DR3":  # pragma: no cover - only DR3 has coefficients
+        if not self.has_cstar or self.release != "DR3":  # only DR3 has coefficients (DR4 documents none)
             raise LookupError(f"no C* coefficients for Gaia {self.release}")
         x = bp_rp
         if x < 0.5:
@@ -58,7 +88,7 @@ class GaiaAssumptions:
 
     def cstar_scatter(self, g):
         """Riello+2021 Eq. 18: 1-sigma scatter of C* for well-behaved isolated sources."""
-        if self.release != "DR3":  # pragma: no cover
+        if not self.has_cstar or self.release != "DR3":
             raise LookupError(f"no C* scatter for Gaia {self.release}")
         return 0.0059898 + 8.817481e-12 * g**7.618399
 
@@ -72,6 +102,17 @@ ASSUMPTIONS = {
         ruwe_binary=1.4,
         density_reference_deg2=5.0e3,
     ),
+    "DR4": GaiaAssumptions(
+        release="DR4",
+        parallax_offset_mas=0.0,  # only where tentative_parallax_bias is null; see the table above
+        ext_max_parallax_error_mas=0.3,
+        crf_error_scale=1.1,
+        ruwe_binary=1.4,
+        density_reference_deg2=5.0e3,
+        parallax_bias_column="tentative_parallax_bias",
+        has_cstar=False,
+        unvalidated=("parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"),
+    ),
 }
 KNOWN_RELEASES = ("DR3", "DR4")  # releases the collection side knows (Get_data/gaia_release.py)
 
@@ -83,8 +124,8 @@ def for_release(name: str | None = "DR3") -> GaiaAssumptions:
     if key in KNOWN_RELEASES:
         raise LookupError(
             f"Gaia {key}: the classification assumptions (parallax zero point, C*, RUWE, density reference, ...) "
-            "are not set; they are decided by the protocol in v2/GAIA_DR4_READINESS_2026-11-25.md, not guessed. "
-            "Classify DR3 data, or set the values first."
+            "are not set; they are decided from the release's documentation and a measured comparison "
+            "(v2/GAIA_DR4_READINESS_2026-11-25.md), not guessed. Classify DR3 or DR4 data, or set the values first."
         )
     raise ValueError(f"unknown Gaia release {name!r}")
 

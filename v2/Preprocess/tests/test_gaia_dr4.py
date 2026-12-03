@@ -154,3 +154,110 @@ def test_the_dr3_path_does_not_ask_for_the_epoch_column(monkeypatch):
 def test_the_espels_text_flag_is_read_as_its_leading_integer(raw, expected):
     r = g._leading_int(raw)
     assert (r is pd.NA) if expected is None else r == expected
+
+
+# --------------------------------------------------------------------------------------------- classification side (gaia_assumptions, Stages 3 and 4, subclass)
+import importlib.util  # noqa: E402
+
+
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+GA = _load(V2 / "Preprocess" / "gaia_assumptions.py", "t_gaia_assumptions_dr4")
+S4 = _load(V2 / "Preprocess" / "04_build_evidence.py", "t_stage4_dr4")
+RULES = pd.read_csv(V2 / "Preprocess" / "classification_rules.csv", keep_default_na=False)
+
+
+def test_the_dr4_entry_changes_what_the_documentation_changes_and_names_what_it_only_carries_over():
+    a = GA.for_release("DR4")
+    d = GA.for_release("DR3")
+    assert a.parallax_bias_column == "tentative_parallax_bias" and d.parallax_bias_column is None
+    assert a.has_cstar is False and d.has_cstar is True
+    assert (a.ext_max_parallax_error_mas, a.crf_error_scale, a.ruwe_binary, a.density_reference_deg2) == (0.3, 1.1, 1.4, 5000.0)  # carried over
+    assert set(a.unvalidated) == {"parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"}
+    assert d.unvalidated == ()  # DR3's numbers are the validated ones
+    with pytest.raises(LookupError):
+        a.cstar_correction(1.0)
+    with pytest.raises(LookupError):
+        a.cstar_scatter(15.0)
+
+
+def test_the_parallax_shift_is_the_dr3_constant_or_minus_the_dr4_bias_and_never_made_up_where_the_bias_is_null():
+    d, a = GA.for_release("DR3"), GA.for_release("DR4")
+    assert d.parallax_shift() == 0.017 and d.parallax_shift(-0.04) == 0.017 and list(np.atleast_1d(d.parallax_shift([-0.04, np.nan]))) == [0.017]  # DR3 ignores a bias column
+    assert a.parallax_shift(-0.04) == 0.04  # parallax - (-0.04): ESA "note the minus sign!"
+    assert a.parallax_shift(0.02) == -0.02
+    assert a.parallax_shift(None) == 0.0 and a.parallax_shift(float("nan")) == 0.0  # null: no shift
+    assert list(a.parallax_shift(np.array([-0.04, np.nan, 0.01]))) == [0.04, 0.0, -0.01]
+
+
+def _ext(row, ns=frozenset({"gaia_dr3"})):
+    rule = RULES[RULES.rule_id == "AST-EXT-001"].iloc[0]
+    return S4.evaluate(rule, pd.Series(row), ns)
+
+
+def _gaia_row(release, **kw):
+    row = {"gaia_dr3__parallax": 0.0, "gaia_dr3__parallax_error": 0.1, "catalog_confidence_gaia_astrometry": 1.0, "association_confidence__gaia_dr3": 1.0}
+    if release:
+        row["gaia_dr3__gaia_release"] = release
+    row.update({f"gaia_dr3__{k}": v for k, v in kw.items()})
+    return row
+
+
+def test_stage4_ast_ext_001_adds_the_dr3_constant_and_subtracts_the_dr4_bias_per_source():
+    (dr3,) = _ext(_gaia_row("DR3", tentative_parallax_bias=-0.5))  # the constant, whatever else is in the row
+    (none,) = _ext(_gaia_row(None))
+    assert dr3["value"] == none["value"] and abs(dr3["value"] - 0.17) < 0.01  # |0 + 0.017| / 0.1
+    (with_bias,) = _ext(_gaia_row("DR4", tentative_parallax_bias=-0.04))
+    assert abs(with_bias["value"] - 0.4) < 0.01  # |0 - (-0.04)| / 0.1
+    (null_bias,) = _ext(_gaia_row("DR4", tentative_parallax_bias=np.nan))
+    assert abs(null_bias["value"]) < 1e-9  # no bias: the parallax as it is
+    (no_column,) = _ext(_gaia_row("DR4"))
+    assert abs(no_column["value"]) < 1e-9
+
+
+def test_stage3_normalized_corrected_parallax_follows_the_same_shift(tmp_path):
+    S3 = _load(V2 / "Preprocess" / "03_extract_features.py", "t_stage3_dr4")
+    objects = tmp_path / "objects.csv"
+    pd.DataFrame(
+        {
+            "object_id": ["a", "b", "c", "d"],
+            "gaia_dr3__parallax": [0.0, 0.0, 0.0, 0.0],
+            "gaia_dr3__parallax_error": [0.1, 0.1, 0.1, 0.1],
+            "gaia_dr3__tentative_parallax_bias": [np.nan, -0.04, np.nan, -0.04],
+            "gaia_dr3__gaia_release": ["DR4", "DR4", "DR4", "DR4"],
+        }
+    ).iloc[:4].to_csv(objects, index=False)
+    out = tmp_path / "f.csv"
+    S3.run(objects, V2 / "Preprocess" / "classification_rules.csv", out)
+    f = pd.read_csv(out)
+    assert np.allclose(f["normalized_corrected_parallax"], [0.0, 0.4, 0.0, 0.4])
+    dr3 = tmp_path / "objects3.csv"
+    pd.DataFrame({"object_id": ["a"], "gaia_dr3__parallax": [0.0], "gaia_dr3__parallax_error": [0.1], "gaia_dr3__tentative_parallax_bias": [-0.04]}).to_csv(dr3, index=False)
+    S3.run(dr3, V2 / "Preprocess" / "classification_rules.csv", tmp_path / "f3.csv")
+    assert np.isclose(pd.read_csv(tmp_path / "f3.csv")["normalized_corrected_parallax"].iloc[0], 0.17)  # no release column: DR3, the constant
+
+
+SUB = _load(V2 / "Classifier" / "subclass.py", "t_subclass_dr4")
+
+
+def test_the_ruwe_threshold_copy_in_subclass_is_the_assumption_table_and_an_unknown_release_is_refused():
+    for rel in ("DR3", "DR4"):
+        assert SUB.RUWE_BINARY_BY_RELEASE[rel] == GA.for_release(rel).ruwe_binary
+    assert SUB.ruwe_binary_for({"gaia_dr3__gaia_release": "DR4"}) == 1.4 and SUB.ruwe_binary_for({}) == SUB.RUWE_BINARY == 1.4
+    with pytest.raises(LookupError):
+        SUB.ruwe_binary_for({"gaia_dr3__gaia_release": "DR5"})
+
+
+def test_gspspec_values_marked_calibrated_do_not_get_the_dr3_polynomials_a_second_time():
+    base = {"gaia_dr3__teff_gspspec": 5800.0, "gaia_dr3__logg_gspspec": 4.4, "gaia_dr3__mh_gspspec": -0.2, "gaia_dr3__gspspec_teff_ok": 1, "gaia_dr3__gspspec_logg_ok": 1, "gaia_dr3__gspspec_mh_ok": 1}
+    dr3 = SUB.spectro_params(dict(base))
+    assert dr3["logg"] == pytest.approx(SUB.gspspec_logg_calibrated(4.4)) and dr3["feh"] == pytest.approx(SUB.gspspec_mh_calibrated(-0.2, 4.4))
+    done = SUB.spectro_params({**base, "gaia_dr3__gspspec_calibrated": 1})
+    assert done["logg"] == 4.4 and done["feh"] == -0.2 and done["teff"] == 5800.0
+    # what the collector gives for DR4 (flag layout unread): _ok = 0, so nothing from GSP-Spec is used at all
+    assert SUB.spectro_params({**base, "gaia_dr3__gspspec_calibrated": 1, "gaia_dr3__gspspec_teff_ok": 0, "gaia_dr3__gspspec_logg_ok": 0, "gaia_dr3__gspspec_mh_ok": 0}) is None

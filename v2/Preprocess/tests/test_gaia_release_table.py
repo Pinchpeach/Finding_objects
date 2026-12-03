@@ -189,24 +189,31 @@ def test_cstar_matches_the_inline_formula_of_stage_4_and_the_star_branch():
         assert a.cstar_scatter(g_mag) == star.sigma_corrected_excess(g_mag)
 
 
-def test_release_detection_and_dr4_refusal():
+def test_release_detection_and_the_refusal_of_a_release_without_values(monkeypatch):
     assert GA.release_of(None) == "DR3" and GA.release_of([]) == "DR3" and GA.release_of([np.nan, None, ""]) == "DR3"
     assert GA.release_of(pd.Series(["DR3", "dr3", None])) == "DR3"
     assert GA.for_values(pd.Series(["DR3"])).release == "DR3"
+    assert GA.for_values(["DR4"]).release == "DR4"  # 3.0.0: DR4 has its own entry
     with pytest.raises(ValueError):
         GA.release_of(["DR3", "DR4"])  # one set of constants cannot serve two releases
-    with pytest.raises(LookupError, match="not set"):
-        GA.for_values(["DR4"])  # no silent DR3 assumptions for DR4 data
     with pytest.raises(ValueError):
         GA.for_release("DR9")
-    assert set(GA.ASSUMPTIONS) <= set(gr.RELEASES) and set(GA.KNOWN_RELEASES) == set(gr.RELEASES)
+    # a release the collector knows but this table has no entry for (a future one) is still refused, never read with DR3's numbers
+    monkeypatch.setattr(GA, "KNOWN_RELEASES", ("DR3", "DR4", "DR5"))
+    with pytest.raises(LookupError, match="not set"):
+        GA.for_values(["DR5"])
+    assert set(GA.ASSUMPTIONS) <= set(gr.RELEASES) and set(GA.ASSUMPTIONS) == {"DR3", "DR4"}
 
 
-def test_stage4_refuses_dr4_rows_instead_of_using_dr3_zero_point():
+def test_stage4_never_runs_dr4_rows_through_the_dr3_c_star_coefficients():
     s4 = _load(V2 / "Preprocess" / "04_build_evidence.py", "t_stage4")
     src = {"phot_bp_rp_excess_factor": 1.25, "bp_rp": 1.0, "phot_g_mean_mag": 15.0}
     dr3 = s4.cstar_sigma(src)
     assert dr3 == s4.cstar_sigma({**src, "gaia_release": "DR3"})
+    # DR4 has no excess factor (the collector leaves it missing): no C*, no tag
+    assert s4.cstar_sigma({**src, "gaia_release": "DR4", "phot_bp_rp_excess_factor": None}) is None
+    assert s4.cstar_sigma({**src, "gaia_release": "DR4", "phot_bp_rp_excess_factor": float("nan")}) is None
+    # a DR4 row that did carry a value would still not be read with DR3's coefficients (no documented DR4 ones)
     with pytest.raises(LookupError):
         s4.cstar_sigma({**src, "gaia_release": "DR4"})
 

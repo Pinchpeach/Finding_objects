@@ -1,0 +1,17 @@
+DR3 output identity of the DR4 work (3.0.0), 2026-12-03, run in the work session's cloud container.
+
+Same stored raw data (v2/rawdata: the NGC 4522 / (188.4155, 9.1751) field, 86 objects after association), V2_CACHE=0, `python v2/pipeline.py --raw-dir v2/rawdata --work DIR --workers 2`.
+  before : commit 06c52d3  (DR4 collection layer only; the classification side as in 2.66.0)
+  after  : the working tree of the DR4 classification commit (gaia_assumptions DR4 entry, Stage 3/4 parallax shift, subclass RUWE table and GSP-Spec guard)
+Every cell of the nine result tables compared as text (keep_default_na=False, dtype=str):
+  classified_objects.csv (86 x 1519)   0 different cells
+  classifier_input.csv   (86 x 1444)   0
+  evidence.csv           (86 x 1411)   0
+  features.csv           (86 x 1408)   0
+  integrated_objects.csv (86 x 1349)   0
+  likelihood_vectors.csv (86 x 1444)   0
+  literature_only_entries.csv (0 x 28) 0
+  objects_summary.csv    (7 x 28)      0
+  source_association.csv (142 x 46)    0
+pipeline_summary.csv (wall times) is not compared.  Default release stays DR3 (V2_GAIA_RELEASE unset): DR3 output is byte-identical in content.
+This is a single stored region; the test suite (tests/test_gaia_release_table.py, test_gaia_dr4.py) pins the DR3 queries, column lists and constants.

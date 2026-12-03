@@ -55,8 +55,10 @@ def run(objects: Path, rules_path: Path, out: Path) -> Path:
     if gaia("parallax") and gaia("parallax_error"):
         plx, eplx = pd.to_numeric(df[gaia("parallax")], errors="coerce"), df[gaia("parallax_error")]
         derived["parallax_snr"] = safe_div(plx.abs(), eplx)
-        offset = GA.for_values(df[gaia("gaia_release")] if gaia("gaia_release") else None).parallax_offset_mas
-        derived["normalized_corrected_parallax"] = safe_div((plx + offset).abs(), eplx)
+        ga = GA.for_values(df[gaia("gaia_release")] if gaia("gaia_release") else None)
+        bias_col = gaia(ga.parallax_bias_column) if ga.parallax_bias_column else None  # DR4: the per-source bias (subtracted); DR3: the constant
+        shift = ga.parallax_shift(pd.to_numeric(df[bias_col], errors="coerce").to_numpy() if bias_col else None)
+        derived["normalized_corrected_parallax"] = safe_div((plx + shift).abs(), eplx)
     pm = [gaia(c) for c in ("pmra", "pmra_error", "pmdec", "pmdec_error")]
     if all(pm):
         a = safe_div(df[pm[0]], df[pm[1]])

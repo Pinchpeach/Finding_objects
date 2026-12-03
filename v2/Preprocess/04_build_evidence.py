@@ -110,6 +110,7 @@ class CatalogFields:
 # rule reading a new raw field must list it here.
 RAW_FIELDS = {
     "gaia_release",  # which Gaia release the row holds: selects its constants (gaia_assumptions.py)
+    "tentative_parallax_bias",  # DR4: the per-source parallax zero point (subtracted); absent in DR3 rows
     "fidelity_v2",
     "parallax",
     "parallax_error",
@@ -409,7 +410,7 @@ def evaluate(rule, row, namespaced=frozenset()):
         p, e = num(src, "parallax"), num(src, "parallax_error")
         ga = GA.for_values([src.get("gaia_release")])
         if p is not None and e and 0 < e <= ga.ext_max_parallax_error_mas:
-            x = abs((p + ga.parallax_offset_mas) / e)
+            x = abs((p + ga.parallax_shift(num(src, "tentative_parallax_bias"))) / e)  # DR3: + 0.017; DR4: - tentative_parallax_bias (none where null)
             if x < float(rule["threshold"]):
                 hit("EXTRAGALACTIC", 1 - x / float(rule["threshold"]), x)
     elif rid == "AST-EXT-002":
