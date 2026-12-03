@@ -17,9 +17,11 @@ constant                  DR3 value and basis                                   
 ========================  =====================================================  ==========================================================
 parallax zero point       +0.017 mas added to the parallax: the Gaia-CRF3        per source: parallax - tentative_parallax_bias ("note the
 (parallax_shift)          quasar zero point (Lindegren+2021 A&A 649 A2;          minus sign!"); where the bias is null (233.7 million rows
-                          Klioner+2022 Eq. 2)                                    of gaia_source) the documentation gives no rule: no shift
-                                                                                 (``parallax_offset_mas`` = 0, unvalidated); the CRF4 quasar
-                                                                                 median -0.046 mas is a measured variant, not the default
+                          Klioner+2022 Eq. 2)                                    of gaia_source) the documentation gives no rule, so the
+                                                                                 global zero point is used: the Gaia-CRF4 quasar median
+                                                                                 is -46 microarcsec (Gaia DR4 astrometry, 4.6.3.1), i.e. the
+                                                                                 same rule as DR3's global constant (``parallax_offset_mas``
+                                                                                 = +0.046 added; decided 2026-12-03, a rule, not a measurement)
 ext_max_parallax_error    0.3 mas: AST-EXT-001 is informative only when the     0.3, unvalidated (DR4 errors are re-derived)
                           parallax error is small (2.16.0)
 crf_error_scale           1.1: Gaia-CRF3 quasar astrometry is 1.05-1.1 times     1.1, unvalidated: the documentation says formal errors are
@@ -29,6 +31,10 @@ ruwe_binary               1.4 (Lindegren+2018; Belokurov+2020)                  
                                                                                  nominal meaning" but re-normalised, no threshold named
 density_reference_deg2    5,000 deg^-2: the local Gaia density at which the      5,000, unvalidated: to be re-measured on DR4 regions
                           position prior of GALAXY and QSO starts to fall        (protocol item C11); DR4 has more sources
+DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Table 16.11 of the DR4 documentation (3 classes, no white
+(dsc_prior)               classes: star+binary+WD 0.998813, galaxy 0.000198,     dwarf / binary): star 0.998813, galaxy 0.000198, quasar
+                          quasar 0.000989                                        0.000989 (the numbers equal DR3's coarse ones; a different
+                                                                                 DR4 table must change this entry, not Stage 4)
 C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     NOT AVAILABLE: phot_bp_rp_excess_factor is in no DR4 table
                                                                                  and no DR4 coefficients are documented (``has_cstar`` False)
 ========================  =====================================================  ==========================================================
@@ -62,18 +68,24 @@ class GaiaAssumptions:
     has_cstar: bool = True
     # names of the constants above that are carried over from DR3 without validation on this release
     unvalidated: tuple = ()
+    # the class prior DSC divides out of its published posterior (DSC-001); coarse classes STAR (every stellar class of the release) / GALAXY / QSO
+    dsc_prior: tuple = (("STAR", 0.988728 + 0.009887 + 0.000198), ("GALAXY", 0.000198), ("QSO", 0.000989))
 
     def parallax_shift(self, bias=None):
         """The shift (mas) ADDED to a parallax to correct its zero point.
 
         DR3: the constant ``parallax_offset_mas`` (+0.017), whatever ``bias`` is.  DR4: ``-tentative_parallax_bias`` for each source that has one (ESA: the corrected parallax
-        is ``parallax - tentative_parallax_bias``); a source without a bias (None / NaN) gets ``parallax_offset_mas`` (0.0: no shift is made up).  ``bias`` may be a number or an array;
+        is ``parallax - tentative_parallax_bias``); a source without a bias (None / NaN) gets ``parallax_offset_mas`` (+0.046: the global zero point, the documentation has no rule for null rows).  ``bias`` may be a number or an array;
         a number gives a float, an array gives an array."""
         if self.parallax_bias_column is None or bias is None:
             return self.parallax_offset_mas
         b = np.asarray(bias, dtype=float)
         shift = np.where(np.isfinite(b), -b, self.parallax_offset_mas)
         return float(shift) if shift.ndim == 0 else shift
+
+    def dsc_prior_map(self):
+        """{"STAR": ., "GALAXY": ., "QSO": .}: the class prior the release's DSC posterior carries."""
+        return dict(self.dsc_prior)
 
     def cstar_correction(self, bp_rp):
         """f(BP-RP) of Riello+2021 Eq. 6 / Table 2: C* = C - f (isolated-source locus of the BP/RP flux excess)."""
@@ -104,13 +116,16 @@ ASSUMPTIONS = {
     ),
     "DR4": GaiaAssumptions(
         release="DR4",
-        parallax_offset_mas=0.0,  # only where tentative_parallax_bias is null; see the table above
+        # only where tentative_parallax_bias is null: ESA's corrected parallax is parallax - bias, so the global bias -0.046 mas (CRF4 quasar median, astrometry chapter 4.6.3.1,
+        # "-46 microarcsec for Gaia DR4") gives + 0.046 added to the parallax.  The documentation has no rule for null rows; this one is the DR3 rule moved to the DR4 constant.
+        parallax_offset_mas=0.046,
         ext_max_parallax_error_mas=0.3,
         crf_error_scale=1.1,
         ruwe_binary=1.4,
         density_reference_deg2=5.0e3,
         parallax_bias_column="tentative_parallax_bias",
         has_cstar=False,
+        dsc_prior=(("STAR", 0.998813), ("GALAXY", 0.000198), ("QSO", 0.000989)),  # Table 16.11 (documentation 2026-12-03)
         unvalidated=("parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"),
     ),
 }

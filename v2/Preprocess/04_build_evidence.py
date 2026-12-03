@@ -237,9 +237,8 @@ def emit(out, rule, cls, score, value=None, note="", reliability=1.0, associatio
     )
 
 
-# Gaia DR3 DSC-Combmod class prior (Delchambre et al. 2023, Table 2), coarse
-# classes: STAR family = star + binary + white dwarf.
-DSC_PRIOR = {"STAR": 0.988728 + 0.009887 + 0.000198, "GALAXY": 0.000198, "QSO": 0.000989}
+# The DSC-Combmod class prior is a property of the release (``gaia_assumptions.GaiaAssumptions.dsc_prior``: DR3 Delchambre et al. 2023 Table 2 with STAR family = star + binary
+# + white dwarf; DR4 documentation Table 16.11, three classes), read per row by the DSC-001 rule.
 DSC_FLOOR = 1e-6
 
 # Per-rule catalogue-quality column and association namespace (module
@@ -722,13 +721,14 @@ def evaluate(rule, row, namespaced=frozenset()):
         # divided out (their App. C) and the evidence is the prior-free
         # probability over STAR family / GALAXY / QSO (2.16.0).
         pv = {cls: num(src, col) for cls, col in DSC_MAP.items()}
+        dsc_prior = GA.for_values([src.get("gaia_release")]).dsc_prior_map()  # the prior of the release the posterior comes from (DR4 has no WD / binary column: those stay missing)
         # An all-zero stellar family is a valid (confidently extragalactic)
         # posterior, not a missing one; DSC_FLOOR handles the zero.  Before
         # 2.27.0 it suppressed the rule for 41 % of benchmark DSC rows.
         stellar = [v for cls, v in pv.items() if cls in {"STAR", "WD", "BINARY"} and v is not None]
         coarse = {"STAR": sum(stellar) if stellar else None, "GALAXY": pv.get("GALAXY"), "QSO": pv.get("QSO")}
         if all(v is not None for v in coarse.values()):
-            lr = {c: max(v, DSC_FLOOR) / DSC_PRIOR[c] for c, v in coarse.items()}
+            lr = {c: max(v, DSC_FLOOR) / dsc_prior[c] for c, v in coarse.items()}
             z = sum(lr.values())
             for cls in PRIMARY:
                 hit(

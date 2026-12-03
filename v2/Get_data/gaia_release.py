@@ -64,6 +64,8 @@ class GaiaRelease:
     # product key -> Product; "source" first, then the optional products merged by source_id.
     # None: the release has not been checked against the archive's metadata, so no query is built.
     products: dict | None = None
+    # additive corrections (collector column, mag) that bring the archive's magnitudes to the release's official passband system; empty for DR3
+    passband_offsets: tuple[tuple[str, float], ...] = ()
 
 
 # --- DR3 column lists (moved from gaia_dr3.py in 2.60.6; the collector's behaviour is unchanged) -------------
@@ -176,6 +178,10 @@ DR4_SOURCE = [c for c in SOURCE if c not in ("bp_g", "g_rp", "phot_bp_rp_excess_
     # propagated position by pm x dt without any visible error); the column is then replaced by the constant like in DR3.
     "ref_epoch",
 ]
+# The archive's G / BP / RP magnitudes were made with the preliminary passbands v3.4, not the official v3.5: "G_true = G_archive + 0.0036", "G_BP,true = G_BP,archive + 0.0060",
+# "G_RP,true = G_RP,archive" (ESA Gaia DR4 documentation, photometry chapter "Gaia DR4 passbands" and CU5 external calibration, Table 5.2; read 2026-12-03,
+# LITERATURE_GAIA_DR4_2026-12-03.md section 4).  bp_rp = BP - RP therefore moves by the BP offset.  Integrated fluxes in e-/s are unaffected ("require no correction").
+DR4_PASSBAND_OFFSETS = (("phot_g_mean_mag", 0.0036), ("phot_bp_mean_mag", 0.0060), ("bp_rp", 0.0060))
 DR4_PRODUCTS = {
     "source": Product("gaia_source", tuple(DR4_SOURCE)),
     # DSC (3 classes) and the joint label; the Combmod probabilities are the ones DR3 stored under the same names
@@ -244,7 +250,7 @@ RELEASES = {
     "DR3": GaiaRelease("DR3", "gaiadr3", 2016.0, "Gaia DR3", "I/355/gaiadr3", DR3_PRODUCTS),
     # DR4: schema ``gaiadr4`` (checked against the archive 2026-12-03); reference epoch J2017.5 (ESA DR4 content page).  No VizieR copy is known (the CDS catalogue number is not in
     # the documentation): ``vizier_source`` None, so an outage falls back to the DR3 copy, labelled DR3 (``gaia_dr3.fetch``).
-    "DR4": GaiaRelease("DR4", "gaiadr4", 2017.5, "Gaia DR4", None, DR4_PRODUCTS),
+    "DR4": GaiaRelease("DR4", "gaiadr4", 2017.5, "Gaia DR4", None, DR4_PRODUCTS, DR4_PASSBAND_OFFSETS),
 }
 # The pipeline slot (catalogue name / column prefix) is independent of the release.
 SLOT_CATALOG = "Gaia DR3"
