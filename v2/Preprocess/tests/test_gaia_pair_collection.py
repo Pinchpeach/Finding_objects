@@ -228,3 +228,9 @@ def test_the_attempt_that_was_kept_is_timed_and_its_requests_counted_without_the
     df, rec = C.collect_one(G, "DR4", 150.0, 2.0, 3.0, tries=3, wait=90.0, allow_empty=False)
     assert rec["ok"] and rec["attempts"] == 2 and slept == [90.0]  # one wait between the two attempts
     assert rec["last_attempt_requests"] == 3 and rec["last_attempt_seconds"] < 5  # only the kept attempt, not the 90 s wait nor the first attempt's requests
+
+
+def test_the_pre_registration_states_the_same_three_locks():
+    text = (V2 / "benchmark" / "gaia_dr4" / "PREREG_DR4_PAIRED_2026-12-03.md").read_text()
+    for h in (LOCK, LOCK_RUWE_CAL, LOCK_AB):
+        assert h in text
