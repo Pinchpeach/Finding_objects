@@ -4,6 +4,7 @@ name: v2 Gaia DR3 + DR4 pair (collect the Gaia cones of the paired comparison, s
 # For each of the 29 regions of v2/benchmark/gaia_dr4/regions_pair.csv (the 26 deep COSMOS fields and the 3 real-use regions) this collects the Gaia cone from the ESA archive TWICE, as DR3 and as DR4,
 # on the same day (v2/benchmark/gaia_dr4/collect_gaia_pair.py), and keeps them on validation-data as raw_archive/gaia_dr4_pair/<run id>/.  The other archives' raw files are the stored ones (deep_cosmos1 /
 # deep_cosmos2 / practical_probe on validation-data): they are not collected again, so the only thing that differs between the two variants is the Gaia file.
+# Besides the pair, three extra files per region are kept for the DR4 answer (arm B rows outside gaia_source, the NSS two-body orbits, the archive's C* UDF with 'DR4' and 'DR3'); see collect_gaia_pair.py.
 # Nothing is classified or measured here.  A cone whose rows are not the asked release's, or are the VizieR copy's, is retried and then recorded as incomplete (the job fails): the copy is never passed off as DR4.
 # The anonymous ESA TAP has a shared queue (HTTP 429 on busy days): few jobs at a time, a random start delay, retries inside the collector.
 # Manual only.  Run it from the branch that holds this file; it commits to validation-data.
@@ -119,6 +120,8 @@ jobs:
           for f in sorted(glob.glob("/tmp/pair/*.collection_state.json")):
               for name, r in json.load(open(f))["regions"].items():
                   print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r})
+                  for x, v in r.get("extras", {}).items():  # arm B rows / NSS orbits / C* UDF probe: a failure here does not fail the region
+                      print("   extra", x, "ok" if v["ok"] else "FAILED " + str(v["reason"]), {k: v[k] for k in v if k not in ("ok", "reason", "attempts", "seconds")})
           PY
           ls -la $d | head -20; cat $d/ANSWERS.txt
           git config user.name github-actions[bot]

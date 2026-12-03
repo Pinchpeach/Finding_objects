@@ -12,6 +12,16 @@ Gaia rows are the VizieR copy's (``gaia_base_query_status = vizier_fallback``, 2
 ones, identical for both variants.  Nothing is accepted from the VizieR copy: a row set whose ``gaia_release`` is not the asked release, whose base query was not ``tap``, or whose optional tables did not all
 answer ``ok`` is retried (``--tries``, ``--wait`` s between, the anonymous TAP queue answers HTTP 429 on busy days) and, failing that, the region is recorded as incomplete and the exit code is 1.
 Requests are paced by ``Get_data/throttle.py`` (3-5 s per host).
+
+Three EXTRA files per region are collected for the DR4 answer (``--no-extras`` skips them); none of them is read by the pipeline, and a failure of one is recorded in the state file
+(``extras``) without failing the region, because the DR3/DR4 pair itself is complete without them:
+
+* ``dr4/extras_b_rows_<tag>.csv`` -- arm B of the paired comparison: the sources of ``gaiadr4.all_source_astrometry`` in the cone that are NOT in ``gaia_source``
+  (``in_gaia_source`` false), with the photometry of ``all_source_photometry``, the optional products of the DR4 map, and the collector's own columns, so that arm B = the arm A file
+  + these rows (``paired_compare.build_arm_b``).  Each row keeps the archive's own ``ref_epoch`` (a few ``all_source_astrometry`` rows have another epoch than J2017.5);
+* ``dr4/extras_nss_two_body_orbit_<tag>.csv`` -- the DR4 two-body orbit solutions of the cone (all columns), the confirmed binaries the RUWE-threshold candidates are scored against (calibration fields only);
+* ``dr4/extras_cstar_udf_<tag>.csv`` -- the archive's own corrected BP/RP excess ``GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(G, BP, RP flux, bp_rp, release)`` of the DR4 sources, once with the
+  argument 'DR4' (the ESA documentation's own DR4 example uses it) and once with 'DR3' on the same inputs: if the two differ the UDF holds DR4 coefficients (decision path (a) of C*).
 """
 
 from __future__ import annotations
@@ -89,6 +99,104 @@ def collect_one(gaia, release: str, ra: float, dec: float, r: float, tries: int,
     return df, rec
 
 
+# columns of the extra rows, all in the archive's metadata record (``live_columns_2026-12-03.json``, held by a test)
+B_ASTROMETRY = (
+    "source_id,designation,ra,dec,ra_error,dec_error,parallax,parallax_error,pmra,pmra_error,pmdec,pmdec_error,pmra_pmdec_corr,ruwe,ref_epoch,tentative_parallax_bias,"
+    "unreliable_astrometry,astrometric_gof_al,in_gaia_source,ipd_frac_multi_peak,ipd_gof_harmonic_amplitude,visibility_periods_used,astrometric_excess_noise,astrometric_n_good_obs_al"
+).split(",")
+B_PHOTOMETRY = (
+    "phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag,phot_g_mean_flux,phot_bp_mean_flux,phot_rp_mean_flux,bp_rp,bp_g,g_rp,phot_g_mean_flux_error,phot_bp_mean_flux_error,"
+    "phot_rp_mean_flux_error,phot_g_n_obs"
+).split(",")
+CSTAR_UDF = "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(phot_g_mean_flux, phot_bp_mean_flux, phot_rp_mean_flux, bp_rp, '{rel}')"
+
+
+def _cone(ra: float, dec: float, r: float, ra_col: str = "ra", dec_col: str = "dec") -> str:
+    return f"1=CONTAINS(POINT('ICRS',{ra_col},{dec_col}),CIRCLE('ICRS',{float(ra):.10f},{float(dec):.10f},{float(r) / 60.0:.10f}))"
+
+
+def not_in_gaia_source(values):
+    """Boolean mask of the rows whose ``in_gaia_source`` is false, whatever the archive's text / number / boolean form of it (a missing value is not 'false': that row is kept out)."""
+    import pandas as pd
+
+    t = pd.Series(values).astype(str).str.strip().str.lower()
+    return t.isin(("false", "f", "0", "0.0", "no")).to_numpy()
+
+
+def collect_b_rows(gaia, ra: float, dec: float, r: float):
+    """Arm B's extra rows (see the module docstring): DR4 sources that are in ``all_source_astrometry`` but not in ``gaia_source``."""
+    import time
+
+    import pandas as pd
+
+    rel = gaia.RELEASES["DR4"]
+    q = f"SELECT {','.join(B_ASTROMETRY)} FROM {gaia._table(rel, 'all_source_astrometry')} WHERE {_cone(ra, dec, r)}"
+    df = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q)
+    n_all = len(df)
+    df = df[not_in_gaia_source(df["in_gaia_source"])].copy() if n_all else df
+    if df.empty:
+        return df, {"all_source_rows": int(n_all), "extra_rows": 0}
+    df["gaia_base_query_status"] = "tap"
+    deadline = time.monotonic() + gaia.OPTIONAL_TOTAL_BUDGET_S
+    df = gaia._merge_optional(df, gaia._table(rel, "all_source_photometry"), list(B_PHOTOMETRY), "gaia_b_photometry_query_status", deadline)
+    own_epoch = pd.to_numeric(df["ref_epoch"], errors="coerce")  # kept: the row's own epoch, the constant only where the archive has none
+    df = gaia._merge_products(df, rel, deadline)
+    df = gaia._label_rows(df, rel, r)
+    df["ref_epoch"] = own_epoch.fillna(rel.ref_epoch).to_numpy()
+    df["gaia_arm_b_extra"] = 1
+    df = gaia._dr4_finish(df)
+    df = df.drop_duplicates("catalog_object_id", keep="last").sort_values("source_id", kind="stable").reset_index(drop=True)
+    return df, {"all_source_rows": int(n_all), "extra_rows": int(len(df)), "epochs": sorted({round(float(x), 4) for x in df["ref_epoch"].dropna()})[:5]}
+
+
+def collect_nss(gaia, ra: float, dec: float, r: float):
+    """The DR4 two-body orbit solutions (all their columns) of the sources in the cone; positions come from ``all_source_astrometry`` so a source outside ``gaia_source`` is not lost."""
+    rel = gaia.RELEASES["DR4"]
+    q = (
+        f"SELECT n.* FROM {gaia._table(rel, 'nss_two_body_orbit')} AS n JOIN {gaia._table(rel, 'all_source_astrometry')} AS s ON n.source_id = s.source_id "
+        f"WHERE {_cone(ra, dec, r, 's.ra', 's.dec')}"
+    )
+    df = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q)
+    return df, {"rows": int(len(df))}
+
+
+def collect_cstar_udf(gaia, ra: float, dec: float, r: float):
+    """The archive's corrected excess factor of the DR4 sources of the cone computed with release argument 'DR4' and, on the same inputs, 'DR3'."""
+    rel = gaia.RELEASES["DR4"]
+    q = (
+        f"SELECT source_id, {CSTAR_UDF.format(rel='DR4')} AS cstar_udf_dr4arg, {CSTAR_UDF.format(rel='DR3')} AS cstar_udf_dr3arg "
+        f"FROM {gaia._table(rel, 'gaia_source')} WHERE {_cone(ra, dec, r)}"
+    )
+    df = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q)
+    return df, {"rows": int(len(df))}
+
+
+EXTRAS = {"b_rows": collect_b_rows, "nss_two_body_orbit": collect_nss, "cstar_udf": collect_cstar_udf}
+
+
+def collect_extra(gaia, name: str, ra: float, dec: float, r: float, tries: int, wait: float):
+    """(frame or None, record): one extra, retried like the pair itself; the record says how it went."""
+    import time
+
+    rec = {"attempts": 0, "ok": False, "reason": None, "seconds": 0.0}
+    df = None
+    t0 = time.monotonic()
+    for k in range(1, tries + 1):
+        rec["attempts"] = k
+        try:
+            df, info = EXTRAS[name](gaia, ra, dec, r)
+            rec.update(info)
+            rec["ok"], rec["reason"] = True, None
+            break
+        except Exception as exc:  # an unavailable function / table is an answer to record, not a stop
+            df, rec["reason"] = None, f"{type(exc).__name__}: {exc}"[:300]
+            print(f"[collect_gaia_pair] extra {name} ({ra}, {dec}, r={r}) attempt {k}/{tries}: {rec['reason']}", flush=True)
+            if k < tries:
+                time.sleep(wait)
+    rec["seconds"] = round(time.monotonic() - t0, 1)
+    return df, rec
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--regions", type=Path, default=HERE / "regions_pair.csv")
@@ -98,6 +206,8 @@ def main() -> int:
     ap.add_argument("--wait", type=float, default=90.0)
     ap.add_argument("--allow-empty", action="store_true")
     ap.add_argument("--releases", default="DR3,DR4")
+    ap.add_argument("--no-extras", action="store_true", help="skip the arm B rows, the NSS orbits and the C* UDF probe")
+    ap.add_argument("--extras-tries", type=int, default=3)
     a = ap.parse_args()
 
     os.environ["V2_CACHE"] = "0"  # a measurement never reads an earlier answer
@@ -130,6 +240,16 @@ def main() -> int:
             if not rec["ok"]:
                 failed += 1
             print(f"[collect_gaia_pair] {row.name} {release}: {rec['rows']} rows, ok={rec['ok']}, {rec['seconds']} s", flush=True)
+        if not a.no_extras and entry.get("DR4", {}).get("ok"):
+            entry["extras"] = {}
+            for name in EXTRAS:
+                df, rec = collect_extra(gaia, name, float(row.ra), float(row.dec), float(row.r), a.extras_tries, a.wait)
+                entry["extras"][name] = rec
+                if df is not None and not df.empty:
+                    path = a.out / row.name / "dr4" / f"extras_{name}_{tag}.csv"
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    df.to_csv(path, index=False)
+                print(f"[collect_gaia_pair] {row.name} extra {name}: ok={rec['ok']}, {rec.get('rows', rec.get('extra_rows'))} rows, {rec['seconds']} s", flush=True)
         state["regions"][row.name] = entry
         (a.out / "collection_state.json").write_text(json.dumps(state, indent=1))
     RI.write(a.out, inputs=[a.regions], t0=t0, note="Gaia DR3 and DR4 cones of the paired comparison, same day, ESA archive only", status="ok" if not failed else "failed")

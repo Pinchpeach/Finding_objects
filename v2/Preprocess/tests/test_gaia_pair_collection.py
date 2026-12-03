@@ -89,3 +89,90 @@ def test_the_workflow_locks_the_region_list_and_only_collects():
     assert re.search(r"LOCK_SHA256:\s*" + LOCK, wf) and "\t" not in wf
     assert "collect_gaia_pair.py" in wf and "pipeline.py" not in wf  # nothing is classified in the collecting job
     assert "raw_archive/gaia_dr4_pair/" in wf and "max-parallel: 3" in wf  # the anonymous ESA queue is shared
+
+
+# ------------------------------------------------------------------ the extra files (arm B rows, NSS orbits, C* UDF probe)
+import json  # noqa: E402
+
+import gaia_dr3 as g  # noqa: E402
+
+LIVE = json.loads((V2 / "benchmark" / "gaia_dr4" / "live_columns_2026-12-03.json").read_text(encoding="utf-8"))["tables"]
+
+
+def test_the_extra_columns_are_in_the_archives_own_record_of_the_tables_they_come_from():
+    have = lambda t: {c["name"] for c in LIVE[t]}  # noqa: E731
+    assert set(C.B_ASTROMETRY) <= have("all_source_astrometry")
+    assert set(C.B_PHOTOMETRY) <= have("all_source_photometry")
+    assert "in_gaia_source" in have("all_source_astrometry") and "source_id" in have("all_source_photometry")
+
+
+def test_in_gaia_source_is_read_in_whatever_form_the_archive_gives_and_a_missing_value_is_not_false():
+    mask = C.not_in_gaia_source([False, "False", "false", 0, True, "True", 1, None, np.nan])
+    assert mask.tolist() == [True, True, True, True, False, False, False, False, False]
+
+
+class _FakeArchive:
+    """The few attributes of ``gaia_dr3`` the extras use, with a scripted archive behind ``_bounded``."""
+
+    def __init__(self, monkeypatch, *, in_source=("False", "True", "False")):
+        self.sent = []
+        self.in_source = list(in_source)
+        monkeypatch.setattr(g, "_bounded", self.bounded)
+        monkeypatch.setattr(g, "_merge_fidelity", lambda df, deadline=None: df)
+
+    def bounded(self, fn, budget, query):
+        self.sent.append(query)
+        n = len(self.in_source)
+        if "FROM gaiadr4.all_source_astrometry WHERE" in query and "n.source_id" not in query:
+            return pd.DataFrame(
+                dict(
+                    source_id=[10 + i for i in range(n)],
+                    designation=[f"Gaia DR4 {10 + i}" for i in range(n)],
+                    ra=[150.0] * n, dec=[2.0] * n, parallax=[0.5] * n, parallax_error=[0.1] * n,
+                    ref_epoch=[2017.5, 2017.5, 2016.0][:n], tentative_parallax_bias=[-0.04] * n, in_gaia_source=self.in_source,
+                )
+            )
+        if "FROM gaiadr4.all_source_photometry" in query:
+            ids = [int(x) for x in query.split("IN (")[1].split(")")[0].split(",")]
+            return pd.DataFrame(dict(source_id=ids, phot_g_mean_mag=[18.0] * len(ids), phot_bp_mean_mag=[18.5] * len(ids), phot_rp_mean_mag=[17.4] * len(ids), bp_rp=[1.1] * len(ids)))
+        if "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR" in query:
+            return pd.DataFrame(dict(source_id=[10, 11], cstar_udf_dr4arg=[0.01, 0.02], cstar_udf_dr3arg=[0.01, 0.03]))
+        if "nss_two_body_orbit" in query:
+            return pd.DataFrame(dict(source_id=[11], period=[100.0]))
+        return pd.DataFrame(dict(source_id=[int(x) for x in query.split("IN (")[1].split(")")[0].split(",")]))  # an optional product with no row for them
+
+
+def test_arm_b_rows_are_the_sources_outside_gaia_source_with_their_own_epoch_and_the_collectors_columns(monkeypatch):
+    fake = _FakeArchive(monkeypatch)
+    df, info = C.collect_b_rows(g, 150.0, 2.0, 3.0)
+    assert info["all_source_rows"] == 3 and info["extra_rows"] == 2 and df.source_id.tolist() == [10, 12]  # the row that IS in gaia_source (11) is not added twice
+    assert set(df.gaia_release) == {"DR4"} and set(df.gaia_arm_b_extra) == {1}
+    assert df.ref_epoch.tolist() == [2017.5, 2016.0]  # the row's own epoch, not the constant
+    assert df.catalog_object_id.tolist() == ["10", "12"] and set(df.catalog) == {g.CATALOG}
+    assert np.allclose(df.phot_g_mean_mag, 18.0036) and np.allclose(df.phot_bp_mean_mag, 18.506)  # the same v3.5 correction as the arm A rows
+    assert df.phot_bp_rp_excess_factor.isna().all()
+    assert "FROM gaiadr4.all_source_astrometry WHERE 1=CONTAINS" in fake.sent[0] and not any("gaiadr3" in q for q in fake.sent)
+
+
+def test_arm_b_with_nothing_outside_gaia_source_is_an_empty_answer_not_an_error(monkeypatch):
+    _FakeArchive(monkeypatch, in_source=("True", "True"))
+    df, info = C.collect_b_rows(g, 150.0, 2.0, 3.0)
+    assert df.empty and info == {"all_source_rows": 2, "extra_rows": 0}
+
+
+def test_the_nss_and_udf_queries_name_the_archives_tables_and_both_release_arguments(monkeypatch):
+    fake = _FakeArchive(monkeypatch)
+    C.collect_nss(g, 150.0, 2.0, 3.0)
+    q = fake.sent[-1]
+    assert q.startswith("SELECT n.* FROM gaiadr4.nss_two_body_orbit AS n JOIN gaiadr4.all_source_astrometry AS s ON n.source_id = s.source_id WHERE 1=CONTAINS(POINT('ICRS',s.ra,s.dec)")
+    df, info = C.collect_cstar_udf(g, 150.0, 2.0, 3.0)
+    q = fake.sent[-1]
+    assert "bp_rp, 'DR4') AS cstar_udf_dr4arg" in q and "bp_rp, 'DR3') AS cstar_udf_dr3arg" in q and "FROM gaiadr4.gaia_source WHERE 1=CONTAINS" in q
+    assert info == {"rows": 2}
+
+
+def test_an_extra_that_fails_is_recorded_after_its_retries_and_does_not_raise(monkeypatch):
+    monkeypatch.setitem(C.EXTRAS, "cstar_udf", lambda gaia, ra, dec, r: (_ for _ in ()).throw(RuntimeError("function not found")))
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    df, rec = C.collect_extra(g, "cstar_udf", 150.0, 2.0, 3.0, tries=2, wait=0)
+    assert df is None and rec["ok"] is False and rec["attempts"] == 2 and "function not found" in rec["reason"]
