@@ -280,14 +280,15 @@ def _axis_values(df: pd.DataFrame, axis: str, col: str) -> pd.Series | None:
 def axis_changes(a: pd.DataFrame, b: pd.DataFrame, axes: dict | None = None, min_labels: int | None = None) -> pd.DataFrame:
     """Per axis (and per DR3 label of the axis): how many DR3 labels there are, how many DR4 loses (the DR3 label is not the DR4 one; ``to_null`` of them become no label),
     how many it gains, and the lost share.  ``a`` and ``b`` are row-aligned (the same objects).  An axis whose column is missing is listed as ``column absent``, never as zero.
-    Axes with fewer than ``min_labels`` DR3 labels are counted but ``judged`` is False (a single object would be more than 3 %)."""
+    Axes with fewer than ``min_labels`` DR3 labels are counted but ``judged`` is False (a single object would be more than 3 %); every row that loses at least one object has
+    ``any_lost`` True, judged or not (evaluation session, 2026-12-03: "mark apart even one lost label")."""
     axes = axes or AXES
     k = LOCK["axis_min_labels"] if min_labels is None else min_labels
     rows = []
     for axis, col in axes.items():
         va, vb = _axis_values(a, axis, col), _axis_values(b, axis, col)
         if va is None or vb is None:
-            rows.append({"axis": axis, "label": "ALL", "n_a": 0, "lost": 0, "to_null": 0, "gained": 0, "lost_share": float("nan"), "judged": False, "over_limit": False, "note": "column absent"})
+            rows.append({"axis": axis, "label": "ALL", "n_a": 0, "lost": 0, "to_null": 0, "gained": 0, "lost_share": float("nan"), "judged": False, "over_limit": False, "any_lost": False, "note": "column absent"})
             continue
         va, vb = va.reset_index(drop=True), vb.reset_index(drop=True)
         for label in ["ALL"] + sorted(set(va.dropna())):
@@ -299,7 +300,7 @@ def axis_changes(a: pd.DataFrame, b: pd.DataFrame, axes: dict | None = None, min
             share = lost / n if n else float("nan")
             judged = n >= k
             rows.append({"axis": axis, "label": label, "n_a": n, "lost": lost, "to_null": to_null, "gained": gained, "lost_share": round(share, 4) if n else share,
-                         "judged": judged, "over_limit": bool(judged and share > LOCK["axis_loss"]), "note": ""})
+                         "judged": judged, "over_limit": bool(judged and share > LOCK["axis_loss"]), "any_lost": lost > 0, "note": ""})
     return pd.DataFrame(rows)
 
 
@@ -336,6 +337,16 @@ def pair_objects(a: pd.DataFrame, b: pd.DataFrame, arcsec: float = 1.0) -> pd.Da
     return pd.DataFrame(pairs, columns=["ia", "ib"])
 
 
+# ------------------------------------------------- the control (stored DR3 against same-day DR3)
+def control_caveats(pair: pd.DataFrame, control: pd.DataFrame, col: str = "diff_pp") -> pd.DataFrame:
+    """Per split (or group): the difference the Gaia swap makes (``pair``: DR4 against the same-day DR3) next to the difference the archive day alone makes (``control``: stored DR3
+    against the same-day DR3).  ``caveat`` is True where the control moves the result by more than half of what the pair does (evaluation session, 2026-12-03): that group's
+    conclusion then carries a reservation.  A control that does not move at all never gives a caveat."""
+    m = pair[["split", col]].merge(control[["split", col]], on="split", suffixes=("_pair", "_control"))
+    m["caveat"] = (m[f"{col}_control"].abs() > 0) & (m[f"{col}_control"].abs() > 0.5 * m[f"{col}_pair"].abs())
+    return m
+
+
 # -------------------------------------------------------------- item 6: time
 def time_ratio(states: list[dict]) -> dict:
     """Per region (DR4 seconds)/(DR3 seconds) of the kept attempts of ``collect_gaia_pair.py`` (retry waits are not in them), their median, and the median ratio of the requests.
@@ -355,7 +366,7 @@ def time_ratio(states: list[dict]) -> dict:
 
 
 # --------------------------------------------------------- the adoption table
-def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame, timing: dict, ab: dict | None = None, explained: set | None = None) -> pd.DataFrame:
+def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame, timing: dict, ab: dict | None = None, explained: set | None = None, caveats: dict | None = None) -> pd.DataFrame:
     """(da) 1-6 of the locked protocol as pass / fail / pending with the number each rests on.
 
     ``acc`` = ``paired_accuracy`` (b = DR4); ``hc`` = {"purity_lower84", "hc_count_dr3", "hc_count_dr4"}; ``trig`` = {"false_dr3", "false_dr4"}; ``ab`` = {"acc_diff_pp", "qso_recall_diff_pp"} or None
@@ -387,14 +398,21 @@ def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame,
     judged = axes[axes.judged]
     over = judged[judged.over_limit]
     unexplained = over[[(r.axis, r.label) not in explained and (r.axis, "ALL") not in explained for r in over.itertuples()]]
+    small = axes[(~axes.judged) & axes["any_lost"].fillna(False).astype(bool)] if "any_lost" in axes else axes.iloc[0:0]
+    small_txt = ("; NOT JUDGED (fewer than %d DR3 labels) but lost at least one: " % LOCK["axis_min_labels"] + ", ".join(f"{r.axis}:{r.label} {r.lost}/{r.n_a}" for r in small.itertuples())) if len(small) else ""
     rows.append({"criterion": "5 detailed axes", "status": "fail" if len(unexplained) else "pass",
                  "value": (f"over {LOCK['axis_loss']:.0%}: " + ", ".join(f"{r.axis}:{r.label} {r.lost_share:.1%}" for r in unexplained.itertuples())) if len(unexplained)
                  else f"{len(judged)} judged axis rows within the limit; {len(over) - len(unexplained)} explained; {int((~axes.judged).sum())} not judged (< {LOCK['axis_min_labels']} labels or column absent)",
                  "threshold": f"each judged axis loses <= {LOCK['axis_loss']:.0%} of its DR3 labels"})
+    rows[-1]["value"] += small_txt
     t = timing.get("seconds_ratio_median", float("nan"))
     rows.append({"criterion": "6 collection time", "status": "pass" if t <= LOCK["time_ratio"] else "fail",
                  "value": f"seconds ratio median {t}; requests ratio median {timing.get('requests_ratio_median')}; regions {timing.get('regions')} (skipped {timing.get('skipped')})",
                  "threshold": f"<= {LOCK['time_ratio']}"})
+    for row in rows:  # a group whose control moved by more than half of the pair carries a reservation next to its number; the status is not changed by it
+        groups = (caveats or {}).get(row["criterion"].split()[0], [])
+        if groups:
+            row["value"] += " | CAVEAT, the control (stored DR3 vs same-day DR3) exceeds half of the pair in: " + ", ".join(groups)
     out = pd.DataFrame(rows)
     gate = out.iloc[:3].status.tolist()
     out.attrs["gate_1_3"] = "DR3 stays the default" if "fail" in gate else ("pending (criterion 3 not measured)" if "pending" in gate else "criteria 1-3 pass: a default switch is result-changing and needs the user's approval")
@@ -462,6 +480,13 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
     for v in [x for x in variants if x != "base"]:
         res[v] = paired_accuracy(tp["base"], tp[v])
         res[v].to_csv(out / f"item1_accuracy_{v}_vs_base.csv", index=False)
+    caveats: dict = {}
+    if "dr3stored" in res:  # the control: what the archive day alone does, in every group
+        for v in [x for x in res if x != "dr3stored"]:
+            c = control_caveats(res[v], res["dr3stored"])
+            c.to_csv(out / f"control_accuracy_caveats_{v}.csv", index=False)
+            if v == "dr4a" and c.caveat.any():
+                caveats["1"] = list(c.split[c.caveat])
     # item 2: high-confidence objects
     hc_rows = {}
     mb = FQC.matched(deep, "base")
@@ -485,7 +510,7 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
     trig_df = pd.DataFrame(trig_rows)
     trig_df.to_csv(out / "item3_decisive_motion.csv", index=False)
     # item 4: axes (all objects of the regions, paired by identity)
-    axes_all = {}
+    axes_all, lc_rows = {}, []
     for v in [x for x in variants if x != "base"]:
         parts = []
         for r in regions.itertuples():
@@ -493,13 +518,23 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
             if pa.exists() and pb.exists():
                 a, b = pd.read_csv(pa, low_memory=False), pd.read_csv(pb, low_memory=False)
                 p = pair_objects(a, b)
-                parts.append((a.loc[p.ia].reset_index(drop=True), b.loc[p.ib].reset_index(drop=True), len(a) - len(p), len(b) - len(p)))
+                A1, B1 = a.loc[p.ia].reset_index(drop=True), b.loc[p.ib].reset_index(drop=True)
+                parts.append((A1, B1, len(a) - len(p), len(b) - len(p)))
+                lc_rows.append({"variant": v, "group": r.group, "region": r.name, "paired": len(A1), "primary_changed": int((A1.primary_class != B1.primary_class).sum())})
         if parts:
             A, B = pd.concat([x[0] for x in parts], ignore_index=True), pd.concat([x[1] for x in parts], ignore_index=True)
             axes_all[v] = axis_changes(A, B)
             axes_all[v].to_csv(out / f"item4_axes_{v}_vs_base.csv", index=False)
             pd.DataFrame([{"variant": v, "paired": len(A), "only_base": sum(x[2] for x in parts), "only_variant": sum(x[3] for x in parts),
                            "primary_changed": int((A.primary_class != B.primary_class).sum())}]).to_csv(out / f"item1_label_changes_{v}.csv", index=False)
+    if lc_rows:  # label changes by group, and the control next to them
+        lc = pd.DataFrame(lc_rows).groupby(["variant", "group"], as_index=False)[["paired", "primary_changed"]].sum()
+        lc.to_csv(out / "item1_label_changes_by_group.csv", index=False)
+        if "dr3stored" in set(lc.variant):
+            c = lc[lc.variant == "dr3stored"].set_index("group").primary_changed
+            lc["control_changed"] = lc.group.map(c)
+            lc["caveat"] = (lc.control_changed > 0) & (lc.control_changed > 0.5 * lc.primary_changed)
+            lc[lc.variant != "dr3stored"].to_csv(out / "control_label_caveats.csv", index=False)
     # items 6 and 7
     timing = time_ratio(_states(pair))
     (out / "item6_time.json").write_text(json.dumps(timing, indent=1))
@@ -510,7 +545,7 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
         ab = {"acc_diff_pp": float(paired_accuracy(a, b).set_index("split").loc["all", "diff_pp"]), "qso_recall_diff_pp": paired_recall(a, b)["diff_pp"]}
     if "dr4a" in res:
         t = trig_df.set_index("variant")
-        table = adoption(res["dr4a"], hc_rows["dr4a"], {"false_dr3": int(t.loc["base", "false"]), "false_dr4": int(t.loc["dr4a", "false"])}, axes_all.get("dr4a", pd.DataFrame(columns=["axis", "label", "judged", "over_limit", "lost_share"])), timing, ab)
+        table = adoption(res["dr4a"], hc_rows["dr4a"], {"false_dr3": int(t.loc["base", "false"]), "false_dr4": int(t.loc["dr4a", "false"])}, axes_all.get("dr4a", pd.DataFrame(columns=["axis", "label", "judged", "over_limit", "lost_share"])), timing, ab, caveats=caveats)
         table.to_csv(out / "adoption_table.csv", index=False)
         (out / "adoption_gate.txt").write_text(table.attrs["gate_1_3"] + "\n")
         print(table.to_string(index=False))

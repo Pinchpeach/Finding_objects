@@ -406,3 +406,89 @@ def test_more_false_decisive_triggers_with_dr4_fail_criterion_four_only(tmp_path
     s = {r.criterion.split()[0]: r.status for r in t.itertuples()}
     assert s["4"] == "fail" and s["1"] == "pass" and s["2"] == "pass"  # object 1 has truth GALAXY in the stub
     assert (out / "adoption_gate.txt").read_text().startswith("pending")  # (1)-(3) untouched by a (4) failure
+
+
+# ---------------------------------------------- evaluation session conditions (2026-12-03)
+def test_an_unjudged_axis_that_loses_even_one_label_is_marked_and_named_in_the_table():
+    a, b = _axis_frames(60)
+    b.loc[0, "extragalactic_class"] = None  # one of the 5 AGN labels is lost: 5 labels < 30, not judged
+    ax = P.axis_changes(a, b).set_index(["axis", "label"])
+    assert not ax.loc[("extragalactic", "AGN"), "judged"] and ax.loc[("extragalactic", "AGN"), "any_lost"] and ax.loc[("extragalactic", "AGN"), "lost"] == 1
+    assert not ax.loc[("physical", "ALL"), "any_lost"]
+    t = P.adoption(_acc(), _HC, None, P.axis_changes(a, b), _TIME)
+    five = t.iloc[4]
+    assert five.status == "pass" and "NOT JUDGED" in five.value and "extragalactic:AGN 1/5" in five.value
+
+
+def test_the_control_gives_a_caveat_where_it_moves_more_than_half_of_the_pair():
+    pair = pd.DataFrame({"split": ["cal", "test", "all"], "diff_pp": [-0.04, 0.02, -0.01]})
+    control = pd.DataFrame({"split": ["cal", "test", "all"], "diff_pp": [0.03, 0.005, 0.0]})
+    c = P.control_caveats(pair, control).set_index("split")
+    assert dict(c.caveat) == {"cal": True, "test": False, "all": False}  # 0.03 > 0.02; 0.005 < 0.01; no movement at all is no caveat
+    t = P.adoption(_acc(), _HC, None, _AX, _TIME, caveats={"1": ["cal"]})
+    assert "CAVEAT" in t.iloc[0].value and "cal" in t.iloc[0].value and t.iloc[0].status == "pass"  # a reservation, not a failure
+
+
+def test_measure_reports_the_control_next_to_the_pair_for_every_group(tmp_path, monkeypatch):
+    import shutil
+
+    deep, pair, regions = _mini_run(tmp_path, monkeypatch)
+    shutil.copytree(deep / "run_base", deep / "run_dr3stored")
+    for r in regions.itertuples():  # the control differs from the same-day DR3 in 6 objects of the first region, the pair in 2
+        f = deep / "run_dr3stored" / r.name / "classified_objects.csv"
+        d = pd.read_csv(f)
+        if r.name == "deep_cosmos_1":
+            d.loc[:5, "primary_class"] = "STAR"
+        d.to_csv(f, index=False)
+        g = deep / "run_dr4a" / r.name / "classified_objects.csv"
+        d = pd.read_csv(g)
+        if r.name == "deep_cosmos_1":
+            d.loc[:1, "primary_class"] = "QSO"
+        d.to_csv(g, index=False)
+    out = tmp_path / "out"
+    P.measure(deep, pair, regions, out, ["base", "dr4a", "dr3stored"])
+    c = pd.read_csv(out / "control_label_caveats.csv").set_index("variant")
+    assert c.loc["dr4a", "primary_changed"] == 2 and c.loc["dr4a", "control_changed"] == 6 and bool(c.loc["dr4a", "caveat"])
+    assert (out / "control_accuracy_caveats_dr4a.csv").exists()
+
+
+# ----------------------------------------------- the RUWE calibration lattice overlaps no other sample
+def test_the_ruwe_calibration_cones_overlap_no_other_sample():
+    """Evaluation session, 2026-12-03: the 36 cones must not overlap set C (60 regions), the low-latitude calibration (169) and confirmation (140) cones, the 130 cones of the position
+    confirmation, the COSMOS gap discs, the deep COSMOS and real-use regions of the paired comparison, or the independent A / B fields.  A cone pair overlaps when its centres are closer than the
+    sum of the radii; the rule of the earlier samples (more than 6 arcmin apart) is applied as a floor.  Radii: 12' for set C and A / B (their default; a few regions use 6', so this is the
+    conservative side), 3' for the low-latitude and COSMOS-gap cones, the file's own for the rest."""
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+
+    b = V2 / "benchmark"
+    lat = pd.read_csv(b / "gaia_dr4" / "regions_ruwe_cal.csv")
+    others = []
+
+    def add(label, names, ra, dec, r):
+        others.extend(zip([label] * len(names), names, map(float, ra), map(float, dec), map(float, r)))
+
+    c = pd.read_csv(b / "fields_c.csv")
+    add("set C", c.name, c.ra, c.dec, [12.0] * len(c))
+    for label, f in (("lowlat cal", "lowlat_qso/fields_lowlat.csv"), ("lowlat confirm", "lowlat_qso/fields_lowlat_confirm.csv"), ("position confirmation", "object_position/fields_lowlat_posconf.csv")):
+        t = pd.read_csv(b / f)
+        add(label, t.name, t.ra, t.dec, [3.0] * len(t))
+    g = pd.read_csv(b / "object_position" / "fields_cosmos_gaps.csv")
+    add("cosmos gaps", g.name, g.ra, g.dec, g.r)
+    p = pd.read_csv(b / "gaia_dr4" / "regions_pair.csv")
+    add("pair", p.name, p.ra, p.dec, p.r)
+    for label, f in (("A", "independent_fields_scores"), ("B", "independent_fields_b_scores")):
+        d = json.loads((b / f / "fields_blind.json").read_text())
+        add("independent " + label, [x["field"] for x in d], [x["ra"] for x in d], [x["dec"] for x in d], [12.0] * len(d))
+    O = pd.DataFrame(others, columns=["list", "name", "ra", "dec", "r"])
+    assert O.groupby("list").size().to_dict() == {"set C": 60, "lowlat cal": 169, "lowlat confirm": 140, "position confirmation": 130, "cosmos gaps": 15, "pair": 29, "independent A": 197, "independent B": 185}
+    centres_l = SkyCoord(lat.ra.to_numpy() * u.deg, lat.dec.to_numpy() * u.deg)
+    centres_o = SkyCoord(O.ra.to_numpy() * u.deg, O.dec.to_numpy() * u.deg)
+    for i, row in lat.iterrows():
+        sep = centres_l[i].separation(centres_o).arcmin
+        need = np.maximum(row.r + O.r.to_numpy(), 6.0)
+        close = np.flatnonzero(sep <= need)
+        assert len(close) == 0, f"{row['name']} overlaps {[(O.list[j], O.name[j], round(float(sep[j]), 1)) for j in close]}"
+    # and the cones do not overlap each other
+    s = centres_l.separation(centres_l[:, None]).arcmin
+    assert (s[~np.eye(len(lat), dtype=bool)] > 2 * 8.0).all()
