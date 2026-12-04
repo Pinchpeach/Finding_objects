@@ -1,0 +1,61 @@
+{
+ "regions": {
+  "real_ngc4522": {
+   "ra": 188.4155,
+   "dec": 9.1751,
+   "radius_arcmin": 2.0,
+   "tag": "ra188p4155_dec9p1751_r2arcmin",
+   "group": "real3",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 40.4,
+    "ok": true,
+    "reason": null,
+    "rows": 13,
+    "last_attempt_seconds": 40.4,
+    "last_attempt_requests": 6
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 73.2,
+    "ok": true,
+    "reason": null,
+    "rows": 14,
+    "last_attempt_seconds": 73.2,
+    "last_attempt_requests": 7
+   },
+   "extras": {
+    "b_rows": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 73.4,
+     "all_source_rows": 29,
+     "extra_rows": 15,
+     "epochs": [
+      2014.6105,
+      2014.9678,
+      2016.0,
+      2017.5
+     ]
+    },
+    "nss_two_body_orbit": {
+     "attempts": 3,
+     "ok": false,
+     "reason": "TimeoutError: Gaia TAP exceeded 50 s",
+     "seconds": 330.0
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 5.8,
+     "rows": 14
+    }
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}

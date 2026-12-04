@@ -1,0 +1,116 @@
+deep_cosmos_1 {'DR3': (113, True, 1), 'DR4': (124, True, 1)}
+   extra b_rows ok {'all_source_rows': 291, 'extra_rows': 167, 'epochs': [2014.9622, 2015.3184, 2015.4633, 2015.4635, 2015.851]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 124}
+deep_cosmos_10 {'DR3': (110, True, 1), 'DR4': (118, True, 1)}
+   extra b_rows ok {'all_source_rows': 335, 'extra_rows': 217, 'epochs': [2014.9622, 2014.9624, 2015.0, 2015.3189, 2015.407]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 118}
+deep_cosmos_11 {'DR3': (118, True, 1), 'DR4': (123, True, 1)}
+   extra b_rows ok {'all_source_rows': 318, 'extra_rows': 195, 'epochs': [2014.9615, 2014.9617, 2015.3189, 2015.4633, 2015.4635]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 123}
+deep_cosmos_12 {'DR3': (116, True, 1), 'DR4': (127, True, 1)}
+   extra b_rows ok {'all_source_rows': 290, 'extra_rows': 165, 'epochs': [2015.3191, 2015.464, 2015.4642, 2015.851, 2016.0]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 127}
+deep_cosmos_13 {'DR3': (114, True, 1), 'DR4': (125, True, 1)}
+   extra b_rows ok {'all_source_rows': 288, 'extra_rows': 164, 'epochs': [2015.3182, 2015.4291, 2015.4633, 2015.4635, 2015.8508]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 125}
+deep_cosmos_14 {'DR3': (109, True, 1), 'DR4': (124, True, 1)}
+   extra b_rows ok {'all_source_rows': 281, 'extra_rows': 157, 'epochs': [2014.9622, 2015.3196, 2015.4639, 2015.464, 2015.4642]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 124}
+deep_cosmos_15 {'DR3': (106, True, 1), 'DR4': (116, True, 1)}
+   extra b_rows ok {'all_source_rows': 284, 'extra_rows': 169, 'epochs': [2014.9617, 2015.0, 2015.3189, 2015.464, 2015.4642]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 116}
+deep_cosmos_16 {'DR3': (138, True, 1), 'DR4': (149, True, 1)}
+   extra b_rows ok {'all_source_rows': 346, 'extra_rows': 197, 'epochs': [2000.0, 2014.9624, 2015.4633, 2015.4635, 2015.8906]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 149}
+deep_cosmos_17 {'DR3': (125, True, 1), 'DR4': (133, True, 1)}
+   extra b_rows ok {'all_source_rows': 304, 'extra_rows': 171, 'epochs': [2014.9617, 2015.3182, 2015.3184, 2015.4633, 2015.4635]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 133}
+deep_cosmos_18 {'DR3': (102, True, 1), 'DR4': (112, True, 1)}
+   extra b_rows ok {'all_source_rows': 318, 'extra_rows': 207, 'epochs': [2014.9622, 2014.9624, 2015.3191, 2015.4639, 2015.4642]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 112}
+deep_cosmos_19 {'DR3': (112, True, 1), 'DR4': (129, True, 1)}
+   extra b_rows ok {'all_source_rows': 279, 'extra_rows': 152, 'epochs': [2014.9622, 2014.9624, 2015.3182, 2015.3184, 2015.4633]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 129}
+deep_cosmos_2 {'DR3': (138, True, 1), 'DR4': (150, True, 1)}
+   extra b_rows ok {'all_source_rows': 321, 'extra_rows': 172, 'epochs': [2015.4633, 2015.4635, 2015.8508, 2016.0, 2016.2211]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 150}
+deep_cosmos_20 {'DR3': (138, True, 1), 'DR4': (147, True, 1)}
+   extra b_rows ok {'all_source_rows': 297, 'extra_rows': 151, 'epochs': [2014.9617, 2015.0, 2015.3189, 2015.4635, 2015.8508]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 147}
+deep_cosmos_21 {'DR3': (103, True, 1), 'DR4': (111, True, 1)}
+   extra b_rows ok {'all_source_rows': 253, 'extra_rows': 142, 'epochs': [2014.9615, 2014.9617, 2015.0, 2015.464, 2015.4642]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 111}
+deep_cosmos_22 {'DR3': (109, True, 1), 'DR4': (113, True, 1)}
+   extra b_rows ok {'all_source_rows': 300, 'extra_rows': 187, 'epochs': [2000.0, 2014.9617, 2015.3184, 2015.4633, 2015.4635]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 113}
+deep_cosmos_23 {'DR3': (135, True, 1), 'DR4': (142, True, 1)}
+   extra b_rows ok {'all_source_rows': 340, 'extra_rows': 198, 'epochs': [2014.9622, 2015.464, 2015.4642, 2016.0, 2017.3832]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 142}
+deep_cosmos_24 {'DR3': (134, True, 1), 'DR4': (139, True, 1)}
+   extra b_rows ok {'all_source_rows': 332, 'extra_rows': 193, 'epochs': [2014.9622, 2014.9624, 2015.3182, 2015.3184, 2015.3941]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 139}
+deep_cosmos_25 {'DR3': (148, True, 1), 'DR4': (160, True, 1)}
+   extra b_rows ok {'all_source_rows': 339, 'extra_rows': 179, 'epochs': [2014.9615, 2014.9617, 2015.3196, 2015.4642, 2015.8508]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 160}
+deep_cosmos_26 {'DR3': (130, True, 1), 'DR4': (137, True, 1)}
+   extra b_rows ok {'all_source_rows': 314, 'extra_rows': 178, 'epochs': [2014.9617, 2014.9622, 2015.3196, 2015.3198, 2015.464]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 137}
+deep_cosmos_3 {'DR3': (107, True, 1), 'DR4': (114, True, 1)}
+   extra b_rows ok {'all_source_rows': 289, 'extra_rows': 175, 'epochs': [2014.9615, 2015.3191, 2015.4633, 2015.4635, 2015.8508]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 114}
+deep_cosmos_4 {'DR3': (122, True, 1), 'DR4': (128, True, 1)}
+   extra b_rows ok {'all_source_rows': 291, 'extra_rows': 164, 'epochs': [2014.9622, 2015.3189, 2015.3191, 2015.4635, 2015.8515]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 128}
+deep_cosmos_5 {'DR3': (125, True, 1), 'DR4': (127, True, 1)}
+   extra b_rows ok {'all_source_rows': 303, 'extra_rows': 176, 'epochs': [2014.9617, 2015.0, 2015.4635, 2015.851, 2016.0]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 127}
+deep_cosmos_6 {'DR3': (120, True, 1), 'DR4': (133, True, 1)}
+   extra b_rows ok {'all_source_rows': 302, 'extra_rows': 169, 'epochs': [2015.0, 2015.3189, 2015.464, 2015.851, 2016.0]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 133}
+deep_cosmos_7 {'DR3': (118, True, 1), 'DR4': (126, True, 1)}
+   extra b_rows ok {'all_source_rows': 293, 'extra_rows': 167, 'epochs': [2014.9624, 2015.0, 2015.3189, 2015.3191, 2015.4639]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 126}
+deep_cosmos_8 {'DR3': (131, True, 1), 'DR4': (147, True, 1)}
+   extra b_rows ok {'all_source_rows': 325, 'extra_rows': 179, 'epochs': [2014.9622, 2015.3189, 2015.4639, 2015.851, 2016.0]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 147}
+deep_cosmos_9 {'DR3': (144, True, 1), 'DR4': (161, True, 1)}
+   extra b_rows ok {'all_source_rows': 335, 'extra_rows': 174, 'epochs': [2014.9622, 2015.0, 2015.3189, 2015.3191, 2015.4642]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 161}
+real_cosmos {'DR3': (18, True, 1), 'DR4': (18, True, 1)}
+   extra b_rows ok {'all_source_rows': 38, 'extra_rows': 20, 'epochs': [2015.851, 2017.5]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 18}
+real_ngc4522 {'DR3': (13, True, 1), 'DR4': (14, True, 1)}
+   extra b_rows ok {'all_source_rows': 29, 'extra_rows': 15, 'epochs': [2014.6105, 2014.9678, 2016.0, 2017.5]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 14}
+real_plane_l30_bm2 {'DR3': (349, True, 1), 'DR4': (419, True, 1)}
+   extra b_rows ok {'all_source_rows': 488, 'extra_rows': 72, 'epochs': [2017.5]}
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 419}

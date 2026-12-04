@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "commit": "5f8ca855f7cd814880b40eea9d4e7d84b2606f0a",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-04T09:02:43Z",
+  "finished_utc": "2026-12-04T09:11:42Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/gaia_dr4/regions_pair.csv",
+      "kind": "file",
+      "sha256": "51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e",
+      "size": 1165
+    }
+  ],
+  "argv": [
+    "v2/benchmark/gaia_dr4/collect_gaia_pair.py",
+    "--regions",
+    "v2/benchmark/gaia_dr4/regions_pair.csv",
+    "--names",
+    "deep_cosmos_9",
+    "--out",
+    "/tmp/pair",
+    "--tries",
+    "8",
+    "--wait",
+    "90",
+    "--extras",
+    "b_rows,nss_two_body_orbit,cstar_udf"
+  ],
+  "python": "3.11.18",
+  "note": "Gaia DR3 and DR4 cones of the paired comparison, same day, ESA archive only",
+  "input_runs": []
+}

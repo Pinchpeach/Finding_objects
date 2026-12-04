@@ -1,0 +1,62 @@
+{
+ "regions": {
+  "deep_cosmos_9": {
+   "ra": 150.39,
+   "dec": 2.47,
+   "radius_arcmin": 6.0,
+   "tag": "ra150p39_dec2p47_r6arcmin",
+   "group": "deep26",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 53.4,
+    "ok": true,
+    "reason": null,
+    "rows": 144,
+    "last_attempt_seconds": 53.4,
+    "last_attempt_requests": 6
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 73.8,
+    "ok": true,
+    "reason": null,
+    "rows": 161,
+    "last_attempt_seconds": 73.8,
+    "last_attempt_requests": 7
+   },
+   "extras": {
+    "b_rows": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 73.1,
+     "all_source_rows": 335,
+     "extra_rows": 174,
+     "epochs": [
+      2014.9622,
+      2015.0,
+      2015.3189,
+      2015.3191,
+      2015.4642
+     ]
+    },
+    "nss_two_body_orbit": {
+     "attempts": 3,
+     "ok": false,
+     "reason": "TimeoutError: Gaia TAP exceeded 50 s",
+     "seconds": 330.0
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 7.8,
+     "rows": 161
+    }
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}
