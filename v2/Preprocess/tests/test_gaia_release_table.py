@@ -334,3 +334,36 @@ def test_a_release_with_a_product_map_can_still_print_the_discovery_and_the_vizi
     chk.check_vizier_copies()
     out = capsys.readouterr().out
     assert "find_catalogs('I/355') failed: RuntimeError" in out and "find_catalogs('Gaia DR4'): []" in out
+
+
+def test_a_product_that_is_an_archive_function_is_evaluated_not_counted_as_a_missing_column(capsys):
+    """2026-12-04 (run 47329399372): the DR4 product 'cstar' lists the C* UDF as its 'column'; the product-map check took it for a column name and reported
+    it missing although the UDF works.  An expression is now evaluated on one row (a failure still fails the check); real columns are still looked up."""
+    from types import SimpleNamespace
+
+    import check_gaia_release as chk
+
+    asked = []
+
+    class FakeGaia:
+        def __init__(self, udf_works=True):
+            self.udf_works = udf_works
+
+        def load_table(self, name):
+            schema, t = name.split(".", 1)
+            cols = sorted({c for p in gr.RELEASES["DR4"].products.values() if gr.table(gr.RELEASES["DR4"], p.table) == name for c in p.columns if "(" not in c})
+            return SimpleNamespace(columns=[SimpleNamespace(name=c) for c in cols])
+
+        def launch_job(self, q):
+            asked.append(q)
+            if "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR" in q and not self.udf_works:
+                raise RuntimeError("Unknown function")
+            return SimpleNamespace(get_results=lambda: {"x": [0.0]})
+
+    rel = gr.RELEASES["DR4"]
+    assert chk.check_dr3(FakeGaia(), rel) is False
+    udf = [q for q in asked if "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR" in q]
+    assert len(udf) == 1 and udf[0].startswith("SELECT TOP 1 GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(") and "'DR4'" in udf[0] and "gaiadr4.gaia_source" in udf[0]
+    assert "missing 0" in capsys.readouterr().out
+    assert chk.check_dr3(FakeGaia(udf_works=False), rel) is True  # an expression the archive cannot evaluate still fails the check
+    assert "expression FAILS" in capsys.readouterr().out

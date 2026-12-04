@@ -102,10 +102,25 @@ def check_dr3(Gaia, rel) -> bool:
             print(f"{t}: NOT AVAILABLE ({type(exc).__name__}: {str(exc)[:120]})")
             bad = True
             continue
-        missing = [c for c in prod.columns if c.lower() not in have]
+        plain = [c for c in prod.columns if not _is_expression(c)]
+        missing = [c for c in plain if c.lower() not in have]
         print(f"{t}: {len(have)} columns; missing {len(missing)}: {missing}")
         bad |= bool(missing)
+        for expr in (c for c in prod.columns if _is_expression(c)):
+            # an archive function (the DR4 C* UDF of product 'cstar') is not a column: ask the archive to evaluate it on one row (2026-12-04: the column list check
+            # counted the expression as a missing column and made the DR4 step exit 1, run 47329399372)
+            try:
+                _launch_with_retry(Gaia, f"SELECT TOP 1 {expr} FROM {t}")
+                print(f"  {key}: expression evaluates on {t}: {expr}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  {key}: expression FAILS on {t}: {expr} ({type(exc).__name__}: {str(exc)[:120]})")
+                bad = True
     return bad
+
+
+def _is_expression(column: str) -> bool:
+    """A product 'column' that is an ADQL expression (an archive function call), not a table column."""
+    return "(" in column
 
 
 def check_dr4(Gaia, schema: str | None) -> bool:
