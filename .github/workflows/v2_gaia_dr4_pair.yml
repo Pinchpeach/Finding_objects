@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       list:
-        description: "pair = the 29 regions of the paired comparison (arm A/B rows, NSS, C* UDF probe); ruwe_cal = the 36 Gaia-only cones of the RUWE-threshold calibration (DR3 + DR4 + NSS + C* UDF probe)"
+        description: "pair = the 29 regions of the paired comparison (arm A/B rows, NSS, C* UDF probe); ruwe_cal = the 36 Gaia-only cones of the RUWE-threshold calibration (DR3 + DR4 base table + NSS + C* UDF probe; no optional tables)"
         default: "pair"
         type: choice
         options: [pair, ruwe_cal]
@@ -46,6 +46,7 @@ jobs:
       matrix: ${{ steps.p.outputs.matrix }}
       regions: ${{ steps.p.outputs.regions }}
       extras: ${{ steps.p.outputs.extras }}
+      base_only: ${{ steps.p.outputs.base_only }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,13 +69,16 @@ jobs:
           import pandas as pd
           regions = {"pair": "regions_pair.csv", "ruwe_cal": "regions_ruwe_cal.csv"}[os.environ["LIST"]]
           extras = {"pair": "b_rows,nss_two_body_orbit,cstar_udf", "ruwe_cal": "nss_two_body_orbit,cstar_udf"}[os.environ["LIST"]]
+          # the calibration cones need gaia_source, the NSS orbits and the C* UDF only: the optional tables (astrophysical parameters, variability) time out in the dense cones
+          # (run 47329399289: 6 of the first 12 cones) and would fail a cone for columns nothing reads (PREREG ADDENDUM 2, A2.6).  The pair list keeps them: its files are classified.
+          base_only = {"pair": "", "ruwe_cal": "--base-only"}[os.environ["LIST"]]
           names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
           only = os.environ.get("ONLY", "").split()
           if only:
               unknown = [n for n in only if n not in names]
               assert not unknown, f"not in the list: {unknown}"
               names = [n for n in names if n in only]
-          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\nregions=" + regions + "\nextras=" + extras + "\n")
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\nregions=" + regions + "\nextras=" + extras + "\nbase_only=" + base_only + "\n")
           print(len(names), "regions")
           PY
 
@@ -96,7 +100,7 @@ jobs:
         run: |
           d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
           python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/${{ needs.plan.outputs.regions }} \
-            --names ${{ matrix.name }} --out /tmp/pair --tries 8 --wait 90 --extras ${{ needs.plan.outputs.extras }}
+            --names ${{ matrix.name }} --out /tmp/pair --tries 8 --wait 90 --extras ${{ needs.plan.outputs.extras }} ${{ needs.plan.outputs.base_only }}
       - name: Pack
         if: always()
         run: |

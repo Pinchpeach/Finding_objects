@@ -27,6 +27,7 @@ Three EXTRA files per region are collected for the DR4 answer (``--extras`` name
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -88,12 +89,29 @@ def count_requests() -> None:
     throttle._log = counting
 
 
-def collect_one(gaia, release: str, ra: float, dec: float, r: float, tries: int, wait: float, allow_empty: bool) -> tuple["object", dict]:
-    """(rows, record).  The release is chosen through ``V2_GAIA_RELEASE`` (read at every call); ``V2_GAIA_SOURCE`` is left unset so the archive is asked first."""
+@contextlib.contextmanager
+def base_only_mode(gaia, on: bool):
+    """With ``on``: ``gaia.fetch`` asks the release's base product (``gaia_source``) only.  The optional tables (astrophysical parameters, variability, DR3 fidelity) are not merged, so
+    their time-outs cannot fail a cone whose decision needs none of their columns (PREREG ADDENDUM 2, A2.6: the RUWE / sigma_C* calibration cones).  The merge functions are put back on exit."""
+    if not on:
+        yield
+        return
+    saved = (gaia._merge_products, gaia._merge_fidelity)
+    gaia._merge_products = lambda df, rel, deadline: df
+    gaia._merge_fidelity = lambda df, deadline=None: df
+    try:
+        yield
+    finally:
+        gaia._merge_products, gaia._merge_fidelity = saved
+
+
+def collect_one(gaia, release: str, ra: float, dec: float, r: float, tries: int, wait: float, allow_empty: bool, base_only: bool = False) -> tuple["object", dict]:
+    """(rows, record).  The release is chosen through ``V2_GAIA_RELEASE`` (read at every call); ``V2_GAIA_SOURCE`` is left unset so the archive is asked first.
+    ``base_only``: see ``base_only_mode``; the rows then carry ``gaia_base_only`` = 1 and must not be classified (they lack the optional columns)."""
     saved = {k: os.environ.get(k) for k in ("V2_GAIA_RELEASE", "V2_GAIA_SOURCE")}  # put back afterwards: this function is also called from tests in one process
     os.environ["V2_GAIA_RELEASE"] = release
     os.environ.pop("V2_GAIA_SOURCE", None)
-    rec = {"release": release, "attempts": 0, "seconds": 0.0, "ok": False, "reason": None, "rows": 0, "last_attempt_seconds": 0.0, "last_attempt_requests": 0}
+    rec = {"release": release, "attempts": 0, "seconds": 0.0, "ok": False, "reason": None, "rows": 0, "last_attempt_seconds": 0.0, "last_attempt_requests": 0, "base_only": bool(base_only)}
     df = None
     t0 = time.monotonic()
     try:
@@ -101,7 +119,10 @@ def collect_one(gaia, release: str, ra: float, dec: float, r: float, tries: int,
             rec["attempts"] = k
             t_attempt, n_attempt = time.monotonic(), _REQUESTS["n"]
             try:
-                df = gaia.fetch(ra, dec, r)
+                with base_only_mode(gaia, base_only):
+                    df = gaia.fetch(ra, dec, r)
+                if base_only and df is not None and not df.empty:
+                    df["gaia_base_only"] = 1
                 why = check(df, release, allow_empty)
             except Exception as exc:  # a collector error is a failed attempt, not a stop
                 df, why = None, f"{type(exc).__name__}: {exc}"
@@ -272,6 +293,7 @@ def main() -> int:
     ap.add_argument("--releases", default="DR3,DR4")
     ap.add_argument("--extras", default=",".join(EXTRAS), help=f"comma list of the extra files to collect for the DR4 answer ({', '.join(EXTRAS)}); empty: none")
     ap.add_argument("--extras-tries", type=int, default=3)
+    ap.add_argument("--base-only", action="store_true", help="ask the release's base table (gaia_source) only, no optional tables: for the Gaia-only calibration cones (ADDENDUM 2, A2.6); the files are not for classification")
     a = ap.parse_args()
 
     os.environ["V2_CACHE"] = "0"  # a measurement never reads an earlier answer
@@ -303,7 +325,7 @@ def main() -> int:
         tag = cone_tag(float(row.ra), float(row.dec), float(row.r))
         entry = {"ra": float(row.ra), "dec": float(row.dec), "radius_arcmin": float(row.r), "tag": tag, "group": getattr(row, "group", "")}
         for release in [x.strip().upper() for x in a.releases.split(",") if x.strip()]:
-            df, rec = collect_one(gaia, release, float(row.ra), float(row.dec), float(row.r), a.tries, a.wait, a.allow_empty)
+            df, rec = collect_one(gaia, release, float(row.ra), float(row.dec), float(row.r), a.tries, a.wait, a.allow_empty, a.base_only)
             entry[release] = rec
             if df is not None and not df.empty:
                 path = a.out / row.name / release.lower() / f"gaia_dr3_{tag}.csv"

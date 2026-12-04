@@ -268,3 +268,84 @@ def test_the_pre_registration_states_the_same_three_locks():
     text = (V2 / "benchmark" / "gaia_dr4" / "PREREG_DR4_PAIRED_2026-12-03.md").read_text()
     for h in (LOCK, LOCK_RUWE_CAL, LOCK_AB):
         assert h in text
+
+
+# ------------------------------------------------------------ base-only collection (ADDENDUM 2, A2.6)
+class _OptionalTimesOut:
+    """A fake ``gaia_dr3``: the base rows come at once; every optional table the merge functions ask for times out (the dense cones of the first ruwe_cal run, 47329399289)."""
+
+    def __init__(self):
+        self.merged = []
+
+    def _merge_products(self, df, rel, deadline):
+        self.merged.append("products")
+        df = df.copy()
+        for c in ("gaia_ap_query_status", "gaia_vari_classifier_query_status", "gaia_vari_summary_query_status"):
+            df[c] = "error:TimeoutError"
+        return df
+
+    def _merge_fidelity(self, df, deadline=None):
+        self.merged.append("fidelity")
+        return df
+
+    def fetch(self, ra, dec, r):
+        df = pd.DataFrame({"source_id": [1, 2], "gaia_release": "DR4", "gaia_base_query_status": "tap"})
+        return self._merge_fidelity(self._merge_products(df, None, 0.0), 0.0)
+
+
+def test_base_only_collection_does_not_ask_the_optional_tables_so_their_time_outs_cannot_fail_the_cone(monkeypatch):
+    monkeypatch.delenv("V2_GAIA_RELEASE", raising=False)
+    monkeypatch.delenv("V2_GAIA_SOURCE", raising=False)
+    monkeypatch.setattr(C.time, "sleep", lambda s: None)
+    g = _OptionalTimesOut()
+    df, rec = C.collect_one(g, "DR4", 1.0, 2.0, 8.0, tries=2, wait=0.0, allow_empty=False)  # the default: as before, the time-outs fail the cone
+    assert not rec["ok"] and "not all tables answered" in rec["reason"] and rec["base_only"] is False and g.merged.count("products") == 2
+    g = _OptionalTimesOut()
+    df, rec = C.collect_one(g, "DR4", 1.0, 2.0, 8.0, tries=2, wait=0.0, allow_empty=False, base_only=True)
+    assert rec["ok"] and rec["attempts"] == 1 and rec["base_only"] is True and g.merged == []  # no optional table was asked
+    assert list(df.gaia_base_only) == [1, 1]  # the file says it lacks the optional columns
+    assert not [c for c in df.columns if c.endswith("_query_status") and c != "gaia_base_query_status"]
+    # the merge functions are put back
+    assert g._merge_products.__func__ is _OptionalTimesOut._merge_products and g._merge_fidelity.__func__ is _OptionalTimesOut._merge_fidelity
+
+
+def test_base_only_mode_restores_the_merge_functions_even_when_the_fetch_raises():
+    g = _OptionalTimesOut()
+    original = (g._merge_products, g._merge_fidelity)
+    with pytest.raises(RuntimeError):
+        with C.base_only_mode(g, True):
+            assert g._merge_products(pd.DataFrame(), None, 0.0).empty
+            raise RuntimeError("TAP down")
+    assert (g._merge_products, g._merge_fidelity) == original
+    with C.base_only_mode(g, False):  # off: nothing is replaced
+        assert (g._merge_products, g._merge_fidelity) == original
+
+
+def test_the_real_dr4_fetch_keeps_the_base_columns_the_calibration_needs_when_the_optional_tables_are_skipped(monkeypatch):
+    """With the real ``gaia_dr3.fetch`` and a fake TAP that answers only the base product: the decision tool's columns (ruwe, flags, origin, photometry) are all there."""
+    import gaia_dr3 as g3
+    import gaia_release as gr
+
+    rel = gr.RELEASES["DR4"]
+    base = rel.products["source"]
+    cols = list(base.columns)
+    row = {c: [1.0, 2.0] for c in cols}
+    row["source_id"] = [111, 222]
+    row["ref_epoch"] = [rel.ref_epoch] * 2
+    monkeypatch.setenv("V2_GAIA_RELEASE", "DR4")
+    monkeypatch.delenv("V2_GAIA_SOURCE", raising=False)
+    monkeypatch.setattr(g3, "_bounded", lambda f, budget, q: pd.DataFrame(row))
+    boom = lambda *a, **k: (_ for _ in ()).throw(AssertionError("an optional table was asked"))  # noqa: E731
+    monkeypatch.setattr(g3, "_tap", boom)
+    with C.base_only_mode(g3, True):
+        df = g3.fetch(150.0, 2.0, 8.0)
+    assert len(df) == 2 and set(df.gaia_release) == {"DR4"} and set(df.gaia_base_query_status) == {"tap"}
+    for c in ("ruwe", "unreliable_astrometry", "astrometric_gof_al", "astrometry_origin", "phot_g_mean_mag", "bp_rp"):
+        assert c in df.columns, c
+    assert C.check(df, "DR4", False) is None  # the acceptance check passes without the optional status columns
+
+
+def test_the_workflow_skips_the_optional_tables_for_the_calibration_list_only():
+    wf = (V2.parent / ".github" / "workflows" / "v2_gaia_dr4_pair.yml").read_text()
+    assert '"ruwe_cal": "--base-only"' in wf and '"pair": ""' in wf  # the pair files are classified: they keep every table
+    assert "needs.plan.outputs.base_only" in wf and wf.count("--base-only") == 1
