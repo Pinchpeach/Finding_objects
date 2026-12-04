@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""The two Gaia-only decisions that precede the DR4 classification: the RUWE threshold (PREREG section 7.2, A1.3) and the C* path (section 7.3).
+
+    python decide_dr4_gaia.py ruwe  --pair DIR --regions regions_ruwe_cal.csv --out OUT   # RUWE candidates (a) (b) (c) on the ruwe_cal cones
+    python decide_dr4_gaia.py cstar --pair DIR --regions regions_pair.csv     --out OUT   # C* path (a): does the archive's UDF hold DR4 coefficients?
+
+``--pair`` is the output of ``collect_gaia_pair.py`` (``<region>/dr3/gaia_dr3_<tag>.csv``, ``<region>/dr4/gaia_dr3_<tag>.csv``, ``<region>/dr4/extras_*``).
+Nothing here reads a classification result, a truth table or a label: only Gaia files.  The rules and the numbers below are the ones of the pre-registration,
+written down BEFORE the first DR4 row of the pair collection was read (this file is pushed before the data are fetched), so that the choice is a computation and not a judgement.
+
+RUWE (the threshold is one decision for two places: the stage-3 weight ``min(1, threshold / RUWE)`` and ``subclass.ruwe_binary_for``):
+  (a) 1.4, carried over from DR3 (the current default);
+  (b) the DR4 quantile that flags the same share of G <= 18 sources as RUWE > 1.4 flags in DR3 on the same cones;
+  (c) the DR4 reliability flags: ``unreliable_astrometry`` is true, or ``astrometric_gof_al`` > 3.  Both ingredients are the DR4 data model's own wording
+      ("unreliable AGIS astrometry ... risk (higher than usual) that the solution is wrong"; "values exceeding, say, +3 indicate a significantly bad fit";
+      astrometry_res_quality.txt / archive_dm_all_source_astrometry.txt of docs_2026-12-03.tar.gz, original text).  A null flag (2-parameter solutions)
+      is not flagged.  The data model warns the flag "is raised for many perfectly reasonable and useful solutions": that is why (c) must earn its place by the rule below.
+  Positives = the DR4 sources with a two-body orbit solution in ``nss_two_body_orbit`` (confirmed binaries), on the same cones, G <= 18, finite RUWE.
+  Rule: candidates whose flagged share is at most DR3's share + 2 percentage points are eligible; the eligible one with the highest recall of the positives wins; within 3 percentage
+  points of that recall the simplest wins in the order (a), (b), (c); fewer than 30 positives: no conclusion and (a) is kept.
+  The wiring of (c), if it wins, is stated in ADDENDUM 2 before any classification (a flag has no threshold to put into the stage-3 weight).
+
+C* path (a): the archive's ``GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR`` evaluated with the release argument 'DR4' and, on the same inputs, 'DR3'.  If the two differ by more than 1e-6 in more than 1 %
+  of the rows (both finite, at least 100 such rows), the UDF holds DR4 coefficients and its 'DR4' value is the C*; otherwise path (b) or (c) of the pre-registration.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+V2 = HERE.parents[1]
+sys.path.insert(0, str(V2 / "benchmark"))
+
+RUWE_DR3 = 1.4  # Lindegren+2018; the DR3 threshold that the DR4 candidate (a) carries over
+G_MAX = 18.0
+SHARE_MARGIN = 0.02  # eligible: share <= DR3 share + 2 percentage points
+RECALL_TIE = 0.03  # within 3 percentage points of the best recall the simpler candidate wins
+MIN_POSITIVES = 30  # fewer positives: no conclusion, (a) is kept
+GOF_BAD = 3.0  # DR4 data model: "values exceeding, say, +3 indicate a significantly bad fit"
+ORDER = ("a", "b", "c")  # simplest first
+CSTAR_ABS = 1e-6
+CSTAR_ROW_FRACTION = 0.01
+CSTAR_MIN_ROWS = 100
+
+
+def wilson(k: int, n: int, z: float = 1.0) -> tuple[float, float]:
+    """Wilson interval (z = 1: about 68 %), only for the report; the decision uses the point estimate."""
+    if n == 0:
+        return (float("nan"), float("nan"))
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (c - h, c + h)
+
+
+def _truthy(s: pd.Series) -> pd.Series:
+    """CSV booleans come back as bool, as 'True'/'False' text or empty (null): only a true value flags."""
+    if s.dtype == bool:
+        return s
+    return s.astype(str).str.strip().str.lower().isin({"true", "t", "1", "1.0"})
+
+
+def bright(df: pd.DataFrame, g_max: float = G_MAX) -> pd.DataFrame:
+    """G <= g_max sources that have a RUWE (2-parameter solutions have none; they are in no denominator and in no candidate)."""
+    g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce")
+    r = pd.to_numeric(df["ruwe"], errors="coerce")
+    return df[(g <= g_max) & np.isfinite(r)].copy().assign(ruwe=r)
+
+
+def flag_c(df: pd.DataFrame) -> pd.Series:
+    """Candidate (c): unreliable_astrometry true or astrometric_gof_al above 3 (columns missing: that ingredient is absent, never invented)."""
+    flag = _truthy(df["unreliable_astrometry"]) if "unreliable_astrometry" in df else pd.Series(False, index=df.index)
+    gof = pd.to_numeric(df["astrometric_gof_al"], errors="coerce") if "astrometric_gof_al" in df else pd.Series(np.nan, index=df.index)
+    return flag | (gof > GOF_BAD)
+
+
+def ruwe_candidates(dr3: pd.DataFrame, dr4: pd.DataFrame, nss_ids) -> pd.DataFrame:
+    """The table of the selection rule: one row per candidate with its threshold, flagged share (of the G <= 18 sources with a RUWE), positives and recall."""
+    d3, d4 = bright(dr3), bright(dr4)
+    n3 = len(d3)
+    share3 = float((d3["ruwe"] > RUWE_DR3).mean()) if n3 else float("nan")
+    ids = pd.to_numeric(d4["source_id"], errors="coerce")
+    pos = ids.isin({int(x) for x in nss_ids})
+    n_pos = int(pos.sum())
+    # (b): the value above which the DR4 RUWE flags the DR3 share (a quantile; ties can only make the flagged share smaller)
+    t_b = float(np.quantile(d4["ruwe"], 1.0 - share3)) if len(d4) and np.isfinite(share3) else float("nan")
+    flags = {"a": d4["ruwe"] > RUWE_DR3, "b": d4["ruwe"] > t_b, "c": flag_c(d4)}
+    thr = {"a": RUWE_DR3, "b": t_b, "c": float("nan")}
+    rows = []
+    for k in ORDER:
+        f = flags[k]
+        n_flag = int(f.sum())
+        k_pos = int((f & pos).sum())
+        share = n_flag / len(d4) if len(d4) else float("nan")
+        lo, hi = wilson(k_pos, n_pos)
+        rows.append({
+            "candidate": k, "threshold": thr[k], "n_dr4": len(d4), "n_flagged": n_flag, "share": share, "dr3_share": share3, "n_dr3": n3,
+            "n_positives": n_pos, "n_positives_flagged": k_pos, "recall": (k_pos / n_pos) if n_pos else float("nan"), "recall_lo68": lo, "recall_hi68": hi,
+            "eligible": bool(np.isfinite(share) and np.isfinite(share3) and share <= share3 + SHARE_MARGIN + 1e-12),
+        })
+    return pd.DataFrame(rows)
+
+
+def choose_ruwe(table: pd.DataFrame) -> dict:
+    """The pre-registered selection rule applied to ``ruwe_candidates``' table."""
+    n_pos = int(table["n_positives"].iloc[0]) if len(table) else 0
+    if n_pos < MIN_POSITIVES:
+        return {"choice": "a", "conclusive": False, "reason": f"{n_pos} positives (< {MIN_POSITIVES}): no conclusion, (a) is kept"}
+    elig = table[table["eligible"]]
+    if elig.empty:
+        return {"choice": "a", "conclusive": False, "reason": "no candidate is eligible (flagged share above DR3's + 2 points): (a) is kept"}
+    best = float(elig["recall"].max())
+    near = elig[elig["recall"] >= best - RECALL_TIE - 1e-12]
+    pick = min(near["candidate"], key=ORDER.index)
+    r = table.set_index("candidate").loc[pick]
+    return {"choice": pick, "conclusive": True, "best_recall": best,
+            "reason": f"best eligible recall {best:.3f}; {', '.join(near['candidate'])} within {RECALL_TIE:.2f} of it; the simplest is ({pick}): recall {r['recall']:.3f}, share {r['share']:.4f} vs DR3 {r['dr3_share']:.4f}"}
+
+
+def cstar_path_a(udf: pd.DataFrame) -> dict:
+    """Does the archive's UDF give different values for the arguments 'DR4' and 'DR3' (so that it holds DR4 coefficients)?"""
+    a = pd.to_numeric(udf["cstar_udf_dr4arg"], errors="coerce")
+    b = pd.to_numeric(udf["cstar_udf_dr3arg"], errors="coerce")
+    ok = np.isfinite(a) & np.isfinite(b)
+    n = int(ok.sum())
+    if n < CSTAR_MIN_ROWS:
+        return {"path": "not_decidable", "n_rows": n, "reason": f"only {n} rows with both values finite (< {CSTAR_MIN_ROWS}): the UDF probe cannot decide; (b) or (c)"}
+    diff = (a[ok] - b[ok]).abs()
+    frac = float((diff > CSTAR_ABS).mean())
+    path = "a" if frac > CSTAR_ROW_FRACTION else "not_a"
+    return {"path": path, "n_rows": n, "fraction_differing": frac, "max_abs_difference": float(diff.max()), "median_abs_difference": float(diff.median()),
+            "reason": (f"{frac:.4f} of {n} rows differ by more than {CSTAR_ABS:g} between the 'DR4' and 'DR3' arguments: "
+                       + ("the UDF holds DR4 coefficients (path a)" if path == "a" else "same coefficients as DR3 (path a rejected; (b) or (c))"))}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# file readers (only column moving; the decisions above are pure functions of data frames)
+
+def _one(folder: Path, pattern: str) -> Path | None:
+    hits = sorted(folder.glob(pattern))
+    return hits[0] if hits else None
+
+
+def read_ruwe_sample(pair: Path, names: list[str]) -> tuple[pd.DataFrame, pd.DataFrame, set, dict]:
+    """DR3 rows, DR4 rows and the NSS source ids of the regions that have all three files; the others are listed (never silently dropped)."""
+    d3, d4, ids, used, dropped = [], [], set(), [], {}
+    for n in names:
+        f3 = _one(pair / n / "dr3", "gaia_dr3_ra*.csv")
+        f4 = _one(pair / n / "dr4", "gaia_dr3_ra*.csv")
+        fn = _one(pair / n / "dr4", "extras_nss_two_body_orbit_*.csv")
+        miss = [k for k, f in (("dr3", f3), ("dr4", f4), ("nss", fn)) if f is None]
+        if miss:
+            dropped[n] = "missing " + "+".join(miss)
+            continue
+        d3.append(pd.read_csv(f3, low_memory=False).assign(region=n))
+        d4.append(pd.read_csv(f4, low_memory=False).assign(region=n))
+        nss = pd.read_csv(fn, low_memory=False, usecols=["source_id"])
+        ids |= {int(x) for x in nss["source_id"].dropna()}
+        used.append(n)
+    if not used:
+        raise SystemExit(f"no region of {len(names)} has the three files: {dropped}")
+    return pd.concat(d3, ignore_index=True), pd.concat(d4, ignore_index=True), ids, {"used": used, "dropped": dropped}
+
+
+def read_udf(pair: Path, names: list[str]) -> tuple[pd.DataFrame, dict]:
+    frames, dropped = [], {}
+    for n in names:
+        f = _one(pair / n / "dr4", "extras_cstar_udf_*.csv")
+        if f is None:
+            dropped[n] = "no extras_cstar_udf file"
+            continue
+        frames.append(pd.read_csv(f, low_memory=False).assign(region=n))
+    if not frames:
+        return pd.DataFrame(columns=["source_id", "cstar_udf_dr4arg", "cstar_udf_dr3arg", "region"]), {"used": [], "dropped": dropped}
+    return pd.concat(frames, ignore_index=True), {"used": [n for n in names if n not in dropped], "dropped": dropped}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["ruwe", "cstar"])
+    ap.add_argument("--pair", type=Path, required=True)
+    ap.add_argument("--regions", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    import run_info as RI
+
+    t0 = RI.start()
+    names = list(pd.read_csv(a.regions).name)
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.what == "ruwe":
+        d3, d4, ids, info = read_ruwe_sample(a.pair, names)
+        table = ruwe_candidates(d3, d4, ids)
+        result = {**choose_ruwe(table), "regions": info, "n_nss_sources": len(ids)}
+        table.to_csv(a.out / "ruwe_candidates.csv", index=False)
+        (a.out / "ruwe_choice.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+        print(table.to_string(index=False))
+        print(json.dumps({k: v for k, v in result.items() if k != "regions"}, indent=2, default=str), f"| regions used {len(info['used'])}, dropped {info['dropped']}")
+    else:
+        udf, info = read_udf(a.pair, names)
+        result = {**cstar_path_a(udf), "regions": info}
+        (a.out / "cstar_path_a.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+        print(json.dumps(result, indent=2, default=str))
+    RI.write(a.out, inputs=[a.regions], t0=t0, note=f"Gaia-only decision ({a.what}) of PREREG_DR4_PAIRED_2026-12-03.md section 7.2/7.3", status="ok")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
