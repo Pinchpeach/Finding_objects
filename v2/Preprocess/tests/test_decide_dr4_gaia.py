@@ -58,10 +58,13 @@ def _table(**rec):
     """A selection table built from per-candidate (share, recall) pairs; DR3 share 0.05, 60 positives."""
     rows = []
     for k in D.ORDER:
-        share, recall = rec[k]
+        mentioned = k in rec
+        share, recall = rec.get(k, (0.0, 0.0))  # a candidate the test does not mention is not part of the table: unavailable, not eligible
         rows.append({"candidate": k, "threshold": 1.4, "n_dr4": 1000, "n_flagged": int(share * 1000), "share": share, "dr3_share": 0.05, "n_dr3": 1000,
                      "n_positives": rec.get("n_pos", 60), "n_positives_flagged": int(recall * rec.get("n_pos", 60)), "recall": recall,
-                     "recall_lo68": 0.0, "recall_hi68": 1.0, "eligible": share <= 0.05 + D.SHARE_MARGIN + 1e-12})
+                     "recall_lo68": 0.0, "recall_hi68": 1.0, "n_positives_all": rec.get("n_pos", 60) + rec.get("n_null", 0), "n_positives_null_ruwe": rec.get("n_null", 0),
+                     "null_ruwe_fraction": rec.get("n_null", 0) / (rec.get("n_pos", 60) + rec.get("n_null", 0)), "available": mentioned,
+                     "eligible": mentioned and share <= 0.05 + D.SHARE_MARGIN + 1e-12})
     return pd.DataFrame(rows)
 
 
@@ -166,3 +169,54 @@ def test_the_cstar_cli_reports_missing_probe_files(tmp_path, monkeypatch, capsys
     res = json.loads((out / "cstar_path_a.json").read_text())
     assert res["path"] == "a" and res["regions"]["dropped"] == {"p2": "no extras_cstar_udf file"}
     capsys.readouterr()
+
+
+def test_candidate_d_is_the_nss_origin_of_the_astrometry_and_never_invented():
+    df = pd.DataFrame({"astrometry_origin": ["all_source_astrometry", "nss_two_body_orbit", "NSS_acceleration_astro", " nss_vim_fl", "crowded_field_source", "gaia_source_environment", "nss_multiple_orbits", ""]})
+    assert D.flag_d(df).tolist() == [False, True, True, True, False, False, True, False]
+    assert D.flag_d(pd.DataFrame({"x": [1, 2]})).tolist() == [False, False]  # no column: no flag, and the table says the candidate is unavailable (next test)
+
+
+def _binaries_without_a_ruwe(n_good=6000, n_binary=300, n_null=200, seed=11):
+    """DR4 rows: single stars with a RUWE, 'binaries' with a RUWE (elevated) and 'binaries' whose astrometry comes from an NSS solution (RUWE null by the data model)."""
+    rng = np.random.default_rng(seed)
+    n = n_good + n_binary + n_null
+    ids = np.arange(5_000_000, 5_000_000 + n)
+    ruwe = np.concatenate([rng.normal(1.0, 0.1, n_good), rng.normal(1.8, 0.3, n_binary), np.full(n_null, np.nan)])
+    origin = np.array(["all_source_astrometry"] * (n_good + n_binary) + ["nss_two_body_orbit"] * n_null)
+    dr4 = _frame(ruwe, ids=ids, astrometry_origin=origin)
+    dr3 = _frame(np.where(rng.random(8000) < 0.05, 2.0, 1.0))
+    nss = ids[n_good:]  # every binary, with and without a RUWE, has an orbit solution
+    return dr3, dr4, nss
+
+
+def test_positives_without_a_ruwe_are_counted_before_anything_is_chosen_and_recall_uses_those_with_one():
+    dr3, dr4, nss = _binaries_without_a_ruwe()
+    t = D.ruwe_candidates(dr3, dr4, nss).set_index("candidate")
+    assert t["n_positives_all"].eq(500).all() and t["n_positives_null_ruwe"].eq(200).all() and t["n_positives"].eq(300).all()
+    assert t["null_ruwe_fraction"].iloc[0] == pytest.approx(0.4)
+    # the recall of a RUWE threshold is judged on the 300 positives a RUWE exists for; the all-positives view is beside it, never instead of it
+    assert t.loc["a", "recall"] > 0.9 and t.loc["a", "recall_all"] == pytest.approx(t.loc["a", "n_positives_flagged"] / 500)
+    assert t.loc["a", "recall_all"] < t.loc["a", "recall"]  # null-RUWE positives are not flagged by a threshold
+    # (d): the NSS-origin rows have no RUWE, so they sit outside the share denominator and the RUWE-present recall; over all positives (d) is high by construction
+    assert t.loc["d", "recall"] == 0.0 and t.loc["d", "share"] == 0.0
+    assert t.loc["d", "recall_all"] == pytest.approx(200 / 500) and t.loc["d", "share_all"] > t.loc["d", "share"]
+    res = D.choose_ruwe(t.reset_index())
+    assert res["n_positives_null_ruwe"] == 200 and res["null_ruwe_fraction"] == pytest.approx(0.4) and res["n_positives_with_ruwe"] == 300
+    assert res["conclusive"] is True and res["choice"] in ("a", "b")  # (d) cannot win on the RUWE-present positives
+
+
+def test_candidate_d_wins_only_when_it_is_eligible_and_clearly_better_and_loses_ties_to_the_simpler_ones():
+    assert D.choose_ruwe(_table(a=(0.05, 0.50), b=(0.05, 0.50), c=(0.05, 0.50), d=(0.01, 0.52)))["choice"] == "a"  # within 3 points: the simplest
+    r = D.choose_ruwe(_table(a=(0.05, 0.30), b=(0.05, 0.32), c=(0.05, 0.31), d=(0.01, 0.70)))
+    assert r["choice"] == "d" and r["conclusive"] is True
+    r = D.choose_ruwe(_table(a=(0.05, 0.30), b=(0.05, 0.32), c=(0.05, 0.31), d=(0.30, 0.99)))  # the same eligibility rule: share <= DR3 + 2 points
+    assert r["choice"] in ("a", "b", "c")
+    assert D.ORDER == ("a", "b", "c", "d")
+
+
+def test_candidate_d_is_unavailable_and_not_eligible_without_the_astrometry_origin_column():
+    dr3, dr4, nss = _binaries_without_a_ruwe()
+    t = D.ruwe_candidates(dr3, dr4.drop(columns="astrometry_origin"), nss).set_index("candidate")
+    assert bool(t.loc["d", "available"]) is False and bool(t.loc["d", "eligible"]) is False
+    assert t.loc[["a", "b", "c"], "available"].all()

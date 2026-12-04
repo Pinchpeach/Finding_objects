@@ -15,9 +15,16 @@ RUWE (the threshold is one decision for two places: the stage-3 weight ``min(1, 
       ("unreliable AGIS astrometry ... risk (higher than usual) that the solution is wrong"; "values exceeding, say, +3 indicate a significantly bad fit";
       astrometry_res_quality.txt / archive_dm_all_source_astrometry.txt of docs_2026-12-03.tar.gz, original text).  A null flag (2-parameter solutions)
       is not flagged.  The data model warns the flag "is raised for many perfectly reasonable and useful solutions": that is why (c) must earn its place by the rule below.
-  Positives = the DR4 sources with a two-body orbit solution in ``nss_two_body_orbit`` (confirmed binaries), on the same cones, G <= 18, finite RUWE.
+  (d) the astrometry of the source comes from a non-single-star solution: ``astrometry_origin`` starts with ``nss_`` (original text of the DR4 data model, gaia_source: "Non-single star astrometric
+      solutions: nss_acceleration_astro, nss_two_body_orbit, nss_vim_fl, nss_multiple_orbits"; added at the evaluation session's request, PREREG A1.10).
+  Positives = the DR4 sources with a two-body orbit solution in ``nss_two_body_orbit`` (confirmed binaries), on the same cones, G <= 18.  The data model says RUWE "is set to null for sources that only have a
+  two-parameter solution, as well as sources for which the astrometry is stemming from gaia_source_environment, crowded_field_source, nss_two_body_orbit, nss_vim_fl, nss_multiple_orbits, and for non-Jerk
+  solutions stemming from nss_acceleration_astro" (original text): many positives therefore have no RUWE.  Before any choice the tool reports how many (``null_ruwe_fraction``); the recall of every
+  candidate is computed on the positives that HAVE a RUWE (the ones a RUWE threshold could see; their count is the 30-positives test), and the recall over ALL positives is printed beside it for information.
+  Circularity of (d): the truth (an NSS orbit) and the flag (the astrometry comes from an NSS solution) are the same archive module, so (d)'s recall over all positives is high by construction; it identifies
+  binaries that are already solved, it does not detect the unresolved ones the RUWE weighting is for.  It is kept as a candidate because the evaluation session asked, and it is judged by the same rule.
   Rule: candidates whose flagged share is at most DR3's share + 2 percentage points are eligible; the eligible one with the highest recall of the positives wins; within 3 percentage
-  points of that recall the simplest wins in the order (a), (b), (c); fewer than 30 positives: no conclusion and (a) is kept.
+  points of that recall the simplest wins in the order (a), (b), (c), (d); fewer than 30 positives with a RUWE: no conclusion and (a) is kept.
   The wiring of (c), if it wins, is stated in ADDENDUM 2 before any classification (a flag has no threshold to put into the stage-3 weight).
 
 C* path (a): the archive's ``GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR`` evaluated with the release argument 'DR4' and, on the same inputs, 'DR3'.  If the two differ by more than 1e-6 in more than 1 %
@@ -45,7 +52,7 @@ SHARE_MARGIN = 0.02  # eligible: share <= DR3 share + 2 percentage points
 RECALL_TIE = 0.03  # within 3 percentage points of the best recall the simpler candidate wins
 MIN_POSITIVES = 30  # fewer positives: no conclusion, (a) is kept
 GOF_BAD = 3.0  # DR4 data model: "values exceeding, say, +3 indicate a significantly bad fit"
-ORDER = ("a", "b", "c")  # simplest first
+ORDER = ("a", "b", "c", "d")  # simplest first
 CSTAR_ABS = 1e-6
 CSTAR_ROW_FRACTION = 0.01
 CSTAR_MIN_ROWS = 100
@@ -83,29 +90,51 @@ def flag_c(df: pd.DataFrame) -> pd.Series:
     return flag | (gof > GOF_BAD)
 
 
+def flag_d(df: pd.DataFrame) -> pd.Series:
+    """Candidate (d): the astrometry of the source comes from a non-single-star solution (``astrometry_origin`` is one of the ``nss_*`` table names)."""
+    if "astrometry_origin" not in df:
+        return pd.Series(False, index=df.index)
+    return df["astrometry_origin"].astype(str).str.strip().str.lower().str.startswith("nss_")
+
+
+def g18(df: pd.DataFrame, g_max: float = G_MAX) -> pd.DataFrame:
+    """G <= g_max sources whether or not they have a RUWE (the 'all sources' view that the null-RUWE positives need)."""
+    g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce")
+    return df[g <= g_max].copy().assign(ruwe=lambda d: pd.to_numeric(d["ruwe"], errors="coerce"))
+
+
 def ruwe_candidates(dr3: pd.DataFrame, dr4: pd.DataFrame, nss_ids) -> pd.DataFrame:
-    """The table of the selection rule: one row per candidate with its threshold, flagged share (of the G <= 18 sources with a RUWE), positives and recall."""
-    d3, d4 = bright(dr3), bright(dr4)
+    """The table of the selection rule: one row per candidate with its threshold, flagged share (of the G <= 18 sources with a RUWE), positives and recall.
+
+    ``n_positives`` / ``recall`` are the positives that have a RUWE (the selection basis); ``n_positives_all`` / ``recall_all`` and ``share_all`` (flagged / all G <= 18 sources of the file, null RUWE
+    included) are information, and so are ``n_positives_null_ruwe`` and ``null_ruwe_fraction``, which the CLI prints before anything is chosen."""
+    d3, d4, a4 = bright(dr3), bright(dr4), g18(dr4)
     n3 = len(d3)
     share3 = float((d3["ruwe"] > RUWE_DR3).mean()) if n3 else float("nan")
-    ids = pd.to_numeric(d4["source_id"], errors="coerce")
-    pos = ids.isin({int(x) for x in nss_ids})
-    n_pos = int(pos.sum())
+    keep = {int(x) for x in nss_ids}
+    pos = pd.to_numeric(d4["source_id"], errors="coerce").isin(keep)
+    pos_all = pd.to_numeric(a4["source_id"], errors="coerce").isin(keep)
+    n_pos, n_pos_all = int(pos.sum()), int(pos_all.sum())
+    n_null = n_pos_all - n_pos  # positives of G <= 18 whose RUWE is null
     # (b): the value above which the DR4 RUWE flags the DR3 share (a quantile; ties can only make the flagged share smaller)
     t_b = float(np.quantile(d4["ruwe"], 1.0 - share3)) if len(d4) and np.isfinite(share3) else float("nan")
-    flags = {"a": d4["ruwe"] > RUWE_DR3, "b": d4["ruwe"] > t_b, "c": flag_c(d4)}
-    thr = {"a": RUWE_DR3, "b": t_b, "c": float("nan")}
+    flags = {"a": lambda d: d["ruwe"] > RUWE_DR3, "b": lambda d: d["ruwe"] > t_b, "c": flag_c, "d": flag_d}
+    thr = {"a": RUWE_DR3, "b": t_b, "c": float("nan"), "d": float("nan")}
     rows = []
     for k in ORDER:
-        f = flags[k]
+        f, fa = flags[k](d4), flags[k](a4)
         n_flag = int(f.sum())
-        k_pos = int((f & pos).sum())
+        k_pos, k_pos_all = int((f & pos).sum()), int((fa & pos_all).sum())
         share = n_flag / len(d4) if len(d4) else float("nan")
         lo, hi = wilson(k_pos, n_pos)
+        available = k != "d" or "astrometry_origin" in dr4  # (d) cannot be judged without its column; it is never invented
         rows.append({
             "candidate": k, "threshold": thr[k], "n_dr4": len(d4), "n_flagged": n_flag, "share": share, "dr3_share": share3, "n_dr3": n3,
             "n_positives": n_pos, "n_positives_flagged": k_pos, "recall": (k_pos / n_pos) if n_pos else float("nan"), "recall_lo68": lo, "recall_hi68": hi,
-            "eligible": bool(np.isfinite(share) and np.isfinite(share3) and share <= share3 + SHARE_MARGIN + 1e-12),
+            "n_positives_all": n_pos_all, "n_positives_null_ruwe": n_null, "null_ruwe_fraction": (n_null / n_pos_all) if n_pos_all else float("nan"),
+            "recall_all": (k_pos_all / n_pos_all) if n_pos_all else float("nan"), "share_all": (int(fa.sum()) / len(a4)) if len(a4) else float("nan"),
+            "available": available,
+            "eligible": bool(available and np.isfinite(share) and np.isfinite(share3) and share <= share3 + SHARE_MARGIN + 1e-12),
         })
     return pd.DataFrame(rows)
 
@@ -113,16 +142,20 @@ def ruwe_candidates(dr3: pd.DataFrame, dr4: pd.DataFrame, nss_ids) -> pd.DataFra
 def choose_ruwe(table: pd.DataFrame) -> dict:
     """The pre-registered selection rule applied to ``ruwe_candidates``' table."""
     n_pos = int(table["n_positives"].iloc[0]) if len(table) else 0
+    facts = {"n_positives_with_ruwe": n_pos}
+    for col in ("n_positives_all", "n_positives_null_ruwe", "null_ruwe_fraction"):
+        if col in table:
+            facts[col] = table[col].iloc[0]
     if n_pos < MIN_POSITIVES:
-        return {"choice": "a", "conclusive": False, "reason": f"{n_pos} positives (< {MIN_POSITIVES}): no conclusion, (a) is kept"}
+        return {"choice": "a", "conclusive": False, **facts, "reason": f"{n_pos} positives with a RUWE (< {MIN_POSITIVES}): no conclusion, (a) is kept"}
     elig = table[table["eligible"]]
     if elig.empty:
-        return {"choice": "a", "conclusive": False, "reason": "no candidate is eligible (flagged share above DR3's + 2 points): (a) is kept"}
+        return {"choice": "a", "conclusive": False, **facts, "reason": "no candidate is eligible (flagged share above DR3's + 2 points): (a) is kept"}
     best = float(elig["recall"].max())
     near = elig[elig["recall"] >= best - RECALL_TIE - 1e-12]
     pick = min(near["candidate"], key=ORDER.index)
     r = table.set_index("candidate").loc[pick]
-    return {"choice": pick, "conclusive": True, "best_recall": best,
+    return {"choice": pick, "conclusive": True, "best_recall": best, **facts,
             "reason": f"best eligible recall {best:.3f}; {', '.join(near['candidate'])} within {RECALL_TIE:.2f} of it; the simplest is ({pick}): recall {r['recall']:.3f}, share {r['share']:.4f} vs DR3 {r['dr3_share']:.4f}"}
 
 
@@ -199,6 +232,9 @@ def main() -> int:
     if a.what == "ruwe":
         d3, d4, ids, info = read_ruwe_sample(a.pair, names)
         table = ruwe_candidates(d3, d4, ids)
+        t = table.iloc[0]
+        print(f"positives (nss_two_body_orbit, G<=18, in the DR4 file): {int(t['n_positives_all'])}; without a RUWE: {int(t['n_positives_null_ruwe'])} "
+              f"({t['null_ruwe_fraction']:.3f}); with a RUWE (the recall basis): {int(t['n_positives'])}")
         result = {**choose_ruwe(table), "regions": info, "n_nss_sources": len(ids)}
         table.to_csv(a.out / "ruwe_candidates.csv", index=False)
         (a.out / "ruwe_choice.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
