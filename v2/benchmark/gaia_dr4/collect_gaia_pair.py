@@ -56,7 +56,8 @@ def check(df, release: str, allow_empty: bool) -> str | None:
     """None when the row set is what was asked for, else the reason it is not."""
     if df.empty:
         return None if allow_empty else "no rows (an empty answer cannot be told from a failed one)"
-    if len(df) >= ANON_ROW_LIMIT:  # the anonymous archive stops at 50,000 rows without an error (documentation "anonymous 50 000 rows"): a full page cannot be told from a complete answer
+    in_pieces = "gaia_base_pieces" in df.columns and int(df["gaia_base_pieces"].max()) > 1  # every piece was below the limit (``fetch_in_pieces``), the union may be longer
+    if len(df) >= ANON_ROW_LIMIT and not in_pieces:  # the anonymous archive stops at 50,000 rows without an error (documentation "anonymous 50 000 rows"): a full page cannot be told from a complete answer
         return f"{len(df)} rows: possibly cut at the anonymous limit of {ANON_ROW_LIMIT}"
     got = sorted(set(df["gaia_release"].astype(str)))
     if got != [release]:
@@ -89,20 +90,96 @@ def count_requests() -> None:
     throttle._log = counting
 
 
+# --- the base cone in pieces (PREREG A1.13): a dense cone that does not answer in the base budget is asked in bands of G, every band below the anonymous row limit
+SPLIT_EDGES = (14.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0)
+SPLIT_MIN_WIDTH = 0.25
+SPLIT_MAX_DEPTH = 6
+
+
+def _band_condition(lo, hi) -> str:
+    if lo == "NULL":
+        return "phot_g_mean_mag IS NULL"
+    parts = ([f"phot_g_mean_mag >= {lo:g}"] if lo is not None else []) + ([f"phot_g_mean_mag < {hi:g}"] if hi is not None else [])
+    return " AND ".join(parts)
+
+
+def _first_bands():
+    edges = [None, *SPLIT_EDGES, None]
+    return [(edges[i], edges[i + 1], 0) for i in range(len(edges) - 1)] + [("NULL", None, 0)]  # [lo, hi) bands that cover every finite G, then the sources without G
+
+
+def _split_band(lo, hi, depth):
+    """Two bands that together are exactly the band, or None when it is not to be split further (the NULL band, the depth limit, a band narrower than ``SPLIT_MIN_WIDTH``)."""
+    if lo == "NULL" or depth >= SPLIT_MAX_DEPTH:
+        return None
+    if lo is None:
+        mid = hi - 2.0
+    elif hi is None:
+        mid = lo + 2.0
+    elif hi - lo > SPLIT_MIN_WIDTH:
+        mid = (lo + hi) / 2.0
+    else:
+        return None
+    return [(lo, mid, depth + 1), (mid, hi, depth + 1)]
+
+
+def fetch_in_pieces(run, query: str, limit: int = ANON_ROW_LIMIT):
+    """The rows of ``query`` (a cone query without ORDER BY/TOP) asked band by band: ``run(q)`` is the bounded TAP call (raises ``TimeoutError`` when the budget is gone).  A band that times out or
+    comes back with ``limit`` rows (the anonymous archive stops there without an error) is split again; a band that cannot be split raises.  The bands are disjoint and cover every row, so the
+    union is the whole cone; every returned piece is below ``limit``, so nothing is silently cut."""
+    import pandas as pd
+
+    todo, out = _first_bands(), []
+    while todo:
+        lo, hi, depth = todo.pop(0)
+        try:
+            df = run(f"{query} AND {_band_condition(lo, hi)}")
+            if len(df) >= limit:
+                raise OverflowError(f"{len(df)} rows in one piece")
+        except (TimeoutError, OverflowError) as exc:
+            halves = _split_band(lo, hi, depth)
+            if halves is None:
+                raise RuntimeError(f"band G in [{lo}, {hi}) still fails when split as far as allowed: {exc}") from exc
+            todo = halves + todo
+            continue
+        out.append(df)
+    df = pd.concat([d for d in out if len(d)] or out[:1], ignore_index=True)
+    df = df.drop_duplicates("source_id", keep="last").reset_index(drop=True)
+    df["gaia_base_pieces"] = len(out)
+    return df
+
+
 @contextlib.contextmanager
 def base_only_mode(gaia, on: bool):
-    """With ``on``: ``gaia.fetch`` asks the release's base product (``gaia_source``) only.  The optional tables (astrophysical parameters, variability, DR3 fidelity) are not merged, so
-    their time-outs cannot fail a cone whose decision needs none of their columns (PREREG ADDENDUM 2, A2.6: the RUWE / sigma_C* calibration cones).  The merge functions are put back on exit."""
+    """With ``on``: ``gaia.fetch`` asks the release's base product (``gaia_source``) only, and asks a cone that does not answer in the base budget (or fills the anonymous page) in bands of G
+    (``fetch_in_pieces``).  The optional tables (astrophysical parameters, variability, DR3 fidelity) are not merged, so
+    their time-outs cannot fail a cone whose decision needs none of their columns (PREREG ADDENDUM 1, A1.13: the RUWE / sigma_C* calibration cones).  The merge functions are put back on exit."""
     if not on:
         yield
         return
-    saved = (gaia._merge_products, gaia._merge_fidelity)
+    saved = (gaia._merge_products, gaia._merge_fidelity, gaia._bounded)
+    inner = gaia._bounded
+
+    def bounded(fn, budget_s, *args):
+        same = getattr(fn, "__func__", fn) is getattr(gaia._tap, "__func__", gaia._tap)  # a module function, or the same method of a fake archive
+        base_query = same and args and isinstance(args[0], str) and "CONTAINS(POINT" in args[0] and "source_id IN" not in args[0]
+        if not base_query:
+            return inner(fn, budget_s, *args)
+        try:
+            df = inner(fn, budget_s, *args)
+            if len(df) < ANON_ROW_LIMIT:
+                return df
+        except TimeoutError:
+            pass
+        return fetch_in_pieces(lambda q: inner(fn, budget_s, q), args[0])  # the whole cone did not answer or filled the page: ask it in pieces
+
     gaia._merge_products = lambda df, rel, deadline: df
     gaia._merge_fidelity = lambda df, deadline=None: df
+    gaia._bounded = bounded
     try:
         yield
     finally:
-        gaia._merge_products, gaia._merge_fidelity = saved
+        gaia._merge_products, gaia._merge_fidelity, gaia._bounded = saved
 
 
 def collect_one(gaia, release: str, ra: float, dec: float, r: float, tries: int, wait: float, allow_empty: bool, base_only: bool = False) -> tuple["object", dict]:
@@ -293,7 +370,7 @@ def main() -> int:
     ap.add_argument("--releases", default="DR3,DR4")
     ap.add_argument("--extras", default=",".join(EXTRAS), help=f"comma list of the extra files to collect for the DR4 answer ({', '.join(EXTRAS)}); empty: none")
     ap.add_argument("--extras-tries", type=int, default=3)
-    ap.add_argument("--base-only", action="store_true", help="ask the release's base table (gaia_source) only, no optional tables: for the Gaia-only calibration cones (ADDENDUM 2, A2.6); the files are not for classification")
+    ap.add_argument("--base-only", action="store_true", help="ask the release's base table (gaia_source) only, no optional tables: for the Gaia-only calibration cones (ADDENDUM 1, A1.13); the files are not for classification")
     a = ap.parse_args()
 
     os.environ["V2_CACHE"] = "0"  # a measurement never reads an earlier answer

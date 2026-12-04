@@ -70,7 +70,7 @@ jobs:
           regions = {"pair": "regions_pair.csv", "ruwe_cal": "regions_ruwe_cal.csv"}[os.environ["LIST"]]
           extras = {"pair": "b_rows,nss_two_body_orbit,cstar_udf", "ruwe_cal": "nss_two_body_orbit,cstar_udf"}[os.environ["LIST"]]
           # the calibration cones need gaia_source, the NSS orbits and the C* UDF only: the optional tables (astrophysical parameters, variability) time out in the dense cones
-          # (run 47329399289: 6 of the first 12 cones) and would fail a cone for columns nothing reads (PREREG ADDENDUM 2, A2.6).  The pair list keeps them: its files are classified.
+          # (run 47329399289: 6 of the first 12 cones) and would fail a cone for columns nothing reads (PREREG ADDENDUM 1, A1.13).  The pair list keeps them: its files are classified.
           base_only = {"pair": "", "ruwe_cal": "--base-only"}[os.environ["LIST"]]
           names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
           only = os.environ.get("ONLY", "").split()

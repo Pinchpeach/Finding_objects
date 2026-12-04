@@ -270,12 +270,18 @@ def test_the_pre_registration_states_the_same_three_locks():
         assert h in text
 
 
-# ------------------------------------------------------------ base-only collection (ADDENDUM 2, A2.6)
+# ------------------------------------------------------------ base-only collection (ADDENDUM 1, A1.13)
 class _OptionalTimesOut:
     """A fake ``gaia_dr3``: the base rows come at once; every optional table the merge functions ask for times out (the dense cones of the first ruwe_cal run, 47329399289)."""
 
     def __init__(self):
         self.merged = []
+
+    def _tap(self, query, retries=4, deadline=None):
+        raise AssertionError("not used by this fake")
+
+    def _bounded(self, fn, budget_s, *args):
+        return fn(*args)
 
     def _merge_products(self, df, rel, deadline):
         self.merged.append("products")
@@ -349,3 +355,92 @@ def test_the_workflow_skips_the_optional_tables_for_the_calibration_list_only():
     wf = (V2.parent / ".github" / "workflows" / "v2_gaia_dr4_pair.yml").read_text()
     assert '"ruwe_cal": "--base-only"' in wf and '"pair": ""' in wf  # the pair files are classified: they keep every table
     assert "needs.plan.outputs.base_only" in wf and wf.count("--base-only") == 1
+
+
+# ------------------------------------------------------------ dense cones asked in bands of G (PREREG A1.13)
+class _Table:
+    """A fake gaia_source: every query is ``SELECT ... WHERE 1=CONTAINS(POINT, CIRCLE) [AND phot_g_mean_mag ...]``; a query that would return more than ``fast`` rows times out, and the page is cut at ``page`` rows."""
+
+    def __init__(self, g, fast=10**9, page=50_000):
+        self.df = pd.DataFrame({"source_id": np.arange(len(g)), "phot_g_mean_mag": g})
+        self.fast, self.page, self.asked, self.returned = fast, page, [], []
+
+    def run(self, q):
+        import re
+
+        self.asked.append(q)
+        d = self.df
+        for m in re.finditer(r"phot_g_mean_mag (>=|<) ([0-9.]+)", q):
+            v = float(m.group(2))
+            d = d[(d.phot_g_mean_mag >= v) if m.group(1) == ">=" else (d.phot_g_mean_mag < v)]
+        if "phot_g_mean_mag IS NULL" in q:
+            d = d[d.phot_g_mean_mag.isna()]
+        if len(d) > self.fast:
+            raise TimeoutError("Gaia TAP exceeded 50 s")
+        self.returned.append(len(d.head(self.page)))
+        return d.head(self.page).copy()
+
+
+_Q = "SELECT source_id,phot_g_mean_mag FROM t WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',1,2,0.1))"
+
+
+def test_pieces_are_disjoint_cover_every_row_including_those_without_g_and_each_stays_below_the_page():
+    rng = np.random.default_rng(1)
+    g = np.concatenate([rng.uniform(8, 21.9, 5000), np.full(40, np.nan), [14.0, 16.0, 21.0, 13.999999]])  # rows exactly on the band edges and without G
+    t = _Table(g, fast=1500)
+    df = C.fetch_in_pieces(t.run, _Q, limit=2000)
+    assert sorted(df.source_id) == list(range(len(g)))  # every row exactly once
+    assert df.gaia_base_pieces.iloc[0] > 7 and len(df) == len(g)  # the first bands were split further
+    assert max(t.returned) < 2000 and sum(t.returned) == len(g)  # every answer that was kept is below the page, and together they are the cone
+
+
+def test_a_band_that_still_fails_at_the_smallest_width_raises_instead_of_returning_a_partial_cone():
+    g = np.concatenate([np.full(3000, 16.1), np.full(10, 12.0)])  # 3,000 sources at one magnitude: no band can separate them
+    t = _Table(g, fast=1000)
+    with pytest.raises(RuntimeError, match="still fails"):
+        C.fetch_in_pieces(t.run, _Q, limit=2000)
+
+
+def test_a_full_page_is_never_taken_for_a_complete_piece():
+    g = np.full(6000, 15.0)
+    t = _Table(g, page=2500)  # a silent cut at 2,500 rows, no error
+    with pytest.raises(RuntimeError, match="still fails"):  # all 6,000 share one band: the cut is detected (piece == limit) and cannot be split away
+        C.fetch_in_pieces(t.run, _Q, limit=2500)
+    g2 = np.concatenate([np.full(2400, 12.0), np.full(2400, 15.0), np.full(2400, 18.5)])
+    df = C.fetch_in_pieces(_Table(g2, page=2500).run, _Q, limit=2500)
+    assert len(df) == 7200 and df.gaia_base_pieces.iloc[0] >= 3  # three bands below the page: the union is longer than one page
+
+
+def test_check_trusts_a_union_longer_than_the_page_only_when_it_was_asked_in_pieces():
+    big = pd.DataFrame({"source_id": np.arange(C.ANON_ROW_LIMIT + 5), "gaia_release": "DR4", "gaia_base_query_status": "tap"})
+    assert "possibly cut" in C.check(big, "DR4", False)  # one page that long is a cut answer
+    assert C.check(big.assign(gaia_base_pieces=9), "DR4", False) is None  # nine pieces, each below the limit
+
+
+def test_the_base_only_mode_asks_a_cone_that_times_out_in_bands_and_leaves_other_queries_alone(monkeypatch):
+    rng = np.random.default_rng(2)
+    t = _Table(rng.uniform(9, 21.5, 3000), fast=1200)
+    seen = []
+
+    class G(_OptionalTimesOut):
+        def _tap(self, query, retries=4, deadline=None):
+            seen.append(query)
+            return pd.DataFrame({"x": [1, 2]}) if "source_id IN" in query else t.run(query)
+
+        def _bounded(self, fn, budget_s, *args):
+            return fn(*args, deadline=None)
+
+        def fetch(self, ra, dec, r):
+            df = self._bounded(self._tap, 50.0, _Q)
+            df["gaia_release"], df["gaia_base_query_status"] = "DR4", "tap"
+            other = self._bounded(self._tap, 50.0, "SELECT x FROM t WHERE source_id IN (1,2)")  # an optional-table style query is not split
+            assert other is not None
+            return df
+
+    monkeypatch.delenv("V2_GAIA_RELEASE", raising=False)
+    monkeypatch.delenv("V2_GAIA_SOURCE", raising=False)
+    g = G()
+    original = g._bounded
+    df, rec = C.collect_one(g, "DR4", 1.0, 2.0, 8.0, tries=1, wait=0.0, allow_empty=False, base_only=True)
+    assert rec["ok"] and len(df) == 3000 and df.gaia_base_pieces.iloc[0] > 1 and g._bounded == original
+    assert sum("IN (1,2)" in q for q in seen) == 1  # asked once, whole
