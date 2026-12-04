@@ -19,7 +19,7 @@ Three EXTRA files per region are collected for the DR4 answer (``--extras`` name
 * ``dr4/extras_b_rows_<tag>.csv`` -- arm B of the paired comparison: the sources of ``gaiadr4.all_source_astrometry`` in the cone that are NOT in ``gaia_source``
   (``in_gaia_source`` false), with the photometry of ``all_source_photometry``, the optional products of the DR4 map, and the collector's own columns, so that arm B = the arm A file
   + these rows (``paired_compare.build_arm_b``).  Each row keeps the archive's own ``ref_epoch`` (a few ``all_source_astrometry`` rows have another epoch than J2017.5);
-* ``dr4/extras_nss_two_body_orbit_<tag>.csv`` -- the DR4 two-body orbit solutions of the cone (all columns), the confirmed binaries the RUWE-threshold candidates are scored against (calibration fields only);
+* ``dr4/extras_nss_two_body_orbit_<tag>.csv`` -- the DR4 two-body orbit solutions of the cone (every column the VOTable reader can parse: ``original_solution_types`` is left out, see ``nss_columns``), the confirmed binaries the RUWE-threshold candidates are scored against (calibration fields only);
 * ``dr4/extras_cstar_udf_<tag>.csv`` -- the archive's own corrected BP/RP excess ``GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(G, BP, RP flux, bp_rp, release)`` of the DR4 sources, once with the
   argument 'DR4' (the ESA documentation's own DR4 example uses it) and once with 'DR3' on the same inputs: if the two differ the UDF holds DR4 coefficients (decision path (a) of C*).
 """
@@ -177,15 +177,51 @@ def collect_b_rows(gaia, ra: float, dec: float, r: float):
     return df, {"all_source_rows": int(n_all), "extra_rows": int(len(df)), "epochs": sorted({round(float(x), 4) for x in df["ref_epoch"].dropna()})[:5]}
 
 
+NSS_ID_CHUNK = 300  # source ids per request: a cone of the calibration fields holds a few hundred sources at most; the POST body stays small and each lookup is by the table's source_id
+_NSS_COLUMNS: dict = {}
+
+
+def nss_columns(gaia, table: str):
+    """(columns to select, columns left out) of an archive table, from ``TAP_SCHEMA.columns``.  A column whose ``arraysize`` has an ``x`` (``original_solution_types`` of the DR4 NSS tables is
+    ``50x*``) is left out: the archive writes that size into the VOTable and astropy cannot read it (E01 "Invalid size specifier '50x' for a char field"), which made ``SELECT n.*`` fail on every
+    request of 2026-12-04 (all nine finished pair regions, three attempts each, reported by the 50 s budget as a time-out).  The excluded names are recorded with the answer."""
+    if table not in _NSS_COLUMNS:
+        q = f"SELECT column_name, arraysize FROM TAP_SCHEMA.columns WHERE table_name='{table}'"
+        cols = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q)
+        names = [str(c) for c in cols["column_name"]]
+        sizes = ["" if v is None or str(v) in ("<NA>", "nan") else str(v) for v in cols["arraysize"]]
+        drop = [n for n, a in zip(names, sizes) if "x" in a]
+        keep = [n for n in names if n not in drop]
+        if "source_id" not in keep:
+            raise RuntimeError(f"{table}: no source_id column in TAP_SCHEMA ({len(names)} columns listed)")
+        _NSS_COLUMNS[table] = (sorted(keep), sorted(drop))
+    return _NSS_COLUMNS[table]
+
+
 def collect_nss(gaia, ra: float, dec: float, r: float):
-    """The DR4 two-body orbit solutions (all their columns) of the sources in the cone; positions come from ``all_source_astrometry`` so a source outside ``gaia_source`` is not lost."""
+    """The DR4 two-body orbit solutions (every column the VOTable reader can parse, see ``nss_columns``) of the sources in the cone.  Two steps: the ``source_id`` of the cone from
+    ``all_source_astrometry`` (so a source outside ``gaia_source`` is not lost), then the NSS rows by ``source_id IN (...)``.  A join of the NSS table with the cone was the first form (2026-12-04)
+    and is not used: the join was never the problem found, but a lookup by the key is the form that cannot scan the table."""
+    import pandas as pd
+
     rel = gaia.RELEASES["DR4"]
-    q = (
-        f"SELECT n.* FROM {gaia._table(rel, 'nss_two_body_orbit')} AS n JOIN {gaia._table(rel, 'all_source_astrometry')} AS s ON n.source_id = s.source_id "
-        f"WHERE {_cone(ra, dec, r, 's.ra', 's.dec')}"
-    )
-    df = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q)
-    return df, {"rows": int(len(df))}
+    table = gaia._table(rel, "nss_two_body_orbit")
+    ids_q = f"SELECT source_id FROM {gaia._table(rel, 'all_source_astrometry')} WHERE {_cone(ra, dec, r)}"
+    ids = gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, ids_q)
+    n_ids = len(ids)
+    if n_ids >= ANON_ROW_LIMIT:
+        raise RuntimeError(f"all_source_astrometry cone: {n_ids} rows, possibly cut at the anonymous limit of {ANON_ROW_LIMIT}")
+    keep, drop = nss_columns(gaia, table)
+    wanted = sorted({int(x) for x in ids["source_id"]})
+    frames = []
+    for i in range(0, len(wanted), NSS_ID_CHUNK):
+        chunk = wanted[i : i + NSS_ID_CHUNK]
+        q = f"SELECT {','.join('n.' + c for c in keep)} FROM {table} AS n WHERE n.source_id IN ({','.join(str(x) for x in chunk)})"
+        frames.append(gaia._bounded(gaia._tap, gaia.BASE_TAP_BUDGET_S, q))
+    df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame({"source_id": pd.Series([], dtype="int64")})
+    if len(df) and df["source_id"].duplicated().any():
+        df = df.drop_duplicates("source_id", keep="first").reset_index(drop=True)
+    return df, {"rows": int(len(df)), "cone_sources": int(len(wanted)), "chunks": len(frames), "excluded_columns": drop}
 
 
 def collect_cstar_udf(gaia, ra: float, dec: float, r: float):

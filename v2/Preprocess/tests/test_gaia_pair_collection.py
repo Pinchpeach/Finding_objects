@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 import pandas as pd
 
 V2 = Path(__file__).resolve().parents[2]
@@ -146,6 +147,7 @@ class _FakeArchive:
     def __init__(self, monkeypatch, *, in_source=("False", "True", "False")):
         self.sent = []
         self.in_source = list(in_source)
+        monkeypatch.setattr(C, "_NSS_COLUMNS", {})  # the column list is remembered per process: each test starts without it
         monkeypatch.setattr(g, "_bounded", self.bounded)
         monkeypatch.setattr(g, "_merge_fidelity", lambda df, deadline=None: df)
 
@@ -166,8 +168,11 @@ class _FakeArchive:
             return pd.DataFrame(dict(source_id=ids, phot_g_mean_mag=[18.0] * len(ids), phot_bp_mean_mag=[18.5] * len(ids), phot_rp_mean_mag=[17.4] * len(ids), bp_rp=[1.1] * len(ids)))
         if "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR" in query:
             return pd.DataFrame(dict(source_id=[10, 11], cstar_udf_dr4arg=[0.01, 0.02], cstar_udf_dr3arg=[0.01, 0.03]))
+        if "TAP_SCHEMA.columns" in query:  # the archive's own record of the NSS table: one column it writes with an array size astropy cannot read
+            return pd.DataFrame(dict(column_name=["source_id", "period", "original_solution_types", "solution_type"], arraysize=["", "", "50x*", "*"]))
         if "nss_two_body_orbit" in query:
-            return pd.DataFrame(dict(source_id=[11], period=[100.0]))
+            ids = [int(x) for x in query.split("IN (")[1].split(")")[0].split(",")]
+            return pd.DataFrame(dict(source_id=[i for i in ids if i == 11], period=[100.0] * ids.count(11)))
         return pd.DataFrame(dict(source_id=[int(x) for x in query.split("IN (")[1].split(")")[0].split(",")]))  # an optional product with no row for them
 
 
@@ -189,11 +194,40 @@ def test_arm_b_with_nothing_outside_gaia_source_is_an_empty_answer_not_an_error(
     assert df.empty and info == {"all_source_rows": 2, "extra_rows": 0}
 
 
-def test_the_nss_and_udf_queries_name_the_archives_tables_and_both_release_arguments(monkeypatch):
+def test_the_nss_query_is_a_key_lookup_of_the_cone_sources_with_the_unreadable_column_left_out(monkeypatch):
+    """2026-12-04: ``SELECT n.*`` failed on all nine finished regions (astropy E01 on ``original_solution_types``, arraysize ``50x*``), shown only as a 50 s time-out."""
     fake = _FakeArchive(monkeypatch)
+    df, info = C.collect_nss(g, 150.0, 2.0, 3.0)
+    assert df.source_id.tolist() == [11] and info == {"rows": 1, "cone_sources": 3, "chunks": 1, "excluded_columns": ["original_solution_types"]}
+    ids_q, schema_q, nss_q = fake.sent
+    assert ids_q.startswith("SELECT source_id FROM gaiadr4.all_source_astrometry WHERE 1=CONTAINS(POINT('ICRS',ra,dec)")
+    assert "TAP_SCHEMA.columns WHERE table_name='gaiadr4.nss_two_body_orbit'" in schema_q
+    assert nss_q.startswith("SELECT n.period,n.solution_type,n.source_id FROM gaiadr4.nss_two_body_orbit AS n WHERE n.source_id IN (10,11,12)")
+    assert "n.*" not in nss_q and "original_solution_types" not in nss_q and "JOIN" not in nss_q
+
+
+def test_the_nss_ids_go_in_chunks_the_columns_are_asked_once_and_an_empty_cone_asks_no_nss_table(monkeypatch):
+    fake = _FakeArchive(monkeypatch)
+    monkeypatch.setattr(C, "NSS_ID_CHUNK", 2)
+    df, info = C.collect_nss(g, 150.0, 2.0, 3.0)
+    assert info["chunks"] == 2 and df.source_id.tolist() == [11]
+    assert sum("TAP_SCHEMA" in q for q in fake.sent) == 1 and sum("AS n WHERE" in q for q in fake.sent) == 2
     C.collect_nss(g, 150.0, 2.0, 3.0)
-    q = fake.sent[-1]
-    assert q.startswith("SELECT n.* FROM gaiadr4.nss_two_body_orbit AS n JOIN gaiadr4.all_source_astrometry AS s ON n.source_id = s.source_id WHERE 1=CONTAINS(POINT('ICRS',s.ra,s.dec)")
+    assert sum("TAP_SCHEMA" in q for q in fake.sent) == 1  # remembered for the process (36 cones of one run)
+    monkeypatch.setattr(g, "_bounded", lambda fn, budget, query: pd.DataFrame({"source_id": pd.Series([], dtype="int64")}))
+    df, info = C.collect_nss(g, 150.0, 2.0, 3.0)
+    assert df.empty and info["chunks"] == 0 and info["cone_sources"] == 0
+
+
+def test_a_table_without_a_source_id_column_in_the_archives_record_is_an_error(monkeypatch):
+    _FakeArchive(monkeypatch)
+    monkeypatch.setattr(g, "_bounded", lambda fn, budget, query: pd.DataFrame(dict(column_name=["period"], arraysize=[""])))
+    with pytest.raises(RuntimeError, match="no source_id"):
+        C.nss_columns(g, "gaiadr4.nss_two_body_orbit")
+
+
+def test_the_udf_query_names_both_release_arguments(monkeypatch):
+    fake = _FakeArchive(monkeypatch)
     df, info = C.collect_cstar_udf(g, 150.0, 2.0, 3.0)
     q = fake.sent[-1]
     assert "bp_rp, 'DR4') AS cstar_udf_dr4arg" in q and "bp_rp, 'DR3') AS cstar_udf_dr3arg" in q and "FROM gaiadr4.gaia_source WHERE 1=CONTAINS" in q
