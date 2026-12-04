@@ -273,7 +273,7 @@ def _axis_values(df: pd.DataFrame, axis: str, col: str) -> pd.Series | None:
         return None
     v = _clean(df[col])
     if axis == "spectral_letter":  # the MK letter of the code ("K3V" -> "K"); a code that does not start with one is not a spectral type
-        v = v.map(lambda x: x[0] if x and x[0] in MK_LETTERS else None)
+        v = v.map(lambda x: x[0] if isinstance(x, str) and x and x[0] in MK_LETTERS else None)  # a missing code can arrive as NaN (pandas turns None in a string column into NaN)
     return v
 
 
@@ -302,6 +302,69 @@ def axis_changes(a: pd.DataFrame, b: pd.DataFrame, axes: dict | None = None, min
             rows.append({"axis": axis, "label": label, "n_a": n, "lost": lost, "to_null": to_null, "gained": gained, "lost_share": round(share, 4) if n else share,
                          "judged": judged, "over_limit": bool(judged and share > LOCK["axis_loss"]), "any_lost": lost > 0, "note": ""})
     return pd.DataFrame(rows)
+
+
+# ------------------------------------------------- the DR4 non-single-star mark (A1.11)
+# Labels exactly as ``Classifier/subclass.star_tags`` writes them into ``subclass_tags`` (a test pins both strings to the classifier's own output).
+NSS_LABEL = "binary (Gaia DR4 non-single-star solution)"
+RUWE_LABEL = "astrometric binary candidate"
+NSS_COLUMNS = ("subclass", "subclass_code", "subclass_status", "subclass_provenance", "subclass_rule", "primary_class") + tuple(v for v in AXES.values() if v != "subclass_code")
+NO_LABEL = {"", "none", "nan", "unknown", "no_subclass_evidence", "not_routed"}
+
+
+def _has_tag(df: pd.DataFrame, label: str) -> pd.Series | None:
+    if "subclass_tags" not in df.columns:
+        return None
+    return df["subclass_tags"].fillna("").astype(str).map(lambda x: label in [t.strip() for t in x.split(";")]).astype(bool).reset_index(drop=True)
+
+
+def _present(s: pd.Series) -> pd.Series:
+    return s.map(lambda v: not (v is None or str(v).strip().lower() in NO_LABEL)).astype(bool)  # astype: an empty selection maps to a string dtype that cannot be combined with &
+
+
+def nss_mark_changes(a: pd.DataFrame, b: pd.DataFrame) -> pd.DataFrame:
+    """What the DR4 "non-single-star solution" mark (``NSS_BINARY``, rule ``GAIA_DR4_NSS``) did, apart from everything else that differs between the two variants.
+    ``a`` is the DR3 variant, ``b`` the DR4 one, row-aligned.  The mark is new in DR4 (DR3 has no ``astrometry_origin``), so what it causes is a label that *appears*
+    ("새로 생김"), never one that is lost.  Two kinds of rows:
+      * ``kind='tag'``: rows carrying the NSS mark and the RUWE tag in each variant (``n_a``, ``n_b``) and how many rows gain (``gained``) or lose (``lost``) it;
+      * ``kind='column'``: for the rows where the NSS mark is new in ``b`` (``rows``), per output column: ``new`` (no label in ``a``, a label in ``b``), ``changed`` (a label in
+        both, different: the mark must never do this, the code takes ``tags[0]`` only where no sub-class exists), ``lost`` (a label in ``a``, none in ``b``), ``same``.
+    A column that is missing is listed as ``column absent``, never as zero."""
+    base = {"kind": "", "name": "", "rows": 0, "n_a": 0, "n_b": 0, "gained": 0, "lost": 0, "new": 0, "changed": 0, "same": 0, "note": ""}
+    rows = []
+    for name, label in (("NSS_BINARY", NSS_LABEL), ("ASTROMETRIC_BINARY", RUWE_LABEL)):
+        ta, tb = _has_tag(a, label), _has_tag(b, label)
+        if ta is None or tb is None:
+            rows.append({**base, "kind": "tag", "name": name, "note": "column absent"})
+        else:
+            rows.append({**base, "kind": "tag", "name": name, "n_a": int(ta.sum()), "n_b": int(tb.sum()), "gained": int((~ta & tb).sum()), "lost": int((ta & ~tb).sum())})
+    ta, tb = _has_tag(a, NSS_LABEL), _has_tag(b, NSS_LABEL)
+    if ta is None or tb is None:
+        return pd.DataFrame(rows)
+    m = (~ta & tb).to_numpy()  # the rows where the mark is new
+    for col in NSS_COLUMNS:
+        if col not in a.columns or col not in b.columns:
+            rows.append({**base, "kind": "column", "name": col, "rows": int(m.sum()), "note": "column absent"})
+            continue
+        va, vb = a[col].reset_index(drop=True)[m], b[col].reset_index(drop=True)[m]
+        pa, pb = _present(va), _present(vb)
+        same = va.astype(str).str.strip() == vb.astype(str).str.strip()
+        rows.append({**base, "kind": "column", "name": col, "rows": int(m.sum()), "new": int((~pa & pb).sum()), "changed": int((pa & pb & ~same).sum()),
+                     "lost": int((pa & ~pb).sum()), "same": int(same.sum())})
+    return pd.DataFrame(rows)
+
+
+def nss_note(t: pd.DataFrame) -> str:
+    """One line for criterion 5: how many rows gained the NSS mark and what labels that made appear (``new``), and whether it ever replaced or removed one (must be 0)."""
+    tag = t[(t.kind == "tag") & (t.name == "NSS_BINARY")]
+    cols = t[t.kind == "column"]
+    if tag.empty or tag.iloc[0].note:
+        return "NSS mark: column subclass_tags absent"
+    n = int(tag.iloc[0].gained)
+    new = {r.name: int(r.new) for r in cols.itertuples() if r.new}
+    bad = int(cols.changed.sum() + cols.lost.sum())
+    return (f"NSS mark (new in DR4, counted as '새로 생김' not as a loss): {n} rows gain it; labels that appear: " + (", ".join(f"{k} {v}" for k, v in new.items()) or "none")
+            + f"; labels it replaced or removed: {bad}")
 
 
 # ----------------------------------------------------------- object pairing
@@ -366,7 +429,7 @@ def time_ratio(states: list[dict]) -> dict:
 
 
 # --------------------------------------------------------- the adoption table
-def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame, timing: dict, ab: dict | None = None, explained: set | None = None, caveats: dict | None = None) -> pd.DataFrame:
+def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame, timing: dict, ab: dict | None = None, explained: set | None = None, caveats: dict | None = None, nss_note: str = "") -> pd.DataFrame:
     """(da) 1-6 of the locked protocol as pass / fail / pending with the number each rests on.
 
     ``acc`` = ``paired_accuracy`` (b = DR4); ``hc`` = {"purity_lower84", "hc_count_dr3", "hc_count_dr4"}; ``trig`` = {"false_dr3", "false_dr4"}; ``ab`` = {"acc_diff_pp", "qso_recall_diff_pp"} or None
@@ -405,6 +468,8 @@ def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame,
                  else f"{len(judged)} judged axis rows within the limit; {len(over) - len(unexplained)} explained; {int((~axes.judged).sum())} not judged (< {LOCK['axis_min_labels']} labels or column absent)",
                  "threshold": f"each judged axis loses <= {LOCK['axis_loss']:.0%} of its DR3 labels"})
     rows[-1]["value"] += small_txt
+    if nss_note:  # the DR4-only non-single-star mark (A1.11): labels it makes appear are counted apart, as "new", never as a loss
+        rows[-1]["value"] += " | " + nss_note
     t = timing.get("seconds_ratio_median", float("nan"))
     rows.append({"criterion": "6 collection time", "status": "pass" if t <= LOCK["time_ratio"] else "fail",
                  "value": f"seconds ratio median {t}; requests ratio median {timing.get('requests_ratio_median')}; regions {timing.get('regions')} (skipped {timing.get('skipped')})",
@@ -510,7 +575,7 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
     trig_df = pd.DataFrame(trig_rows)
     trig_df.to_csv(out / "item3_decisive_motion.csv", index=False)
     # item 4: axes (all objects of the regions, paired by identity)
-    axes_all, lc_rows = {}, []
+    axes_all, nss_all, lc_rows = {}, {}, []
     for v in [x for x in variants if x != "base"]:
         parts = []
         for r in regions.itertuples():
@@ -525,6 +590,8 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
             A, B = pd.concat([x[0] for x in parts], ignore_index=True), pd.concat([x[1] for x in parts], ignore_index=True)
             axes_all[v] = axis_changes(A, B)
             axes_all[v].to_csv(out / f"item4_axes_{v}_vs_base.csv", index=False)
+            nss_all[v] = nss_mark_changes(A, B)  # A1.11: the labels the DR4 non-single-star mark makes appear, counted apart ("새로 생김")
+            nss_all[v].to_csv(out / f"item4b_nss_mark_{v}_vs_base.csv", index=False)
             pd.DataFrame([{"variant": v, "paired": len(A), "only_base": sum(x[2] for x in parts), "only_variant": sum(x[3] for x in parts),
                            "primary_changed": int((A.primary_class != B.primary_class).sum())}]).to_csv(out / f"item1_label_changes_{v}.csv", index=False)
     if lc_rows:  # label changes by group, and the control next to them
@@ -545,7 +612,8 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
         ab = {"acc_diff_pp": float(paired_accuracy(a, b).set_index("split").loc["all", "diff_pp"]), "qso_recall_diff_pp": paired_recall(a, b)["diff_pp"]}
     if "dr4a" in res:
         t = trig_df.set_index("variant")
-        table = adoption(res["dr4a"], hc_rows["dr4a"], {"false_dr3": int(t.loc["base", "false"]), "false_dr4": int(t.loc["dr4a", "false"])}, axes_all.get("dr4a", pd.DataFrame(columns=["axis", "label", "judged", "over_limit", "lost_share"])), timing, ab, caveats=caveats)
+        table = adoption(res["dr4a"], hc_rows["dr4a"], {"false_dr3": int(t.loc["base", "false"]), "false_dr4": int(t.loc["dr4a", "false"])}, axes_all.get("dr4a", pd.DataFrame(columns=["axis", "label", "judged", "over_limit", "lost_share"])), timing, ab, caveats=caveats,
+                         nss_note=nss_note(nss_all["dr4a"]) if "dr4a" in nss_all else "")
         table.to_csv(out / "adoption_table.csv", index=False)
         (out / "adoption_gate.txt").write_text(table.attrs["gate_1_3"] + "\n")
         print(table.to_string(index=False))

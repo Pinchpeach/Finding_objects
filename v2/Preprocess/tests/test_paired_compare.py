@@ -220,6 +220,15 @@ def test_the_spectral_letter_is_the_mk_letter_and_unknown_is_no_label():
     assert P.axis_changes(a, b2).set_index(["axis", "label"]).loc[("spectral_letter", "K"), "lost"] == 60
 
 
+def test_missing_sub_class_codes_are_no_spectral_letter_and_do_not_crash_the_axis_count():
+    """A real ``classified_objects.csv`` has empty ``subclass_code`` cells (NaN once read): they are no label, not an error."""
+    a, b = _axis_frames(60)
+    a["subclass_code"] = ["K3V"] * 30 + [np.nan] * 30
+    b["subclass_code"] = ["K3V"] * 30 + ["STAR:?"] * 30  # a code that is not an MK type is no spectral letter either
+    t = P.axis_changes(a, b).set_index(["axis", "label"])
+    assert t.loc[("spectral_letter", "K"), "n_a"] == 30 and t.loc[("spectral_letter", "K"), "lost"] == 0 and t.loc[("spectral_letter", "ALL"), "gained"] == 0
+
+
 def test_a_small_axis_is_counted_and_not_judged_and_a_missing_column_is_not_zero():
     a, b = _axis_frames(60)
     t = P.axis_changes(a, b).set_index(["axis", "label"])
@@ -334,6 +343,81 @@ def test_the_gaia_diagnostics_leave_absent_columns_empty(tmp_path):
     assert "astrometry_origin" not in t.columns and "unreliable_share" not in t.columns
 
 
+# ------------------------------------------- the DR4 non-single-star mark (PREREG A1.11)
+def _nss_frames(n=10, with_mark=3, label_in_a=0):
+    """DR3 variant ``a`` (no NSS mark, STAR rows without a sub-class) and DR4 variant ``b`` where the first ``with_mark`` rows carry it, as ``subclass.annotate`` writes them."""
+    a = pd.DataFrame({"primary_class": ["STAR"] * n, "subclass": [None] * n, "subclass_code": [None] * n, "subclass_status": ["NO_SUBCLASS_EVIDENCE"] * n,
+                      "subclass_provenance": ["NONE"] * n, "subclass_rule": [None] * n, "subclass_tags": [None] * n, "physical_class": [None] * n,
+                      "compact_class": [None] * n, "variability_class": [None] * n, "extragalactic_class": [None] * n})
+    for i in range(label_in_a):
+        a.loc[i, ["subclass", "subclass_code", "subclass_status", "subclass_rule"]] = ["G star", "G2V", "CLASSIFIED", "GAIA_TEFF"]
+        a.loc[i, "subclass_provenance"] = "INFERRED"
+    b = a.copy()
+    for i in range(with_mark):
+        b.loc[i, "subclass_tags"] = P.NSS_LABEL  # a star that already has a sub-class keeps it: the mark is only listed among the tags
+    for i in range(label_in_a, with_mark):  # no other evidence: the tag becomes the attribute (subclass.classify)
+        b.loc[i, ["subclass", "subclass_code", "subclass_status", "subclass_rule"]] = [P.NSS_LABEL.capitalize(), "STAR:?", "CLASSIFIED", "GAIA_DR4_NSS"]
+        b.loc[i, "subclass_provenance"] = "EXTERNAL_CLASSIFIER"
+    return a, b
+
+
+def _by_name(t):
+    return t.set_index(["kind", "name"])
+
+
+def test_the_two_tag_labels_are_the_ones_the_classifier_writes():
+    """The counter reads ``subclass_tags``; a drifted label string would silently count zero marks."""
+    spec = importlib.util.spec_from_file_location("v2_subclass_for_pair_test", V2 / "Classifier" / "subclass.py")
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    row = {"primary_class": "STAR", "gaia_dr3__gaia_release": "DR4", "gaia_dr3__astrometry_origin": "nss_two_body_orbit", "gaia_dr3__ruwe": 2.0,
+           "gaia_dr3__bp_rp": 0.82, "gaia_dr3__phot_g_mean_mag": 9.6, "gaia_dr3__parallax": 10.0, "gaia_dr3__parallax_error": 0.05}
+    labels = {t["tag"]: t["label"] for t in sc.classify(row)["tags"]}
+    assert labels["NSS_BINARY"] == P.NSS_LABEL and labels["ASTROMETRIC_BINARY"] == P.RUWE_LABEL
+
+
+def test_the_nss_mark_counts_as_new_labels_and_never_as_lost_ones():
+    a, b = _nss_frames(10, with_mark=3)
+    t = _by_name(P.nss_mark_changes(a, b))
+    assert (t.loc[("tag", "NSS_BINARY"), "n_a"], t.loc[("tag", "NSS_BINARY"), "n_b"], t.loc[("tag", "NSS_BINARY"), "gained"], t.loc[("tag", "NSS_BINARY"), "lost"]) == (0, 3, 3, 0)
+    for col in ("subclass", "subclass_code", "subclass_status", "subclass_provenance", "subclass_rule"):
+        r = t.loc[("column", col)]
+        assert (r.rows, r.new, r.changed, r.lost, r.same) == (3, 3, 0, 0, 0), col
+    r = t.loc[("column", "primary_class")]
+    assert (r.new, r.changed, r.lost, r.same) == (0, 0, 0, 3)  # the mark never moves the primary class
+    note = P.nss_note(P.nss_mark_changes(a, b))
+    assert "3 rows gain it" in note and "subclass_code 3" in note and "replaced or removed: 0" in note and "새로 생김" in note
+
+
+def test_a_label_the_mark_replaces_would_show_as_changed_so_the_never_replaces_rule_is_checked():
+    a, b = _nss_frames(10, with_mark=3, label_in_a=0)
+    b.loc[0, "subclass_code"] = "STAR:?"
+    a.loc[0, "subclass_code"] = "K3V"  # a DR3 label that the DR4 run overwrote on a marked row
+    t = _by_name(P.nss_mark_changes(a, b))
+    assert t.loc[("column", "subclass_code"), "changed"] == 1
+    assert "replaced or removed: 1" in P.nss_note(P.nss_mark_changes(a, b))
+
+
+def test_the_nss_count_separates_the_mark_from_the_ruwe_tag_and_from_rows_that_already_had_a_label():
+    a, b = _nss_frames(10, with_mark=3, label_in_a=1)  # row 0 had a sub-class in DR3: the mark is added as a tag only, nothing replaced
+    b.loc[5, "subclass_tags"] = P.RUWE_LABEL
+    a.loc[6, "subclass_tags"] = P.RUWE_LABEL
+    t = _by_name(P.nss_mark_changes(a, b))
+    assert t.loc[("tag", "ASTROMETRIC_BINARY"), "gained"] == 1 and t.loc[("tag", "ASTROMETRIC_BINARY"), "lost"] == 1  # RUWE tag changes are not the mark's
+    r = t.loc[("column", "subclass_code")]
+    assert (r.rows, r.new, r.changed, r.lost, r.same) == (3, 2, 0, 0, 1)  # the row with a DR3 label is unchanged in its column
+
+
+def test_a_dr3_only_comparison_has_no_mark_and_a_missing_column_is_not_zero():
+    a, _ = _nss_frames(10, with_mark=0)
+    t = _by_name(P.nss_mark_changes(a, a))
+    assert t.loc[("tag", "NSS_BINARY"), "n_b"] == 0 and t.loc[("tag", "NSS_BINARY"), "gained"] == 0 and (t[t.index.get_level_values(0) == "column"].new == 0).all()
+    t2 = P.nss_mark_changes(a.drop(columns="subclass_tags"), a.drop(columns="subclass_tags"))
+    assert (t2.note == "column absent").all() and P.nss_note(t2) == "NSS mark: column subclass_tags absent"
+    t3 = _by_name(P.nss_mark_changes(*(x.drop(columns="physical_class") for x in _nss_frames(10, 3))))
+    assert t3.loc[("column", "physical_class"), "note"] == "column absent"
+
+
 def test_the_axis_columns_are_those_the_multi_axis_documentation_names():
     doc = (V2 / "Classifier" / "README_MULTI_AXIS.md").read_text()
     for col in ("physical_class", "compact_class", "variability_class", "extragalactic_class"):
@@ -386,7 +470,7 @@ def test_measure_writes_every_item_and_an_adoption_table_that_reads_the_columns_
     deep, pair, regions = _mini_run(tmp_path, monkeypatch)
     out = tmp_path / "out"
     assert P.measure(deep, pair, regions, out, ["base", "dr4a"], inputs=()) == 0
-    for name in ("item1_accuracy_dr4a_vs_base.csv", "item1_label_changes_dr4a.csv", "item2_highconf_dr4a_vs_base.csv", "item3_decisive_motion.csv", "item4_axes_dr4a_vs_base.csv",
+    for name in ("item1_accuracy_dr4a_vs_base.csv", "item1_label_changes_dr4a.csv", "item2_highconf_dr4a_vs_base.csv", "item3_decisive_motion.csv", "item4_axes_dr4a_vs_base.csv", "item4b_nss_mark_dr4a_vs_base.csv",
                  "item6_time.json", "item7_gaia_diagnostics.csv", "adoption_table.csv", "adoption_gate.txt", "run_info.json"):
         assert (out / name).exists(), name
     t = pd.read_csv(out / "adoption_table.csv")
@@ -396,6 +480,26 @@ def test_measure_writes_every_item_and_an_adoption_table_that_reads_the_columns_
     assert d.loc["base", "fired"] == 2 and d.loc["base", "false"] == 0  # object 0 of each field fired; the truth of object 0 is STAR
     lc = pd.read_csv(out / "item1_label_changes_dr4a.csv").iloc[0]
     assert (lc.paired, lc.only_base, lc.only_variant, lc.primary_changed) == (80, 0, 0, 0)
+
+
+def test_measure_counts_the_nss_mark_apart_and_names_it_in_criterion_five(tmp_path, monkeypatch):
+    deep, pair, regions = _mini_run(tmp_path, monkeypatch)
+    for r in regions.itertuples():  # object 3 of each field: DR4 only, the mark makes a sub-class code appear
+        for variant in ("base", "dr4a"):
+            f = deep / f"run_{variant}" / r.name / "classified_objects.csv"
+            d = pd.read_csv(f)
+            d["subclass_tags"] = None
+            if variant == "dr4a":
+                d.loc[3, "subclass_tags"] = P.NSS_LABEL
+            d.loc[3, "subclass_code"] = None if variant == "base" else "STAR:?"
+            d.to_csv(f, index=False)
+    out = tmp_path / "out"
+    assert P.measure(deep, pair, regions, out, ["base", "dr4a"], inputs=()) == 0
+    t = pd.read_csv(out / "item4b_nss_mark_dr4a_vs_base.csv").set_index(["kind", "name"])
+    assert t.loc[("tag", "NSS_BINARY"), "gained"] == 2 and t.loc[("column", "subclass_code"), "new"] == 2 and t.loc[("column", "primary_class"), "changed"] == 0
+    c5 = pd.read_csv(out / "adoption_table.csv").set_index("criterion").loc["5 detailed axes", "value"]
+    assert "NSS mark" in c5 and "2 rows gain it" in c5 and "subclass_code 2" in c5 and "replaced or removed: 0" in c5
+    assert pd.read_csv(out / "adoption_table.csv").set_index("criterion").loc["5 detailed axes", "status"] == "pass"  # a label that appears is not a loss
 
 
 def test_more_false_decisive_triggers_with_dr4_fail_criterion_four_only(tmp_path, monkeypatch):
