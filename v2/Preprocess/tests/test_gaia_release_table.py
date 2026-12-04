@@ -248,3 +248,72 @@ def test_dr4_check_fails_on_an_unverified_or_different_reference_epoch(capsys):
     assert chk.check_dr4(FakeGaia(2016.0), None) is True  # DR3's epoch: rows would be propagated wrongly
     assert chk.check_dr4(FakeGaia(None), None) is True  # epoch not verified
     capsys.readouterr()
+
+
+def test_a_release_with_a_product_map_can_still_print_the_discovery_and_the_vizier_copies(monkeypatch, capsys):
+    """2026-12-04: the DR4 check run 47299708002 (product map filled in) had no table list and no VizieR line, because the discovery and the VizieR
+    copy list ran only for a release without a product map.  ``--discover`` / ``--vizier`` add both without changing the exit code, and a VizieR
+    error on one key no longer hides the other key's answer."""
+    import json
+    from types import SimpleNamespace
+
+    import check_gaia_release as chk
+
+    rel = gr.RELEASES["DR4"]
+    draft = json.loads(chk.DRAFT.read_text(encoding="utf-8"))
+    product_cols = {}
+    for prod in rel.products.values():
+        product_cols.setdefault(prod.table, set()).update(prod.columns)
+
+    class FakeGaia:
+        def __init__(self, epoch=rel.ref_epoch):
+            self.epoch = epoch
+
+        def load_table(self, name):
+            schema, t = name.split(".", 1)
+            if schema != "gaiadr4" or (t not in draft and t not in product_cols):
+                raise KeyError(name)
+            cols = set(draft.get(t, [])) | product_cols.get(t, set())
+            if t == "gaia_source":
+                cols |= set(chk.NEEDED_DR3_COLUMNS) | {"tentative_parallax_bias"}
+            return SimpleNamespace(columns=[SimpleNamespace(name=c) for c in sorted(cols)])
+
+        def load_tables(self, only_names=True):
+            return [SimpleNamespace(name=f"gaiadr4.{t}") for t in sorted(draft)]
+
+        def launch_job(self, q):
+            return SimpleNamespace(get_results=lambda: {"ref_epoch": [self.epoch]})
+
+    calls = []
+    monkeypatch.setattr(chk, "check_vizier_copies", lambda: calls.append("vizier"))
+    ns = lambda **k: SimpleNamespace(release="DR4", schema=None, discover=False, vizier=False, **k)  # noqa: E731
+
+    assert chk.run(ns(), FakeGaia()) == 0
+    assert calls == [] and "schema discovery" not in capsys.readouterr().out  # as before: nothing extra without the flags
+
+    assert chk.run(SimpleNamespace(release="DR4", schema=None, discover=True, vizier=True), FakeGaia()) == 0
+    out = capsys.readouterr().out
+    assert calls == ["vizier"] and "schema discovery (informational)" in out and "tentative_parallax_bias in gaia_source: True" in out
+    assert "VizieR copies (informational)" in out
+
+    # the product-map check and the epoch decide the exit code; the extras never turn a pass into a failure or the reverse
+    assert chk.run(SimpleNamespace(release="DR4", schema=None, discover=True, vizier=True), FakeGaia(2016.0)) == 1
+    capsys.readouterr()
+
+    # one VizieR key failing does not hide the other (the first check lost the "Gaia DR4" answer behind one error)
+    import sys as _sys
+    import types
+
+    class FakeVizier:
+        @staticmethod
+        def find_catalogs(key):
+            if key == "I/355":
+                raise RuntimeError("VizieR: no mirror gave the table")
+            return {}
+
+    monkeypatch.undo()
+    fake_mod = types.SimpleNamespace(Vizier=FakeVizier)
+    monkeypatch.setitem(_sys.modules, "astroquery.vizier", fake_mod)
+    chk.check_vizier_copies()
+    out = capsys.readouterr().out
+    assert "find_catalogs('I/355') failed: RuntimeError" in out and "find_catalogs('Gaia DR4'): []" in out

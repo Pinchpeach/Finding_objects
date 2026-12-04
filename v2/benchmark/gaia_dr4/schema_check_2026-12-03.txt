@@ -111,3 +111,28 @@ User (anonymous) has reached the maximum number of jobs allowed per user in the 
 gaiadr3.gaia_source still served (152 columns)
 gaiaedr3.gaia_source still served (99 columns)
 VizieR copy check failed: RuntimeError: VizieR: no mirror gave the table: no table, and the mirror lacks the catalogue
+
+# ======================================================================================================================
+# SECOND CHECK, 2026-12-04 08:41 UTC: workflow check-gaia-release.yml, run 47299708002 (success), on the review session's branch (tree of a102c46 plus a temporary trigger commit 5f8ca85).
+# PROVENANCE: relayed in a message of the review session (it ran the workflow; the full log, 313 lines, mostly pip, is kept on its side).  The lines below are copied from that message, not re-run here.
+# What it closes: the reference epoch (the first check's `ref_epoch` query got HTTP 429 eight times).  What it does NOT contain:
+#  * the schema discovery (table list, draft comparison, DR3-column homes) and the VizieR copy list: since 2026-12-03 `RELEASES['DR4'].products` is filled in, so `main()` took the product-map path
+#    (`check_dr3`-style: the defined tables and columns + ref_epoch) and skipped `check_dr4` and `check_vizier_copies`.  The tool now has `--discover` and `--vizier` (2026-12-04 commit; the workflow passes them for DR4),
+#    so the next run of the check prints both; until then the VizieR copy of DR4 stays UNVERIFIED (the first check's VizieR line was a tool error, not an answer).
+#  * what the product-map path says is exactly what the paired collection needs: every column of the 7 DR4 products exists (missing 0 in all seven tables).
+# ----------------------------------------------------------------------------------------------------------------------
+--release DR3
+gaiadr3.gaia_source: 152 columns; missing 0: []
+gaiadr3.astrophysical_parameters: 226 columns; missing 0: []
+gaiadr3.vari_classifier_result: 5 columns; missing 0: []
+gaiadr3.vari_summary: 68 columns; missing 0: []
+ref_epoch on archive: 2016.0; gaia_release.py: 2016.0
+--release DR4
+gaiadr4.gaia_source: 123 columns; missing 0: []
+gaiadr4.ap_class: 32 columns; missing 0: []
+gaiadr4.ap_xp: 132 columns; missing 0: []
+gaiadr4.ap_rvs: 99 columns; missing 0: []
+gaiadr4.ap_emission: 71 columns; missing 0: []
+gaiadr4.vari_classifier_result: 54 columns; missing 0: []
+gaiadr4.vari_summary: 132 columns; missing 0: []
+ref_epoch on archive: 2017.5; gaia_release.py: 2017.5

@@ -179,15 +179,52 @@ def check_dr4(Gaia, schema: str | None) -> bool:
 
 
 def check_vizier_copies() -> None:
-    """Which Gaia releases VizieR holds (protocol step a.2): the DR3 copy the fallback reads, and any DR4 copy."""
+    """Which Gaia releases VizieR holds (protocol step a.2): the DR3 copy the fallback reads, and any DR4 copy.
+
+    One key at a time: the first check of 2026-12-03 put both keys in one ``try`` and a single error ("no mirror gave the table") hid the other key's answer.
+    An empty answer for "Gaia DR4" is an answer (no such catalogue yet), not a failure of the check."""
     try:
         from astroquery.vizier import Vizier
-
-        for key in ("I/355", "Gaia DR4"):
+    except Exception as exc:  # noqa: BLE001
+        print("VizieR copy check failed:", f"{type(exc).__name__}: {str(exc)[:120]}")
+        return
+    for key in ("I/355", "Gaia DR4"):
+        try:
             cats = Vizier.find_catalogs(key)
             print(f"VizieR find_catalogs({key!r}): {sorted(cats)[:15]}")
+        except Exception as exc:  # noqa: BLE001 - the project's mirror wrapper raises RuntimeError for "no catalogue"
+            print(f"VizieR find_catalogs({key!r}) failed: {type(exc).__name__}: {str(exc)[:120]}")
+
+
+def run(a, Gaia) -> int:
+    """The exit code of one check (``main`` parses the arguments and calls this; tests call it with a fake archive).
+
+    A release without a product map is *discovered* (``check_dr4``).  A release that has one is checked against it (``check_dr3``: every product's table and
+    columns) and its reference epoch is read.  ``--discover`` (DR4 only) adds the discovery report and ``--vizier`` the VizieR copy list; both are
+    informational here: the product-map check and the epoch decide the exit code.  2026-12-04: the first check after the DR4 product map was filled in
+    skipped both silently (the DR4 run 47299708002 had no table list and no VizieR line), hence the flags."""
+    rel = RELEASES[a.release]
+    if rel.products is None:
+        bad = check_dr4(Gaia, a.schema) if a.release == "DR4" else True
+        check_vizier_copies()
+        return 1 if bad else 0
+    bad = check_dr3(Gaia, rel)
+    try:
+        r = _launch_with_retry(Gaia, f"SELECT TOP 1 ref_epoch FROM {table(rel, rel.products['source'].table)}")  # 429-safe: the anonymous queue is shared
+        ep = float(r["ref_epoch"][0])
+        print(f"ref_epoch on archive: {ep}; gaia_release.py: {rel.ref_epoch}")
+        bad |= abs(ep - rel.ref_epoch) > 1e-6
     except Exception as exc:
-        print("VizieR copy check failed:", f"{type(exc).__name__}: {str(exc)[:120]}")
+        print("ref_epoch query failed:", str(exc)[:120])
+        bad = True
+    if a.discover and a.release == "DR4":
+        print("\n--- schema discovery (informational) ---")
+        issues = check_dr4(Gaia, a.schema)
+        print("discovery:", "ISSUES listed above (informational: the product-map check decides the exit code)" if issues else "nothing missing")
+    if a.vizier:
+        print("\n--- VizieR copies (informational) ---")
+        check_vizier_copies()
+    return 1 if bad else 0
 
 
 def main() -> None:
@@ -197,22 +234,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--release", default="DR4", choices=sorted(RELEASES))
     p.add_argument("--schema", default=None, help="TAP schema that holds the release (DR4: default tries gaiadr4)")
-    a = p.parse_args()
-    rel = RELEASES[a.release]
-    if rel.products is None:
-        bad = check_dr4(Gaia, a.schema) if a.release == "DR4" else True
-        check_vizier_copies()
-        sys.exit(1 if bad else 0)
-    bad = check_dr3(Gaia, rel)
-    try:
-        r = Gaia.launch_job(f"SELECT TOP 1 ref_epoch FROM {table(rel, rel.products['source'].table)}").get_results()
-        ep = float(r["ref_epoch"][0])
-        print(f"ref_epoch on archive: {ep}; gaia_release.py: {rel.ref_epoch}")
-        bad |= abs(ep - rel.ref_epoch) > 1e-6
-    except Exception as exc:
-        print("ref_epoch query failed:", str(exc)[:120])
-        bad = True
-    sys.exit(1 if bad else 0)
+    p.add_argument("--discover", action="store_true", help="DR4 with a product map: also print the schema discovery (table list, draft comparison, where each DR3 column lives)")
+    p.add_argument("--vizier", action="store_true", help="also list the VizieR copies (I/355 and any DR4 copy)")
+    sys.exit(run(p.parse_args(), Gaia))
 
 
 if __name__ == "__main__":

@@ -31,8 +31,8 @@ jobs:
         run: python -u v2/Get_data/check_gaia_release.py --release DR3
       - name: Requested release
         if: inputs.release && inputs.release != 'DR3'
-        run: python -u v2/Get_data/check_gaia_release.py --release "${{ inputs.release }}"
+        run: python -u v2/Get_data/check_gaia_release.py --release "${{ inputs.release }}" --discover --vizier
       - name: DR4 (informational until release)
         if: ${{ !inputs.release }}
         continue-on-error: true
-        run: python -u v2/Get_data/check_gaia_release.py --release DR4
+        run: python -u v2/Get_data/check_gaia_release.py --release DR4 --discover --vizier
