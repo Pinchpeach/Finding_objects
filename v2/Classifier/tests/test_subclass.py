@@ -749,3 +749,44 @@ def test_bare_proper_motion_of_another_catalogue_is_not_gaias():
     assert bare["tags"] == []
     gaia = sc.classify(dict(base, **{"gaia_dr3__pmra": 84.0, "gaia_dr3__pmdec": 112.0}))
     assert [t["tag"] for t in gaia["tags"]] == ["THICK_DISC"]
+
+
+def test_a_dr4_source_whose_astrometry_is_a_non_single_star_solution_gets_the_nss_binary_tag():
+    """3.0.0 (PREREG_DR4_PAIRED A1.11): a catalogue fact, not a threshold.  Only rows that say they are Gaia DR4 and whose ``astrometry_origin`` names an NSS table are tagged;
+    the DR3 path is untouched; the tag complements the RUWE tag (RUWE is null for most NSS-origin sources, so the two marks rarely meet)."""
+    sc = _sc()
+    spec = importlib.util.spec_from_file_location("v2_provenance_test", ROOT / "provenance.py")
+    prov = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prov)
+    base = {
+        "primary_class": "STAR",
+        "gaia_dr3__bp_rp": 0.82,
+        "gaia_dr3__ebpminrp_gspphot": 0.0,
+        "gaia_dr3__ag_gspphot": 0.0,
+        "gaia_dr3__teff_gspphot": 5770,
+        "gaia_dr3__parallax": 10.0,
+        "gaia_dr3__parallax_error": 0.05,
+        "gaia_dr3__phot_g_mean_mag": 9.6,
+    }
+
+    def tags_of(**extra):
+        return {t["tag"]: t for t in sc.classify(dict(base, **extra))["tags"]}
+
+    for origin in ("nss_two_body_orbit", "nss_acceleration_astro", "nss_vim_fl", "nss_multiple_orbits", " NSS_Two_Body_Orbit "):
+        t = tags_of(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin=origin)
+        assert "NSS_BINARY" in t and t["NSS_BINARY"]["rule"] == "GAIA_DR4_NSS" and origin.strip() in t["NSS_BINARY"]["basis"]
+    assert prov.of_rule("GAIA_DR4_NSS") == "EXTERNAL_CLASSIFIER"
+    assert prov.of_rule("GAIA_DR3_SOS_RRLYRAE") == "EXTERNAL_CLASSIFIER" and prov.of_rule("GAIA_RUWE") == "INFERRED"  # the other rules keep their provenance
+    # single-star origins and a missing column: no tag
+    for origin in ("all_source_astrometry", "gaia_source_environment", "crowded_field_source", "", None):
+        assert "NSS_BINARY" not in tags_of(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin=origin)
+    # the DR3 path: no release column (= DR3), an explicit DR3, or a stray column on a DR3 row never tag
+    assert tags_of() == {}
+    assert "NSS_BINARY" not in tags_of(gaia_dr3__astrometry_origin="nss_two_body_orbit")
+    assert "NSS_BINARY" not in tags_of(gaia_dr3__gaia_release="DR3", gaia_dr3__astrometry_origin="nss_two_body_orbit")
+    # complementary marks: a Jerk acceleration solution keeps its RUWE, and both tags can stand together
+    both = tags_of(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="nss_acceleration_astro", gaia_dr3__ruwe=2.0)
+    assert {"NSS_BINARY", "ASTROMETRIC_BINARY"} <= set(both)
+    # a star with no other sub-class evidence takes the tag as its attribute label, and the rule id decides the provenance
+    r = sc.classify(dict(base, gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="nss_two_body_orbit"))
+    assert r["subclass"] is not None and "Gaia DR4 non-single-star" in " ".join(t["label"] for t in r["tags"])

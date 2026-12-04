@@ -767,6 +767,21 @@ def star_tags(row):
                 f"RUWE = {ruwe:.2f} > {ruwe_limit:g} (unresolved companion; Belokurov+2020)",
             )
         )
+    # Gaia DR4 (3.0.0, PREREG_DR4_PAIRED A1.11; evaluation session decision 2026-12-04): a source whose astrometry was consolidated from a NON-SINGLE-STAR
+    # solution is a binary that Gaia itself published as one.  This is a catalogue fact, not a threshold: the DR4 data model (gaia_source.astrometry_origin,
+    # original text) lists "Non-single star astrometric solutions: nss_acceleration_astro, nss_two_body_orbit, nss_vim_fl, nss_multiple_orbits" as the
+    # origins that name the NSS table holding the solution, and says RUWE is null for most of them (so the RUWE tag above cannot see them: the two marks
+    # complement each other).  DR3 rows have no such column and are not touched (the release gate keeps even a stray column from tagging a DR3 row).
+    origin = _text(row, "gaia_dr3__astrometry_origin", "astrometry_origin")
+    if origin and str(origin).strip().lower().startswith("nss_") and str(_text(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper() == "DR4":
+        tags.append(
+            _tag(
+                "NSS_BINARY",
+                "binary (Gaia DR4 non-single-star solution)",
+                "GAIA_DR4_NSS",
+                f"gaia_source.astrometry_origin = {str(origin).strip()}: the astrometry comes from Gaia DR4's own non-single-star solution (catalogue lookup, no threshold)",
+            )
+        )
     # No tag from the Gaia DSC "binary" class (removed 2.17.0): its purity
     # is 0.075 and completeness 0.002 (Delchambre et al. 2023, Table 3; "the
     # results on the binary class are largely meaningless").
