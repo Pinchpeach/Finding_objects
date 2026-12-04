@@ -1,0 +1,58 @@
+ruwe_l020_bm07 {'DR3': (19822, False, 8), 'DR4': (22112, False, 8)}
+ruwe_l020_bm15 {'DR3': (5184, True, 1), 'DR4': (5990, False, 8)}
+ruwe_l020_bp07 {'DR3': (7647, False, 8), 'DR4': (8536, False, 8)}
+ruwe_l020_bp15 {'DR3': (2857, True, 1), 'DR4': (2982, False, 8)}
+ruwe_l060_bm07 {'DR3': (9671, True, 1), 'DR4': (10154, False, 8)}
+ruwe_l060_bm15 {'DR3': (2683, True, 1), 'DR4': (2776, True, 2)}
+   extra nss_two_body_orbit ok {'rows': 12, 'cone_sources': 3597, 'chunks': 12, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2776}
+ruwe_l060_bp07 {'DR3': (9967, False, 8), 'DR4': (10519, False, 8)}
+ruwe_l060_bp15 {'DR3': (2465, True, 1), 'DR4': (2586, False, 8)}
+ruwe_l100_bm07 {'DR3': (4182, True, 1), 'DR4': (4414, False, 8)}
+ruwe_l100_bm15 {'DR3': (1260, True, 1), 'DR4': (1353, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 2737, 'chunks': 10, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1353}
+ruwe_l100_bp07 {'DR3': (4617, False, 8), 'DR4': (4880, False, 8)}
+ruwe_l100_bp15 {'DR3': (1184, True, 1), 'DR4': (1244, True, 3)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 2147, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1244}
+ruwe_l140_bm07 {'DR3': (2292, True, 1), 'DR4': (2292, False, 8)}
+ruwe_l140_bm15 {'DR3': (1116, True, 1), 'DR4': (1250, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 8, 'cone_sources': 2001, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1250}
+ruwe_l140_bp07 {'DR3': (2249, True, 3), 'DR4': (2353, False, 8)}
+ruwe_l140_bp15 {'DR3': (1113, True, 1), 'DR4': (1180, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 11, 'cone_sources': 2212, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1180}
+ruwe_l180_bm07 {'DR3': (1579, True, 1), 'DR4': (1642, False, 8)}
+ruwe_l180_bm15 {'DR3': (934, True, 1), 'DR4': (947, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1552, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 947}
+ruwe_l180_bp07 {'DR3': (1558, True, 4), 'DR4': (1665, False, 8)}
+ruwe_l180_bp15 {'DR3': (914, True, 1), 'DR4': (980, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1682, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 980}
+ruwe_l220_bm07 {'DR3': (2635, True, 1), 'DR4': (2898, False, 8)}
+ruwe_l220_bm15 {'DR3': (1170, True, 1), 'DR4': (1206, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 2075, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1206}
+ruwe_l220_bp07 {'DR3': (2284, True, 1), 'DR4': (2284, False, 8)}
+ruwe_l220_bp15 {'DR3': (990, True, 1), 'DR4': (1012, True, 2)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 1639, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1012}
+ruwe_l260_bm07 {'DR3': (5507, True, 5), 'DR4': (5506, False, 8)}
+ruwe_l260_bm15 {'DR3': (1529, True, 1), 'DR4': (1600, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 2522, 'chunks': 9, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1600}
+ruwe_l260_bp07 {'DR3': (3099, True, 1), 'DR4': (3233, False, 8)}
+ruwe_l260_bp15 {'DR3': (1288, True, 1), 'DR4': (1334, True, 4)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 2303, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1334}
+ruwe_l300_bm07 {'DR3': (10203, True, 3), 'DR4': (10874, False, 8)}
+ruwe_l300_bm15 {'DR3': (2604, True, 1), 'DR4': (2749, False, 8)}
+ruwe_l300_bp07 {'DR3': (7353, True, 1), 'DR4': (7799, False, 8)}
+ruwe_l300_bp15 {'DR3': (2640, True, 2), 'DR4': (2778, False, 8)}
+ruwe_l340_bm07 {'DR3': (20802, False, 8), 'DR4': (20802, False, 8)}
+ruwe_l340_bm15 {'DR3': (5361, True, 1), 'DR4': (5584, False, 8)}
+ruwe_l340_bp07 {'DR3': (10558, False, 8), 'DR4': (10812, False, 8)}
+ruwe_l340_bp15 {'DR3': (3450, True, 1), 'DR4': (3580, False, 8)}

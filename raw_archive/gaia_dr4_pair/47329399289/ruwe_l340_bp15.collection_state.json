@@ -1,0 +1,32 @@
+{
+ "regions": {
+  "ruwe_l340_bp15": {
+   "ra": 237.881,
+   "dec": -34.6056,
+   "radius_arcmin": 8.0,
+   "tag": "ra237p881_decm34p6056_r8arcmin",
+   "group": "ruwe_cal",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 95.3,
+    "ok": true,
+    "reason": null,
+    "rows": 3450,
+    "last_attempt_seconds": 95.3,
+    "last_attempt_requests": 14
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 8,
+    "seconds": 2304.8,
+    "ok": false,
+    "reason": "not all tables answered from the archive: {'gaia_vari_summary_query_status': ['error:TimeoutError']}",
+    "rows": 3580,
+    "last_attempt_seconds": 213.7,
+    "last_attempt_requests": 22
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}

@@ -1,0 +1,32 @@
+{
+ "regions": {
+  "ruwe_l260_bm07": {
+   "ra": 121.1076,
+   "dec": -44.6143,
+   "radius_arcmin": 8.0,
+   "tag": "ra121p1076_decm44p6143_r8arcmin",
+   "group": "ruwe_cal",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 5,
+    "seconds": 860.7,
+    "ok": true,
+    "reason": null,
+    "rows": 5507,
+    "last_attempt_seconds": 153.7,
+    "last_attempt_requests": 17
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 8,
+    "seconds": 1877.0,
+    "ok": false,
+    "reason": "rows labelled ['DR3'], asked DR4",
+    "rows": 5506,
+    "last_attempt_seconds": 83.8,
+    "last_attempt_requests": 19
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}

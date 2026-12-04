@@ -1,0 +1,32 @@
+{
+ "regions": {
+  "ruwe_l020_bp07": {
+   "ra": 270.6258,
+   "dec": -8.1704,
+   "radius_arcmin": 8.0,
+   "tag": "ra270p6258_decm8p1704_r8arcmin",
+   "group": "ruwe_cal",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 8,
+    "seconds": 1944.7,
+    "ok": false,
+    "reason": "not all tables answered from the archive: {'gaia_vari_classifier_query_status': ['error:TimeoutError'], 'gaia_vari_summary_query_status': ['error:TimeoutError']}",
+    "rows": 7647,
+    "last_attempt_seconds": 223.8,
+    "last_attempt_requests": 24
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 8,
+    "seconds": 2150.1,
+    "ok": false,
+    "reason": "not all tables answered from the archive: {'gaia_ap_query_status': ['error:TimeoutError'], 'gaia_vari_classifier_query_status': ['error:TimeoutError'], 'gaia_vari_summary_query_status': ['error:TimeoutError']}",
+    "rows": 8536,
+    "last_attempt_seconds": 220.7,
+    "last_attempt_requests": 28
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}
