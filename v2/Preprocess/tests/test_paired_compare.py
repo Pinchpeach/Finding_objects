@@ -93,6 +93,7 @@ def _stored(tmp_path, region="deep_cosmos_1", tag="ra1_dec2_r6arcmin"):
         (pair / rel).mkdir(parents=True)
         _gaia(ids, rel.upper()).to_csv(pair / rel / f"gaia_dr3_{tag}.csv", index=False)
     _gaia([3], "DR4").assign(gaia_arm_b_extra=1).to_csv(pair / "dr4" / f"extras_b_rows_{tag}.csv", index=False)
+    pd.DataFrame({"source_id": [1, 2, 9], "cstar_udf_dr4arg": [0.25, -0.5, 7.0], "cstar_udf_dr3arg": [0.1, -0.6, 7.0]}).to_csv(pair / "dr4" / f"extras_cstar_udf_{tag}.csv", index=False)
     return tmp_path / "deep", tmp_path / "pair", region, tag
 
 
@@ -120,6 +121,30 @@ def test_the_arm_b_file_marks_the_added_rows_and_a_second_run_changes_nothing(tm
     assert (d / f"gaia_dr3_{tag}.csv").read_bytes() == first
     with pytest.raises(ValueError):
         P.make_variant_raw(deep, pair, region, "nope")
+
+
+def test_the_dr4_variants_carry_the_archive_c_star_from_the_probe_file_and_dr3_variants_do_not(tmp_path):
+    deep, pair, region, tag = _stored(tmp_path)
+    col = P.CSTAR_COLUMN
+    a = pd.read_csv(P.make_variant_raw(deep, pair, region, "dr4a") / f"gaia_dr3_{tag}.csv")
+    assert dict(zip(a.source_id, a[col])) == {1: 0.25, 2: -0.5}  # the DR4-argument value, matched by source_id (9 is not in the cone)
+    b = pd.read_csv(P.make_variant_raw(deep, pair, region, "dr4b") / f"gaia_dr3_{tag}.csv")
+    got = dict(zip(b.source_id, b[col]))
+    assert got[1] == 0.25 and got[2] == -0.5 and np.isnan(got[3])  # an arm-B row the probe never listed is "not measured", not 0
+    for variant in ("base", "dr3stored"):
+        d = P.make_variant_raw(deep, pair, region, variant)
+        gaia = pd.read_csv(next(d.glob("gaia_dr3_*.csv")))
+        assert col not in gaia.columns  # the DR3 files stay byte-identical to what the DR3 path always read
+
+
+def test_c_star_merge_leaves_a_file_that_already_has_the_column_and_refuses_dr3_rows():
+    have = _gaia([1, 2]).assign(**{P.CSTAR_COLUMN: [0.3, 0.4]})
+    udf = pd.DataFrame({"source_id": [1, 2], "cstar_udf_dr4arg": [9.0, 9.0]})
+    assert list(P.merge_cstar_udf(have, udf)[P.CSTAR_COLUMN]) == [0.3, 0.4]  # the collector's own value wins over the probe
+    none = P.merge_cstar_udf(_gaia([1]), None)
+    assert np.isnan(none[P.CSTAR_COLUMN].iloc[0]) and none.gaia_cstar_query_status.iloc[0] == "absent"
+    with pytest.raises(ValueError, match="DR4 rows only"):
+        P.merge_cstar_udf(_gaia([1], "DR3"), udf)
 
 
 # ------------------------------------------------------------- item 1: accuracy
@@ -265,8 +290,22 @@ def test_the_time_ratio_is_the_median_of_the_kept_attempts_and_skips_unfinished_
     s = _state([(10, 8), (20, 8), (30, 8)], [(12, 8), (20, 9), (60, 10)])
     t = P.time_ratio([s])
     assert t["regions"] == 3 and t["seconds_ratio_median"] == 1.2 and t["requests_ratio_median"] == pytest.approx(1.125)
+    assert np.isnan(t["seconds_ratio_median_with_udf"]) and t["regions_with_udf"] == 0  # no probe recorded: nothing to add
     t2 = P.time_ratio([_state([(10, 8)], [(12, 8)], ok4=False)])
     assert t2["regions"] == 0 and t2["skipped"] == 1 and np.isnan(t2["seconds_ratio_median"])
+
+
+def test_the_time_ratio_adds_the_c_star_probe_seconds_to_the_dr4_side_and_criterion_six_judges_that():
+    s = _state([(10, 8), (20, 8), (30, 8)], [(11, 8), (22, 8), (33, 8)])
+    for r, sec in zip(s["regions"].values(), (1.0, 2.0, 3.0)):
+        r["extras"] = {"cstar_udf": {"ok": True, "seconds": sec}}
+    s["regions"]["r1"]["extras"]["cstar_udf"] = {"ok": False, "seconds": 99.0}  # a failed probe is not counted
+    t = P.time_ratio([s])
+    assert t["regions_with_udf"] == 2 and t["seconds_ratio_median"] == pytest.approx(1.1)
+    assert t["seconds_ratio_median_with_udf"] == pytest.approx(np.median([(11 + 1) / 10, (33 + 3) / 30]))  # 1.2 for both
+    table = P.adoption(_acc(), _HC, {"false_dr3": 2, "false_dr4": 2}, _AX, {**_TIME, "seconds_ratio_median": 1.1, "seconds_ratio_median_with_udf": 1.25})
+    assert _status(table)["6"] == "fail"  # 1.10 alone would pass: the judged number includes the product's own cost
+    assert "1.25" in table[table.criterion.str.startswith("6")].value.iloc[0] and "alone 1.1" in table[table.criterion.str.startswith("6")].value.iloc[0]
 
 
 # ------------------------------------------------------------ the adoption table

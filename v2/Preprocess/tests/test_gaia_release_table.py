@@ -213,9 +213,26 @@ def test_stage4_never_runs_dr4_rows_through_the_dr3_c_star_coefficients():
     # DR4 has no excess factor (the collector leaves it missing): no C*, no tag
     assert s4.cstar_sigma({**src, "gaia_release": "DR4", "phot_bp_rp_excess_factor": None}) is None
     assert s4.cstar_sigma({**src, "gaia_release": "DR4", "phot_bp_rp_excess_factor": float("nan")}) is None
-    # a DR4 row that did carry a value would still not be read with DR3's coefficients (no documented DR4 ones)
-    with pytest.raises(LookupError):
-        s4.cstar_sigma({**src, "gaia_release": "DR4"})
+    # a DR4 row that did carry a raw value is not read at all: DR3's coefficients never touch it, and DR4's C* comes from its own column
+    assert s4.cstar_sigma({**src, "gaia_release": "DR4"}) is None
+
+
+def test_dr4_c_star_is_read_from_the_archive_column_and_stays_off_until_the_scatter_is_fitted(monkeypatch):
+    """PREREG ADDENDUM 2, path (a): the UDF value is C* itself; sigma_C*(G) is Eq. 18's form with DR4's own (a, b).  Off (None) while ``has_cstar`` is False."""
+    import dataclasses
+
+    s4 = _load(V2 / "Preprocess" / "04_build_evidence.py", "t_stage4_c")
+    row = {"gaia_release": "DR4", "phot_bp_rp_excess_factor_corr": 0.05, "phot_g_mean_mag": 15.0, "bp_rp": 1.0}
+    assert s4.cstar_sigma(row) is None  # the committed state before the fit: the column is delivered, the scatter is not validated
+    live = dataclasses.replace(s4.GA.ASSUMPTIONS["DR4"], has_cstar=True, cstar_scatter_coeffs=(0.01, 2.0e-11, 7.618399))  # Stage 4 loads its own copy of the table
+    monkeypatch.setitem(s4.GA.ASSUMPTIONS, "DR4", live)
+    sigma = 0.01 + 2.0e-11 * 15.0**7.618399
+    assert s4.cstar_sigma(row) == pytest.approx(0.05 / sigma)
+    assert s4.cstar_sigma({**row, "phot_bp_rp_excess_factor_corr": -0.05}) == pytest.approx(0.05 / sigma)  # the absolute value
+    for bad in (None, float("nan")):
+        assert s4.cstar_sigma({**row, "phot_bp_rp_excess_factor_corr": bad}) is None  # a missing UDF value: no C*, no tag
+    assert s4.cstar_sigma({**row, "phot_g_mean_mag": None}) is None
+    assert s4.cstar_sigma({**row, "gaia_release": "DR3"}) is None  # a DR3 row never reads the DR4 column (it has its own raw route)
 
 
 def test_dr4_check_fails_on_an_unverified_or_different_reference_epoch(capsys):

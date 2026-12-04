@@ -35,11 +35,14 @@ DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Ta
 (dsc_prior)               classes: star+binary+WD 0.998813, galaxy 0.000198,     dwarf / binary): star 0.998813, galaxy 0.000198, quasar
                           quasar 0.000989                                        0.000989 (the numbers equal DR3's coarse ones; a different
                                                                                  DR4 table must change this entry, not Stage 4)
-C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     NOT AVAILABLE: phot_bp_rp_excess_factor is in no DR4 table
-                                                                                 and no DR4 coefficients are documented (``has_cstar`` False)
+C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     phot_bp_rp_excess_factor is in no DR4 table.  The archive UDF
+                                                                                 GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(..., 'DR4') returns C* itself with DR4
+                                                                                 coefficients (``cstar_column``); sigma_C*(G) is Eq. 18's form refitted on
+                                                                                 isolated stars (``cstar_scatter_coeffs``, PREREG ADDENDUM 2).  ``has_cstar``
+                                                                                 is False until that fit is committed
 ========================  =====================================================  ==========================================================
 
-What a missing C* does (DR4), written down because several rules read it:
+What a missing C* does (DR4 while ``has_cstar`` is False, and any row whose UDF value is missing), written down because several rules read it:
 * Stage 4 ``cstar_sigma`` is None, so no ``cstar_sigma`` tag; Stage 5 ``_point_like`` then keeps "not measured: keep the old behaviour" (point-like),
   i.e. the protection against spurious proper motions of extended sources is only as good as the rest of the evidence (fidelity is also absent);
 * ``Classifier.axes.physical.hot_subdwarf_evidence`` needs |C*| < 0.6 and returns None (no hot-subdwarf evidence from Gaia);
@@ -64,8 +67,13 @@ class GaiaAssumptions:
     density_reference_deg2: float
     # DR4: the column that carries the per-source parallax bias (subtract it).  None: the constant ``parallax_offset_mas`` is added (DR3).
     parallax_bias_column: str | None = None
-    # False where the release has no BP/RP excess factor column and no documented coefficients (DR4)
+    # False where C* is not usable on this release: no excess factor column and no validated scatter (DR4 until ``cstar_scatter_coeffs`` is set)
     has_cstar: bool = True
+    # DR4: the column that already holds the corrected excess C* (the archive UDF's output); the DR3 route (raw excess factor minus the Riello+2021 locus) is not used then.  None: DR3 route.
+    cstar_column: str | None = None
+    # (a, b, c) of sigma_C*(G) = a + b G^c.  DR3: Riello+2021 Eq. 18.  DR4: the same form with c kept and (a, b) refitted on isolated stars of the calibration cones (PREREG ADDENDUM 2);
+    # None until that fit exists.
+    cstar_scatter_coeffs: tuple | None = (0.0059898, 8.817481e-12, 7.618399)
     # names of the constants above that are carried over from DR3 without validation on this release
     unvalidated: tuple = ()
     # the class prior DSC divides out of its published posterior (DSC-001); coarse classes STAR (every stellar class of the release) / GALAXY / QSO
@@ -99,10 +107,11 @@ class GaiaAssumptions:
         return 1.057572 + 0.140537 * x
 
     def cstar_scatter(self, g):
-        """Riello+2021 Eq. 18: 1-sigma scatter of C* for well-behaved isolated sources."""
-        if not self.has_cstar or self.release != "DR3":
+        """1-sigma scatter of C* for well-behaved isolated sources: Riello+2021 Eq. 18 (DR3), or the DR4 refit of the same form (``cstar_scatter_coeffs``)."""
+        if not self.has_cstar or self.cstar_scatter_coeffs is None:
             raise LookupError(f"no C* scatter for Gaia {self.release}")
-        return 0.0059898 + 8.817481e-12 * g**7.618399
+        a, b, c = self.cstar_scatter_coeffs
+        return a + b * g**c
 
 
 ASSUMPTIONS = {
@@ -124,7 +133,9 @@ ASSUMPTIONS = {
         ruwe_binary=1.4,
         density_reference_deg2=5.0e3,
         parallax_bias_column="tentative_parallax_bias",
-        has_cstar=False,
+        has_cstar=False,  # until the DR4 scatter is refitted (ADDENDUM 2); cstar_column says where C* comes from once it is
+        cstar_column="phot_bp_rp_excess_factor_corr",
+        cstar_scatter_coeffs=None,
         dsc_prior=(("STAR", 0.998813), ("GALAXY", 0.000198), ("QSO", 0.000989)),  # Table 16.11 (documentation 2026-12-03)
         unvalidated=("parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"),
     ),

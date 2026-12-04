@@ -453,7 +453,7 @@ def _leading_int(v):
 def _dr4_finish(df: pd.DataFrame) -> pd.DataFrame:
     """What DR4 rows get so that everything downstream still finds the DR3 names (LITERATURE_GAIA_DR4_2026-12-03.md section 9; nothing is invented, absent is missing):
     * ``bp_g`` / ``g_rp`` are computed from the mean magnitudes (DR3 stored the same differences; DR4 keeps them only in ``all_source_photometry``);
-    * ``phot_bp_rp_excess_factor`` does not exist in DR4: missing, so no C* (``gaia_assumptions.cstar_available``);
+    * ``phot_bp_rp_excess_factor`` does not exist in DR4: missing; C* arrives as ``phot_bp_rp_excess_factor_corr`` (the archive UDF, product ``cstar``, ADDENDUM 2 path (a)) and is read from there;
     * the DSC white-dwarf and binary-star probabilities do not exist (DR4 has three classes): missing;
     * GSP-Spec: the archive columns are the CALIBRATED values (``gspspec_calibrated`` = 1: the DR3 polynomials of ``Classifier.subclass`` must not be applied again) and the DR4
       flag layout (documentation Table 16.14) has not been read, so ``gspspec_*_ok`` = 0: the parameters are kept but not used until that table is implemented;

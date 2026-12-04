@@ -32,9 +32,26 @@ def test_the_record_is_the_archives_gaiadr4_metadata_of_the_release_day():
 def test_every_column_the_dr4_map_asks_exists_in_its_table():
     for key, prod in DR4.products.items():
         have = {c["name"] for c in LIVE[prod.table]}
-        assert not [c for c in prod.columns if c not in have], (key, prod.table)
+        assert not [c for c in prod.columns if "(" not in c and c not in have], (key, prod.table)  # a computed column (the C* UDF) is checked by its own test
         assert "source_id" in have
     assert {c["name"] for c in LIVE["vari_classifier_result"]} >= {"classifier_name"}  # the 'Ovr' condition names a real column
+
+
+def test_the_dr4_c_star_product_is_the_archive_udf_of_gaia_source_columns_delivered_under_one_collector_name():
+    prod = DR4.products["cstar"]
+    assert prod.table == "gaia_source" and prod.out_columns() == ("phot_bp_rp_excess_factor_corr",) and prod.status_column == "gaia_cstar_query_status"
+    (expr,) = prod.columns
+    assert expr == gr.CSTAR_UDF_DR4 and expr.startswith("GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(") and expr.endswith(", 'DR4')")
+    have = {c["name"] for c in LIVE["gaia_source"]}
+    assert {"phot_g_mean_flux", "phot_bp_mean_flux", "phot_rp_mean_flux", "bp_rp"} <= have  # the UDF's inputs are columns of the table it is selected from
+    assert "cstar" not in gr.RELEASES["DR3"].products and "phot_bp_rp_excess_factor" not in DR4.products["source"].columns  # DR3's map is untouched
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("t_collect_pair_for_udf", V2 / "benchmark" / "gaia_dr4" / "collect_gaia_pair.py")
+    C = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(V2 / "benchmark"))
+    spec.loader.exec_module(C)
+    assert C.CSTAR_UDF.format(rel="DR4") == expr  # the probe the decision was taken on is this expression
 
 
 def test_dr4_delivers_every_dr3_name_except_the_documented_absences():
@@ -181,6 +198,8 @@ def test_the_dr4_entry_changes_what_the_documentation_changes_and_names_what_it_
     d = GA.for_release("DR3")
     assert a.parallax_bias_column == "tentative_parallax_bias" and d.parallax_bias_column is None
     assert a.has_cstar is False and d.has_cstar is True
+    assert a.cstar_column == "phot_bp_rp_excess_factor_corr" and d.cstar_column is None  # DR4 delivers C* itself; DR3 has the raw route
+    assert a.cstar_scatter_coeffs is None and d.cstar_scatter_coeffs == (0.0059898, 8.817481e-12, 7.618399)  # until the DR4 fit is committed
     assert (a.ext_max_parallax_error_mas, a.crf_error_scale, a.ruwe_binary, a.density_reference_deg2) == (0.3, 1.1, 1.4, 5000.0)  # carried over
     assert set(a.unvalidated) == {"parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"}
     assert d.unvalidated == ()  # DR3's numbers are the validated ones

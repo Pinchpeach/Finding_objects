@@ -220,3 +220,92 @@ def test_candidate_d_is_unavailable_and_not_eligible_without_the_astrometry_orig
     t = D.ruwe_candidates(dr3, dr4.drop(columns="astrometry_origin"), nss).set_index("candidate")
     assert bool(t.loc["d", "available"]) is False and bool(t.loc["d", "eligible"]) is False
     assert t.loc[["a", "b", "c"], "available"].all()
+
+
+# ------------------------------------------------------------ C* scatter refit (path a, PREREG ADDENDUM 2)
+def _cone(a=0.006, b=9e-12, n_per_bin=60, seed=3, offset=0.0, extra=None):
+    """One synthetic cone: stars on a wide grid (so none is within 5 arcsec of another) whose C* scatters as a + b G^7.618399."""
+    rng = np.random.default_rng(seed)
+    g = np.repeat(np.arange(11.25, 20.5, 0.5), n_per_bin)
+    n = len(g)
+    side = int(np.ceil(np.sqrt(n)))
+    ra = 150.0 + (np.arange(n) % side) * 0.003  # 10.8 arcsec apart
+    dec = 2.0 + (np.arange(n) // side) * 0.003
+    sig = a + b * g**D.SCATTER_EXPONENT
+    df = pd.DataFrame({"source_id": np.arange(n), "ra": ra, "dec": dec, "phot_g_mean_mag": g, "ruwe": 1.0, "astrometry_origin": "all_source_astrometry",
+                       "cstar_udf_dr4arg": offset + rng.normal(0.0, sig)})
+    return df if extra is None else pd.concat([df, extra], ignore_index=True)
+
+
+def test_the_scatter_refit_recovers_the_coefficients_of_the_form_it_was_generated_with():
+    stars = D.scatter_sample([_cone(seed=1), _cone(seed=2)])
+    res = D.fit_scatter(D.scatter_bins(stars))
+    assert res["accepted"] is True and res["n_bins_counted"] == 19
+    assert res["a"] == pytest.approx(0.006, rel=0.15) and res["b"] == pytest.approx(9e-12, rel=0.15)
+    assert res["weighted_rms_relative_residual"] < 0.1 and res["exponent"] == D.SCATTER_EXPONENT
+
+
+def test_neighbours_within_five_arcsec_blends_and_binaries_are_not_in_the_sample():
+    base = _cone(n_per_bin=20)
+    n0 = len(base)
+    pair = base.iloc[[0, 1]].copy()  # a companion 2 arcsec from source 0 and from source 1 (the originals are no longer isolated)
+    pair["source_id"] += 10_000
+    pair["dec"] += 2.0 / 3600
+    blend = base.iloc[[5]].copy().assign(source_id=20_000, ruwe=2.5, ra=151.5, dec=3.5)  # alone on the sky but RUWE > 1.4
+    nss = base.iloc[[6]].copy().assign(source_id=30_000, ruwe=np.nan, astrometry_origin="nss_two_body_orbit", ra=152.5, dec=3.5)
+    nan_ruwe = base.iloc[[7]].copy().assign(source_id=40_000, ruwe=np.nan, ra=153.5, dec=3.5)  # a 2-parameter solution: kept, it has no RUWE to fail
+    kept = D.scatter_sample([pd.concat([base, pair, blend, nss, nan_ruwe], ignore_index=True)])
+    assert len(kept) == n0 - 2 + 1  # minus the two with a companion, plus the one without a RUWE; the companions, the RUWE > 1.4 source and the NSS source are out
+
+
+def test_a_cone_is_judged_on_its_own_sky_and_rows_without_a_finite_value_are_dropped():
+    a = _cone(n_per_bin=10, seed=4)
+    b = a.copy()
+    b["cstar_udf_dr4arg"] = np.nan  # the probe returned nothing for this cone
+    b.loc[0, "cstar_udf_dr4arg"] = 0.1
+    assert len(D.scatter_sample([a, b])) == len(a) + 1
+
+
+def test_the_refit_is_refused_with_too_few_bins_or_without_a_bright_and_a_faint_end_and_says_why():
+    few = D.scatter_bins(D.scatter_sample([_cone(n_per_bin=10)]))  # 10 stars per bin: no bin counts
+    r = D.fit_scatter(few)
+    assert r["accepted"] is False and "a" not in r and "bins" in r["reason"]
+    cone = _cone(n_per_bin=60)
+    faint_only = cone[cone.phot_g_mean_mag >= 15.0]
+    r = D.fit_scatter(D.scatter_bins(D.scatter_sample([faint_only])))
+    assert r["accepted"] is False and "stays off" in r["reason"] and r["n_bins_counted"] >= D.SCATTER_MIN_BINS
+    bright_only = cone[cone.phot_g_mean_mag < 17.0]
+    assert D.fit_scatter(D.scatter_bins(D.scatter_sample([bright_only])))["accepted"] is False
+
+
+def test_a_scatter_that_the_form_cannot_follow_is_rejected_and_the_centring_is_reported_not_judged():
+    cone = _cone(n_per_bin=80, seed=5)
+    g = cone.phot_g_mean_mag.to_numpy()
+    rng = np.random.default_rng(6)
+    cone["cstar_udf_dr4arg"] = rng.normal(0.0, np.where(g < 16, 0.05, 0.004))  # bright stars noisier than faint ones: the opposite of the form
+    r = D.fit_scatter(D.scatter_bins(D.scatter_sample([cone])))
+    assert r["accepted"] is False and r["weighted_rms_relative_residual"] > D.SCATTER_MAX_RMS and "stays off" in r["reason"]
+    shifted = D.fit_scatter(D.scatter_bins(D.scatter_sample([_cone(n_per_bin=80, offset=0.05, seed=7)])))
+    assert shifted["accepted"] is True and shifted["median_over_sigma_max"] > 1.0  # an offset C* is reported, the rule does not reject on it
+
+
+def test_the_scatter_command_reads_the_dr4_file_and_the_probe_file_and_writes_the_coefficients_and_run_info(tmp_path, monkeypatch):
+    pair = tmp_path / "pair"
+    names = []
+    for i in range(2):
+        cone = _cone(seed=10 + i)
+        name = f"cone{i}"
+        names.append(name)
+        d = pair / name / "dr4"
+        d.mkdir(parents=True)
+        cone.drop(columns="cstar_udf_dr4arg").to_csv(d / "gaia_dr3_ra150_dec2_r8arcmin.csv", index=False)
+        cone[["source_id", "cstar_udf_dr4arg"]].assign(cstar_udf_dr3arg=0.0).to_csv(d / "extras_cstar_udf_ra150_dec2_r8arcmin.csv", index=False)
+    (pair / "nofile" / "dr4").mkdir(parents=True)
+    regions = tmp_path / "regions.csv"
+    pd.DataFrame({"name": names + ["nofile"]}).to_csv(regions, index=False)
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["decide_dr4_gaia.py", "cstar-scatter", "--pair", str(pair), "--regions", str(regions), "--out", str(out)])
+    assert D.main() == 0
+    res = json.loads((out / "cstar_scatter.json").read_text())
+    assert res["accepted"] is True and res["regions"]["dropped"] == {"nofile": "missing dr4+cstar_udf"} and res["regions"]["used"] == names
+    assert (out / "cstar_scatter_bins.csv").exists() and (out / "run_info.json").exists()

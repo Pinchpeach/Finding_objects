@@ -225,3 +225,39 @@ v3.5 통과대역 보정은 DR4 경로에서 수집 시 한 번 적용된다(소
 **원인(시간 초과가 아니다):** ESA가 NSS 표의 `original_solution_types` 열을 VOTable에 `arraysize="50x*"`로 적는데 astropy가 읽지 못한다(`E01: Invalid size specifier '50x' for a char field (in field 'original_solution_types')`). `SELECT n.*`가 이 열을 포함해 매 요청이 파싱에서 실패했고, 수집기의 재시도가 50 s 예산을 다 쓰고 끝나서 시간 초과로 보였다. `TAP_SCHEMA.columns`로 확인: 이 표는 114열이고 `arraysize`에 `x`가 든 열은 이것 하나다.
 **수정(코드만, 문턱·표본·판정은 그대로):** (1) `TAP_SCHEMA.columns`에서 열 목록을 읽어 `arraysize`에 `x`가 든 열만 빼고(`nss_columns`, 프로세스당 한 번), (2) 원뿔의 `source_id`를 `all_source_astrometry`에서 먼저 받아 (3) `nss_two_body_orbit`를 `source_id IN (…)`(300개씩)로 조회한다. 이전의 JOIN 형태는 실패의 원인이 아니었지만 열쇠 조회가 표 전체를 훑을 수 없는 형태라 바꿨다. 뺀 열은 추가 질의 기록(`excluded_columns`)에 남는다. 같은 원뿔(pair, 6′)로 실제 확인: 25.5 s, 원뿔 천체 291개 중 NSS 해 3개, 113열. **이 값은 RUWE 결정 자료가 아니다**(pair 목록; 후보별 재현율은 계산하지 않았다).
 **영향:** RUWE 선택 자료는 `ruwe_cal`의 NSS 양성인데 이 수정 없이는 36개 원뿔 모두 양성 0개가 되어 "결론 없음·(a) 유지"가 됐을 것이다. 그래서 `ruwe_cal` 실행은 취소하고 이 커밋으로 다시 돌린다. pair 목록의 NSS는 정보용이라(기준 1–6에 안 쓰임) 이미 도는 pair 실행은 그대로 두고, 필요하면 `--extras nss_two_body_orbit`로 나중에 따로 채운다. 시험 4개(열쇠 조회·뺀 열·청크·한 번만 묻기·빈 원뿔·source_id 없는 기록).
+
+---
+
+# ADDENDUM 2 (2026-12-04): C* 경로 (a)와 그 배선 — **`ruwe_cal`의 DR4 행을 읽기 전, 분류 전에 푸시** (RUWE 선택은 ADDENDUM 2b에서)
+
+평가 세션 순서("수집 → RUWE·C* 경로 결정과 ADDENDUM 2 → paired_compare.py → 채점 → 판정표")의 앞 절반이다. C* 경로는 pair 목록의 UDF 탐침으로 정해졌고(A1.3이 허용: 한 함수의 두 인자 비교라 정답과 무관), RUWE 선택과 σ_C* 재맞춤은 `ruwe_cal` 자료가 와야 해서 **ADDENDUM 2b**로 나눈다. 2b는 이 항목의 규칙대로 계산한 숫자만 적고, 규칙은 여기서 고정한다.
+
+## A2.1 C* 경로 결정: **경로 (a)** (§7.3, A1.9의 규칙 그대로)
+* **자료:** `v2_gaia_dr4_pair` 실행 47299708065, pair 29개 영역의 `extras_cstar_udf_*.csv`(영역 29/29 성공). 같은 입력(`phot_g/bp/rp_mean_flux`, `bp_rp`)에 UDF `GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR`를 `'DR4'`와 `'DR3'` 인자로 평가한 값. 도구 `decide_dr4_gaia.py cstar`(커밋 `767cc57`, 규칙 고정은 A1.9), 출력 `cstar_path_a.json`(run_info의 커밋 `257cdca`, dirty=false).
+* **결과(규칙: 둘 다 유한한 행 중 1e-6보다 다른 비율 > 1 %):** 둘 다 유한한 행 **3,673개**, 다른 행의 비율 **1.0000**, 차이의 중앙값 0.1128, 최댓값 0.1939. → **경로 (a)** (UDF가 DR4 계수를 가진다). 규칙의 문턱(1 %)을 100배 넘겨 넘었으므로 문턱 해석이 결과를 좌우하지 않는다.
+* **같은 값으로 본 성질(탐색, 결정에 안 쓰임; 숫자는 위 3,673행에서 다시 계산할 수 있다):** `DR4 인자 − DR3 인자`는 99.97 %의 행에서 음수이고 중앙값 −0.113이며 색에 따라 커진다(BP−RP 중앙값 구간별: < 0.5에서 −0.079, 0.5–1.5에서 −0.090, 1.5–2.5에서 −0.125, ≥ 2.5에서 −0.162; 상관 −0.91). 차이를 색의 3차 다항식으로 맞추면 잔차의 표준편차 0.0017이지만 최대 0.044가 남는다. **닫힌 식으로 DR3 값을 옮겨 쓰면 정확하지 않으므로 UDF 값을 그대로 쓴다**(대안 "DR3 다항식에 색의 함수를 더하기"는 이 잔차 때문에 버렸다).
+* **버린 경로:** (b) 플럭스에서 `C = (I_BP + I_RP)/I_G`를 BP−RP의 함수로 다시 맞추는 방법은 (a)가 성립해서 필요 없다. (c) C* 규칙 끄기는 DR4에서 점원성 판정(`_point_like`)의 보호가 약해지는 쪽이라(`gaia_assumptions.py` 주석: 확장원의 가짜 고유운동에 대한 보호가 다른 근거만큼만 남는다) 기준선으로만 쓴다.
+
+## A2.2 배선: 한 값이 어디서 어디로 가는가 (코드; 문턱·표본·판정은 바뀌지 않음)
+DR4에는 원자료 `phot_bp_rp_excess_factor` 열이 없어서 DR3 경로(원자료 → `corrected_excess_factor` → σ로 나눔)를 쓸 수 없다. 그래서 **C* 자체를 수집한다:**
+1. **수집기:** `Get_data/gaia_release.py`에 DR4 선택 제품 `cstar`(기본 `gaia_source`, 표현식 = 같은 UDF에 `'DR4'` 인자)를 더해 `phot_bp_rp_excess_factor_corr` 열로 이름을 바꿔 둔다. 선택 제품이라 실패해도 이 열만 잃는다(`gaia_cstar_query_status`). 추가 비용은 한 질의(탐침에서 영역당 6–8 s).
+2. **`gaia_assumptions.py`:** DR4 항목에 `cstar_column`(수집한 C* 열 이름)과 `cstar_scatter_coeffs`(σ_C*(G)의 `a + b·G^c`; DR3는 Riello 식 18 `0.0059898, 8.817481e-12, 7.618399`, DR4는 **ADDENDUM 2b가 `ruwe_cal`에서 맞춘 값으로 채울 때까지 None**). `has_cstar`는 계수가 채워지기 전까지 False라서 ADDENDUM 2b 전의 DR4는 지금처럼 C* 규칙이 꺼진 상태다.
+3. **Stage 4 `cstar_sigma`:** 릴리스에 `cstar_column`이 있으면 `|C*| / σ_C*(G)`를 그 열로 계산(열이 없거나 `has_cstar` False면 `None` = 점원성 검사 통과로 간주하는 기존 규칙). 없으면 DR3의 원자료 경로 그대로.
+4. **물리 축 `hot_subdwarf_evidence`:** DR4 행은 이 열의 C*를 쓰고 DR3 행은 `corrected_excess_factor`를 쓴다(`|C*| < 0.6` 조건은 그대로).
+5. **`branches/star.py`의 `max_cstar_sigma` 문(비기본)과 앱 `object_colour.py`의 C* 문은 DR4에서 계속 기권한다**(각각 기본이 꺼져 있고, 이번 3.0.0이 켜지 않는다).
+**DR3 경로가 바뀌지 않음:** 위 1–4는 모두 릴리스 열이 DR4일 때만 들어가고 DR3 행은 이전 코드 경로를 그대로 지난다. 시험: `test_gaia_release_table.py`(C* 열이 있으면 읽고 계수가 없으면 꺼짐), `test_gaia_dr4.py`(제품의 표현식·열 이름·선택 제품), `test_physical_axis.py`, `test_gaia_release_table.py::test_stage4_never_runs_dr4_rows_through_the_dr3_c_star_coefficients`; 실제 자료 확인(깊은 COSMOS 9번 영역의 산출물 SHA-256 전·후 비교)은 이 커밋의 보고서에 적는다.
+
+## A2.3 σ_C*의 DR4 값: **`ruwe_cal`에서만, 이 규칙으로** (§7.3 (a)의 "산포를 다시 맞춘다"의 세부, A1.9가 미룬 것)
+**A1.9의 "알려진 한계"(ruwe_cal 수집물에 C* UDF 값이 없어 플럭스만으로 재맞춰야 한다)는 이 항목이 대체한다:** 경로 (a)가 성립해 UDF 값 자체가 C*이므로, `ruwe_cal`의 추가 수집에도 같은 UDF 탐침(`cstar_udf`)을 넣었다(워크플로 `v2_gaia_dr4_pair.yml`의 `ruwe_cal` extras = `nss_two_body_orbit,cstar_udf`). 이 변경은 수집 범위만 넓히고 판정에 쓰이는 어떤 문턱도 바꾸지 않는다(A1.8이 허용하는 수집 범위).
+**규칙(코드: `decide_dr4_gaia.py cstar-scatter`, 합성 자료 시험 6개로 고정; `ruwe_cal`의 DR4 행을 읽기 전에 푸시):**
+* **형식:** `σ(G) = a + b·G^7.618399` (DR3 식 18과 같은 모양; 지수는 고정). 이유: 반 등급 구간 19개로 세 모수를 따로 뽑으면 모양이 느슨해지고, DR4가 바꿀 수 있는 것은 밝은 쪽 바닥(`a`)과 어두운 쪽 상승(`b`)이라고 보았다. 대안 "지수까지 자유"는 구간이 적어 버렸다.
+* **표본:** `regions_ruwe_cal.csv`의 36개 원뿔만(A1.3; 분류되는 pair 29개는 쓰지 않음). 각 원뿔의 DR4 `gaia_source` 행(팔 A) 중 UDF 값(`'DR4'` 인자)과 `phot_g_mean_mag`가 유한한 것. **고립** = 같은 원뿔 안에 5″ 이내의 다른 천체가 없음. **깨끗함** = RUWE가 있으면 ≤ 1.4, `astrometry_origin`이 `nss_`로 시작하지 않음. 색 제한은 두지 않는다(σ_C*는 모든 색에 적용되고 UDF가 모든 색을 다룬다).
+* **구간:** G 11–20.5를 0.5등급으로 나눈다. 별이 15개 이상인 구간만 센다. 구간의 σ는 `1.4826 × MAD`(구간 중앙값 기준; C*가 찾으려는 혼합·확장원을 견디는 강건한 산포), 가중치는 표준오차 `σ/√(2(N−1))`의 역수.
+* **맞춤:** 비음수 가중 최소제곱으로 (a, b). **채택 조건:** 센 구간 ≥ 8, 그중 G 14 미만 하나·G ≥ 18 하나 이상, 그리고 `σ_구간/σ_맞춤 − 1`의 가중 rms ≤ 0.25. 하나라도 어기면 계수를 쓰지 않고 **DR4의 C*는 꺼진 채(경로 (c))**이며, 이유를 보고한다. 구간별 C* 중앙값(영점)은 보고하되 판정에는 쓰지 않는다.
+* **왜 이 모양인가(설계 이유):** 임계(`CSTAR_MAX_SIGMA=5`)는 DR3 σ 척도에서 정해졌으므로 DR4 C*를 DR3 σ로 나누면 같은 5가 다른 뜻이 된다. DR4 σ를 다시 재는 것이 척도를 맞추는 가장 작은 변화(임계를 건드리지 않음)다. 맞춤이 안 되면 틀린 σ로 판정하느니 규칙을 끄는 쪽이 안전하다(끄는 것의 비용은 A2.1의 (c) 설명).
+
+## A2.4 (다) 6번(수집 시간)의 판정 값
+UDF `cstar` 제품이 DR4 수집에 질의 하나를 더하므로, pair 실행의 "DR4 본 질의 시간"(`last_attempt_seconds`)만으로는 DR4의 실제 비용을 과소평가한다. **판정에 쓰는 값은 `(DR4 본 질의 초 + 같은 영역의 `cstar_udf` 탐침 초) / DR3 본 질의 초`의 영역별 비율의 중앙값**이고, DR4 본 질의만의 값도 같은 줄에 나란히 적는다(`paired_compare.time_ratio`, 시험 추가). 탐침이 실패한 영역은 이 중앙값에서 빠지고 계산에 든 영역 수(`regions_with_udf`)를 같은 줄에 적는다. 이 값 ≤ 1.20이 기준 6이다.
+
+## A2.5 `paired_compare.py` 변경: 변형 파일에 C*를 넣는 방법
+`dr4a`·`dr4b` 변형의 Gaia 파일은 pair 실행 때 수집기에 `cstar` 제품이 없었으므로 `phot_bp_rp_excess_factor_corr` 열이 비어 있다. 같은 영역·같은 날의 `extras_cstar_udf_*.csv`의 `cstar_udf_dr4arg`를 `source_id`로 합쳐 넣는다(`merge_cstar_udf`): 수집기가 이미 이 열을 채웠으면 건드리지 않고, 탐침에 없는 천체(팔 B의 추가 행)는 결측으로 둔다(결측 C*는 파이프라인이 "측정 안 됨"으로 읽는다). 이 합침은 새 수집기가 낼 파일과 같은 열을 만드는 것이라 (나)의 변형 정의를 바꾸지 않는다. `base`·`dr3stored`에는 이 열이 없다(DR3 경로는 이전과 같은 파일).

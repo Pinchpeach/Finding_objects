@@ -182,8 +182,13 @@ DR4_SOURCE = [c for c in SOURCE if c not in ("bp_g", "g_rp", "phot_bp_rp_excess_
 # "G_RP,true = G_RP,archive" (ESA Gaia DR4 documentation, photometry chapter "Gaia DR4 passbands" and CU5 external calibration, Table 5.2; read 2026-12-03,
 # LITERATURE_GAIA_DR4_2026-12-03.md section 4).  bp_rp = BP - RP therefore moves by the BP offset.  Integrated fluxes in e-/s are unaffected ("require no correction").
 DR4_PASSBAND_OFFSETS = (("phot_g_mean_mag", 0.0036), ("phot_bp_mean_mag", 0.0060), ("bp_rp", 0.0060))
+# DR4 has no ``phot_bp_rp_excess_factor`` column in any table.  The archive's UDF ``GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(g_flux, bp_flux, rp_flux, bp_rp, data_release)`` returns the corrected
+# excess C* itself; with 'DR4' it holds DR4 coefficients (PREREG_DR4_PAIRED ADDENDUM 2: 3,673 probe rows, every one differs from the 'DR3' output, median 0.113).  It is delivered as the
+# collector column ``phot_bp_rp_excess_factor_corr`` by a product of its own, so that a failing UDF costs only this column (status ``gaia_cstar_query_status``), never the base astrometry.
+CSTAR_UDF_DR4 = "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(phot_g_mean_flux, phot_bp_mean_flux, phot_rp_mean_flux, bp_rp, 'DR4')"
 DR4_PRODUCTS = {
     "source": Product("gaia_source", tuple(DR4_SOURCE)),
+    "cstar": Product("gaia_source", (CSTAR_UDF_DR4,), "gaia_cstar_query_status", rename=((CSTAR_UDF_DR4, "phot_bp_rp_excess_factor_corr"),)),
     # DSC (3 classes) and the joint label; the Combmod probabilities are the ones DR3 stored under the same names
     "ap_class": Product(
         "ap_class",

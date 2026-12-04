@@ -112,6 +112,28 @@ def stored_raw_dir(deep: Path, region: str) -> Path:
     return d[0]
 
 
+CSTAR_COLUMN = "phot_bp_rp_excess_factor_corr"
+
+
+def merge_cstar_udf(arm_a: pd.DataFrame, udf: pd.DataFrame | None) -> pd.DataFrame:
+    """The collector's DR4 column ``phot_bp_rp_excess_factor_corr`` (``gaia_release.DR4_PRODUCTS['cstar']``: the archive UDF with argument 'DR4') for a pair file collected before that product
+    was part of the collector: the probe file's ``cstar_udf_dr4arg`` by ``source_id`` (the same expression on the same archive day).  A file that already carries the column is left alone;
+    a source the probe does not list stays missing (the pipeline reads a missing C* as 'not measured').  DR3 rows are refused: the column belongs to DR4."""
+    a = arm_a.copy()
+    if CSTAR_COLUMN in a.columns and pd.to_numeric(a[CSTAR_COLUMN], errors="coerce").notna().any():
+        return a
+    if set(a["gaia_release"].astype(str)) != {"DR4"}:
+        raise ValueError("the C* UDF column is merged into DR4 rows only")
+    if udf is None or udf.empty:
+        a[CSTAR_COLUMN] = np.nan
+        a["gaia_cstar_query_status"] = "absent"
+        return a
+    m = udf[["source_id", "cstar_udf_dr4arg"]].drop_duplicates("source_id").rename(columns={"cstar_udf_dr4arg": CSTAR_COLUMN})
+    a = a.drop(columns=[CSTAR_COLUMN], errors="ignore").merge(m, on="source_id", how="left")
+    a["gaia_cstar_query_status"] = "probe"
+    return a
+
+
 def make_variant_raw(deep: Path, pair: Path, region: str, variant: str) -> Path:
     """``DEEP/variant_raw/<variant>/<region>/<tag>/`` with every stored file linked and the Gaia file replaced by the variant's.  ``dr3stored`` is the stored folder itself."""
     src = stored_raw_dir(deep, region)
@@ -128,12 +150,15 @@ def make_variant_raw(deep: Path, pair: Path, region: str, variant: str) -> Path:
         target.unlink()
     if variant == "base":
         df = pd.read_csv(_gaia_file(pair / region / "dr3"), low_memory=False)
-    elif variant == "dr4a":
-        df = pd.read_csv(_gaia_file(pair / region / "dr4"), low_memory=False)
-    elif variant == "dr4b":
+    elif variant in ("dr4a", "dr4b"):
         a = pd.read_csv(_gaia_file(pair / region / "dr4"), low_memory=False)
-        ex = sorted((pair / region / "dr4").glob("extras_b_rows_*.csv"))
-        df = build_arm_b(a, pd.read_csv(ex[0], low_memory=False) if ex else None)
+        u = sorted((pair / region / "dr4").glob("extras_cstar_udf_*.csv"))
+        a = merge_cstar_udf(a, pd.read_csv(u[0], low_memory=False) if u else None)  # the C* of path (a), PREREG ADDENDUM 2
+        if variant == "dr4a":
+            df = a
+        else:
+            ex = sorted((pair / region / "dr4").glob("extras_b_rows_*.csv"))
+            df = build_arm_b(a, pd.read_csv(ex[0], low_memory=False) if ex else None)
     else:
         raise ValueError(f"unknown variant {variant!r}")
     df.to_csv(target, index=False)
@@ -414,7 +439,7 @@ def control_caveats(pair: pd.DataFrame, control: pd.DataFrame, col: str = "diff_
 def time_ratio(states: list[dict]) -> dict:
     """Per region (DR4 seconds)/(DR3 seconds) of the kept attempts of ``collect_gaia_pair.py`` (retry waits are not in them), their median, and the median ratio of the requests.
     A region where either release did not finish ``ok`` is left out and counted."""
-    sec, req, skipped = [], [], 0
+    sec, req, with_udf, skipped = [], [], [], 0
     for st in states:
         for name, r in st.get("regions", {}).items():
             d3, d4 = r.get("DR3", {}), r.get("DR4", {})
@@ -424,8 +449,12 @@ def time_ratio(states: list[dict]) -> dict:
             sec.append(d4["last_attempt_seconds"] / d3["last_attempt_seconds"])
             if d3.get("last_attempt_requests"):
                 req.append(d4["last_attempt_requests"] / d3["last_attempt_requests"])
-    return {"regions": len(sec), "skipped": skipped, "seconds_ratio_median": round(float(np.median(sec)), 3) if sec else float("nan"),
-            "requests_ratio_median": round(float(np.median(req)), 3) if req else float("nan")}
+            udf = (r.get("extras") or {}).get("cstar_udf") or {}
+            if udf.get("ok") and udf.get("seconds") is not None:  # the UDF probe stands for the DR4 'cstar' product the collector now adds to every DR4 collection
+                with_udf.append((d4["last_attempt_seconds"] + float(udf["seconds"])) / d3["last_attempt_seconds"])
+    med = lambda v: round(float(np.median(v)), 3) if v else float("nan")  # noqa: E731
+    return {"regions": len(sec), "skipped": skipped, "seconds_ratio_median": med(sec), "requests_ratio_median": med(req),
+            "seconds_ratio_median_with_udf": med(with_udf), "regions_with_udf": len(with_udf)}
 
 
 # --------------------------------------------------------- the adoption table
@@ -470,9 +499,11 @@ def adoption(acc: pd.DataFrame, hc: dict, trig: dict | None, axes: pd.DataFrame,
     rows[-1]["value"] += small_txt
     if nss_note:  # the DR4-only non-single-star mark (A1.11): labels it makes appear are counted apart, as "new", never as a loss
         rows[-1]["value"] += " | " + nss_note
-    t = timing.get("seconds_ratio_median", float("nan"))
+    t_plain = timing.get("seconds_ratio_median", float("nan"))
+    t_udf = timing.get("seconds_ratio_median_with_udf", float("nan"))
+    t = t_udf if t_udf == t_udf else t_plain  # the judged number is the production cost: the DR4 answer plus the C* product the collector adds (the probe's seconds)
     rows.append({"criterion": "6 collection time", "status": "pass" if t <= LOCK["time_ratio"] else "fail",
-                 "value": f"seconds ratio median {t}; requests ratio median {timing.get('requests_ratio_median')}; regions {timing.get('regions')} (skipped {timing.get('skipped')})",
+                 "value": f"seconds ratio median {t} (DR4 + C* UDF product; DR4 base alone {t_plain}); requests ratio median {timing.get('requests_ratio_median')}; regions {timing.get('regions')} (skipped {timing.get('skipped')})",
                  "threshold": f"<= {LOCK['time_ratio']}"})
     for row in rows:  # a group whose control moved by more than half of the pair carries a reservation next to its number; the status is not changed by it
         groups = (caveats or {}).get(row["criterion"].split()[0], [])

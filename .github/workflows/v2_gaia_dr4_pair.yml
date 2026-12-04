@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       list:
-        description: "pair = the 29 regions of the paired comparison (arm A/B rows, NSS, C* UDF probe); ruwe_cal = the 36 Gaia-only cones of the RUWE-threshold calibration (DR3 + DR4 + NSS)"
+        description: "pair = the 29 regions of the paired comparison (arm A/B rows, NSS, C* UDF probe); ruwe_cal = the 36 Gaia-only cones of the RUWE-threshold calibration (DR3 + DR4 + NSS + C* UDF probe)"
         default: "pair"
         type: choice
         options: [pair, ruwe_cal]
@@ -67,7 +67,7 @@ jobs:
           import json, os
           import pandas as pd
           regions = {"pair": "regions_pair.csv", "ruwe_cal": "regions_ruwe_cal.csv"}[os.environ["LIST"]]
-          extras = {"pair": "b_rows,nss_two_body_orbit,cstar_udf", "ruwe_cal": "nss_two_body_orbit"}[os.environ["LIST"]]
+          extras = {"pair": "b_rows,nss_two_body_orbit,cstar_udf", "ruwe_cal": "nss_two_body_orbit,cstar_udf"}[os.environ["LIST"]]
           names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
           only = os.environ.get("ONLY", "").split()
           if only:

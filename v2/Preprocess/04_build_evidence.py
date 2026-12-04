@@ -152,6 +152,7 @@ RAW_FIELDS = {
     "RAJ2000",
     "DEJ2000",
     "phot_bp_rp_excess_factor",
+    "phot_bp_rp_excess_factor_corr",  # DR4: C* itself (archive UDF), see gaia_assumptions
     "bp_rp",
     "phot_g_mean_mag",
     # radio flux densities (RADIO-001; same columns as units.py)
@@ -190,10 +191,15 @@ def _rule_columns(columns):
 
 
 def cstar_sigma(src):
+    ga = GA.for_values([src.get("gaia_release")])  # the release's own coefficients (DR3: Riello+2021)
+    if ga.cstar_column:  # a release that delivers C* itself (DR4: the archive UDF); nothing is recomputed from a raw excess factor
+        cs, g = num(src, ga.cstar_column), num(src, "phot_g_mean_mag")
+        if cs is None or g is None or not ga.has_cstar:
+            return None
+        return abs(cs) / ga.cstar_scatter(g)
     c, x, g = num(src, "phot_bp_rp_excess_factor"), num(src, "bp_rp"), num(src, "phot_g_mean_mag")
     if None in (c, x, g):
         return None
-    ga = GA.for_values([src.get("gaia_release")])  # the release's own coefficients (DR3: Riello+2021)
     return abs(c - ga.cstar_correction(x)) / ga.cstar_scatter(g)
 
 
