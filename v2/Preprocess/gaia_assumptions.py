@@ -27,8 +27,14 @@ ext_max_parallax_error    0.3 mas: AST-EXT-001 is informative only when the     
 crf_error_scale           1.1: Gaia-CRF3 quasar astrometry is 1.05-1.1 times     1.1, unvalidated: the documentation says formal errors are
                           wider than the formal errors (Lindegren+2021)          "generally underestimated ... usually in the range 1.05 to
                                                                                  1.3" and gives no quasar value
-ruwe_binary               1.4 (Lindegren+2018; Belokurov+2020)                   1.4, unvalidated: "ruwe is retained with the same name and
-                                                                                 nominal meaning" but re-normalised, no threshold named
+ruwe_binary               1.4 (Lindegren+2018; Belokurov+2020)                   1.158488 (3.0.0, PREREG ADDENDUM 2b, candidate (b)): the DR4
+                                                                                 RUWE that flags the same share of G <= 18 sources (5.80 %)
+                                                                                 as RUWE > 1.4 flags in DR3 on the same 36 calibration cones.
+                                                                                 "ruwe is retained with the same name and nominal meaning" but
+                                                                                 is re-normalised and no threshold is named.  Calibrated, not
+                                                                                 validated: it finds 13 of the 73 two-body-orbit sources that
+                                                                                 have a RUWE (17.8 %, 1.4 finds 7 = 9.6 %), and 84 % of the
+                                                                                 454 orbit sources have no RUWE at all
 density_reference_deg2    5,000 deg^-2: the local Gaia density at which the      5,000, unvalidated: to be re-measured on DR4 regions
                           position prior of GALAXY and QSO starts to fall        (protocol item C11); DR4 has more sources
 DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Table 16.11 of the DR4 documentation (3 classes, no white
@@ -38,8 +44,9 @@ DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Ta
 C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     phot_bp_rp_excess_factor is in no DR4 table.  The archive UDF
                                                                                  GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(..., 'DR4') returns C* itself with DR4
                                                                                  coefficients (``cstar_column``); sigma_C*(G) is Eq. 18's form refitted on
-                                                                                 isolated stars (``cstar_scatter_coeffs``, PREREG ADDENDUM 2).  ``has_cstar``
-                                                                                 is False until that fit is committed
+                                                                                 isolated stars (``cstar_scatter_coeffs``, PREREG ADDENDUM 2).  The fit was
+                                                                                 rejected by its own acceptance rule (ADDENDUM 2b: weighted rms of the
+                                                                                 relative residual 0.73 > 0.25), so ``has_cstar`` stays False
 ========================  =====================================================  ==========================================================
 
 What a missing C* does (DR4 while ``has_cstar`` is False, and any row whose UDF value is missing), written down because several rules read it:
@@ -130,14 +137,14 @@ ASSUMPTIONS = {
         parallax_offset_mas=0.046,
         ext_max_parallax_error_mas=0.3,
         crf_error_scale=1.1,
-        ruwe_binary=1.4,
+        ruwe_binary=1.158488,  # candidate (b) of PREREG 7.2, chosen by the pre-registered rule on the 36 ruwe_cal cones (ADDENDUM 2b); DR3 keeps 1.4
         density_reference_deg2=5.0e3,
         parallax_bias_column="tentative_parallax_bias",
-        has_cstar=False,  # until the DR4 scatter is refitted (ADDENDUM 2); cstar_column says where C* comes from once it is
+        has_cstar=False,  # the DR4 scatter refit was rejected by its acceptance rule (ADDENDUM 2b), so C* stays off; cstar_column says where C* would come from
         cstar_column="phot_bp_rp_excess_factor_corr",
         cstar_scatter_coeffs=None,
         dsc_prior=(("STAR", 0.998813), ("GALAXY", 0.000198), ("QSO", 0.000989)),  # Table 16.11 (documentation 2026-12-03)
-        unvalidated=("parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"),
+        unvalidated=("parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "density_reference_deg2"),
     ),
 }
 KNOWN_RELEASES = ("DR3", "DR4")  # releases the collection side knows (Get_data/gaia_release.py)

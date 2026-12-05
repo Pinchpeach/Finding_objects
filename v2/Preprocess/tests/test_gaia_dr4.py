@@ -199,9 +199,10 @@ def test_the_dr4_entry_changes_what_the_documentation_changes_and_names_what_it_
     assert a.parallax_bias_column == "tentative_parallax_bias" and d.parallax_bias_column is None
     assert a.has_cstar is False and d.has_cstar is True
     assert a.cstar_column == "phot_bp_rp_excess_factor_corr" and d.cstar_column is None  # DR4 delivers C* itself; DR3 has the raw route
-    assert a.cstar_scatter_coeffs is None and d.cstar_scatter_coeffs == (0.0059898, 8.817481e-12, 7.618399)  # until the DR4 fit is committed
-    assert (a.ext_max_parallax_error_mas, a.crf_error_scale, a.ruwe_binary, a.density_reference_deg2) == (0.3, 1.1, 1.4, 5000.0)  # carried over
-    assert set(a.unvalidated) == {"parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "ruwe_binary", "density_reference_deg2"}
+    assert a.cstar_scatter_coeffs is None and d.cstar_scatter_coeffs == (0.0059898, 8.817481e-12, 7.618399)  # the DR4 refit was rejected by its rule (ADDENDUM 2b): C* stays off
+    assert (a.ext_max_parallax_error_mas, a.crf_error_scale, a.density_reference_deg2) == (0.3, 1.1, 5000.0)  # carried over
+    assert a.ruwe_binary == 1.158488 and d.ruwe_binary == 1.4  # DR4: candidate (b) chosen on the 36 ruwe_cal cones; DR3 keeps its number
+    assert set(a.unvalidated) == {"parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "density_reference_deg2"}  # the RUWE threshold is calibrated, no longer carried over
     assert d.unvalidated == ()  # DR3's numbers are the validated ones
     with pytest.raises(LookupError):
         a.cstar_correction(1.0)
@@ -282,7 +283,7 @@ SUB = _load(V2 / "Classifier" / "subclass.py", "t_subclass_dr4")
 def test_the_ruwe_threshold_copy_in_subclass_is_the_assumption_table_and_an_unknown_release_is_refused():
     for rel in ("DR3", "DR4"):
         assert SUB.RUWE_BINARY_BY_RELEASE[rel] == GA.for_release(rel).ruwe_binary
-    assert SUB.ruwe_binary_for({"gaia_dr3__gaia_release": "DR4"}) == 1.4 and SUB.ruwe_binary_for({}) == SUB.RUWE_BINARY == 1.4
+    assert SUB.ruwe_binary_for({"gaia_dr3__gaia_release": "DR4"}) == 1.158488 and SUB.ruwe_binary_for({}) == SUB.RUWE_BINARY == 1.4
     with pytest.raises(LookupError):
         SUB.ruwe_binary_for({"gaia_dr3__gaia_release": "DR5"})
 
@@ -328,3 +329,22 @@ def test_stage4_dsc_on_a_dr4_row_uses_the_three_classes_and_the_dr4_prior():
     assert dr4 and dr4 == pytest.approx(dr3)  # same three probabilities, same prior numbers: the same evidence
     z = 0.2 / 0.000989 + 0.3 / 0.000198 + 0.5 / 0.998813
     assert dr4["QSO"] == pytest.approx((0.2 / 0.000989) / z)
+
+
+def test_stage3_ruwe_weight_uses_the_threshold_of_the_release_of_the_rows(tmp_path):
+    """The one RUWE decision of ADDENDUM 2b has two readers; this is the stage-3 one: min(1, threshold / RUWE) with the threshold of the release the Gaia columns come from
+    (DR3 and a table without a release column keep 1.4, so the DR3 files do not change)."""
+    S3 = _load(V2 / "Preprocess" / "03_extract_features.py", "t_stage3_ruwe")
+    ruwe = [1.0, 1.3, 2.8]
+    base = {"object_id": ["a", "b", "c"], "catalogs": ["Gaia DR3"] * 3, "gaia_dr3__ruwe": ruwe}
+    rules = V2 / "Preprocess" / "classification_rules.csv"
+
+    def weights(name, extra):
+        path = tmp_path / f"{name}.csv"
+        pd.DataFrame({**base, **extra}).to_csv(path, index=False)
+        S3.run(path, rules, tmp_path / f"{name}_f.csv")
+        return pd.read_csv(tmp_path / f"{name}_f.csv")["catalog_confidence_gaia_astrometry"].to_numpy()
+
+    assert np.allclose(weights("dr4", {"gaia_dr3__gaia_release": ["DR4"] * 3}), [1.0, 1.158488 / 1.3, 1.158488 / 2.8])  # above the DR4 threshold from 1.158488 on
+    assert np.allclose(weights("dr3", {"gaia_dr3__gaia_release": ["DR3"] * 3}), [1.0, 1.0, 0.5])
+    assert np.allclose(weights("norel", {}), [1.0, 1.0, 0.5])  # no release column: DR3

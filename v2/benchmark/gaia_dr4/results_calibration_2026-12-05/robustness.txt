@@ -1,0 +1,8 @@
+all 36 cones: b positives with RUWE 73
+cone bootstrap (2000 draws): share of draws that choose {'a': 0.049, 'b': 0.951}
+  recall (a): median 0.096, 95% of draws 0.038-0.167
+  recall (b): median 0.170, 95% of draws 0.094-0.260
+  recall (c): median 0.220, 95% of draws 0.141-0.313
+  recall(b) - recall(a): median 7.3 pp, 95% of draws 2.6 to 13.6 pp; share of draws with b > a: 0.998
+leave-one-cone-out choices: {'b': 36}
+positives with RUWE per cone: max 8 (ruwe_l020_bm07), cones with none: 6, top-3 share 0.25
