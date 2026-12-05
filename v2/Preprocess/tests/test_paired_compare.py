@@ -321,6 +321,39 @@ def test_the_gaia_partner_counts_separate_lost_gained_and_arm_b_partners_and_a_m
     assert d["base_partner"] is None and d["partner_lost"] is None and d["n_base"] == 5
 
 
+def test_the_item_five_sums_keep_the_arm_b_column_of_arm_b_and_leave_it_empty_for_arm_a(tmp_path, monkeypatch):
+    deep, pair, regions = _mini_run(tmp_path, monkeypatch)
+    for variant, flag in (("base", None), ("dr4a", None), ("dr4b", 1)):  # a dr4b run next to the base and dr4a ones
+        if variant == "dr4b":
+            for r in regions.itertuples():
+                work = deep / "run_dr4b" / r.name
+                work.mkdir(parents=True)
+                for f in ("classified_objects.csv", "evidence.csv"):
+                    (work / f).write_bytes((deep / "run_dr4a" / r.name / f).read_bytes())
+                o = pd.read_csv(work / "classified_objects.csv")
+                o["gaia_dr3__source_id"] = np.arange(len(o)) + 1
+                o["gaia_dr3__gaia_arm_b_extra"] = [1 if i < 3 else 0 for i in range(len(o))]
+                o.to_csv(work / "classified_objects.csv", index=False)
+        elif variant == "base":
+            for r in regions.itertuples():
+                o = pd.read_csv(deep / "run_base" / r.name / "classified_objects.csv")
+                o["gaia_dr3__source_id"] = np.arange(len(o)) + 1
+                o.to_csv(deep / "run_base" / r.name / "classified_objects.csv", index=False)
+        else:
+            for r in regions.itertuples():
+                o = pd.read_csv(deep / "run_dr4a" / r.name / "classified_objects.csv")
+                o["gaia_dr3__source_id"] = np.arange(len(o)) + 1
+                o.to_csv(deep / "run_dr4a" / r.name / "classified_objects.csv", index=False)
+    out = tmp_path / "out5"
+    import faint_qso_candidates as FQC
+
+    monkeypatch.setattr(FQC, "high_confidence_effect", lambda b, a: pd.DataFrame({"split": ["all"], "truth_reading": ["cosmos2020"], "purity_a_lower84": [0.9815], "hc_b": [1000], "hc_a": [998]}))
+    P.measure(deep, pair, regions, out, ["base", "dr4a", "dr4b"], inputs=())
+    t = pd.read_csv(out / "item5_gaia_partners.csv").set_index("variant")
+    assert t.loc["dr4b", "arm_b_partner"] == 6 and pd.isna(t.loc["dr4a", "arm_b_partner"])  # 3 arm-B partners in each of the two regions; arm A has none to count
+    assert t.loc["dr4a", "variant_partner"] == 80 and t.loc["dr4a", "partner_lost"] == 0
+
+
 # --------------------------------------------------------------- item 6: time
 def _state(d3, d4, ok3=True, ok4=True):
     r = lambda s, n, ok: {"ok": ok, "last_attempt_seconds": s, "last_attempt_requests": n}  # noqa: E731

@@ -662,8 +662,9 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
     if partner_rows:  # item 5: the Gaia partners per region, and summed per variant and group
         pr = pd.DataFrame(partner_rows)
         pr.to_csv(out / "item5_gaia_partners_by_region.csv", index=False)
-        num = [c for c in ("n_base", "n_variant", "base_partner", "variant_partner", "partner_lost", "partner_gained", "arm_b_partner") if pr[c].notna().all()]
-        pr.groupby(["variant", "group"], as_index=False)[num].sum().to_csv(out / "item5_gaia_partners.csv", index=False)
+        num = ["n_base", "n_variant", "base_partner", "variant_partner", "partner_lost", "partner_gained", "arm_b_partner"]
+        # min_count=1: a column no region of a variant has (``arm_b_partner`` of arm A) stays empty instead of 0, and one variant's gap does not drop the column of the others
+        pr.groupby(["variant", "group"], as_index=False)[num].sum(min_count=1).to_csv(out / "item5_gaia_partners.csv", index=False)
     if lc_rows:  # label changes by group, and the control next to them
         lc = pd.DataFrame(lc_rows).groupby(["variant", "group"], as_index=False)[["paired", "primary_changed"]].sum()
         lc.to_csv(out / "item1_label_changes_by_group.csv", index=False)
