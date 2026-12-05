@@ -1,0 +1,108 @@
+ruwe_l020_bm07 {'DR3': (19822, True, 1), 'DR4': (22112, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 36, 'cone_sources': 25853, 'chunks': 87, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 22112}
+ruwe_l020_bm15 {'DR3': (5184, True, 1), 'DR4': (5990, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 7487, 'chunks': 25, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 5990}
+ruwe_l020_bp07 {'DR3': (7647, True, 1), 'DR4': (8536, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 10658, 'chunks': 36, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 8536}
+ruwe_l020_bp15 {'DR3': (2857, True, 1), 'DR4': (2982, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 3796, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2982}
+ruwe_l060_bm07 {'DR3': (9671, True, 1), 'DR4': (10154, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 20, 'cone_sources': 12433, 'chunks': 42, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 10154}
+ruwe_l060_bm15 {'DR3': (2683, True, 1), 'DR4': (2776, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 12, 'cone_sources': 3597, 'chunks': 12, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2776}
+ruwe_l060_bp07 {'DR3': (9968, True, 1), 'DR4': (10519, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 34, 'cone_sources': 13013, 'chunks': 44, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 10519}
+ruwe_l060_bp15 {'DR3': (2465, True, 1), 'DR4': (2586, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 16, 'cone_sources': 3628, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2586}
+ruwe_l100_bm07 {'DR3': (4182, True, 1), 'DR4': (4414, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 17, 'cone_sources': 6022, 'chunks': 21, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 4414}
+ruwe_l100_bm15 {'DR3': (1260, True, 1), 'DR4': (1353, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 2737, 'chunks': 10, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1353}
+ruwe_l100_bp07 {'DR3': (4616, True, 1), 'DR4': (4880, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 19, 'cone_sources': 6462, 'chunks': 22, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 4880}
+ruwe_l100_bp15 {'DR3': (1184, True, 1), 'DR4': (1244, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 2147, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1244}
+ruwe_l140_bm07 {'DR3': (2292, True, 1), 'DR4': (2415, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 21, 'cone_sources': 3661, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2415}
+ruwe_l140_bm15 {'DR3': (1116, True, 1), 'DR4': (1250, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 8, 'cone_sources': 2001, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1250}
+ruwe_l140_bp07 {'DR3': (2249, True, 1), 'DR4': (2353, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 3800, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2353}
+ruwe_l140_bp15 {'DR3': (1113, True, 1), 'DR4': (1180, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 11, 'cone_sources': 2212, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1180}
+ruwe_l180_bm07 {'DR3': (1579, True, 1), 'DR4': (1642, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 2343, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1642}
+ruwe_l180_bm15 {'DR3': (934, True, 1), 'DR4': (947, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1552, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 947}
+ruwe_l180_bp07 {'DR3': (1558, True, 1), 'DR4': (1665, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 7, 'cone_sources': 2372, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1665}
+ruwe_l180_bp15 {'DR3': (914, True, 1), 'DR4': (980, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1682, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 980}
+ruwe_l220_bm07 {'DR3': (2635, True, 1), 'DR4': (2898, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 14, 'cone_sources': 3917, 'chunks': 14, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2898}
+ruwe_l220_bm15 {'DR3': (1170, True, 1), 'DR4': (1206, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 2075, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1206}
+ruwe_l220_bp07 {'DR3': (2284, True, 1), 'DR4': (2435, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 3534, 'chunks': 12, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2435}
+ruwe_l220_bp15 {'DR3': (990, True, 1), 'DR4': (1012, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 1639, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1012}
+ruwe_l260_bm07 {'DR3': (5507, True, 1), 'DR4': (5775, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 29, 'cone_sources': 7192, 'chunks': 24, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 5775}
+ruwe_l260_bm15 {'DR3': (1529, True, 1), 'DR4': (1600, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 2522, 'chunks': 9, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1600}
+ruwe_l260_bp07 {'DR3': (3099, True, 1), 'DR4': (3233, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 12, 'cone_sources': 4592, 'chunks': 16, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3233}
+ruwe_l260_bp15 {'DR3': (1288, True, 1), 'DR4': (1334, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 2303, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1334}
+ruwe_l300_bm07 {'DR3': (10203, True, 1), 'DR4': (10874, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 26, 'cone_sources': 13253, 'chunks': 45, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 10874}
+ruwe_l300_bm15 {'DR3': (2604, True, 1), 'DR4': (2749, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 3720, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2749}
+ruwe_l300_bp07 {'DR3': (7353, True, 1), 'DR4': (7799, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 19, 'cone_sources': 10184, 'chunks': 34, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 7799}
+ruwe_l300_bp15 {'DR3': (2640, True, 1), 'DR4': (2778, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 14, 'cone_sources': 4020, 'chunks': 14, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2778}
+ruwe_l340_bm07 {'DR3': (20802, True, 1), 'DR4': (22060, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 33, 'cone_sources': 25638, 'chunks': 86, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 22060}
+ruwe_l340_bm15 {'DR3': (5361, True, 1), 'DR4': (5584, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 21, 'cone_sources': 6817, 'chunks': 23, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 5584}
+ruwe_l340_bp07 {'DR3': (10558, True, 1), 'DR4': (10812, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 14442, 'chunks': 49, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 10812}
+ruwe_l340_bp15 {'DR3': (3450, True, 1), 'DR4': (3580, True, 1)}
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 4896, 'chunks': 17, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3580}

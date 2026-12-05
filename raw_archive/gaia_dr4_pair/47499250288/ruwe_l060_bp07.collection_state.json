@@ -1,0 +1,55 @@
+{
+ "regions": {
+  "ruwe_l060_bp07": {
+   "ra": 289.1537,
+   "dec": 27.2285,
+   "radius_arcmin": 8.0,
+   "tag": "ra289p1537_dec27p2285_r8arcmin",
+   "group": "ruwe_cal",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 29.2,
+    "ok": true,
+    "reason": null,
+    "rows": 9968,
+    "last_attempt_seconds": 29.2,
+    "last_attempt_requests": 5,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 23.5,
+    "ok": true,
+    "reason": null,
+    "rows": 10519,
+    "last_attempt_seconds": 23.5,
+    "last_attempt_requests": 4,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 266.1,
+     "rows": 34,
+     "cone_sources": 13013,
+     "chunks": 44,
+     "excluded_columns": [
+      "original_solution_types"
+     ]
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 19.9,
+     "rows": 10519
+    }
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}
