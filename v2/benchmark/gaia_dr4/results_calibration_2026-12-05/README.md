@@ -1,6 +1,6 @@
 # `ruwe_cal` 36개 원뿔의 보정 결과 (2026-12-05) — RUWE 문턱과 σ_C* 재맞춤
 
-이 폴더는 **사전 등록 ADDENDUM 2b**(`../PREREG_DR4_PAIRED_2026-12-03.md`)가 쓰는 수치를 담는다. 최종 보고(검증 표·예측 채점·한계)는 작업 보고서가 완성되면 이 README를 대체한다.
+이 폴더는 **사전 등록 ADDENDUM 2b**(`../PREREG_DR4_PAIRED_2026-12-03.md`)가 쓰는 수치를 담는다. 이 폴더는 보정 단계의 수치만 담는다. 짝 비교 측정·(다) 판정표·예측 채점·한계는 `../results_paired_2026-12-05/README.md`와 작업 보고서 `v2/WORK_REPORT_2026-12-05_gaia_dr4_paired.md`에 있다. `cstar_scatter/cstar_scatter_bins.csv`는 후속(C* 복구)의 출발 자료로 그대로 둔다.
 
 ## 자료
 - 수집: `v2_gaia_dr4_pair` 실행 47499250288(`list=ruwe_cal`, `--base-only`, 36/36), `validation-data` 커밋 9005bbb7, `raw_archive/gaia_dr4_pair/47499250288/`.

@@ -1,0 +1,72 @@
+paired objects (base vs dr4a): 255948
+
+== 1. primary_class changes ==
+256 changed (0.100%); with a Gaia partner in both variants: 24; with none in either: 231
+b_primary_class  GALAXY  STAR  UNKNOWN
+a_primary_class                       
+GALAXY                0   192       18
+QSO                   0     0        1
+STAR                  3     0        1
+UNKNOWN               3    38        0
+changed objects with NO Gaia partner: 231 - evidence items of those with GALAXY->STAR identical between variants (stage 4): see section 2
+
+== 2. the local Gaia-density prior (stage 5: GALAXY and QSO odds x min(1, rho_ref / rho)) ==
+GALAXY->STAR without any Gaia partner: 191; stage-4 evidence identical in both variants for 191 of them
+  their density prior: base mean 0.897 -> dr4a mean 0.703; dr4a prior smaller for 100.0%
+  all paired objects: share with prior < 1: base 0.136, dr4a 0.186; median local density base 3133, dr4a 3397 deg^-2
+
+== 3. lost / changed axis labels (the registered AXES table, row by row) ==
+-- extragalactic_class: 249 DR3 labels not kept; with a Gaia partner 37
+from    to 
+QSO     AGN    34
+GALAXY  AGN     1
+-- physical_class: 5 DR3 labels not kept; with a Gaia partner 5
+Series([], )
+-- variability_class: 11 DR3 labels not kept; with a Gaia partner 11
+from        to            
+ROTATIONAL  OTHER_VARIABLE    6
+
+QSO labels not kept: 34 of 217.  Gaia partner (DR3, DR4): {(True, True): np.int64(32), (False, True): np.int64(2)}
+  primary class DR3 -> DR4: {('QSO', 'QSO'): np.int64(33), ('QSO', 'UNKNOWN'): np.int64(1)} ; region counts: {'deep_cosmos_8': np.int64(4), 'deep_cosmos_2': np.int64(3), 'deep_cosmos_21': np.int64(3), 'deep_cosmos_23': np.int64(3), 'deep_cosmos_25': np.int64(3)}
+  extragalactic_provenance DR3 -> DR4: {('INFERRED', 'EXTERNAL_CLASSIFIER'): np.int64(34)} ; DR4 gaia_dr3__in_vari_agn: {True: np.int64(20), False: np.int64(14)}
+  those with a DR4 partner: G median 20.56, parallax/error median -0.03, DR3-side partner 32
+
+white dwarfs that lose the label: stellar_family base -> dr4a
+a_stellar_family       b_stellar_family
+WHITE_DWARF_CANDIDATE  UNRESOLVED          4
+dtype: int64
+        region  a_gaia_dr3__ruwe  b_gaia_dr3__ruwe  a_gaia_dr3__parallax_error  b_gaia_dr3__parallax_error  a_gaia_dr3__bp_rp  b_gaia_dr3__bp_rp
+deep_cosmos_24             0.969             0.958                       0.148                       0.106             -0.062             -0.031
+deep_cosmos_24             1.127             1.060                       0.565                       0.364              0.225              0.291
+deep_cosmos_24             0.970             0.952                       0.070                       0.048              0.007              0.001
+ deep_cosmos_3             0.973             0.972                       0.390                       0.200             -0.090             -0.106
+
+== 4. the NSS mark and the 62 'replaced or removed' cells (what else differs in those rows) ==
+mark new                     rows with a sub-class in both:     47  sub-class text differs:    42 (89.4%)
+Gaia partner, no new mark    rows with a sub-class in both:   3431  sub-class text differs:  2859 (83.3%)
+no Gaia partner              rows with a sub-class in both:  67867  sub-class text differs:     9 (0.0%)
+
+== 5. the registered 'spectral_letter' axis and the MK letter of stars (exploratory definition) ==
+subclass_code prefixes (DR3): {'GALAXY': 55620, 'STAR': 15280, 'QSO': 170, 'SSO': 52} - the registered axis takes the first character of the code
+  first characters that are an MK letter in the registered axis: {'G': np.int64(55620)}
+all primary STAR with a DR3 MK letter    n= 15251 letter differs   962 (6.3%), of which no letter in dr4a 9
+  with a Gaia partner                    n=  3197 letter differs   892 (27.9%), of which no letter in dr4a 8
+  without a Gaia partner                 n= 12054 letter differs    70 (0.6%), of which no letter in dr4a 1
+
+== 6. decisive-motion false triggers (truth GALAXY or QSO, rule fired) ==
+dr4a: deep_cosmos_7 OBJ000079 truth GALAXY, ours STAR
+     DR3: G 20.05  pm (+0.17, -2.13) mas/yr  error (0.60, 0.60)  total pm / error = 3.6 sigma;  primary STAR
+     DR4: G 20.07  pm (+0.44, -2.80) mas/yr  error (0.25, 0.19)  total pm / error = 15.0 sigma;  primary STAR
+dr4a: deep_cosmos_9 OBJ000081 truth GALAXY, ours STAR
+     DR3: G 19.92  pm (-2.93, -1.47) mas/yr  error (0.68, 0.86)  total pm / error = 4.7 sigma;  primary STAR
+     DR4: G 19.96  pm (-3.12, -0.90) mas/yr  error (0.23, 0.21)  total pm / error = 14.5 sigma;  primary STAR
+
+== 7. how the Gaia values of the paired partners differ (DR4 - DR3) ==
+partners with the same source_id in both releases: 3461 of 3539
+BP-RP difference: median 0.0345, 16-84 % [-0.0187, 0.4032]
+parallax_error ratio DR4/DR3: median 0.630
+
+== 8. the three real regions (PREREG P19: the NGC 4522 nucleus whose false proper motion 2.22.0 had to guard against) ==
+real_ngc4522         paired   659  primary_class changed   0  with a Gaia partner   13 (changed among them 0)  changes: {}
+real_cosmos          paired  1758  primary_class changed   0  with a Gaia partner   18 (changed among them 0)  changes: {}
+real_plane_l30_bm2   paired   719  primary_class changed  18  with a Gaia partner  349 (changed among them 17)  changes: {('UNKNOWN', 'STAR'): np.int64(17), ('STAR', 'UNKNOWN'): np.int64(1)}

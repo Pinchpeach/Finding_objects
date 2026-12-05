@@ -1,0 +1,7 @@
+variant,group,n_base,n_variant,base_partner,variant_partner,partner_lost,partner_gained,arm_b_partner
+dr3stored,deep26,252823,252823,3165,3165,0,0,
+dr3stored,real3,3140,3140,380,380,0,0,
+dr4a,deep26,252823,252876,3165,3415,6,227,
+dr4a,real3,3140,3168,380,451,0,44,
+dr4b,deep26,252823,255424,3165,7980,2,2230,4565.0
+dr4b,real3,3140,3219,380,558,0,100,107.0

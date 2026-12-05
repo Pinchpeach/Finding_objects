@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "commit": "3343a619e82732a0dae89212e8d7d471fcc591c3",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-05T12:14:34Z",
+  "finished_utc": "2026-12-05T12:27:57Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/gaia_dr4/regions_pair.csv",
+      "kind": "file",
+      "sha256": "51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e",
+      "size": 1165
+    }
+  ],
+  "argv": [
+    "benchmark/gaia_dr4/paired_compare.py",
+    "measure",
+    "--deep",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/deep26",
+    "--pair",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pair_run/data",
+    "--regions",
+    "benchmark/gaia_dr4/regions_pair.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/measure_out"
+  ],
+  "python": "3.13.18",
+  "note": "Gaia DR3 / DR4 paired comparison (PREREG_DR4_PAIRED_2026-12-03.md)",
+  "input_runs": []
+}

@@ -1,0 +1,8 @@
+{
+ "regions": 29,
+ "skipped": 0,
+ "seconds_ratio_median": 1.626,
+ "requests_ratio_median": 1.167,
+ "seconds_ratio_median_with_udf": 1.789,
+ "regions_with_udf": 29
+}

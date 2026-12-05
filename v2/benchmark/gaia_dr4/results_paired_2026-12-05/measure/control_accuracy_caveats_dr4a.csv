@@ -1,0 +1,4 @@
+split,diff_pp_pair,diff_pp_control,caveat
+cal,-0.0094,0.0,False
+test,0.0034,-0.0034,True
+all,-0.0033,-0.0016,False

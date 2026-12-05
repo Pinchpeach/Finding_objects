@@ -33,8 +33,8 @@ def _load(path: Path, name: str):
 
 PC = _load(V2 / "benchmark" / "gaia_dr4" / "paired_compare.py", "paired_compare_x")
 QO = _load(V2 / "Preprocess" / "qso_options.py", "qso_options_x")  # the local-density prior of stage 5
-EXTRA = ["object_id", "ra", "dec", "gaia_dr3__source_id", "gaia_dr3__phot_g_mean_mag", "gaia_dr3__ruwe", "gaia_dr3__astrometry_origin", "gaia_dr3__bp_rp", "gaia_dr3__parallax", "gaia_dr3__parallax_error",
-         "extragalactic_class", "physical_class", "variability_class", "subclass_code", "subclass", "subclass_tags", "primary_class", "stellar_family"]
+EXTRA = ["object_id", "ra", "dec", "gaia_dr3__source_id", "gaia_dr3__phot_g_mean_mag", "gaia_dr3__ruwe", "gaia_dr3__astrometry_origin", "gaia_dr3__bp_rp", "gaia_dr3__parallax", "gaia_dr3__parallax_error", "gaia_dr3__pmra", "gaia_dr3__pmra_error", "gaia_dr3__pmdec", "gaia_dr3__pmdec_error",
+         "extragalactic_class", "extragalactic_provenance", "gaia_dr3__in_vari_agn", "physical_class", "variability_class", "subclass_code", "subclass", "subclass_tags", "primary_class", "stellar_family"]
 NSS = PC.NSS_LABEL
 LETTERS = "OBAFGKMLTY"
 
@@ -95,7 +95,7 @@ def main() -> int:
             ea = pd.read_csv(args.deep / "run_base" / reg / "evidence.csv", usecols=["object_id", "evidence_json"], low_memory=False).set_index("object_id").evidence_json
             eb = pd.read_csv(args.deep / "run_dr4a" / reg / "evidence.csv", usecols=["object_id", "evidence_json"], low_memory=False).set_index("object_id").evidence_json
             for ia, ib in zip(g.oid_a, g.oid_b):
-                key = lambda i: (i.get("rule_id"), i.get("class"))  # noqa: E731
+                key = lambda i: f"{i.get('rule_id')}|{i.get('class')}"  # noqa: E731  (a string: json.dumps cannot sort tuple keys)
                 da, db = {key(i): i for i in json.loads(ea.get(ia, "[]"))}, {key(i): i for i in json.loads(eb.get(ib, "[]"))}
                 same_ev += int(json.dumps(da, sort_keys=True) == json.dumps(db, sort_keys=True))
         print(f"GALAXY->STAR without any Gaia partner: {len(g2s)}; stage-4 evidence identical in both variants for {same_ev} of them")
@@ -108,6 +108,14 @@ def main() -> int:
             lost = df[a.notna() & (a != b)]
             print(f"-- {ax}: {len(lost)} DR3 labels not kept; with a Gaia partner {int(part_a[lost.index].sum())}")
             print(pd.DataFrame({"from": a[lost.index], "to": b[lost.index]}).value_counts().head(8).to_string())
+        qa, qb = clean(df.a_extragalactic_class), clean(df.b_extragalactic_class)
+        q = df[(qa == "QSO") & (qb != "QSO")]
+        print(f"\nQSO labels not kept: {len(q)} of {int((qa == 'QSO').sum())}.  Gaia partner (DR3, DR4): {dict(pd.Series(list(zip(q.a_gaia_dr3__source_id.notna(), q.b_gaia_dr3__source_id.notna()))).value_counts())}")
+        print("  primary class DR3 -> DR4:", dict(pd.Series(list(zip(q.a_primary_class, q.b_primary_class))).value_counts()), "; region counts:", dict(q.region.value_counts().head(5)))
+        print("  extragalactic_provenance DR3 -> DR4:", dict(pd.Series(list(zip(q.a_extragalactic_provenance, q.b_extragalactic_provenance))).value_counts()), "; DR4 gaia_dr3__in_vari_agn:", dict(q.b_gaia_dr3__in_vari_agn.value_counts(dropna=False)))
+        qq = q[q.b_gaia_dr3__source_id.notna()]
+        if len(qq):
+            print(f"  those with a DR4 partner: G median {qq.b_gaia_dr3__phot_g_mean_mag.median():.2f}, parallax/error median {(qq.b_gaia_dr3__parallax / qq.b_gaia_dr3__parallax_error).median():.2f}, DR3-side partner {int(qq.a_gaia_dr3__source_id.notna().sum())}")
         wd = df[(df.a_physical_class == "WD") & (df.b_physical_class != "WD")]
         print("\nwhite dwarfs that lose the label: stellar_family base -> dr4a")
         print(wd.groupby(["a_stellar_family", "b_stellar_family"]).size())
@@ -139,6 +147,14 @@ def main() -> int:
                 x = x[x.fired.fillna(False).astype(bool) & x.t_truth.isin(["GALAXY", "QSO"])]
                 for r in x.itertuples():
                     print(f"{v}: {f} {r.object_id} truth {r.t_truth}, ours {r.ours}")
+                    if v == "dr4a":  # object ids are per run: the DR3 partner is found through the pairing, not through the id
+                        row = df[(df.region == f) & (df.oid_b == r.object_id)]
+                        for q in row.itertuples():
+                            for rel, pre in (("DR3", "a_"), ("DR4", "b_")):
+                                ra_, de_ = getattr(q, pre + "gaia_dr3__pmra"), getattr(q, pre + "gaia_dr3__pmdec")
+                                era, ede = getattr(q, pre + "gaia_dr3__pmra_error"), getattr(q, pre + "gaia_dr3__pmdec_error")
+                                sig = float(np.hypot(ra_ / era, de_ / ede))
+                                print(f"     {rel}: G {getattr(q, pre + 'gaia_dr3__phot_g_mean_mag'):.2f}  pm ({ra_:+.2f}, {de_:+.2f}) mas/yr  error ({era:.2f}, {ede:.2f})  total pm / error = {sig:.1f} sigma;  primary {getattr(q, pre + 'primary_class')}")
         print("\n== 7. how the Gaia values of the paired partners differ (DR4 - DR3) ==")
         both_p = df[part_a & part_b & (df.a_gaia_dr3__source_id == df.b_gaia_dr3__source_id)]
         d_c = (both_p.b_gaia_dr3__bp_rp - both_p.a_gaia_dr3__bp_rp)
@@ -146,6 +162,11 @@ def main() -> int:
         print(f"BP-RP difference: median {d_c.median():.4f}, 16-84 % [{d_c.quantile(.16):.4f}, {d_c.quantile(.84):.4f}]")
         d_e = both_p.b_gaia_dr3__parallax_error / both_p.a_gaia_dr3__parallax_error
         print(f"parallax_error ratio DR4/DR3: median {d_e.median():.3f}")
+        print("\n== 8. the three real regions (PREREG P19: the NGC 4522 nucleus whose false proper motion 2.22.0 had to guard against) ==")
+        for reg in ("real_ngc4522", "real_cosmos", "real_plane_l30_bm2"):
+            g = df[df.region == reg]
+            c = g[g.a_primary_class != g.b_primary_class]
+            print(f"{reg:20s} paired {len(g):5d}  primary_class changed {len(c):3d}  with a Gaia partner {int(g.a_gaia_dr3__source_id.notna().sum()):4d} (changed among them {int(c.a_gaia_dr3__source_id.notna().sum())})  changes: {dict(pd.Series(list(zip(c.a_primary_class, c.b_primary_class))).value_counts())}")
     args.report.write_text(buf.getvalue())
     print(buf.getvalue())
     return 0
