@@ -393,6 +393,22 @@ def nss_note(t: pd.DataFrame) -> str:
 
 
 # ----------------------------------------------------------- object pairing
+#: the columns item 4 and the NSS table read; a classified_objects.csv has ~2,800 columns and 29 regions x 3 variants held whole used 14 GB (the first measurement
+#: attempt on ecd4d75 was killed by the memory limit there), so only these are read.  The outputs are the same as with every column (``test_paired_compare`` checks it).
+PAIRING_COLUMNS = ("ra", "dec", "primary_class", "subclass_tags")
+
+
+def needed_columns(header) -> list[str]:
+    """The columns of ``classified_objects.csv`` that pairing (``ra``, ``dec``, ids ending ``__ls_id`` / ``__objid``), the axes and the NSS table use, in file order."""
+    want = set(PAIRING_COLUMNS) | set(AXES.values()) | set(NSS_COLUMNS)
+    return [c for c in header if c in want or c.endswith("__ls_id") or c.endswith("__objid")]
+
+
+def read_classified(path: Path) -> pd.DataFrame:
+    """``classified_objects.csv`` with only the columns :func:`needed_columns` names."""
+    return pd.read_csv(path, usecols=needed_columns(pd.read_csv(path, nrows=0).columns), low_memory=False)
+
+
 def pair_objects(a: pd.DataFrame, b: pd.DataFrame, arcsec: float = 1.0) -> pd.DataFrame:
     """Row index pairs ``(ia, ib)`` of the same object in two variants (DR4 changes no ``source_id`` relation we could use, so the identity comes from the other archives):
     first the Legacy Surveys ``ls_id`` (a column ending ``__ls_id``), then the Pan-STARRS ``objid`` (ending ``__objid``) of what is still unpaired, then the nearest neighbour within
@@ -612,7 +628,7 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
         for r in regions.itertuples():
             pa, pb = deep / "run_base" / r.name / "classified_objects.csv", deep / f"run_{v}" / r.name / "classified_objects.csv"
             if pa.exists() and pb.exists():
-                a, b = pd.read_csv(pa, low_memory=False), pd.read_csv(pb, low_memory=False)
+                a, b = read_classified(pa), read_classified(pb)
                 p = pair_objects(a, b)
                 A1, B1 = a.loc[p.ia].reset_index(drop=True), b.loc[p.ib].reset_index(drop=True)
                 parts.append((A1, B1, len(a) - len(p), len(b) - len(p)))

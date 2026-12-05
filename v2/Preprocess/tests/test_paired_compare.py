@@ -280,6 +280,36 @@ def test_a_duplicated_identity_is_not_used_and_a_distant_object_stays_unpaired()
     assert [tuple(r) for r in p.to_numpy()] == [(0, 0)]  # found by position, not by the repeated ls_id
 
 
+def test_reading_only_the_needed_columns_gives_the_same_pairing_axes_and_nss_table_as_reading_every_column(tmp_path):
+    """The first measurement attempt (ecd4d75) ran out of memory reading ~2,800 columns x 29 regions x 3 variants; item 4 now reads ``needed_columns`` only."""
+    rng = np.random.default_rng(3)
+    n = 60
+    ra = 150.0 + 0.001 * np.arange(n)
+    tags = ["", "binary (Gaia DR4 non-single-star solution)", "astrometric binary candidate"]
+
+    def frame(shift, with_mark):
+        d = {"ra": ra + shift, "dec": 2.0, "primary_class": "STAR", "subclass_code": ["K3V"] * n, "physical_class": ["WD"] * n, "subclass_tags": [tags[1] if with_mark and i % 5 == 0 else "" for i in range(n)],
+             "subclass": ["" if i % 5 == 0 else "K" for i in range(n)], "desi_legacy_surveys_dr10__ls_id": np.arange(n), "sdss_dr18_photoobj__objid": np.arange(n) + 7}
+        for k in range(40):  # unrelated columns that must not be read
+            d[f"junk_{k}"] = rng.normal(size=n)
+        return pd.DataFrame(d)
+
+    pa, pb = tmp_path / "a.csv", tmp_path / "b.csv"
+    frame(0.0, False).to_csv(pa, index=False)
+    frame(0.0, True).to_csv(pb, index=False)
+    full_a, full_b = pd.read_csv(pa, low_memory=False), pd.read_csv(pb, low_memory=False)
+    part_a, part_b = P.read_classified(pa), P.read_classified(pb)
+    assert not any(c.startswith("junk_") for c in part_a.columns) and "subclass_tags" in part_a.columns and "desi_legacy_surveys_dr10__ls_id" in part_a.columns
+    pf, pp = P.pair_objects(full_a, full_b), P.pair_objects(part_a, part_b)
+    assert pf.equals(pp) and len(pp) == n
+    for tool in (P.axis_changes, P.nss_mark_changes):
+        fa, fb = full_a.loc[pf.ia].reset_index(drop=True), full_b.loc[pf.ib].reset_index(drop=True)
+        qa, qb = part_a.loc[pp.ia].reset_index(drop=True), part_b.loc[pp.ib].reset_index(drop=True)
+        assert tool(fa, fb).equals(tool(qa, qb))
+    wanted = set(P.NSS_COLUMNS) | set(P.AXES.values()) | set(P.PAIRING_COLUMNS)
+    assert (wanted & set(full_a.columns)) <= set(part_a.columns)  # every column the item-4 tools name is read when the file has it
+
+
 # --------------------------------------------------------------- item 6: time
 def _state(d3, d4, ok3=True, ok4=True):
     r = lambda s, n, ok: {"ok": ok, "last_attempt_seconds": s, "last_attempt_requests": n}  # noqa: E731
