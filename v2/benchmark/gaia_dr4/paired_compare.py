@@ -395,7 +395,8 @@ def nss_note(t: pd.DataFrame) -> str:
 # ----------------------------------------------------------- object pairing
 #: the columns item 4 and the NSS table read; a classified_objects.csv has ~2,800 columns and 29 regions x 3 variants held whole used 14 GB (the first measurement
 #: attempt on ecd4d75 was killed by the memory limit there), so only these are read.  The outputs are the same as with every column (``test_paired_compare`` checks it).
-PAIRING_COLUMNS = ("ra", "dec", "primary_class", "subclass_tags")
+PARTNER_ID, ARM_B_FLAG = "gaia_dr3__source_id", "gaia_dr3__gaia_arm_b_extra"  # the Gaia partner of an object is the row of the Gaia catalog it is associated with (the slot is named "Gaia DR3" for every release)
+PAIRING_COLUMNS = ("ra", "dec", "primary_class", "subclass_tags", PARTNER_ID, ARM_B_FLAG)
 
 
 def needed_columns(header) -> list[str]:
@@ -439,6 +440,22 @@ def pair_objects(a: pd.DataFrame, b: pd.DataFrame, arcsec: float = 1.0) -> pd.Da
             if ss <= arcsec and back[jj] == n:
                 pairs.append((ia_l[n], ib_l[jj]))
     return pd.DataFrame(pairs, columns=["ia", "ib"])
+
+
+# ------------------------------------------------- item 5: the Gaia partners (PREREG section 5, item 5)
+def partner_counts(a: pd.DataFrame, b: pd.DataFrame, pairs: pd.DataFrame) -> dict:
+    """Item 5 counts for one region and one variant: ``a`` and ``b`` are the whole classified files of the DR3 base and the variant, ``pairs`` their identity pairs (``pair_objects``).
+    ``base_partner`` / ``variant_partner``: objects with a Gaia partner (a non-empty ``gaia_dr3__source_id``); ``partner_lost``: paired objects that have one in the base and none
+    in the variant (for arm A these are the DR3 partners with no ``gaia_source`` row in DR4); ``partner_gained``: the other way round; ``arm_b_partner``: variant objects whose
+    partner is a row that arm B added (not in ``gaia_source``).  A missing column gives ``None``, never zero.  The false-association rate of a shifted list (item 5, third part)
+    needs the raw variant files of ``measure_association.py`` and is not measured here."""
+    if PARTNER_ID not in a.columns or PARTNER_ID not in b.columns:
+        return {"n_base": len(a), "n_variant": len(b), "base_partner": None, "variant_partner": None, "partner_lost": None, "partner_gained": None, "arm_b_partner": None}
+    ha, hb = a[PARTNER_ID].notna().to_numpy(), b[PARTNER_ID].notna().to_numpy()
+    pa, pb = ha[pairs.ia.to_numpy()], hb[pairs.ib.to_numpy()]
+    arm_b = int((pd.to_numeric(b[ARM_B_FLAG], errors="coerce").fillna(0).to_numpy() == 1)[hb].sum()) if ARM_B_FLAG in b.columns else None
+    return {"n_base": len(a), "n_variant": len(b), "base_partner": int(ha.sum()), "variant_partner": int(hb.sum()),
+            "partner_lost": int((pa & ~pb).sum()), "partner_gained": int((~pa & pb).sum()), "arm_b_partner": arm_b}
 
 
 # ------------------------------------------------- the control (stored DR3 against same-day DR3)
@@ -622,7 +639,7 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
     trig_df = pd.DataFrame(trig_rows)
     trig_df.to_csv(out / "item3_decisive_motion.csv", index=False)
     # item 4: axes (all objects of the regions, paired by identity)
-    axes_all, nss_all, lc_rows = {}, {}, []
+    axes_all, nss_all, lc_rows, partner_rows = {}, {}, [], []
     for v in [x for x in variants if x != "base"]:
         parts = []
         for r in regions.itertuples():
@@ -630,6 +647,7 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
             if pa.exists() and pb.exists():
                 a, b = read_classified(pa), read_classified(pb)
                 p = pair_objects(a, b)
+                partner_rows.append({"variant": v, "group": r.group, "region": r.name, **partner_counts(a, b, p)})
                 A1, B1 = a.loc[p.ia].reset_index(drop=True), b.loc[p.ib].reset_index(drop=True)
                 parts.append((A1, B1, len(a) - len(p), len(b) - len(p)))
                 lc_rows.append({"variant": v, "group": r.group, "region": r.name, "paired": len(A1), "primary_changed": int((A1.primary_class != B1.primary_class).sum())})
@@ -641,6 +659,11 @@ def measure(deep: Path, pair: Path, regions: pd.DataFrame, out: Path, variants: 
             nss_all[v].to_csv(out / f"item4b_nss_mark_{v}_vs_base.csv", index=False)
             pd.DataFrame([{"variant": v, "paired": len(A), "only_base": sum(x[2] for x in parts), "only_variant": sum(x[3] for x in parts),
                            "primary_changed": int((A.primary_class != B.primary_class).sum())}]).to_csv(out / f"item1_label_changes_{v}.csv", index=False)
+    if partner_rows:  # item 5: the Gaia partners per region, and summed per variant and group
+        pr = pd.DataFrame(partner_rows)
+        pr.to_csv(out / "item5_gaia_partners_by_region.csv", index=False)
+        num = [c for c in ("n_base", "n_variant", "base_partner", "variant_partner", "partner_lost", "partner_gained", "arm_b_partner") if pr[c].notna().all()]
+        pr.groupby(["variant", "group"], as_index=False)[num].sum().to_csv(out / "item5_gaia_partners.csv", index=False)
     if lc_rows:  # label changes by group, and the control next to them
         lc = pd.DataFrame(lc_rows).groupby(["variant", "group"], as_index=False)[["paired", "primary_changed"]].sum()
         lc.to_csv(out / "item1_label_changes_by_group.csv", index=False)

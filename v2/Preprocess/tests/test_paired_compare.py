@@ -310,6 +310,17 @@ def test_reading_only_the_needed_columns_gives_the_same_pairing_axes_and_nss_tab
     assert (wanted & set(full_a.columns)) <= set(part_a.columns)  # every column the item-4 tools name is read when the file has it
 
 
+def test_the_gaia_partner_counts_separate_lost_gained_and_arm_b_partners_and_a_missing_column_is_not_zero():
+    a = pd.DataFrame({"gaia_dr3__source_id": [1, 2, None, 4, None]})
+    b = pd.DataFrame({"gaia_dr3__source_id": [1, None, 3, 4, None, 9], "gaia_dr3__gaia_arm_b_extra": [0, 0, 0, 0, 0, 1]})
+    pairs = pd.DataFrame({"ia": [0, 1, 2, 3, 4], "ib": [0, 1, 2, 3, 4]})  # object 5 of b is unpaired (it is an extra row's object)
+    c = P.partner_counts(a, b, pairs)
+    assert (c["n_base"], c["n_variant"], c["base_partner"], c["variant_partner"]) == (5, 6, 3, 4)
+    assert (c["partner_lost"], c["partner_gained"], c["arm_b_partner"]) == (1, 1, 1)
+    d = P.partner_counts(a.drop(columns="gaia_dr3__source_id"), b, pairs)
+    assert d["base_partner"] is None and d["partner_lost"] is None and d["n_base"] == 5
+
+
 # --------------------------------------------------------------- item 6: time
 def _state(d3, d4, ok3=True, ok4=True):
     r = lambda s, n, ok: {"ok": ok, "last_attempt_seconds": s, "last_attempt_requests": n}  # noqa: E731
@@ -539,7 +550,7 @@ def test_measure_writes_every_item_and_an_adoption_table_that_reads_the_columns_
     deep, pair, regions = _mini_run(tmp_path, monkeypatch)
     out = tmp_path / "out"
     assert P.measure(deep, pair, regions, out, ["base", "dr4a"], inputs=()) == 0
-    for name in ("item1_accuracy_dr4a_vs_base.csv", "item1_label_changes_dr4a.csv", "item2_highconf_dr4a_vs_base.csv", "item3_decisive_motion.csv", "item4_axes_dr4a_vs_base.csv", "item4b_nss_mark_dr4a_vs_base.csv",
+    for name in ("item5_gaia_partners.csv", "item5_gaia_partners_by_region.csv", "item1_accuracy_dr4a_vs_base.csv", "item1_label_changes_dr4a.csv", "item2_highconf_dr4a_vs_base.csv", "item3_decisive_motion.csv", "item4_axes_dr4a_vs_base.csv", "item4b_nss_mark_dr4a_vs_base.csv",
                  "item6_time.json", "item7_gaia_diagnostics.csv", "adoption_table.csv", "adoption_gate.txt", "run_info.json"):
         assert (out / name).exists(), name
     t = pd.read_csv(out / "adoption_table.csv")
