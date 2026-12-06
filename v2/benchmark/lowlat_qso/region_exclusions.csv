@@ -7,6 +7,7 @@ ab76,benchmark/gaia_dr4/ab_subset.csv,csv,field,ra,dec,12,,"A/B subset of the in
 set_c60,benchmark/fields_c.csv,csv,name,ra,dec,12,,"locked test set C; 12 arcmin (LOCKED_TEST_SET_C.md)"
 indep_a197,benchmark/independent_fields_scores/fields_blind.json,json,field,ra,dec,12,,"independent fields A (score table); radius 12 arcmin as above"
 indep_b185,benchmark/independent_fields_b_scores/fields_blind.json,json,field,ra,dec,12,,"independent fields B (score table); radius 12 arcmin as above"
+indep_missing18,benchmark/lowlat_qso/region_exclusions_independent_missing18.csv,csv,name,ra,dec,,r_arcmin,"the 18 regions of the two workflow matrices that have no row in the score tables (3 of A, 15 of B); positions and radii from the workflow matrices, checked by a test"
 lowlat_cal169,benchmark/lowlat_qso/fields_lowlat.csv,csv,name,ra,dec,3,,"low-latitude calibration cones; radius 3 arcmin (v2_bundle_2_64_lowlat.yml)"
 lowlat_conf140,benchmark/lowlat_qso/fields_lowlat_confirm.csv,csv,name,ra,dec,3,,"low-latitude confirmation cones; radius 3 arcmin"
 lowlat_posconf130,benchmark/object_position/fields_lowlat_posconf.csv,csv,name,ra,dec,3,,"low-latitude position confirmation cones; radius 3 arcmin assumed like the lists above"

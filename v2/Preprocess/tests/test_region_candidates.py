@@ -110,7 +110,7 @@ def test_committed_manifest_files_exist_and_row_counts_are_pinned():
     ex, inp = R.read_exclusions(R.HERE / "region_exclusions.csv")
     rows = dict(zip(inp.label, inp.rows))
     assert rows == dict(
-        pair29=29, ruwe_cal36=36, dr4_d2_72=72, dr4_d3_200=200, ab76=76, set_c60=60, indep_a197=197, indep_b185=185, lowlat_cal169=169, lowlat_conf140=140, lowlat_posconf130=130,
+        pair29=29, ruwe_cal36=36, dr4_d2_72=72, dr4_d3_200=200, ab76=76, set_c60=60, indep_a197=197, indep_b185=185, indep_missing18=18, lowlat_cal169=169, lowlat_conf140=140, lowlat_posconf130=130,
         m3_control120=120, third120=120, rless_confirm120=120, rless_density120=120, deep_cosmos26=26, deep_cosmos17=17, cosmos_gaps15=15, association26=26,
     )
     assert len(ex) == sum(rows.values()) and (ex.r_arcmin > 0).all() and ex.r_arcmin.max() == 12.0
@@ -156,3 +156,50 @@ def test_the_default_list_lies_in_the_desi_footprint_and_the_comparison_list_is_
     b = pd.read_csv(RES / "no_footprint" / "selected.csv")
     assert (a.tile_sep_deg < R.TILE_RADIUS_DEG).all() and "tile_sep_deg" not in b.columns
     assert len(set(a.name) & set(b.name)) == 119  # 40 % of the unrestricted list is inside the footprint list (README section 2)
+
+
+def _matrix_regions(workflow: str) -> list[dict]:
+    import yaml
+
+    d = yaml.safe_load((V2.parent / ".github" / "workflows" / workflow).read_text())
+    return d["jobs"]["field"]["strategy"]["matrix"]["region"]
+
+
+def _walk_regions(o):
+    if isinstance(o, dict):
+        if {"name", "ra", "dec"} <= set(o):
+            yield o
+        for v in o.values():
+            yield from _walk_regions(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _walk_regions(v)
+
+
+def test_every_region_of_the_independent_field_workflows_is_in_the_manifest():
+    """The score tables hold 197 + 185 of the 200 + 200 regions; the other 18 are in region_exclusions_independent_missing18.csv with the workflow's position and radius (default 12 arcmin)."""
+    import json
+
+    extra = pd.read_csv(R.HERE / "region_exclusions_independent_missing18.csv")
+    assert len(extra) == 18 and extra.name.is_unique
+    for wf, score, which in (
+        ("v2_independent_truth.yml", "independent_fields_scores", "A"),
+        ("v2_independent_truth_b.yml", "independent_fields_b_scores", "B"),
+    ):
+        matrix = {r["name"]: r for r in _matrix_regions(wf)}
+        scored = {x["field"] for x in json.loads((V2 / "benchmark" / score / "fields_blind.json").read_text())}
+        mine = extra[extra.set == which]
+        assert len(matrix) == 200 and scored <= set(matrix)
+        assert set(mine.name) == set(matrix) - scored and not (set(mine.name) & scored)  # the two parts together are the whole matrix
+        for r in mine.itertuples():
+            m = matrix[r.name]
+            assert (r.ra, r.dec) == (m["ra"], m["dec"]) and r.r_arcmin == float(m.get("r", 12))
+
+
+def test_every_region_of_the_locked_set_c_workflow_is_a_manifest_region():
+    import yaml
+
+    d = yaml.safe_load((V2.parent / ".github" / "workflows" / "v2_locked_set_c.yml").read_text())
+    regs = pd.DataFrame(list(_walk_regions(d)))
+    c = pd.read_csv(V2 / "benchmark" / "fields_c.csv")
+    assert len(regs) == 60 and set(regs.name) == set(c.name)
