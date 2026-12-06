@@ -1,0 +1,5 @@
+arm,cause,n,n_maskbits_nonzero
+A_rless,detected,15,2
+A_rless,low_sn,27,1
+B_control,detected,41,10
+B_control,low_sn,83,12

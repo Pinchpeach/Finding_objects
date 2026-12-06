@@ -1,0 +1,6 @@
+variant,control_qso_default_old,control_qso_default_new,control_qso_default_delta,lost_all_old,lost_all_new,lost_all_delta,lost_r_observed_old,lost_r_observed_new,lost_r_observed_delta,lost_ls_row_without_r_old,lost_ls_row_without_r_new,lost_ls_row_without_r_delta,lost_no_ls_row_old,lost_no_ls_row_new,lost_no_ls_row_delta,control_density_all_mags_default_old,control_density_all_mags_default_new,control_density_all_mags_default_delta,control_density_all_mags_variant_old,control_density_all_mags_variant_new,control_density_all_mags_variant_delta
+hold,340,340,0,83,83,0,0,0,0,56,56,0,27,27,0,406,406,0,307,307,0
+hold_ls,340,340,0,56,56,0,0,0,0,56,56,0,0,0,0,406,406,0,339,339,0
+ki_pzq,340,340,0,37,37,0,0,0,0,37,37,0,0,0,0,406,406,0,362,362,0
+none,340,340,0,0,0,0,0,0,0,0,0,0,0,0,0,406,406,0,406,406,0
+pzr_rc,340,340,0,56,56,0,0,0,0,56,56,0,0,0,0,406,406,0,339,339,0

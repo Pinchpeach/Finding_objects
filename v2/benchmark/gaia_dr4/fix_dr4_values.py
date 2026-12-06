@@ -1,0 +1,959 @@
+#!/usr/bin/env python3
+"""The value-fixing computations of ``PREREG_DR4_CRITERIA_2026-12-06.md`` (sections 3.1-3.5, 3.7 and ADDENDUM 3), written BEFORE any value of the collection is read.
+
+    python fix_dr4_values.py density   --d3 DIR --out OUT          # 3.1  C11 density_reference_deg2 (R, its 95 % interval, 5,000 x R rounded to 100)
+    python fix_dr4_values.py sigma     --d2 DIR --out OUT          # 3.2  sigma_C*(G): shapes F1-F3 on D2-A by cone-level 6-fold CV, adoption on D2-B
+    python fix_dr4_values.py ruwe      --d2 DIR --out OUT          # 3.3  RUWE (b) 1.158488 on all D2 cones
+    python fix_dr4_values.py crf       --d4 FILE --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table
+    python fix_dr4_values.py readings                              # the open readings R1-R14, printed for the evaluation session
+
+``bgs_shift``, ``bprp_map``, ``nss_missing_counts`` and ``duplicate_pair_ids`` (3.7 / ADDENDUM 3 N1, N3-N5) are pure functions with synthetic tests but have NO command yet: the files they read
+(the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
+
+Status: **no real file has been read by this tool.**  It exists so that the choice is a computation (the rules of the pre-registration are pure functions below, pinned by synthetic tests in
+``Preprocess/tests/test_fix_dr4_values.py``); a rule that is wrong here cannot be 'fixed' after the data are seen without a visible change of that test file.  Every place where the
+pre-registration leaves a reading open is marked ``[reading]`` and listed in ``READINGS`` so that the evaluation session can confirm or change it BEFORE the first value is looked at.
+
+Nothing here reads a classification result, a label of a test split or the evaluation samples.  Seed of every bootstrap: ``SEED`` = 20261206, 2,000 draws (PREREG section 3).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+V2 = HERE.parents[1]
+sys.path.insert(0, str(V2 / "benchmark"))
+sys.path.insert(0, str(V2 / "Preprocess"))
+sys.path.insert(0, str(HERE))
+import decide_dr4_gaia as DG  # noqa: E402  (the C* binning of A2.3 is reused, not copied)
+
+SEED = 20261206
+BOOT = 2000
+
+# --- 3.1 ------------------------------------------------------------------------------------------------------------------------------------------------------
+DENSITY_BASE = 5000.0
+DENSITY_ROUND = 100.0
+DENSITY_STRATA_B = ((30.0, 45.0), (45.0, 60.0), (60.0, 90.0))
+DENSITY_QUARTILE_SPREAD = 0.05  # R of the DR3-density quartiles: max - min above this = "density dependent", the decision goes to the evaluation session
+DENSITY_CONTROL_TOL = 0.02  # same-day DR3 S1 vs the stored 2026-10-24 S1: the median ratio must be within 2 %
+MAGELLANIC_PREFIXES = ("lmc", "smc", "mag")
+
+# --- 3.2 ------------------------------------------------------------------------------------------------------------------------------------------------------
+SHAPES = ("F1", "F2", "F3")
+CV_FOLDS = 6
+CV_TIE = 0.02  # candidates within 0.02 of the best cross-validated weighted rms: the one with fewer parameters
+ADOPT_RMS = 0.25
+ADOPT_MIN_BINS = 8
+ADOPT_3SIGMA_MAX = 0.999
+ADOPT_3SIGMA_MARGIN = 0.01
+ADOPT_1SIGMA = (0.62, 0.74)
+F1_EXPONENTS = np.arange(1.0, 30.0001, 0.05)  # sigma = a + b G^c, c >= 1 free
+F2_RATES = np.arange(0.02, 3.0001, 0.01)  # sigma = a + b exp(c (G - 15)), c > 0
+
+# --- 3.3 ------------------------------------------------------------------------------------------------------------------------------------------------------
+RUWE_B = 1.158488
+RUWE_DR3 = 1.4
+RUWE_PASS = 0.010  # the 95 % interval of the share difference must lie inside +-1.0 percentage points
+RUWE_MIN_POSITIVES = 30
+
+# --- 3.4 / 3.5 ------------------------------------------------------------------------------------------------------------------------------------------------
+CRF_MIN_N = 200
+CRF_ROUND = 0.05
+CRF_FLOOR_K = 1.0
+CRF_BIN_DEVIATION = 0.15  # a G bin whose width differs from the total by more than this: "grade dependent"
+CRF_G_BINS = ((None, 17.0), (17.0, 18.0), (18.0, 19.0), (19.0, 20.0), (20.0, 21.0))
+CRF_G_MAX = 21.0  # PREREG 3.4 'sum w' is the sum for G < 21 [reading R5]
+PM_FLOORS = (0.05, 0.1, 0.2, 0.3, 0.5, 1.0)  # mas/yr, added in quadrature to the error multiplied by k
+DECISIVE_SIGMA = 10.0  # 05_likelihood_vectors.DECISIVE_MOTION_SIGMA, point-like source
+DECISIVE_PLX_NONPOINT = 15.0  # 05_likelihood_vectors.DECISIVE_PARALLAX_NONPOINT_SIGMA, the parallax of a non-point-like source (supplementary report of reading R6)
+F4_MARGIN = 0.001  # f4 <= f3 + 0.1 percentage point
+F3_MIN_TRIGGERS = 10
+RETENTION_MIN = 0.95  # ADDENDUM 3b: decisive triggers of true stars (G < 21) kept relative to the DR3 stored features
+PLX_TOTAL_MAX = 0.010
+PLX_BIN_MAX = 0.015
+PLX_BIN_MIN_N = 5000
+PLX_NULL_MAX = 0.015
+PLX_D1_DISAGREE = 0.020
+NULL_BIAS_SHIFT_DR4 = 0.046
+
+# --- 3.7 ------------------------------------------------------------------------------------------------------------------------------------------------------
+BGS_WINDOW = (0.3, 0.9)
+BGS_MIN_SHIFT = 0.005
+BPRP_MIN_PER_LETTER = 30
+BPRP_LETTER_SPREAD = 0.03
+LETTERS = "OBAFGKM"
+
+READINGS = {
+    "R1": "3.1 'R' = the median over regions of rho4/rho3, rho = the region's median S2 (10th-neighbour density of its Gaia sources); the interval is a region-level bootstrap of that median.",
+    "R2": "3.2 the cross-validated rms pools every held-out (fold, bin) residual with its 1/se^2 weight; 'fewer parameters': F1 and F2 have 3, F3 has as many as counted bins, ties go to the lower rms.",
+    "R3": "3.2 (b) the 3-sigma and 1-sigma shares use the B stars' own G-bin medians of C*, only stars in counted B bins; 'DR3 reference' is an input, computed outside from DR3 Eq. 18 and phot_bp_rp_excess_factor.",
+    "R4": "3.3 the share difference is POOLED (all G<=18 sources with a RUWE of all cones, DR4 > 1.158488 minus DR3 > 1.4); the bootstrap resamples cones; not the mean of per-cone differences.",
+    "R5": "3.4 'sum w' (PREREG 3.4: the sum for G < 21) = the width of the sample with the classifier's phot_g_mean_mag < 21 (R14) of each proper-motion component, ALL origins; crf_error_scale = mean of the two, rounded to 0.05, not below 1.0.  Objects with G >= 21 and with no G are not in the sample: they are counted and reported, not judged (D4 and D1 the same rule; evaluation-session ruling 2026-12-06T08:39Z).",
+    "R6": "3.4 a floor enters the error in quadrature AFTER the factor k: sigma' = sqrt((k sigma)^2 + floor^2); f4/f3 count the significance condition only (parallax or proper motion >= 10 sigma, every object treated as point-like; reliability factors are not applied).  Why: PREREG 3.4 says 'significance condition', both releases get the SAME condition so the pair comparison is fair, and it does not lean on C* / RUWE values that are not yet fixed.  The real classifier (``_decisive_motion``) uses proper motion only for point-like sources, a parallax of 15 sigma for the others, and requires reliability and association >= 0.8, so f can come out LARGER than in the classifier (conservative).  Supplementary report (NOT a ruling, the candidate choice uses the main reading only): per candidate f3, f4 and the retention for (a) proper motion >= 10 sigma only, (b) parallax >= 10 sigma only, (c) parallax >= 15 sigma only (the non-point-like path).",
+    "R7": "ADDENDUM 3b: star retention = decisive triggers of the true STARS with G < 21 under the candidate / decisive triggers of the same stars in the DR3 stored features (same significance condition, DR3 zero point), >= 0.95.",
+    "R8": "N2 gate zero: the gate passes only where unreliable_astrometry is False; True and null do not pass.",
+    "R9": "3.5 the corrected parallax is parallax + GaiaAssumptions('DR4').parallax_shift(tentative_parallax_bias), i.e. - bias where it exists and +0.046 where it is null.",
+    "R10": "3.7 delta_G is the median of G(DR4) - G(DR3) over matched objects with G - r (LS r) between 0.3 and 0.9; the object-level 95 % interval is a bootstrap.",
+    "R13": "D1 train = the frozen split of ``split_key/frozen_split.py`` (table sdss_ground_truth, looked up by benchmark_id) minus the truth objects inside an evaluation cone (column ``truth_in_evaluation``, when the D1 file has it).  'Spectral quality passed' of PREREG 3.4 holds by construction: ground_truth.csv is built only from SDSS ZWARNING = 0 and sciencePrimary (``truth_quality = ZWARNING_0_SCIENCEPRIMARY``, build_truth_sets.py).  When the D1 file has a ``truth_quality`` column the tool counts the objects with another value (reported, the run is not stopped); without the column this sentence is the record.",
+    "R14": "G bins of 3.4 / 3.5 use the classifier's ``phot_g_mean_mag`` (v3.5-shifted, what ``_dr4_finish`` writes), not ``phot_g_mean_mag_archive`` used only for the D4 strata.",
+    "R12": "ADDENDUM 3b: only objects matched in BOTH releases enter f3, f4 and the retention; the others are dropped, counted and their triggers (STAR G < 21 and the zero-motion classes, DR4-only per candidate, DR3-only at k = 1) are reported separately in ``one_sided`` -- the same treatment for the retention and for f3 / f4 (evaluation-session approval, 2026-12-06T08:21Z). With fewer than 10 DR3 triggers no floor candidate is tried, the other candidates are judged as usual.",
+    "R11": "Where the DR3 stored features (VizieR names) and the DR4 features (the collector's names) are paired for 3.4 and 3.7, only columns that have the same name in both are used (pmra, pmra_error, pmdec, pmdec_error, parallax, parallax_error, phot_g_mean_mag, bp_rp).",
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# bootstrap helpers
+
+def _rng(seed: int = SEED) -> np.random.Generator:
+    return np.random.default_rng(seed)
+
+
+def unit_bootstrap(n_units: int, stat, n_boot: int = BOOT, seed: int = SEED) -> tuple[float, float]:
+    """95 % interval of ``stat(indices)`` over ``n_boot`` resamples of ``n_units`` units (regions, cones or objects) drawn with replacement."""
+    if n_units == 0:
+        return (float("nan"), float("nan"))
+    rng = _rng(seed)
+    draws = np.empty(n_boot)
+    for b in range(n_boot):
+        draws[b] = stat(rng.integers(0, n_units, n_units))
+    draws = draws[np.isfinite(draws)]
+    if len(draws) == 0:
+        return (float("nan"), float("nan"))
+    return (float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5)))
+
+
+def clopper_pearson(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    from scipy.stats import beta
+
+    if n == 0:
+        return (float("nan"), float("nan"))
+    lo = 0.0 if k == 0 else float(beta.ppf(alpha / 2, k, n - k + 1))
+    hi = 1.0 if k == n else float(beta.ppf(1 - alpha / 2, k + 1, n - k))
+    return (lo, hi)
+
+
+def width_p16_p84(x) -> float:
+    """(P84 - P16) / 2 of a sample (the width the pre-registration uses for normalised residuals)."""
+    x = np.asarray(x, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) == 0:
+        return float("nan")
+    p16, p84 = np.percentile(x, [16.0, 84.0])
+    return float((p84 - p16) / 2.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 3.1  density reference
+
+def density_population(regions: pd.DataFrame, b_deg, criterion3: set[str] | frozenset = frozenset(), b_min: float = 30.0) -> dict[str, np.ndarray]:
+    """The two populations of the pre-registration as boolean masks over ``regions`` (``name``): ``p130`` = centre |b| > 30 deg without the Magellanic names, ``p104`` = p130 without the criterion-3 fields."""
+    b = np.abs(np.asarray(b_deg, dtype=float))
+    name = regions["name"].astype(str).str.lower()
+    mag = np.asarray([n.startswith(MAGELLANIC_PREFIXES) for n in name])
+    p130 = (b > b_min) & ~mag
+    p104 = p130 & ~regions["name"].isin(criterion3).to_numpy()
+    return {"p130": p130, "p104": p104}
+
+
+def density_ratio(rho3, rho4, n_boot: int = BOOT, seed: int = SEED) -> dict:
+    """R = median(rho4 / rho3) over regions, with its region-level bootstrap 95 % interval [reading R1]; regions without both densities are listed, not guessed."""
+    r3, r4 = np.asarray(rho3, dtype=float), np.asarray(rho4, dtype=float)
+    ok = np.isfinite(r3) & np.isfinite(r4) & (r3 > 0)
+    ratio = r4[ok] / r3[ok]
+    if len(ratio) == 0:
+        return {"n": 0, "R": float("nan"), "ci_lo": float("nan"), "ci_hi": float("nan"), "n_dropped": int((~ok).sum())}
+    lo, hi = unit_bootstrap(len(ratio), lambda i: float(np.median(ratio[i])), n_boot, seed)
+    return {"n": int(len(ratio)), "R": float(np.median(ratio)), "ci_lo": lo, "ci_hi": hi, "n_dropped": int((~ok).sum())}
+
+
+def density_value(res: dict, base: float = DENSITY_BASE) -> dict:
+    """The value rule: base x R rounded to 100; **keep the base when the 95 % interval of R contains 1.00** (evaluation-session decision)."""
+    if not np.isfinite(res["R"]):
+        return {"value": None, "rule": "no regions: no value"}
+    if res["ci_lo"] <= 1.0 <= res["ci_hi"]:
+        return {"value": base, "rule": f"the 95 % interval of R [{res['ci_lo']:.4f}, {res['ci_hi']:.4f}] contains 1.00: the base {base:g} is kept"}
+    v = round(base * res["R"] / DENSITY_ROUND) * DENSITY_ROUND
+    return {"value": float(v), "rule": f"the 95 % interval of R [{res['ci_lo']:.4f}, {res['ci_hi']:.4f}] excludes 1.00: {base:g} x {res['R']:.4f} rounded to {DENSITY_ROUND:g}"}
+
+
+def density_breakdown(rho3, rho4, b_deg) -> dict:
+    """R by |b| layer and by DR3-density quartile (report only); the spread of the quartile R above 0.05 is flagged 'density dependent' and the decision is handed to the evaluation session."""
+    r3, r4 = np.asarray(rho3, dtype=float), np.asarray(rho4, dtype=float)
+    b = np.abs(np.asarray(b_deg, dtype=float))
+    ok = np.isfinite(r3) & np.isfinite(r4) & (r3 > 0)
+    out: dict = {"by_b": {}, "by_quartile": {}}
+    for lo, hi in DENSITY_STRATA_B:
+        m = ok & (b > lo) & (b <= hi)
+        out["by_b"][f"{lo:g}-{hi:g}"] = {"n": int(m.sum()), "R": float(np.median(r4[m] / r3[m])) if m.any() else float("nan")}
+    if ok.sum() >= 4:
+        edges = np.percentile(r3[ok], [0, 25, 50, 75, 100])
+        q = np.clip(np.searchsorted(edges, r3, side="right") - 1, 0, 3)
+        rs = []
+        for k in range(4):
+            m = ok & (q == k)
+            R = float(np.median(r4[m] / r3[m])) if m.any() else float("nan")
+            out["by_quartile"][f"Q{k + 1}"] = {"n": int(m.sum()), "R": R, "rho3_range": [float(edges[k]), float(edges[k + 1])]}
+            rs.append(R)
+        rs = [x for x in rs if np.isfinite(x)]
+        out["quartile_spread"] = float(max(rs) - min(rs)) if rs else float("nan")
+        out["density_dependent"] = bool(rs and (max(rs) - min(rs)) > DENSITY_QUARTILE_SPREAD)
+    else:
+        out["quartile_spread"], out["density_dependent"] = float("nan"), False
+    return out
+
+
+def density_control(s1_today, s1_stored) -> dict:
+    """Same-day DR3 S1 against the stored 2026-10-24 S1, region by region: a median ratio more than 2 % from 1 means the archive's DR3 itself changed and R carries a caveat."""
+    a, b = np.asarray(s1_today, dtype=float), np.asarray(s1_stored, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(b) & (b > 0)
+    if not ok.any():
+        return {"n": 0, "median_ratio": float("nan"), "caveat": True}
+    m = float(np.median(a[ok] / b[ok]))
+    return {"n": int(ok.sum()), "median_ratio": m, "caveat": bool(abs(m - 1.0) > DENSITY_CONTROL_TOL)}
+
+
+def local_density_s2(ra, dec, g) -> float:
+    """S2 of one region: the median over its Gaia sources (a G magnitude is required) of the classifier's own 10th-neighbour density (``qso_options.local_density``)."""
+    import qso_options as Q
+
+    df = pd.DataFrame({"ra": ra, "dec": dec, "gaia_dr3__phot_g_mean_mag": g})
+    rho = Q.local_density(df)
+    return float(np.nanmedian(rho)) if np.isfinite(rho).any() else float("nan")
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 3.2  sigma_C*(G)
+
+def _nnls_ab(basis: np.ndarray, y: np.ndarray, w: np.ndarray) -> tuple[float, float, float]:
+    from scipy.optimize import nnls
+
+    A = np.column_stack([np.ones(len(y)), basis]) * w[:, None]
+    (a, b), res = nnls(A, y * w)
+    return float(a), float(b), float(res**2)
+
+
+def fit_shape(bins: pd.DataFrame, shape: str) -> dict | None:
+    """Fit one candidate shape to the counted bins (weights 1/se).  Returns a dict with ``predict`` (a callable of G) and the parameters, or None when it cannot be fitted."""
+    t = bins[bins.counted]
+    if len(t) < 3:
+        return None
+    g, y, se = t.g_median.to_numpy(float), t.sigma.to_numpy(float), t.se.to_numpy(float)
+    w = 1.0 / se
+    if shape == "F1":
+        best = None
+        for c in F1_EXPONENTS:
+            a, b, sse = _nnls_ab(g**c, y, w)
+            if best is None or sse < best[0]:
+                best = (sse, a, b, float(c))
+        _, a, b, c = best
+        return {"shape": "F1", "params": {"a": a, "b": b, "c": c}, "n_params": 3, "predict": lambda x, a=a, b=b, c=c: a + b * np.asarray(x, dtype=float) ** c}
+    if shape == "F2":
+        best = None
+        for c in F2_RATES:
+            a, b, sse = _nnls_ab(np.exp(c * (g - 15.0)), y, w)
+            if best is None or sse < best[0]:
+                best = (sse, a, b, float(c))
+        _, a, b, c = best
+        return {"shape": "F2", "params": {"a": a, "b": b, "c": c}, "n_params": 3, "predict": lambda x, a=a, b=b, c=c: a + b * np.exp(c * (np.asarray(x, dtype=float) - 15.0))}
+    if shape == "F3":
+        order = np.argsort(g)
+        gx, ly = g[order], np.log(y[order])
+        # outside the G range of the fit the end values are held (evaluation-session decision)
+        return {"shape": "F3", "params": {"g": gx.tolist(), "sigma": np.exp(ly).tolist()}, "n_params": int(len(gx)),
+                "predict": lambda x, gx=gx, ly=ly: np.exp(np.interp(np.asarray(x, dtype=float), gx, ly))}
+    raise ValueError(shape)
+
+
+def weighted_rms(bins: pd.DataFrame, predict) -> tuple[float, int]:
+    """Weighted rms (weights 1/se^2) of sigma_bin / sigma_fit - 1 over the counted bins, and the number of bins."""
+    t = bins[bins.counted]
+    if len(t) == 0:
+        return float("nan"), 0
+    pred = np.asarray(predict(t.g_median.to_numpy(float)), dtype=float)
+    rel = t.sigma.to_numpy(float) / pred - 1.0
+    w = 1.0 / t.se.to_numpy(float) ** 2
+    return float(np.sqrt(np.average(rel**2, weights=w))), int(len(t))
+
+
+def cone_folds(names, k: int = CV_FOLDS) -> dict[str, int]:
+    """Fold of every cone by the SHA-256 order of its name (row order and values play no part), cones dealt round-robin."""
+    order = sorted(names, key=lambda n: hashlib.sha256(str(n).encode()).hexdigest())
+    return {n: i % k for i, n in enumerate(order)}
+
+
+def cv_select(cones: dict[str, pd.DataFrame], k: int = CV_FOLDS) -> dict:
+    """Shape selection on D2-A: cone-level K-fold cross-validation of the weighted rms of sigma_bin / sigma_fit - 1 [reading R2].
+
+    ``cones`` maps a cone name to its isolated clean stars (columns G, cstar; ``decide_dr4_gaia.scatter_sample``).  Held-out residuals of every fold are pooled with their weights."""
+    names = list(cones)
+    fold = cone_folds(names, k)
+    rows = []
+    for shape in SHAPES:
+        num = den = 0.0
+        n_res = 0
+        for f in range(k):
+            tr = [cones[n] for n in names if fold[n] != f]
+            te = [cones[n] for n in names if fold[n] == f]
+            if not tr or not te:
+                continue
+            fit = fit_shape(DG.scatter_bins(pd.concat(tr, ignore_index=True)), shape)
+            if fit is None:
+                continue
+            tb = DG.scatter_bins(pd.concat(te, ignore_index=True))
+            t = tb[tb.counted]
+            if len(t) == 0:
+                continue
+            rel = t.sigma.to_numpy(float) / np.asarray(fit["predict"](t.g_median.to_numpy(float)), dtype=float) - 1.0
+            w = 1.0 / t.se.to_numpy(float) ** 2
+            num += float(np.sum(w * rel**2))
+            den += float(np.sum(w))
+            n_res += len(t)
+        full = fit_shape(DG.scatter_bins(pd.concat(list(cones.values()), ignore_index=True)), shape)
+        rows.append({"shape": shape, "cv_rms": float(math.sqrt(num / den)) if den > 0 else float("nan"), "n_heldout_bins": n_res,
+                     "n_params": full["n_params"] if full else None})
+    table = pd.DataFrame(rows)
+    ok = table[np.isfinite(table.cv_rms)]
+    if ok.empty:
+        return {"table": table, "chosen": None, "reason": "no shape could be cross-validated"}
+    best = float(ok.cv_rms.min())
+    near = ok[ok.cv_rms < best + CV_TIE]
+    chosen = near.sort_values(["n_params", "cv_rms"]).iloc[0]
+    return {"table": table, "chosen": str(chosen["shape"]), "best_cv_rms": best,
+            "reason": f"best cross-validated rms {best:.4f}; candidates within {CV_TIE} of it: {', '.join(near['shape'])}; fewest parameters then lowest rms: {chosen['shape']}"}
+
+
+def share_within(stars: pd.DataFrame, predict) -> dict:
+    """Shares of stars with |C* - median of its own G bin| < 1 and < 3 sigma_fit(G) [reading R3]; only stars in counted bins of ``stars`` itself."""
+    bins = DG.scatter_bins(stars)
+    edges = np.asarray(DG.SCATTER_BIN_EDGES)
+    counted = np.zeros(len(edges) - 1, dtype=bool)
+    med = np.full(len(edges) - 1, np.nan)
+    for i, r in bins.iterrows():
+        counted[i], med[i] = bool(r.counted), r.cstar_median
+    idx = np.digitize(stars["G"].to_numpy(float), edges) - 1
+    use = (idx >= 0) & (idx < len(edges) - 1)
+    use[use] = counted[idx[use]]
+    if not use.any():
+        return {"n": 0, "share_1sigma": float("nan"), "share_3sigma": float("nan")}
+    g, c = stars["G"].to_numpy(float)[use], stars["cstar"].to_numpy(float)[use]
+    sig = np.asarray(predict(g), dtype=float)
+    dev = np.abs(c - med[idx[use]])
+    return {"n": int(use.sum()), "share_1sigma": float(np.mean(dev < sig)), "share_3sigma": float(np.mean(dev < 3 * sig))}
+
+
+def dr3_reference_share(frames: list[pd.DataFrame]) -> dict:
+    """The DR3 3-sigma share of the same cones: C* = phot_bp_rp_excess_factor - f(BP-RP) (Riello+2021 Eq. 6 / Table 2), sigma = Eq. 18 (``GaiaAssumptions('DR3')``), same star selection as DR4.
+
+    Each frame: ra, dec, phot_g_mean_mag, ruwe, astrometry_origin, phot_bp_rp_excess_factor, bp_rp."""
+    import gaia_assumptions as GA
+
+    ga = GA.for_release("DR3")
+    cones = []
+    for df in frames:
+        bprp = pd.to_numeric(df["bp_rp"], errors="coerce").to_numpy(float)
+        exc = pd.to_numeric(df["phot_bp_rp_excess_factor"], errors="coerce").to_numpy(float)
+        f = np.full(len(df), np.nan)
+        ok = np.isfinite(bprp)
+        f[ok] = [ga.cstar_correction(x) for x in bprp[ok]]
+        cones.append(df.assign(cstar_udf_dr4arg=exc - f))
+    stars = DG.scatter_sample(cones)
+    return {**share_within(stars, lambda g: ga.cstar_scatter(np.asarray(g, dtype=float))), "n_stars": int(len(stars))}
+
+
+def adopt_sigma(fit: dict, stars_b: pd.DataFrame, dr3_reference: float) -> dict:
+    """Adoption on D2-B only, nothing refitted: (a) the A2.3 rule on B's bins, (b) the 3-sigma share >= DR3 reference - 0.01 and <= 0.999, the 1-sigma share in [0.62, 0.74] [reading R3].
+
+    ``dr3_reference`` is the 3-sigma share of the same B cones under DR3 Eq. 18 (``dr3_reference_share``); it goes into the report."""
+    bins = DG.scatter_bins(stars_b)
+    t = bins[bins.counted]
+    rms, n = weighted_rms(bins, fit["predict"])
+    a_ok = bool(n >= ADOPT_MIN_BINS and len(t) and t.g_median.min() < DG.SCATTER_BRIGHT_BELOW and t.g_median.max() >= DG.SCATTER_FAINT_FROM and rms <= ADOPT_RMS)
+    out = {"n_bins": n, "weighted_rms": rms, "a_ok": a_ok, "dr3_reference_3sigma": dr3_reference}
+    if len(t) == 0:
+        return {**out, "b_ok": False, "adopted": False, "reason": "no counted bin in B"}
+    sh = share_within(stars_b, fit["predict"])
+    s3, s1 = sh["share_3sigma"], sh["share_1sigma"]
+    b_ok = bool((s3 >= dr3_reference - ADOPT_3SIGMA_MARGIN) and (s3 <= ADOPT_3SIGMA_MAX) and (ADOPT_1SIGMA[0] <= s1 <= ADOPT_1SIGMA[1]))
+    out.update({"share_3sigma": s3, "share_1sigma": s1, "b_ok": b_ok, "n_stars": sh["n"]})
+    out["adopted"] = bool(a_ok and b_ok)
+    out["reason"] = ("adopted: A2.3 rule and the 3-sigma / 1-sigma shares both pass" if out["adopted"]
+                     else "not adopted, DR4 C* stays off (path c): " + "; ".join(x for x, ok in (("A2.3 rule fails", a_ok), ("share rule fails", b_ok)) if not ok))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 3.3  RUWE (b) on all D2 cones
+
+def ruwe_share_difference(cones: list[tuple[pd.DataFrame, pd.DataFrame]], n_boot: int = BOOT, seed: int = SEED) -> dict:
+    """Pooled share of G <= 18 sources with a DR4 RUWE above 1.158488 minus the pooled share with a DR3 RUWE above 1.4, the cones resampled in the bootstrap [reading R4].
+
+    ``cones`` = [(dr3 frame, dr4 frame)] of the same cones and day.  Pass when the 95 % interval lies inside +-1.0 percentage points."""
+    n3, k3, n4, k4 = [], [], [], []
+    for d3, d4 in cones:
+        b3, b4 = DG.bright(d3), DG.bright(d4)
+        n3.append(len(b3)), k3.append(int((b3["ruwe"] > RUWE_DR3).sum()))
+        n4.append(len(b4)), k4.append(int((b4["ruwe"] > RUWE_B).sum()))
+    n3, k3, n4, k4 = (np.asarray(x, dtype=float) for x in (n3, k3, n4, k4))
+
+    def stat(i):
+        a, b = n4[i].sum(), n3[i].sum()
+        return float(k4[i].sum() / a - k3[i].sum() / b) if a > 0 and b > 0 else float("nan")
+
+    diff = stat(np.arange(len(n3)))
+    lo, hi = unit_bootstrap(len(n3), stat, n_boot, seed)
+    return {"n_cones": int(len(n3)), "share_dr4": float(k4.sum() / n4.sum()) if n4.sum() else float("nan"), "share_dr3": float(k3.sum() / n3.sum()) if n3.sum() else float("nan"),
+            "difference": diff, "ci_lo": lo, "ci_hi": hi, "passes": bool(lo >= -RUWE_PASS and hi <= RUWE_PASS)}
+
+
+def ruwe_by_group(cones: list[tuple[pd.DataFrame, pd.DataFrame]], groups: list[str]) -> pd.DataFrame:
+    """The same difference per group of cones (A/B, |b| layers); report only, no bootstrap."""
+    rows = []
+    for g in sorted(set(groups)):
+        sub = [c for c, gg in zip(cones, groups) if gg == g]
+        r = ruwe_share_difference(sub, n_boot=1)
+        rows.append({"group": g, "n_cones": r["n_cones"], "difference": r["difference"], "share_dr4": r["share_dr4"], "share_dr3": r["share_dr3"]})
+    return pd.DataFrame(rows)
+
+
+def ruwe_nss_positives(dr4: pd.DataFrame) -> dict:
+    """Report: NSS astrometric-solution sources (G <= 18) whose RUWE exceeds the threshold; fewer than 30 positives with a RUWE: 'insufficient sample'."""
+    nss = DG.flag_d(dr4)
+    b = DG.bright(dr4[nss])
+    n = int(len(b))
+    return {"n_positives_with_ruwe": n, "share_above": float((b["ruwe"] > RUWE_B).mean()) if n else float("nan"), "insufficient": bool(n < RUWE_MIN_POSITIVES)}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 3.4 / 3.5  crf_error_scale, decisive-motion false triggers, parallax zero point
+
+def g_bin_labels(g) -> np.ndarray:
+    g = np.asarray(g, dtype=float)
+    out = np.full(len(g), "", dtype=object)
+    for lo, hi in CRF_G_BINS:
+        m = np.isfinite(g) & (g < hi) & (True if lo is None else g >= lo)
+        out[m] = f"<{hi:g}" if lo is None else f"{lo:g}-{hi:g}"
+    return out
+
+
+def crf_error_scale(df: pd.DataFrame) -> dict:
+    """crf_error_scale of the pre-registration: the widths of pmra/pmra_error and pmdec/pmdec_error of the objects with G < 21, their mean rounded to 0.05, not below 1.0 [reading R5]; the minimum sample is 200.
+
+    G is the classifier's ``phot_g_mean_mag`` (reading R14), every origin is kept.  The objects with G >= 21 and those without G are counted (``n_g_ge_21``, ``n_g_missing``), not used.
+    A G bin whose width differs from the total by more than 0.15 turns the value into 'grade dependent' (the decision goes to the evaluation session); a bin under 200 objects is reported, not judged."""
+    x = df["pmra"].to_numpy(float) / df["pmra_error"].to_numpy(float)
+    y = df["pmdec"].to_numpy(float) / df["pmdec_error"].to_numpy(float)
+    g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in df else np.full(len(df), np.nan)
+    finite = np.isfinite(x) & np.isfinite(y)
+    ok = finite & np.isfinite(g) & (g < CRF_G_MAX)
+    n = int(ok.sum())
+    out: dict = {"n": n, "n_rows": int(len(df)), "n_pm_not_finite": int((~finite).sum()), "n_g_ge_21": int((finite & np.isfinite(g) & (g >= CRF_G_MAX)).sum()),
+                 "n_g_missing": int((finite & ~np.isfinite(g)).sum()), "w_pmra": width_p16_p84(x[ok]), "w_pmdec": width_p16_p84(y[ok]), "bins": {}}
+    if n < CRF_MIN_N:
+        return {**out, "value": None, "grade_dependent": False, "reason": f"{n} objects with G < 21 (< {CRF_MIN_N}): no value"}
+    mean_w = 0.5 * (out["w_pmra"] + out["w_pmdec"])
+    out["mean_width"] = mean_w
+    out["value"] = float(max(CRF_FLOOR_K, round(round(mean_w / CRF_ROUND) * CRF_ROUND, 2)))
+    lab = g_bin_labels(g)
+    dep = False
+    for _, name in [(lo, f"<{hi:g}" if lo is None else f"{lo:g}-{hi:g}") for lo, hi in CRF_G_BINS]:
+        m = ok & (lab == name)
+        nb = int(m.sum())
+        wb = 0.5 * (width_p16_p84(x[m]) + width_p16_p84(y[m])) if nb else float("nan")
+        judged = nb >= CRF_MIN_N
+        out["bins"][name] = {"n": nb, "w": wb, "judged": judged, "deviation": wb - mean_w if judged else float("nan")}
+        dep = dep or (judged and abs(wb - mean_w) > CRF_BIN_DEVIATION)
+    out["grade_dependent"] = bool(dep)
+    out["reason"] = ("grade dependent: a G bin differs from the total width by more than 0.15; no single value, the decision goes to the evaluation session" if dep
+                     else f"mean width {mean_w:.3f} -> {out['value']:.2f}")
+    return out
+
+
+def pm_significance(df: pd.DataFrame, scale: float = 1.0, floor: float = 0.0) -> np.ndarray:
+    """Total proper-motion significance sqrt((pmra/s_a)^2 + (pmdec/s_d)^2) with s = sqrt((k sigma)^2 + floor^2) [reading R6]."""
+    sa = np.sqrt((scale * df["pmra_error"].to_numpy(float)) ** 2 + floor**2)
+    sd = np.sqrt((scale * df["pmdec_error"].to_numpy(float)) ** 2 + floor**2)
+    return np.sqrt((df["pmra"].to_numpy(float) / sa) ** 2 + (df["pmdec"].to_numpy(float) / sd) ** 2)
+
+
+def parallax_significance(df: pd.DataFrame, shift) -> np.ndarray:
+    """max(parallax + shift, 0) / parallax_error: only a positive parallax is evidence of distance (the classifier's AST-GAL-001 rule)."""
+    return np.maximum(df["parallax"].to_numpy(float) + shift, 0.0) / df["parallax_error"].to_numpy(float)
+
+
+def decisive(df: pd.DataFrame, scale: float = 1.0, floor: float = 0.0, shift=0.0, gate=None, use=("pm", "plx"), plx_sigma: float = DECISIVE_SIGMA) -> np.ndarray:
+    """The significance condition of ``_decisive_motion`` for a point-like source: proper motion or parallax >= 10 sigma [reading R6]; ``gate`` (bool array) = candidate 0 of N2 [reading R8].
+
+    ``use`` / ``plx_sigma`` only serve the supplementary report of reading R6 (proper motion only, parallax only, parallax at 15 sigma); the default is the main reading."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        hit = np.zeros(len(df), dtype=bool)
+        if "pm" in use:
+            hit |= pm_significance(df, scale, floor) >= DECISIVE_SIGMA
+        if "plx" in use:
+            hit |= parallax_significance(df, shift) >= plx_sigma
+    if gate is not None:
+        hit &= np.asarray(gate, dtype=bool)
+    return hit
+
+
+def gate_zero(df: pd.DataFrame) -> np.ndarray:
+    """N2 candidate 0: True only where ``unreliable_astrometry`` is False [reading R8]."""
+    if "unreliable_astrometry" not in df:
+        return np.ones(len(df), dtype=bool)
+    s = df["unreliable_astrometry"]
+    return (s.astype(str).str.strip().str.lower().isin({"false", "f", "0", "0.0"})).to_numpy(bool)
+
+
+def _c8_masks(dr4: pd.DataFrame, truth_class, shift4):
+    """The zero-motion objects (true GALAXY and QSO), the true stars with G < 21, the per-object DR4 zero-point shift and the gate of N2 candidate 0."""
+    tc = np.asarray(truth_class)
+    nz = np.isin(tc, ["GALAXY", "QSO"])
+    g = pd.to_numeric(dr4["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in dr4 else np.zeros(len(dr4))
+    star = (tc == "STAR") & (g < 21.0)
+    sh4 = np.asarray(shift4, dtype=float) if not np.isscalar(shift4) else np.full(len(dr4), float(shift4))
+    return nz, star, sh4, gate_zero(dr4)
+
+
+def choose_c8(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, k: float, shift4=0.0, shift3: float = 0.017) -> dict:
+    """The candidate order of C8 (PREREG 3.4 + ADDENDUM 3 N2 as fixed by ADDENDUM 3b): the first candidate that meets BOTH conditions wins.
+
+    Order: 0 (gate) -> 0+1 (gate + k) -> 0+1+floor (grid, small first) -> 1 (k) -> 1+floor (grid, small first).  Conditions: f4 <= f3 + 0.1 pp, and star retention >= 0.95.
+    ``dr4`` / ``dr3``: the SAME objects, rows aligned, matched in both releases (the caller drops the others and reports them) [reading R12]; ``truth_class``: GALAXY / QSO / STAR.
+    f = share of the true GALAXY and QSO (their proper motion and parallax are zero) that the significance condition [reading R6] would call decisive.
+    Retention [reading R7] = decisive triggers of the true STARS with G < 21 under the candidate / decisive triggers of the same stars in the DR3 stored features (``shift3`` = the DR3 zero point).
+    Fewer than 10 DR3 triggers among the zero-motion objects: the exact interval is reported and the floor candidates are not tried (PREREG 3.4: the floor stays 0).
+    Every candidate is evaluated and listed (the 'no candidate' report needs the whole (f4, retention) table); ``chosen`` is the first that meets both."""
+    nz, star, sh4, gate = _c8_masks(dr4, truth_class, shift4)
+    h3 = decisive(dr3[nz], 1.0, 0.0, shift3)
+    f3, n3 = float(h3.mean()) if nz.any() else float("nan"), int(h3.sum())
+    star3 = int(decisive(dr3[star], 1.0, 0.0, shift3).sum())
+
+    def row(name, scale, floor, use_gate):
+        h = decisive(dr4[nz], scale, floor, sh4[nz], gate[nz] if use_gate else None)
+        hs = decisive(dr4[star], scale, floor, sh4[star], gate[star] if use_gate else None)
+        f4 = float(h.mean()) if nz.any() else float("nan")
+        ret = float(hs.sum() / star3) if star3 else float("nan")
+        m_f4, m_ret = bool(f4 <= f3 + F4_MARGIN), bool(np.isfinite(ret) and ret >= RETENTION_MIN)
+        return {"candidate": name, "k": scale, "floor": floor, "gate0": use_gate, "f4": f4, "n_trigger": int(h.sum()), "n_zero_motion": int(nz.sum()), "star_triggers": int(hs.sum()),
+                "star_triggers_dr3": star3, "retention": ret, "meets_f4": m_f4, "meets_retention": m_ret, "meets_both": m_f4 and m_ret}
+
+    few = n3 < F3_MIN_TRIGGERS
+    rows = [row("0: gate", 1.0, 0.0, True), row("0+1: gate + k", k, 0.0, True)]
+    if not few:
+        rows += [row(f"0+1+floor {fl:g}: gate + k + floor", k, fl, True) for fl in PM_FLOORS]
+    rows.append(row("1: k", k, 0.0, False))
+    if not few:
+        rows += [row(f"1+floor {fl:g}: k + floor", k, fl, False) for fl in PM_FLOORS]
+    table = pd.DataFrame(rows)
+    ok = table[table.meets_both]
+    chosen = ok.iloc[0] if len(ok) else None
+    out = {"table": table, "f3": f3, "n_f3_triggers": n3, "n_dr3_star_triggers": star3, "chosen": str(chosen["candidate"]) if chosen is not None else None,
+           "floor": float(chosen["floor"]) if chosen is not None else None,
+           "reason": (f"first candidate meeting f4 <= f3 + 0.1 pp and retention >= {RETENTION_MIN}: {chosen['candidate']}" if chosen is not None
+                      else "no candidate meets both conditions: the (f4, retention) table is the report; the decision is the evaluation session's and the user's")}
+    if few:
+        out["f3_exact_interval"] = list(clopper_pearson(n3, int(nz.sum())))
+        out["note"] = f"only {n3} DR3 triggers (< {F3_MIN_TRIGGERS}): the exact interval is reported and no floor candidate is tried"
+    return out
+
+
+# the three readings of the supplementary report of reading R6: name -> (parts of the condition, parallax threshold)
+R6_SUPPLEMENT = {"a_pm_10": (("pm",), DECISIVE_SIGMA), "b_plx_10": (("plx",), DECISIVE_SIGMA), "c_plx_15": (("plx",), DECISIVE_PLX_NONPOINT)}
+
+
+def c8_supplement(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, table: pd.DataFrame, shift4=0.0, shift3: float = 0.017) -> pd.DataFrame:
+    """Supplementary report of reading R6, NOT a ruling: for every candidate of ``choose_c8()['table']`` and each of (a) proper motion >= 10 sigma only, (b) parallax >= 10 sigma only,
+    (c) parallax >= 15 sigma only (the classifier's path for a non-point-like source) the f3, f4 and the star retention, with the same objects and the same candidate parameters.
+    No ``meets_*`` column: the candidate choice stays with the main reading (proper motion or parallax >= 10 sigma, every object point-like)."""
+    nz, star, sh4, gate = _c8_masks(dr4, truth_class, shift4)
+    rows = []
+    for var, (use, plx_sigma) in R6_SUPPLEMENT.items():
+        h3 = decisive(dr3[nz], 1.0, 0.0, shift3, None, use, plx_sigma)
+        f3, n3 = (float(h3.mean()) if nz.any() else float("nan")), int(h3.sum())
+        star3 = int(decisive(dr3[star], 1.0, 0.0, shift3, None, use, plx_sigma).sum())
+        for c in table.itertuples():
+            h = decisive(dr4[nz], c.k, c.floor, sh4[nz], gate[nz] if c.gate0 else None, use, plx_sigma)
+            hs = decisive(dr4[star], c.k, c.floor, sh4[star], gate[star] if c.gate0 else None, use, plx_sigma)
+            rows.append({"variant": var, "candidate": c.candidate, "k": c.k, "floor": c.floor, "gate0": bool(c.gate0), "f3": f3, "n_f3_triggers": n3, "f4": float(h.mean()) if nz.any() else float("nan"),
+                         "n_trigger": int(h.sum()), "star_triggers": int(hs.sum()), "star_triggers_dr3": star3, "retention": float(hs.sum() / star3) if star3 else float("nan")})
+    return pd.DataFrame(rows)
+
+
+def one_sided_triggers(table: pd.DataFrame, dr4_only: pd.DataFrame, dr3_only: pd.DataFrame, truth_dr4, truth_dr3, shift4_only=0.0, shift3: float = 0.017) -> dict:
+    """The objects that were matched in ONE release only (evaluation-session approval of reading R12): they are not in f3, f4 or the retention, so their triggers are reported here, by class.
+
+    ``table``: ``choose_c8()["table"]`` (every candidate is applied to the DR4-only objects); ``dr4_only`` / ``dr3_only``: the objects matched in DR4 only / DR3 only, ``truth_dr4`` / ``truth_dr3``:
+    their classes.  Per class group: STAR (G < 21) and zero motion (GALAXY and QSO), the number of objects and of decisive triggers.  The DR3-only triggers use the DR3 stored features
+    (k = 1, floor 0, no gate), so they do not depend on the candidate."""
+    def counts(df, tc, scale, floor, shift, gate):
+        tc = np.asarray(tc)
+        g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in df else np.zeros(len(df))
+        hit = decisive(df, scale, floor, shift, gate_zero(df) if gate else None)
+        star, zero = (tc == "STAR") & (g < 21.0), np.isin(tc, ["GALAXY", "QSO"])
+        return {"star_n": int(star.sum()), "star_triggers": int(hit[star].sum()), "zero_motion_n": int(zero.sum()), "zero_motion_triggers": int(hit[zero].sum())}
+
+    sh4 = np.asarray(shift4_only, dtype=float) if not np.isscalar(shift4_only) else np.full(len(dr4_only), float(shift4_only))
+    rows = [{"candidate": c.candidate, **counts(dr4_only, truth_dr4, c.k, c.floor, sh4, bool(c.gate0))} for c in table.itertuples()]
+    return {"dr4_only_by_candidate": pd.DataFrame(rows), "dr3_only": counts(dr3_only, truth_dr3, 1.0, 0.0, shift3, False), "n_dr4_only": int(len(dr4_only)), "n_dr3_only": int(len(dr3_only))}
+
+
+def parallax_zero_point(df: pd.DataFrame, n_boot: int = BOOT, seed: int = SEED) -> dict:
+    """3.5 on quasars: the inverse-variance weighted mean of the corrected parallax with its error, in total, per G bin and for the objects without ``tentative_parallax_bias`` [reading R9].
+
+    Pass (D4 only): |total mean| <= 0.010 mas, every bin with >= 5,000 objects <= 0.015 mas, the null-bias group (after +0.046) <= 0.015 mas.  A failure is reported, no new zero point is set."""
+    import gaia_assumptions as GA
+
+    bias = df["tentative_parallax_bias"].to_numpy(float) if "tentative_parallax_bias" in df else np.full(len(df), np.nan)
+    shift = GA.for_release("DR4").parallax_shift(bias)
+    corr = df["parallax"].to_numpy(float) + shift
+    err = df["parallax_error"].to_numpy(float)
+    ok = np.isfinite(corr) & np.isfinite(err) & (err > 0)
+
+    def wmean(m):
+        if not m.any():
+            return float("nan"), float("nan"), 0
+        w = 1.0 / err[m] ** 2
+        return float(np.sum(w * corr[m]) / w.sum()), float(1.0 / math.sqrt(w.sum())), int(m.sum())
+
+    mean, e, n = wmean(ok)
+    lab = g_bin_labels(df["phot_g_mean_mag"].to_numpy(float))
+    bins = {}
+    for lo, hi in CRF_G_BINS:
+        name = f"<{hi:g}" if lo is None else f"{lo:g}-{hi:g}"
+        m_, e_, n_ = wmean(ok & (lab == name))
+        bins[name] = {"mean": m_, "error": e_, "n": n_, "judged": bool(n_ >= PLX_BIN_MIN_N)}
+    null = ok & ~np.isfinite(bias)
+    m0, e0, n0 = wmean(null)
+    lo_ci, hi_ci = unit_bootstrap(int(ok.sum()), lambda i: float(np.sum(corr[ok][i] / err[ok][i] ** 2) / np.sum(1.0 / err[ok][i] ** 2)), n_boot, seed)
+    checks = {"total": bool(np.isfinite(mean) and abs(mean) <= PLX_TOTAL_MAX), "bins": all(abs(v["mean"]) <= PLX_BIN_MAX for v in bins.values() if v["judged"]),
+              "null_bias": bool(n0 == 0 or abs(m0) <= PLX_NULL_MAX)}
+    return {"total": {"mean": mean, "error": e, "n": n, "ci_lo": lo_ci, "ci_hi": hi_ci}, "bins": bins, "null_bias": {"mean": m0, "error": e0, "n": n0}, "checks": checks,
+            "passes": bool(all(checks.values())), "note": "a failure is reported as a residual; no new zero point is set by this tool"}
+
+
+def d1_consistency(d4_mean: float, d1_ci: tuple[float, float], d1_mean: float) -> dict:
+    """D1 is a consistency check only: 'inconsistent' when the D1 95 % interval excludes the D4 mean AND |D1 - D4| > 0.02 mas."""
+    excl = bool(d4_mean < d1_ci[0] or d4_mean > d1_ci[1])
+    diff = abs(d1_mean - d4_mean)
+    return {"difference": float(diff), "ci_excludes_d4": excl, "inconsistent": bool(excl and diff > PLX_D1_DISAGREE)}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 3.7  BGS colour offset and the BP-RP map
+
+def bgs_shift(g3, g4, g_minus_r, n_boot: int = BOOT, seed: int = SEED) -> dict:
+    """delta_G = median(G4 - G3) of matched objects with G - r in [0.3, 0.9] [reading R10]; a candidate shift of the 0.6 threshold only if the 95 % interval excludes 0 and |delta_G| >= 0.005 mag."""
+    g3, g4, c = (np.asarray(x, dtype=float) for x in (g3, g4, g_minus_r))
+    m = np.isfinite(g3) & np.isfinite(g4) & np.isfinite(c) & (c >= BGS_WINDOW[0]) & (c <= BGS_WINDOW[1])
+    d = (g4 - g3)[m]
+    if len(d) == 0:
+        return {"n": 0, "delta_G": float("nan"), "ci_lo": float("nan"), "ci_hi": float("nan"), "shift": 0.0, "rule": "no matched objects in the window"}
+    lo, hi = unit_bootstrap(len(d), lambda i: float(np.median(d[i])), n_boot, seed)
+    dg = float(np.median(d))
+    move = bool((lo > 0 or hi < 0) and abs(dg) >= BGS_MIN_SHIFT)
+    return {"n": int(len(d)), "delta_G": dg, "ci_lo": lo, "ci_hi": hi, "shift": dg if move else 0.0,
+            "rule": ("interval excludes 0 and |delta_G| >= 0.005: the threshold moves by delta_G" if move else "keep 0.6")}
+
+
+def bprp_map(letters, bprp3, bprp4, g) -> dict:
+    """Median (BP-RP)(DR4) - (BP-RP)(DR3) per spectral letter (letters with >= 30 matched stars judged), for G < 19 and all, with quantiles.
+
+    Spread of the judged letters' medians <= 0.03 mag: one shift (the median over the pooled letters); otherwise the table per letter."""
+    L = np.asarray(letters, dtype=object)
+    d = np.asarray(bprp4, dtype=float) - np.asarray(bprp3, dtype=float)
+    g = np.asarray(g, dtype=float)
+    out: dict = {"scopes": {}}
+    for scope, sel in (("all", np.ones(len(d), dtype=bool)), ("G<19", g < 19.0)):
+        rows = {}
+        for ch in LETTERS:
+            m = sel & (L == ch) & np.isfinite(d)
+            n = int(m.sum())
+            rows[ch] = {"n": n, "judged": bool(n >= BPRP_MIN_PER_LETTER), "median": float(np.median(d[m])) if n else float("nan"),
+                        "p16": float(np.percentile(d[m], 16)) if n else float("nan"), "p84": float(np.percentile(d[m], 84)) if n else float("nan")}
+        med = [v["median"] for v in rows.values() if v["judged"]]
+        pooled = np.isin(L, [ch for ch, v in rows.items() if v["judged"]]) & sel & np.isfinite(d)
+        spread = float(max(med) - min(med)) if med else float("nan")
+        one = bool(med and spread <= BPRP_LETTER_SPREAD)
+        out["scopes"][scope] = {"letters": rows, "spread": spread, "single_shift": float(np.median(d[pooled])) if one and pooled.any() else None,
+                                "rule": "one shift" if one else "table per letter"}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ADDENDUM 3 counts
+
+def nss_missing_counts(df: pd.DataFrame) -> dict:
+    """N1 (i): sources whose astrometry comes from an NSS solution (``astrometry_origin`` nss_acceleration_astro / nss_two_body_orbit) and how many of them have no parallax / pmra / pmdec."""
+    org = df["astrometry_origin"].astype(str).str.strip().str.lower() if "astrometry_origin" in df else pd.Series("", index=df.index)
+    nss = org.isin({"nss_acceleration_astro", "nss_two_body_orbit"})
+    miss = nss & df[["parallax", "pmra", "pmdec"]].isna().any(axis=1) if {"parallax", "pmra", "pmdec"} <= set(df.columns) else nss & False
+    return {"n_nss": int(nss.sum()), "n_nss_missing": int(miss.sum())}
+
+
+def duplicate_pair_ids(ra, dec, source_id, arcsec: float = 0.120) -> np.ndarray:
+    """N4: for every pair of sources closer than ``arcsec`` the larger ``source_id`` (one per pair; a chain of three yields two): the sources dropped by the sensitivity check."""
+    from scipy.spatial import cKDTree
+
+    ra, dec = np.asarray(ra, dtype=float), np.asarray(dec, dtype=float)
+    sid = np.asarray(source_id)
+    if len(ra) < 2:
+        return np.zeros(0, dtype=sid.dtype)
+    x = (ra - ra.mean()) * math.cos(math.radians(float(dec.mean()))) * 3600.0
+    y = (dec - dec.mean()) * 3600.0
+    pairs = cKDTree(np.column_stack([x, y])).query_pairs(r=arcsec, output_type="ndarray")
+    if len(pairs) == 0:
+        return np.zeros(0, dtype=sid.dtype)
+    a, b = sid[pairs[:, 0]], sid[pairs[:, 1]]
+    return np.unique(np.where(a > b, a, b))
+
+
+def density_duplicate_check(s2_all, s2_without) -> dict:
+    """N4 (i): the median over regions of S2(all sources) / S2(without the larger-id member of each pair); more than 1 % from 1: 'duplicate influence' (a label, not a decision)."""
+    a, b = np.asarray(s2_all, dtype=float), np.asarray(s2_without, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(b) & (b > 0)
+    m = float(np.median(a[ok] / b[ok])) if ok.any() else float("nan")
+    return {"n": int(ok.sum()), "median_ratio": m, "duplicate_influence": bool(np.isfinite(m) and abs(m - 1.0) > 0.01)}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# readers (column moving only) and the command line
+
+def _one(folder: Path, pattern: str) -> Path | None:
+    hits = sorted(folder.glob(pattern))
+    return hits[0] if hits else None
+
+
+def read_pair_cone(pair: Path, name: str) -> tuple[pd.DataFrame, pd.DataFrame] | None:
+    """The DR3 and DR4 ``gaia_dr3_ra*.csv`` of a cone of ``collect_gaia_pair.py``, or None when either is missing (the caller lists it).
+    Pairing uses only the columns that carry the same name in both releases [reading R11]."""
+    f3, f4 = _one(pair / name / "dr3", "gaia_dr3_ra*.csv"), _one(pair / name / "dr4", "gaia_dr3_ra*.csv")
+    if f3 is None or f4 is None:
+        return None
+    return pd.read_csv(f3, low_memory=False), pd.read_csv(f4, low_memory=False)
+
+
+def galactic_b(ra, dec) -> np.ndarray:
+    from astropy import units as u
+    from astropy.coordinates import SkyCoord
+
+    return SkyCoord(ra=np.asarray(ra) * u.deg, dec=np.asarray(dec) * u.deg).galactic.b.deg
+
+
+def _write(out: Path, name: str, obj) -> None:
+    def default(o):
+        if isinstance(o, (np.integer,)):
+            return int(o)
+        if isinstance(o, (np.floating,)):
+            return float(o)
+        if isinstance(o, (np.bool_,)):
+            return bool(o)
+        if isinstance(o, pd.DataFrame):
+            return o.to_dict(orient="records")
+        return str(o)
+
+    (out / name).write_text(json.dumps(obj, indent=2, default=default), encoding="utf-8")
+
+
+def cmd_density(a) -> dict:
+    regions = pd.read_csv(a.regions)
+    stored = pd.read_csv(a.stored)
+    rows = []
+    for n in regions["name"]:
+        c = read_pair_cone(a.d3, n)
+        if c is None:
+            rows.append({"name": n, "dropped": "missing dr3 or dr4 file"})
+            continue
+        d3, d4 = c
+        rows.append({"name": n, "rho3": local_density_s2(d3["ra"], d3["dec"], d3["phot_g_mean_mag"]), "rho4": local_density_s2(d4["ra"], d4["dec"], d4["phot_g_mean_mag"]),
+                     "s1_dr3": float(d3["phot_g_mean_mag"].notna().sum()), "s1_dr4": float(d4["phot_g_mean_mag"].notna().sum())})
+    t = pd.DataFrame(rows).merge(regions[["name", "ra", "dec", "r"]], on="name").merge(stored, on="name", how="left")
+    t["b"] = galactic_b(t["ra"], t["dec"])
+    cal3 = set(stored.loc[stored["criterion3_field"].astype(str).str.lower() == "true", "name"])
+    pops = density_population(t, t["b"], cal3)
+    out = {"populations": {}}
+    for key, m in pops.items():
+        s = t[m & t["rho3"].notna() & t["rho4"].notna()]
+        r = density_ratio(s["rho3"], s["rho4"])
+        out["populations"][key] = {**r, **density_value(r), "breakdown": density_breakdown(s["rho3"], s["rho4"], s["b"])}
+    area = np.pi * t["r"].to_numpy(float) ** 2 / 3600.0
+    out["control"] = density_control(t["s1_dr3"] / area, t["gaia_dr3_rows_stored_2026_10_24"] / area)
+    t.to_csv(a.out / "density_regions.csv", index=False)
+    return out
+
+
+def _strip(o):
+    """JSON-safe copy: the callable ``predict`` of a fit is dropped."""
+    if isinstance(o, dict):
+        return {k: _strip(v) for k, v in o.items() if k != "predict"}
+    return o
+
+
+def _read_dr3_for_reference(pair: Path, names: list[str]) -> tuple[list[pd.DataFrame], dict]:
+    """The DR3 files of cones (columns the DR3 reference share reads); a cone without the file is listed.  DR3 has no ``astrometry_origin``: an empty one is added."""
+    frames, used, dropped = [], [], {}
+    for n in names:
+        f = _one(pair / n / "dr3", "gaia_dr3_ra*.csv")
+        if f is None:
+            dropped[n] = "missing dr3 file"
+            continue
+        g = pd.read_csv(f, low_memory=False)
+        for need in ("ruwe", "astrometry_origin", "phot_bp_rp_excess_factor", "bp_rp"):
+            if need not in g.columns:
+                g[need] = np.nan
+        frames.append(g[["ra", "dec", "phot_g_mean_mag", "ruwe", "astrometry_origin", "phot_bp_rp_excess_factor", "bp_rp"]])
+        used.append(n)
+    return frames, {"used": used, "dropped": dropped}
+
+
+def cmd_sigma(a) -> dict:
+    """3.2: shape selection on D2-A (cone-level CV), the fit on all of A, adoption on D2-B against the DR3 share of the same B cones."""
+    split = pd.read_csv(a.split)
+    names_a, names_b = list(split.loc[split["split"] == "A", "name"]), list(split.loc[split["split"] == "B", "name"])
+    fa, info_a = DG.read_scatter_sample(a.d2, names_a)
+    cones = {n: DG.scatter_sample([f]) for n, f in zip(info_a["used"], fa)}
+    sel = cv_select(cones)
+    out: dict = {"cones_A": info_a, "cv": {"table": sel["table"], "chosen": sel["chosen"], "reason": sel["reason"]}}
+    if sel["chosen"] is None:
+        return out
+    fit = fit_shape(DG.scatter_bins(pd.concat(list(cones.values()), ignore_index=True)), sel["chosen"])
+    out["fit"] = _strip(fit)
+    fb, info_b = DG.read_scatter_sample(a.d2, names_b)
+    stars_b = DG.scatter_sample(fb)
+    d3f, info3 = _read_dr3_for_reference(a.d2, info_b["used"])
+    ref = dr3_reference_share(d3f)
+    out.update({"cones_B": info_b, "dr3_cones_B": info3, "dr3_reference": ref, "adoption": adopt_sigma(fit, stars_b, ref["share_3sigma"])})
+    return out
+
+
+def cmd_ruwe(a) -> dict:
+    """3.3: RUWE (b) on all D2 cones: the pooled share difference with its cone bootstrap, the same per group A/B, and the NSS positives."""
+    split = pd.read_csv(a.split)
+    cones, groups, dropped = [], [], {}
+    for n, g in zip(split["name"], split["split"]):
+        c = read_pair_cone(a.d2, n)
+        if c is None:
+            dropped[n] = "missing dr3 or dr4 file"
+            continue
+        cones.append(c)
+        groups.append(str(g))
+    if not cones:
+        raise SystemExit(f"no cone of {len(split)} has both files: {dropped}")
+    return {"n_cones": len(cones), "dropped": dropped, "difference": ruwe_share_difference(cones), "by_group": ruwe_by_group(cones, groups),
+            "nss_positives": ruwe_nss_positives(pd.concat([d4 for _, d4 in cones], ignore_index=True))}
+
+
+def _train_lookup():
+    import frozen_split as FS
+
+    return FS.splitter("sdss_ground_truth")
+
+
+TRUTH_QUALITY = "ZWARNING_0_SCIENCEPRIMARY"  # build_truth_sets.py: ground_truth.csv holds only SDSS ZWARNING = 0 and sciencePrimary
+
+
+def _d1_train(d1: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """D1 objects of the frozen train split, without the truth objects inside an evaluation cone (``truth_in_evaluation``) [reading R13].
+
+    'Spectral quality passed' holds by construction (``TRUTH_QUALITY``); with a ``truth_quality`` column the objects of another value are counted and reported, the run goes on."""
+    sp = d1["benchmark_id"].map(_train_lookup())
+    out = d1[sp == "train"]
+    n_all = len(out)
+    if "truth_in_evaluation" in out:
+        out = out[~out["truth_in_evaluation"].astype(str).str.strip().str.lower().isin({"true", "1", "t"})]
+    info = {"n_train": n_all, "n_train_without_evaluation_cones": len(out), "n_d1": len(d1)}
+    if "truth_quality" in d1:
+        other = d1["truth_quality"].astype(str).str.strip() != TRUTH_QUALITY
+        info.update({"truth_quality_column": True, "n_d1_truth_quality_other": int(other.sum()), "n_train_truth_quality_other": int((out["truth_quality"].astype(str).str.strip() != TRUTH_QUALITY).sum())})
+    else:
+        info.update({"truth_quality_column": False, "truth_quality_note": f"no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only ({TRUTH_QUALITY}), so the spectral quality of 3.4 holds by construction"})
+    return out, info
+
+
+def cmd_crf(a) -> dict:
+    """3.4 / 3.5 and ADDENDUM 3 / 3b: ``crf_error_scale`` and the parallax zero point on D4 and on D1 train quasars; the C8 candidate table on the D1 train objects matched in both releases.
+    G bins: the classifier's ``phot_g_mean_mag`` [reading R14]."""
+    import gaia_assumptions as GA
+
+    sys.path.insert(0, str(V2 / "benchmark" / "split_key"))
+    d4 = pd.read_csv(a.d4, low_memory=False)
+    out: dict = {"d4": {"n": len(d4), "crf_error_scale": crf_error_scale(d4), "parallax": parallax_zero_point(d4)}}
+    d1 = pd.read_csv(a.d1, low_memory=False)
+    tr, info = _d1_train(d1)
+    q = tr[tr["truth_class"] == "QSO"]
+    d1_plx = parallax_zero_point(q)
+    out["d1_train_qso"] = {"split_info": info, "n": len(q), "crf_error_scale": crf_error_scale(q), "parallax": d1_plx,
+                           "consistency": d1_consistency(out["d4"]["parallax"]["total"]["mean"], (d1_plx["total"]["ci_lo"], d1_plx["total"]["ci_hi"]), d1_plx["total"]["mean"])}
+    w4, w1 = out["d4"]["crf_error_scale"].get("mean_width"), out["d1_train_qso"]["crf_error_scale"].get("mean_width")
+    out["total_width_difference_d4_minus_d1"] = None if w4 is None or w1 is None else float(w4 - w1)
+    d3 = pd.read_csv(a.d1_dr3, low_memory=False)
+    d3_train = d3[d3["benchmark_id"].map(_train_lookup()) == "train"]
+    both = tr.merge(d3[["benchmark_id"] + [c for c in d3.columns if c in set(tr.columns) and c != "benchmark_id" and c not in ("truth_class",)]],
+                    on="benchmark_id", suffixes=("", "__dr3"))
+    d4m = both[[c for c in both.columns if not c.endswith("__dr3")]].reset_index(drop=True)
+    d3m = both[["benchmark_id"] + [c for c in both.columns if c.endswith("__dr3")]].rename(columns=lambda c: c[:-5] if c.endswith("__dr3") else c).reset_index(drop=True)
+    value = out["d4"]["crf_error_scale"]["value"]
+    bias = d4m["tentative_parallax_bias"].to_numpy(float) if "tentative_parallax_bias" in d4m else np.full(len(d4m), np.nan)
+    only4, only3 = tr[~tr["benchmark_id"].isin(d3["benchmark_id"])], d3_train[~d3_train["benchmark_id"].isin(d1["benchmark_id"])]
+    out["c8"] = {"n_matched_both": len(d4m), "n_train_dropped_unmatched": int(len(tr) - len(d4m)), "k": value, "n_matched_dr4_only": len(only4), "n_matched_dr3_only": len(only3)}
+    if value is None or out["d4"]["crf_error_scale"]["grade_dependent"]:
+        out["c8"]["note"] = "no single crf_error_scale (no value or grade dependent): the C8 candidates need k; the decision goes to the evaluation session"
+    else:
+        shift4 = GA.for_release("DR4").parallax_shift(bias)
+        out["c8"].update(choose_c8(d4m, d3m, d4m["truth_class"].to_numpy(), k=value, shift4=shift4))
+        out["c8"]["supplement_r6"] = c8_supplement(d4m, d3m, d4m["truth_class"].to_numpy(), out["c8"]["table"], shift4=shift4)
+        b4 = only4["tentative_parallax_bias"].to_numpy(float) if "tentative_parallax_bias" in only4 else np.full(len(only4), np.nan)
+        out["c8"]["one_sided"] = one_sided_triggers(out["c8"]["table"], only4, only3, only4["truth_class"].to_numpy(), only3["truth_class"].to_numpy(), GA.for_release("DR4").parallax_shift(b4))
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="what", required=True)
+    d = sub.add_parser("density")
+    d.add_argument("--d3", type=Path, required=True)
+    d.add_argument("--regions", type=Path, default=HERE / "regions_criteria_d3.csv")
+    d.add_argument("--stored", type=Path, default=HERE / "criteria_d3_stored_dr3.csv")
+    d.add_argument("--out", type=Path, required=True)
+    for name in ("sigma", "ruwe"):
+        x = sub.add_parser(name)
+        x.add_argument("--d2", type=Path, required=True)
+        x.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
+        x.add_argument("--out", type=Path, required=True)
+    c = sub.add_parser("crf")
+    c.add_argument("--d4", type=Path, required=True, help="gaia_dr4_crf4.csv.gz of collect_dr4_crf4.py")
+    c.add_argument("--d1", type=Path, required=True, help="gaia_dr4_trd.csv.gz of collect_dr4_truth_features.py")
+    c.add_argument("--d1-dr3", type=Path, required=True, help="benchmark/catalog_features/gaia_dr3_trd.csv.gz (the DR3 stored features of the same truth objects)")
+    c.add_argument("--out", type=Path, required=True)
+    sub.add_parser("readings")
+    a = ap.parse_args()
+    if a.what == "readings":
+        print(json.dumps(READINGS, indent=2))
+        return 0
+    import run_info as RI
+
+    t0 = RI.start()
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.what == "density":
+        result, inputs, note = cmd_density(a), [a.regions, a.stored], "PREREG_DR4_CRITERIA 3.1 density reference"
+    elif a.what == "sigma":
+        result, inputs, note = cmd_sigma(a), [a.split], "PREREG_DR4_CRITERIA 3.2 sigma_C*(G)"
+    elif a.what == "ruwe":
+        result, inputs, note = cmd_ruwe(a), [a.split], "PREREG_DR4_CRITERIA 3.3 RUWE (b)"
+    else:
+        result, inputs, note = cmd_crf(a), [a.d4, a.d1, a.d1_dr3], "PREREG_DR4_CRITERIA 3.4 / 3.5 and ADDENDUM 3b"
+    _write(a.out, f"{a.what}.json", _strip(result))
+    print(json.dumps(_strip(result), indent=2, default=str))
+    RI.write(a.out, inputs=inputs, t0=t0, note=note, status="ok")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

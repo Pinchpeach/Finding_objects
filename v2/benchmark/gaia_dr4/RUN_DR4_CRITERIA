@@ -1,6 +1,8 @@
-Gaia DR4 criteria data collection started by the review session by pushing this file (temporary push trigger on claude/code-review-7ox8zn only; never on main).
-part = d4 (the Gaia-CRF4 quasars, one job). Order: d1 (47603245082), d1_vari (47616319241), d4, d2, d3, one at a time.
-Code: the tree is commit 7974ab4 (work branch ccr-68f28268-l0opfu; lock commit 77601fa, ADDENDUM 1 bdf3214, ADDENDUM 2 7974ab4 are ancestors) plus this temporary trigger only.
-Pre-registration: PREREG_DR4_CRITERIA_2026-12-06.md v1 77601fa (02:45:45Z), ADDENDUM 1 bdf3214 (04:31:50Z), ADDENDUM 2 7974ab4 (04:41:10Z), all before this run.
-Review-session checks on 7974ab4: full test suite 1202 passed (including the test that the D2 cones overlap no evaluation sample and no ruwe_cal cone).
-Approval: the user approved the remaining collection (d1_vari, d4, d2, d3) in the evaluation session on 2026-12-06 at about 06:05Z.
+Gaia DR4 criteria data, started by the review session by pushing this file (temporary push trigger on claude/code-review-7ox8zn only; never on main).
+part = d4, store_from = 47617306867 (store_from: move the artifact crit-d4 of run 47617306867 to validation-data unchanged; no collection).
+Order: d1 (47603245082), d1_vari (47616319241), d4 (47617306867), store_from of d4 (ADDENDUM 4), d2, d3, one at a time.
+Code: the tree is commit 0685a65 (work branch ccr-68f28268-l0opfu; lock commit 77601fa and ADDENDA 1-4 are ancestors) plus this temporary trigger only.
+The collector collect_dr4_crf4.py is unchanged since the lock (SHA-256 7ae99562...).
+Approvals:
+- the user approved the remaining collection (d1_vari, d4, d2, d3) in the evaluation session on 2026-12-06 at about 06:05Z;
+- the evaluation session approved store_from (no ESA request, storage only) on 2026-12-06 at 10:31Z.

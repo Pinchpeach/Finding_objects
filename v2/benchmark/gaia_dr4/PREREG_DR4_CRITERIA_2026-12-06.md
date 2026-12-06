@@ -178,3 +178,57 @@
 - **새 실행이므로 사용자 승인이 필요**하다(검토 세션이 d4·d2·d3 승인과 함께 묻는다). d1_vari는 ESA에 쓰는 동시 작업이 1개라 d4·d2·d3 사이에 끼워도 되지만 같은 시각에 둘을 돌리지는 않는다.
 **함께 고친 것.** 워크플로의 저장 단계가 `sha256sum *.tar.gz *.csv`를 썼는데 csv가 없는 부분(d4, d1_vari)에서는 이 줄이 오류로 끝나 커밋 전에 단계가 실패한다. `ls`로 있는 파일만 세도록 고쳤고 시험이 이 줄을 실행해 확인한다. (d1·d2·d3는 csv를 같이 두므로 영향이 없었다.)
 **보고서에 적을 것.** 두 실행을 합친 D1의 구성(첫 실행 + 보충), 첫 실행의 실패와 그 원인, 보충에서 받은 `vari_summary` 행 수와 실패 id 수(값은 아님), 그리고 DR4 전환 때 분류기의 실제 `fetch`가 천체가 많은 원뿔에서 같은 시간 초과를 겪을 수 있다는 사실을 **DR4 전환 과제와 짝 비교 기준 6(시간)의 원인 후보**로.
+
+
+### ADDENDUM 3 (2026-12-06, 평가 세션 지시 06:32Z; 수집 중, 값을 보기 전; 표본·수집·예측·잠긴 문턱은 바꾸지 않음): 원문으로 확인된 DR4 알려진 문제 다섯 가지를 값 정하기 규칙에 더한다
+**나는 값 정하기에 쓰는 통계를 한 번도 계산하거나 본 적이 없다**(정규화 잔차, 밀도, 비율, f4·f3, 별 발동 유지율, 시차 평균 등). 이 ADDENDUM을 쓰기까지 본 것은 **개수·상태·열 이름뿐**이다: D1 첫 실행의 후보·맞춤 개수, 변광 요약 보충의 행 수와 상태(candidates 6,603행·gaia_dr4_trd 6,000행에 값이 있음), 합친 표의 행·열 수, 열 이름(`astrometry_origin`, `unreliable_astrometry`, DSC 열). d4·d2·d3의 결과 파일은 이 글을 쓸 때 열지 않았다. (ADDENDUM 2가 예고한 조건부 "ADDENDUM 3"은 보충 도구가 작동해서 해당 없고, 번호만 이 항목이 쓴다.)
+
+**근거 문헌**(조사 세션 `ccr-11b302f6-pzbklm` e192e1f `v2/LITERATURE_GAIA_DR4_SOURCES_2026-12-06.md`, 검토 세션 `PROGRAM_OWN_CRITERIA` §8 cd28058; 아래 ✔원문은 그 문서가 ESA 페이지·arXiv 본문에서 옮긴 인용이고 이 세션이 원문을 다시 열어 본 것은 아니다 = 보고).
+
+**N1. NSS 결측(§3.4 C8과 별개 항목으로 등록).**
+- 근거(✔원문, 보고): ESA known issue "Astrometry: Missing proper motion and parallax for nearly 3 million binary sources in table gaia_source": NSS 해에서 온 천체측정이 `gaia_source`에 시차·고유운동 없이 실린다. 영향: JerkColour 2,995,624 + OrbitalPoorlyConstrained 539,790 + AstroSpectroSB2 1,108 = 3,536,522(제목은 "nearly 3 million"이라 합과 어긋나며 원문 그대로 둔다). 식별 질의: `astrometry_origin in ('nss_acceleration_astro','nss_two_body_orbit') and parallax is null`. 값은 `nss_acceleration_astro`·`nss_two_body_orbit`에 있고 `source_id`로 join하면 복구된다. `astrometric_params`는 "표에 실제로 실린 매개변수가 아니라 풀린 것으로 기대되는 수"를 나타낸다.
+- 코드 사실(✔저장소): `Preprocess/sparse_priors.py:79`가 `full_solution = np.isfinite(_col(df, "gaia_dr3__parallax"))`로 "전체 해" 표지를 만든다. 그러므로 이 행들(쌍성 = 별)은 시차가 비어 전체 해 표지를 잃는다(평가 세션 해석; 줄은 읽어 확인). 그 밖에 결측을 "운동 없음"이나 "전체 해 아님"으로 쓰는 곳은 값 정하기 단계에서 코드를 읽어 목록(파일·줄)으로 보고한다(✗미확인).
+- 규칙 추가: **D1**에서 (i) `astrometry_origin`이 `nss_acceleration_astro` 또는 `nss_two_body_orbit`인 원천 수와 그중 `parallax`·`pmra`·`pmdec`가 null인 수, (ii) 그 행의 진실 클래스(별·은하·QSO) 수, (iii) 위 코드 목록을 보고한다. **D2·D3**는 같은 (i)의 개수만 보고한다. C8의 f4는 NSS 행을 **넣은 값과 뺀 값**을 둘 다 보고한다.
+- 처리 후보(판정이 아니라 값 정하기 단계에서 정할 후보, ✗설계 선택): "**운동 판정 보류, 별 표지 유지**". `nss_*` 표 join 복구는 이 수집의 범위 밖이고 지금 수집하지 않는다(새 실행 승인 필요).
+
+**N2. `unreliable_astrometry`와 C8 후보 순서의 ⓪.**
+- 근거(✔원문, 보고): Hernández+ (arXiv:2612.03167): DR4는 `σ5d,max` 문턱을 모든 등급에서 50 mas로 두었다(DR3는 G 6–18에서 1.2 mas). "문제 있는 해가 많이 포함되어" 새 플래그 `unreliable_astrometry`가 생겼다. Jamal+ (arXiv:2605.23388) 권고 절단: `unreliable_astrometry = false`("spurious astrometric measurements that show large negative parallaxes"를 거른다). 저장소: D1 표에 `unreliable_astrometry` 열이 있다(열 이름 확인; `Get_data/gaia_release.py`의 DR4 열 목록), 분류기는 아직 쓰지 않는다.
+- 규칙 추가(§3.4 C8 후보 순서 **앞에 ⓪**): "**결정적 운동(`_decisive_motion`)과 AST-GAL-001/002는 `unreliable_astrometry = false`일 때만 발동**한다." 후보 순서는 ⓪ → **⓪만으로 f4 ≤ f3 + 0.1 %p를 만족하면 거기서 멈춘다** → 만족하지 않을 때만 ⓪ 위에 기존 ①(k)과 ②(k + 바닥)를 차례로 쌓는다(만족 기준과 바닥 격자는 §3.4 그대로).
+- 보고(판정 아님): 플래그 true/false/null 개수, f4와 f3를 플래그 전체·false만으로 각각, **별 발동 유지율**(= ⓪ 적용 뒤에도 결정적 운동이 발동하는 진실 별 수 ÷ ⓪ 적용 전 발동 수)을 플래그 유무로 나눠. 유지율의 허용 하한은 지금 정하지 않는다(✗미정: 값을 보기 전에 평가 세션이 정한다).
+
+**N3. QSO·은하 시차 계통(§3.5 해석에 한 줄).**
+- 근거(✔원문, 보고): ESA known issue "Some sources classified as quasars or galaxies have systematically large negative parallaxes after correction for the tentative parallax bias": 구조에 민감한 통계·플래그(`astrometric_gof_al`, (BP+RP)/G 플럭스 비, `sea_env_flag`, `host_galaxy_detected`)로 뽑은 CRF4·QSO·은하 부분집합은 보정 시차의 평균·중앙값이 "흔히 100 μas 이상 음수"다. 한 천체에는 대개 무작위 시차 오차의 10–20 % 이내라 충분히 큰 부분표본에서만 보인다. 원인은 "호스트 은하의 유의한 플럭스로 보이지만 메커니즘은 이해되지 않았다".
+- 규칙 추가: §3.5의 해석에 **"D4·D1 잔차가 0이 아니어도 영점 결함과 표본 구조 효과를 구분할 수 없다"**를 적는다. 판정 문턱(±0.010 mas 등)과 "새 영점은 정하지 않는다"는 그대로다. 보고서에 D4의 선택이 G 등급과 `random_index` 층뿐이고 구조에 민감한 통계로 뽑지 않았다는 설계 사실(✔저장소 §1)을 적고, CRF4 자체의 선택 과정은 이 일이 통제하지 못함(✗미확인)을 같이 적는다.
+
+**N4. `gaia_source` 120 mas 이내 중복 쌍.**
+- 근거(✔원문, 보고): ESA known issue "Consolidation: Duplicate sources in table gaia_source": 120 mas 이내 쌍 118,920개(87,970쌍은 `both_in_gaia_source = 'true'`, 약 2만 쌍은 다른 모듈의 천체측정으로 바뀌어 가까워진 것, 약 8천 쌍은 같은 천체측정을 공유).
+- 규칙 추가: **D2·D3**에서 두 원천이 모두 표에 있고 거리 < 120 mas인 **쌍의 수**(한 쌍은 한 번)를 원뿔·영역별로 보고한다. 영향 확인은 둘뿐이다. (i) S2(10번째 이웃 밀도, §3.1)를 **전체 원천**(사전 등록대로, 판정에 쓰는 값)과 **쌍에서 `source_id`가 큰 쪽을 뺀 원천**(감도 확인; ✗설계 선택)으로 내고 영역별 비를 보고한다. 중앙값 비가 1에서 1 % 넘게 벗어나면 "중복 영향 있음"이라고만 표시한다(✗설계 선택). (ii) §3.2의 고립 별(5″ 안에 다른 원천 없음)에서 쌍의 구성원이 빠진 수. 판정은 바꾸지 않는다.
+
+**N5. DSC 표 고정과 `ap_class_ir`.**
+- 근거(✔원문, 보고): Jamal+: `phot_[bp,rp]_n_obs ≥ 6` 절단이 **`gaia_source`에 실린 Combmod 결과에만** 적용되고 `ap_class`·`ap_class_ir`에는 적용되지 않는다. 권고 절단은 `n_obs ≥ 10`(완화 6), |sin b| > 0.20, `unreliable_astrometry = false`, G ≤ 21.
+- 사실(✔저장소 `Get_data/gaia_release.py`의 `DR4_PRODUCTS["ap_class"]`): 제품 지도는 DSC 확률 `classprob_dsc_combmod_{quasar,galaxy,star}`, `classlabel_dsc_joint`, `flags_dsc`를 **`gaiadr4.ap_class`**에서 읽는다(절단 없는 표). D1의 `SELECT *`(`matched_all_columns`)에는 `gaia_source`의 같은 이름 열(절단 적용)이 따로 있다. **D1에 `ap_class_ir`는 없다**(제품 지도에 없고 열 이름에도 없음).
+- 규칙 추가: §3.6(C6 DSC, 융합 가중치·GBM)의 DSC 입력은 **제품 지도가 읽는 `ap_class`** 그대로다. `gaia_source`의 Combmod 열은 비교로만 보고한다: 두 표에서 값이 있는 행 수와, 둘 다 있는 행에서 세 확률이 다른 행 수. 후속(실행 안 함): C2(검토 세션: Gaia 어두운 끝 G ≈ 20–21에서 DR4 DSC 대결)에 CatWISE 결합 `ap_class_ir`(533,490,385행)가 필요하면 D1 id의 `ap_class_ir` 보충을 나중에 해야 할 수 있다. **지금 수집하지 않고** 필요하면 새 실행으로 사용자 승인을 받는다.
+
+**바꾸지 않는 것.** D1–D4 표본, 수집 코드·워크플로, 잠긴 문턱·예측·보고 형식, 부트스트랩 시드. 이 ADDENDUM이 더하는 것은 보고 항목, C8 후보 ⓪, 해석 한 줄, 그리고 N1·N4·N5의 계수뿐이고 모두 이미 수집한 열로 센다.
+
+### ADDENDUM 3b (2026-12-06, 평가 세션 결정 08:05Z; 값을 보기 전; 표본·수집·예측·잠긴 문턱은 바꾸지 않음): 별 발동 유지율의 하한과 C8 후보 탐색 순서
+**값을 본 적 없음(검토 세션 요청으로 한 줄 적는다).** ADDENDUM 3(db3b419)과 이 ADDENDUM은 **d1·d1_vari 원자료의 값을 열어 보기 전에** 썼다. 이 글을 쓸 때까지 본 것은 개수·상태·열 이름뿐이고(ADDENDUM 3 첫 문단과 같다), 값 정하기에 쓰는 통계(정규화 잔차, f4·f3, 유지율, 밀도, 시차 평균 등)는 계산한 적이 없다. d4·d2·d3의 결과 파일도 열지 않았다. M3 측정(다른 일, 별도 표본)이 끝난 뒤에 커밋한다.
+**N2의 ✗미정을 이렇게 정한다(✗설계 선택, 평가 세션).**
+- **유지율**(여기서 **정의를 못 박는다**): 같은 D1 train 진실 STAR에서, 후보 규칙이 만드는 결정적 운동 발동 수 ÷ **DR3 저장 특징의 같은 유의도 조건 발동 수**(§3.4 [reading R6]의 조건, 같은 객체), **G < 21 전체**. 근거는 짝 비교 기준 5(축 손실 ≤ 5 %)와 같은 여유다. **통과: 유지율 ≥ 0.95.** G 띠별 값(§3.4의 5개 띠)은 보고만 한다.
+- **후보 탐색 순서**(처음으로 **두 조건**, 곧 f4 ≤ f3 + 0.1 %p **그리고** 유지율 ≥ 0.95를 모두 만족하는 것을 후보로 둔다): ⓪ → ⓪+① → ⓪+①+바닥(§3.4의 격자를 작은 값부터) → ① → ①+바닥(작은 값부터). 이 순서는 ⓪이 별 발동을 너무 많이 끄면 플래그 없는 경로(①, ①+바닥)로 넘어가기 위한 것이다. ①은 §3.4의 `crf_error_scale` 값(오차 배율 k), 바닥은 k를 곱한 오차에 제곱합으로 더한다.
+- **어느 것도 두 조건을 다 만족하지 못하면** "후보 없음"으로 보고하고 각 후보의 (f4, 유지율) 표를 붙인다. 결정은 평가 세션과 사용자가 한다. 이 ADDENDUM은 ADDENDUM 3 N2의 "⓪만으로 만족하면 멈춘다 → ⓪ 위에 ①과 ②를 쌓는다"와 "유지율 하한은 ✗미정"을 **대체**한다(⓪ 정의, `unreliable_astrometry = false`일 때만 발동, 보고 항목은 N2 그대로).
+- **판정 모집단 한 가지를 못 박는다**(이 ADDENDUM이 정한 읽기, ✗설계 선택): DR3와 DR4 양쪽에 맞춘 진실 STAR만 센다. 한쪽에만 맞춘 객체는 분모·분자에서 뺀다(맞추지 못한 수는 따로 보고한다).
+**바꾸지 않는 것.** D1–D4 표본, 수집 코드·워크플로, 잠긴 문턱·예측·보고 형식, 부트스트랩 시드, ADDENDUM 3의 N1·N3–N5.
+
+### ADDENDUM 4 (2026-12-06, 평가 세션 승인 10:31Z·커밋 지시 10:40Z; 값을 보기 전; 표본·수집 질의·예측·잠긴 문턱은 바꾸지 않음): D4 원자료의 저장 결함과 `store_from` 보존
+**값을 본 적 없음.** d4 실행 47617306867은 이 글을 쓰는 시점에 아직 진행 중이고, 그 결과·상태 파일의 값은 열어 본 적이 없다(본 것은 실행 단계와 시간 제한뿐, 검토 세션 보고). §3.4·§3.5의 통계는 계산한 적이 없다. 아래 결함은 검토 세션이 워크플로 코드를 읽어 찾았고, 작업 세션이 수집기가 쓰는 실제 상태 모양의 **합성 상태**로 재현했다(실제 실행에서 난 오류는 아직 보지 못했다: ✗미확인).
+
+**결함(수집 값과 무관, 출력 코드).** 워크플로의 `store` 작업은 수집 결과를 `validation-data`에 커밋하기 전에 각 상태 파일의 요약(`ANSWERS.txt`)을 만든다. 이 요약 코드는 D4 상태를 처리하지 못한다: 잘리거나 실패한 실행의 상태(`strata` 없음)에서는 `KeyError: 'batches'`, **끝까지 간 실행의 상태에서도** `AttributeError: 'list' object has no attribute 'items'`(수집기는 `state["strata"]`를 층별 행의 리스트로 쓰는데 요약은 딕셔너리로 읽었다). 기본 셸이 `bash -e`라 요약이 실패하면 커밋 전에 `store`가 실패하므로, d4 실행 47617306867의 원자료는 `validation-data`에 저장되지 않고 그 실행의 아티팩트 `crit-d4`(보존 7일, 2026-12-13까지)에만 남는다. 이 결함은 d4 수집기·표본·질의·문턱과 무관하다. 보고서와 `CHANGELOG`는 이 실행을 **"수집 성공/실패"와 "저장 실패(출력 코드 결함)"로 따로** 적는다.
+
+**시험이 결함을 놓친 이유.** 이전 시험이 `strata`를 딕셔너리로 만든 잘못된 합성 상태를 써서 결함을 놓쳤다(작업 세션의 잘못). 이제 수집기가 실제로 쓰는 상태 모양 8가지로 시험한다.
+
+**고침(코드, 커밋 74c52b3).** 요약을 시험하는 파일(`answers_summary.py`)로 옮겨 상태 모양마다 처리하고(d1 batches, d1_vari chunks, d2·d3 regions, d4 strata 리스트, d4 passes만, 모르는 모양), 파일 하나가 요약되지 않아도 이름만 적고 나머지를 찍으며, 어떤 경우에도 요약 실패가 원자료 저장을 막지 않도록 `|| echo "ANSWERS summary failed"`를 붙였다. 이전에 동작하던 세 모양(d1·d1_vari·d2/d3)의 줄은 바이트까지 같다(합성 상태로 비교).
+
+**보존 절차(사전 등록에 없던 절차, 승인 = 평가 세션 2026-12-06 10:31Z 판정, 값을 보기 전).** 워크플로에 `store_from`(앞 실행 번호, d4 전용·숫자만)을 더한다. 이 방식은 **수집을 하지 않고**(ESA에 요청하지 않음) 앞 실행의 아티팩트를 `validation-data`의 **원래 자리** `raw_archive/gaia_dr4_criteria/<앞 실행>/d4/`에 **바이트를 바꾸지 않고** 옮긴다. 순서: ① 아티팩트 zip을 `gh api …/zip`으로 직접 받아(`download-artifact`는 digest가 달라도 경고만 한다) **받은 직후** SHA-256을 계산해 API의 `digest`와 대조한다(digest가 없거나 다르면 실패); ② 푼 파일마다 SHA-256을 기록하고; ③ 아티팩트의 `d4.collection_state.json`이 `d4.tar.gz` 안의 `collection_state.json`과 바이트까지 같은지 확인하며; ④ 그 자리가 이미 차 있으면 거부하고; ⑤ 복사한 뒤 파일마다 같은 해시인지 다시 확인해서 커밋하고, `stored_by_run.txt`(옮긴 실행 번호·시각·커밋, 아티팩트 번호·digest, 파일별 SHA-256, 확인 결과, 원 실행과 각 작업의 결론)를 함께 둔다. `SHA256SUMS`는 기존 `store`와 같은 방식으로 만든다. 모든 단계는 원자료의 값을 읽지 않는다. 이 절차를 러너에서 실제로 돌려 본 적은 없다(zip 내려받기·`jq`·artifact 목록 질의는 코드로 읽고 합성 자료로만 시험: ✗미시험).
+
+**바꾸지 않는 것.** D1–D4 표본, 수집 코드(`collect_dr4_crf4.py`, 파일 SHA-256 `7ae99562…` 그대로), 잠긴 문턱·예측·보고 형식, 부트스트랩 시드. d2·d3 순서는 평가 세션 결정대로 `store_from` 보존 뒤다. 이어받기(`resume_from`)·시간 제한 처리·D4 실패 시 C1·C9 규칙은 이 ADDENDUM에 없다. d4가 잘리면 ADDENDUM 5로 따로 쓰고 그 뒤에 코드를 넣으며, 정상 종료면 쓰지 않는다.

@@ -1,0 +1,290 @@
+start 2026-12-06T06:32:08Z commit 320c050402b834e18d52d50c0bf7d04c4fe8ab75 dirty_files=0
+P1 classify none pzr_rc: 2026-12-06T06:32:09Z
+done: 240 runs
+Preparing worktree (detached HEAD 238cd94)
+M classify none pzr_rc (main 238cd94): 2026-12-06T06:44:05Z
+done: 240 runs
+identity: 2026-12-06T06:55:37Z
+--- identity_by_region.csv
+variant      region  rows_a  rows_b  same_columns  rows_differing  cells_differing columns_differing note
+   none tA_0006m167    1017    1017          True               0                0                       
+   none tA_0071m175    1052    1052          True               0                0                       
+   none tA_0475p060     664     664          True               0                0                       
+   none tA_0492p077     592     592          True               0                0                       
+   none tA_0529p067     968     968          True               0                0                       
+   none tA_0549p032     779     779          True               0                0                       
+   none tA_0637p040    1067    1067          True               0                0                       
+   none tA_0745m712    2593    2593          True               0                0                       
+   none tA_1554m330    1114    1114          True               0                0                       
+   none tA_2010m125    1373    1373          True               0                0                       
+   none tA_2428m220    3712    3712          True               0                0                       
+   none tA_3004m232    3851    3851          True               0                0                       
+   none tA_3006m225    3951    3951          True               0                0                       
+   none tA_3042m035    2385    2385          True               0                0                       
+   none tA_3045m177    1880    1880          True               0                0                       
+   none tA_3052m232    2015    2015          True               0                0                       
+   none tA_3066m177    2181    2181          True               0                0                       
+   none tA_3070m175    1683    1683          True               0                0                       
+   none tA_3087m095    1812    1812          True               0                0                       
+   none tA_3089m097    1681    1681          True               0                0                       
+   none tA_3109m225    2061    2061          True               0                0                       
+   none tA_3125m217    1518    1518          True               0                0                       
+   none tA_3130m257    1765    1765          True               0                0                       
+   none tA_3144m250    1697    1697          True               0                0                       
+   none tA_3161m165    1574    1574          True               0                0                       
+   none tA_3186m262    1193    1193          True               0                0                       
+   none tA_3189m237    1523    1523          True               0                0                       
+   none tA_3203m255    1625    1625          True               0                0                       
+   none tA_3205m165    1448    1448          True               0                0                       
+   none tA_3301m347     642     642          True               0                0                       
+   none tA_3333m200    1135    1135          True               0                0                       
+   none tA_3341m212    1229    1229          True               0                0                       
+   none tA_3351m160    1267    1267          True               0                0                       
+   none tA_3388m200    1512    1512          True               0                0                       
+   none tA_3397m310    1009    1009          True               0                0                       
+   none tA_3399m355     996     996          True               0                0                       
+   none tA_3409m350     914     914          True               0                0                       
+   none tA_3411m227    1112    1112          True               0                0                       
+   none tA_3414m247    1250    1250          True               0                0                       
+   none tA_3415m310     886     886          True               0                0                       
+--- identity_summary.csv
+variant  regions  regions_identical   rows  rows_differing  cells_differing  regions_not_comparable columns_differing
+   none      120                120 217999               0                0                       0                  
+ pzr_rc      120                120 217999               0                0                       0                  
+P2 classify ki_pzq hold hold_ls: 2026-12-06T06:57:46Z
+done: 360 runs
+P score: 2026-12-06T07:15:45Z
+variant  qso_A_per_deg2_z_lt_22p7  qso_B_per_deg2_z_lt_22p7  control_default_per_deg2  default_A_per_deg2  changed_r_observed  r_observed_objects  qso_lost_r_observed  qso_default_r_observed   R0   R1    R2    R3   R4    R5  passes
+   none                      4391                       210                       210                4391                   0              116437                    0                     265 True True False False True False   False
+ ki_pzq                       690                       175                       210                4391                   0              116437                    0                     265 True True False False True False   False
+ pzr_rc                       218                       173                       210                4391                   0              116437                    0                     265 True True  True  True True  True    True
+   hold                       185                       173                       210                4391                   0              116437                    0                     265 True True  True  True True False   False
+hold_ls                       185                       173                       210                4391                   0              116437                    0                     265 True True  True  True True False   False
+variant  control_qso_default  lost_all  lost_r_observed  lost_ls_row_without_r  lost_no_ls_row  control_density_all_mags_default  control_density_all_mags_variant
+   none                  340         0                0                      0               0                               406                               406
+ ki_pzq                  340        37                0                     37               0                               406                               362
+ pzr_rc                  340        56                0                     56               0                               406                               339
+   hold                  340        83                0                     56              27                               406                               307
+hold_ls                  340        56                0                     56               0                               406                               339
+variant  qso_removed_in_A  to_GALAXY  to_STAR  to_UNKNOWN
+   none                 0          0        0           0
+ ki_pzq              3676       1635      806        1235
+ pzr_rc              4190       4121       25          44
+   hold              4259          0        0        4259
+hold_ls              4225          0        0        4225
+Q classify: 2026-12-06T07:18:46Z
+done: 600 runs
+Q score: 2026-12-06T07:45:15Z
+variant  qso_A_per_deg2_z_lt_22p7  qso_B_per_deg2_z_lt_22p7  control_default_per_deg2  default_A_per_deg2  changed_r_observed  r_observed_objects  qso_lost_r_observed  qso_default_r_observed   R0   R1    R2    R3   R4    R5  passes
+   none                      4408                       210                       210                4408                   0              116433                    0                     265 True True False False True False   False
+ ki_pzq                       683                       175                       210                4408                   0              116433                    0                     265 True True False False True False   False
+ pzr_rc                       218                       173                       210                4408                   0              116433                    0                     265 True True  True  True True  True    True
+   hold                       184                       173                       210                4408                   0              116433                    0                     265 True True  True  True True False   False
+hold_ls                       184                       173                       210                4408                   0              116433                    0                     265 True True  True  True True False   False
+variant  control_qso_default  lost_all  lost_r_observed  lost_ls_row_without_r  lost_no_ls_row  control_density_all_mags_default  control_density_all_mags_variant
+   none                  340         0                0                      0               0                               406                               406
+ ki_pzq                  340        37                0                     37               0                               406                               362
+ pzr_rc                  340        56                0                     56               0                               406                               339
+   hold                  340        83                0                     56              27                               406                               307
+hold_ls                  340        56                0                     56               0                               406                               339
+variant  qso_removed_in_A  to_GALAXY  to_STAR  to_UNKNOWN
+   none                 0          0        0           0
+ ki_pzq              3695       1643      806        1246
+ pzr_rc              4205       4135       24          46
+   hold              4275          0        0        4275
+hold_ls              4241          0        0        4241
+--- match.csv
+      arm  n_old  n_new  n_matched  old_only  new_only  matched_but_fields_differ
+      all 213243 213034     210692      2551      2342                     102453
+  A_rless  87181  87030      86362       819       668                      31977
+B_control 126062 126004     124330      1732      1674                      70476
+--- label_change_summary.csv
+variant          group  n_matched  n_changed  frac_changed
+   none            all     108239        665      0.006144
+   none     r_observed      46805          0      0.000000
+   none r_not_observed      61434        665      0.010825
+ ki_pzq            all     108239        664      0.006135
+ ki_pzq     r_observed      46805          0      0.000000
+ ki_pzq r_not_observed      61434        664      0.010808
+ pzr_rc            all     108239       1292      0.011937
+ pzr_rc     r_observed      46805          0      0.000000
+ pzr_rc r_not_observed      61434       1292      0.021031
+   hold            all     108239        632      0.005839
+   hold     r_observed      46805          0      0.000000
+   hold r_not_observed      61434        632      0.010287
+hold_ls            all     108239        661      0.006107
+hold_ls     r_observed      46805          0      0.000000
+hold_ls r_not_observed      61434        661      0.010760
+--- label_change_matrix.csv
+variant          group old_class new_class     n
+   none            all    GALAXY    GALAXY 30957
+   none            all    GALAXY       QSO     1
+   none            all    GALAXY      STAR    13
+   none            all    GALAXY   UNKNOWN   198
+   none            all       QSO    GALAXY     3
+   none            all       QSO       QSO  1913
+   none            all       QSO   UNKNOWN    16
+   none            all      STAR    GALAXY    13
+   none            all      STAR       QSO     1
+   none            all      STAR      STAR 53060
+   none            all      STAR   UNKNOWN   128
+   none            all   UNKNOWN    GALAXY   157
+   none            all   UNKNOWN       QSO    17
+   none            all   UNKNOWN      STAR   118
+   none            all   UNKNOWN   UNKNOWN 21644
+   none     r_observed    GALAXY    GALAXY 26525
+   none     r_observed       QSO       QSO   120
+   none     r_observed      STAR      STAR 19961
+   none     r_observed   UNKNOWN   UNKNOWN   199
+   none r_not_observed    GALAXY    GALAXY  4432
+   none r_not_observed    GALAXY       QSO     1
+   none r_not_observed    GALAXY      STAR    13
+   none r_not_observed    GALAXY   UNKNOWN   198
+   none r_not_observed       QSO    GALAXY     3
+   none r_not_observed       QSO       QSO  1793
+   none r_not_observed       QSO   UNKNOWN    16
+   none r_not_observed      STAR    GALAXY    13
+   none r_not_observed      STAR       QSO     1
+   none r_not_observed      STAR      STAR 33099
+   none r_not_observed      STAR   UNKNOWN   128
+   none r_not_observed   UNKNOWN    GALAXY   157
+   none r_not_observed   UNKNOWN       QSO    17
+   none r_not_observed   UNKNOWN      STAR   118
+   none r_not_observed   UNKNOWN   UNKNOWN 21445
+ ki_pzq            all    GALAXY    GALAXY 31689
+ ki_pzq            all    GALAXY       QSO     1
+ ki_pzq            all    GALAXY      STAR    13
+ ki_pzq            all    GALAXY   UNKNOWN   198
+ ki_pzq            all       QSO    GALAXY     1
+ ki_pzq            all       QSO       QSO   607
+--- verdict_compare.csv
+variant  qso_A_per_deg2_z_lt_22p7_old  qso_A_per_deg2_z_lt_22p7_new  qso_A_per_deg2_z_lt_22p7_delta  qso_B_per_deg2_z_lt_22p7_old  qso_B_per_deg2_z_lt_22p7_new  qso_B_per_deg2_z_lt_22p7_delta  control_default_per_deg2_old  control_default_per_deg2_new  control_default_per_deg2_delta  default_A_per_deg2_old  default_A_per_deg2_new  default_A_per_deg2_delta  changed_r_observed_old  changed_r_observed_new  changed_r_observed_delta  r_observed_objects_old  r_observed_objects_new  r_observed_objects_delta  qso_lost_r_observed_old  qso_lost_r_observed_new  qso_lost_r_observed_delta  qso_default_r_observed_old  qso_default_r_observed_new  qso_default_r_observed_delta  R0_old  R0_new  R1_old  R1_new  R2_old  R2_new  R3_old  R3_new  R4_old  R4_new  R5_old  R5_new  passes_old  passes_new
+   hold                           184                           185                               1                           173                           173                               0                           210                           210                               0                    4408                    4391                       -17                       0                       0                         0                  116433                  116437                         4                        0                        0                          0                         265                         265                             0    True    True    True    True    True    True    True    True    True    True   False   False       False       False
+hold_ls                           184                           185                               1                           173                           173                               0                           210                           210                               0                    4408                    4391                       -17                       0                       0                         0                  116433                  116437                         4                        0                        0                          0                         265                         265                             0    True    True    True    True    True    True    True    True    True    True   False   False       False       False
+ ki_pzq                           683                           690                               7                           175                           175                               0                           210                           210                               0                    4408                    4391                       -17                       0                       0                         0                  116433                  116437                         4                        0                        0                          0                         265                         265                             0    True    True    True    True   False   False   False   False    True    True   False   False       False       False
+   none                          4408                          4391                             -17                           210                           210                               0                           210                           210                               0                    4408                    4391                       -17                       0                       0                         0                  116433                  116437                         4                        0                        0                          0                         265                         265                             0    True    True    True    True   False   False   False   False    True    True   False   False       False       False
+ pzr_rc                           218                           218                               0                           173                           173                               0                           210                           210                               0                    4408                    4391                       -17                       0                       0                         0                  116433                  116437                         4                        0                        0                          0                         265                         265                             0    True    True    True    True    True    True    True    True    True    True    True    True        True        True
+--- rex_composition_compare.csv
+variant  z_lo  z_hi  n_A_nor_old  n_A_nor_new  n_A_nor_delta  n_B_r_old  n_B_r_new  n_B_r_delta  A_GALAXY_old  A_GALAXY_new  A_GALAXY_delta  A_STAR_old  A_STAR_new  A_STAR_delta  A_QSO_old  A_QSO_new  A_QSO_delta  A_UNKNOWN_old  A_UNKNOWN_new  A_UNKNOWN_delta  B_GALAXY_old  B_GALAXY_new  B_GALAXY_delta  B_STAR_old  B_STAR_new  B_STAR_delta  B_QSO_old  B_QSO_new  B_QSO_delta  B_UNKNOWN_old  B_UNKNOWN_new  B_UNKNOWN_delta
+   hold  21.5  22.0         3812         3812              0       3337       3337            0        0.0805        0.0803         -0.0002      0.4255      0.4258        0.0003     0.0031     0.0031       0.0000         0.4908         0.4908           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+   hold  22.0  22.7         7514         7514              0       8451       8451            0        0.0214        0.0213         -0.0001      0.6172      0.6175        0.0003     0.0005     0.0005       0.0000         0.3608         0.3607          -0.0001        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+hold_ls  21.5  22.0         3812         3812              0       3337       3337            0        0.0805        0.0803         -0.0002      0.4255      0.4258        0.0003     0.0031     0.0031       0.0000         0.4908         0.4908           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+hold_ls  22.0  22.7         7514         7514              0       8451       8451            0        0.0214        0.0213         -0.0001      0.6172      0.6175        0.0003     0.0005     0.0005       0.0000         0.3608         0.3607          -0.0001        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+ ki_pzq  21.5  22.0         3812         3812              0       3337       3337            0        0.2151        0.2148         -0.0003      0.6007      0.6010        0.0003     0.0244     0.0244       0.0000         0.1598         0.1598           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+ ki_pzq  22.0  22.7         7514         7514              0       8451       8451            0        0.1292        0.1290         -0.0002      0.8100      0.8101        0.0001     0.0077     0.0079       0.0002         0.0531         0.0531           0.0000        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+   none  21.5  22.0         3812         3812              0       3337       3337            0        0.0805        0.0803         -0.0002      0.4255      0.4258        0.0003     0.1962     0.1962       0.0000         0.2977         0.2977           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+   none  22.0  22.7         7514         7514              0       8451       8451            0        0.0214        0.0213         -0.0001      0.6172      0.6175        0.0003     0.1427     0.1428       0.0001         0.2187         0.2184          -0.0003        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+ pzr_rc  21.5  22.0         3812         3812              0       3337       3337            0        0.9244        0.9318          0.0074      0.0640      0.0572       -0.0068     0.0047     0.0047       0.0000         0.0068         0.0063          -0.0005        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+ pzr_rc  22.0  22.7         7514         7514              0       8451       8451            0        0.9638        0.9701          0.0063      0.0295      0.0236       -0.0059     0.0045     0.0045       0.0000         0.0021         0.0019          -0.0002        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+--- costs_control_compare.csv
+variant  control_qso_default_old  control_qso_default_new  control_qso_default_delta  lost_all_old  lost_all_new  lost_all_delta  lost_r_observed_old  lost_r_observed_new  lost_r_observed_delta  lost_ls_row_without_r_old  lost_ls_row_without_r_new  lost_ls_row_without_r_delta  lost_no_ls_row_old  lost_no_ls_row_new  lost_no_ls_row_delta  control_density_all_mags_default_old  control_density_all_mags_default_new  control_density_all_mags_default_delta  control_density_all_mags_variant_old  control_density_all_mags_variant_new  control_density_all_mags_variant_delta
+   hold                      340                      340                          0            83            83               0                    0                    0                      0                         56                         56                            0                  27                  27                     0                                   406                                   406                                       0                                   307                                   307                                       0
+hold_ls                      340                      340                          0            56            56               0                    0                    0                      0                         56                         56                            0                   0                   0                     0                                   406                                   406                                       0                                   339                                   339                                       0
+ ki_pzq                      340                      340                          0            37            37               0                    0                    0                      0                         37                         37                            0                   0                   0                     0                                   406                                   406                                       0                                   362                                   362                                       0
+   none                      340                      340                          0             0             0               0                    0                    0                      0                          0                          0                            0                   0                   0                     0                                   406                                   406                                       0                                   406                                   406                                       0
+ pzr_rc                      340                      340                          0            56            56               0                    0                    0                      0                         56                         56                            0                   0                   0                     0                                   406                                   406                                       0                                   339                                   339                                       0
+--- qso_destinations_arm_A_compare.csv
+variant  qso_removed_in_A_old  qso_removed_in_A_new  qso_removed_in_A_delta  to_GALAXY_old  to_GALAXY_new  to_GALAXY_delta  to_STAR_old  to_STAR_new  to_STAR_delta  to_UNKNOWN_old  to_UNKNOWN_new  to_UNKNOWN_delta
+   hold                  4275                  4259                     -16              0              0                0            0            0              0            4275            4259               -16
+hold_ls                  4241                  4225                     -16              0              0                0            0            0              0            4241            4225               -16
+ ki_pzq                  3695                  3676                     -19           1643           1635               -8          806          806              0            1246            1235               -11
+   none                     0                     0                       0              0              0                0            0            0              0               0               0                 0
+ pzr_rc                  4205                  4190                     -15           4125           4121               -4           29           25             -4              51              44                -7
+--- match.csv
+      arm  n_old  n_new  n_matched  old_only  new_only  matched_but_fields_differ
+      all 213243 213243     213243         0         0                          0
+  A_rless  87181  87181      87181         0         0                          0
+B_control 126062 126062     126062         0         0                          0
+--- label_change_summary.csv
+variant          group  n_matched  n_changed  frac_changed
+   none            all     213243          0       0.00000
+   none     r_observed     116433          0       0.00000
+   none r_not_observed      96810          0       0.00000
+ ki_pzq            all     213243          0       0.00000
+ ki_pzq     r_observed     116433          0       0.00000
+ ki_pzq r_not_observed      96810          0       0.00000
+ pzr_rc            all     213243       1032       0.00484
+ pzr_rc     r_observed     116433          0       0.00000
+ pzr_rc r_not_observed      96810       1032       0.01066
+   hold            all     213243          0       0.00000
+   hold     r_observed     116433          0       0.00000
+   hold r_not_observed      96810          0       0.00000
+hold_ls            all     213243          0       0.00000
+hold_ls     r_observed     116433          0       0.00000
+hold_ls r_not_observed      96810          0       0.00000
+--- label_change_matrix.csv
+variant          group old_class new_class      n
+   none            all    GALAXY    GALAXY  94096
+   none            all       QSO       QSO   4774
+   none            all      STAR      STAR  82094
+   none            all   UNKNOWN   UNKNOWN  32279
+   none     r_observed    GALAXY    GALAXY  86678
+   none     r_observed       QSO       QSO    265
+   none     r_observed      STAR      STAR  29087
+   none     r_observed   UNKNOWN   UNKNOWN    403
+   none r_not_observed    GALAXY    GALAXY   7418
+   none r_not_observed       QSO       QSO   4509
+   none r_not_observed      STAR      STAR  53007
+   none r_not_observed   UNKNOWN   UNKNOWN  31876
+ ki_pzq            all    GALAXY    GALAXY  96655
+ ki_pzq            all       QSO       QSO   1045
+ ki_pzq            all      STAR      STAR  87493
+ ki_pzq            all   UNKNOWN   UNKNOWN  28050
+ ki_pzq     r_observed    GALAXY    GALAXY  86678
+ ki_pzq     r_observed       QSO       QSO    265
+ ki_pzq     r_observed      STAR      STAR  29087
+ ki_pzq     r_observed   UNKNOWN   UNKNOWN    403
+ ki_pzq r_not_observed    GALAXY    GALAXY   9977
+ ki_pzq r_not_observed       QSO       QSO    780
+ ki_pzq r_not_observed      STAR      STAR  58406
+ ki_pzq r_not_observed   UNKNOWN   UNKNOWN  27647
+ pzr_rc            all    GALAXY    GALAXY 133458
+ pzr_rc            all    GALAXY      STAR    427
+ pzr_rc            all    GALAXY   UNKNOWN      7
+ pzr_rc            all       QSO       QSO    513
+ pzr_rc            all      STAR    GALAXY    512
+ pzr_rc            all      STAR      STAR  53103
+ pzr_rc            all      STAR   UNKNOWN     35
+ pzr_rc            all   UNKNOWN    GALAXY     49
+ pzr_rc            all   UNKNOWN      STAR      2
+ pzr_rc            all   UNKNOWN   UNKNOWN  25137
+ pzr_rc     r_observed    GALAXY    GALAXY  86678
+ pzr_rc     r_observed       QSO       QSO    265
+ pzr_rc     r_observed      STAR      STAR  29087
+ pzr_rc     r_observed   UNKNOWN   UNKNOWN    403
+ pzr_rc r_not_observed    GALAXY    GALAXY  46780
+ pzr_rc r_not_observed    GALAXY      STAR    427
+--- verdict_compare.csv
+variant  qso_A_per_deg2_z_lt_22p7_old  qso_A_per_deg2_z_lt_22p7_new  qso_A_per_deg2_z_lt_22p7_delta  qso_B_per_deg2_z_lt_22p7_old  qso_B_per_deg2_z_lt_22p7_new  qso_B_per_deg2_z_lt_22p7_delta  control_default_per_deg2_old  control_default_per_deg2_new  control_default_per_deg2_delta  default_A_per_deg2_old  default_A_per_deg2_new  default_A_per_deg2_delta  changed_r_observed_old  changed_r_observed_new  changed_r_observed_delta  r_observed_objects_old  r_observed_objects_new  r_observed_objects_delta  qso_lost_r_observed_old  qso_lost_r_observed_new  qso_lost_r_observed_delta  qso_default_r_observed_old  qso_default_r_observed_new  qso_default_r_observed_delta  R0_old  R0_new  R1_old  R1_new  R2_old  R2_new  R3_old  R3_new  R4_old  R4_new  R5_old  R5_new  passes_old  passes_new
+   hold                           184                           184                               0                           173                           173                               0                           210                           210                               0                    4408                    4408                         0                       0                       0                         0                  116433                  116433                         0                        0                        0                          0                         265                         265                             0    True    True    True    True    True    True    True    True    True    True   False   False       False       False
+hold_ls                           184                           184                               0                           173                           173                               0                           210                           210                               0                    4408                    4408                         0                       0                       0                         0                  116433                  116433                         0                        0                        0                          0                         265                         265                             0    True    True    True    True    True    True    True    True    True    True   False   False       False       False
+ ki_pzq                           683                           683                               0                           175                           175                               0                           210                           210                               0                    4408                    4408                         0                       0                       0                         0                  116433                  116433                         0                        0                        0                          0                         265                         265                             0    True    True    True    True   False   False   False   False    True    True   False   False       False       False
+   none                          4408                          4408                               0                           210                           210                               0                           210                           210                               0                    4408                    4408                         0                       0                       0                         0                  116433                  116433                         0                        0                        0                          0                         265                         265                             0    True    True    True    True   False   False   False   False    True    True   False   False       False       False
+ pzr_rc                           218                           218                               0                           173                           173                               0                           210                           210                               0                    4408                    4408                         0                       0                       0                         0                  116433                  116433                         0                        0                        0                          0                         265                         265                             0    True    True    True    True    True    True    True    True    True    True    True    True        True        True
+--- rex_composition_compare.csv
+variant  z_lo  z_hi  n_A_nor_old  n_A_nor_new  n_A_nor_delta  n_B_r_old  n_B_r_new  n_B_r_delta  A_GALAXY_old  A_GALAXY_new  A_GALAXY_delta  A_STAR_old  A_STAR_new  A_STAR_delta  A_QSO_old  A_QSO_new  A_QSO_delta  A_UNKNOWN_old  A_UNKNOWN_new  A_UNKNOWN_delta  B_GALAXY_old  B_GALAXY_new  B_GALAXY_delta  B_STAR_old  B_STAR_new  B_STAR_delta  B_QSO_old  B_QSO_new  B_QSO_delta  B_UNKNOWN_old  B_UNKNOWN_new  B_UNKNOWN_delta
+   hold  21.5  22.0         3812         3812              0       3337       3337            0        0.0805        0.0805          0.0000      0.4255      0.4255        0.0000     0.0031     0.0031          0.0         0.4908         0.4908           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+   hold  22.0  22.7         7514         7514              0       8451       8451            0        0.0214        0.0214          0.0000      0.6172      0.6172        0.0000     0.0005     0.0005          0.0         0.3608         0.3608           0.0000        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+hold_ls  21.5  22.0         3812         3812              0       3337       3337            0        0.0805        0.0805          0.0000      0.4255      0.4255        0.0000     0.0031     0.0031          0.0         0.4908         0.4908           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+hold_ls  22.0  22.7         7514         7514              0       8451       8451            0        0.0214        0.0214          0.0000      0.6172      0.6172        0.0000     0.0005     0.0005          0.0         0.3608         0.3608           0.0000        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+ ki_pzq  21.5  22.0         3812         3812              0       3337       3337            0        0.2151        0.2151          0.0000      0.6007      0.6007        0.0000     0.0244     0.0244          0.0         0.1598         0.1598           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+ ki_pzq  22.0  22.7         7514         7514              0       8451       8451            0        0.1292        0.1292          0.0000      0.8100      0.8100        0.0000     0.0077     0.0077          0.0         0.0531         0.0531           0.0000        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+   none  21.5  22.0         3812         3812              0       3337       3337            0        0.0805        0.0805          0.0000      0.4255      0.4255        0.0000     0.1962     0.1962          0.0         0.2977         0.2977           0.0000        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+   none  22.0  22.7         7514         7514              0       8451       8451            0        0.0214        0.0214          0.0000      0.6172      0.6172        0.0000     0.1427     0.1427          0.0         0.2187         0.2187           0.0000        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+ pzr_rc  21.5  22.0         3812         3812              0       3337       3337            0        0.9244        0.9321          0.0077      0.0640      0.0569       -0.0071     0.0047     0.0047          0.0         0.0068         0.0063          -0.0005        0.9730        0.9730             0.0      0.0246      0.0246           0.0     0.0009     0.0009          0.0         0.0015         0.0015              0.0
+ pzr_rc  22.0  22.7         7514         7514              0       8451       8451            0        0.9638        0.9703          0.0065      0.0295      0.0233       -0.0062     0.0045     0.0045          0.0         0.0021         0.0019          -0.0002        0.9847        0.9847             0.0      0.0121      0.0121           0.0     0.0018     0.0018          0.0         0.0014         0.0014              0.0
+--- costs_control_compare.csv
+variant  control_qso_default_old  control_qso_default_new  control_qso_default_delta  lost_all_old  lost_all_new  lost_all_delta  lost_r_observed_old  lost_r_observed_new  lost_r_observed_delta  lost_ls_row_without_r_old  lost_ls_row_without_r_new  lost_ls_row_without_r_delta  lost_no_ls_row_old  lost_no_ls_row_new  lost_no_ls_row_delta  control_density_all_mags_default_old  control_density_all_mags_default_new  control_density_all_mags_default_delta  control_density_all_mags_variant_old  control_density_all_mags_variant_new  control_density_all_mags_variant_delta
+   hold                      340                      340                          0            83            83               0                    0                    0                      0                         56                         56                            0                  27                  27                     0                                   406                                   406                                       0                                   307                                   307                                       0
+hold_ls                      340                      340                          0            56            56               0                    0                    0                      0                         56                         56                            0                   0                   0                     0                                   406                                   406                                       0                                   339                                   339                                       0
+ ki_pzq                      340                      340                          0            37            37               0                    0                    0                      0                         37                         37                            0                   0                   0                     0                                   406                                   406                                       0                                   362                                   362                                       0
+   none                      340                      340                          0             0             0               0                    0                    0                      0                          0                          0                            0                   0                   0                     0                                   406                                   406                                       0                                   406                                   406                                       0
+ pzr_rc                      340                      340                          0            56            56               0                    0                    0                      0                         56                         56                            0                   0                   0                     0                                   406                                   406                                       0                                   339                                   339                                       0
+--- qso_destinations_arm_A_compare.csv
+variant  qso_removed_in_A_old  qso_removed_in_A_new  qso_removed_in_A_delta  to_GALAXY_old  to_GALAXY_new  to_GALAXY_delta  to_STAR_old  to_STAR_new  to_STAR_delta  to_UNKNOWN_old  to_UNKNOWN_new  to_UNKNOWN_delta
+   hold                  4275                  4275                       0              0              0                0            0            0              0            4275            4275                 0
+hold_ls                  4241                  4241                       0              0              0                0            0            0              0            4241            4241                 0
+ ki_pzq                  3695                  3695                       0           1643           1643                0          806          806              0            1246            1246                 0
+   none                     0                     0                       0              0              0                0            0            0              0               0               0                 0
+ pzr_rc                  4205                  4205                       0           4125           4135               10           29           24             -5              51              46                -5
+done 2026-12-06T07:48:37Z

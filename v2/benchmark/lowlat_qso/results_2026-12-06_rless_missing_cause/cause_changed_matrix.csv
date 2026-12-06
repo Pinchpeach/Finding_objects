@@ -1,0 +1,7 @@
+cause,old_pzr_rc,pzr_rc,n
+nobs_r_zero,GALAXY,STAR,427
+nobs_r_zero,GALAXY,UNKNOWN,7
+nobs_r_zero,STAR,GALAXY,512
+nobs_r_zero,STAR,UNKNOWN,35
+nobs_r_zero,UNKNOWN,GALAXY,49
+nobs_r_zero,UNKNOWN,STAR,2

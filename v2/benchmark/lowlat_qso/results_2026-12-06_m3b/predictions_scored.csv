@@ -1,0 +1,6 @@
+id,statement,value,holds
+P1,"the sign of c - z offset is negative for giz, gz and positive for iz, z (PSF, extended); at most one cell opposite","8 cells judged, 0 opposite: giz/PSF -0.381; giz/extended -0.102; gz/PSF -0.294; gz/extended -0.034; iz/PSF +0.479; iz/extended +0.629; z/PSF +0.570; z/extended +0.636",True
+P2,|c_F - c_E| <= 0.10 in every cell with >= 300 objects in both halves,"10 cells, largest difference 0.136",False
+P3,E median residual: |median| <= 0.10 (cells >= 300 objects) or <= 0.15 (30-299),"15 cells, largest |median| 0.333",False
+P4,extended 'none' cell: E residual width >= 0.8 mag,width 1.248,True
+P5,"share of objects with a true r and at least one of g, i, z not observed < 0.03",0.0418 (7693 of 183853),False

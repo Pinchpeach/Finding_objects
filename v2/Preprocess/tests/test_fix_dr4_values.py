@@ -1,0 +1,559 @@
+"""The value-fixing rules of PREREG_DR4_CRITERIA_2026-12-06.md on synthetic data (no collected value has been read).
+
+Each test pins one rule of sections 3.1-3.5 / 3.7 or of ADDENDUM 3 to a computation, so that the rule cannot change after the data are seen without a visible change of this file.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+V2 = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(V2 / "benchmark" / "gaia_dr4"))
+import fix_dr4_values as F  # noqa: E402
+
+RNG = np.random.default_rng(7)
+
+
+# --- 3.1 ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_density_value_keeps_the_base_when_the_interval_contains_one_and_rounds_otherwise():
+    rho3 = RNG.uniform(3000, 6000, 104)
+    same = F.density_ratio(rho3, rho3 * RNG.normal(1.0, 0.05, 104))
+    v = F.density_value(same)
+    assert same["ci_lo"] <= 1.0 <= same["ci_hi"] and v["value"] == 5000.0 and "kept" in v["rule"]
+    shifted = F.density_ratio(rho3, rho3 * RNG.normal(1.12, 0.02, 104))
+    v2 = F.density_value(shifted)
+    assert shifted["ci_lo"] > 1.0 and v2["value"] == round(5000 * shifted["R"] / 100) * 100 and v2["value"] % 100 == 0
+
+
+def test_density_ratio_is_reproducible_and_lists_unusable_regions():
+    r3 = np.array([100.0, 200.0, np.nan, 0.0, 400.0])
+    r4 = np.array([110.0, 220.0, 5.0, 5.0, np.nan])
+    a, b = F.density_ratio(r3, r4), F.density_ratio(r3, r4)
+    assert a == b and a["n"] == 2 and a["n_dropped"] == 3 and a["R"] == pytest.approx(1.1)
+
+
+def test_populations_drop_magellanic_names_low_latitude_and_the_criterion3_fields():
+    reg = pd.DataFrame({"name": ["des_a", "lmc_1", "smc_x", "mag_z", "des_b", "des_c"]})
+    b = [50.0, 60.0, 60.0, 60.0, 20.0, -70.0]
+    p = F.density_population(reg, b, criterion3={"des_c"})
+    assert p["p130"].tolist() == [True, False, False, False, False, True]
+    assert p["p104"].tolist() == [True, False, False, False, False, False]
+
+
+def test_density_breakdown_flags_density_dependence_by_the_quartile_spread():
+    rho3 = np.linspace(1000, 8000, 80)
+    flat = F.density_breakdown(rho3, rho3 * 1.1, np.full(80, 50.0))
+    assert flat["density_dependent"] is False and flat["quartile_spread"] == pytest.approx(0.0, abs=1e-9)
+    tilt = F.density_breakdown(rho3, rho3 * np.linspace(1.0, 1.4, 80), np.full(80, 50.0))
+    assert tilt["density_dependent"] is True and tilt["quartile_spread"] > 0.05
+    assert set(flat["by_b"]) == {"30-45", "45-60", "60-90"} and flat["by_b"]["45-60"]["n"] == 80
+
+
+def test_density_control_caveat_beyond_two_percent():
+    assert F.density_control([100, 102, 98], [100, 100, 100])["caveat"] is False
+    assert F.density_control([110, 112, 108], [100, 100, 100])["caveat"] is True
+
+
+# --- 3.2 ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def _cstar_cones(rng, n_cones=12, per_cone=900, shape="flat_then_rise", names=None):
+    """Isolated clean stars per cone whose C* scatter follows a chosen sigma(G); C* ~ N(0.02, sigma(G))."""
+    def sigma(g):
+        if shape == "flat_then_rise":
+            return 0.006 + 0.0000025 * np.exp(0.9 * (g - 11.0))
+        return 0.02 + 0.001 * g
+    out = {}
+    for i in range(n_cones):
+        g = rng.uniform(11.0, 20.4, per_cone)
+        out[(names or [f"c{j}" for j in range(n_cones)])[i]] = pd.DataFrame({"G": g, "cstar": 0.02 + rng.normal(0, 1, per_cone) * sigma(g)})
+    return out
+
+
+def test_every_candidate_shape_fits_and_predicts_positive_sigma():
+    cones = _cstar_cones(np.random.default_rng(1))
+    bins = F.DG.scatter_bins(pd.concat(cones.values(), ignore_index=True))
+    for shape in F.SHAPES:
+        fit = F.fit_shape(bins, shape)
+        pred = fit["predict"](np.array([11.0, 15.0, 19.0, 25.0, 5.0]))
+        assert np.all(np.isfinite(pred)) and np.all(pred > 0)
+    f3 = F.fit_shape(bins, "F3")
+    t = bins[bins.counted]
+    assert f3["predict"](np.array([5.0, 30.0])) == pytest.approx([float(t.sigma.iloc[0]), float(t.sigma.iloc[-1])])  # held at the end values outside the fit range
+
+
+def test_cv_selection_prefers_the_simpler_shape_within_tolerance_and_is_order_free():
+    cones = _cstar_cones(np.random.default_rng(2))
+    r1 = F.cv_select(cones)
+    shuffled = dict(reversed(list(cones.items())))
+    r2 = F.cv_select(shuffled)
+    assert r1["chosen"] == r2["chosen"] and r1["chosen"] in ("F1", "F2", "F3")
+    t = r1["table"].set_index("shape")
+    near = t[t.cv_rms < t.cv_rms.min() + F.CV_TIE]
+    if r1["chosen"] == "F3":  # F3 has the most parameters: it can win only when it is the sole candidate within the tolerance
+        assert list(near.index) == ["F3"]
+    assert t.loc["F1", "n_params"] == 3 and t.loc["F2", "n_params"] == 3 and t.loc["F3", "n_params"] > 3
+
+
+def test_cone_folds_do_not_depend_on_the_order_and_cover_all_folds():
+    names = [f"cone_{i}" for i in range(12)]
+    a, b = F.cone_folds(names), F.cone_folds(list(reversed(names)))
+    assert a == b and set(a.values()) == set(range(6)) and all(list(a.values()).count(k) == 2 for k in range(6))
+
+
+def test_adoption_passes_a_good_fit_and_rejects_a_wrong_scatter_model():
+    rng = np.random.default_rng(3)
+    a_cones = _cstar_cones(rng, 12)
+    b_stars = pd.concat(_cstar_cones(rng, 12).values(), ignore_index=True)
+    fit = F.fit_shape(F.DG.scatter_bins(pd.concat(a_cones.values(), ignore_index=True)), "F2")
+    good = F.adopt_sigma(fit, b_stars, dr3_reference=0.98)
+    assert good["a_ok"] and good["share_1sigma"] == pytest.approx(0.68, abs=0.05) and good["share_3sigma"] > 0.98
+    wide = {**fit, "predict": lambda g: 5.0 * np.asarray(fit["predict"](g), dtype=float)}  # five times too wide
+    bad = F.adopt_sigma(wide, b_stars, dr3_reference=0.98)
+    assert bad["adopted"] is False and bad["a_ok"] is False and "DR4 C* stays off" in bad["reason"]
+
+
+def test_adoption_rejects_a_three_sigma_share_below_the_dr3_reference():
+    """3 % of the B stars sit far out: the 1-sigma share stays in its band but the 3-sigma share (0.97) is more than 0.01 below the DR3 reference."""
+    rng = np.random.default_rng(4)
+    stars = pd.concat(_cstar_cones(rng, 12).values(), ignore_index=True)
+    fit = F.fit_shape(F.DG.scatter_bins(stars), "F2")
+    out = stars.copy()
+    out.loc[rng.random(len(out)) < 0.03, "cstar"] += 0.5
+    r = F.adopt_sigma(fit, out, dr3_reference=0.9999)
+    assert r["share_3sigma"] < 0.9999 - F.ADOPT_3SIGMA_MARGIN and F.ADOPT_1SIGMA[0] <= r["share_1sigma"] <= F.ADOPT_1SIGMA[1]
+    assert r["b_ok"] is False and r["adopted"] is False and "share rule fails" in r["reason"]
+
+
+def test_dr3_reference_uses_the_riello_locus_and_eq18():
+    rng = np.random.default_rng(5)
+    frames = []
+    for i in range(8):
+        n = 600
+        g = rng.uniform(11.0, 20.4, n)
+        bprp = rng.uniform(0.6, 2.5, n)
+        import gaia_assumptions as GA
+        ga = GA.for_release("DR3")
+        locus = np.array([ga.cstar_correction(x) for x in bprp])
+        c = rng.normal(0, 1, n) * ga.cstar_scatter(g)
+        frames.append(pd.DataFrame({"ra": 10 + rng.uniform(0, 0.1, n) + i, "dec": 10 + rng.uniform(0, 0.1, n), "phot_g_mean_mag": g, "ruwe": 1.0,
+                                    "astrometry_origin": "", "bp_rp": bprp, "phot_bp_rp_excess_factor": locus + c}))
+    r = F.dr3_reference_share(frames)
+    assert r["share_1sigma"] == pytest.approx(0.68, abs=0.05) and r["share_3sigma"] > 0.98 and r["n_stars"] > 1000
+
+
+# --- 3.3 ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def _ruwe_cone(rng, p3, p4, n=2000):
+    d3 = pd.DataFrame({"phot_g_mean_mag": rng.uniform(12, 18, n), "ruwe": np.where(rng.random(n) < p3, 2.0, 1.0)})
+    d4 = pd.DataFrame({"phot_g_mean_mag": rng.uniform(12, 18, n), "ruwe": np.where(rng.random(n) < p4, 1.3, 1.0)})
+    return d3, d4
+
+
+def test_ruwe_check_passes_when_the_shares_agree_and_fails_when_they_differ():
+    rng = np.random.default_rng(6)
+    ok = F.ruwe_share_difference([_ruwe_cone(rng, 0.08, 0.08) for _ in range(30)])
+    assert ok["passes"] and abs(ok["difference"]) < 0.01
+    off = F.ruwe_share_difference([_ruwe_cone(rng, 0.08, 0.12) for _ in range(30)])
+    assert off["passes"] is False and off["difference"] == pytest.approx(0.04, abs=0.01)
+
+
+def test_ruwe_only_counts_g_le_18_sources_with_a_ruwe_and_uses_the_two_thresholds():
+    d3 = pd.DataFrame({"phot_g_mean_mag": [15.0, 15.0, 19.0, 15.0], "ruwe": [1.5, 1.3, 9.0, np.nan]})
+    d4 = pd.DataFrame({"phot_g_mean_mag": [15.0, 15.0, 19.0, 15.0], "ruwe": [1.2, 1.1, 9.0, np.nan]})
+    r = F.ruwe_share_difference([(d3, d4)], n_boot=10)
+    assert r["share_dr3"] == pytest.approx(0.5) and r["share_dr4"] == pytest.approx(0.5)  # 1.5 > 1.4 ; 1.2 > 1.158488
+
+
+def test_ruwe_nss_positives_below_thirty_are_insufficient():
+    df = pd.DataFrame({"phot_g_mean_mag": [15.0] * 10, "ruwe": [1.3] * 10, "astrometry_origin": ["nss_two_body_orbit"] * 10})
+    r = F.ruwe_nss_positives(df)
+    assert r["n_positives_with_ruwe"] == 10 and r["insufficient"] is True and r["share_above"] == 1.0
+
+
+# --- 3.4 ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def _crf(rng, n, w=1.25, g=None):
+    g = rng.uniform(15.0, 20.9, n) if g is None else g
+    err = rng.uniform(0.05, 0.3, n)
+    return pd.DataFrame({"phot_g_mean_mag": g, "pmra": rng.normal(0, w, n) * err, "pmra_error": err, "pmdec": rng.normal(0, w, n) * err, "pmdec_error": err})
+
+
+def test_crf_error_scale_rounds_to_0p05_with_a_floor_of_one():
+    rng = np.random.default_rng(8)
+    r = F.crf_error_scale(_crf(rng, 6000, w=1.23))
+    assert r["value"] in (1.2, 1.25) and not r["grade_dependent"]
+    lowv = F.crf_error_scale(_crf(rng, 6000, w=0.9))
+    assert lowv["value"] == 1.0  # the floor
+    assert np.isfinite(r["w_pmra"]) and r["n"] == 6000
+
+
+def test_crf_error_scale_gives_no_value_below_200_objects_and_flags_grade_dependence():
+    rng = np.random.default_rng(9)
+    assert F.crf_error_scale(_crf(rng, 150))["value"] is None
+    a, b = _crf(rng, 4000, w=1.1, g=rng.uniform(15, 18, 4000)), _crf(rng, 4000, w=1.6, g=rng.uniform(19, 20.9, 4000))
+    r = F.crf_error_scale(pd.concat([a, b], ignore_index=True))
+    assert r["grade_dependent"] is True and "evaluation session" in r["reason"]
+    assert any(v["n"] < F.CRF_MIN_N and not v["judged"] for v in F.crf_error_scale(_crf(rng, 300, g=np.full(300, 16.0)))["bins"].values())
+
+
+def test_crf_error_scale_sums_only_the_objects_with_g_below_21_and_counts_the_rest():
+    """Reading R5 (evaluation-session ruling): PREREG 3.4 'sum w' is the sum for G < 21, every origin; G >= 21 (21.0 itself too) and a missing G are counted, not used."""
+    rng = np.random.default_rng(10)
+    a = _crf(rng, 5000, w=1.2)
+    b = _crf(rng, 3000, w=3.0, g=rng.uniform(21.0, 21.9, 3000))
+    b.loc[0, "phot_g_mean_mag"] = 21.0
+    c = _crf(rng, 400, w=3.0)
+    c["phot_g_mean_mag"] = np.nan
+    r = F.crf_error_scale(pd.concat([a, b, c], ignore_index=True))
+    assert r["n"] == 5000 and r["n_g_ge_21"] == 3000 and r["n_g_missing"] == 400 and r["n_rows"] == 8400 and r["n_pm_not_finite"] == 0
+    assert r["value"] in (1.2, 1.25) and not r["grade_dependent"]  # the width-3 objects beyond G = 21 do not enter
+    assert F.crf_error_scale(a.drop(columns="phot_g_mean_mag"))["value"] is None  # no G column: nothing counts, nothing is guessed
+
+
+def test_width_is_half_the_16_84_range():
+    x = np.concatenate([np.full(84, 0.0), np.full(8, -1.0), np.full(8, 1.0)])
+    assert F.width_p16_p84(np.random.default_rng(1).normal(0, 2.0, 200000)) == pytest.approx(2.0, abs=0.03)
+    assert F.width_p16_p84(x) >= 0.0 and np.isnan(F.width_p16_p84([np.nan]))
+
+
+def _c8_frames(n_zero=1000, n_star=300, dr3_spur=20, dr4_spur=20, spur_pm=1.5, spur_flag_dr4=False, star_pm=5.0, star_flag_dr4_true=0, err=0.1):
+    """Aligned DR4 / DR3 frames of the SAME objects: ``n_zero`` zero-motion QSOs of which the first ``spur`` carry a spurious proper motion of ``spur_pm`` mas/yr in pmra, then ``n_star`` stars with a true motion of ``star_pm``.
+    Everything is deterministic (no noise): a spurious motion is spur_pm/err sigma at k = 1; ``star_flag_dr4_true`` stars (the first ones) are flagged unreliable in DR4 only."""
+    def frame(spur, flag_true):
+        pmra = np.zeros(n_zero + n_star)
+        pmra[:spur] = spur_pm
+        pmra[n_zero:] = star_pm
+        flag = np.array(["False"] * (n_zero + n_star), dtype=object)
+        if spur_flag_dr4 and flag_true is not None:
+            flag[:spur] = "True"
+        if star_flag_dr4_true and flag_true is not None:
+            flag[n_zero:n_zero + star_flag_dr4_true] = "True"
+        return pd.DataFrame({"pmra": pmra, "pmra_error": err, "pmdec": 0.0, "pmdec_error": err, "parallax": 0.0, "parallax_error": 1.0, "unreliable_astrometry": flag,
+                             "phot_g_mean_mag": 18.0})
+    tc = np.array(["QSO"] * n_zero + ["STAR"] * n_star)
+    return frame(dr4_spur, True), frame(dr3_spur, None), tc
+
+
+def test_choose_c8_takes_the_gate_alone_when_both_conditions_hold():
+    d4, d3, tc = _c8_frames(dr4_spur=40, spur_flag_dr4=True)  # the DR4 spurious motions are all flagged; DR3 has 20 of them
+    r = F.choose_c8(d4, d3, tc, k=2.0, shift4=0.0, shift3=0.0)
+    first = r["table"].iloc[0]
+    assert r["chosen"] == "0: gate" and r["floor"] == 0.0 and first["f4"] == 0.0 and first["retention"] == pytest.approx(1.0)
+    assert r["f3"] == pytest.approx(0.02) and r["n_f3_triggers"] == 20 and r["n_dr3_star_triggers"] == 300
+
+
+def test_choose_c8_goes_to_gate_plus_k_when_the_gate_alone_leaves_f4_too_high():
+    d4, d3, tc = _c8_frames(dr4_spur=40, dr3_spur=20, spur_pm=1.5)  # 40 unflagged spurious motions of 15 sigma in DR4, 20 in DR3
+    r = F.choose_c8(d4, d3, tc, k=2.0, shift4=0.0, shift3=0.0)
+    t = r["table"].set_index("candidate")
+    assert t.loc["0: gate", "f4"] == pytest.approx(0.04) and not t.loc["0: gate", "meets_f4"] and t.loc["0: gate", "meets_retention"]
+    assert r["chosen"] == "0+1: gate + k" and t.loc["0+1: gate + k", "f4"] == 0.0 and t.loc["0+1: gate + k", "retention"] == pytest.approx(1.0)
+
+
+def test_choose_c8_walks_the_floors_from_small_to_large_and_stops_at_the_first_that_meets_both():
+    d4, d3, tc = _c8_frames(dr4_spur=40, dr3_spur=20, spur_pm=3.0)  # 30 sigma at k = 1, 20 sigma at k = 1.5: only a floor of 0.3 mas/yr brings them under 10 sigma
+    r = F.choose_c8(d4, d3, tc, k=1.5, shift4=0.0, shift3=0.0)
+    t = r["table"]
+    gate_floor = t[t.candidate.str.startswith("0+1+floor")]
+    assert gate_floor["floor"].tolist() == list(F.PM_FLOORS) and gate_floor["floor"].is_monotonic_increasing
+    assert r["chosen"] == "0+1+floor 0.3: gate + k + floor" and r["floor"] == 0.3
+    assert not gate_floor[gate_floor.floor < 0.3]["meets_both"].any()  # nothing smaller meets
+    assert t.candidate.tolist().index("0+1: gate + k") < t.candidate.tolist().index(r["chosen"]) < t.candidate.tolist().index("1: k")  # the stated order
+
+
+def test_choose_c8_retention_is_measured_against_dr3_triggers_of_the_same_stars():
+    """Half of the stars are flagged unreliable in DR4 only: every gated candidate keeps 50 % of the DR3 star triggers and fails; the first ungated candidate (k alone) wins."""
+    d4, d3, tc = _c8_frames(dr4_spur=20, dr3_spur=20, spur_pm=1.5, star_flag_dr4_true=150)
+    r = F.choose_c8(d4, d3, tc, k=2.0, shift4=0.0, shift3=0.0)
+    t = r["table"].set_index("candidate")
+    assert t.loc["0: gate", "retention"] == pytest.approx(0.5) and t.loc["0: gate", "meets_f4"] and not t.loc["0: gate", "meets_both"]
+    assert r["chosen"] == "1: k" and t.loc["1: k", "retention"] == pytest.approx(1.0)
+    assert not t[t.index.str.startswith("0")]["meets_both"].any()
+
+
+def test_choose_c8_reports_no_candidate_with_the_whole_f4_retention_table():
+    """Stars with a weak motion (15 sigma) lose their trigger as soon as k = 2 tames the spurious motions (also 15 sigma): no candidate meets both."""
+    d4, d3, tc = _c8_frames(dr4_spur=40, dr3_spur=20, spur_pm=1.5, star_pm=1.5)
+    r = F.choose_c8(d4, d3, tc, k=2.0, shift4=0.0, shift3=0.0)
+    assert r["chosen"] is None and r["floor"] is None and "no candidate" in r["reason"]
+    assert {"candidate", "f4", "retention", "meets_f4", "meets_retention"} <= set(r["table"].columns) and len(r["table"]) == 2 + 2 * len(F.PM_FLOORS) + 1
+    assert not r["table"]["meets_both"].any()
+
+
+def test_choose_c8_with_few_dr3_triggers_reports_the_exact_interval_and_tries_no_floor():
+    d4, d3, tc = _c8_frames(dr4_spur=30, dr3_spur=5, spur_pm=1.5)  # 5 DR3 triggers < 10
+    r = F.choose_c8(d4, d3, tc, k=1.0, shift4=0.0, shift3=0.0)
+    assert r["n_f3_triggers"] == 5 and len(r["f3_exact_interval"]) == 2 and r["f3_exact_interval"][0] < 0.005 < r["f3_exact_interval"][1]
+    assert not r["table"].candidate.str.contains("floor").any() and len(r["table"]) == 3  # 0, 0+1, 1
+    assert r["chosen"] is None and "no floor candidate" in r["note"]
+
+
+def test_c8_supplement_splits_the_significance_condition_into_proper_motion_parallax_10_and_parallax_15():
+    """Reading R6 supplementary report: the same candidates and objects, the condition split three ways; the main table is untouched and the supplement judges nothing."""
+    d4, d3, tc = _c8_frames(dr4_spur=0, dr3_spur=0)
+    d4.loc[0:9, "parallax"] = 12.0  # 12 sigma: parallax >= 10 yes, >= 15 no
+    d4.loc[10:14, "parallax"] = 20.0  # both
+    d4.loc[15:17, "pmra"] = 1.5  # 15 sigma of proper motion at k = 1
+    r = F.choose_c8(d4, d3, tc, k=1.0, shift4=0.0, shift3=0.0)
+    s = F.c8_supplement(d4, d3, tc, r["table"], shift4=0.0, shift3=0.0)
+    assert r["table"].iloc[0]["n_trigger"] == 18  # the main reading: proper motion OR parallax >= 10 sigma
+    row = lambda v: s[(s.variant == v) & (s.candidate == "0: gate")].iloc[0]
+    assert row("a_pm_10").n_trigger == 3 and row("b_plx_10").n_trigger == 15 and row("c_plx_15").n_trigger == 5
+    assert row("a_pm_10").star_triggers == 300 and row("a_pm_10").retention == pytest.approx(1.0)  # the stars move by 50 sigma
+    assert row("b_plx_10").star_triggers_dr3 == 0 and np.isnan(row("b_plx_10").retention)  # no parallax among the stars: no ratio
+    assert set(s.variant) == {"a_pm_10", "b_plx_10", "c_plx_15"} and len(s) == 3 * len(r["table"])
+    assert not any(c.startswith("meets") for c in s.columns) and row("a_pm_10").f3 == 0.0
+
+
+# --- 3.5 ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def _plx(rng, n, bias_mean=-0.04, resid=0.0, null_frac=0.0):
+    err = rng.uniform(0.05, 0.4, n)
+    bias = np.full(n, bias_mean)
+    plx = -bias + resid + rng.normal(0, 1, n) * err  # the corrected parallax (parallax - bias) has mean `resid`; true parallax 0 -> observed = bias + noise ... see test
+    plx = bias + resid + rng.normal(0, 1, n) * err
+    bias = np.where(rng.random(n) < null_frac, np.nan, bias)
+    return pd.DataFrame({"parallax": plx, "parallax_error": err, "tentative_parallax_bias": bias, "phot_g_mean_mag": rng.uniform(15, 20.9, n)})
+
+
+def test_parallax_zero_point_passes_when_the_bias_is_removed_and_fails_on_a_residual():
+    rng = np.random.default_rng(13)
+    ok = F.parallax_zero_point(_plx(rng, 30000, resid=0.0), n_boot=50)
+    assert abs(ok["total"]["mean"]) < 0.005 and ok["passes"] is True
+    bad = F.parallax_zero_point(_plx(rng, 30000, resid=0.03), n_boot=50)
+    assert bad["checks"]["total"] is False and bad["passes"] is False and "no new zero point" in bad["note"]
+
+
+def test_null_bias_rows_get_the_global_shift_and_bins_under_5000_are_not_judged():
+    rng = np.random.default_rng(14)
+    df = _plx(rng, 12000, bias_mean=-0.046, resid=0.0, null_frac=0.5)
+    r = F.parallax_zero_point(df, n_boot=50)
+    assert r["null_bias"]["n"] > 5000 and abs(r["null_bias"]["mean"]) < 0.01  # observed -0.046 + 0.046
+    small = _plx(rng, 3000)
+    assert all(v["judged"] is False for v in F.parallax_zero_point(small, n_boot=50)["bins"].values())
+
+
+def test_d1_is_inconsistent_only_when_the_interval_excludes_d4_and_the_difference_exceeds_0p02():
+    assert F.d1_consistency(0.0, (0.01, 0.03), 0.02)["inconsistent"] is False  # excludes D4 but only 0.02
+    assert F.d1_consistency(0.0, (0.02, 0.06), 0.04)["inconsistent"] is True
+    assert F.d1_consistency(0.0, (-0.1, 0.1), 0.05)["inconsistent"] is False  # the interval contains D4
+
+
+# --- 3.7 ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_bgs_shift_moves_the_threshold_only_for_a_significant_shift_of_at_least_0p005_mag():
+    rng = np.random.default_rng(15)
+    n = 3000
+    g3 = rng.uniform(17, 20, n)
+    col = rng.uniform(0.0, 1.2, n)
+    sig = F.bgs_shift(g3, g3 + 0.0036 + rng.normal(0, 0.02, n), col, n_boot=300)
+    assert sig["shift"] == 0.0 and sig["rule"] == "keep 0.6"  # 0.0036 < 0.005
+    big = F.bgs_shift(g3, g3 + 0.012 + rng.normal(0, 0.02, n), col, n_boot=300)
+    assert big["shift"] == pytest.approx(big["delta_G"]) and 0.009 < big["shift"] < 0.015 and big["ci_lo"] > 0
+    null = F.bgs_shift(g3, g3 + rng.normal(0, 0.05, n), col, n_boot=300)
+    assert null["shift"] == 0.0
+    assert F.bgs_shift([], [], [], n_boot=3)["n"] == 0
+
+
+def test_bgs_shift_uses_only_objects_in_the_colour_window():
+    g3 = np.array([18.0, 18.0, 18.0])
+    g4 = np.array([18.5, 18.5, 18.02])
+    col = np.array([0.1, 1.5, 0.6])  # only the third is inside [0.3, 0.9]
+    r = F.bgs_shift(g3, g4, col, n_boot=20)
+    assert r["n"] == 1 and r["delta_G"] == pytest.approx(0.02)
+
+
+def test_bprp_map_gives_one_shift_when_the_letters_agree_and_a_table_when_they_do_not():
+    rng = np.random.default_rng(16)
+    letters, b3, b4, g = [], [], [], []
+    for ch in "BAFGKM":
+        n = 80
+        shift = 0.02 + rng.normal(0, 0.003)
+        x = rng.uniform(0.0, 3.0, n)
+        letters += [ch] * n
+        b3 += list(x)
+        b4 += list(x + shift)
+        g += list(rng.uniform(14, 21, n))
+    one = F.bprp_map(letters, b3, b4, g)
+    assert one["scopes"]["all"]["rule"] == "one shift" and one["scopes"]["all"]["single_shift"] == pytest.approx(0.02, abs=0.01)
+    assert one["scopes"]["all"]["letters"]["O"]["judged"] is False and one["scopes"]["G<19"]["letters"]["B"]["n"] < 80
+    b4_split = [v + (0.08 if ch == "M" else 0.0) for v, ch in zip(b4, letters)]
+    many = F.bprp_map(letters, b3, b4_split, g)
+    assert many["scopes"]["all"]["rule"] == "table per letter" and many["scopes"]["all"]["single_shift"] is None and many["scopes"]["all"]["spread"] > 0.03
+
+
+# --- ADDENDUM 3 --------------------------------------------------------------------------------------------------------------------------------------------------
+def test_nss_missing_counts_only_the_two_named_origins():
+    df = pd.DataFrame({"astrometry_origin": ["nss_acceleration_astro", "nss_two_body_orbit", "nss_vim_fl", "gaia_source", "nss_two_body_orbit"],
+                       "parallax": [np.nan, 1.0, np.nan, np.nan, np.nan], "pmra": [np.nan, 1.0, np.nan, np.nan, 2.0], "pmdec": [np.nan, 1.0, np.nan, np.nan, 2.0]})
+    r = F.nss_missing_counts(df)
+    assert r == {"n_nss": 3, "n_nss_missing": 2}
+
+
+def test_duplicate_pairs_drop_the_larger_id_of_each_pair_and_ignore_pairs_beyond_120_mas():
+    ra = np.array([10.0, 10.0 + 0.05 / 3600, 10.0 + 5.0 / 3600, 10.0 + 5.2 / 3600])
+    dec = np.full(4, 20.0)
+    sid = np.array([100, 200, 300, 400])
+    assert F.duplicate_pair_ids(ra, dec, sid).tolist() == [200]  # the pair (100, 200) is 50 mas apart; (300, 400) are 200 mas apart
+    assert len(F.duplicate_pair_ids(ra[:1], dec[:1], sid[:1])) == 0
+    assert F.density_duplicate_check([100, 100.5], [100, 100])["duplicate_influence"] is False
+    assert F.density_duplicate_check([100, 103], [100, 100])["duplicate_influence"] is True
+
+
+def test_the_rulings_of_2026_12_06T0839_are_written_into_the_readings():
+    assert "G < 21" in F.READINGS["R5"] and "G >= 21" in F.READINGS["R5"]
+    assert "conservative" in F.READINGS["R6"] and "15 sigma" in F.READINGS["R6"] and "NOT a ruling" in F.READINGS["R6"]
+    assert "ZWARNING" in F.READINGS["R13"] and "truth_quality" in F.READINGS["R13"] and "not stopped" in F.READINGS["R13"]
+
+
+def test_every_open_reading_is_listed_for_the_evaluation_session():
+    assert set(F.READINGS) == {f"R{i}" for i in range(1, 15)}
+    doc = (Path(F.__file__).read_text(encoding="utf-8"))
+    for key in F.READINGS:
+        assert f"[reading {key}]" in doc, key
+
+
+# --- the command line on synthetic folders (no collected file is read) --------------------------------------------------------------------------------------------
+def _write_cone(root, name, dr3=None, dr4=None, udf=None):
+    for sub, df, fn in (("dr3", dr3, "gaia_dr3_ra10.0_dec20.0.csv"), ("dr4", dr4, "gaia_dr3_ra10.0_dec20.0.csv"), ("dr4", udf, "extras_cstar_udf_1.csv")):
+        if df is not None:
+            d = root / name / sub
+            d.mkdir(parents=True, exist_ok=True)
+            df.to_csv(d / fn, index=False)
+
+
+def _grid(n):
+    k = int(np.ceil(np.sqrt(n)))
+    i = np.arange(n)
+    return 10.0 + (i % k) * 10.0 / 3600.0, 20.0 + (i // k) * 10.0 / 3600.0  # 10 arcsec apart: every star is isolated (the limit is a few arcsec)
+
+
+def _d2_tree(tmp_path, n_a=12, n_b=6, per=500, seed=21):
+    import gaia_assumptions as GA
+
+    rng = np.random.default_rng(seed)
+    ga3 = GA.for_release("DR3")
+    names = [f"a{i}" for i in range(n_a)] + [f"b{i}" for i in range(n_b)]
+    split = pd.DataFrame({"name": names, "stratum": "s", "split": ["A"] * n_a + ["B"] * n_b, "hash": "x"})
+    split.to_csv(tmp_path / "split.csv", index=False)
+    cones = _cstar_cones(rng, len(names), per_cone=per, names=names)
+    for n, c in cones.items():
+        ra, dec = _grid(per)
+        sid = np.arange(per) + 1000 * (hash(n) % 1000)
+        base = pd.DataFrame({"source_id": sid, "ra": ra, "dec": dec, "phot_g_mean_mag": c["G"].to_numpy(), "ruwe": 1.0, "astrometry_origin": ""})
+        udf = pd.DataFrame({"source_id": sid, "cstar_udf_dr4arg": c["cstar"].to_numpy()})
+        sig3 = np.asarray(ga3.cstar_scatter(c["G"].to_numpy()), dtype=float)
+        dr3 = base.assign(bp_rp=1.0, phot_bp_rp_excess_factor=ga3.cstar_correction(1.0) + rng.normal(0, 1, per) * sig3)
+        dr4 = base.assign(ruwe=rng.lognormal(0.0, 0.12, per))
+        _write_cone(tmp_path, n, dr3=dr3, dr4=dr4, udf=udf)
+    return split
+
+
+def test_sigma_command_selects_a_shape_on_a_and_judges_it_on_b(tmp_path):
+    _d2_tree(tmp_path)
+    a = type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})()
+    r = F.cmd_sigma(a)
+    assert r["cv"]["chosen"] in F.SHAPES and len(r["cones_A"]["used"]) == 12 and len(r["cones_B"]["used"]) == 6
+    assert "predict" not in json.dumps(F._strip(r), default=str) and set(r["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"}
+    assert r["dr3_reference"]["n_stars"] > 0 and 0.0 <= r["dr3_reference"]["share_3sigma"] <= 1.0
+
+
+def test_sigma_command_lists_a_cone_without_the_probe_file_and_never_drops_it_silently(tmp_path):
+    _d2_tree(tmp_path)
+    (tmp_path / "a0" / "dr4" / "extras_cstar_udf_1.csv").unlink()
+    r = F.cmd_sigma(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert "a0" in r["cones_A"]["dropped"] and "a0" not in r["cones_A"]["used"]
+
+
+def test_ruwe_command_pools_all_cones_and_reports_the_groups(tmp_path):
+    _d2_tree(tmp_path)
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["n_cones"] == 18 and not r["dropped"] and {"difference", "by_group", "nss_positives"} <= set(r)
+    assert set(r["by_group"]["group"]) == {"A", "B"} if "group" in r["by_group"] else True
+
+
+def _d1_frames(n=2400, seed=31, scale4=1.0):
+    """Synthetic D1: the first ``n`` real benchmark ids (so that the frozen split is looked up as it will be), classes QSO, QSO, GALAXY, STAR in turn."""
+    ids = pd.read_csv(F.V2 / "benchmark" / "truth_data" / "ground_truth.csv", usecols=["benchmark_id"])["benchmark_id"].iloc[:n].to_numpy()
+    rng = np.random.default_rng(seed)
+    cls = np.array(["QSO", "QSO", "GALAXY", "STAR"])[np.arange(n) % 4]
+    err = rng.uniform(0.05, 0.4, n)
+    g = rng.uniform(15, 20.9, n)
+    star = cls == "STAR"
+    def frame(scale):
+        pm = np.where(star, 8.0 * err, 1.0) * rng.normal(0, 1, n) * err * np.where(star, 1.0, scale)
+        pm = np.where(star, 12.0 * err, pm)  # a true motion of 12 sigma for the stars: a decisive trigger
+        return pd.DataFrame({"benchmark_id": ids, "truth_class": cls, "pmra": pm, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * np.where(star, 0.0, scale),
+                             "pmdec_error": err, "parallax": rng.normal(0, 1, n) * err * np.where(star, 0.0, scale), "parallax_error": err, "phot_g_mean_mag": g})
+    d4 = frame(scale4).assign(unreliable_astrometry="False", tentative_parallax_bias=-0.03)
+    return d4, frame(1.0)
+
+
+def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
+    d1, d1_dr3 = _d1_frames()
+    d1.to_csv(tmp_path / "d1.csv.gz", index=False)
+    d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
+    rng = np.random.default_rng(32)
+    n = 1500
+    err = rng.uniform(0.05, 0.4, n)
+    pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
+                  "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
+    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    assert r["d4"]["crf_error_scale"]["value"] == 1.2 and r["d1_train_qso"]["crf_error_scale"]["value"] is not None
+    assert r["d1_train_qso"]["split_info"]["n_train"] > 1000 and r["c8"]["n_matched_both"] == r["d1_train_qso"]["split_info"]["n_train"]
+    assert "table" in r["c8"] and {"f4", "retention"} <= set(r["c8"]["table"].columns) and r["c8"]["n_dr3_star_triggers"] > 0
+    assert r["total_width_difference_d4_minus_d1"] is not None
+    assert len(r["c8"]["supplement_r6"]) == 3 * len(r["c8"]["table"]) and r["d4"]["crf_error_scale"]["n_g_ge_21"] == 0 and r["d1_train_qso"]["split_info"]["truth_quality_column"] is False
+
+
+def test_d1_train_counts_truth_quality_other_than_the_construction_value_and_does_not_stop():
+    """Reading R13: ground_truth.csv holds only ZWARNING = 0 and sciencePrimary by construction; a column with another value is counted and reported, the run goes on."""
+    d1, _ = _d1_frames(n=600)
+    tr, info = F._d1_train(d1)
+    assert info["truth_quality_column"] is False and F.TRUTH_QUALITY in info["truth_quality_note"]
+    d1 = d1.assign(truth_quality=F.TRUTH_QUALITY)
+    d1.loc[d1.index[:30], "truth_quality"] = "OTHER"
+    tr, info = F._d1_train(d1)
+    assert info["truth_quality_column"] is True and info["n_d1_truth_quality_other"] == 30 and 0 <= info["n_train_truth_quality_other"] <= 30
+    assert len(tr) == info["n_train_without_evaluation_cones"]
+
+
+def test_one_sided_triggers_count_the_objects_matched_in_one_release_only_by_class_and_candidate():
+    d4, d3, tc = _c8_frames(dr4_spur=40, dr3_spur=20, spur_pm=1.5)
+    r = F.choose_c8(d4, d3, tc, k=2.0, shift4=0.0, shift3=0.0)
+    only4, _, t4 = _c8_frames(n_zero=100, n_star=50, dr4_spur=10, spur_pm=1.5, star_pm=5.0)  # 10 spurious zero-motion objects (15 sigma), 50 stars (50 sigma)
+    _, only3, t3 = _c8_frames(n_zero=60, n_star=30, dr3_spur=6, spur_pm=1.5, star_pm=5.0)
+    o = F.one_sided_triggers(r["table"], only4, only3, t4, t3, 0.0, shift3=0.0)
+    by = o["dr4_only_by_candidate"].set_index("candidate")
+    assert o["n_dr4_only"] == 150 and o["n_dr3_only"] == 90
+    assert by.loc["0: gate", "zero_motion_n"] == 100 and by.loc["0: gate", "zero_motion_triggers"] == 10 and by.loc["0: gate", "star_triggers"] == 50
+    assert by.loc["0+1: gate + k", "zero_motion_triggers"] == 0 and by.loc["0+1: gate + k", "star_triggers"] == 50  # k = 2 tames the 15-sigma spurious motion, keeps the 50-sigma stars
+    assert o["dr3_only"] == {"star_n": 30, "star_triggers": 30, "zero_motion_n": 60, "zero_motion_triggers": 6}
+
+
+def test_crf_command_reports_the_one_sided_objects_separately(tmp_path):
+    d1, d1_dr3 = _d1_frames()
+    d1_dr3 = d1_dr3.drop(index=range(0, 40))  # these 40 are matched in DR4 only
+    d1 = d1.drop(index=range(40, 100))  # these 60 are matched in DR3 only (the frozen train split takes about 60 % of each)
+    d1.to_csv(tmp_path / "d1.csv.gz", index=False)
+    d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
+    rng = np.random.default_rng(33)
+    n = 1500
+    err = rng.uniform(0.05, 0.4, n)
+    pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
+                  "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
+    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    c8 = r["c8"]
+    assert 10 < c8["n_matched_dr4_only"] <= 40 and 10 < c8["n_matched_dr3_only"] <= 60
+    assert c8["one_sided"]["n_dr4_only"] == c8["n_matched_dr4_only"] and c8["one_sided"]["n_dr3_only"] == c8["n_matched_dr3_only"]
+    assert len(c8["one_sided"]["dr4_only_by_candidate"]) == len(c8["table"])
+
+
+def test_crf_command_stops_at_the_value_when_d4_is_too_small(tmp_path):
+    d1, d1_dr3 = _d1_frames(n=400)
+    d1.to_csv(tmp_path / "d1.csv.gz", index=False)
+    d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
+    d1.head(100).to_csv(tmp_path / "d4.csv.gz", index=False)  # 100 objects: no value
+    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    assert r["d4"]["crf_error_scale"]["value"] is None and "no single" in r["c8"]["note"] and "table" not in r["c8"]

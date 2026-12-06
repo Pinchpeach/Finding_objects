@@ -1,0 +1,3 @@
+variant,regions,regions_identical,rows,rows_differing,cells_differing,regions_not_comparable,columns_differing
+none,120,120,217999,0,0,0,
+pzr_rc,120,120,217999,0,0,0,

@@ -1,0 +1,25 @@
+item,n,readme
+independent objects of the re-run,213243,
+objects of the re-judgement Q run (objects_slim),213243,
+objects of the earlier judgement (objects_slim),213243,
+key matched with Q,213243,
+"key matched and z_AB, LS type, ivar_r, none label agree (the re-judgement's rule)",213243,
+  of the key matched: z_AB differs,0,
+  LS type differs,0,
+  ivar_r differs,0,
+  none label differs,0,
+re-run objects without a key match,0,
+slim objects not in the re-run,0,
+re-run objects matched with the earlier judgement (the re-judgement's rule),213243,
+A_rless r_observed: matched with the earlier judgement (re-run),3818,3818.0
+"A_rless r_observed: pzr_rc changed, earlier judgement -> Q (re-run)",0,0.0
+A_rless r_observed: none != pzr_rc inside Q (not the README's changed),0,
+A_rless r_not_observed: matched with the earlier judgement (re-run),83363,83363.0
+"A_rless r_not_observed: pzr_rc changed, earlier judgement -> Q (re-run)",1022,1022.0
+A_rless r_not_observed: none != pzr_rc inside Q (not the README's changed),39708,
+B_control r_observed: matched with the earlier judgement (re-run),112615,112615.0
+"B_control r_observed: pzr_rc changed, earlier judgement -> Q (re-run)",0,0.0
+B_control r_observed: none != pzr_rc inside Q (not the README's changed),0,
+B_control r_not_observed: matched with the earlier judgement (re-run),13447,13447.0
+"B_control r_not_observed: pzr_rc changed, earlier judgement -> Q (re-run)",10,10.0
+B_control r_not_observed: none != pzr_rc inside Q (not the README's changed),494,

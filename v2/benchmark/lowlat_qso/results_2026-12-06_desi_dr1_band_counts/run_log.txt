@@ -1,0 +1,2 @@
+start 2026-12-06T09:33:42Z commit fad1787a63b93ef809e55576e58b881c3e94fbe4 dirty_files=0
+exit 0 2026-12-06T09:33:47Z dirty_files=0

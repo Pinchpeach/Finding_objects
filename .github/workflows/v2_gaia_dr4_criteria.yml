@@ -22,6 +22,9 @@ on:
       only:
         description: "d2/d3 only: space-separated region names (default: all)"
         default: ""
+      store_from:  # TEMPORARY (review branch only): a push run of this trigger commit uses store_from = 47617306867
+        description: "d4 only, NO collection: take the artifact crit-d4 of this earlier run and store it unchanged on validation-data at that run's place (PREREG ADDENDUM 4; for a run whose store job failed before the commit)"
+        default: ""
       note:
         description: "free text for the commit message"
         default: ""
@@ -49,7 +52,7 @@ env:
   FIRST_D1_RUN: "47603245082"
   LOCK_FIRST_D1_TARBALL_SHA256: 82bd443f43814a0d7e1a7d50eb4939da151fc723bea37cb5058add7c72aacd01
   LOCK_FIRST_D1_IDS_SHA256: 6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d
-  PART: ${{ github.event.inputs.part || 'd4' }}  # TEMPORARY (review branch only): the push run of this trigger commit collects part d4
+  PART: ${{ github.event.inputs.part || 'd4' }}  # TEMPORARY (review branch only): the push run of this trigger commit is part d4
 
 jobs:
   plan:
@@ -75,6 +78,12 @@ jobs:
             echo "$LOCK_D3_STORED_SHA256  $g/criteria_d3_stored_dr3.csv"
             echo "$LOCK_TRUTH_SHA256  v2/benchmark/truth_data/ground_truth.csv"
           } | sha256sum -c - || { echo "a list or the truth file differs from the locked one"; exit 1; }
+      - name: The store input is a run number and belongs to d4 only
+        env:
+          STORE_FROM: ${{ (github.event.inputs.store_from || '47617306867') }}
+        run: |
+          case "$STORE_FROM" in (*[!0-9]*) echo "store_from must be a run number"; exit 1;; esac
+          if [ -n "$STORE_FROM" ] && [ "$PART" != "d4" ]; then echo "store_from is for part d4 only"; exit 1; fi
       - id: p
         env:
           ONLY: ${{ github.event.inputs.only }}
@@ -180,7 +189,7 @@ jobs:
 
   crf4:
     needs: plan
-    if: ${{ needs.plan.outputs.part == 'd4' }}
+    if: ${{ needs.plan.outputs.part == 'd4' && (github.event.inputs.store_from || '47617306867') == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
@@ -276,28 +285,62 @@ jobs:
             d3) cp $g/regions_criteria_d3.csv $g/criteria_d3_stored_dr3.csv $d/ ;;
           esac
           (cd $d && sha256sum $(ls *.tar.gz *.csv 2>/dev/null) > SHA256SUMS)  # d4 and d1_vari have no csv: a bare *.csv glob would fail this step before the commit
-          python3 - <<'PY' > $d/ANSWERS.txt
-          import glob, json
-          for f in sorted(glob.glob("/tmp/crit/*.collection_state.json") + glob.glob("/tmp/crit/*.supplement_state.json")):
-              s = json.load(open(f))
-              if "chunks" in s and s.get("tool", "").startswith("collect_dr4_vari"):
-                  print({k: v for k, v in s.items() if k != "chunks"})
-                  print("requests", len(s["chunks"]), "not ok", [k for k, v in s["chunks"].items() if not v["ok"]])
-              elif "regions" in s:
-                  for name, r in s["regions"].items():
-                      print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r}, "RETRIED, first pass " + json.dumps(r["first_pass"]) if r.get("retried") else "")
-                      for x, v in r.get("extras", {}).items():
-                          print("   extra", x, "ok" if v["ok"] else "FAILED " + str(v["reason"]), {k: v[k] for k in v if k not in ("ok", "reason", "attempts", "seconds")})
-              elif "strata" in s:
-                  print({k: v for k, v in s.items() if k != "strata"})
-                  for k, v in s["strata"].items():
-                      print("stratum", k, {x: v.get(x) for x in ("stratum", "rows", "ok", "cstar_ok", "attempts", "cap_reached", "reason", "first_pass")})
-              else:
-                  print({k: v for k, v in s.items() if k != "batches"})
-                  print("batches", len(s["batches"]), "failed", [k for k, v in s["batches"].items() if not v["ok"]], "second pass of", s.get("second_pass_of"))
-          PY
+          # the summary is a file with tests (answers_summary.py); a failing summary must never keep the raw files from being stored
+          python3 ../code/v2/benchmark/gaia_dr4/answers_summary.py --dir /tmp/crit > $d/ANSWERS.txt || echo "ANSWERS summary failed: $?" >> $d/ANSWERS.txt
           ls -la $d | head -20; cat $d/ANSWERS.txt
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add $d && git commit -qm "Gaia DR4 criteria data (${{ needs.plan.outputs.part }}): ${{ github.run_id }} ${{ github.event.inputs.note }}"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data
+
+  move:
+    needs: plan
+    if: ${{ needs.plan.outputs.part == 'd4' && (github.event.inputs.store_from || '47617306867') != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      FROM_RUN: ${{ (github.event.inputs.store_from || '47617306867') }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: The artifact crit-d4 of the earlier run as a zip, with the digest the API gives (download-artifact would only warn when it differs)
+        run: |
+          set -e
+          mkdir -p /tmp/move
+          gh api "repos/${{ github.repository }}/actions/runs/${FROM_RUN}/artifacts?name=crit-d4" --jq '.artifacts[0] // {}' > /tmp/move/artifact.json
+          cat /tmp/move/artifact.json; echo
+          id=$(jq -r '.id // empty' /tmp/move/artifact.json)
+          [ -n "$id" ] || { echo "run ${FROM_RUN} has no artifact crit-d4"; exit 1; }
+          [ "$(jq -r '.expired' /tmp/move/artifact.json)" = "false" ] || { echo "the artifact of run ${FROM_RUN} has expired"; exit 1; }
+          echo "ARTIFACT_ID=$id" >> "$GITHUB_ENV"
+          echo "ARTIFACT_DIGEST=$(jq -r '.digest // empty' /tmp/move/artifact.json)" >> "$GITHUB_ENV"
+          gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > /tmp/move/crit-d4.zip
+          ls -la /tmp/move
+      - name: The conclusions of the original run and of each of its jobs, as they are (the collection and the store are told apart)
+        run: |
+          set -e
+          gh api "repos/${{ github.repository }}/actions/runs/${FROM_RUN}" --jq '{run_conclusion: .conclusion, run_head_sha: .head_sha, run_started_at: .run_started_at}' > /tmp/move/run.json
+          gh api "repos/${{ github.repository }}/actions/runs/${FROM_RUN}/jobs" --jq '[.jobs[] | {key: ("job_" + .name + "_conclusion"), value: .conclusion}] | from_entries' > /tmp/move/jobs.json
+          jq -s add /tmp/move/run.json /tmp/move/jobs.json > /tmp/move/conclusions.json
+          cat /tmp/move/conclusions.json
+      - name: Check the zip against the digest, unpack, copy unchanged to the original place, commit
+        working-directory: data
+        run: |
+          set -e
+          d=raw_archive/gaia_dr4_criteria/${FROM_RUN}/d4
+          python3 ../code/v2/benchmark/gaia_dr4/store_artifact_run.py --zip /tmp/move/crit-d4.zip --digest "$ARTIFACT_DIGEST" --dest $d --work /tmp/move/unpacked --run-id ${{ github.run_id }} --from-run ${FROM_RUN} --artifact-id $ARTIFACT_ID --commit ${{ github.sha }} --conclusions /tmp/move/conclusions.json
+          (cd $d && sha256sum $(ls *.tar.gz *.csv 2>/dev/null) > SHA256SUMS)
+          python3 ../code/v2/benchmark/gaia_dr4/answers_summary.py --dir /tmp/move/unpacked > $d/ANSWERS.txt || echo "ANSWERS summary failed: $?" >> $d/ANSWERS.txt
+          ls -la $d | head -20; cat $d/ANSWERS.txt
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add $d && git commit -qm "Gaia DR4 criteria data (d4): artifact of run ${FROM_RUN} stored unchanged by run ${{ github.run_id }} ${{ github.event.inputs.note }}"
           bash ../code/.github/scripts/push_with_retry.sh validation-data

@@ -1,0 +1,5 @@
+id,statement,value,ci95,holds
+G1,"g and i detected: width(b) <= 0.5 width(a), PSF and extended","ratio PSF 0.293, extended 0.493","PSF [0.280, 0.308], extended [0.473, 0.513]",True
+G2,PSF: median(a) > 0 and |median(b)| <= 0.1,"median(a) +0.410, median(b) +0.004","a [0.353, 0.464], b [-0.007, 0.015]",True
+G3,z 22.0-22.7: share of objects where (b) applies < 0.60,0.642 (n=16384),"[0.600, 0.685]",False
+G4,(c) vs (b): width ratio in 0.8-1.2 and the interval of the wrong-cell difference includes 0,"width ratio 0.888, wrong-cell difference (c-b) -0.0356","ratio [0.875, 0.904], difference [-0.043, -0.028]",False

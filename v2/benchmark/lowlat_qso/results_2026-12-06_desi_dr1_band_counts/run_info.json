@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "commit": "fad1787a63b93ef809e55576e58b881c3e94fbe4",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T09:33:42Z",
+  "finished_utc": "2026-12-06T09:33:46Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/truth.csv",
+      "kind": "file",
+      "sha256": "f59e7751db88f87c9c72bd3f71ee325347a54abd567a8aa62279c923c27520da",
+      "size": 770232
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/desi_legacy_trd.csv.gz",
+      "kind": "file",
+      "sha256": "2a1487151d49277ee56724bc6ea69e489a205f2faa293147e4c710875c0e1ef9",
+      "size": 726799
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/bricks_south.fits.gz",
+      "kind": "file",
+      "sha256": "863e5ded7a4aae7abcb5df76f322f35cf89945483715ff6d1874c88f5a072d9a",
+      "size": 104480980
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/bricks_north.fits.gz",
+      "kind": "file",
+      "sha256": "2edd5c295fdad26852c6f224a3ff023cff43dd0e03a53acd35b767e726ee72fb",
+      "size": 20882100
+    }
+  ],
+  "argv": [
+    "desi_dr1_band_counts.py",
+    "--truth",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/truth.csv",
+    "--features",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/desi_legacy_trd.csv.gz",
+    "--bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/bricks_south.fits.gz",
+    "--north-bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/bricks_north.fits.gz",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/out"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DESI_DR1_BAND_COUNTS_2026-12-06: counts of DESI DR1 list items by DR10 band state",
+  "input_runs": []
+}

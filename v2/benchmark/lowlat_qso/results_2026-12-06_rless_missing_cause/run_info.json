@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "commit": "b75a7e85b70de82828e0e58b02c2cf0c2744dc5d",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_ASSOC_AMBIG": "none",
+    "V2_POSERR_UNITS": "legacy",
+    "V2_SPEC_Z": "legacy"
+  },
+  "effective": {
+    "POSERR_UNITS": "legacy",
+    "AMBIG_FIX": [],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T09:21:37Z",
+  "finished_utc": "2026-12-06T09:22:50Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/Qn",
+      "kind": "directory",
+      "sha256": "2421c1c6fb76d655c5019d49c0b427af2cf88249083132c2dadbc0a88c4c2ef5",
+      "n_files": 120,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "rless_third/arms.csv",
+      "kind": "file",
+      "sha256": "ce60a62708b56cab289dd06b79f9bf0de5817de362e24828161e171fb4a2eca4",
+      "size": 8816
+    },
+    {
+      "path": "rless_third/results_2026-12-06_rejudge/Q/objects_slim.csv.gz",
+      "kind": "file",
+      "sha256": "3bd29c84f33e00b159e3fd0916bf7ea5dfa8bd74ba44096318b0ddb03de0a837",
+      "size": 3205781
+    },
+    {
+      "path": "rless_third/results/objects_slim.csv.gz",
+      "kind": "file",
+      "sha256": "e5c98b92dafa7dbb3e2a20d3610c921fb76083e77370fb86c2e4b163c7691d36",
+      "size": 3205772
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/m3/root",
+      "kind": "directory",
+      "sha256": "840d45f94fb16d3b6501392f7d5107333c739ded003cd1089c0d800d85e3d6cb",
+      "n_files": 120,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/m3/root",
+      "kind": "directory",
+      "sha256": "840d45f94fb16d3b6501392f7d5107333c739ded003cd1089c0d800d85e3d6cb",
+      "n_files": 120,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "rless_density/arms.csv",
+      "kind": "file",
+      "sha256": "5f8b66d3d9102b07dbe0be1594fc632a74edaf6b90748e6459b3ec85cd6c9638",
+      "size": 8773
+    },
+    {
+      "path": "rless_confirm/arms.csv",
+      "kind": "file",
+      "sha256": "f4d28c8b532b6ae09c7dc8f653f00ab71898422eeb354fefca4bb6444f3dab0f",
+      "size": 9007
+    }
+  ],
+  "argv": [
+    "rless_missing_cause.py",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/Qn",
+    "--arms",
+    "rless_third/arms.csv",
+    "--slim",
+    "rless_third/results_2026-12-06_rejudge/Q/objects_slim.csv.gz",
+    "--old-slim",
+    "rless_third/results/objects_slim.csv.gz",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/missing_out",
+    "--control-cones",
+    "density=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/m3/root",
+    "confirm=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/m3/root",
+    "--control-arms",
+    "density=rless_density/arms.csv",
+    "confirm=rless_confirm/arms.csv"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_RLESS_MISSING_CAUSE_2026-12-06: r missing causes (counts only)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/Qn",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "rless_third/arms.csv",
+      "run_info": "rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "2fe1cbef62c997e46d164f5a0dba23ecc0055e00061a4e4c37241f53e26b2b3b",
+      "commit": "15b091df90a61ba98409236aa873380daefbd7dc",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    },
+    {
+      "path": "rless_third/results_2026-12-06_rejudge/Q/objects_slim.csv.gz",
+      "run_info": "rless_third/results_2026-12-06_rejudge/Q/run_info.json",
+      "via": "folder of the file",
+      "sha256": "f67401b4419d1bcf93f6ec5ee83d2d46b32b983dd0bbe4705d6328334f8f97e1",
+      "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_ASSOC_AMBIG": "none",
+        "V2_POSERR_UNITS": "legacy",
+        "V2_SPEC_Z": "legacy"
+      },
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "rless_third/results/objects_slim.csv.gz",
+      "run_info": "rless_third/results/run_info.json",
+      "via": "folder of the file",
+      "sha256": "dc26936f957d74be8f7cddf4cace6cf3d54212cf807b95d85c78ec52b9db9b04",
+      "commit": "207f8a6d282d9af88bacff9fc50762abfa9c6a20",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/m3/root",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/m3/root",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "rless_density/arms.csv",
+      "run_info": "rless_density/run_info.json",
+      "via": "folder of the file",
+      "sha256": "68f4b680e21d12eb8aea38847107fb2759b87b07e9ec9068f8ed9d9e95649fc8",
+      "commit": "abed531b56b56a5980002af6b52d8cd324834dc8",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    },
+    {
+      "path": "rless_confirm/arms.csv",
+      "run_info": "rless_confirm/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1610cf611a19186eaeb85f2efe113f6d986dfba9c6df8abf6d2257ef422fe04a",
+      "commit": "4f853a6a90a88652c66dacf59306dab385d9ab1a",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ]
+}

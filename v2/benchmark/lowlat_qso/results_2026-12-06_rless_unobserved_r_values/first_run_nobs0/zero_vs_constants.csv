@@ -1,0 +1,6 @@
+column,status,zero_gives,unobserved_mode,same_notation
+flux_r,nonconstant,0.0,0.0,False
+flux_ivar_r,nonconstant,0.0,0.0,False
+nobs_r,constant,0.0,0.0,True
+fiberflux_r,nonconstant,0.0,0.0,False
+fracflux_r,nonconstant,0.0,0.0,False
