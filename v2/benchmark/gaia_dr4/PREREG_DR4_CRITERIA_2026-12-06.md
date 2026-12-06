@@ -356,3 +356,17 @@
 **4. 원인 후보(✗미확인).** DR4가 SIF(Service Interface Function) 영상 기반의 밀집 영역 원천을 포함했을 가능성: 평가 세션이 근거로 전한 것은 Gaia FPR와 Weingrill+2023(ω Cen 약 53만 개 원천)이다. **작업 세션은 두 원문을 읽지 않았다**(✗미확인; 보고로 받은 인용). 평가 세션이 조사 세션에 확인을 요청했다. 원인이 확인되든 아니든 위 규칙은 같다.
 
 **5. 분류기 쪽 함의는 여기 쓰지 않는다.** 구상성단 중심부의 DR4 수집 시간·행 수와 기준 6(수집 시간)의 관계는 평가 세션 요청에 따라 보고서(`WORK_REPORT_2026-12-06_dr4_d3_density.md` §6-2)에만 적고, 지금은 구현하지 않는다.
+
+### ADDENDUM 5e 보충 (2026-12-06, 평가 세션 지시 23:34Z; d3 수집 중, C11 값을 계산하기 전; 규칙은 바뀌지 않음): 원인 후보의 근거와 값 정하기에 미치는 영향
+
+조사 세션의 문서 `v2/LITERATURE_CROWDED_FIELD_F_2026-12-06.md`(가지 `ccr-11b302f6-pzbklm`, 커밋 3a9d46f)에서 가져온 것이다. 작업 세션은 이 문서를 `gh api`로 읽었다(✔; 이 문서가 main에 있는지는 ✗미확인). 문서 안의 원문 확인(✔)은 조사 세션의 것이고, 작업 세션이 ESA 원문 페이지를 직접 연 것은 아니다.
+
+1. **근거(5e 4번 "원인 후보"를 대체하지 않고 더한다).**
+   - ✔ DR4 known issues "Consolidation: Duplicate sources in table gaia_source"의 원문(영문): "When sources from the respective source environment (SEAPipe) and crowded field (CF) analysis were not matched to any source from the main catalogue (all_source_astrometry), they have been added to gaia_source irrespective of whether these sources could themselves be a match of one another, as reported in crowded_field_source_environment_match. There are 87,970 such source pairs and they can be identified as both_in_gaia_source = 'true' in crowded_field_source_environment_match." (출처: `https://www.cosmos.esa.int/web/gaia/dr4-known-issues`.) 이 87,970쌍은 ADDENDUM 3 N4가 이미 인용한 같은 수다.
+   - **이 인용이 말하는 것과 말하지 않는 것.** 말하는 것: SEApipe·CF 분석의 원천 가운데 `all_source_astrometry`의 원천과 맞지 않은 것은 `gaia_source`에 **더해졌다**. 말하지 않는 것: ω Cen의 SIF 원천이 모두 들어갔는지(✗미확인; FPR 쪽 문장은 "결과가 DR4에 포함될 것"이라고만 했다), 그 수가 405,191행 중 얼마인지(✗미확인), `gaia_source` 행마다 CF 출처를 나타내는 열이나 플래그가 있는지(✗미확인; 조사 세션이 DR4 데이터 모델 쪽 원문을 열지 못했다). `both_in_gaia_source`는 매칭 표의 쌍 정보이고 `gaia_source` 행의 표지가 아니다.
+   - **그래서 5e 4번의 상태는 "근거가 생긴 해석"이지 확인이 아니다**: ω Cen의 DR4 행 수 증가를 CF 원천 추가로 해석할 근거는 있고(✔), 그것이 이 증가의 전부 또는 대부분이라는 것은 ✗미확인이다.
+   - **밀도.** 보고된 행 수를 원 면적 π(0.1°)² = 0.03142 deg²로 나눈 값은 DR3 약 1.07×10⁶ deg⁻², DR4 약 1.29×10⁷ deg⁻²이다(✔작업 세션이 두 행 수로 계산; 곡면·중심 위치 불확실을 무시한 ✗원 면적 환산). 1.05×10⁶ deg⁻²는 FPR ω Cen 페이지가 Gaia Collaboration 2016 §6.6의 천문측정 밀집 한도로 인용한 값이다(조사 세션 인용; 2016 원문은 조사 세션도 직접 열지 못했다: ✗미확인). 조사 세션 문서도 이것이 "DR3 전용 처리 한도로는 확인되지 않았다"고 적었다. DR3 ω Cen의 밀도가 이 값 근처라는 점은 이 인용과 맞지만, DR3 행 수가 그 한도 때문에 잘렸다는 근거는 아니다.
+2. **값 정하기에 미치는 영향(적기만 한다; 규칙은 바뀌지 않는다).**
+   - ADDENDUM 3 N4의 120 mas 이내 중복 쌍 수와 S2 감도 확인(쌍에서 `source_id`가 큰 쪽을 뺀 S2)은 위 CF 중복을 **부분적으로** 잡는 장치다. 한계: 이것은 가까운 짝이 있는 원천만 뺀다. 짝이 없는 CF 원천은 그대로 남으므로, `gc_*`가 아닌 영역에서도 `gaia_source`에 더해진 CF·SEApipe 원천이 있으면 S2에 들어간다. N4는 CF 원천의 총 수를 재지 않는다.
+   - **도구 상태(✔코드).** N4의 순수 함수(`duplicate_pair_ids`, `density_duplicate_check`)는 있지만 이를 부르는 **명령은 아직 없다**(모듈 머리말: 연결은 읽기 방식 확정을 기다린다). 그래서 지금 `density`의 출력에는 N4가 없다. N4를 D3 영역별로 내서 R_no_gc와 **나란히 보고**하려면 명령 연결이 먼저다: 평가 세션이 연결을 지시하면 d3 저장 전에(값을 열지 않고) 합성 시험과 함께 넣고 ADDENDUM으로 적는다. 지시가 없으면 값 정하기 단계에서 정한다.
+   - R(`p104`)과 R_no_gc와 N4의 쌍 수·감도는 **같은 보고서에 나란히** 적는다. 판정 규칙(5e 2.1)과 판정 모집단은 그대로다.
