@@ -103,7 +103,7 @@ READINGS = {
     "R10": "3.7 delta_G is the median of G(DR4) - G(DR3) over matched objects with G - r (LS r) between 0.3 and 0.9; the object-level 95 % interval is a bootstrap.",
     "R13": "D1 train = the frozen split of ``split_key/frozen_split.py`` (table sdss_ground_truth, looked up by benchmark_id) minus the truth objects inside an evaluation cone (column ``truth_in_evaluation``, when the D1 file has it). 'Spectral quality passed' of PREREG 3.4 is not applied by the tool (the D1 file has no such column): the truth_class QSO of the benchmark is used as it is.",
     "R14": "G bins of 3.4 / 3.5 use the classifier's ``phot_g_mean_mag`` (v3.5-shifted, what ``_dr4_finish`` writes), not ``phot_g_mean_mag_archive`` used only for the D4 strata.",
-    "R12": "ADDENDUM 3b: only objects matched in BOTH releases enter f3, f4 and the retention; the others are dropped and counted by the caller. With fewer than 10 DR3 triggers no floor candidate is tried, the other candidates are judged as usual.",
+    "R12": "ADDENDUM 3b: only objects matched in BOTH releases enter f3, f4 and the retention; the others are dropped, counted and their triggers (STAR G < 21 and the zero-motion classes, DR4-only per candidate, DR3-only at k = 1) are reported separately in ``one_sided`` -- the same treatment for the retention and for f3 / f4 (evaluation-session approval, 2026-12-06T08:21Z). With fewer than 10 DR3 triggers no floor candidate is tried, the other candidates are judged as usual.",
     "R11": "Where the DR3 stored features (VizieR names) and the DR4 features (the collector's names) are paired for 3.4 and 3.7, only columns that have the same name in both are used (pmra, pmra_error, pmdec, pmdec_error, parallax, parallax_error, phot_g_mean_mag, bp_rp).",
 }
 
@@ -549,6 +549,24 @@ def choose_c8(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, k: float, shift
     return out
 
 
+def one_sided_triggers(table: pd.DataFrame, dr4_only: pd.DataFrame, dr3_only: pd.DataFrame, truth_dr4, truth_dr3, shift4_only=0.0, shift3: float = 0.017) -> dict:
+    """The objects that were matched in ONE release only (evaluation-session approval of reading R12): they are not in f3, f4 or the retention, so their triggers are reported here, by class.
+
+    ``table``: ``choose_c8()["table"]`` (every candidate is applied to the DR4-only objects); ``dr4_only`` / ``dr3_only``: the objects matched in DR4 only / DR3 only, ``truth_dr4`` / ``truth_dr3``:
+    their classes.  Per class group: STAR (G < 21) and zero motion (GALAXY and QSO), the number of objects and of decisive triggers.  The DR3-only triggers use the DR3 stored features
+    (k = 1, floor 0, no gate), so they do not depend on the candidate."""
+    def counts(df, tc, scale, floor, shift, gate):
+        tc = np.asarray(tc)
+        g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in df else np.zeros(len(df))
+        hit = decisive(df, scale, floor, shift, gate_zero(df) if gate else None)
+        star, zero = (tc == "STAR") & (g < 21.0), np.isin(tc, ["GALAXY", "QSO"])
+        return {"star_n": int(star.sum()), "star_triggers": int(hit[star].sum()), "zero_motion_n": int(zero.sum()), "zero_motion_triggers": int(hit[zero].sum())}
+
+    sh4 = np.asarray(shift4_only, dtype=float) if not np.isscalar(shift4_only) else np.full(len(dr4_only), float(shift4_only))
+    rows = [{"candidate": c.candidate, **counts(dr4_only, truth_dr4, c.k, c.floor, sh4, bool(c.gate0))} for c in table.itertuples()]
+    return {"dr4_only_by_candidate": pd.DataFrame(rows), "dr3_only": counts(dr3_only, truth_dr3, 1.0, 0.0, shift3, False), "n_dr4_only": int(len(dr4_only)), "n_dr3_only": int(len(dr3_only))}
+
+
 def parallax_zero_point(df: pd.DataFrame, n_boot: int = BOOT, seed: int = SEED) -> dict:
     """3.5 on quasars: the inverse-variance weighted mean of the corrected parallax with its error, in total, per G bin and for the objects without ``tentative_parallax_bias`` [reading R9].
 
@@ -794,12 +812,15 @@ def cmd_ruwe(a) -> dict:
             "nss_positives": ruwe_nss_positives(pd.concat([d4 for _, d4 in cones], ignore_index=True))}
 
 
-def _d1_train(d1: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """D1 objects of the frozen train split, without the truth objects inside an evaluation cone (``truth_in_evaluation``) [reading R13]."""
+def _train_lookup():
     import frozen_split as FS
 
-    f = FS.splitter("sdss_ground_truth")
-    sp = d1["benchmark_id"].map(f)
+    return FS.splitter("sdss_ground_truth")
+
+
+def _d1_train(d1: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """D1 objects of the frozen train split, without the truth objects inside an evaluation cone (``truth_in_evaluation``) [reading R13]."""
+    sp = d1["benchmark_id"].map(_train_lookup())
     out = d1[sp == "train"]
     n_all = len(out)
     if "truth_in_evaluation" in out:
@@ -824,17 +845,21 @@ def cmd_crf(a) -> dict:
     w4, w1 = out["d4"]["crf_error_scale"].get("mean_width"), out["d1_train_qso"]["crf_error_scale"].get("mean_width")
     out["total_width_difference_d4_minus_d1"] = None if w4 is None or w1 is None else float(w4 - w1)
     d3 = pd.read_csv(a.d1_dr3, low_memory=False)
+    d3_train = d3[d3["benchmark_id"].map(_train_lookup()) == "train"]
     both = tr.merge(d3[["benchmark_id"] + [c for c in d3.columns if c in set(tr.columns) and c != "benchmark_id" and c not in ("truth_class",)]],
                     on="benchmark_id", suffixes=("", "__dr3"))
     d4m = both[[c for c in both.columns if not c.endswith("__dr3")]].reset_index(drop=True)
     d3m = both[["benchmark_id"] + [c for c in both.columns if c.endswith("__dr3")]].rename(columns=lambda c: c[:-5] if c.endswith("__dr3") else c).reset_index(drop=True)
     value = out["d4"]["crf_error_scale"]["value"]
     bias = d4m["tentative_parallax_bias"].to_numpy(float) if "tentative_parallax_bias" in d4m else np.full(len(d4m), np.nan)
-    out["c8"] = {"n_matched_both": len(d4m), "n_train_dropped_unmatched": int(len(tr) - len(d4m)), "k": value}
+    only4, only3 = tr[~tr["benchmark_id"].isin(d3["benchmark_id"])], d3_train[~d3_train["benchmark_id"].isin(d1["benchmark_id"])]
+    out["c8"] = {"n_matched_both": len(d4m), "n_train_dropped_unmatched": int(len(tr) - len(d4m)), "k": value, "n_matched_dr4_only": len(only4), "n_matched_dr3_only": len(only3)}
     if value is None or out["d4"]["crf_error_scale"]["grade_dependent"]:
         out["c8"]["note"] = "no single crf_error_scale (no value or grade dependent): the C8 candidates need k; the decision goes to the evaluation session"
     else:
         out["c8"].update(choose_c8(d4m, d3m, d4m["truth_class"].to_numpy(), k=value, shift4=GA.for_release("DR4").parallax_shift(bias)))
+        b4 = only4["tentative_parallax_bias"].to_numpy(float) if "tentative_parallax_bias" in only4 else np.full(len(only4), np.nan)
+        out["c8"]["one_sided"] = one_sided_triggers(out["c8"]["table"], only4, only3, only4["truth_class"].to_numpy(), only3["truth_class"].to_numpy(), GA.for_release("DR4").parallax_shift(b4))
     return out
 
 

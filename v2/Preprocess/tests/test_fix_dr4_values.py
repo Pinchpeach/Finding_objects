@@ -469,6 +469,37 @@ def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
     assert r["total_width_difference_d4_minus_d1"] is not None
 
 
+def test_one_sided_triggers_count_the_objects_matched_in_one_release_only_by_class_and_candidate():
+    d4, d3, tc = _c8_frames(dr4_spur=40, dr3_spur=20, spur_pm=1.5)
+    r = F.choose_c8(d4, d3, tc, k=2.0, shift4=0.0, shift3=0.0)
+    only4, _, t4 = _c8_frames(n_zero=100, n_star=50, dr4_spur=10, spur_pm=1.5, star_pm=5.0)  # 10 spurious zero-motion objects (15 sigma), 50 stars (50 sigma)
+    _, only3, t3 = _c8_frames(n_zero=60, n_star=30, dr3_spur=6, spur_pm=1.5, star_pm=5.0)
+    o = F.one_sided_triggers(r["table"], only4, only3, t4, t3, 0.0, shift3=0.0)
+    by = o["dr4_only_by_candidate"].set_index("candidate")
+    assert o["n_dr4_only"] == 150 and o["n_dr3_only"] == 90
+    assert by.loc["0: gate", "zero_motion_n"] == 100 and by.loc["0: gate", "zero_motion_triggers"] == 10 and by.loc["0: gate", "star_triggers"] == 50
+    assert by.loc["0+1: gate + k", "zero_motion_triggers"] == 0 and by.loc["0+1: gate + k", "star_triggers"] == 50  # k = 2 tames the 15-sigma spurious motion, keeps the 50-sigma stars
+    assert o["dr3_only"] == {"star_n": 30, "star_triggers": 30, "zero_motion_n": 60, "zero_motion_triggers": 6}
+
+
+def test_crf_command_reports_the_one_sided_objects_separately(tmp_path):
+    d1, d1_dr3 = _d1_frames()
+    d1_dr3 = d1_dr3.drop(index=range(0, 40))  # these 40 are matched in DR4 only
+    d1 = d1.drop(index=range(40, 100))  # these 60 are matched in DR3 only (the frozen train split takes about 60 % of each)
+    d1.to_csv(tmp_path / "d1.csv.gz", index=False)
+    d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
+    rng = np.random.default_rng(33)
+    n = 1500
+    err = rng.uniform(0.05, 0.4, n)
+    pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
+                  "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
+    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    c8 = r["c8"]
+    assert 10 < c8["n_matched_dr4_only"] <= 40 and 10 < c8["n_matched_dr3_only"] <= 60
+    assert c8["one_sided"]["n_dr4_only"] == c8["n_matched_dr4_only"] and c8["one_sided"]["n_dr3_only"] == c8["n_matched_dr3_only"]
+    assert len(c8["one_sided"]["dr4_only_by_candidate"]) == len(c8["table"])
+
+
 def test_crf_command_stops_at_the_value_when_d4_is_too_small(tmp_path):
     d1, d1_dr3 = _d1_frames(n=400)
     d1.to_csv(tmp_path / "d1.csv.gz", index=False)
