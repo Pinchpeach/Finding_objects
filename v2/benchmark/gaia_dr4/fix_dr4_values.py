@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The value-fixing computations of ``PREREG_DR4_CRITERIA_2026-12-06.md`` (sections 3.1-3.5, 3.7 and ADDENDUM 3), written BEFORE any value of the collection is read.
 
-    python fix_dr4_values.py density   --d3 DIR --out OUT          # 3.1  C11 density_reference_deg2 (R, its 95 % interval, 5,000 x R rounded to 100)
+    python fix_dr4_values.py density   --d3 DIR --out OUT          # 3.1  C11 density_reference_deg2 (R, its 95 % interval, 5,000 x R rounded to 100); ADDENDUM 5e: report-only R without the gc_* fields + their quantiles
     python fix_dr4_values.py sigma     --d2 DIR --out OUT          # 3.2  sigma_C*(G): shapes F1-F3 on D2-A by cone-level 6-fold CV, adoption on D2-B
     python fix_dr4_values.py ruwe      --d2 DIR --out OUT          # 3.3  RUWE (b) 1.158488 on all D2 cones
     python fix_dr4_values.py crf       --d4-tarball d4.tar.gz --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table; D4 = the FINAL run's tarball (SHA-256 pinned, 5c suppl. 7)
@@ -51,6 +51,7 @@ DENSITY_STRATA_B = ((30.0, 45.0), (45.0, 60.0), (60.0, 90.0))
 DENSITY_QUARTILE_SPREAD = 0.05  # R of the DR3-density quartiles: max - min above this = "density dependent", the decision goes to the evaluation session
 DENSITY_CONTROL_TOL = 0.02  # same-day DR3 S1 vs the stored 2026-10-24 S1: the median ratio must be within 2 %
 MAGELLANIC_PREFIXES = ("lmc", "smc", "mag")
+GC_PREFIX = "gc_"  # ADDENDUM 5e: the globular-cluster fields of D3 (report-only sensitivity populations)
 
 # --- 3.2 ------------------------------------------------------------------------------------------------------------------------------------------------------
 SHAPES = ("F1", "F2", "F3")
@@ -172,13 +173,15 @@ def width_p16_p84(x) -> float:
 # 3.1  density reference
 
 def density_population(regions: pd.DataFrame, b_deg, criterion3: set[str] | frozenset = frozenset(), b_min: float = 30.0) -> dict[str, np.ndarray]:
-    """The two populations of the pre-registration as boolean masks over ``regions`` (``name``): ``p130`` = centre |b| > 30 deg without the Magellanic names, ``p104`` = p130 without the criterion-3 fields."""
+    """The two populations of the pre-registration as boolean masks over ``regions`` (``name``): ``p130`` = centre |b| > 30 deg without the Magellanic names, ``p104`` = p130 without the criterion-3 fields.
+    ADDENDUM 5e adds the two report-only sensitivity populations ``p130_no_gc`` and ``p104_no_gc`` (the same without the names that start with ``gc_``); the decision population stays ``p104``."""
     b = np.abs(np.asarray(b_deg, dtype=float))
     name = regions["name"].astype(str).str.lower()
     mag = np.asarray([n.startswith(MAGELLANIC_PREFIXES) for n in name])
+    gc = np.asarray([n.startswith(GC_PREFIX) for n in name])
     p130 = (b > b_min) & ~mag
     p104 = p130 & ~regions["name"].isin(criterion3).to_numpy()
-    return {"p130": p130, "p104": p104}
+    return {"p130": p130, "p104": p104, "p130_no_gc": p130 & ~gc, "p104_no_gc": p104 & ~gc}
 
 
 def density_ratio(rho3, rho4, n_boot: int = BOOT, seed: int = SEED) -> dict:
@@ -200,6 +203,22 @@ def density_value(res: dict, base: float = DENSITY_BASE) -> dict:
         return {"value": base, "rule": f"the 95 % interval of R [{res['ci_lo']:.4f}, {res['ci_hi']:.4f}] contains 1.00: the base {base:g} is kept"}
     v = round(base * res["R"] / DENSITY_ROUND) * DENSITY_ROUND
     return {"value": float(v), "rule": f"the 95 % interval of R [{res['ci_lo']:.4f}, {res['ci_hi']:.4f}] excludes 1.00: {base:g} x {res['R']:.4f} rounded to {DENSITY_ROUND:g}"}
+
+
+def density_report_only(res: dict) -> dict:
+    """ADDENDUM 5e: the R of a sensitivity population is REPORTED, never turned into a value: no ``value`` and no ``rule`` key, so that it cannot be mistaken for a decision."""
+    one = bool(np.isfinite(res["R"]) and res["ci_lo"] <= 1.0 <= res["ci_hi"])
+    return {**res, "report_only": True, "ci_contains_1": one}
+
+
+def rank_quantile(x, dist) -> float:
+    """ADDENDUM 5e: the mid-rank share of ``dist`` below ``x``: (#(dist < x) + 0.5 x #(dist == x)) / n.  Non-finite entries of ``dist`` are ignored; no entries or a non-finite ``x`` give NaN.
+    ``x`` may or may not be a member of ``dist`` (a region outside the population is compared with it, not added to it)."""
+    d = np.asarray(dist, dtype=float)
+    d = d[np.isfinite(d)]
+    if len(d) == 0 or not np.isfinite(x):
+        return float("nan")
+    return float((np.sum(d < x) + 0.5 * np.sum(d == x)) / len(d))
 
 
 def density_breakdown(rho3, rho4, b_deg) -> dict:
@@ -909,9 +928,30 @@ def cmd_density(a) -> dict:
     for key, m in pops.items():
         s = t[m & t["rho3"].notna() & t["rho4"].notna()]
         r = density_ratio(s["rho3"], s["rho4"])
-        out["populations"][key] = {**r, **density_value(r), "breakdown": density_breakdown(s["rho3"], s["rho4"], s["b"])}
+        if key.endswith("_no_gc"):  # ADDENDUM 5e: report only, no value
+            out["populations"][key] = density_report_only(r)
+        else:
+            out["populations"][key] = {**r, **density_value(r), "breakdown": density_breakdown(s["rho3"], s["rho4"], s["b"])}
     area = np.pi * t["r"].to_numpy(float) ** 2 / 3600.0
     out["control"] = density_control(t["s1_dr3"] / area, t["gaia_dr3_rows_stored_2026_10_24"] / area)
+    # ADDENDUM 5e: every region's ratio and its mid-rank quantile in the ratio distribution of the decision population (p104) and of p130 (members as they are, gc_* included)
+    ok = (t["rho3"].notna() & t["rho4"].notna() & (t["rho3"] > 0)).to_numpy()
+    t["ratio"] = np.where(ok, t["rho4"] / t["rho3"].where(t["rho3"] > 0), np.nan)
+    t["is_gc"] = t["name"].astype(str).str.lower().str.startswith(GC_PREFIX)
+    for key in ("p104", "p130"):
+        t[f"in_{key}"] = pops[key]
+        dist = t.loc[pops[key] & ok, "ratio"].to_numpy(float)
+        t[f"q_{key}"] = [rank_quantile(x, dist) for x in t["ratio"]]
+    gc = t[t["is_gc"]]
+    out["gc_regions"] = [{"name": r["name"], "b": float(r["b"]), "in_p130": bool(r["in_p130"]), "in_p104": bool(r["in_p104"]),
+                          "ratio": None if not np.isfinite(r["ratio"]) else float(r["ratio"]),
+                          "q_p104": None if not np.isfinite(r["q_p104"]) else float(r["q_p104"]),
+                          "q_p130": None if not np.isfinite(r["q_p130"]) else float(r["q_p130"]),
+                          "dropped": None if np.isfinite(r["ratio"]) else (r["dropped"] if isinstance(r.get("dropped"), str) else "no usable density")} for _, r in gc.iterrows()]
+    q_in = gc.loc[gc["in_p104"] & gc["q_p104"].notna(), "q_p104"]
+    out["gc_summary"] = {"n_gc": int(len(gc)), "n_in_p130": int(gc["in_p130"].sum()), "n_in_p104": int(gc["in_p104"].sum()),
+                         "n_without_ratio": int(gc["ratio"].isna().sum()),
+                         "median_q_p104_of_gc_in_p104": float(q_in.median()) if len(q_in) else float("nan")}
     t.to_csv(a.out / "density_regions.csv", index=False)
     return out
 

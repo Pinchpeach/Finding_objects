@@ -60,6 +60,109 @@ def test_density_control_caveat_beyond_two_percent():
     assert F.density_control([110, 112, 108], [100, 100, 100])["caveat"] is True
 
 
+# --- ADDENDUM 5e: report-only sensitivity without the gc_* fields ---------------------------------------------------------------------------------------------
+def test_gc_names_are_dropped_by_prefix_only_in_the_two_sensitivity_populations():
+    reg = pd.DataFrame({"name": ["des_a", "gc_m3", "GC_M5", "lam_gc_x", "gcl_1", "gc_m2"]})
+    b = np.full(6, 60.0)
+    p = F.density_population(reg, b, criterion3={"gc_m2"})
+    assert p["p130"].tolist() == [True] * 6                      # the decision populations are what they were
+    assert p["p104"].tolist() == [True, True, True, True, True, False]
+    assert p["p130_no_gc"].tolist() == [True, False, False, True, True, False]   # prefix "gc_" only, any case; "lam_gc_x" and "gcl_1" stay
+    assert p["p104_no_gc"].tolist() == [True, False, False, True, True, False]
+
+
+def test_rank_quantile_is_the_mid_rank_share_and_handles_ties_outside_values_and_nothing_to_compare():
+    d = [1.0, 2.0, 3.0, 4.0]
+    assert F.rank_quantile(2.5, d) == pytest.approx(0.5)
+    assert F.rank_quantile(2.0, d) == pytest.approx((1 + 0.5) / 4)     # a member: the tie counts half
+    assert F.rank_quantile(0.0, d) == 0.0 and F.rank_quantile(9.0, d) == 1.0
+    assert F.rank_quantile(2.0, [2.0, 2.0, 2.0]) == pytest.approx(0.5)
+    assert F.rank_quantile(2.0, [1.0, np.nan, 3.0]) == pytest.approx(0.5)  # non-finite entries are ignored
+    assert np.isnan(F.rank_quantile(2.0, [])) and np.isnan(F.rank_quantile(np.nan, d))
+
+
+def test_rank_quantile_agrees_with_scipys_mean_percentile_of_score_when_scipy_is_there():
+    stats = pytest.importorskip("scipy.stats")  # scipy is an app dependency, not a dependency of this tool: the check runs where it exists
+    d = [1.0, 1.05, 1.1, 1.2, 1.2, 1.3, 3.0]
+    for x in (0.5, 1.0, 1.2, 1.25, 3.0, 9.0):
+        assert F.rank_quantile(x, d) == pytest.approx(stats.percentileofscore(d, x, kind="mean") / 100.0)
+
+
+def test_the_sensitivity_row_is_report_only_and_says_whether_the_interval_holds_one():
+    r_in = {"n": 5, "R": 1.02, "ci_lo": 0.97, "ci_hi": 1.08, "n_dropped": 0}
+    r_out = {"n": 5, "R": 1.12, "ci_lo": 1.05, "ci_hi": 1.2, "n_dropped": 0}
+    a, b = F.density_report_only(r_in), F.density_report_only(r_out)
+    assert a["report_only"] is True and a["ci_contains_1"] is True and b["ci_contains_1"] is False
+    assert "value" not in a and "rule" not in a and "value" not in b and "rule" not in b
+    nan = F.density_report_only({"n": 0, "R": float("nan"), "ci_lo": float("nan"), "ci_hi": float("nan"), "n_dropped": 3})
+    assert nan["ci_contains_1"] is False and nan["report_only"] is True
+
+
+def _density_inputs(tmp_path, monkeypatch):
+    """A synthetic D3 pair folder where rho = number of rows (``local_density_s2`` is replaced), so that every ratio is set by hand: ratio = rows4 / rows3."""
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    spec = [  # name, ra, dec, rows3, rows4, criterion3
+        ("des_1", 190.0, 40.0, 100, 110, False), ("des_2", 191.0, 40.0, 100, 120, False), ("des_3", 192.0, 40.0, 100, 100, False),
+        ("des_4", 193.0, 40.0, 200, 210, False), ("des_5", 194.0, 40.0, 50, 60, False),
+        ("gc_a", 195.0, 40.0, 100, 300, False), ("gc_b", 196.0, 40.0, 100, 130, False),          # inside p104
+        ("gc_c", 197.0, 40.0, 100, 500, True), ("des_c3", 198.0, 40.0, 100, 150, True),          # criterion-3 fields: p130 only
+        ("gc_out", 266.4, -28.9, 100, 1200, False),                                               # |b| < 30: outside both
+        ("lmc_x", 199.0, 40.0, 100, 700, False),                                                  # Magellanic: outside both
+        ("gc_nofile", 200.0, 40.0, 0, 0, False)]
+    pair = tmp_path / "d3"
+    for name, ra, dec, n3, n4, _ in spec:
+        if name == "gc_nofile":
+            continue
+        for rel, n in (("dr3", n3), ("dr4", n4)):
+            d = pair / name / rel
+            d.mkdir(parents=True)
+            pd.DataFrame({"ra": np.full(n, ra), "dec": np.full(n, dec), "phot_g_mean_mag": np.full(n, 15.0)}).to_csv(d / "gaia_dr3_ra1.csv", index=False)
+    regions = pd.DataFrame([{"name": n, "ra": ra, "dec": dec, "r": 6.0} for n, ra, dec, *_ in spec])
+    stored = pd.DataFrame([{"name": n, "r_arcmin": 6.0, "gaia_dr3_rows_stored_2026_10_24": n3, "magellanic": n.startswith("lmc"), "criterion3_field": c3} for n, _, _, n3, _, c3 in spec])
+    regions.to_csv(tmp_path / "regions.csv", index=False)
+    stored.to_csv(tmp_path / "stored.csv", index=False)
+    out = tmp_path / "out"
+    out.mkdir()
+    import argparse
+    return argparse.Namespace(d3=pair, regions=tmp_path / "regions.csv", stored=tmp_path / "stored.csv", out=out), out
+
+
+def test_density_command_keeps_the_decision_and_adds_the_report_only_rows_and_the_gc_quantiles(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    res = F.cmd_density(args)
+    pops = res["populations"]
+    # (1) the decision populations carry a value and a rule as before; the sensitivity ones do not
+    assert set(pops) == {"p130", "p104", "p130_no_gc", "p104_no_gc"}
+    for k in ("p104", "p130"):
+        assert "value" in pops[k] and "rule" in pops[k] and "breakdown" in pops[k]
+    for k in ("p104_no_gc", "p130_no_gc"):
+        assert pops[k]["report_only"] is True and "value" not in pops[k] and "rule" not in pops[k]
+    # (2) R by hand: p104 ratios 1.0 1.05 1.1 1.2 1.2 1.3 3.0 -> 1.2; without gc_a, gc_b -> 1.1; p130 adds 1.5 and 5.0 -> 1.2; without the three gc_* -> (1.1 + 1.2) / 2
+    assert (pops["p104"]["n"], pops["p104"]["R"]) == (7, pytest.approx(1.2))
+    assert (pops["p104_no_gc"]["n"], pops["p104_no_gc"]["R"]) == (5, pytest.approx(1.1))
+    assert (pops["p130"]["n"], pops["p130"]["R"]) == (9, pytest.approx(1.2))
+    assert (pops["p130_no_gc"]["n"], pops["p130_no_gc"]["R"]) == (6, pytest.approx(1.15))
+    # (3) the decision rows are exactly what density_ratio + density_value give on the p104 regions (nothing of 5e leaks into them)
+    t = pd.read_csv(out / "density_regions.csv")
+    s = t[t["in_p104"] & t["rho3"].notna() & t["rho4"].notna()]   # the command filters regions without both densities before it counts
+    r = F.density_ratio(s["rho3"], s["rho4"])
+    assert {k: pops["p104"][k] for k in r} == r and pops["p104"]["value"] == F.density_value(r)["value"]
+    # (4) the gc_* quantiles: members are compared with the distribution as it is (gc_* included); gc_out is outside and only compared
+    gc = {g["name"]: g for g in res["gc_regions"]}
+    assert set(gc) == {"gc_a", "gc_b", "gc_c", "gc_out", "gc_nofile"}
+    assert (gc["gc_a"]["in_p104"], gc["gc_a"]["in_p130"], gc["gc_c"]["in_p104"], gc["gc_c"]["in_p130"], gc["gc_out"]["in_p130"]) == (True, True, False, True, False)
+    assert gc["gc_a"]["q_p104"] == pytest.approx(6.5 / 7) and gc["gc_b"]["q_p104"] == pytest.approx(5.5 / 7)   # members tie with themselves: half a rank
+    assert gc["gc_a"]["q_p130"] == pytest.approx(7.5 / 9) and gc["gc_b"]["q_p130"] == pytest.approx(5.5 / 9) and gc["gc_c"]["q_p130"] == pytest.approx(8.5 / 9)
+    assert gc["gc_c"]["q_p104"] == 1.0 and gc["gc_out"]["q_p104"] == 1.0 and gc["gc_out"]["ratio"] == pytest.approx(12.0)
+    # (5) a region without a file is listed with its reason, never guessed
+    assert gc["gc_nofile"]["ratio"] is None and gc["gc_nofile"]["q_p104"] is None and "missing" in gc["gc_nofile"]["dropped"]
+    sm = res["gc_summary"]
+    assert (sm["n_gc"], sm["n_in_p130"], sm["n_in_p104"], sm["n_without_ratio"]) == (5, 4, 3, 1)   # membership is by coordinates: gc_nofile is in both populations but has no ratio, and is counted as such
+    assert sm["median_q_p104_of_gc_in_p104"] == pytest.approx(6 / 7)
+    # (6) every region has its ratio and quantile in the table; the non-gc regions are there too
+    assert {"ratio", "is_gc", "in_p104", "in_p130", "q_p104", "q_p130"} <= set(t.columns) and int(t["is_gc"].sum()) == 5
+
+
 # --- 3.2 ---------------------------------------------------------------------------------------------------------------------------------------------------------
 def _cstar_cones(rng, n_cones=12, per_cone=900, shape="flat_then_rise", names=None):
     """Isolated clean stars per cone whose C* scatter follows a chosen sigma(G); C* ~ N(0.02, sigma(G))."""
