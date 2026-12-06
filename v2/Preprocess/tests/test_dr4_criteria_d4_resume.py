@@ -15,6 +15,7 @@ import signal
 import subprocess
 import sys
 import tarfile
+import time
 import warnings
 from pathlib import Path
 
@@ -141,40 +142,112 @@ def _collect_script(tmp: Path, command: str, limit: str) -> str:
     return sh
 
 
+# The fake collector of the time-limit test.  It records the signal state it STARTS with (what a real collector inherits through bash and timeout), sets its own state, and, when it gets SIGINT, leaves a marker
+# before it re-raises: so a failure says whether the signal ARRIVED, which "exit code 137" alone does not.
+_FAKE_SLOW_COLLECTOR = """
+import pathlib, signal, sys, time
+out = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])
+(out / 'slabs').mkdir(parents=True, exist_ok=True)
+def sig():
+    try:
+        return ' '.join(' '.join(l.split()) for l in pathlib.Path('/proc/self/status').read_text().splitlines() if l.startswith(('SigBlk', 'SigIgn', 'SigCgt')))
+    except OSError:
+        return 'no /proc/self/status'
+(out / 'sig_at_start.txt').write_text(sig())
+@STATE@
+(out / 'sig_after_setup.txt').write_text(sig())
+(out / 'slabs' / 'main_s01.csv.gz').write_bytes(b'x')
+t0 = time.monotonic()
+try:
+    time.sleep(60)
+except KeyboardInterrupt:
+    (out / 'got_sigint.txt').write_text('%.2f s after the start' % (time.monotonic() - t0))
+    raise
+"""
+_STATE = {
+    "handled": "signal.signal(signal.SIGINT, signal.default_int_handler); signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})",
+    "blocked": "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})",
+}
+
+
+def _read(path: Path) -> str:
+    return path.read_text().strip() if path.exists() else "(not written)"
+
+
+def _own_signal_state() -> str:
+    try:
+        return " ".join(" ".join(l.split()) for l in Path("/proc/self/status").read_text().splitlines() if l.startswith(("SigBlk", "SigIgn", "SigCgt")))
+    except OSError:
+        return "no /proc/self/status"
+
+
+def _probe_timeout(tmp: Path, fake: Path) -> str:
+    """Only run when the time-limit test did not end as expected (about 14 s): the same fake collector straight under ``timeout`` (no bash script around it) and a plain ``sleep`` (no Python at all), with and without
+    ``--kill-after``, so that "the script", "Python" and "timeout itself" can be told apart from one log."""
+    out = tmp / "probe"
+    (out / "slabs").mkdir(parents=True)
+    rows = []
+    for label, flags, cmd in (
+        ("fake collector, INT + kill-after 3s", ["--signal=INT", "--kill-after=3s"], [sys.executable, str(fake), "--out", str(out)]),
+        ("sleep 30, INT + kill-after 3s", ["--signal=INT", "--kill-after=3s"], ["sleep", "30"]),
+        ("sleep 30, INT, no kill-after", ["--signal=INT"], ["sleep", "30"]),
+        ("sleep 30, TERM (default), no kill-after", [], ["sleep", "30"]),
+    ):
+        t = time.monotonic()
+        p = subprocess.run(["timeout", *flags, "2s", *cmd], capture_output=True, text=True)
+        rows.append(f"  {label}: exit {p.returncode} after {time.monotonic() - t:.1f} s")
+    rows.append(f"  (fake collector probe) SIGINT reached it: {_read(out / 'got_sigint.txt')}")
+    return "\n".join(rows)
+
+
 @pytest.mark.parametrize("sigint,code", [("handled", 124), ("blocked", 137)])
 def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_not_a_cancelled_job(tmp_path, sigint, code):
     """A collector that does not finish in time gets SIGINT; the step fails and writes ``timeout_note.json``; slabs written so far stay.  (Shortened to 2 s + 3 s; the workflow says 345m + 3m.)
 
-    The exit code depends on whether the collector can take the signal: 124 = it ended by SIGINT, 137 = ``--kill-after`` had to KILL it.  On the GitHub runner the fake collector (a plain ``time.sleep``) needed the KILL
-    (Test Preprocess run 47648408332, commit 9dc6da3: 137 instead of 124, while the same test passed here).  Why is NOT established.  Checked here with GNU timeout 9.4: SIGINT *ignored* in a parent does not get
-    through to the child (timeout installs its own handler, which an exec resets) so that is not the cause; a SIGINT *blocked* in the signal mask is inherited across exec and reproduces the 137.  Whether the runner
-    blocks it (or something else) is unchecked: a handler alone did not help there (Test Preprocess run 47661954579, commit 3b62f3e: the handled case ended 137 too), which fits a blocked mask (a handler does not
-    unblock) but is not a direct reading of SigBlk; this test records the mask it starts with and warns when SIGINT is in it.  So the fake collector sets its own state and both ends are tested whatever the environment hands down.  The workflow counts both as the time limit (PREREG ADDENDUM 5,
-    rule 5), so the outcome of a real run does not depend on the cause.
+    The exit code depends on whether the collector ends on the signal: 124 = it ended by SIGINT, 137 = ``--kill-after`` had to KILL it.  What is known:
+    * GitHub runner, commit 9dc6da3 (Test Preprocess run 47648408332): a plain ``time.sleep`` collector ended 137 where this test passed 124 locally (GNU timeout 9.4).
+    * Commit 3b62f3e (run 47661954579): the "handled" case with only a handler ended 137 on the runner.  Commit 1db993c (run 47662477015): handler AND an unblocked SIGINT, still 137.  So a blocked signal mask
+      on the runner is NOT the explanation (an earlier version of this docstring said it "fits a blocked mask"; that was wrong).
+    * Locally a SIGINT *blocked* in the collector reproduces 137, a SIGINT *ignored* in the parent does not (timeout installs its own handler, which an exec resets).
+    * The runner image of that job was ubuntu-26.04 (Image Version 20261129.15.1); whether its ``timeout`` is GNU or the Rust one (uutils, the default coreutils from Ubuntu 25.10) is UNCHECKED, and so is the cause.
+    So this test collects its diagnostics BEFORE it asserts and puts them in the assertion message: ``timeout --version``, the signal state of the pytest process and of the collector (at start and after its own
+    setup), whether SIGINT reached the collector, the wall time, and, on a mismatch, direct ``timeout`` probes.  It is not skipped.  Either outcome counts as the time limit in the workflow (PREREG ADDENDUM 5, rule 5),
+    so a real run does not depend on the cause.
     """
     (tmp_path / "d4" / "slabs").mkdir(parents=True)
     (tmp_path / "d4" / "slabs" / "pilot_s00.csv.gz").write_bytes(_gz(b"x"))
     fake = tmp_path / "slow.py"
-    state = "signal.signal(signal.SIGINT, signal.default_int_handler); signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})" if sigint == "handled" else "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})"
-    fake.write_text(
-        "import pathlib, signal, sys, time\n"
-        "out = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n"
-        "try:\n"  # the mask this process STARTS with (what a real collector inherits), before the test changes it
-        "    (out / 'sigblk.txt').write_text([l.split()[1] for l in open('/proc/self/status') if l.startswith('SigBlk')][0])\n"
-        "except OSError:\n"
-        "    pass\n"
-        f"{state}\n"
-        "(out / 'slabs' / 'main_s01.csv.gz').write_bytes(b'x')\n"
-        "time.sleep(60)\n")
+    fake.write_text(_FAKE_SLOW_COLLECTOR.replace("@STATE@", _STATE[sigint]))
     sh = _collect_script(tmp_path, f"{sys.executable} {fake}", "2s")
+    t_start = time.monotonic()
     done = subprocess.run(["bash", "-ec", sh], capture_output=True, text=True)
-    note = json.loads((tmp_path / "d4" / "timeout_note.json").read_text())
-    assert done.returncode == code and note["exit_code"] == code and note["ended_by_time_limit"] is True
-    assert note["commit"] == "abc123" and note["slab_files_at_start"] == 1 and note["slab_files_at_end"] == 2 and note["run_info_json_present"] is False
-    assert note["start"] <= note["end"] and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", note["start"])
-    seen = tmp_path / "d4" / "sigblk.txt"
-    if sigint == "handled" and seen.exists() and int(seen.read_text(), 16) & (1 << (signal.SIGINT - 1)):
-        warnings.warn(f"this test started with SIGINT blocked in its signal mask (SigBlk={seen.read_text()}): a process started from here inherits it, SIGINT does not reach it, and a time limit ends with 137, not 124")
+    wall = time.monotonic() - t_start
+    # everything below up to the assertions only gathers; nothing here can fail the test
+    version = subprocess.run(["bash", "-c", 'timeout --version 2>&1 | head -1; echo "path: $(command -v timeout) -> $(readlink -f "$(command -v timeout)")"; grep PRETTY_NAME /etc/os-release; uname -sr'], capture_output=True, text=True).stdout.strip().replace("\n", "; ")
+    d4 = tmp_path / "d4"
+    diag = "\n".join([
+        f"time-limit diagnostics ({sigint}, expected exit {code}, got {done.returncode}, wall {wall:.1f} s):",
+        f"  timeout: {version}",
+        f"  pytest process: {_own_signal_state()}",
+        f"  collector at start: {_read(d4 / 'sig_at_start.txt')}",
+        f"  collector after its own setup: {_read(d4 / 'sig_after_setup.txt')}",
+        f"  SIGINT reached the collector: {_read(d4 / 'got_sigint.txt')}",
+        f"  timeout_note.json: {_read(d4 / 'timeout_note.json')}",
+        f"  script stdout tail: {done.stdout.strip()[-400:]!r}",
+        f"  script stderr tail: {done.stderr.strip()[-400:]!r}",
+    ])
+    if done.returncode != code:
+        diag += "\n  probes:\n" + _probe_timeout(tmp_path, fake)
+    started = _read(d4 / "sig_at_start.txt")
+    m = re.search(r"SigBlk: ([0-9a-f]+)", started)
+    if sigint == "handled" and m and int(m.group(1), 16) & (1 << (signal.SIGINT - 1)):
+        warnings.warn(f"this test started with SIGINT blocked in its signal mask ({started}): a process started from here inherits it, SIGINT does not reach it, and a time limit ends with 137, not 124")
+    assert (d4 / "timeout_note.json").exists(), diag
+    note = json.loads((d4 / "timeout_note.json").read_text())
+    assert done.returncode == code, diag
+    assert note["exit_code"] == code and note["ended_by_time_limit"] is True, diag
+    assert note["commit"] == "abc123" and note["slab_files_at_start"] == 1 and note["slab_files_at_end"] == 2 and note["run_info_json_present"] is False, diag
+    assert note["start"] <= note["end"] and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", note["start"]), diag
 
 
 def test_a_collector_that_finishes_in_time_leaves_exit_code_zero_and_a_note_saying_so(tmp_path):
