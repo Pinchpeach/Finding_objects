@@ -25,6 +25,9 @@ on:
       store_from:
         description: "d4 only, NO collection: take the artifact crit-d4 of this earlier run and store it unchanged on validation-data at that run's place (PREREG ADDENDUM 4; for a run whose store job failed before the commit)"
         default: ""
+      resume_from:
+        description: "d4 only, a RESUME of a cut run (PREREG ADDENDUM 4, at most twice): the run number whose d4 slab files are taken over, from validation-data or, if not stored there, from that run's artifact crit-d4 (default: none)"
+        default: ""
       note:
         description: "free text for the commit message"
         default: ""
@@ -79,6 +82,14 @@ jobs:
         run: |
           case "$STORE_FROM" in (*[!0-9]*) echo "store_from must be a run number"; exit 1;; esac
           if [ -n "$STORE_FROM" ] && [ "$PART" != "d4" ]; then echo "store_from is for part d4 only"; exit 1; fi
+      - name: The resume input is a run number, belongs to d4 only and is not combined with store_from
+        env:
+          RESUME_FROM: ${{ github.event.inputs.resume_from }}
+          STORE_FROM: ${{ github.event.inputs.store_from }}
+        run: |
+          case "$RESUME_FROM" in (*[!0-9]*) echo "resume_from must be a run number"; exit 1;; esac
+          if [ -n "$RESUME_FROM" ] && [ "$PART" != "d4" ]; then echo "resume_from is for part d4 only"; exit 1; fi
+          if [ -n "$RESUME_FROM" ] && [ -n "$STORE_FROM" ]; then echo "resume_from and store_from are two different modes"; exit 1; fi
       - id: p
         env:
           ONLY: ${{ github.event.inputs.only }}
@@ -186,16 +197,68 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.part == 'd4' && github.event.inputs.store_from == '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read  # the resume may take the previous run's artifact (download-artifact with run-id)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install pandas numpy requests astropy astroquery pyvo scipy
-      - name: Collect the Gaia-CRF4 quasars (ESA archive only; a missing table is recorded, not an error)
+      - name: Resume source 1 (PREREG ADDENDUM 4) - the stored copy of the previous run on validation-data, with its SHA256SUMS
+        id: stored
+        if: ${{ github.event.inputs.resume_from != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_FROM: ${{ github.event.inputs.resume_from }}
+        run: |
+          base=raw_archive/gaia_dr4_criteria/${RESUME_FROM}/d4
+          mkdir -p /tmp/d4resume_stored
+          found=true
+          for f in d4.tar.gz SHA256SUMS; do
+            gh api -H "Accept: application/vnd.github.raw" "repos/${{ github.repository }}/contents/$base/$f?ref=validation-data" > /tmp/d4resume_stored/$f || found=false
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          echo "stored copy found: $found"
+      - name: Resume source 2 - the previous run's artifact crit-d4, only when there is no stored copy (the store job may not have stored it)
+        if: ${{ github.event.inputs.resume_from != '' && steps.stored.outputs.found != 'true' }}
+        id: artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: crit-d4
+          run-id: ${{ github.event.inputs.resume_from }}
+          github-token: ${{ github.token }}
+          path: /tmp/d4resume_artifact
+      - name: Resume - take over the slab files (names, SHA-256 and complete gzip checked; nothing else), the previous state kept apart, the inputs listed BEFORE any request
+        if: ${{ github.event.inputs.resume_from != '' }}
+        run: |
+          mkdir -p /tmp/d4
+          if [ "${{ steps.stored.outputs.found }}" = "true" ]; then
+            python v2/benchmark/gaia_dr4/restore_d4_slabs.py --tarball /tmp/d4resume_stored/d4.tar.gz --sums /tmp/d4resume_stored/SHA256SUMS --slabs-dir /tmp/d4/slabs --list /tmp/d4/resume_inputs.sha256 --prev-state /tmp/d4/resume_prev_state.json
+          elif [ -f /tmp/d4resume_artifact/d4.tar.gz ]; then
+            python v2/benchmark/gaia_dr4/restore_d4_slabs.py --tarball /tmp/d4resume_artifact/d4.tar.gz --slabs-dir /tmp/d4/slabs --list /tmp/d4/resume_inputs.sha256 --prev-state /tmp/d4/resume_prev_state.json
+          else
+            echo "# no input: neither a stored copy nor an artifact of run ${{ github.event.inputs.resume_from }} has d4.tar.gz; this run asks every slab (PREREG ADDENDUM 4)" > /tmp/d4/resume_inputs.sha256
+          fi
+          cat /tmp/d4/resume_inputs.sha256 | head -8; echo ...; tail -3 /tmp/d4/resume_inputs.sha256
+      - name: Collect the Gaia-CRF4 quasars (ESA archive only; a missing table is recorded, not an error), under timeout so that the time limit is a failed step (124) and not a cancelled job (PREREG ADDENDUM 4)
         run: |
           d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
-          python -u v2/benchmark/gaia_dr4/collect_dr4_crf4.py --out /tmp/d4 --tries 8 --wait 90
+          mkdir -p /tmp/d4/slabs
+          t0=$(date -u +%Y-%m-%dT%H:%M:%SZ); n0=$(ls /tmp/d4/slabs | wc -l)
+          set +e
+          timeout --signal=INT --kill-after=3m 345m python -u v2/benchmark/gaia_dr4/collect_dr4_crf4.py --out /tmp/d4 --tries 8 --wait 90
+          rc=$?
+          set -e
+          t1=$(date -u +%Y-%m-%dT%H:%M:%SZ); n1=$(ls /tmp/d4/slabs | wc -l)
+          # 124 = the time limit (SIGINT sent), 137 = it needed the KILL 3 minutes later; a run cut this way writes no run_info.json (the collector's finish() does not run on a KeyboardInterrupt) and this note stands in for it
+          lim=false; { [ $rc -eq 124 ] || [ $rc -eq 137 ]; } && lim=true
+          ri=false; [ -f /tmp/d4/run_info.json ] && ri=true
+          printf '{"commit": "%s", "start": "%s", "end": "%s", "exit_code": %s, "ended_by_time_limit": %s, "slab_files_at_start": %s, "slab_files_at_end": %s, "run_info_json_present": %s}\n' "${{ github.sha }}" "$t0" "$t1" "$rc" "$lim" "$n0" "$n1" "$ri" > /tmp/d4/timeout_note.json
+          cat /tmp/d4/timeout_note.json
+          exit $rc
       - name: Pack
         if: always()
         run: |
@@ -203,6 +266,9 @@ jobs:
           cp /tmp/d4/collection_state.json out/d4.collection_state.json || true
           cp /tmp/d4/run_info.json out/d4.run_info.json || true
           cp /tmp/d4/schema_gaia_crf4.json out/d4.schema_gaia_crf4.json || true
+          cp /tmp/d4/resume_inputs.sha256 out/d4.resume_inputs.sha256 || true
+          cp /tmp/d4/resume_prev_state.json out/d4.resume_prev_state.json || true
+          cp /tmp/d4/timeout_note.json out/d4.timeout_note.json || true
           ls -la out
       - uses: actions/upload-artifact@v4
         if: always()
