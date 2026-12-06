@@ -163,7 +163,7 @@ def test_the_split_of_m3b_is_the_split_of_m3_and_a_different_one_stops_the_tool(
     run = lambda *extra: subprocess.run([sys.executable, str(TOOL), "--cones", f"t={root}", "--arms", f"t={root / 'arms.csv'}", "--out", str(out), *extra], capture_output=True, text=True)
     p = run()
     assert p.returncode == 0, p.stderr[-2000:]
-    for f in ("split.csv", "constants_F.csv", "residuals_E.csv", "pattern_status.csv", "constants_by_status.csv", "predictions_scored.csv", "objects_E.csv.gz", "run_info.json"):
+    for f in ("split.csv", "constants_F.csv", "residuals_E.csv", "pattern_status.csv", "constants_by_status.csv", "predictions_scored.csv", "objects_E.csv.gz", "cell_heterogeneity.csv", "constants_F_boot.csv", "none_population.csv", "run_info.json"):
         assert (out / f).exists(), f
     assert json.loads((out / "run_info.json").read_text())["status"] == "ok"
     sc = pd.read_csv(out / "predictions_scored.csv")
@@ -239,3 +239,25 @@ def test_the_scoring_rules_of_p1_to_p5_are_the_ones_of_the_rule_document():
     assert M.score(_ct(good), _res([]), None, P).set_index("id").loc["P4", "holds"] == "not judged"
     many = pd.DataFrame(dict(r_true=[20.0] * 100, n_unobs=[0] * 96 + [2] * 4))
     assert M.score(_ct(good), _res([]), None, many).set_index("id").loc["P5", "holds"] == False  # noqa: E712
+
+
+def test_the_addendum_tables_describe_region_concentration_the_bootstrap_interval_and_the_none_cell(tmp_path):
+    names = [f"r{i:03d}" for i in range(24)]
+    root = make_sample(tmp_path, names, seed=10)
+    P = M.load({"t": str(root)}, {"t": str(root / "arms.csv")})
+    half = M.M3.split_regions(P.region.unique())
+    Q = P.merge(half[["region", "half"]], on="region")
+    F, E = Q[(Q.half == "F") & Q["pop"]], Q[(Q.half == "E") & Q["pop"]]
+    ct = M.constants_table(F, E)
+    h = M.cell_heterogeneity(F).set_index(["pattern", "group"])
+    g = h.loc[("giz", "extended")]
+    assert g.n == (F.pattern.eq("giz") & F.group.eq("extended")).sum() and g.n_regions == 12 and 1 / 12 <= g.top1_share < 0.2 and g.top3_share >= g.top1_share
+    assert h.loc[("gi", "PSF"), "n"] == 0 and abs(g.region_median_of_const - 0.90) < 0.03 and g.region_iqr_of_const < 0.05  # the built-in offset is the same in every region
+    b = M.constants_boot(F, ct, n_boot=200).set_index(["pattern", "group"])
+    r = b.loc[("giz", "extended")]
+    assert r.ci95_lo <= r.const_F <= r.ci95_hi and r.ci95_width < 0.05 and abs(r.const_E_stability_only - r.const_F) < 0.02 and isinstance(r.E_inside_interval, (bool, np.bool_))  # the interval is narrow here (the sample has no region effect), so E may lie just outside it
+    assert ("gi", "PSF") not in b.index  # a cell under 30 objects has no interval
+    again = M.constants_boot(F, ct, n_boot=200).set_index(["pattern", "group"])
+    assert b.equals(again)  # fixed seed
+    n = M.none_population(F)
+    assert n.loc[n.group == "all", "n"].iloc[0] == 0 and (n.n == 0).all()  # no object of the synthetic sample has a pattern 'none'

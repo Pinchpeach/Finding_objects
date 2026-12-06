@@ -178,6 +178,60 @@ def constants_by_status(F: pd.DataFrame, E: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def cell_heterogeneity(F: pd.DataFrame) -> pd.DataFrame:
+    """ADDENDUM 1, table 1 (half F, population objects): how concentrated and how region-dependent the objects of a cell are."""
+    rows = []
+    for pat in PATTERNS:
+        for grp in GROUPS:
+            s = F[(F.pattern == pat) & (F.group == grp)]
+            if len(s) == 0:
+                rows.append(dict(pattern=pat, group=grp, n=0))
+                continue
+            vc = s["region"].value_counts()
+            x = _x(s, pat)
+            byr = x.groupby(s["region"]).agg(["median", "size"])
+            byr = byr[byr["size"] >= 10]
+            q = byr["median"].quantile([0.25, 0.5, 0.75]) if len(byr) else None
+            rows.append(dict(pattern=pat, group=grp, n=len(s), n_regions=int(s["region"].nunique()), top1_share=float(vc.iloc[0] / len(s)), top3_share=float(vc.head(3).sum() / len(s)),
+                             n_regions_ge10=len(byr), region_median_of_const=float(q[0.5]) if q is not None else np.nan,
+                             region_iqr_of_const=float(q[0.75] - q[0.25]) if q is not None and len(byr) > 2 else np.nan))
+    return pd.DataFrame(rows)
+
+
+def constants_boot(F: pd.DataFrame, ct: pd.DataFrame, n_boot: int = 2000, seed: int = 20261206) -> pd.DataFrame:
+    """ADDENDUM 1, table 2: region-level bootstrap interval of the F constant (cells with >= 30 objects) and whether the E constant lies inside it."""
+    regions = np.array(sorted(F["region"].unique()))
+    rng = np.random.default_rng(seed)
+    picks = rng.choice(len(regions), size=(n_boot, len(regions)), replace=True)
+    rows = []
+    for r in ct.itertuples():
+        s = F[(F.pattern == r.pattern) & (F.group == r.group)]
+        if len(s) < MIN_CELL:
+            continue
+        x = _x(s, r.pattern)
+        per = {reg: g.to_numpy(float) for reg, g in x.groupby(s["region"])}
+        empty = np.empty(0)
+        meds = np.array([np.median(np.concatenate([per.get(regions[j], empty) for j in pick])) if any(len(per.get(regions[j], empty)) for j in pick) else np.nan for pick in picks])
+        lo, hi = np.nanpercentile(meds, [2.5, 97.5])
+        rows.append(dict(pattern=r.pattern, group=r.group, n_F=r.n_F, const_F=r.const_F, ci95_lo=float(lo), ci95_hi=float(hi), ci95_width=float(hi - lo),
+                         const_E_stability_only=r.const_E_stability_only, E_inside_interval=bool(np.isfinite(r.const_E_stability_only) and lo <= r.const_E_stability_only <= hi)))
+    return pd.DataFrame(rows)
+
+
+def none_population(F: pd.DataFrame) -> pd.DataFrame:
+    """ADDENDUM 1, table 3: the ``none`` objects of half F (g, i, z all below S/N 3, r detected)."""
+    rows = []
+    for grp in list(GROUPS) + ["all"]:
+        s = F[(F.pattern == "none") & ((F.group == grp) | (grp == "all"))]
+        if len(s) == 0:
+            rows.append(dict(group=grp, n=0))
+            continue
+        q = np.percentile(s["r_true"], [5, 25, 50, 75, 95])
+        rows.append(dict(group=grp, n=len(s), r_p05=q[0], r_p25=q[1], r_p50=q[2], r_p75=q[3], r_p95=q[4], snr_r_median=float(np.nanmedian(s["snr_r"])), n_regions=int(s["region"].nunique()),
+                         share_density_sample=float((s["task"] == "density").mean()), share_some_unobserved=float((s["n_unobs"] > 0).mean())))
+    return pd.DataFrame(rows)
+
+
 def score(ct: pd.DataFrame, res: pd.DataFrame, status: pd.DataFrame, P: pd.DataFrame) -> pd.DataFrame:
     """P1-P5 of PREREG section 5, as the rule document defines them."""
     c = ct.set_index(["pattern", "group"])
@@ -246,6 +300,9 @@ def main() -> int:
     stat.to_csv(a.out / "pattern_status.csv", index=False)
     cs.to_csv(a.out / "constants_by_status.csv", index=False)
     sc.to_csv(a.out / "predictions_scored.csv", index=False)
+    cell_heterogeneity(F).to_csv(a.out / "cell_heterogeneity.csv", index=False)  # ADDENDUM 1 (after the first run): descriptive only
+    constants_boot(F, ct).to_csv(a.out / "constants_F_boot.csv", index=False)
+    none_population(F).to_csv(a.out / "none_population.csv", index=False)
     cols = ["region", "task", "ra", "dec", "group", "pattern", "status", "u_band", "u_mag", "r_true", "r_hat", "m_a", "a_r"]
     Er[cols].round(4).to_csv(a.out / "objects_E.csv.gz", index=False)
     print(f"regions {len(half)} (F {int((half.half == 'F').sum())}, E {int((half.half == 'E').sum())}); population (true r, in the window): F {len(F)}, E {len(E)}")
