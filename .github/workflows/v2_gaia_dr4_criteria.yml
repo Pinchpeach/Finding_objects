@@ -1,0 +1,197 @@
+name: v2 Gaia DR4 criteria data (D1 truth-sample features, D2 independent cones, D3 density regions; store on validation-data)
+
+# Gaia DR4 criteria collection (2026-12-06), pre-registration v2/benchmark/gaia_dr4/PREREG_DR4_CRITERIA_2026-12-06.md.  DATA COLLECTION ONLY: nothing is fitted, classified or decided here.
+#   d1  the Gaia DR4 features of the 9,999 truth objects (v2/benchmark/truth_data/ground_truth.csv), one job (v2/benchmark/gaia_dr4/collect_dr4_truth_features.py)
+#   d2  the 72 new independent cones (regions_criteria_d2.csv): DR3 + DR4 base table + NSS two-body orbits + C* UDF probe, the collector of the RUWE calibration cones (collect_gaia_pair.py --base-only)
+#   d3  the 200 regions of independent set A (regions_criteria_d3.csv): DR3 + DR4 base table, same day (the density reference 5,000 deg^-2 is re-measured from them)
+# The raw files are kept on validation-data as raw_archive/gaia_dr4_criteria/<run id>/<part>/.  Run ONE part at a time: the ESA archive allows 5 concurrent jobs per user and answers HTTP 429 on busy days,
+# so every part has few jobs at a time and a random start delay; do not run this workflow together with v2_gaia_dr4_pair.yml.
+# The lists and the truth file are locked by SHA-256 below (the same values as v2/Preprocess/tests/test_dr4_criteria_data.py).  Manual only.  Run it from the branch that holds this file; it commits to validation-data.
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "d1 = truth-sample DR4 features (one job, about an hour); d2 = 72 independent cones; d3 = 200 density regions"
+        default: "d3"
+        type: choice
+        options: [d1, d2, d3]
+      only:
+        description: "d2/d3 only: space-separated region names (default: all)"
+        default: ""
+      note:
+        description: "free text for the commit message"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-gaia-dr4-criteria
+  cancel-in-progress: false
+
+env:
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  LOCK_D2_SHA256: 4764eb361465053ae92e62efc779d912faf6d328393a15077205354d731b9392
+  LOCK_D2_SPLIT_SHA256: 365cc112ecaf72d3c4c4e711100fea188248e4eb6b09d3af3dc0cd18ebd86b64
+  LOCK_D3_SHA256: 29998f00459d9218039f3dcea8b1b6e1f173312b712d66bf0a64314afd4259da
+  LOCK_D3_STORED_SHA256: 3b081d7a23eae3df42c5cf9c7a528141f8f6e22968228c7babea76cc8cef4b5b
+  LOCK_TRUTH_SHA256: 51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9
+  PART: ${{ github.event.inputs.part || 'd3' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      part: ${{ steps.p.outputs.part }}
+      matrix: ${{ steps.p.outputs.matrix }}
+      regions: ${{ steps.p.outputs.regions }}
+      extras: ${{ steps.p.outputs.extras }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas
+      - name: The lists and the truth file are the locked ones
+        run: |
+          g=v2/benchmark/gaia_dr4
+          {
+            echo "$LOCK_D2_SHA256  $g/regions_criteria_d2.csv"
+            echo "$LOCK_D2_SPLIT_SHA256  $g/criteria_d2_split.csv"
+            echo "$LOCK_D3_SHA256  $g/regions_criteria_d3.csv"
+            echo "$LOCK_D3_STORED_SHA256  $g/criteria_d3_stored_dr3.csv"
+            echo "$LOCK_TRUTH_SHA256  v2/benchmark/truth_data/ground_truth.csv"
+          } | sha256sum -c - || { echo "a list or the truth file differs from the locked one"; exit 1; }
+      - id: p
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python - <<'PY'
+          import json, os
+          import pandas as pd
+          part = os.environ["PART"]
+          regions = {"d1": "", "d2": "regions_criteria_d2.csv", "d3": "regions_criteria_d3.csv"}[part]
+          # d2 = the RUWE calibration recipe (base table, NSS orbits, C* UDF probe); d3 needs positions and G only, so no extra file
+          extras = {"d1": "", "d2": "nss_two_body_orbit,cstar_udf", "d3": ""}[part]
+          chunks = []
+          if regions:
+              names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
+              only = os.environ.get("ONLY", "").split()
+              if only:
+                  unknown = [n for n in only if n not in names]
+                  assert not unknown, f"not in the list: {unknown}"
+                  names = [n for n in names if n in only]
+              n_chunks = min({"d2": 12, "d3": 10}[part], max(1, len(names)))
+              # round robin, so that the crowded cones (they come in runs in the list) are spread over the jobs
+              chunks = [{"id": f"{part}-{i:02d}", "names": ",".join(names[i::n_chunks])} for i in range(n_chunks) if names[i::n_chunks]]
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"part={part}\nmatrix=" + json.dumps(chunks) + "\nregions=" + regions + "\nextras=" + extras + "\n")
+          print(part, sum(len(c["names"].split(",")) for c in chunks), "regions in", len(chunks), "jobs")
+          PY
+
+  cones:
+    needs: plan
+    if: ${{ needs.plan.outputs.part != 'd1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Collect Gaia DR3 and DR4 (ESA archive only, base table)
+        run: |
+          d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
+          python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/${{ needs.plan.outputs.regions }} \
+            --names ${{ matrix.chunk.names }} --out /tmp/crit --tries 8 --wait 90 --extras "${{ needs.plan.outputs.extras }}" --base-only
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out && [ -d /tmp/crit ] && tar -C /tmp/crit -czf out/${{ matrix.chunk.id }}.tar.gz .
+          cp /tmp/crit/collection_state.json out/${{ matrix.chunk.id }}.collection_state.json || true
+          cp /tmp/crit/run_info.json out/${{ matrix.chunk.id }}.run_info.json || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crit-${{ matrix.chunk.id }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  truth:
+    needs: plan
+    if: ${{ needs.plan.outputs.part == 'd1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Collect the DR4 features of the truth sample (ESA archive only)
+        run: |
+          d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
+          python -u v2/benchmark/gaia_dr4/collect_dr4_truth_features.py --truth v2/benchmark/truth_data/ground_truth.csv --out /tmp/d1 --tries 8 --wait 90
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out && [ -d /tmp/d1 ] && tar -C /tmp/d1 -czf out/d1.tar.gz .
+          cp /tmp/d1/collection_state.json out/d1.collection_state.json || true
+          cp /tmp/d1/run_info.json out/d1.run_info.json || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crit-d1
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  store:
+    needs: [plan, cones, truth]
+    if: ${{ !cancelled() && (needs.cones.result != 'skipped' || needs.truth.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/download-artifact@v4
+        with: {pattern: crit-*, path: /tmp/crit, merge-multiple: true}
+      - name: Commit to validation-data
+        working-directory: data
+        run: |
+          d=raw_archive/gaia_dr4_criteria/${{ github.run_id }}/${{ needs.plan.outputs.part }}
+          mkdir -p $d && cp /tmp/crit/* $d/
+          g=../code/v2/benchmark/gaia_dr4
+          case "${{ needs.plan.outputs.part }}" in
+            d1) cp ../code/v2/benchmark/truth_data/ground_truth.csv $d/ ;;
+            d2) cp $g/regions_criteria_d2.csv $g/criteria_d2_split.csv $d/ ;;
+            d3) cp $g/regions_criteria_d3.csv $g/criteria_d3_stored_dr3.csv $d/ ;;
+          esac
+          (cd $d && sha256sum *.tar.gz *.csv > SHA256SUMS)
+          python3 - <<'PY' > $d/ANSWERS.txt
+          import glob, json
+          for f in sorted(glob.glob("/tmp/crit/*.collection_state.json")):
+              s = json.load(open(f))
+              if "regions" in s:
+                  for name, r in s["regions"].items():
+                      print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r})
+                      for x, v in r.get("extras", {}).items():
+                          print("   extra", x, "ok" if v["ok"] else "FAILED " + str(v["reason"]), {k: v[k] for k in v if k not in ("ok", "reason", "attempts", "seconds")})
+              else:
+                  print({k: v for k, v in s.items() if k != "batches"})
+                  print("batches", len(s["batches"]), "failed", [k for k, v in s["batches"].items() if not v["ok"]])
+          PY
+          ls -la $d | head -20; cat $d/ANSWERS.txt
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add $d && git commit -qm "Gaia DR4 criteria data (${{ needs.plan.outputs.part }}): ${{ github.run_id }} ${{ github.event.inputs.note }}"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data
