@@ -55,11 +55,24 @@ def _same(a: pd.Series, mode) -> np.ndarray:
     return (pd.isna(v) if pd.isna(mode) else v == mode)
 
 
-def column_table(x: pd.DataFrame, arm_label: str) -> pd.DataFrame:
+U_DEFS = ("nobs0", "nobs0_ivar_nonpos")  # nobs0: nobs_r == 0 (pre-registered first run); nobs0_ivar_nonpos: also flux_ivar_r not positive = the ``nobs_r_zero`` of the cause decomposition (ADDENDUM 1)
+
+
+def unobserved_mask(x: pd.DataFrame, u_def: str = "nobs0") -> pd.Series:
+    nobs = pd.to_numeric(x["nobs_r"], errors="coerce")
+    m = nobs == 0
+    if u_def == "nobs0_ivar_nonpos":
+        m = m & ~(pd.to_numeric(x["flux_ivar_r"], errors="coerce") > 0)
+    elif u_def != "nobs0":
+        raise ValueError(f"u_def must be one of {U_DEFS}")
+    return m
+
+
+def column_table(x: pd.DataFrame, arm_label: str, u_def: str = "nobs0") -> pd.DataFrame:
     """One row per candidate column for the rows of one arm (or ALL): its value in the unobserved rows U and what the observed rows O have."""
     nobs = pd.to_numeric(x.get("nobs_r"), errors="coerce")
     ivar = pd.to_numeric(x.get("flux_ivar_r"), errors="coerce")
-    U = x[nobs == 0]
+    U = x[unobserved_mask(x, u_def)]
     O = x[(nobs > 0) & (ivar > 0)]
     rows = []
     for c in CANDIDATES:
@@ -120,18 +133,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--arms", type=Path, required=True)
+    ap.add_argument("--u-def", choices=U_DEFS, default="nobs0", help="definition of an unobserved row (default: nobs_r == 0, as pre-registered; ADDENDUM 1: nobs0_ivar_nonpos)")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
     x = read_rows(a.raw, pd.read_csv(a.arms))
-    tabs = [column_table(x, "ALL")] + [column_table(g, arm) for arm, g in x.groupby("arm")]
+    tabs = [column_table(x, "ALL", a.u_def)] + [column_table(g, arm, a.u_def) for arm, g in x.groupby("arm")]
     tab = pd.concat(tabs, ignore_index=True)
     tab.to_csv(a.out / "r_columns_unobserved.csv", index=False)
     row_checks(x).to_csv(a.out / "row_checks.csv", index=False)
     zero_vs_constants(tab).to_csv(a.out / "zero_vs_constants.csv", index=False)
     (a.out / "r_only_mask.json").write_text(json.dumps(mask_list(tab), indent=1) + "\n")
-    RI.write_args(a, ("raw", "arms"), t0=t0, note="PREREG_RLESS_UNOBSERVED_VALUES_2026-12-06: value of every r column in a Legacy Surveys row without r")
+    RI.write_args(a, ("raw", "arms"), t0=t0, note=f"PREREG_RLESS_UNOBSERVED_VALUES_2026-12-06 (u_def={a.u_def}): value of every r column in a Legacy Surveys row without r")
     return 0
 
 

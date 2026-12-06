@@ -105,3 +105,48 @@ def test_command_writes_the_tables(tmp_path, monkeypatch):
     t = pd.read_csv(out / "r_columns_unobserved.csv")
     assert set(t.arm) == {"ALL", "A_rless", "B_control"}
     assert json.loads((out / "r_only_mask.json").read_text())["flux_r"] == 0.0
+
+
+def _with_contradiction():
+    """one row with nobs_r == 0 but a positive inverse variance (the 166 rows of the first run) among the unobserved rows of arm A"""
+    x = _data()
+    extra = dict(nobs_r=0.0, flux_r=3.0, flux_ivar_r=2.0, fiberflux_r=0.0, fracflux_r=0.0, mw_transmission_r=0.8, shape_r=1.0, shape_r_ivar=1.0, region="tA_1", arm="A_rless")
+    return pd.concat([x, pd.DataFrame([extra])], ignore_index=True)
+
+
+def test_addendum_1_definition_drops_the_rows_with_a_positive_ivar():
+    x = _with_contradiction()
+    first = U.column_table(x, "ALL").set_index("column")  # u_def = nobs0 (pre-registered first run)
+    second = U.column_table(x, "ALL", "nobs0_ivar_nonpos").set_index("column")
+    assert first.at["flux_r", "status"] == "nonconstant" and first.at["flux_ivar_r", "n_exceptions"] == 1
+    assert second.at["flux_r", "status"] == "constant" and second.at["flux_ivar_r", "status"] == "constant"
+    assert second.at["flux_r", "n_unobserved_rows"] == first.at["flux_r", "n_unobserved_rows"] - 1
+    assert second.at["mw_transmission_r", "status"] == "nonconstant"  # a position-dependent column stays out of the mask
+    assert U.unobserved_mask(x, "nobs0").sum() - U.unobserved_mask(x, "nobs0_ivar_nonpos").sum() == 1
+
+
+def test_nan_ivar_counts_as_not_positive_and_an_unknown_definition_is_refused():
+    x = _data()
+    x.loc[x.index[0], "flux_ivar_r"] = np.nan
+    assert U.unobserved_mask(x, "nobs0_ivar_nonpos").iloc[0]
+    try:
+        U.unobserved_mask(x, "anything")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown definition must raise")
+
+
+def test_command_with_the_second_definition(tmp_path, monkeypatch):
+    x = _with_contradiction()
+    for region, g in x.groupby("region"):
+        d = tmp_path / "raw_root" / region / "raw" / "cone1"
+        d.mkdir(parents=True)
+        g.drop(columns=["region", "arm"]).to_csv(d / "desi_legacy_cone1.csv", index=False)
+    pd.DataFrame(dict(region=["tA_1", "tB_1"], arm=["A_rless", "B_control"])).to_csv(tmp_path / "arms.csv", index=False)
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["rless_unobserved_r_values.py", "--raw", str(tmp_path / "raw_root"), "--arms", str(tmp_path / "arms.csv"), "--u-def", "nobs0_ivar_nonpos", "--out", str(out)])
+    assert U.main() == 0
+    mask = json.loads((out / "r_only_mask.json").read_text())
+    assert mask["flux_ivar_r"] == 0.0 and "mw_transmission_r" not in mask and "shape_r" not in mask
+    assert "nobs0_ivar_nonpos" in (out / "run_info.json").read_text()
