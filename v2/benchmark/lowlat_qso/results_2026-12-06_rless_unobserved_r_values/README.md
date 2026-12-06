@@ -118,9 +118,22 @@ U′의 행 수 69,247(A 68,465, B 782)은 원인 분해의 `nobs_r_zero` 천체
 이 일의 대상(LS 수집기)이 아니다. DESI 분광 수집기(VizieR V/161)의 저장된 결과(머리글만)에 `COADD_FIBER` 열이 있고 `COADD_FIBERSTATUS`의 줄인 이름일 가능성이 높으나 VizieR ReadMe를 못 읽어 의미는 미확인이다(PR #148 결과 README §6). 수집기는 그 열을 쓰지 않는다.
 
 ## 7. 한계
-* LS 수집기가 받는 열만 센다(14개 열은 원파일에 없다). 쌍 실험에서 가릴 수 있는 r 정보는 **세 열(`flux_r`, `flux_ivar_r`, `nobs_r`)이 확정이고** 두 열(`fiberflux_r`, `fracflux_r`)은 6행 예외를 허용하느냐의 결정이다.
+* LS 수집기가 받는 열만 센다(14개 열은 원파일에 없다). 쌍 실험에서 가릴 수 있는 r 정보는 엄격 규칙으로는 **세 열(`flux_r`, `flux_ivar_r`, `nobs_r`)**이고, 두 열(`fiberflux_r`, `fracflux_r`)은 6행 예외를 허용하느냐의 결정이었다(그 결정은 §9).
 * 미관측 행은 |b| > 20°의 120개 원뿔(실제 r 없는 브릭 위주) 것이다. 쌍 실험의 가림 값이 "실제 r 없는 하늘"과 같다는 보장은 초안 §6 1의 한계다.
 * `mw_transmission_r`은 가리지 않으므로 r 대체값을 소광 보정에 쓰는 코드(`prior_zr`)는 그 열을 그대로 읽는다.
 
 ## 8. 파일
 `first_run_nobs0/`(PREREG 정의; 6f19f9a), `second_nobs0_ivar_nonpos/`(ADDENDUM 1 정의; 9e0a1f0): 각각 `r_columns_unobserved.csv`(열 × ALL/A/B), `row_checks.csv`, `zero_vs_constants.csv`, `r_only_mask.json`, `run_info.json`, `run_log.txt`. 상수 모듈 `../r_mask_columns.py`.
+
+## 9. 후속: 마스크 열 결정(연구 방향 세션; 새 측정이 아니라 규칙 변경)
+연구 방향 세션이 위 §3의 수를 보고(초안 §1, b6e83bc) 규칙을 "실제 미관측 행의 **99.9 % 이상**이 같은 값이면 그 값으로 가린다"로 정했다. 위 표·측정값·예측 채점(§4)은 그대로이고 **다시 센 것이 없다**. 달라진 것은 `../r_mask_columns.py`뿐이다.
+
+| 열 | 엄격 규칙(PREREG) | 99.9 % 규칙(결정) | 근거 수 |
+|---|---|---|---|
+| `flux_r`, `flux_ivar_r`, `nobs_r` | 가림(0) | 가림(0) | 69,247행 중 69,247행이 0 |
+| `fiberflux_r`, `fracflux_r` | 안 가림(`nonconstant`) | **가림(0)** | 69,247행 중 69,242행이 0 = 99.993 %(5행 예외는 표에 그대로) |
+| `mw_transmission_r` | 안 가림 | 안 가림 | 위치마다 다름(0.506–0.980) |
+| `shape_r`, `shape_r_ivar` | 안 가림 | 안 가림 | r 밴드 열이 아님 |
+
+* `r_mask_columns.R_ONLY_MASK`는 다섯 열(모두 0.0)이고, 시험이 (a) 커밋된 표에서 `MASK_MIN_SHARE = 0.999`를 적용한 결과와 같은 목록인지, (b) PREREG의 엄격 규칙 결과(`r_only_mask.json`, 세 열)가 그 부분집합인지, (c) 이 다섯이 기존 `mask_ls_bands.ZERO`의 r 열과 같은 집합인지를 확인한다.
+* 99.9 % 문턱은 이 측정 전에 정해진 값이 아니라 수를 본 뒤 정한 결정이다(연구 방향 세션). 5행 예외(최대 1,185 nmgy, 한 행은 1.05e16)는 가림 값 0으로 덮어써지므로 "실제 미관측 행의 값을 그대로 재현"하는 것은 아니다.

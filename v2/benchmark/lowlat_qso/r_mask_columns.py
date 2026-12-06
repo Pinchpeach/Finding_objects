@@ -1,17 +1,22 @@
 """Which Legacy Surveys r columns a "r not observed" mask may set, and to what value (results_2026-12-06_rless_unobserved_r_values; the numbers are pinned to the committed tables by a test).
 
 Definition of an unobserved row (ADDENDUM 1 of PREREG_RLESS_UNOBSERVED_VALUES_2026-12-06.md): ``nobs_r == 0`` and ``flux_ivar_r`` not positive.  Counted over the 69,247 such rows of the 120 cones of the
-rejudgement (arm A 68,465; arm B 782): the value is the same in every row for the columns of ``R_ONLY_MASK`` (strict rule of the pre-registration: "constant" = all rows equal).  This module only records the
-counts; nothing here builds or applies a mask (the paired experiment, a later step, owns that).
+rejudgement (arm A 68,465; arm B 782).
+
+Rule of the mask list (a decision of the research-direction session, draft section 1, commit b6e83bc; it is a rule change, not a new measurement): an r-band column is set to the value that at least
+``MASK_MIN_SHARE`` = 99.9 % of the really unobserved rows have.  The pre-registration used the strict rule "all rows equal"; under it only the first three columns of ``R_ONLY_MASK`` qualify (the file
+``second_nobs0_ivar_nonpos/r_only_mask.json`` of the results keeps that list).  ``fiberflux_r`` and ``fracflux_r`` are 0 in 69,242 of 69,247 rows (99.993 %); the five exceptions are kept as they are in the tables.
+
+This module only records the counts; nothing here builds or applies a mask (the paired experiment, a later step, owns that).
 """
 
-R_ONLY_MASK = {"flux_r": 0.0, "flux_ivar_r": 0.0, "nobs_r": 0.0}
+MASK_MIN_SHARE = 0.999
 
-# columns the collector receives that are NOT constant in an unobserved row (strict rule): not masked
+R_ONLY_MASK = {"flux_r": 0.0, "flux_ivar_r": 0.0, "nobs_r": 0.0, "fiberflux_r": 0.0, "fracflux_r": 0.0}
+
+# columns the collector receives that are not set: not (nearly) constant, or not an r-band column
 NOT_MASKED = {
-    "fiberflux_r": "0 in 69,242 of 69,247 rows; 5 exceptions (up to 1,185 nmgy)",
-    "fracflux_r": "0 in 69,242 of 69,247 rows; 5 exceptions (one is 1.05e16)",
-    "mw_transmission_r": "depends on the position (E(B-V)), 0.506-0.980",
+    "mw_transmission_r": "depends on the position (E(B-V)), 0.506-0.980; prior_zr restores A_r from it",
     "shape_r": "half-light radius of the Tractor model, not an r-band column",
     "shape_r_ivar": "inverse variance of the half-light radius, not an r-band column",
 }
