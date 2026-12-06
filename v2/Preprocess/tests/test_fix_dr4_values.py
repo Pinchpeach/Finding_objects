@@ -705,6 +705,30 @@ def test_ruwe_compares_the_base_rows_of_all_cones_and_says_when_it_has_no_state(
     assert r["extras_5d"]["base_rows_checked"] == {"DR3": 0, "DR4": 0} and len(r["extras_5d"]["base_rows_unchecked"]["DR4"]) == 18
 
 
+def test_a_timeout_reason_is_copied_verbatim_and_removes_the_cone_from_the_nss_list_only(tmp_path, monkeypatch, capsys):
+    """d2 20:31Z: crit_l320_bm05 nss_two_body_orbit ok=False, 'TimeoutError: Gaia TAP exceeded 50 s' x3, 2849.0 s, no rows; its cstar_udf is complete (same rows as the DR4 base).
+    The reason string of the record reaches the lists unchanged, so a non-deterministic timeout can be told from the deterministic 50,000-row failure by reading it."""
+    _d2_tree(tmp_path)
+    def timeout_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "reason": "TimeoutError: Gaia TAP exceeded 50 s", "seconds": 2849.0}
+        return e
+    def row_limit_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "seconds": 276.7,
+                                             "reason": "RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000"}
+        return e
+    _edit_state(tmp_path, {"b3": timeout_nss, "a0": row_limit_nss})
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "extras", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(out)])
+    assert F.main() == 0
+    got = json.loads((out / "extras.json").read_text())
+    assert got["removed_from_3_2"] == []  # the cstar_udf of both cones is complete: they stay in 3.2
+    why = {x["name"]: x["reasons"] for x in got["removed_from_nss_items"]}
+    assert why == {"a0": ["ok=False (RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000)"],
+                   "b3": ["ok=False (TimeoutError: Gaia TAP exceeded 50 s)"]}
+    assert "TimeoutError: Gaia TAP exceeded 50 s" in capsys.readouterr().out
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == []
+
+
 def test_extras_command_reads_the_state_files_only_and_lists_the_removals(tmp_path, monkeypatch, capsys):
     _d2_tree(tmp_path)
     def bad_nss(e):
