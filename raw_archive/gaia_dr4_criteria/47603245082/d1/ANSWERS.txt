@@ -1,0 +1,2 @@
+{'tool': 'collect_dr4_truth_features.py', 'objects': 9999, 'batch': 100, 'product_status_not_ok': {'gaia_vari_summary_query_status': ['error:TimeoutError']}, 'candidates': 11786, 'matched': 8938, 'unmatched': 1061, 'all_columns': {'ok': True, 'ids': 8938, 'rows': 8938, 'chunks': 5, 'failed_chunks': [], 'columns': 123, 'left_out': [], 'reason': None}}
+batches 100 failed [] second pass of None
