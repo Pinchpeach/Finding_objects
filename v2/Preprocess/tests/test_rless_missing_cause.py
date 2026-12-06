@@ -64,6 +64,9 @@ def _cone(root: Path, region: str, rows: list[dict]):
         out.append({"object_id": f"OBJ{i:06d}", "ra": 10.0 + i * 0.001, "dec": -20.0 + i * 0.001, "catalogs": "Gaia DR3; DESI Legacy Surveys DR10" if r.get("has_ls", True) else "Gaia DR3", "flux_z": r.get("flux_z", 5.0),
                     LS + "mw_transmission_z": 0.9, LS + "type": r.get("type", "PSF"), LS + "nobs_r": r.get("nobs_r", 3), LS + "flux_r": r.get("flux_r", 5.0), LS + "flux_ivar_r": r.get("ivar_r", 1.0),
                     LS + "maskbits": r.get("maskbits", 0), "primary_class": r.get("cls", "STAR")})
+        for b in "giz":  # (flux, ivar, nobs) of the other bands: S/N 5 and three images unless a row says otherwise
+            f, iv, nb = r.get(b, (5.0, 1.0, 3))
+            out[-1].update({LS + f"flux_{b}": f, LS + f"flux_ivar_{b}": iv, LS + f"nobs_{b}": nb, LS + f"mw_transmission_{b}": 0.9})
     pd.DataFrame(out).to_csv(d / "classified_objects.csv", index=False)
 
 
@@ -143,3 +146,67 @@ def test_an_arm_without_a_classified_table_stops_the_tool(tmp_path):
             R.main()
     finally:
         sys.argv = old
+
+
+def _tier_frame(rows):
+    """rows: (det_g, det_i, det_z, nobs_g, seen_g)"""
+    d = pd.DataFrame(rows, columns=["det_g", "det_i", "det_z", "nobs_g", "seen_g"])
+    return d
+
+
+def test_the_three_steps_of_prior_gi_are_counted_by_their_entry_conditions():
+    x = _tier_frame([
+        (True, True, False, 3, True),  # g and i detected -> T1 whatever z is
+        (True, True, True, 3, True),  # T1
+        (False, True, True, 3, True),  # g observed, S/N < 3, z and i detected -> T2 (also strict)
+        (False, True, True, 2, False),  # nobs_g > 0 but flux_ivar_g not > 0 -> T2, not T2_strict
+        (False, True, True, 0, False),  # g not observed -> T3
+        (False, True, True, np.nan, False),  # nobs_g empty -> T3
+        (False, True, False, 3, True),  # z not detected -> T3
+        (False, False, True, 3, True),  # i not detected -> T3
+        (True, False, True, 3, True),  # g detected only with z (no i) -> T3
+    ])
+    assert R.assign_tier(x).tolist() == ["T1", "T1", "T2", "T2", "T3", "T3", "T3", "T3", "T3"]
+    assert R.assign_tier(x, strict=True).tolist() == ["T1", "T1", "T2", "T3", "T3", "T3", "T3", "T3", "T3"]
+
+
+def test_band_state_separates_detected_observed_undetected_and_unobserved():
+    x = pd.DataFrame({"det_g": [True, False, False, False], "nobs_g": [4, 2, 0, np.nan]})
+    assert R.band_state(x, "g").tolist() == ["det", "obs_undet", "unobs", "unobs"]
+
+
+def test_command_writes_the_band_tier_and_nobs_tables_and_the_two_rules_with_plain_arithmetic(tmp_path):
+    root = tmp_path / "scratch"
+    _cone(root, "tA_x", [dict(nobs_r=0, ivar_r=0.0, flux_r=0.0, g=(1.0, 1.0, 3)),  # r not observed; g S/N 1 (observed, undetected), i z detected -> T2
+                         dict(nobs_r=0, ivar_r=0.0, flux_r=0.0),  # r not observed; g i z detected -> T1
+                         dict(nobs_r=0, ivar_r=0.0, flux_r=0.0, g=(0.0, 0.0, 0), i=(0.0, 0.0, 0)),  # g, i not observed -> T3
+                         dict(nobs_r=0, ivar_r=0.0, flux_r=0.0, g=(1.0, 0.0, 2)),  # nobs_g > 0 but ivar 0 -> T2 by nobs, not strict
+                         dict(nobs_r=3, ivar_r=1.0, flux_r=9.0)])  # r observed
+    _cone(root, "tB_x", [dict(nobs_r=3, ivar_r=1.0, flux_r=9.0), dict(nobs_r=3, ivar_r=1.0, flux_r=9.0, g=(1.0, 1.0, 3)), dict(nobs_r=3, ivar_r=1.0, flux_r=9.0, g=(1.0, 0.0, 2))])
+    pd.DataFrame({"arm": ["A_rless", "B_control"], "region": ["tA_x", "tB_x"]}).to_csv(tmp_path / "arms.csv", index=False)
+    _slim(tmp_path, root)
+    out = tmp_path / "out"
+    old = sys.argv
+    sys.argv = ["x", "--scratch", str(root), "--arms", str(tmp_path / "arms.csv"), "--slim", str(tmp_path / "slim.csv.gz"), "--out", str(out),
+                "--control-cones", f"c={root}", "--control-arms", f"c={tmp_path / 'arms.csv'}"]
+    try:
+        assert R.main() == 0
+    finally:
+        sys.argv = old
+    tier = pd.read_csv(out / "tier_share.csv")
+    a = tier[(tier.arm == "A_rless") & (tier.group == "r_not_observed") & (tier.stratum_type == "all")].iloc[0]
+    assert a.n_stratum == 4 and (a.n_T1, a.n_T2, a.n_T3, a.n_T2_strict) == (1, 2, 1, 1) and a.share_T1_T2 == pytest.approx(0.75) and a.share_T1_T2_strict == pytest.approx(0.5)
+    bs = pd.read_csv(out / "band_status.csv")
+    g = bs[(bs.arm == "A_rless") & (bs.group == "r_not_observed") & (bs.stratum_type == "all") & (bs.band == "g")].set_index("state")
+    assert g.loc["det", "n"] == 1 and g.loc["obs_undet", "n"] == 2 and g.loc["unobs", "n"] == 1 and g.loc["det", "share_observed"] == pytest.approx(0.75)
+    assert bs[(bs.stratum_type == "all") & (bs.arm == "ALL") & (bs.group == "all") & (bs.band == "i")]["n"].sum() == 8
+    joint = pd.read_csv(out / "band_status_joint_A.csv")
+    assert joint["n"].sum() == 4 and set(joint.columns) == {"st_g", "st_i", "st_z", "n", "share"}
+    nd = pd.read_csv(out / "nobs_diag.csv")
+    assert set(nd["sample"]) == {"m3_control", "rless_third_A_rless", "rless_third_B_control"} and nd[(nd["sample"] == "m3_control") & (nd.band == "g")].iloc[0].nobs_pos_ivar_nonpos == 1
+    t2 = pd.read_csv(out / "t2_nobs_diag.csv").set_index("sample")
+    assert t2.loc["rless_third_A_rless", "n_t2_condition"] == 2 and t2.loc["rless_third_A_rless", "A_nobs_pos_ivar_pos"] == 1 and t2.loc["rless_third_A_rless", "B_nobs_pos_ivar_nonpos"] == 1
+    assert t2.loc["rless_third_A_rless", "mismatch_share_B_over_AB"] == pytest.approx(0.5)
+    cr = pd.read_csv(out / "criteria.csv")
+    assert cr.iloc[0].arithmetic == "not_below_threshold" and cr.iloc[0].threshold == 0.2 and "set before the number" in cr.iloc[0].rule
+    assert (cr[cr.item.str.startswith("rless_third_A_rless")].arithmetic == "above_threshold").all()
