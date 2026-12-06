@@ -41,16 +41,31 @@ d2 수집 도중 검토 세션이 보고한 두 가지(은하 중심 방향 두 
 ## 3. 원인 (코드와 로그)
 
 - ✔`collect_cstar_udf`(`collect_gaia_pair.py:325-333`)는 행 수 검사도 조각 질의도 없고 질의에 ORDER BY도 없다. 익명 TAP은 50,000행에서 조용히 자르므로 잘려도 ok=True가 된다.
-- ✔`collect_nss`(`:310-311`)는 `all_source_astrometry` 원뿔이 50,000행 이상이면 RuntimeError를 낸다. 검토 세션이 d2-00 로그에서 읽은 문구(보고): `all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000`이 세 번 모두 같았다. 같은 질의가 같은 곳에서 잘리므로 다시 묻지 않는다.
-- ✔둘째 패스 `retry_failed_once.region_complete`(`:27-29`)는 `DR3`·`DR4` 기록만 본다. 부속이 실패해도 원뿔은 "완료"로 세어져 다시 묻지 않았다. **도구 결함**이다. 결과 보고서의 한계 절에 적는다(ADDENDUM 5d 규칙 5).
+- ✔`collect_nss`(`:310-311`)는 `all_source_astrometry` 원뿔이 50,000행 이상이면 RuntimeError를 낸다. 검토 세션이 d2-00 로그에서 읽은 문구(보고): `all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000`이 세 번 모두 같았다(수집기 안 3회 시도: 아래). 같은 질의가 같은 곳에서 잘리므로 더 묻지 않는다.
+- ✔수집기 안 재시도: `collect_extra`(`:339-359`)는 부속마다 `--extras-tries`(기본 3)회까지 같은 실행 안에서 다시 묻고, 기록에 `attempts`를 남긴다. 오류가 없으면(50,000행에서 조용히 잘린 `cstar_udf`) 1회로 끝난다.
+- ✔둘째 패스 `retry_failed_once.region_complete`(`:27-29`)는 `DR3`·`DR4` 기록만 본다. 그래서 수집기 안 3회가 모두 실패한 부속도 둘째 패스에서는 다시 묻지 않는다. **도구 결함**이다. 한계 절의 정확한 서술은 두 가지다(평가 세션 21:13Z 정정; ADDENDUM 5d 보충 10): (1) `retry_failed_once` 둘째 패스가 부속을 보지 않음, (2) cstar 부속에 행 한도 검사가 없음. 처음 이 보고서에는 "부속이 실패해도 다시 묻지 않았다"고 적었으나 수집기 안 재시도를 빠뜨린 부정확한 문장이었다.
+
+## 3-1. 실제 d2 상태 파일로 `extras`를 돌린 결과 (상태 JSON만 읽음, CSV와 별의 값은 열지 않음)
+
+저장된 실행 47673991823의 청크별 상태 파일 12개(`d2-00`~`d2-11.collection_state.json`; 맨 위 `collection_state.json`은 없다)를 받아 `fix_dr4_values.py extras`를 돌렸다. 입력의 `criteria_d2_split.csv`(SHA-256 앞 12자 365cc112ecaf)와 `regions_criteria_d2.csv`는 저장본의 `SHA256SUMS`와 저장소 사본 모두와 바이트가 같다(✔).
+
+- ✔72개 원뿔이 모두 12개 청크 파일에서 읽혔고 `cones_in_state_not_in_split`은 비어 있다. 청크 파일 glob이 실제 구성에서 동작한다.
+- ✔`cstar_udf` 불완전 2개(완전 70): `crit_l000_bm05`(행 50,000 ≥ 50,000, DR4 기본 행 수 90,725와 다름), `crit_l000_bp05`(DR4 기본 행 수 51,706과 다름). 둘 다 A, §3.2에서 빠진다.
+- ✔`nss_two_body_orbit` 불완전 3개(완전 69): 위 두 원뿔(`RuntimeError`, 50,000행)과 `crit_l320_bm05`(B; `TimeoutError: Gaia TAP exceeded 50 s`). NSS 표를 읽는 항목에서만 빠진다.
+- ✔`b_rows`는 모든 원뿔에 기록이 없어 "요청 안 함"이고 불완전 0이다.
+- ✔위 목록은 5d 보충 9번에 값을 보기 전에 적은 기대 목록과 같다. 평가 세션이 알려 준 남는 수(§3.2 A 34, B 36; NSS 항목 A 34, B 35)와도 맞는다: 빠진 원뿔 이름 3개의 분할(A 2, B 1)로부터 36 − 2, 36, 36 − 2, 36 − 1이 나온다.
+- ✔`attempts`와 `ok` 분포(상태 파일): `nss` 1회째 성공 61, 2회째 성공 8, 3회 모두 실패 3; `cstar` 1회째 성공 69, 2회째 성공 3. 평가 세션이 말한 "nss 8개, cstar 3개 원뿔이 2회째에 성공"과 같다. 50,000행에서 잘린 `cstar` 두 원뿔은 `attempts`가 1이다.
+- ✔시간: 0.6–0.9초(Python 시작 포함, 3회; 같은 입력으로 `extras.json`이 바이트 단위로 같게 다시 나왔다).
+- ✔`crit_l200_bp45`: NSS는 ok이고 궤도 0행이다. 5d 규칙 1에서 완전이므로 도구는 빼지 않고, 평가 세션도 조치하지 않기로 했다(근거: |b|=45° 원뿔 18개 평균 약 2.5라서 0이 하나 나올 기대 수 약 1.5개(✗Poisson 추정), `all_source_astrometry` 질의가 723행을 정상으로 돌려줌).
+- 상태 JSON은 `SHA256SUMS`에 들어 있지 않다(tarball과 CSV만 있다). 대신 이 실행의 `run_info.json`이 상태 파일 12개와 split의 SHA-256을 입력으로 기록한다(✔).
 
 ## 4. 이 결과가 말하지 않는 것
 
 - 5σ 표지 DR4/DR3 비교는 도구에 없다(✗). 구현할 때 같은 원뿔 목록을 받는다는 것만 보장한다.
-- 행 수 대조는 `sigma`와 `ruwe`가 읽는 파일(기본 표 DR3·DR4, `extras_cstar_udf`)에만 한다. `nss_two_body_orbit` 파일은 이 도구가 읽지 않으므로 대조하지 않는다. 실제 d2 파일에서는 아직 돌려 보지 않았다(✗미시험); 다른 수집(ruwe 보정 36개 원뿔)에서 144개 파일이 상태와 모두 일치한 것이 유일한 실데이터 근거다.
+- 행 수 대조는 `sigma`와 `ruwe`가 읽는 파일(기본 표 DR3·DR4, `extras_cstar_udf`)에만 한다. `nss_two_body_orbit` 파일은 이 도구가 읽지 않으므로 대조하지 않는다. 실제 d2 파일(tarball의 CSV)에서는 아직 돌려 보지 않았다(✗미시험: `sigma`·`ruwe`는 CSV를 읽는데, 값을 정하는 단계 전에는 CSV를 열지 않는다); 다른 수집(ruwe 보정 36개 원뿔)에서 144개 파일이 상태와 모두 일치한 것이 유일한 실데이터 근거다.
 - 두 원뿔을 뺀 손실은 작다는 평가 세션의 계산(5″ 고립 별 기대 수 약 5개와 190개)은 행 수만 쓴 Poisson 추정이다(✗추정).
-- 이 도구는 실제 d2 파일로 돌려 본 적이 없다. 시험은 모두 합성 상태·합성 별이다(✗미시험: 실제 상태 파일의 키 이름은 수집기 코드(`collect_one`, `collect_extra`, `main`)와 시험으로 맞췄다).
-- 시간: 상태 JSON 몇 개를 읽는 일이라 §3.2 계산 시간에 비해 무시할 만하다고 보지만 재지 않았다(✗미측정).
+- `sigma`와 `ruwe`는 실제 d2 파일로 돌려 본 적이 없다. 시험은 모두 합성 상태·합성 별이다. `extras`만 실제 상태 파일 12개로 돌렸다(§3-1; ✔).
+- 시간: `extras`는 0.6–0.9초(§3-1)다. `sigma`·`ruwe`의 시간은 재지 않았다(✗미측정).
 
 ## 5. 재현
 
