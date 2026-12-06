@@ -108,7 +108,11 @@ def _one_row():
     return df
 
 
-def test_dr4_without_a_product_map_asks_no_dr4_table_and_uses_the_dr3_copy(monkeypatch, capsys):
+def test_a_release_without_a_product_map_asks_no_table_and_uses_the_dr3_copy(monkeypatch, capsys):
+    """The safety net kept for any release whose tables have not been checked: DR4 had none until 2026-12-03 (3.0.0), so the case is built from a copy of its entry."""
+    import dataclasses
+
+    monkeypatch.setitem(gr.RELEASES, "DR4", dataclasses.replace(gr.RELEASES["DR4"], products=None))
     monkeypatch.setenv("V2_GAIA_RELEASE", "DR4")
     monkeypatch.delenv("V2_GAIA_SOURCE", raising=False)
     asked = []
@@ -121,7 +125,7 @@ def test_dr4_without_a_product_map_asks_no_dr4_table_and_uses_the_dr3_copy(monke
     assert asked == []  # no query was built from DR3's lists for a DR4 table
     assert set(out["gaia_release"]) == {"DR3"} and set(out["ref_epoch"]) == {2016.0}  # honestly labelled
     assert set(out["gaia_base_query_status"]) == {"vizier_fallback"}
-    assert gr.RELEASES["DR4"].products is None and gr.RELEASES["DR4"].ref_epoch == 2017.5
+    assert gr.RELEASES["DR4"].ref_epoch == 2017.5
     # not silent: the run log says DR4 was asked and the DR3 copy answered (2.60.6 review)
     assert "Gaia DR4 was requested; answered by the VizieR DR3 copy" in capsys.readouterr().out
 
@@ -185,26 +189,50 @@ def test_cstar_matches_the_inline_formula_of_stage_4_and_the_star_branch():
         assert a.cstar_scatter(g_mag) == star.sigma_corrected_excess(g_mag)
 
 
-def test_release_detection_and_dr4_refusal():
+def test_release_detection_and_the_refusal_of_a_release_without_values(monkeypatch):
     assert GA.release_of(None) == "DR3" and GA.release_of([]) == "DR3" and GA.release_of([np.nan, None, ""]) == "DR3"
     assert GA.release_of(pd.Series(["DR3", "dr3", None])) == "DR3"
     assert GA.for_values(pd.Series(["DR3"])).release == "DR3"
+    assert GA.for_values(["DR4"]).release == "DR4"  # 3.0.0: DR4 has its own entry
     with pytest.raises(ValueError):
         GA.release_of(["DR3", "DR4"])  # one set of constants cannot serve two releases
-    with pytest.raises(LookupError, match="not set"):
-        GA.for_values(["DR4"])  # no silent DR3 assumptions for DR4 data
     with pytest.raises(ValueError):
         GA.for_release("DR9")
-    assert set(GA.ASSUMPTIONS) <= set(gr.RELEASES) and set(GA.KNOWN_RELEASES) == set(gr.RELEASES)
+    # a release the collector knows but this table has no entry for (a future one) is still refused, never read with DR3's numbers
+    monkeypatch.setattr(GA, "KNOWN_RELEASES", ("DR3", "DR4", "DR5"))
+    with pytest.raises(LookupError, match="not set"):
+        GA.for_values(["DR5"])
+    assert set(GA.ASSUMPTIONS) <= set(gr.RELEASES) and set(GA.ASSUMPTIONS) == {"DR3", "DR4"}
 
 
-def test_stage4_refuses_dr4_rows_instead_of_using_dr3_zero_point():
+def test_stage4_never_runs_dr4_rows_through_the_dr3_c_star_coefficients():
     s4 = _load(V2 / "Preprocess" / "04_build_evidence.py", "t_stage4")
     src = {"phot_bp_rp_excess_factor": 1.25, "bp_rp": 1.0, "phot_g_mean_mag": 15.0}
     dr3 = s4.cstar_sigma(src)
     assert dr3 == s4.cstar_sigma({**src, "gaia_release": "DR3"})
-    with pytest.raises(LookupError):
-        s4.cstar_sigma({**src, "gaia_release": "DR4"})
+    # DR4 has no excess factor (the collector leaves it missing): no C*, no tag
+    assert s4.cstar_sigma({**src, "gaia_release": "DR4", "phot_bp_rp_excess_factor": None}) is None
+    assert s4.cstar_sigma({**src, "gaia_release": "DR4", "phot_bp_rp_excess_factor": float("nan")}) is None
+    # a DR4 row that did carry a raw value is not read at all: DR3's coefficients never touch it, and DR4's C* comes from its own column
+    assert s4.cstar_sigma({**src, "gaia_release": "DR4"}) is None
+
+
+def test_dr4_c_star_is_read_from_the_archive_column_and_stays_off_until_the_scatter_is_fitted(monkeypatch):
+    """PREREG ADDENDUM 2, path (a): the UDF value is C* itself; sigma_C*(G) is Eq. 18's form with DR4's own (a, b).  Off (None) while ``has_cstar`` is False."""
+    import dataclasses
+
+    s4 = _load(V2 / "Preprocess" / "04_build_evidence.py", "t_stage4_c")
+    row = {"gaia_release": "DR4", "phot_bp_rp_excess_factor_corr": 0.05, "phot_g_mean_mag": 15.0, "bp_rp": 1.0}
+    assert s4.cstar_sigma(row) is None  # the committed state before the fit: the column is delivered, the scatter is not validated
+    live = dataclasses.replace(s4.GA.ASSUMPTIONS["DR4"], has_cstar=True, cstar_scatter_coeffs=(0.01, 2.0e-11, 7.618399))  # Stage 4 loads its own copy of the table
+    monkeypatch.setitem(s4.GA.ASSUMPTIONS, "DR4", live)
+    sigma = 0.01 + 2.0e-11 * 15.0**7.618399
+    assert s4.cstar_sigma(row) == pytest.approx(0.05 / sigma)
+    assert s4.cstar_sigma({**row, "phot_bp_rp_excess_factor_corr": -0.05}) == pytest.approx(0.05 / sigma)  # the absolute value
+    for bad in (None, float("nan")):
+        assert s4.cstar_sigma({**row, "phot_bp_rp_excess_factor_corr": bad}) is None  # a missing UDF value: no C*, no tag
+    assert s4.cstar_sigma({**row, "phot_g_mean_mag": None}) is None
+    assert s4.cstar_sigma({**row, "gaia_release": "DR3"}) is None  # a DR3 row never reads the DR4 column (it has its own raw route)
 
 
 def test_dr4_check_fails_on_an_unverified_or_different_reference_epoch(capsys):
@@ -237,3 +265,105 @@ def test_dr4_check_fails_on_an_unverified_or_different_reference_epoch(capsys):
     assert chk.check_dr4(FakeGaia(2016.0), None) is True  # DR3's epoch: rows would be propagated wrongly
     assert chk.check_dr4(FakeGaia(None), None) is True  # epoch not verified
     capsys.readouterr()
+
+
+def test_a_release_with_a_product_map_can_still_print_the_discovery_and_the_vizier_copies(monkeypatch, capsys):
+    """2026-12-04: the DR4 check run 47299708002 (product map filled in) had no table list and no VizieR line, because the discovery and the VizieR
+    copy list ran only for a release without a product map.  ``--discover`` / ``--vizier`` add both without changing the exit code, and a VizieR
+    error on one key no longer hides the other key's answer."""
+    import json
+    from types import SimpleNamespace
+
+    import check_gaia_release as chk
+
+    rel = gr.RELEASES["DR4"]
+    draft = json.loads(chk.DRAFT.read_text(encoding="utf-8"))
+    product_cols = {}
+    for prod in rel.products.values():
+        product_cols.setdefault(prod.table, set()).update(prod.columns)
+
+    class FakeGaia:
+        def __init__(self, epoch=rel.ref_epoch):
+            self.epoch = epoch
+
+        def load_table(self, name):
+            schema, t = name.split(".", 1)
+            if schema != "gaiadr4" or (t not in draft and t not in product_cols):
+                raise KeyError(name)
+            cols = set(draft.get(t, [])) | product_cols.get(t, set())
+            if t == "gaia_source":
+                cols |= set(chk.NEEDED_DR3_COLUMNS) | {"tentative_parallax_bias"}
+            return SimpleNamespace(columns=[SimpleNamespace(name=c) for c in sorted(cols)])
+
+        def load_tables(self, only_names=True):
+            return [SimpleNamespace(name=f"gaiadr4.{t}") for t in sorted(draft)]
+
+        def launch_job(self, q):
+            return SimpleNamespace(get_results=lambda: {"ref_epoch": [self.epoch]})
+
+    calls = []
+    monkeypatch.setattr(chk, "check_vizier_copies", lambda: calls.append("vizier"))
+    ns = lambda **k: SimpleNamespace(release="DR4", schema=None, discover=False, vizier=False, **k)  # noqa: E731
+
+    assert chk.run(ns(), FakeGaia()) == 0
+    assert calls == [] and "schema discovery" not in capsys.readouterr().out  # as before: nothing extra without the flags
+
+    assert chk.run(SimpleNamespace(release="DR4", schema=None, discover=True, vizier=True), FakeGaia()) == 0
+    out = capsys.readouterr().out
+    assert calls == ["vizier"] and "schema discovery (informational)" in out and "tentative_parallax_bias in gaia_source: True" in out
+    assert "VizieR copies (informational)" in out
+
+    # the product-map check and the epoch decide the exit code; the extras never turn a pass into a failure or the reverse
+    assert chk.run(SimpleNamespace(release="DR4", schema=None, discover=True, vizier=True), FakeGaia(2016.0)) == 1
+    capsys.readouterr()
+
+    # one VizieR key failing does not hide the other (the first check lost the "Gaia DR4" answer behind one error)
+    import sys as _sys
+    import types
+
+    class FakeVizier:
+        @staticmethod
+        def find_catalogs(key):
+            if key == "I/355":
+                raise RuntimeError("VizieR: no mirror gave the table")
+            return {}
+
+    monkeypatch.undo()
+    fake_mod = types.SimpleNamespace(Vizier=FakeVizier)
+    monkeypatch.setitem(_sys.modules, "astroquery.vizier", fake_mod)
+    chk.check_vizier_copies()
+    out = capsys.readouterr().out
+    assert "find_catalogs('I/355') failed: RuntimeError" in out and "find_catalogs('Gaia DR4'): []" in out
+
+
+def test_a_product_that_is_an_archive_function_is_evaluated_not_counted_as_a_missing_column(capsys):
+    """2026-12-04 (run 47329399372): the DR4 product 'cstar' lists the C* UDF as its 'column'; the product-map check took it for a column name and reported
+    it missing although the UDF works.  An expression is now evaluated on one row (a failure still fails the check); real columns are still looked up."""
+    from types import SimpleNamespace
+
+    import check_gaia_release as chk
+
+    asked = []
+
+    class FakeGaia:
+        def __init__(self, udf_works=True):
+            self.udf_works = udf_works
+
+        def load_table(self, name):
+            schema, t = name.split(".", 1)
+            cols = sorted({c for p in gr.RELEASES["DR4"].products.values() if gr.table(gr.RELEASES["DR4"], p.table) == name for c in p.columns if "(" not in c})
+            return SimpleNamespace(columns=[SimpleNamespace(name=c) for c in cols])
+
+        def launch_job(self, q):
+            asked.append(q)
+            if "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR" in q and not self.udf_works:
+                raise RuntimeError("Unknown function")
+            return SimpleNamespace(get_results=lambda: {"x": [0.0]})
+
+    rel = gr.RELEASES["DR4"]
+    assert chk.check_dr3(FakeGaia(), rel) is False
+    udf = [q for q in asked if "GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR" in q]
+    assert len(udf) == 1 and udf[0].startswith("SELECT TOP 1 GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(") and "'DR4'" in udf[0] and "gaiadr4.gaia_source" in udf[0]
+    assert "missing 0" in capsys.readouterr().out
+    assert chk.check_dr3(FakeGaia(udf_works=False), rel) is True  # an expression the archive cannot evaluate still fails the check
+    assert "expression FAILS" in capsys.readouterr().out

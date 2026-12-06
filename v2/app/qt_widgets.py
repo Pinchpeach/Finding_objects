@@ -44,6 +44,16 @@ INFO_ROWS = (
 )
 
 
+class _Count:
+    """Only the length of a list of objects in view (the label code asks ``len`` and iterates only when there are few)."""
+
+    def __init__(self, n: int):
+        self.n = n
+
+    def __len__(self) -> int:
+        return self.n
+
+
 class SkyMap(QWidget):
     """Tangent-plane map of the field (north up, east to the left).
 
@@ -60,6 +70,7 @@ class SkyMap(QWidget):
     MARGIN = 24
     ICON = 7.5
     LABEL_LIMIT = 40  # draw names when at most this many objects are in view
+    GLYPH_CACHE = True  # compiled glyphs (qt_icons.compile_glyph): the same pixels as drawing each glyph, with the Python-side preparation done once per kind. ON since the pre-registered measurement passed (PREREG_PAINT_CACHE R1-R6: 81 of 81 RGBA hashes equal, redraw time x0.53 at 10,000 objects); set False to draw every glyph directly
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -78,6 +89,10 @@ class SkyMap(QWidget):
         self._rgb = None  # (N, 3) uint8 apparent colours, or None = the class colours (colour mode, 2.65.0)
         self._has_colour = None  # (N,) bool: False = no usable colour (drawn hollow)
         self._qcolours = None  # one QColor per object (None = no usable colour), made ONCE when the mode is set, not at every redraw
+        self._gid: list[int] = []  # per object: the index of its glyph kind in ``_gkinds`` (compiled glyphs)
+        self._gkinds: list[dict] = []  # one representative kind per distinct qt_icons.glyph_key
+        self._compiled: list[list] = [[], [], []]  # per mode (class colours / own fill / hollow): the compiled glyph of each kind, made when first drawn
+        self._unknown = None  # (N,) bool: the object is UNKNOWN (drawn first)
         self.highlight = True
         self._extent = 1.0
         self._area: tuple[float, float, float] | None = None
@@ -124,7 +139,30 @@ class SkyMap(QWidget):
         self._visible = None
         self._selected = None
         self._rgb = self._has_colour = self._qcolours = None  # the owner sets the colours of the new frame
+        self._index_glyph_kinds()
         self._project(reset=True)
+
+    def _index_glyph_kinds(self) -> None:
+        """Give every distinct glyph kind of the frame an index (``qt_icons.glyph_key``) and forget the compiled glyphs: the distinct kinds are few, the objects many."""
+        import numpy as np
+        from qt_icons import glyph_key
+
+        index: dict = {}
+        self._gkinds, self._gid = [], []
+        for k in self._kinds:
+            g = index.setdefault(glyph_key(k), len(index))
+            if g == len(self._gkinds):
+                self._gkinds.append(k)
+            self._gid.append(g)
+        self._compiled = [[None] * len(self._gkinds) for _ in range(3)]
+        self._unknown = np.fromiter((k.get("cls") == "UNKNOWN" for k in self._kinds), bool, len(self._kinds))
+
+    def compiled_glyph_count(self) -> int:
+        """How many compiled glyphs the cache holds (a measurement reads it)."""
+        return sum(g is not None for mode in self._compiled for g in mode)
+
+    def clear_glyph_cache(self) -> None:
+        self._compiled = [[None] * len(self._gkinds) for _ in range(3)]
 
     def set_colours(self, rgb, has_colour=None) -> None:
         """Fill the glyphs with the objects' apparent colours (``rgb`` (N, 3) uint8, ``has_colour`` (N,) bool), or with the class
@@ -297,18 +335,21 @@ class SkyMap(QWidget):
             p.drawEllipse(QPointF(0, 0), a * ba, a)
             p.restore()
         keep = shown & (ax >= -20) & (ax <= self.width() + 20) & (ay >= -20) & (ay <= self.height() + 20)
-        in_view = [(int(i), float(ax[i]), float(ay[i])) for i in np.flatnonzero(keep)]
-        # draw unclassified first so classified glyphs stay on top
         high = self._high if self.highlight and self._high is not None and len(self._high) == len(shown) else None
-        for i, sx, sy in sorted(in_view, key=lambda t: self._kinds[t[0]].get("cls") != "UNKNOWN"):
-            if high is not None and high[i]:
-                draw_highlight(p, QPointF(sx, sy), self.ICON)
-            if self._rgb is None:
-                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected))
-            elif self._qcolours[i] is not None:
-                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), fill=self._qcolours[i])
-            else:
-                draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), no_colour=True)
+        if self.GLYPH_CACHE and self._unknown is not None and len(self._unknown) == len(shown):
+            in_view = self._paint_glyphs_compiled(p, np.flatnonzero(keep), ax, ay, high)
+        else:
+            in_view = [(int(i), float(ax[i]), float(ay[i])) for i in np.flatnonzero(keep)]
+            # draw unclassified first so classified glyphs stay on top
+            for i, sx, sy in sorted(in_view, key=lambda t: self._kinds[t[0]].get("cls") != "UNKNOWN"):
+                if high is not None and high[i]:
+                    draw_highlight(p, QPointF(sx, sy), self.ICON)
+                if self._rgb is None:
+                    draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected))
+                elif self._qcolours[i] is not None:
+                    draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), fill=self._qcolours[i])
+                else:
+                    draw(p, self._kinds[i], QPointF(sx, sy), self.ICON, selected=(i == self._selected), no_colour=True)
         if len(in_view) <= self.LABEL_LIMIT:
             p.setPen(text)
             f = p.font()
@@ -322,6 +363,39 @@ class SkyMap(QWidget):
         p.drawText(QRectF(6, 4, 200, 16), Qt.AlignLeft | Qt.AlignTop, "N↑  E←")
         self._scale_bar(p, s)
         p.drawText(QRectF(self.width() - 126, 4, 120, 16), Qt.AlignRight | Qt.AlignTop, f"zoom ×{self._zoom:.3g}")
+
+    def _paint_glyphs_compiled(self, p, idx, ax, ay, high):
+        """The glyph loop of ``_paint`` with compiled glyphs: the same objects in the same order (UNKNOWN first, otherwise the order of the rows), the same pixels.  Returns the
+        ``(row, x, y)`` list of the objects in view (in row order) when there are few enough to carry labels, else a stand-in that only has the right length."""
+        import numpy as np
+        from qt_icons import MODE_CLASS, MODE_FILL, MODE_HOLLOW, compile_glyph, draw_compiled, draw_highlight_compiled, draw_ring
+
+        unk = self._unknown[idx]
+        order = np.concatenate([idx[unk], idx[~unk]])  # a stable partition: what sorted(key = cls != "UNKNOWN") gave
+        rows, xs, ys = order.tolist(), ax[order].tolist(), ay[order].tolist()
+        gid, kinds, compiled, size = self._gid, self._gkinds, self._compiled, self.ICON
+        qcol = self._qcolours if self._rgb is not None else None
+        hi = high.tolist() if high is not None else None
+        sel = self._selected
+        for i, sx, sy in zip(rows, xs, ys):
+            c = QPointF(sx, sy)
+            if hi is not None and hi[i]:
+                draw_highlight_compiled(p, c, size)
+            fill = None
+            mode = MODE_CLASS
+            if qcol is not None:
+                fill = qcol[i]
+                mode = MODE_FILL if fill is not None else MODE_HOLLOW
+            g = gid[i]
+            ops = compiled[mode][g]
+            if ops is None:
+                ops = compiled[mode][g] = compile_glyph(kinds[g], size, mode)
+            draw_compiled(p, ops, c, fill)
+            if i == sel:
+                draw_ring(p, c, size)
+        if len(idx) <= self.LABEL_LIMIT:  # the labels are drawn in the order of the rows (not in the order of the glyphs), as before
+            return [(int(i), float(ax[i]), float(ay[i])) for i in idx]
+        return _Count(len(idx))
 
     def _scale_bar(self, p, s):
         target = 80 / s  # arcmin per ~80 px
@@ -488,10 +562,11 @@ class SkyView(QWidget):
             "Apparent colour (eye): the colour a person would see, from the object's broad-band photometry (CIE 1931 -> sRGB;\n"
             "brightness is ignored, only the colour is shown). An approximation built from four filter magnitudes:\n"
             "typical error for stars Delta E ~ 3 (barely visible), larger for M-type stars (~ 8) and galaxies (~ 10);\n"
-            "measured in a cloud container against SDSS spectra. Photometry: Legacy Surveys, Pan-STARRS1, SDSS. Gaia is used only\n"
-            "when the results carry its flux columns (not with the VizieR copy), so a bright, saturated star can have no colour (hollow glyph).\n"
-            "Known limit of that Gaia colour (ESA-archive results; bright saturated stars): p90 Delta E 10.5 on 121 stars, above the 10 asked for, and about 6 %\n"
-            "of Gaia colours (23 of 375 stars) are far off (median Delta E 24); to be handled in a following patch. Source: benchmark/display_colour/results_container/gaia_colour/README.md (E1, G3).\n"
+            "measured in a cloud container against SDSS spectra. Photometry: Legacy Surveys, Pan-STARRS1, SDSS; Gaia is NOT used for a colour:\n"
+            "an object that none of these three covers, or a star saturated in Legacy Surveys, gets NO colour (hollow glyph). The Gaia colour that could\n"
+            "replace it was measured at Delta E ~ 8 (median) / ~ 12 (p90) on 100 saturated stars and ~ 15 (median) / ~ 43 (p90) on 56 stars that\n"
+            "only Gaia could colour, too inaccurate to show.\n"
+            "Source: benchmark/display_colour/results_container/gaia_arms/README.md and gaia_nonsat/README.md.\n"
             "Apparent colour (enhanced): g, r, z composite like the Legacy Surveys viewer; colours are exaggerated.\n"
             "Only the fill of the glyphs changes: the shapes still show the class."
         )

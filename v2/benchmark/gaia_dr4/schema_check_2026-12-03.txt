@@ -1,0 +1,138 @@
+# Gaia DR4 schema check (protocol step (a) of v2/GAIA_DR4_READINESS_2026-11-25.md), run 2026-12-03 ~10:30 UTC, this session's cloud container
+# command: python v2/Get_data/check_gaia_release.py --release DR4        (exit code 1: see "what did not complete")
+#
+# SUMMARY (written by the person running it; the raw output follows unchanged):
+#  * the archive holds the schema `gaiadr4` with 120 tables; `gaiadr4.gaia_source` has 123 columns and the DR4 marker `tentative_parallax_bias`;
+#  * for the 11 tables the project reads (gaia_source, all_source_astrometry, all_source_photometry, all_source_flags, ap_xp, ap_rvs, ap_class, ap_emission, vari_summary,
+#    vari_classifier_result, xp_summary, dr3_neighbourhood) the live columns equal the columns of the 2026-06-26 draft data model: none promised-but-absent, none new;
+#  * DR3 columns with NO home in DR4: best_class_name, best_class_score, classlabel_espels_flag (-> flags_espels_classlabel), classprob_dsc_combmod_binarystar,
+#    classprob_dsc_combmod_whitedwarf, in_vari_classification_result (-> in_vari_classifier_result), phot_bp_rp_excess_factor;
+#  * gaiadr3.gaia_source (152 columns) and gaiaedr3.gaia_source (99 columns) are still served (their metadata is readable);
+#  * WHAT DID NOT COMPLETE: (1) the `ref_epoch` query (a TAP job) got HTTP 429 eight times in six minutes ("User (anonymous) has reached the maximum number of jobs allowed per user in the queue (50)":
+#    the anonymous pool is shared by every anonymous user and was full on the first days of DR4); the reference epoch is therefore NOT measured here; the documentation says J2017.5
+#    (LITERATURE_GAIA_DR4_2026-12-03.md, section 3).  (2) the VizieR copy check: this container reaches neither vizier.cds.unistra.fr nor the CDS pages (HTTP 404/000).
+#  * an earlier run of the same day reported "MISSING TABLE xp_continuous_mean_spectrum": a false alarm of the check's own list (it is a DataLink product, not a TAP table); the list now names xp_summary.
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+schema gaiadr4: gaia_source has 123 columns
+INFO: Retrieving tables... [astroquery.utils.tap.core]
+INFO: Parsing tables... [astroquery.utils.tap.core]
+INFO: Done. [astroquery.utils.tap.core]
+  120 tables in gaiadr4: alerts_mixedin_sourceids, all_source_astrometry, all_source_flags, all_source_match, all_source_photometry, all_source_rvs, ap_chem, ap_class, ap_class_ir, ap_emission, ap_hot, ap_rvs, ap_rvs_epoch, ap_xp, ap_xp_epoch, ap_xp_supp, asteroid_family_proper_elements, astrometric_satellite_detections, astrometric_satellite_phys_model, bam_observation, bh_two_body_orbit, bright_source_astrometry, commanded_scan_law, crowded_field_coverage_map, crowded_field_image_summary, crowded_field_source, crowded_field_source_environment_match, dr3_neighbourhood, frame_rotator_source, gaia_crf4, gaia_crf4_external_names, gaia_exoplanet_candidates, gaia_gap, gaia_source, gaia_source_environment, gaia_source_simulation, galaxy_candidates, galaxy_morphology_input_list, gbms, gbms_multiples, gbms_selection_function, gbot_observation, grav_lens_combination, grav_lens_component, grav_lens_input_list, grav_lens_observation, grav_lens_outlier, grav_lens_redshift, gum_galaxy, gum_mw, gum_qso, gum_sn, interstellar_medium_params, interstellar_medium_spectra, lmc_smc_members, m31_m33_members, nearest_stars_dynamics, nss_acceleration_astro, nss_acceleration_astro_supp, nss_masses, nss_masses_supp, nss_multiple_orbits, nss_multiple_orbits_supp, nss_multiplicity, nss_non_linear_spectro, nss_orbital_alternative_validation_criteria_k1_a0, nss_orbital_alternative_validation_criteria_k1_a23, nss_orbital_alternative_validation_criteria_k2_a0, nss_resolved_pair, nss_resolved_pair_supp, nss_two_body_orbit, nss_two_body_orbit_supp, nss_vim_fl, oa_neuron_information, oa_neuron_xp_spectra, onboard_detection_af_xp, onboard_detection_rvs, onboard_sso_af_detection, optical_pair, qso_candidates, qso_morphology_input_list, resolved_pair_orbit, rv_combined_orbital_solutions, rv_constrained_multiple_systems, rv_constrained_single_systems, rvs_transit_description, rvs_two_body_orbit, science_alerts, spurious_signal, sso_alerts, sso_observation, sso_reflectance_spectrum, sso_source, synthetic_photometry_gspc, total_galactic_extinction_map, total_galactic_extinction_map_opt, training_sources_dsc, training_sources_uca_oa, uca_neuron_information, uca_neuron_xp_spectra, vari_agn, vari_cepheid, vari_classifier_feature, vari_classifier_result, vari_compact_companion, vari_eclipsing_binary, vari_flaring_star, vari_gvd_classifier_feature, vari_long_period_variable, vari_microlensing, vari_planetary_transit, vari_pms_oscillator, vari_rad_vel_statistics, vari_rotation_modulation, vari_rrlyrae, vari_short_timescale, vari_summary, vari_unsupervised, vari_yso, xp_summary
+  DR4 marker tentative_parallax_bias in gaia_source: True
+gaia_source: promised by the draft but absent []; new in the archive []
+all_source_astrometry: promised by the draft but absent []; new in the archive []
+all_source_photometry: promised by the draft but absent []; new in the archive []
+all_source_flags: promised by the draft but absent []; new in the archive []
+ap_xp: promised by the draft but absent []; new in the archive []
+ap_rvs: promised by the draft but absent []; new in the archive []
+ap_class: promised by the draft but absent []; new in the archive []
+ap_emission: promised by the draft but absent []; new in the archive []
+vari_summary: promised by the draft but absent []; new in the archive []
+vari_classifier_result: promised by the draft but absent []; new in the archive []
+xp_summary: promised by the draft but absent []; new in the archive []
+dr3_neighbourhood: promised by the draft but absent []; new in the archive []
+
+DR3 column -> live DR4 tables (empty: the column is gone or renamed)
+  ag_gspphot                             ap_xp
+  age_flame                              ap_xp
+  best_class_name                        -
+  best_class_score                       -
+  bp_g                                   all_source_photometry
+  bp_rp                                  gaia_source, all_source_photometry
+  classlabel_espels                      ap_emission
+  classlabel_espels_flag                 -
+  classprob_dsc_combmod_binarystar       -
+  classprob_dsc_combmod_galaxy           gaia_source, ap_class
+  classprob_dsc_combmod_quasar           gaia_source, ap_class
+  classprob_dsc_combmod_star             gaia_source, ap_class
+  classprob_dsc_combmod_whitedwarf       -
+  dec                                    gaia_source, all_source_astrometry
+  dec_error                              gaia_source, all_source_astrometry
+  designation                            gaia_source, all_source_astrometry, all_source_photometry, all_source_flags
+  distance_gspphot                       gaia_source, ap_xp
+  ebpminrp_gspphot                       ap_xp
+  evolstage_flame                        ap_xp
+  flags_espucd                           ap_xp
+  flags_flame                            ap_xp
+  flags_gspspec                          ap_rvs
+  g_rp                                   all_source_photometry
+  in_vari_agn                            vari_summary
+  in_vari_cepheid                        vari_summary
+  in_vari_classification_result          -
+  in_vari_compact_companion              vari_summary
+  in_vari_eclipsing_binary               vari_summary
+  in_vari_long_period_variable           vari_summary
+  in_vari_microlensing                   vari_summary
+  in_vari_rotation_modulation            vari_summary
+  in_vari_rrlyrae                        vari_summary
+  logg_gspphot                           ap_xp
+  logg_gspspec                           ap_rvs
+  mass_flame                             ap_xp
+  mh_gspphot                             ap_xp
+  mh_gspspec                             ap_rvs
+  parallax                               gaia_source, all_source_astrometry
+  parallax_error                         gaia_source, all_source_astrometry
+  phot_bp_mean_flux                      gaia_source, all_source_photometry
+  phot_bp_mean_flux_error                gaia_source, all_source_photometry
+  phot_bp_mean_mag                       gaia_source, all_source_photometry
+  phot_bp_rp_excess_factor               -
+  phot_g_mean_flux                       gaia_source, all_source_photometry
+  phot_g_mean_flux_error                 gaia_source, all_source_photometry
+  phot_g_mean_mag                        gaia_source, all_source_photometry
+  phot_rp_mean_flux                      gaia_source, all_source_photometry
+  phot_rp_mean_flux_error                gaia_source, all_source_photometry
+  phot_rp_mean_mag                       gaia_source, all_source_photometry
+  pmdec                                  gaia_source, all_source_astrometry
+  pmdec_error                            gaia_source, all_source_astrometry
+  pmra                                   gaia_source, all_source_astrometry
+  pmra_error                             gaia_source, all_source_astrometry
+  pmra_pmdec_corr                        gaia_source, all_source_astrometry
+  ra                                     gaia_source, all_source_astrometry
+  ra_error                               gaia_source, all_source_astrometry
+  radial_velocity                        gaia_source
+  radial_velocity_error                  gaia_source
+  ruwe                                   gaia_source, all_source_astrometry
+  rv_nb_transits                         gaia_source
+  source_id                              gaia_source, all_source_astrometry, all_source_photometry, all_source_flags, ap_xp, ap_rvs, ap_class, ap_emission, vari_summary, vari_classifier_result, xp_summary, dr3_neighbourhood
+  teff_espucd                            ap_xp
+  teff_gspphot                           ap_xp
+  teff_gspspec                           ap_rvs
+  429 from the archive queue (try 1/8); waiting 45 s
+  429 from the archive queue (try 2/8); waiting 45 s
+  429 from the archive queue (try 3/8); waiting 45 s
+  429 from the archive queue (try 4/8); waiting 45 s
+  429 from the archive queue (try 5/8); waiting 45 s
+  429 from the archive queue (try 6/8); waiting 45 s
+  429 from the archive queue (try 7/8); waiting 45 s
+  429 from the archive queue (try 8/8); waiting 45 s
+
+ref_epoch query failed: Error 429:
+User (anonymous) has reached the maximum number of jobs allowed per user in the queue (50). Please wait until
+gaiadr3.gaia_source still served (152 columns)
+gaiaedr3.gaia_source still served (99 columns)
+VizieR copy check failed: RuntimeError: VizieR: no mirror gave the table: no table, and the mirror lacks the catalogue
+
+# ======================================================================================================================
+# SECOND CHECK, 2026-12-04 08:41 UTC: workflow check-gaia-release.yml, run 47299708002 (success), on the review session's branch (tree of a102c46 plus a temporary trigger commit 5f8ca85).
+# PROVENANCE: relayed in a message of the review session (it ran the workflow; the full log, 313 lines, mostly pip, is kept on its side).  The lines below are copied from that message, not re-run here.
+# What it closes: the reference epoch (the first check's `ref_epoch` query got HTTP 429 eight times).  What it does NOT contain:
+#  * the schema discovery (table list, draft comparison, DR3-column homes) and the VizieR copy list: since 2026-12-03 `RELEASES['DR4'].products` is filled in, so `main()` took the product-map path
+#    (`check_dr3`-style: the defined tables and columns + ref_epoch) and skipped `check_dr4` and `check_vizier_copies`.  The tool now has `--discover` and `--vizier` (2026-12-04 commit; the workflow passes them for DR4),
+#    so the next run of the check prints both; until then the VizieR copy of DR4 stays UNVERIFIED (the first check's VizieR line was a tool error, not an answer).
+#  * what the product-map path says is exactly what the paired collection needs: every column of the 7 DR4 products exists (missing 0 in all seven tables).
+# ----------------------------------------------------------------------------------------------------------------------
+--release DR3
+gaiadr3.gaia_source: 152 columns; missing 0: []
+gaiadr3.astrophysical_parameters: 226 columns; missing 0: []
+gaiadr3.vari_classifier_result: 5 columns; missing 0: []
+gaiadr3.vari_summary: 68 columns; missing 0: []
+ref_epoch on archive: 2016.0; gaia_release.py: 2016.0
+--release DR4
+gaiadr4.gaia_source: 123 columns; missing 0: []
+gaiadr4.ap_class: 32 columns; missing 0: []
+gaiadr4.ap_xp: 132 columns; missing 0: []
+gaiadr4.ap_rvs: 99 columns; missing 0: []
+gaiadr4.ap_emission: 71 columns; missing 0: []
+gaiadr4.vari_classifier_result: 54 columns; missing 0: []
+gaiadr4.vari_summary: 132 columns; missing 0: []
+ref_epoch on archive: 2017.5; gaia_release.py: 2017.5

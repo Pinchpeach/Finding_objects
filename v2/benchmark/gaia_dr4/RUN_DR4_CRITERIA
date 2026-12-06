@@ -1,0 +1,5 @@
+Gaia DR4 criteria data collection started by the review session by pushing this file (temporary push trigger on claude/code-review-7ox8zn only; never on main).
+part = d1 (the Gaia DR4 features of the 9,999 truth objects, one job). Order of the parts: d1, d4, d2, d3, one part at a time, not together with v2_gaia_dr4_pair.yml.
+Code: the lock commit 77601fa (work branch ccr-68f28268-l0opfu) is a parent of this trigger commit; the tree is 77601fa plus this temporary trigger only.
+Pre-registration: v2/benchmark/gaia_dr4/PREREG_DR4_CRITERIA_2026-12-06.md v1 locked in 77601fa (2026-12-06T02:45:45Z), before this collection.
+Review-session checks on 77601fa: full test suite 1194 passed; test_dr4_criteria_data.py (D2 cones overlap no evaluation sample and no ruwe_cal cone) passed, also with this trigger.

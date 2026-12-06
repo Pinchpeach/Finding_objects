@@ -577,8 +577,10 @@ def spectro_params(row):
     flags = _text(row, "gaia_dr3__flags_gspspec", "flags_gspspec")
     teff, logg, mh = (_num(row, f"gaia_dr3__{k}_gspspec", f"{k}_gspspec") for k in ("teff", "logg", "mh"))
     if teff is not None and logg is not None and _gspspec_ok(flags, "teff", row) and _gspspec_ok(flags, "logg", row):
-        mh = gspspec_mh_calibrated(mh, logg) if mh is not None and _gspspec_ok(flags, "mh", row) else None
-        return {"teff": teff, "logg": gspspec_logg_calibrated(logg), "feh": mh, "source": "GSPSPEC"}
+        # DR4 publishes the CALIBRATED values (the collector sets gspspec_calibrated = 1): the DR3 polynomials below must not be applied a second time
+        done = _num(row, "gaia_dr3__gspspec_calibrated", "gspspec_calibrated") == 1
+        mh = (mh if done else gspspec_mh_calibrated(mh, logg)) if mh is not None and _gspspec_ok(flags, "mh", row) else None
+        return {"teff": teff, "logg": logg if done else gspspec_logg_calibrated(logg), "feh": mh, "source": "GSPSPEC"}
     return None
 
 
@@ -722,6 +724,18 @@ def star_luminosity_class(row):
 POPULATION_VT = (("THICK_DISC", 60.0, 150.0), ("HALO", 200.0, float("inf")))
 POP_LABEL = {"THICK_DISC": "thick-disc star", "HALO": "halo star"}
 RUWE_BINARY = 1.4  # Lindegren et al. (2018); Belokurov et al. (2020)
+# Per Gaia release (Preprocess/gaia_assumptions.py is the table; a test pins this copy to it).  DR4 keeps ruwe "with the same name and nominal meaning" but
+# re-normalises it and names no threshold (ESA DR4 documentation): the DR4 value is the quantile of PREREG 7.2 candidate (b) (the RUWE that flags as many
+# G <= 18 sources as 1.4 does in DR3), chosen on the 36 ruwe_cal cones by the pre-registered rule (ADDENDUM 2b); it is calibrated, not validated.
+RUWE_BINARY_BY_RELEASE = {"DR3": 1.4, "DR4": 1.158488}
+
+
+def ruwe_binary_for(row):
+    """The RUWE threshold of the release this row's Gaia columns come from (no column: DR3).  An unknown release raises instead of inheriting DR3's number."""
+    rel = str(_text(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper()
+    if rel not in RUWE_BINARY_BY_RELEASE:
+        raise LookupError(f"no RUWE threshold for Gaia {rel}")
+    return RUWE_BINARY_BY_RELEASE[rel]
 
 
 def star_tags(row):
@@ -744,13 +758,29 @@ def star_tags(row):
     # For AGB stars a high RUWE "more likely reflects detector saturation,
     # stellar size, or convective photocentre shifts than binarity"
     # (Andriantsaralaza et al. 2022): no binary tag for them (2.17.0).
-    if ruwe is not None and ruwe > RUWE_BINARY and not agb_candidate(row):
+    ruwe_limit = ruwe_binary_for(row)
+    if ruwe is not None and ruwe > ruwe_limit and not agb_candidate(row):
         tags.append(
             _tag(
                 "ASTROMETRIC_BINARY",
                 "astrometric binary candidate",
                 "GAIA_RUWE",
-                f"RUWE = {ruwe:.2f} > 1.4 (unresolved companion; Belokurov+2020)",
+                f"RUWE = {ruwe:.2f} > {ruwe_limit:g} (unresolved companion; Belokurov+2020)",
+            )
+        )
+    # Gaia DR4 (3.0.0, PREREG_DR4_PAIRED A1.11; evaluation session decision 2026-12-04): a source whose astrometry was consolidated from a NON-SINGLE-STAR
+    # solution is a binary that Gaia itself published as one.  This is a catalogue fact, not a threshold: the DR4 data model (gaia_source.astrometry_origin,
+    # original text) lists "Non-single star astrometric solutions: nss_acceleration_astro, nss_two_body_orbit, nss_vim_fl, nss_multiple_orbits" as the
+    # origins that name the NSS table holding the solution, and says RUWE is null for most of them (so the RUWE tag above cannot see them: the two marks
+    # complement each other).  DR3 rows have no such column and are not touched (the release gate keeps even a stray column from tagging a DR3 row).
+    origin = _text(row, "gaia_dr3__astrometry_origin", "astrometry_origin")
+    if origin and str(origin).strip().lower().startswith("nss_") and str(_text(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper() == "DR4":
+        tags.append(
+            _tag(
+                "NSS_BINARY",
+                "binary (Gaia DR4 non-single-star solution)",
+                "GAIA_DR4_NSS",
+                f"gaia_source.astrometry_origin = {str(origin).strip()}: the astrometry comes from Gaia DR4's own non-single-star solution (catalogue lookup, no threshold)",
             )
         )
     # No tag from the Gaia DSC "binary" class (removed 2.17.0): its purity
@@ -1002,7 +1032,7 @@ def agb_candidate(row):
 def _good_parallax(row):
     p = _parallax(row)
     ruwe = _num(row, "gaia_dr3__ruwe", "ruwe")
-    if p is None or (ruwe is not None and ruwe >= RUWE_BINARY):
+    if p is None or (ruwe is not None and ruwe >= ruwe_binary_for(row)):
         return None
     return p[0]
 

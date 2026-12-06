@@ -40,8 +40,8 @@ sys.path.insert(0, str(HERE))
 import run_info as RI  # noqa: E402
 
 # Tools the static rule below calls readers because their source mentions a class column, but which read truth tables, reference tables or synthetic frames, NOT the output of an
-# earlier pipeline run: ``input_runs`` has nothing to say about them (2.65.0; numbered 2.65.2 on the work branch).
-NOT_RUN_READERS = frozenset({"measure_services", "paint_redraw"})
+# earlier pipeline run: ``input_runs`` has nothing to say about them (2.65.0; numbered 2.65.2 on the work branch; ``paint_cache`` 2.65.4: synthetic frames only).
+NOT_RUN_READERS = frozenset({"measure_services", "paint_redraw", "paint_cache"})
 CLASS_COLUMNS = re.compile(r"primary_class|secondary_class|p_qso|best_class|final_class")
 NON_DEFAULT = re.compile(r"fixed_same_nearest|fixed_sn|sns2|surveys2|litkeep|bundle_2_64|run_fixed|same_nearest")
 

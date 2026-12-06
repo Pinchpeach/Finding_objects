@@ -1,0 +1,22 @@
+{
+ "choice": {
+  "candidate": "D0",
+  "kind": "D",
+  "sigma_mu_mas_yr": 0.0,
+  "M_cal": 1.118,
+  "F_cal": 1.2579,
+  "tie_set": [
+   "D0",
+   "D10",
+   "P0",
+   "P10"
+  ]
+ },
+ "eligible": [
+  "D0",
+  "D10",
+  "P0",
+  "P10"
+ ],
+ "rule": "M_cal <= M_cal(anchor) + 0.05 pp and F_cal <= F_cal(anchor) - 1.0 pp; smallest F; tie within 0.1 pp: D before P, smaller sigma_mu"
+}

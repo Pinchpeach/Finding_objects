@@ -307,7 +307,7 @@ def test_a_tool_that_takes_run_folders_as_arguments_gets_them_recorded_without_a
 
 def test_every_tool_that_reads_earlier_runs_passes_its_inputs_to_the_writer():
     """Static: the readers found by ``run_info_reader_audit`` (they pass neither ``effective=`` nor ``env=`` and start no pipeline) call ``write_args`` (inputs = the path
-    arguments) or give ``write`` an input list; otherwise ``input_runs`` could never be filled.  ``measure_services`` and ``paint_redraw`` read truth tables and synthetic frames,
+    arguments) or give ``write`` an input list; otherwise ``input_runs`` could never be filled.  ``measure_services``, ``paint_redraw`` and ``paint_cache`` read truth tables and synthetic frames,
     not earlier runs (``NOT_RUN_READERS``)."""
     import ast
 

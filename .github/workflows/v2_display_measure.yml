@@ -7,10 +7,11 @@ name: v2 display (colour and spectrum) measurements
 #   M3 spectrum services SDSS / DESI (SPARCL) / LAMOST / Gaia XP (ARI)       (network)
 #   M4 position of the marked H-alpha line against the spectrum              (network: SDSS SAS)
 #   M3b Gaia XP on a NEW sample of 20 sources that have an XP spectrum (has_xp_sampled = 1; ADDENDUM 2, pass line 19/20)   (network: ARI TAP)
+#   P  paint cache of the sky map (PREREG_PAINT_CACHE_2026-12-01.md): glyph cache off against on, alternating, plus the earlier redraw table's frame (--comparable)   (offline)
 # The first run of these tools was made in the work-session container (results in results_container/); this workflow is the second, independent run
 # on another network and machine, for the review session to run once before merge.  What has to AGREE between the two runs: the success rates of
-# M3, the line-position share of M4, the Delta E verdicts R1-R2 of M1 and the colour closure of M0.  Latencies (M3) and the speed (M2) are only a
-# reference: they depend on the machine and the network.  Each tool writes http_gaps.csv: the smallest gap between two requests to one host (>= 3 s).
+# M3, the line-position share of M4, the Delta E verdicts R1-R2 of M1 and the colour closure of M0, and for P the PIXEL IDENTITY of the cached painting (R1: RGBA SHA-256 of every
+# glyph kind and of the widget, which must hold on the runner too).  Latencies (M3) and the speeds (M2, P) are only a reference: they depend on the machine and the network.  Each tool writes http_gaps.csv: the smallest gap between two requests to one host (>= 3 s).
 # No raw spectra are committed (the cache goes to the runner's temp folder).  Results go to the branch the workflow runs on (never main).
 # Manual only: dispatch by workflow id from the branch.
 on:
@@ -68,6 +69,10 @@ jobs:
         run: python v2/benchmark/display_colour/measure_services.py line-positions --out v2/benchmark/display_colour/results_actions/m4 --cache "$RUNNER_TEMP/spectra_cache_m4" --max-candidates 400 --target 100
       - name: "M3b Gaia XP, new has_xp_sampled sample (ADDENDUM 2, R4b: 19 of 20)"
         run: python v2/benchmark/display_colour/measure_services.py xp-sample --out v2/benchmark/display_colour/results_actions/m3b --cache "$RUNNER_TEMP/spectra_cache_m3b"
+      - name: "P paint cache: glyph cache off against on (offline; R1 pixel identity must hold here, the timings are a reference)"
+        run: python v2/benchmark/display_colour/paint_cache.py --out v2/benchmark/display_colour/results_actions/paint_cache
+      - name: "P paint cache --comparable: the frame of the earlier redraw table (a report outside the rules)"
+        run: python v2/benchmark/display_colour/paint_cache.py --comparable --out v2/benchmark/display_colour/results_actions/paint_cache_comparable
       - name: Commit the tables (no spectra)
         run: |
           set -e
@@ -78,5 +83,5 @@ jobs:
             echo "raw spectra or a cache inside the results folder: not committed"; exit 1
           fi
           git add v2/benchmark/display_colour/results_actions
-          git commit -m "display measurements (GitHub-hosted runner): M0 closure, M1 colour, M2 speed, M3 services, M4 line position; tables only" || echo "nothing to commit"
+          git commit -m "display measurements (GitHub-hosted runner): M0 closure, M1 colour, M2 speed, M3 services, M4 line position, P paint cache; tables only" || echo "nothing to commit"
           bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"

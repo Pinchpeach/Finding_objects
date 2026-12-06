@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "commit": "208e8f99747215311ff6431a07bf7dc845a65a1e",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/gaia_cache"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T07:26:57Z",
+  "finished_utc": "2026-12-01T07:34:52Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m1/per_object.csv",
+      "kind": "file",
+      "sha256": "1a52b5ec1cfc87375784a5c3d0c13478c7205b0f38b4d79bde07fca058952f6f",
+      "size": 50313
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/measure_gaia_colour.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/gaia_run",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/gaia_cache"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_GAIA_COLOUR: Gaia-only colour gated by C*, against the SDSS spectrum colour; saturated stars fetched, M1 stars paired",
+  "input_runs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m1/per_object.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/display_colour/results_container/m1/run_info.json",
+      "via": "folder of the file",
+      "sha256": "38ed75eb1eeb99aabb6f26801757a0a4d701ea1748d6b2b14705916fa3a67c48",
+      "commit": "2712b20a72a155b91294f2651f253b8ee3a13afe",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/display_cache_m1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "population_sha256": "9ecca56ea41ae2935859f4b9061063a37eb6f04acd2d10840d446c2b0eb0786b",
+    "http_requests": 142,
+    "gaps_below_3s": 0
+  }
+}

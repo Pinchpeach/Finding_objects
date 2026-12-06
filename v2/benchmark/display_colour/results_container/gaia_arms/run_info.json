@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "commit": "07b94ad641ebf8e7396b1ec7409322c85157facd",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/arms_cache"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T08:06:33Z",
+  "finished_utc": "2026-12-01T08:13:00Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/measure_gaia_arms.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/arms_run",
+    "--cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/arms_cache"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_GAIA_ARMS: three arms for the Gaia colour of Legacy-Surveys-saturated stars on the independent sdss_sky sample, against the SDSS spectrum colour",
+  "input_runs": [],
+  "extra": {
+    "population_sha256": "dc52578dd0e61a8a1bff983a82ea6bc210627886ed1d9c96f4f0529c143cbda8",
+    "http_requests": 117,
+    "gaps_below_3s": 0
+  }
+}

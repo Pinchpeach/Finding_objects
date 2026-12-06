@@ -1,0 +1,7 @@
+criterion,status,value,threshold
+1 accuracy non-inferiority,pass,"diff -0.003 pp, 95% [-0.020, +0.013]; cal -0.009, test +0.003; fixed 10 broken 12 McNemar p 0.83181 | CAVEAT, the control (stored DR3 vs same-day DR3) exceeds half of the pair in: test",CI lower >= -0.1 pp; groups >= -0.5 pp; no significant excess of broken
+2 high-confidence purity,pass,84% lower bound 0.9821; count ratio 0.9997,>= 0.98; ratio >= 0.95
+3 A/B subset (phase 2),pending,not measured,accuracy >= -0.2 pp; QSO recall >= -1.0 pp
+4 decisive-motion false triggers,fail,"DR3 0, DR4 2",DR4 <= DR3
+5 detailed axes,fail,"over 5%: physical:ALL 12.8%, extragalactic:QSO 15.7%; NOT JUDGED (fewer than 30 DR3 labels) but lost at least one: physical:ULTRACOOL_DWARF 1/1, physical:WD 4/4, variability:ALL 11/13, variability:ECLIPSING 2/2, variability:PULSATING 3/3, variability:ROTATIONAL 6/7 | NSS mark (new in DR4, counted as '새로 생김' not as a loss): 47 rows gain it; labels that appear: physical_class 1, variability_class 4; labels it replaced or removed: 62",each judged axis loses <= 5% of its DR3 labels
+6 collection time,fail,seconds ratio median 1.789 (DR4 + C* UDF product; DR4 base alone 1.626); requests ratio median 1.167; regions 29 (skipped 0),<= 1.2

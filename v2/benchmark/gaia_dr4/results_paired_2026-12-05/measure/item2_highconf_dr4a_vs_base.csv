@@ -1,0 +1,7 @@
+split,truth_reading,n_truth_r_gt_22_galaxy,hc_b,purity_b,purity_b_lower84,completeness_b,hc_a,purity_a,purity_a_lower84,completeness_a,released,released_TYPE1,released_TYPE2,released_GALAXY,released_STAR
+cal,cosmos2020,23797,23554,0.9823,0.9814,0.9723,23547,0.9825,0.9816,0.9721,8,0,0,4,4
+cal,extended,24134,23927,0.9795,0.9786,0.9711,23920,0.9797,0.9788,0.971,8,0,0,4,4
+test,cosmos2020,21347,21157,0.9828,0.9819,0.9741,21151,0.983,0.9821,0.974,7,0,0,4,3
+test,extended,21667,21492,0.981,0.98,0.973,21486,0.9811,0.9802,0.9729,7,0,0,4,3
+all,cosmos2020,45144,44711,0.9826,0.9819,0.9731,44698,0.9827,0.9821,0.973,15,0,0,8,7
+all,extended,45801,45419,0.9802,0.9795,0.972,45406,0.9804,0.9797,0.9719,15,0,0,8,7

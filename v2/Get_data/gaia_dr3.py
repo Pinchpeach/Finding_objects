@@ -13,6 +13,7 @@ three VizieR queries of the copy run side by side.
 """
 
 from __future__ import annotations
+import re
 import time
 from pathlib import Path
 import pandas as pd
@@ -172,8 +173,18 @@ def _tap(query: str, retries: int = 4, deadline: float | None = None) -> pd.Data
 
 
 def _merge_optional(
-    base: pd.DataFrame, table: str, columns: list[str], status_name: str, deadline: float | None = None
+    base: pd.DataFrame,
+    table: str,
+    columns: list[str],
+    status_name: str,
+    deadline: float | None = None,
+    renames: dict | None = None,
+    where: str | None = None,
 ) -> pd.DataFrame:
+    """Merge an optional archive table by ``source_id``.  ``renames``: archive column -> collector column (``SELECT a AS b``); ``where``: an extra condition (DR4 only; DR3 passes neither,
+    so its query is the one it always was).  A status column that several products share keeps the first non-ok status (DR4 delivers the ``ap_*`` columns from four tables)."""
+    renames = renames or {}
+    out_cols = [renames.get(c, c) for c in columns]
     if base.empty:
         base[status_name] = pd.Series(dtype="string")
         return base
@@ -189,7 +200,7 @@ def _merge_optional(
         # shared deadline.
         for start in range(0, len(ids), OPTIONAL_CHUNK):
             chunk = ids[start : start + OPTIONAL_CHUNK]
-            select = "source_id," + ",".join(columns)
+            select = "source_id," + ",".join(f"{c} AS {renames[c]}" if c in renames else c for c in columns)
             # One shared deadline for all optional tables, so a slow archive
             # cannot push the base astrometry past the controller budget.
             left = (
@@ -197,7 +208,8 @@ def _merge_optional(
             )
             if left <= 0:
                 raise TimeoutError("optional Gaia tables: shared deadline passed")
-            pieces.append(_bounded(_tap, left, f"SELECT {select} FROM {table} WHERE source_id IN ({','.join(chunk)})"))
+            cond = f" AND {where}" if where else ""
+            pieces.append(_bounded(_tap, left, f"SELECT {select} FROM {table} WHERE source_id IN ({','.join(chunk)}){cond}"))
         opt = pd.concat(pieces, ignore_index=True, sort=False) if pieces else pd.DataFrame()
         if not opt.empty:
             opt["source_id"] = pd.to_numeric(opt["source_id"], errors="coerce").astype("Int64")
@@ -206,9 +218,11 @@ def _merge_optional(
         status = "ok"
     except Exception as exc:
         status = "error:" + type(exc).__name__
-    for col in columns:
+    for col in out_cols:
         if col not in base.columns:
             base[col] = pd.NA
+    if status_name in base.columns and len(base) and str(base[status_name].iloc[0]) not in ("ok", "nan", "<NA>"):
+        status = str(base[status_name].iloc[0])  # an earlier product of the same status column failed: keep that
     base[status_name] = status
     return base
 
@@ -420,6 +434,82 @@ def _gspspec_quality(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _check_epoch(rel, df: pd.DataFrame) -> None:
+    """The archive's per-row ``ref_epoch`` must equal the release constant (DR4: J2017.5, ESA DR4 content page).  A release whose rows carry another epoch is refused, so a wrong
+    constant cannot silently shift every propagated position by pm x dt; the caller falls back to the DR3 copy, labelled DR3.  DR3 does not read the column (query unchanged)."""
+    if rel.name == "DR3" or "ref_epoch" not in df.columns or df.empty:
+        return
+    ep = pd.to_numeric(df["ref_epoch"], errors="coerce").dropna()
+    if len(ep) and not ((ep - rel.ref_epoch).abs() < 1e-6).all():
+        raise ArchiveDown(f"Gaia {rel.name}: the archive's ref_epoch {sorted(set(ep.round(4)))[:3]} differs from the release constant {rel.ref_epoch}")
+
+
+def _leading_int(v):
+    """DR4 ``flags_espels_classlabel`` is a text column: its leading integer (0 best ... 4 worst, ESA DR4 documentation Apsis ESP-ELS), else missing."""
+    m = re.match(r"\s*(\d+)", str(v)) if v is not None and str(v) not in ("", "nan", "<NA>", "None") else None
+    return int(m.group(1)) if m else pd.NA
+
+
+def _dr4_finish(df: pd.DataFrame) -> pd.DataFrame:
+    """What DR4 rows get so that everything downstream still finds the DR3 names (LITERATURE_GAIA_DR4_2026-12-03.md section 9; nothing is invented, absent is missing):
+    * ``bp_g`` / ``g_rp`` are computed from the mean magnitudes (DR3 stored the same differences; DR4 keeps them only in ``all_source_photometry``);
+    * ``phot_bp_rp_excess_factor`` does not exist in DR4: missing; C* arrives as ``phot_bp_rp_excess_factor_corr`` (the archive UDF, product ``cstar``, ADDENDUM 2 path (a)) and is read from there;
+    * the DSC white-dwarf and binary-star probabilities do not exist (DR4 has three classes): missing;
+    * GSP-Spec: the archive columns are the CALIBRATED values (``gspspec_calibrated`` = 1: the DR3 polynomials of ``Classifier.subclass`` must not be applied again) and the DR4
+      flag layout (documentation Table 16.14) has not been read, so ``gspspec_*_ok`` = 0: the parameters are kept but not used until that table is implemented;
+    * ``classlabel_espels_flag`` is the leading integer of the text flag;
+    * the archive magnitudes are brought to the official passband system v3.5 (``DR4_PASSBAND_OFFSETS``: G +0.0036, BP +0.0060, bp_rp +0.0060 mag; ESA documentation, source in
+      ``gaia_release``); ``gaia_mag_system`` says so, and a table that already carries it is not shifted a second time."""
+    if "gaia_mag_system" not in df.columns:
+        for col, off in RELEASES["DR4"].passband_offsets:
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors="coerce") + off
+        df["gaia_mag_system"] = "DR4 passbands v3.5 (archive v3.4 + 0.0036 G, + 0.0060 BP)"
+    for col, a, b in (("bp_g", "phot_bp_mean_mag", "phot_g_mean_mag"), ("g_rp", "phot_g_mean_mag", "phot_rp_mean_mag")):
+        df[col] = pd.to_numeric(df[a], errors="coerce") - pd.to_numeric(df[b], errors="coerce")
+    for col in ("phot_bp_rp_excess_factor", "classprob_dsc_combmod_whitedwarf", "classprob_dsc_combmod_binarystar"):
+        df[col] = pd.NA
+    df["gspspec_calibrated"] = 1
+    for par in GSPSPEC_FLAG_POS:
+        df[f"gspspec_{par}_ok"] = pd.array([0] * len(df), dtype="Int64")
+    if "flags_gspspec" in df:
+        df["flags_gspspec"] = df["flags_gspspec"].astype("string")
+    if "classlabel_espels_flag" in df:
+        df["classlabel_espels_flag"] = df["classlabel_espels_flag"].map(_leading_int).astype("Int64")
+    return df
+
+
+def _merge_products(df: pd.DataFrame, rel, deadline: float) -> pd.DataFrame:
+    """The optional products of the release's map, in its order, merged by source_id."""
+    for key, prod in rel.products.items():
+        if key != "source":
+            extra = {}  # DR3 products have neither: its call (and so its query) is the one it always was
+            if prod.rename:
+                extra["renames"] = dict(prod.rename)
+            if prod.where:
+                extra["where"] = prod.where
+            df = _merge_optional(df, _table(rel, prod.table), list(prod.columns), prod.status_column, deadline, **extra)
+    return df
+
+
+def _label_rows(df: pd.DataFrame, used, radius_arcmin: float) -> pd.DataFrame:
+    """The collector's own columns of every Gaia row set: catalogue slot, identifiers, the release it really holds, its epoch."""
+    df.insert(0, "catalog", CATALOG)
+    sid = pd.to_numeric(df["source_id"], errors="coerce").astype("Int64").astype("string")
+    df.insert(1, "catalog_object_id", sid)
+    df.insert(
+        2,
+        "object_name",
+        df.get("designation", pd.Series(used.designation_prefix + " " + sid, index=df.index)).astype("string"),
+    )
+    df["query_radius_arcmin"] = float(radius_arcmin)
+    df["gaia_release"] = used.name
+    df["ref_epoch"] = used.ref_epoch
+    df["entity_kind"] = "persistent_source"
+    df["psf_fwhm_arcsec"] = 0.18
+    return df
+
+
 def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
     rel = _release()
     used = rel
@@ -436,13 +526,10 @@ def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
         )
         df = _bounded(_tap, BASE_TAP_BUDGET_S, q)
         df["gaia_base_query_status"] = "tap"
+        _check_epoch(rel, df)
         if not df.empty:
             opt_deadline = time.monotonic() + OPTIONAL_TOTAL_BUDGET_S
-            for key, prod in rel.products.items():
-                if key != "source":  # the optional products, in the release's order, merged by source_id
-                    df = _merge_optional(
-                        df, _table(rel, prod.table), list(prod.columns), prod.status_column, opt_deadline
-                    )
+            df = _merge_products(df, rel, opt_deadline)
             if rel.name == "DR3":  # the classifier was trained on (E)DR3 solutions
                 df = _merge_fidelity(df, opt_deadline)
     except Exception as exc:
@@ -462,20 +549,8 @@ def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
         return pd.DataFrame(
             columns=BASE + SOURCE[2:] + AP + SPEC_AP + ["best_class_name", "best_class_score"] + VAR_SUMMARY
         )
-    df.insert(0, "catalog", CATALOG)
-    sid = pd.to_numeric(df["source_id"], errors="coerce").astype("Int64").astype("string")
-    df.insert(1, "catalog_object_id", sid)
-    df.insert(
-        2,
-        "object_name",
-        df.get("designation", pd.Series(used.designation_prefix + " " + sid, index=df.index)).astype("string"),
-    )
-    df["query_radius_arcmin"] = float(radius_arcmin)
-    df["gaia_release"] = used.name
-    df["ref_epoch"] = used.ref_epoch
-    df["entity_kind"] = "persistent_source"
-    df["psf_fwhm_arcsec"] = 0.18
-    df = _gspspec_quality(df)
+    df = _label_rows(df, used, radius_arcmin)
+    df = _dr4_finish(df) if used.name == "DR4" else _gspspec_quality(df)
     # Native RA/Dec errors are mas; Stage-1 performs the conversion.
     # Ordered by source_id (2.56.0): the sync and async endpoints return the
     # same rows in different orders, and the output must not depend on which answered.

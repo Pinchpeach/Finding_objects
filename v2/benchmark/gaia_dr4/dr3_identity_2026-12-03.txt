@@ -1,0 +1,25 @@
+DR3 output identity of the DR4 work (3.0.0), 2026-12-03, run in the work session's cloud container.
+
+Same stored raw data (v2/rawdata: the NGC 4522 / (188.4155, 9.1751) field, 86 objects after association), V2_CACHE=0, `python v2/pipeline.py --raw-dir v2/rawdata --work DIR --workers 2`.
+  before : commit 06c52d3  (DR4 collection layer only; the classification side as in 2.66.0)
+  after  : the working tree of the DR4 classification commit (gaia_assumptions DR4 entry, Stage 3/4 parallax shift, subclass RUWE table and GSP-Spec guard)
+Every cell of the nine result tables compared as text (keep_default_na=False, dtype=str):
+  classified_objects.csv (86 x 1519)   0 different cells
+  classifier_input.csv   (86 x 1444)   0
+  evidence.csv           (86 x 1411)   0
+  features.csv           (86 x 1408)   0
+  integrated_objects.csv (86 x 1349)   0
+  likelihood_vectors.csv (86 x 1444)   0
+  literature_only_entries.csv (0 x 28) 0
+  objects_summary.csv    (7 x 28)      0
+  source_association.csv (142 x 46)    0
+pipeline_summary.csv (wall times) is not compared.  Default release stays DR3 (V2_GAIA_RELEASE unset): DR3 output is byte-identical in content.
+This is a single stored region; the test suite (tests/test_gaia_release_table.py, test_gaia_dr4.py) pins the DR3 queries, column lists and constants.
+
+Second run, after the evaluation session's decisions of 2026-12-03 (null-bias rule +0.046 mas, passband v3.5 offsets, DSC prior per release, collector helpers `_merge_products` / `_label_rows`, the pair collector extras):
+  before : commit 634a676 (checked out as a separate worktree)
+  after  : the working tree of that change
+Same stored raw data (v2/rawdata, 86 objects), V2_CACHE=0, `python v2/pipeline.py --raw-dir v2/rawdata --work DIR --workers 2`, nine result tables compared as text:
+  classified_objects 86x1519, classifier_input 86x1444, evidence 86x1411, features 86x1408, integrated_objects 86x1349, likelihood_vectors 86x1444,
+  literature_only_entries 0x28, objects_summary 7x28, source_association 142x46   ->   0 different cells in every table.
+DR3 output stays byte-identical in content.  (The passband offsets and the null-bias rule exist only on the DR4 path; the DSC prior of DR3 is the same three numbers as before.)

@@ -1,0 +1,137 @@
+name: v2 output-position study (fresh COSMOS2020 discs for the faint side, collect blind + truth, store on validation-data)
+
+# Task "퍼" (2026-12-01): the faint side of the output-position study needs a confirmation that is not the 26 deep COSMOS fields (they chose the Pan-STARRS1 floor of the old rule).  No 6' field fits between
+# them, so this takes 15 discs of radius 3' in the gaps (benchmark/object_position/select_cosmos_gaps.py: inside the hull of the 26 centres, >= 9.2' from every old centre, >= 6.2' from each other, taken
+# in the order of sha256(salt + position); list benchmark/object_position/fields_cosmos_gaps.csv, SHA-256 locked below, in the tests and in PREREG_BEST_POSITION_2026-12-01.md).
+# This workflow only COLLECTS: the raw catalogues of every disc (blind list: no spectroscopic or literature collector) and the COSMOS2020 Classic rows of disc + 0.35' (the truth), kept on
+# validation-data as raw_archive/cosmos_gaps/<run id>/, never on main.  Nothing is measured here; the raw files are not opened before the rules of the study are pre-registered.
+#
+# Guard: the list must be the locked one.  The Gaia source of every disc (tap = ESA archive, vizier_fallback = VizieR copy) is recorded in collection_state.json; with require_gaia_tap
+# a disc whose Gaia rows are the VizieR copy's fails.  The COSMOS2020 rows come from VizieR (the mirrors of independent_truth_field.py).
+# Manual only.  Run it from the branch that holds this file; it commits to validation-data.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "space-separated disc names (default: all 15)"
+        default: ""
+      require_gaia_tap:
+        description: "fail a cone whose Gaia rows are the VizieR copy's (use when the ESA archive is back)"
+        type: boolean
+        default: false
+      note:
+        description: "free text for the commit message"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-object-position-cosmos-gaps
+  cancel-in-progress: false
+
+env:
+  # upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  LOCK_SHA256: de1d9a485f95300966cdca5e30da58ec9324e1b7ed675d461cacaabef2d43aae
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas
+      - name: The disc list is the locked one
+        run: |
+          echo "$LOCK_SHA256  v2/benchmark/object_position/fields_cosmos_gaps.csv" | sha256sum -c - || { echo "the disc list differs from the locked one"; exit 1; }
+      - id: p
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python - <<'PY'
+          import json, os
+          import pandas as pd
+          names = list(pd.read_csv("v2/benchmark/object_position/fields_cosmos_gaps.csv").name)
+          only = os.environ.get("ONLY", "").split()
+          if only:
+              unknown = [n for n in only if n not in names]
+              assert not unknown, f"not in the list: {unknown}"
+              names = [n for n in names if n in only]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\n")
+          print(len(names), "discs")
+          PY
+
+  disc:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        name: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Collect blind, raw catalogues and the COSMOS2020 truth
+        env:
+          REQUIRE_TAP: ${{ github.event.inputs.require_gaia_tap }}
+        run: |
+          d=$((RANDOM % 90)); echo "start delay $d s"; sleep $d
+          flag=""; [ "$REQUIRE_TAP" = "true" ] && flag="--require-gaia-tap"
+          python -u v2/benchmark/object_position/collect_cones.py --list v2/benchmark/object_position/fields_cosmos_gaps.csv \
+            --names ${{ matrix.name }} --out /tmp/discs $flag --cosmos-truth
+      - name: Pack
+        run: |
+          mkdir -p out && tar -C /tmp/discs/${{ matrix.name }} -czf out/${{ matrix.name }}.tar.gz .
+          cp /tmp/discs/collection_state.json out/${{ matrix.name }}.collection_state.json
+          cp /tmp/discs/run_info.json out/${{ matrix.name }}.run_info.json
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disc-${{ matrix.name }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  store:
+    needs: disc
+    if: ${{ !cancelled() && needs.disc.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/download-artifact@v4
+        with: {pattern: disc-*, path: /tmp/discs, merge-multiple: true}
+      - name: Commit to validation-data
+        working-directory: data
+        run: |
+          d=raw_archive/cosmos_gaps/${{ github.run_id }}
+          mkdir -p $d && cp /tmp/discs/* $d/
+          cp ../code/v2/benchmark/object_position/fields_cosmos_gaps.csv $d/
+          (cd $d && sha256sum *.tar.gz fields_cosmos_gaps.csv > SHA256SUMS)
+          python3 - <<'PY' > $d/GAIA_SOURCE.txt
+          import collections, glob, json
+          c = collections.Counter()
+          for f in glob.glob("/tmp/discs/*.collection_state.json"):
+              for r in json.load(open(f)):
+                  c[r["gaia_source"]] += 1
+          print(dict(c))
+          PY
+          ls -la $d | head -20; cat $d/GAIA_SOURCE.txt
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add $d && git commit -qm "output-position study: raw catalogues and COSMOS2020 truth of the fresh COSMOS2020 discs ${{ github.run_id }} ${{ github.event.inputs.note }}"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data

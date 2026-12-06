@@ -2,12 +2,16 @@
 
 Method (``LITERATURE_DISPLAY.md`` has the sources and the alternatives that were dropped):
 
-1. Photometry: Legacy Surveys DR10 (g r i z) first, then Pan-STARRS1 (g r i z y), then SDSS (u g r i z), then Gaia (BP G RP); the first system that has BOTH
-   the blue and the red band (g, r; BP, RP for Gaia) at S/N >= 5 and is not saturated.  A source saturated in Legacy Surveys (MASKBITS SATUR_G / R / Z / I)
-   falls back to Gaia, as Pan-STARRS1 saturates at about the same brightness.  SDSS u is added as the blue end when it has S/N >= 5.  No such pair: no colour.
-   LIMIT (2026-12-01): the Gaia S/N needs the flux columns, which the results do not always have.  They are in the results when Gaia came from the ESA archive (all 99
-   committed reference tables) and NOT when the VizieR copy supplied Gaia (the collector's mapping carries magnitudes only; the stored Gaia raw tables of the real-use
-   regions are of that kind): there the Gaia fallback never applies, and a star saturated in Legacy Surveys that has no other usable system gets no colour (hollow glyph).
+1. Photometry: Legacy Surveys DR10 (g r i z) first, then Pan-STARRS1 (g r i z y), then SDSS (u g r i z); the first system that has BOTH the blue and the red band (g, r) at S/N >= 5 and is not
+   saturated.  A source saturated in Legacy Surveys (MASKBITS SATUR_G / R / Z / I) is saturated in Pan-STARRS1 and SDSS at about the same brightness: no colour.  SDSS u is added as the blue end when it has
+   S/N >= 5.  No such pair: no colour (hollow glyph).
+   DECISION 1 (2026-12-01, PREREG_GAIA_ARMS, results_container/gaia_arms): a star saturated in Legacy Surveys gets NO Gaia colour.  On 100 independent saturated stars of the sdss_sky benchmark the Gaia
+   colour was Delta E median 8.2 / p90 12.7 with the flux rule and 7.7 / 12.2 with |C*| < 3 sigma added, against the lines median <= 5 and p90 <= 10.
+   DECISION 2 (2026-12-01, PREREG_GAIA_NONSAT, results_container/gaia_nonsat): Gaia is used for NO colour at all (``GAIA_FALLBACK = False``).  The stars that only Gaia could colour (nothing else gives them a
+   colour, not saturated) were measured on 56 SDSS-spectrum stars of sdss_sky and set B: Delta E median 15.1 / p90 42.9 against the same lines (the rule of the review session: otherwise Gaia is switched off
+   everywhere).  Two limits: the sample is a proxy (the benchmarks have no SDSS photometry, so stars that the real app would paint from SDSS are in it; 24 % G < 14, 68 % K/M/L, while the 280 Gaia-painted objects of
+   the reference tables have G median 18.8), and the failure is not confined to ultracool dwarfs (BP-RP 1-2: median 16.2).  ``GAIA_FALLBACK = True`` brings the Gaia colour back (one line); the Gaia code below
+   (flux-S/N rule, C* gate, ``GAIA_FOR_SATURATED``) is kept for that.
 2. AB magnitude -> f_nu -> f_lambda = f_nu c / lambda_pivot^2 at the filter's pivot wavelength (SVO Filter Profile Service; Gaia: Riello et al. 2021 table 3).
 3. log f_lambda is carried between the bands by a monotone cubic (PCHIP; piecewise linear is an option) and extrapolated linearly (end segments) to 380-780 nm.  An object without u is
    flagged ``blue_extrapolated`` (the slope of its bluest two bands is continued to 380 nm).
@@ -41,6 +45,19 @@ GAIA_AB_OFFSET = {"g": 25.8010 - 25.6874, "bp": 25.3540 - 25.3385, "rp": 25.1040
 LS_SATUR_BIT = {"g": 2, "r": 3, "z": 4, "i": 14}
 MIN_SNR = 5.0
 MAG_RANGE = (5.0, 35.0)
+
+# Gaia bands of a row WITHOUT flux columns (the VizieR copy of Gaia carries magnitudes only; ``LITERATURE_GAIA_COLOUR_2026-12-01.md``): the S/N of the flux cannot be formed, so
+# the bands of such a row are valid when the corrected BP/RP flux excess is consistent, |C*| < N sigma_C*(G) (Riello et al. 2021, A&A 649, A3: eq. 6, table 2, eq. 18, sect. 9.4),
+# for G > 4 and -1 <= G_BP - G_RP <= 7 (the range of table 2).  C* cannot say which band is wrong, so the three bands are valid or invalid together.  Rows WITH flux columns keep the
+# S/N rule (unchanged).  "off": a row without flux columns has no Gaia colour (the behaviour of 2.65.0).
+# NOT ADOPTED (2026-12-01, PREREG_GAIA_COLOUR + ADDENDUM 1, results_container/gaia_colour): on 117 saturated stars of the first sample the Gaia-only colour was Delta E 4.94 median but p90 10.16 (line <= 10);
+# the independent sample of PREREG_GAIA_ARMS (results_container/gaia_arms) showed that first sample was too kind (25 % hot stars): with |C*| < 3 sigma on every row (arm B) median 7.7, p90 12.2.
+# The gate does remove bad colours (the stars it rejects: median Delta E 23.8 against 4.92), it does not make the Gaia colour good enough.
+GAIA_CSTAR_GATE = "off"  # "off" / "cstar3" / "cstar5" (rows WITHOUT flux columns) / "cstar3all" (additionally the rows WITH flux columns must pass |C*| < 3 sigma: arm B of the Gaia-handling measurement)
+GAIA_FALLBACK = False  # False (the adopted default, 2026-12-01, PREREG_GAIA_NONSAT): Gaia is never used for a colour.  True: the Gaia (BP, RP) colour of a star nothing else covers (see DECISION 2)
+GAIA_FOR_SATURATED = False  # False (the adopted default, 2026-12-01, PREREG_GAIA_ARMS): a star saturated in Legacy Surveys g or r gets NO Gaia colour; only matters while GAIA_FALLBACK is True
+CSTAR_COLOUR_RANGE = (-1.0, 7.0)
+CSTAR_MIN_G = 4.0
 # the first / second band that must be present: (blue, red)
 PAIR = {"ls": ("g", "r"), "ps1": ("g", "r"), "sdss": ("g", "r"), "gaia": ("bp", "rp")}
 PRIORITY = ("ls", "ps1", "sdss", "gaia")
@@ -218,6 +235,31 @@ def _to_float(series):
     return pd.to_numeric(series, errors="coerce").to_numpy(float)
 
 
+def corrected_excess_factor(c, bp_rp):
+    """Riello et al. 2021 eq. 6 / table 2, vectorised: C* = C - f(G_BP - G_RP); NaN outside -1 <= G_BP - G_RP <= 7 (the range of the fit).  Same numbers as
+    ``Classifier/branches/star.py`` (a test compares them)."""
+    c, x = np.asarray(c, float), np.asarray(bp_rp, float)
+    with np.errstate(invalid="ignore"):
+        f = np.where(x < 0.5, 1.154360 + 0.033772 * x + 0.032277 * x * x,
+                     np.where(x < 4.0, 1.162004 + 0.011464 * x + 0.049255 * x * x - 0.005879 * x**3, 1.057572 + 0.140537 * x))  # fmt: skip
+        inside = (x >= CSTAR_COLOUR_RANGE[0]) & (x <= CSTAR_COLOUR_RANGE[1])
+    return np.where(inside, c - f, np.nan)
+
+
+def sigma_corrected_excess(g):
+    """Riello et al. 2021 eq. 18: the 1-sigma scatter of C* of well-behaved isolated sources, as a function of G."""
+    g = np.asarray(g, float)
+    with np.errstate(invalid="ignore", over="ignore"):
+        return 0.0059898 + 8.817481e-12 * g**7.618399
+
+
+def cstar_consistent(c, bp_rp, g, n_sigma: float) -> np.ndarray:
+    """|C*| < n_sigma * sigma(G) for G > ``CSTAR_MIN_G`` and a colour inside the range of table 2; False where any input is missing."""
+    cs, sg = corrected_excess_factor(c, bp_rp), sigma_corrected_excess(g)
+    with np.errstate(invalid="ignore"):
+        return np.isfinite(cs) & np.isfinite(sg) & (np.asarray(g, float) > CSTAR_MIN_G) & (np.abs(cs) < n_sigma * sg)
+
+
 def _valid_mag(m, snr):
     with np.errstate(invalid="ignore"):
         return np.isfinite(m) & (m > MAG_RANGE[0]) & (m < MAG_RANGE[1]) & np.isfinite(snr) & (snr >= MIN_SNR)
@@ -273,13 +315,30 @@ def _gaia_block(df):
     names = ("bp", "g", "rp")
     n = len(df)
     mag, val = np.full((n, 3), np.nan), np.zeros((n, 3), bool)
+    vega = np.full((n, 3), np.nan)
+    has_flux = np.ones(n, bool)  # every band of the row has a flux and a flux error: the S/N rule applies
     for k, b in enumerate(names):
         m = _num(df, f"std_mag_gaia__{b}", f"phot_{b}_mean_mag", f"gaia_dr3__phot_{b}_mean_mag")
         f = _num(df, f"phot_{b}_mean_flux", f"gaia_dr3__phot_{b}_mean_flux")
         fe = _num(df, f"phot_{b}_mean_flux_error", f"gaia_dr3__phot_{b}_mean_flux_error")
         with np.errstate(divide="ignore", invalid="ignore"):
             snr = np.where(fe > 0, f / fe, np.nan)
+        vega[:, k] = m
+        has_flux &= np.isfinite(f) & (fe > 0)
         mag[:, k], val[:, k] = m + GAIA_AB_OFFSET[b], _valid_mag(m, snr)
+    if GAIA_CSTAR_GATE != "off":  # the rows without flux columns: the C* gate instead of an S/N (rows with flux are left exactly as they were)
+        c = _num(df, "phot_bp_rp_excess_factor", "gaia_dr3__phot_bp_rp_excess_factor")
+        col = _num(df, "bp_rp", "gaia_dr3__bp_rp")
+        col = np.where(np.isfinite(col), col, vega[:, 0] - vega[:, 2])
+        ok = cstar_consistent(c, col, vega[:, 1], 5.0 if GAIA_CSTAR_GATE == "cstar5" else 3.0)
+        mags_ok = np.ones(n, bool)
+        for k in range(3):
+            mags_ok &= _valid_mag(vega[:, k], np.full(n, 1e9))  # no S/N here: only 'finite and in MAG_RANGE' (_valid_mag wants a finite S/N)
+        val = np.where((~has_flux & ok & mags_ok)[:, None], True, val)
+        if GAIA_CSTAR_GATE == "cstar3all":  # rows WITH flux columns: the S/N rule AND the C* criterion (a row without the excess factor is dropped too)
+            val = np.where((has_flux & ~ok)[:, None], False, val)
+    if not GAIA_FALLBACK:
+        val = np.zeros_like(val)
     return names, mag, val
 
 
@@ -418,7 +477,9 @@ def apparent_colours(df, mode: str = "eye", extinction_corrected: bool = False) 
                 continue
             have &= val[:, names.index("z")]
         if s != "gaia":
-            have &= ~bright  # a source saturated in Legacy Surveys g or r is saturated in Pan-STARRS1 and SDSS too: Gaia only
+            have &= ~bright  # a source saturated in Legacy Surveys g or r is saturated in Pan-STARRS1 and SDSS too: Gaia only ...
+        elif not GAIA_FOR_SATURATED:
+            have &= ~bright  # ... and the Gaia colour of such a star is not good enough (Delta E median 8, p90 12 on 100 saturated stars): hollow instead
         chosen = np.where((chosen < 0) & have, k, chosen)
     ok = chosen >= 0
     rgb = np.full((n, 3), 128, np.uint8)
