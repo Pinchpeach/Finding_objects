@@ -98,9 +98,12 @@ def test_the_sensitivity_row_is_report_only_and_says_whether_the_interval_holds_
     assert nan["ci_contains_1"] is False and nan["report_only"] is True
 
 
-def _density_inputs(tmp_path, monkeypatch):
-    """A synthetic D3 pair folder where rho = number of rows (``local_density_s2`` is replaced), so that every ratio is set by hand: ratio = rows4 / rows3."""
+def _density_inputs(tmp_path, monkeypatch, dups=None, dups3=None):
+    """A synthetic D3 pair folder where rho = number of rows (``local_density_s2`` is replaced), so that every ratio is set by hand: ratio = rows4 / rows3.
+    Sources sit 3.6 arcsec apart along RA (no close pair); ``dups`` / ``dups3`` map a region to the base rows that get a partner 50 mas away (a larger ``source_id``) in the DR4 / DR3 table, so the
+    number of pairs and S2 without them (rows - pairs) are set by hand too."""
     monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    dups, dups3 = dups or {}, dups3 or {}
     spec = [  # name, ra, dec, rows3, rows4, criterion3
         ("des_1", 190.0, 40.0, 100, 110, False), ("des_2", 191.0, 40.0, 100, 120, False), ("des_3", 192.0, 40.0, 100, 100, False),
         ("des_4", 193.0, 40.0, 200, 210, False), ("des_5", 194.0, 40.0, 50, 60, False),
@@ -108,15 +111,25 @@ def _density_inputs(tmp_path, monkeypatch):
         ("gc_c", 197.0, 40.0, 100, 500, True), ("des_c3", 198.0, 40.0, 100, 150, True),          # criterion-3 fields: p130 only
         ("gc_out", 266.4, -28.9, 100, 1200, False),                                               # |b| < 30: outside both
         ("lmc_x", 199.0, 40.0, 100, 700, False),                                                  # Magellanic: outside both
+        ("sgp_wrap", 0.0, 40.0, 100, 110, False),                                                 # |b| < 30 (outside both); its cone crosses RA = 0 / 360
         ("gc_nofile", 200.0, 40.0, 0, 0, False)]
     pair = tmp_path / "d3"
     for name, ra, dec, n3, n4, _ in spec:
         if name == "gc_nofile":
             continue
-        for rel, n in (("dr3", n3), ("dr4", n4)):
+        for rel, n, dd in (("dr3", n3, dups3.get(name, [])), ("dr4", n4, dups.get(name, []))):
+            nb = n - len(dd)
+            k = np.arange(nb)
+            ras = (ra + 0.001 * (k - nb // 2)) % 360.0
+            decs = np.full(nb, dec)
+            ids = 10_000 + k
+            if dd:  # a partner 50 mas to the west of each listed row, with a larger source_id
+                ras = np.concatenate([ras, (ras[dd] - 0.05 / 3600.0 / np.cos(np.radians(dec))) % 360.0])
+                decs = np.concatenate([decs, decs[dd]])
+                ids = np.concatenate([ids, 10_000_000 + np.asarray(dd)])
             d = pair / name / rel
             d.mkdir(parents=True)
-            pd.DataFrame({"ra": np.full(n, ra), "dec": np.full(n, dec), "phot_g_mean_mag": np.full(n, 15.0)}).to_csv(d / "gaia_dr3_ra1.csv", index=False)
+            pd.DataFrame({"source_id": ids, "ra": ras, "dec": decs, "phot_g_mean_mag": np.full(n, 15.0)}).to_csv(d / "gaia_dr3_ra1.csv", index=False)
     regions = pd.DataFrame([{"name": n, "ra": ra, "dec": dec, "r": 6.0} for n, ra, dec, *_ in spec])
     stored = pd.DataFrame([{"name": n, "r_arcmin": 6.0, "gaia_dr3_rows_stored_2026_10_24": n3, "magellanic": n.startswith("lmc"), "criterion3_field": c3} for n, _, _, n3, _, c3 in spec])
     regions.to_csv(tmp_path / "regions.csv", index=False)
@@ -161,6 +174,73 @@ def test_density_command_keeps_the_decision_and_adds_the_report_only_rows_and_th
     assert sm["median_q_p104_of_gc_in_p104"] == pytest.approx(6 / 7)
     # (6) every region has its ratio and quantile in the table; the non-gc regions are there too
     assert {"ratio", "is_gc", "in_p104", "in_p130", "q_p104", "q_p130"} <= set(t.columns) and int(t["is_gc"].sum()) == 5
+
+
+# --- ADDENDUM 5e supplement 2: N4 (120 mas pairs) read by `density` -------------------------------------------------------------------------------------------------
+def test_close_pairs_are_found_across_ra_zero_and_by_the_chord_not_a_projection_around_the_mean_ra():
+    ra = np.array([359.999995, 0.000005, 0.5])  # 20 mas apart across the wrap, the third source far away
+    dec = np.array([0.0, 0.0, 0.0])
+    assert F.close_pairs(ra, dec).tolist() == [[0, 1]]
+    assert F.duplicate_pair_ids(ra, dec, np.array([7, 5, 9])).tolist() == [7]       # the larger id of the pair across the wrap
+    assert F.close_pairs(np.array([10.0, 10.0 + 0.2 / 3600]), np.array([0.0, 0.0])).tolist() == []   # 200 mas: not a pair
+    assert len(F.close_pairs(np.array([1.0]), np.array([1.0]))) == 0
+
+
+def test_duplicate_summary_counts_each_pair_once_and_recomputes_s2_without_the_larger_id(monkeypatch):
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    ra = np.array([10.0, 10.0 + 0.05 / 3600, 10.0 + 0.10 / 3600, 20.0, 20.0 + 1.0 / 3600])  # a chain of three (0-1, 1-2; 0-2 is 100 mas: also a pair) and one wide pair
+    df = pd.DataFrame({"source_id": [5, 3, 4, 8, 9], "ra": ra, "dec": 0.0, "phot_g_mean_mag": 15.0})
+    r = F.duplicate_summary(df)
+    assert r["pairs"] == 3 and r["n_unusable"] == 0 and r["reason"] is None          # (0,1), (1,2), (0,2); the 1 arcsec pair is beyond 120 mas
+    assert r["s2_without"] == 3.0                                                       # ids 5 and 4 are the larger ones of their pairs: 5 sources - 2 dropped
+    assert F.duplicate_summary(df, s2_without=False)["s2_without"] is None
+    lone = F.duplicate_summary(df.iloc[[3, 4]])
+    assert lone["pairs"] == 0 and lone["s2_without"] is None                            # nothing to drop: no second S2
+    bad = F.duplicate_summary(df.drop(columns=["source_id"]))
+    assert bad["pairs"] is None and "source_id" in bad["reason"]                         # a missing column is said, never guessed
+    holes = df.copy()
+    holes.loc[1, "ra"] = np.nan
+    assert F.duplicate_summary(holes)["n_unusable"] == 1
+
+
+def test_density_command_reports_the_duplicate_pairs_the_s2_ratio_and_the_label_per_region_and_population(tmp_path, monkeypatch):
+    dups = {"des_1": [0, 1, 2], "des_2": [0, 1, 2], "des_4": [0, 1, 2, 3, 4], "des_5": [0, 1], "gc_a": [0, 1, 2], "gc_c": [0], "sgp_wrap": [54]}
+    args, out = _density_inputs(tmp_path, monkeypatch, dups=dups, dups3={"des_1": [0]})
+    res = F.cmd_density(args)
+    t = pd.read_csv(out / "density_regions.csv").set_index("name")
+    # per region, by hand: pairs = listed rows; S2 without = rows - pairs; ratio = rows / (rows - pairs); the wrap region's pair straddles RA = 0
+    assert t.loc["des_1", "dup_pairs_dr4"] == 3 and t.loc["des_1", "dup_ratio"] == pytest.approx(110 / 107)
+    assert t.loc["des_4", "dup_pairs_dr4"] == 5 and t.loc["des_4", "dup_ratio"] == pytest.approx(210 / 205)
+    assert t.loc["sgp_wrap", "dup_pairs_dr4"] == 1 and t.loc["sgp_wrap", "dup_ratio"] == pytest.approx(110 / 109)
+    assert t.loc["des_3", "dup_pairs_dr4"] == 0 and t.loc["des_3", "dup_ratio"] == pytest.approx(1.0)
+    assert t.loc["des_1", "dup_pairs_dr3"] == 1 and t.loc["des_2", "dup_pairs_dr3"] == 0          # the DR3 count is a reference, and it is its own table
+    assert np.isnan(t.loc["gc_nofile", "dup_pairs_dr4"]) and np.isnan(t.loc["gc_nofile", "dup_ratio"])
+    # populations: the label is the median of the region ratios, 1 % from one
+    d = res["duplicates"]["populations"]
+    r104 = sorted([110 / 107, 120 / 117, 1.0, 210 / 205, 60 / 58, 300 / 297, 1.0])               # p104 = des_1..5, gc_a, gc_b
+    assert d["p104"]["median_ratio"] == pytest.approx(r104[3]) and d["p104"]["duplicate_influence"] is True and d["p104"]["n"] == 7
+    assert d["p104"]["pairs_dr4_total"] == 16 and d["p104"]["pairs_dr4_median"] == 3.0 and d["p104"]["pairs_dr3_total"] == 1
+    assert d["p104_no_gc"]["median_ratio"] == pytest.approx(sorted([110 / 107, 120 / 117, 1.0, 210 / 205, 60 / 58])[2]) and d["p104_no_gc"]["pairs_dr4_total"] == 13
+    r130 = sorted(r104 + [500 / 499, 1.0])                                                          # p130 adds gc_c and des_c3
+    assert d["p130"]["median_ratio"] == pytest.approx(r130[4]) and d["p130"]["n"] == 9
+    assert all(v["report_only"] is True for v in d.values()) and "120 mas" in res["duplicates"]["note"]
+    # the same table as the gc_* flag: the gc_* regions carry their pairs and ratio
+    gc = {g["name"]: g for g in res["gc_regions"]}
+    assert gc["gc_a"]["dup_pairs_dr4"] == 3 and gc["gc_a"]["dup_ratio"] == pytest.approx(300 / 297) and gc["gc_b"]["dup_pairs_dr4"] == 0
+    assert gc["gc_nofile"]["dup_pairs_dr4"] is None and gc["gc_nofile"]["dup_ratio"] is None
+    # nothing of N4 touches the decision rows: the values are those of the run without any duplicate
+    args0, _ = _density_inputs(tmp_path / "again", monkeypatch)
+    res0 = F.cmd_density(args0)
+    for k in ("p104", "p130"):
+        assert {x: res["populations"][k][x] for x in ("n", "R", "ci_lo", "ci_hi", "value", "rule")} == {x: res0["populations"][k][x] for x in ("n", "R", "ci_lo", "ci_hi", "value", "rule")}
+
+
+def test_density_command_without_any_pair_says_no_duplicate_influence(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    res = F.cmd_density(args)
+    d = res["duplicates"]["populations"]
+    assert d["p104"]["median_ratio"] == pytest.approx(1.0) and d["p104"]["duplicate_influence"] is False and d["p104"]["pairs_dr4_total"] == 0
+    assert d["p130_no_gc"]["duplicate_influence"] is False
 
 
 # --- 3.2 ---------------------------------------------------------------------------------------------------------------------------------------------------------

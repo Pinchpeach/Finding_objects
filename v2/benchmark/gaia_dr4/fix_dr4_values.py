@@ -11,7 +11,7 @@
 ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
 ``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).
 
-``bgs_shift``, ``bprp_map``, ``nss_missing_counts`` and ``duplicate_pair_ids`` (3.7 / ADDENDUM 3 N1, N3-N5) are pure functions with synthetic tests but have NO command yet: the files they read
+``bgs_shift``, ``bprp_map`` and ``nss_missing_counts`` (3.7 / ADDENDUM 3 N1, N3, N5) are pure functions with synthetic tests but have NO command yet (the N4 duplicate pairs are read by ``density``, ADDENDUM 5e supplement 2): the files they read
 (the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
 
 Status: **no star value has been read by this tool.**  Real files were read twice, for a check and not for a value: ``extras`` on the 12 stored D2 state files (JSON only) and ``read_final_d4`` on the stored D4 tarball (SHA-256, row counts
@@ -734,21 +734,55 @@ def nss_missing_counts(df: pd.DataFrame) -> dict:
     return {"n_nss": int(nss.sum()), "n_nss_missing": int(miss.sum())}
 
 
-def duplicate_pair_ids(ra, dec, source_id, arcsec: float = 0.120) -> np.ndarray:
-    """N4: for every pair of sources closer than ``arcsec`` the larger ``source_id`` (one per pair; a chain of three yields two): the sources dropped by the sensitivity check."""
+DUP_ARCSEC = 0.120  # ADDENDUM 3 N4: pairs closer than 120 mas
+
+
+def close_pairs(ra, dec, arcsec: float = DUP_ARCSEC) -> np.ndarray:
+    """N4: the index pairs (i < j, one row per pair) of sources closer than ``arcsec``.  The search runs on unit vectors with the chord of the angle (as the classifier's own ``local_density`` does),
+    so a cone that crosses RA = 0 / 360 is searched like any other.  (The first version projected around the mean RA and would have missed every pair across the wrap; no D3 cone crosses it, the nearest has its western edge at
+    RA = 0.03 deg, so the D3 numbers do not depend on the fix, but the function must not depend on that arithmetic.)"""
     from scipy.spatial import cKDTree
 
+    a, d = np.radians(np.asarray(ra, dtype=float)), np.radians(np.asarray(dec, dtype=float))
+    if len(a) < 2:
+        return np.zeros((0, 2), dtype=np.int64)
+    xyz = np.column_stack([np.cos(d) * np.cos(a), np.cos(d) * np.sin(a), np.sin(d)])
+    chord = 2.0 * math.sin(math.radians(arcsec / 3600.0) / 2.0)
+    return cKDTree(xyz).query_pairs(r=chord, output_type="ndarray")
+
+
+def duplicate_pair_ids(ra, dec, source_id, arcsec: float = DUP_ARCSEC) -> np.ndarray:
+    """N4: for every pair of sources closer than ``arcsec`` the larger ``source_id`` (one per pair; a chain of three yields two): the sources dropped by the sensitivity check."""
     ra, dec = np.asarray(ra, dtype=float), np.asarray(dec, dtype=float)
     sid = np.asarray(source_id)
-    if len(ra) < 2:
-        return np.zeros(0, dtype=sid.dtype)
-    x = (ra - ra.mean()) * math.cos(math.radians(float(dec.mean()))) * 3600.0
-    y = (dec - dec.mean()) * 3600.0
-    pairs = cKDTree(np.column_stack([x, y])).query_pairs(r=arcsec, output_type="ndarray")
+    pairs = close_pairs(ra, dec, arcsec)
     if len(pairs) == 0:
         return np.zeros(0, dtype=sid.dtype)
     a, b = sid[pairs[:, 0]], sid[pairs[:, 1]]
     return np.unique(np.where(a > b, a, b))
+
+
+def duplicate_summary(df: pd.DataFrame, s2_without: bool = True) -> dict:
+    """N4 of one cone table (the rows are the sources of the table): the number of pairs closer than 120 mas (a pair once) and, when ``s2_without``, S2 of the table without the larger-id member of
+    each pair.  Rows without a usable position or ``source_id`` do not take part in the pair search and are counted.  A table lacking one of the columns gives ``pairs: None`` and the reason:
+    nothing is guessed."""
+    need = ("ra", "dec", "source_id", "phot_g_mean_mag")
+    miss = [c for c in need if c not in df.columns]
+    if miss:
+        return {"pairs": None, "s2_without": None, "n_unusable": None, "reason": f"missing column(s) {', '.join(miss)}"}
+    ra, dec = pd.to_numeric(df["ra"], errors="coerce"), pd.to_numeric(df["dec"], errors="coerce")
+    sid = pd.to_numeric(df["source_id"], errors="coerce")
+    use = (ra.notna() & dec.notna() & sid.notna()).to_numpy()
+    out = {"pairs": 0, "s2_without": None, "n_unusable": int((~use).sum()), "reason": None}
+    r, d, i = ra.to_numpy(float)[use], dec.to_numpy(float)[use], sid.to_numpy()[use].astype(np.int64)
+    pairs = close_pairs(r, d)
+    out["pairs"] = int(len(pairs))
+    if s2_without:
+        drop = duplicate_pair_ids(r, d, i)
+        keep = np.ones(len(df), dtype=bool)
+        keep[np.flatnonzero(use)[np.isin(i, drop)]] = False  # by position, so the 19-digit ids are never compared as floats
+        out["s2_without"] = local_density_s2(df["ra"][keep], df["dec"][keep], df["phot_g_mean_mag"][keep]) if len(drop) else None
+    return out
 
 
 def density_duplicate_check(s2_all, s2_without) -> dict:
@@ -918,8 +952,10 @@ def cmd_density(a) -> dict:
             rows.append({"name": n, "dropped": "missing dr3 or dr4 file"})
             continue
         d3, d4 = c
+        du4, du3 = duplicate_summary(d4), duplicate_summary(d3, s2_without=False)  # ADDENDUM 5e supplement 2 (N4): DR4 is the release of the known issue, DR3 the reference count
         rows.append({"name": n, "rho3": local_density_s2(d3["ra"], d3["dec"], d3["phot_g_mean_mag"]), "rho4": local_density_s2(d4["ra"], d4["dec"], d4["phot_g_mean_mag"]),
-                     "s1_dr3": float(d3["phot_g_mean_mag"].notna().sum()), "s1_dr4": float(d4["phot_g_mean_mag"].notna().sum())})
+                     "s1_dr3": float(d3["phot_g_mean_mag"].notna().sum()), "s1_dr4": float(d4["phot_g_mean_mag"].notna().sum()),
+                     "dup_pairs_dr4": du4["pairs"], "dup_pairs_dr3": du3["pairs"], "dup_s2_dr4_without": du4["s2_without"], "dup_reason": du4["reason"] or du3["reason"]})
     t = pd.DataFrame(rows).merge(regions[["name", "ra", "dec", "r"]], on="name").merge(stored, on="name", how="left")
     t["b"] = galactic_b(t["ra"], t["dec"])
     cal3 = set(stored.loc[stored["criterion3_field"].astype(str).str.lower() == "true", "name"])
@@ -942,8 +978,28 @@ def cmd_density(a) -> dict:
         t[f"in_{key}"] = pops[key]
         dist = t.loc[pops[key] & ok, "ratio"].to_numpy(float)
         t[f"q_{key}"] = [rank_quantile(x, dist) for x in t["ratio"]]
+    # N4 (ADDENDUM 3, wired by 5e supplement 2): S2 of the DR4 table over S2 without the larger-id member of each pair; a region with no pair has the ratio 1 (nothing was removed)
+    for col in ("dup_pairs_dr4", "dup_pairs_dr3", "dup_s2_dr4_without"):
+        if col not in t:
+            t[col] = np.nan
+    t["dup_s2_dr4_without"] = pd.to_numeric(t["dup_s2_dr4_without"], errors="coerce")
+    t["dup_pairs_dr4"] = pd.to_numeric(t["dup_pairs_dr4"], errors="coerce")
+    t["dup_pairs_dr3"] = pd.to_numeric(t["dup_pairs_dr3"], errors="coerce")
+    s2_wo = t["dup_s2_dr4_without"].where(t["dup_pairs_dr4"] > 0, t["rho4"]).where(t["dup_pairs_dr4"].notna())
+    t["dup_s2_used"] = s2_wo
+    t["dup_ratio"] = np.where(s2_wo > 0, t["rho4"] / s2_wo.where(s2_wo > 0), np.nan)
+    out["duplicates"] = {"note": "N4 removes only the sources that have a partner closer than 120 mas; a crowded-field source without a partner stays in S2 (ADDENDUM 5e supplement 2)", "populations": {}}
+    for key, m in pops.items():
+        s = t[m]
+        chk = density_duplicate_check(s["rho4"], s["dup_s2_used"])
+        pr = s["dup_pairs_dr4"].dropna()
+        out["duplicates"]["populations"][key] = {**chk, "n_regions": int(m.sum()), "n_with_pairs_count": int(len(pr)), "pairs_dr4_total": int(pr.sum()), "pairs_dr4_median": float(pr.median()) if len(pr) else float("nan"),
+                                                  "pairs_dr3_total": int(s["dup_pairs_dr3"].dropna().sum()), "report_only": True}
     gc = t[t["is_gc"]]
     out["gc_regions"] = [{"name": r["name"], "b": float(r["b"]), "in_p130": bool(r["in_p130"]), "in_p104": bool(r["in_p104"]),
+                          "dup_pairs_dr4": None if not np.isfinite(r["dup_pairs_dr4"]) else int(r["dup_pairs_dr4"]),
+                          "dup_pairs_dr3": None if not np.isfinite(r["dup_pairs_dr3"]) else int(r["dup_pairs_dr3"]),
+                          "dup_ratio": None if not np.isfinite(r["dup_ratio"]) else float(r["dup_ratio"]),
                           "ratio": None if not np.isfinite(r["ratio"]) else float(r["ratio"]),
                           "q_p104": None if not np.isfinite(r["q_p104"]) else float(r["q_p104"]),
                           "q_p130": None if not np.isfinite(r["q_p130"]) else float(r["q_p130"]),
