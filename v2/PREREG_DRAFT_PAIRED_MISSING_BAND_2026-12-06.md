@@ -64,9 +64,10 @@
 **정답(DESI DR1, 저장소가 이미 쓰는 규칙을 그대로 쓴다: `Preprocess/03_extract_features.py`의 DESI 신뢰도 규칙과 같은 조건)**
 * 품질 통과 = `ZWARN == 0` **그리고** `DELTACHI2 ≥ 25`(수집기 열 `delChi2`). 근거는 저장소 기록: DR1 논문(arXiv:2503.14745)의 "ZWARN=0 …", 코드 주석의 "DR1 reliable-redshift cut", 벤치마크 정답 구축(`COARSE_BENCHMARK_RESULTS.md`: Redrock SPECTYPE, ZWARN=0, DELTACHI2>25). 이 세션은 원문을 다시 열지 않았다.
 * **Backup 프로그램의 GALAXY는 정답에서 뺀다**(저장소 규칙: 대부분 잘못 맞춘 어두운 별, arXiv:2505.17230).
-* `COADD_FIBERSTATUS`: 수집기 결과(VizieR V/161)에 `COADD_FIBER`라는 열이 있다(작업 세션, 머리글만 확인). 이 열이 `COADD_FIBERSTATUS`인지는 **미확인**이다(조사 세션에 V/161 ReadMe 확인을 요청). 확인되면 `== 0`을 요구하고, 잠금 때까지 확인이 안 되면 **적용하지 않는다**고 적는다(뜻을 모르는 열로 정답을 거르지 않는다).
+* `COADD_FIBERSTATUS`는 **쓰지 않는다**(2026-12-06 조사 E, 조사 세션 `7cd68df`). ✔원문(조사 세션이 옮긴 것): DR1 페이지의 "쓸 만한 스펙트럼" 정의는 `ZCAT_PRIMARY==True`, `OBJTYPE=='TGT'`, `ZWARN==0`이고, DR1 논문은 `COADD_FIBERSTATUS`만으로 자르면 오염이 생긴다고 경고한다(0.03 %가 값이 0인데 자료는 모두 마스크됨; 이 경우 `ZWARN` 비트 9가 잡는다). 수집기의 `COADD_FIBER` 열은 뜻이 확인되지 않았다(VizieR V/161 ReadMe가 열리지 않음). 미리 정한 대로 확인되지 않은 열로 정답을 거르지 않는다.
+* **과학 표적만**: `OBJTYPE == 'TGT'`(수집기 열 `Type == 'TGT'`; 수집기가 이미 `ZCAT_PRIM == 1`과 함께 거른다). DR1 페이지의 정의를 따른다.
 * 3클래스 대응: Redrock `SPECTYPE`(수집기 열 `OType`) QSO → QSO, GALAXY → GALAXY, STAR → STAR. 그 밖의 값은 정답에서 뺀다.
-* 중복 스펙트럼: DESI의 주 스펙트럼 표시(`ZCAT_PRIMARY` = true)가 수집기에 있으면 **그 스펙트럼**을 쓴다. 표시가 없을 때만 1″ 안의 품질 통과 스펙트럼 중 `DELTACHI2`가 가장 큰 것 하나. 표시가 없는 경우에 품질 통과 스펙트럼끼리 `SPECTYPE`이 다르면 그 천체는 정답에서 빼고 수를 보고한다.
+* 중복 스펙트럼: DESI의 주 스펙트럼 표시(`ZCAT_PRIMARY` = true)가 수집기에 있으면 **그 스펙트럼**을 쓴다(조사 E: 주 스펙트럼은 `ZWARN` ≠ 0인 것을 뒤로 보내고 유효 노출 시간이 큰 것을 고르는 규칙; 조사 세션이 읽은 것은 현재 코드이고 DR1 제작 시점과 같은지는 미확인). 표시가 없을 때만 1″ 안의 품질 통과 스펙트럼 중 `DELTACHI2`가 가장 큰 것 하나. 표시가 없는 경우에 품질 통과 스펙트럼끼리 `SPECTYPE`이 다르면 그 천체는 정답에서 빼고 수를 보고한다.
 * 부등호: **`DELTACHI2 ≥ 25`**(분류기 쪽 `03_extract_features.py:304`와 같다). 저장소의 `build_desi_gbm_truth.py:103`은 `> 25` + `zcat_primary`를 쓴다. 두 규칙의 차이는 `DELTACHI2`가 정확히 25인 스펙트럼뿐이고, 그 수를 보고한다.
 * 알려진 한계: Redrock 단독 분류는 눈으로 확인한 퀘이사의 일부를 놓친다(`LITERATURE_MISSING_BAND_2026-12-06.md` §3). MgII·QuasarNET 보정은 쓰지 않는다. "DESI 퀘이사"는 Redrock QSO다.
 
@@ -126,6 +127,6 @@
 
 ## 7. 잠그기 전에 채울 것 (작업 세션)
 * 영역 수와 목록(SHA-256), 예상 회수율의 출처, 겹침 확인 결과(시험으로 고정).
-* 가리는 열 목록과 각 열의 미관측 값(§1)을 재판정 자료에서 세어 시험으로 고정. `COADD_FIBERSTATUS` 열 유무.
+* 가리는 열 목록과 각 열의 미관측 값(§1)을 재판정 자료에서 세어 시험으로 고정.
 * `prior_gi`·`knn` 변형의 구현(이 문서의 정의대로; 구현 뒤 대조 원뿔에서 **분류 결과를 채점하지 않는다**. 합성 시험과 "대체 r 값이 M3·M3b 표와 같다"는 값 수준 확인만).
 * 수집·분류의 요청 수와 시간(사용자 승인용).
