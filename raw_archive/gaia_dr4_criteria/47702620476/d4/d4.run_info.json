@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "commit": "e7652855bafed3585cda9d32fb152f1ecaa026a8",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE": "0",
+    "V2_GAIA_RELEASE": "DR4"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T21:16:26Z",
+  "finished_utc": "2026-12-06T21:19:48Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/gaia_dr4/collect_dr4_crf4.py",
+    "--out",
+    "/tmp/d4",
+    "--tries",
+    "8",
+    "--wait",
+    "90"
+  ],
+  "python": "3.11.18",
+  "note": "Gaia DR4 astrometry of Gaia-CRF4 quasars (D4 of PREREG_DR4_CRITERIA_2026-12-06), ESA archive only",
+  "input_runs": []
+}

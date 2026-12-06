@@ -1,0 +1,282 @@
+{
+ "tool": "collect_dr4_crf4.py",
+ "cap": 20000,
+ "n_slabs": 64,
+ "passes": {
+  "pilot": {},
+  "main": {
+   "14": {
+    "attempts": 2,
+    "ok": true,
+    "rows": 3381,
+    "first_pass": {
+     "attempts": 8,
+     "reason": "RuntimeError: Gaia sync TAP result truncated at 2000 rows; async=HTTPError('Error 500:\\n')"
+    },
+    "reason": "RuntimeError: Gaia TAP failed after retries; async=HTTPError('Error 500:\\n'); sync=HTTPError('Error 503:\\nServer overloaded: synchronous job rejected due to maximum number of synchronous queued jobs (150) reached. Please, try again later.')",
+    "seconds": 730.8,
+    "requests": 106
+   },
+   "35": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2716,
+    "seconds": 126.3,
+    "requests": 16
+   },
+   "36": {
+    "attempts": 2,
+    "ok": true,
+    "rows": 0,
+    "reason": "RuntimeError: Gaia sync TAP result truncated at 2000 rows; async=HTTPError('Error 500:\\n')",
+    "seconds": 566.3,
+    "requests": 76
+   },
+   "45": {
+    "attempts": 8,
+    "ok": true,
+    "rows": 3159,
+    "reason": "TimeoutError: Gaia TAP exceeded 420 s",
+    "seconds": 3727.0,
+    "requests": 492
+   },
+   "46": {
+    "attempts": 4,
+    "ok": true,
+    "rows": 3057,
+    "reason": "RuntimeError: Gaia TAP failed after retries; async=HTTPError('Error 500:\\n'); sync=HTTPError('Error 408: \\nJob timeout/aborted.\\n')",
+    "seconds": 1707.5,
+    "requests": 241
+   },
+   "47": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2741,
+    "seconds": 127.2,
+    "requests": 16
+   },
+   "48": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1287,
+    "seconds": 40.7,
+    "requests": 1
+   },
+   "49": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 972,
+    "seconds": 28.2,
+    "requests": 1
+   },
+   "50": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1809,
+    "seconds": 51.4,
+    "requests": 1
+   },
+   "51": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 989,
+    "seconds": 44.5,
+    "requests": 9
+   },
+   "52": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1726,
+    "seconds": 48.3,
+    "requests": 1
+   },
+   "53": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1749,
+    "seconds": 60.6,
+    "requests": 13
+   },
+   "54": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 416,
+    "seconds": 39.6,
+    "requests": 1
+   },
+   "55": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 422,
+    "seconds": 29.0,
+    "requests": 1
+   },
+   "56": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1514,
+    "seconds": 50.1,
+    "requests": 1
+   },
+   "57": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1964,
+    "seconds": 65.5,
+    "requests": 13
+   },
+   "58": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2144,
+    "seconds": 113.8,
+    "requests": 12
+   },
+   "59": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2686,
+    "seconds": 74.7,
+    "requests": 16
+   },
+   "60": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2966,
+    "seconds": 113.8,
+    "requests": 15
+   },
+   "61": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2533,
+    "seconds": 122.2,
+    "requests": 13
+   },
+   "62": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 1785,
+    "seconds": 67.1,
+    "requests": 1
+   },
+   "63": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2285,
+    "seconds": 120.5,
+    "requests": 15
+   }
+  }
+ },
+ "crf4_present": true,
+ "tables_like_qso_crf": [
+  "gaiadr4.gaia_crf4",
+  "gaiadr4.gaia_crf4_external_names",
+  "gaiadr4.gum_qso",
+  "gaiadr4.qso_candidates",
+  "gaiadr4.qso_morphology_input_list",
+  "gaiadr4.vari_agn"
+ ],
+ "true_form": {
+  "tried": [
+   {
+    "form": "c.in_crf4 = 'true'",
+    "rows": 1,
+    "error": null
+   }
+  ],
+  "used": "c.in_crf4 = 'true'"
+ },
+ "max_random_index": 2000033275,
+ "members_total": 2827696,
+ "pilot": {
+  "rows": [
+   56,
+   377,
+   2429,
+   10310,
+   25570
+  ],
+  "members_est": [
+   3584.0,
+   24128.0,
+   155456.0,
+   659840.0,
+   1636480.0
+  ],
+  "t_pilot": 250004160
+ },
+ "thresholds_first": [
+  2000033276,
+  2000033276,
+  385967723,
+  90932648,
+  36664670
+ ],
+ "second_pass_of": {
+  "main": [
+   14
+  ]
+ },
+ "thresholds_final": [
+  2000033276,
+  2000033276,
+  385967723,
+  90932648,
+  36664670
+ ],
+ "rows": 83985,
+ "strata": [
+  {
+   "stratum": "G<17",
+   "threshold": 2000033276,
+   "rows_below_threshold": 3985,
+   "rows_kept": 3985,
+   "cap_reached": false,
+   "complete_below_threshold": true,
+   "members_est_pilot": 3584.0,
+   "members_est_main": 3985.0
+  },
+  {
+   "stratum": "17-18",
+   "threshold": 2000033276,
+   "rows_below_threshold": 26882,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 24128.0,
+   "members_est_main": 26882.0
+  },
+  {
+   "stratum": "18-19",
+   "threshold": 385967723,
+   "rows_below_threshold": 31782,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 155456.0,
+   "members_est_main": 164690.0862169555
+  },
+  {
+   "stratum": "19-20",
+   "threshold": 90932648,
+   "rows_below_threshold": 30835,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 659840.0,
+   "members_est_main": 678205.5446736797
+  },
+  {
+   "stratum": "20-21",
+   "threshold": 36664670,
+   "rows_below_threshold": 32225,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 1636480.0,
+   "members_est_main": 1757852.2408383875
+  }
+ ]
+}

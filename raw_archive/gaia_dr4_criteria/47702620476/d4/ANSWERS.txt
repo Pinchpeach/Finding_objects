@@ -1,0 +1,25 @@
+== d4.collection_state.json
+{'tool': 'collect_dr4_crf4.py', 'cap': 20000, 'n_slabs': 64, 'crf4_present': True, 'tables_like_qso_crf': ['gaiadr4.gaia_crf4', 'gaiadr4.gaia_crf4_external_names', 'gaiadr4.gum_qso', 'gaiadr4.qso_candidates', 'gaiadr4.qso_morphology_input_list', 'gaiadr4.vari_agn'], 'true_form': {'tried': [{'form': "c.in_crf4 = 'true'", 'rows': 1, 'error': None}], 'used': "c.in_crf4 = 'true'"}, 'max_random_index': 2000033275, 'members_total': 2827696, 'thresholds_first': [2000033276, 2000033276, 385967723, 90932648, 36664670], 'thresholds_final': [2000033276, 2000033276, 385967723, 90932648, 36664670], 'rows': 84086}
+pass pilot slabs 0 not ok [] rows 0
+pass main slabs 1 not ok [] rows 2900
+stratum G<17 {'threshold': 2000033276, 'rows_below_threshold': 4086, 'rows_kept': 4086, 'cap_reached': False, 'complete_below_threshold': True, 'members_est_pilot': 3584.0, 'members_est_main': 4086.0}
+stratum 17-18 {'threshold': 2000033276, 'rows_below_threshold': 27587, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 24128.0, 'members_est_main': 27587.0}
+stratum 18-19 {'threshold': 385967723, 'rows_below_threshold': 32542, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 155456.0, 'members_est_main': 168628.30487924506}
+stratum 19-20 {'threshold': 90932648, 'rows_below_threshold': 31497, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 659840.0, 'members_est_main': 692766.0139642255}
+stratum 20-21 {'threshold': 36664670, 'rows_below_threshold': 32897, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 1636480.0, 'members_est_main': 1794509.3922997809}
+== d4.resume_prev_state.json
+{'tool': 'collect_dr4_crf4.py', 'cap': 20000, 'n_slabs': 64, 'crf4_present': True, 'tables_like_qso_crf': ['gaiadr4.gaia_crf4', 'gaiadr4.gaia_crf4_external_names', 'gaiadr4.gum_qso', 'gaiadr4.qso_candidates', 'gaiadr4.qso_morphology_input_list', 'gaiadr4.vari_agn'], 'true_form': {'tried': [{'form': "c.in_crf4 = 'true'", 'rows': 1, 'error': None}], 'used': "c.in_crf4 = 'true'"}, 'max_random_index': 2000033275, 'members_total': 2827696, 'thresholds_first': [2000033276, 2000033276, 385967723, 90932648, 36664670], 'second_pass_of': {'main': [14]}, 'thresholds_final': [2000033276, 2000033276, 385967723, 90932648, 36664670], 'rows': 83985}
+pass pilot slabs 0 not ok [] rows 0
+pass main slabs 22 not ok [] rows 42301 OK WITH 0 ROWS ['36']
+stratum G<17 {'threshold': 2000033276, 'rows_below_threshold': 3985, 'rows_kept': 3985, 'cap_reached': False, 'complete_below_threshold': True, 'members_est_pilot': 3584.0, 'members_est_main': 3985.0}
+stratum 17-18 {'threshold': 2000033276, 'rows_below_threshold': 26882, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 24128.0, 'members_est_main': 26882.0}
+stratum 18-19 {'threshold': 385967723, 'rows_below_threshold': 31782, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 155456.0, 'members_est_main': 164690.0862169555}
+stratum 19-20 {'threshold': 90932648, 'rows_below_threshold': 30835, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 659840.0, 'members_est_main': 678205.5446736797}
+stratum 20-21 {'threshold': 36664670, 'rows_below_threshold': 32225, 'rows_kept': 20000, 'cap_reached': True, 'complete_below_threshold': True, 'members_est_pilot': 1636480.0, 'members_est_main': 1757852.2408383875}
+== d4.timeout_note.json
+{"commit": "e7652855bafed3585cda9d32fb152f1ecaa026a8", "start": "2026-12-06T21:16:25Z", "end": "2026-12-06T21:19:48Z", "exit_code": 0, "ended_by_time_limit": false, "slab_files_at_start": 71, "slab_files_at_end": 72, "run_info_json_present": true, "resume_skip": "main_s36.csv.gz"}
+== d4.resume_inputs.sha256
+# tarball ec0889643bd770420a1a4b505caeadfe45820ee7d050db0f1dc4709365d3726f  d4.tar.gz (checked against SHA256SUMS)
+# state dc88bac3412e1dd213cca121287c7b6117c6efc18fc75ca524cbc0864cf29b74  resume_prev_state.json
+c790508a8a6e54d579e4d7ea82c6ccd84fd279e42a2d48b22d1ab20b233c5b0b  main_s00.csv.gz
+slab files taken over: 71

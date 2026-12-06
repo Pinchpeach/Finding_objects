@@ -1,0 +1,122 @@
+{
+ "tool": "collect_dr4_crf4.py",
+ "cap": 20000,
+ "n_slabs": 64,
+ "passes": {
+  "pilot": {},
+  "main": {
+   "36": {
+    "attempts": 1,
+    "ok": true,
+    "rows": 2900,
+    "seconds": 53.2,
+    "requests": 10
+   }
+  }
+ },
+ "crf4_present": true,
+ "tables_like_qso_crf": [
+  "gaiadr4.gaia_crf4",
+  "gaiadr4.gaia_crf4_external_names",
+  "gaiadr4.gum_qso",
+  "gaiadr4.qso_candidates",
+  "gaiadr4.qso_morphology_input_list",
+  "gaiadr4.vari_agn"
+ ],
+ "true_form": {
+  "tried": [
+   {
+    "form": "c.in_crf4 = 'true'",
+    "rows": 1,
+    "error": null
+   }
+  ],
+  "used": "c.in_crf4 = 'true'"
+ },
+ "max_random_index": 2000033275,
+ "members_total": 2827696,
+ "pilot": {
+  "rows": [
+   56,
+   377,
+   2429,
+   10310,
+   25570
+  ],
+  "members_est": [
+   3584.0,
+   24128.0,
+   155456.0,
+   659840.0,
+   1636480.0
+  ],
+  "t_pilot": 250004160
+ },
+ "thresholds_first": [
+  2000033276,
+  2000033276,
+  385967723,
+  90932648,
+  36664670
+ ],
+ "thresholds_final": [
+  2000033276,
+  2000033276,
+  385967723,
+  90932648,
+  36664670
+ ],
+ "rows": 84086,
+ "strata": [
+  {
+   "stratum": "G<17",
+   "threshold": 2000033276,
+   "rows_below_threshold": 4086,
+   "rows_kept": 4086,
+   "cap_reached": false,
+   "complete_below_threshold": true,
+   "members_est_pilot": 3584.0,
+   "members_est_main": 4086.0
+  },
+  {
+   "stratum": "17-18",
+   "threshold": 2000033276,
+   "rows_below_threshold": 27587,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 24128.0,
+   "members_est_main": 27587.0
+  },
+  {
+   "stratum": "18-19",
+   "threshold": 385967723,
+   "rows_below_threshold": 32542,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 155456.0,
+   "members_est_main": 168628.30487924506
+  },
+  {
+   "stratum": "19-20",
+   "threshold": 90932648,
+   "rows_below_threshold": 31497,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 659840.0,
+   "members_est_main": 692766.0139642255
+  },
+  {
+   "stratum": "20-21",
+   "threshold": 36664670,
+   "rows_below_threshold": 32897,
+   "rows_kept": 20000,
+   "cap_reached": true,
+   "complete_below_threshold": true,
+   "members_est_pilot": 1636480.0,
+   "members_est_main": 1794509.3922997809
+  }
+ ]
+}
