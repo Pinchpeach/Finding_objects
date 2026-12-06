@@ -176,13 +176,14 @@ def main() -> int:
     if len(cand) < a.n:
         raise SystemExit(f"only {len(cand)} candidates for a list of {a.n}")
     sel = cand.iloc[: a.n].copy()
-    check = check_selected(sel, ex)
+    cols = ["rank", "name", "brickname", "ra", "dec", "b_deg", "sha256", "pattern"] + [f"zero_frac_{x}" for x in BANDS if f"zero_frac_{x}" in sel.columns] + (["tile_sep_deg"] if tiles is not None else [])
+    out_table = sel[cols].round(5)  # what is written is what is checked: a reader recomputes the check from selected.csv
+    check = check_selected(out_table, ex)
     if check["min_gap_to_old_regions_arcmin"] <= MARGIN_ARCMIN or check["min_distance_between_listed_centres_arcmin"] <= 2 * RADIUS_ARCMIN + MARGIN_ARCMIN:
         raise SystemExit(f"overlap check failed: {check}")
 
     a.out.mkdir(parents=True, exist_ok=True)
-    cols = ["rank", "name", "brickname", "ra", "dec", "b_deg", "sha256", "pattern"] + [f"zero_frac_{x}" for x in BANDS if f"zero_frac_{x}" in sel.columns] + (["tile_sep_deg"] if tiles is not None else [])
-    sel[cols].round(5).to_csv(a.out / "selected.csv", index=False)
+    out_table.to_csv(a.out / "selected.csv", index=False)
     names = list(sel.name)
     summary = dict(
         n=int(a.n), footprint=tiles is not None, candidates_after_all_steps=int(len(cand)), radius_arcmin=RADIUS_ARCMIN, margin_arcmin=MARGIN_ARCMIN, tile_radius_deg=TILE_RADIUS_DEG if tiles is not None else None,
