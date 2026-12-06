@@ -612,6 +612,74 @@ def test_a_b_rows_problem_is_reported_but_removes_nothing(tmp_path):
     assert [x["name"] for x in r["extras_5d"]["incomplete_extras"]["b_rows"]] == ["b4"]
 
 
+def _drop_b_rows(e):
+    del e["extras"]["b_rows"]
+    return e
+
+
+def test_b_rows_absent_in_every_cone_is_not_requested_not_incomplete(tmp_path):
+    """The d2 run asks for nss_two_body_orbit and cstar_udf only (workflow plan step): no cone has a b_rows record (evaluation-session ruling 2026-12-06T18:18Z)."""
+    _d2_tree(tmp_path)
+    _edit_state(tmp_path, {n: _drop_b_rows for n in [f"a{i}" for i in range(12)] + [f"b{i}" for i in range(6)]})
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["extras_5d"]["not_requested"] == ["b_rows"] and r["extras_5d"]["incomplete_extras"]["b_rows"] == []
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == []
+    # a missing b_rows record in ONE cone while the others have it is a gap (the extra was asked for), reported as such
+    (tmp_path / "x").mkdir()
+    _d2_tree(tmp_path / "x")
+    _edit_state(tmp_path / "x", {"b4": _drop_b_rows})
+    r2 = F.cmd_ruwe(type("A", (), {"d2": tmp_path / "x", "split": tmp_path / "x" / "split.csv"})())
+    assert r2["extras_5d"]["not_requested"] == [] and [c["name"] for c in r2["extras_5d"]["incomplete_extras"]["b_rows"]] == ["b4"]
+
+
+def test_the_two_extras_with_a_rule_are_never_not_requested(tmp_path):
+    """cstar_udf missing in EVERY cone must not read as 'not requested': every cone is incomplete and sigma stops instead of computing from nothing."""
+    _d2_tree(tmp_path)
+    def no_cstar(e):
+        del e["extras"]["cstar_udf"]
+        return e
+    _edit_state(tmp_path, {n: no_cstar for n in [f"a{i}" for i in range(12)] + [f"b{i}" for i in range(6)]})
+    inc, not_requested = F.extras_report(F.read_pair_state(tmp_path), pd.read_csv(tmp_path / "split.csv"))
+    assert len(inc["cstar_udf"]) == 18 and "cstar_udf" not in not_requested
+    with pytest.raises(SystemExit):
+        _sigma(tmp_path)
+
+
+def test_a_cstar_file_with_another_row_count_than_its_state_stops_the_run_and_names_the_cone(tmp_path):
+    _d2_tree(tmp_path)
+    f = tmp_path / "a6" / "dr4" / "extras_cstar_udf_1.csv"
+    df = pd.read_csv(f)
+    df.iloc[:-1].to_csv(f, index=False)  # one row lost in storage: 499 rows, the state says 500
+    with pytest.raises(SystemExit) as ei:
+        _sigma(tmp_path)
+    msg = str(ei.value)
+    assert "a6" in msg and "has 499 rows, the state says 500" in msg and "a5" not in msg
+    # a removed cone is not checked (it is not read): the same damage in a cone that 5d removes does not stop the run
+    _edit_state(tmp_path, {"a6": _bad_cstar({"attempts": 3, "ok": False, "reason": "x", "seconds": 1.0})})
+    assert [x["name"] for x in _sigma(tmp_path)["extras_5d"]["removed"]] == ["a6"]
+
+
+def test_extras_command_reads_the_state_files_only_and_lists_the_removals(tmp_path, monkeypatch, capsys):
+    _d2_tree(tmp_path)
+    def bad_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "reason": "RuntimeError: cut", "seconds": 280.0}
+        return e
+    _edit_state(tmp_path, {"a4": bad_nss, "b2": _bad_cstar({"attempts": 1, "ok": True, "reason": None, "seconds": 9.0, "rows": 50_000}), "a1": bad_nss})
+    for n in ("a4", "b2"):
+        (tmp_path / n / "dr4" / "extras_cstar_udf_1.csv").write_text("not a table: the extras command must not open it")
+        (tmp_path / n / "dr4" / "gaia_dr3_ra10.0_dec20.0.csv").write_text("not a table either")
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "extras", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(out)])
+    assert F.main() == 0
+    got = json.loads((out / "extras.json").read_text())
+    assert [x["name"] for x in got["removed_from_3_2"]] == ["b2"] and [x["name"] for x in got["removed_from_nss_items"]] == ["a1", "a4"]
+    assert got["removed_from_3_2"][0]["split"] == "B" and got["summary"]["cstar_udf"] == {"n_cones": 18, "n_incomplete": 1, "n_complete": 17}
+    assert got["summary"]["nss_two_body_orbit"]["n_incomplete"] == 2 and got["not_requested"] == [] and got["cones_in_state_not_in_split"] == []
+    text = capsys.readouterr().out
+    assert "cstar_udf incomplete: b2 (split B, stratum s)" in text and "nss_two_body_orbit incomplete: a4" in text
+    assert set(got) == {"state_files", "n_cones_in_split", "cones_in_state_not_in_split", "summary", "removed_from_3_2", "removed_from_nss_items", "report_only", "not_requested"}  # state strings and counts only
+
+
 def test_without_any_state_file_sigma_stops_and_ruwe_says_so(tmp_path):
     _d2_tree(tmp_path)
     (tmp_path / "collection_state.json").unlink()
