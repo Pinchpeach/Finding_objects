@@ -60,7 +60,8 @@
 * **Backup 프로그램의 GALAXY는 정답에서 뺀다**(저장소 규칙: 대부분 잘못 맞춘 어두운 별, arXiv:2505.17230).
 * `COADD_FIBERSTATUS`: 수집기(VizieR V/161)에 열이 있으면 `== 0`을 요구하고, 없으면 적용하지 않았다고 적는다(작업 세션이 잠금 전에 열 유무를 적는다).
 * 3클래스 대응: Redrock `SPECTYPE`(수집기 열 `OType`) QSO → QSO, GALAXY → GALAXY, STAR → STAR. 그 밖의 값은 정답에서 뺀다.
-* 중복 스펙트럼: 1″ 안에 품질 통과 스펙트럼이 여럿이면 `DELTACHI2`가 가장 큰 것 하나. 품질 통과 스펙트럼끼리 `SPECTYPE`이 다르면 그 천체는 정답에서 빼고 수를 보고한다.
+* 중복 스펙트럼: DESI의 주 스펙트럼 표시(`ZCAT_PRIMARY` = true)가 수집기에 있으면 **그 스펙트럼**을 쓴다. 표시가 없을 때만 1″ 안의 품질 통과 스펙트럼 중 `DELTACHI2`가 가장 큰 것 하나. 표시가 없는 경우에 품질 통과 스펙트럼끼리 `SPECTYPE`이 다르면 그 천체는 정답에서 빼고 수를 보고한다.
+* 부등호: **`DELTACHI2 ≥ 25`**(분류기 쪽 `03_extract_features.py:304`와 같다). 저장소의 `build_desi_gbm_truth.py:103`은 `> 25` + `zcat_primary`를 쓴다. 두 규칙의 차이는 `DELTACHI2`가 정확히 25인 스펙트럼뿐이고, 그 수를 보고한다.
 * 알려진 한계: Redrock 단독 분류는 눈으로 확인한 퀘이사의 일부를 놓친다(`LITERATURE_MISSING_BAND_2026-12-06.md` §3). MgII·QuasarNET 보정은 쓰지 않는다. "DESI 퀘이사"는 Redrock QSO다.
 
 **라벨(분류기 출력)**
