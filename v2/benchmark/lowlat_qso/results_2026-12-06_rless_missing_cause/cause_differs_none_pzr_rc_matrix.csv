@@ -1,0 +1,11 @@
+cause,none,pzr_rc,n
+masked_ivar0,STAR,GALAXY,3
+no_ls_row,UNKNOWN,STAR,8
+nobs_r_zero,GALAXY,STAR,14
+nobs_r_zero,QSO,GALAXY,4190
+nobs_r_zero,QSO,STAR,24
+nobs_r_zero,QSO,UNKNOWN,47
+nobs_r_zero,STAR,GALAXY,28591
+nobs_r_zero,STAR,UNKNOWN,93
+nobs_r_zero,UNKNOWN,GALAXY,7153
+nobs_r_zero,UNKNOWN,STAR,79

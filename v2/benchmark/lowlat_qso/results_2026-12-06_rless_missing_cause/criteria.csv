@@ -1,0 +1,6 @@
+item,value,rule,threshold,arithmetic
+arm A r not observed: T1 + T2 share,0.6028813742307738,"below 20 % -> prior_gi leaves the candidates (research session, set before the number)",0.2,not_below_threshold
+arm A r not observed: T1 + T2_strict share (information),0.6028213955831724,,,
+"m3_control: T2-condition objects with nobs_g > 0 but flux_ivar_g not > 0, share of those with nobs_g > 0 (n_condition=28519)",0.0,"more than 1 % of the T2 objects -> T2 is narrowed to both conditions (research session, set before the number)",0.01,not_above_threshold
+"rless_third_A_rless: T2-condition objects with nobs_g > 0 but flux_ivar_g not > 0, share of those with nobs_g > 0 (n_condition=13255)",0.0005519372999227288,"more than 1 % of the T2 objects -> T2 is narrowed to both conditions (research session, set before the number)",0.01,not_above_threshold
+"rless_third_B_control: T2-condition objects with nobs_g > 0 but flux_ivar_g not > 0, share of those with nobs_g > 0 (n_condition=12987)",0.00018165304268846503,"more than 1 % of the T2 objects -> T2 is narrowed to both conditions (research session, set before the number)",0.01,not_above_threshold

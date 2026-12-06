@@ -1,0 +1,4 @@
+sample,n_objects,n_t2_condition,A_nobs_pos_ivar_pos,B_nobs_pos_ivar_nonpos,C_nobs_zero,D_nobs_nan,mismatch_share_B_over_AB,mismatch_share_B_over_condition,C_nobs_zero_ivar_pos,C_nobs_zero_ivar_nonpos
+m3_control,240181,28519,27661,0,858,0,0.0,0.0,65,793
+rless_third_A_rless,87181,13255,9054,5,4196,0,0.0005519372999227288,0.0003772161448509996,79,4117
+rless_third_B_control,126062,12987,11008,2,1977,0,0.00018165304268846503,0.000154000154000154,41,1936
