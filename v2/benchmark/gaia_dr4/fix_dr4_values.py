@@ -4,9 +4,9 @@
     python fix_dr4_values.py density   --d3 DIR --out OUT          # 3.1  C11 density_reference_deg2 (R, its 95 % interval, 5,000 x R rounded to 100)
     python fix_dr4_values.py sigma     --d2 DIR --out OUT          # 3.2  sigma_C*(G): shapes F1-F3 on D2-A by cone-level 6-fold CV, adoption on D2-B
     python fix_dr4_values.py ruwe      --d2 DIR --out OUT          # 3.3  RUWE (b) 1.158488 on all D2 cones
-    python fix_dr4_values.py crf       --d4 FILE --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table
+    python fix_dr4_values.py crf       --d4-tarball d4.tar.gz --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table; D4 = the FINAL run's tarball (SHA-256 pinned, 5c suppl. 7)
     python fix_dr4_values.py extras    --d2 DIR --out OUT          # ADDENDUM 5d: the removal list from the state files alone (no star value, no CSV)
-    python fix_dr4_values.py readings                              # the open readings R1-R14, printed for the evaluation session
+    python fix_dr4_values.py readings                              # the open readings R1-R15, printed for the evaluation session
 
 ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
 ``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).
@@ -14,7 +14,8 @@ ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.c
 ``bgs_shift``, ``bprp_map``, ``nss_missing_counts`` and ``duplicate_pair_ids`` (3.7 / ADDENDUM 3 N1, N3-N5) are pure functions with synthetic tests but have NO command yet: the files they read
 (the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
 
-Status: **no real file has been read by this tool.**  It exists so that the choice is a computation (the rules of the pre-registration are pure functions below, pinned by synthetic tests in
+Status: **no star value has been read by this tool.**  Real files were read twice, for a check and not for a value: ``extras`` on the 12 stored D2 state files (JSON only) and ``read_final_d4`` on the stored D4 tarball (SHA-256, row counts
+and column count only).  It exists so that the choice is a computation (the rules of the pre-registration are pure functions below, pinned by synthetic tests in
 ``Preprocess/tests/test_fix_dr4_values.py``); a rule that is wrong here cannot be 'fixed' after the data are seen without a visible change of that test file.  Every place where the
 pre-registration leaves a reading open is marked ``[reading]`` and listed in ``READINGS`` so that the evaluation session can confirm or change it BEFORE the first value is looked at.
 
@@ -99,6 +100,12 @@ LETTERS = "OBAFGKM"
 # --- ADDENDUM 5d (incomplete extras of a D2 cone) -------------------------------------------------------------------------------------------------------------
 EXTRAS_ROW_LIMIT = 50_000  # = collect_gaia_pair.ANON_ROW_LIMIT, the anonymous TAP cut (a test keeps the two equal); an extra with this many rows may be cut
 EXTRAS_SEEN = ("cstar_udf", "nss_two_body_orbit", "b_rows")  # the extras whose state is reported; only the first two have a rule that removes a cone (5d rules 3 and 4)
+# ADDENDUM 5c supplement 7 (evaluation session 21:22Z): the D4 table of the value fixing is the table of the FINAL D4 run (the third run, slab 36 with 2,900 rows, 64/64 + pilot 8/8, 84,086 rows),
+# read from its stored tarball (validation-data raw_archive/gaia_dr4_criteria/47702620476/d4/d4.tar.gz) whose SHA-256 is pinned here: the table of the earlier resume run (83,985 rows, no slab 36) must not be read by mistake.
+D4_FINAL_RUN = 47702620476
+D4_FINAL_TARBALL_SHA256 = "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff"
+D4_TABLE_MEMBER = "gaia_dr4_crf4.csv.gz"
+D4_STATE_MEMBER = "collection_state.json"
 EXTRAS_REPORT_ONLY = ("b_rows",)  # no rule removes a cone for it; the d2 run does not ask for it (workflow: --extras nss_two_body_orbit,cstar_udf), so "no record in any cone" = not requested, not incomplete
 
 READINGS = {
@@ -114,6 +121,7 @@ READINGS = {
     "R10": "3.7 delta_G is the median of G(DR4) - G(DR3) over matched objects with G - r (LS r) between 0.3 and 0.9; the object-level 95 % interval is a bootstrap.",
     "R13": "D1 train = the frozen split of ``split_key/frozen_split.py`` (table sdss_ground_truth, looked up by benchmark_id) minus the truth objects inside an evaluation cone (column ``truth_in_evaluation``, when the D1 file has it).  'Spectral quality passed' of PREREG 3.4 holds by construction: ground_truth.csv is built only from SDSS ZWARNING = 0 and sciencePrimary (``truth_quality = ZWARNING_0_SCIENCEPRIMARY``, build_truth_sets.py).  When the D1 file has a ``truth_quality`` column the tool counts the objects with another value (reported, the run is not stopped); without the column this sentence is the record.",
     "R14": "G bins of 3.4 / 3.5 use the classifier's ``phot_g_mean_mag`` (v3.5-shifted, what ``_dr4_finish`` writes), not ``phot_g_mean_mag_archive`` used only for the D4 strata.",
+    "R15": "ADDENDUM 5c supplement 7 (evaluation session 21:22Z): D4 = the table of the FINAL D4 run (third run 47702620476, 84,086 rows, slab 36 included), read from the stored d4.tar.gz whose SHA-256 (33ee75a8...) is pinned in ``D4_FINAL_TARBALL_SHA256`` and compared before anything is read; the earlier resume run's table (83,985 rows) is never read; the tarball hash is recorded in the result (``d4_input``) and in run_info.json (inputs).",
     "R12": "ADDENDUM 3b: only objects matched in BOTH releases enter f3, f4 and the retention; the others are dropped, counted and their triggers (STAR G < 21 and the zero-motion classes, DR4-only per candidate, DR3-only at k = 1) are reported separately in ``one_sided`` -- the same treatment for the retention and for f3 / f4 (evaluation-session approval, 2026-12-06T08:21Z). With fewer than 10 DR3 triggers no floor candidate is tried, the other candidates are judged as usual.",
     "R11": "Where the DR3 stored features (VizieR names) and the DR4 features (the collector's names) are paired for 3.4 and 3.7, only columns that have the same name in both are used (pmra, pmra_error, pmdec, pmdec_error, parallax, parallax_error, phot_g_mean_mag, bp_rp).",
 }
@@ -1062,14 +1070,44 @@ def _d1_train(d1: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return out, info
 
 
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def read_final_d4(tarball: Path) -> tuple[pd.DataFrame, dict]:
+    """The D4 table of the FINAL D4 run (ADDENDUM 5c supplement 7), read from the stored ``d4.tar.gz``.  The SHA-256 of the tarball is compared with ``D4_FINAL_TARBALL_SHA256`` BEFORE anything is read;
+    a different tarball (the earlier resume run's, a re-packed one) stops the command and nothing is read.  The table must have as many data rows as the ``collection_state.json`` of the same tarball says.
+    Returns the table and the comparison, which the result file and ``run_info.json`` (inputs with SHA-256) record."""
+    import tarfile
+
+    got = sha256_file(tarball)
+    if got != D4_FINAL_TARBALL_SHA256:
+        raise SystemExit(f"ADDENDUM 5c supplement 7: the D4 input {tarball} is not the stored tarball of the final D4 run {D4_FINAL_RUN} (SHA-256 {got}, expected {D4_FINAL_TARBALL_SHA256}); "
+                         "nothing is read.  The table of the earlier resume run (without slab 36) is not used.")
+    with tarfile.open(tarball) as t:
+        files = {m.name.removeprefix("./"): m for m in t.getmembers() if m.isfile()}
+        missing = [n for n in (D4_TABLE_MEMBER, D4_STATE_MEMBER) if n not in files]
+        if missing:
+            raise SystemExit(f"ADDENDUM 5c supplement 7: the tarball {tarball} has the expected SHA-256 but lacks {missing}; nothing is read.")
+        state = json.load(t.extractfile(files[D4_STATE_MEMBER]))
+        d4 = pd.read_csv(t.extractfile(files[D4_TABLE_MEMBER]), compression="gzip", low_memory=False)
+    if state.get("rows") is None or len(d4) != state["rows"]:
+        raise SystemExit(f"ADDENDUM 5c supplement 7: the D4 table has {len(d4)} data rows but the collection_state.json of the same tarball says {state.get('rows')}; no value is computed.")
+    return d4, {"run": D4_FINAL_RUN, "tarball_sha256": got, "expected_sha256": D4_FINAL_TARBALL_SHA256, "sha256_matches": True, "table_member": D4_TABLE_MEMBER, "rows_in_table": int(len(d4)), "rows_in_state": int(state["rows"])}
+
+
 def cmd_crf(a) -> dict:
     """3.4 / 3.5 and ADDENDUM 3 / 3b: ``crf_error_scale`` and the parallax zero point on D4 and on D1 train quasars; the C8 candidate table on the D1 train objects matched in both releases.
-    G bins: the classifier's ``phot_g_mean_mag`` [reading R14]."""
+    G bins: the classifier's ``phot_g_mean_mag`` [reading R14].  D4 = the final run's table from its stored tarball, SHA-256 pinned [reading R15] (ADDENDUM 5c supplement 7)."""
     import gaia_assumptions as GA
 
     sys.path.insert(0, str(V2 / "benchmark" / "split_key"))
-    d4 = pd.read_csv(a.d4, low_memory=False)
-    out: dict = {"d4": {"n": len(d4), "crf_error_scale": crf_error_scale(d4), "parallax": parallax_zero_point(d4)}}
+    d4, d4_input = read_final_d4(a.d4_tarball)
+    out: dict = {"d4_input": d4_input, "d4": {"n": len(d4), "crf_error_scale": crf_error_scale(d4), "parallax": parallax_zero_point(d4)}}
     d1 = pd.read_csv(a.d1, low_memory=False)
     tr, info = _d1_train(d1)
     q = tr[tr["truth_class"] == "QSO"]
@@ -1112,8 +1150,8 @@ def main() -> int:
         x.add_argument("--d2", type=Path, required=True)
         x.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
         x.add_argument("--out", type=Path, required=True)
-    c = sub.add_parser("crf")
-    c.add_argument("--d4", type=Path, required=True, help="gaia_dr4_crf4.csv.gz of collect_dr4_crf4.py")
+    c = sub.add_parser("crf", allow_abbrev=False)  # no abbreviation: an old ``--d4 FILE`` (a CSV) must fail loudly, not be read as ``--d4-tarball``
+    c.add_argument("--d4-tarball", type=Path, required=True, help=f"the stored d4.tar.gz of the FINAL D4 run {D4_FINAL_RUN} (SHA-256 {D4_FINAL_TARBALL_SHA256[:8]}..., compared before anything is read)")
     c.add_argument("--d1", type=Path, required=True, help="gaia_dr4_trd.csv.gz of collect_dr4_truth_features.py")
     c.add_argument("--d1-dr3", type=Path, required=True, help="benchmark/catalog_features/gaia_dr3_trd.csv.gz (the DR3 stored features of the same truth objects)")
     c.add_argument("--out", type=Path, required=True)
@@ -1135,7 +1173,7 @@ def main() -> int:
     elif a.what == "ruwe":
         result, inputs, note = cmd_ruwe(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.3 RUWE (b) and ADDENDUM 5d"
     else:
-        result, inputs, note = cmd_crf(a), [a.d4, a.d1, a.d1_dr3], "PREREG_DR4_CRITERIA 3.4 / 3.5 and ADDENDUM 3b"
+        result, inputs, note = cmd_crf(a), [a.d4_tarball, a.d1, a.d1_dr3], "PREREG_DR4_CRITERIA 3.4 / 3.5 and ADDENDUM 3b; D4 = the final run's tarball (ADDENDUM 5c supplement 7)"
     _write(a.out, f"{a.what}.json", _strip(result))
     print(json.dumps(_strip(result), indent=2, default=str))
     RI.write(a.out, inputs=inputs, t0=t0, note=note, status="ok")

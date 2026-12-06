@@ -408,7 +408,7 @@ def test_the_rulings_of_2026_12_06T0839_are_written_into_the_readings():
 
 
 def test_every_open_reading_is_listed_for_the_evaluation_session():
-    assert set(F.READINGS) == {f"R{i}" for i in range(1, 15)}
+    assert set(F.READINGS) == {f"R{i}" for i in range(1, 16)}  # R15 (ADDENDUM 5c supplement 7: the D4 input) was added by the evaluation session on 2026-12-06 21:22Z
     doc = (Path(F.__file__).read_text(encoding="utf-8"))
     for key in F.READINGS:
         assert f"[reading {key}]" in doc, key
@@ -826,7 +826,33 @@ def _d1_frames(n=2400, seed=31, scale4=1.0):
     return d4, frame(1.0)
 
 
-def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
+def _d4_tar(tmp_path, monkeypatch, frame, state_rows="auto", name="d4.tar.gz", members=("table", "state"), pin=True, table_bytes=None):
+    """A stored-run style ``d4.tar.gz`` (members as in the real one: ``./gaia_dr4_crf4.csv.gz``, ``./collection_state.json``); its SHA-256 becomes the pinned one unless ``pin`` is False."""
+    import gzip
+    import io
+    import tarfile
+
+    path = tmp_path / name
+    data = {"table": ("./gaia_dr4_crf4.csv.gz", table_bytes if table_bytes is not None else gzip.compress(frame.to_csv(index=False).encode())),
+            "state": ("./collection_state.json", json.dumps({} if state_rows == "absent" else {"rows": len(frame) if state_rows == "auto" else state_rows}).encode())}
+    with tarfile.open(path, "w:gz") as t:
+        for key in members:
+            member, blob = data[key]
+            info = tarfile.TarInfo(member)
+            info.size = len(blob)
+            t.addfile(info, io.BytesIO(blob))
+    if pin:
+        monkeypatch.setattr(F, "D4_FINAL_TARBALL_SHA256", F.sha256_file(path))
+    return path
+
+
+def _crf_via_tarball(tmp_path, monkeypatch):
+    """``cmd_crf`` on the D4 table the test wrote to ``d4.csv.gz``, put into a pinned stored-run style tarball (ADDENDUM 5c supplement 7)."""
+    tar = _d4_tar(tmp_path, monkeypatch, pd.read_csv(tmp_path / "d4.csv.gz"))
+    return F.cmd_crf(type("A", (), {"d4_tarball": tar, "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+
+
+def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path, monkeypatch):
     d1, d1_dr3 = _d1_frames()
     d1.to_csv(tmp_path / "d1.csv.gz", index=False)
     d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
@@ -835,7 +861,7 @@ def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
     err = rng.uniform(0.05, 0.4, n)
     pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
                   "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
-    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    r = _crf_via_tarball(tmp_path, monkeypatch)
     assert r["d4"]["crf_error_scale"]["value"] == 1.2 and r["d1_train_qso"]["crf_error_scale"]["value"] is not None
     assert r["d1_train_qso"]["split_info"]["n_train"] > 1000 and r["c8"]["n_matched_both"] == r["d1_train_qso"]["split_info"]["n_train"]
     assert "table" in r["c8"] and {"f4", "retention"} <= set(r["c8"]["table"].columns) and r["c8"]["n_dr3_star_triggers"] > 0
@@ -868,7 +894,7 @@ def test_one_sided_triggers_count_the_objects_matched_in_one_release_only_by_cla
     assert o["dr3_only"] == {"star_n": 30, "star_triggers": 30, "zero_motion_n": 60, "zero_motion_triggers": 6}
 
 
-def test_crf_command_reports_the_one_sided_objects_separately(tmp_path):
+def test_crf_command_reports_the_one_sided_objects_separately(tmp_path, monkeypatch):
     d1, d1_dr3 = _d1_frames()
     d1_dr3 = d1_dr3.drop(index=range(0, 40))  # these 40 are matched in DR4 only
     d1 = d1.drop(index=range(40, 100))  # these 60 are matched in DR3 only (the frozen train split takes about 60 % of each)
@@ -879,17 +905,77 @@ def test_crf_command_reports_the_one_sided_objects_separately(tmp_path):
     err = rng.uniform(0.05, 0.4, n)
     pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
                   "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
-    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    r = _crf_via_tarball(tmp_path, monkeypatch)
     c8 = r["c8"]
     assert 10 < c8["n_matched_dr4_only"] <= 40 and 10 < c8["n_matched_dr3_only"] <= 60
     assert c8["one_sided"]["n_dr4_only"] == c8["n_matched_dr4_only"] and c8["one_sided"]["n_dr3_only"] == c8["n_matched_dr3_only"]
     assert len(c8["one_sided"]["dr4_only_by_candidate"]) == len(c8["table"])
 
 
-def test_crf_command_stops_at_the_value_when_d4_is_too_small(tmp_path):
+def test_crf_command_stops_at_the_value_when_d4_is_too_small(tmp_path, monkeypatch):
     d1, d1_dr3 = _d1_frames(n=400)
     d1.to_csv(tmp_path / "d1.csv.gz", index=False)
     d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
     d1.head(100).to_csv(tmp_path / "d4.csv.gz", index=False)  # 100 objects: no value
-    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    r = _crf_via_tarball(tmp_path, monkeypatch)
     assert r["d4"]["crf_error_scale"]["value"] is None and "no single" in r["c8"]["note"] and "table" not in r["c8"]
+
+
+# ---- ADDENDUM 5c supplement 7: D4 = the final run's stored tarball, SHA-256 pinned ---------------------------------------------------------------------------------------
+
+
+def test_a_d4_tarball_with_another_sha256_stops_before_anything_is_read(tmp_path, monkeypatch):
+    final = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(5)}), name="final.tar.gz")  # pins this one
+    earlier = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(3)}), name="earlier.tar.gz", pin=False, table_bytes=b"not a gzip at all")  # a table that cannot even be parsed
+    with pytest.raises(SystemExit) as e:
+        F.read_final_d4(earlier)
+    msg = str(e.value)
+    assert F.sha256_file(earlier) in msg and F.D4_FINAL_TARBALL_SHA256 in msg and "not used" in msg and "nothing is read" in msg  # the hash message, not a parse error of the garbage member
+    d4, info = F.read_final_d4(final)
+    assert len(d4) == 5 and info["sha256_matches"] is True and info["tarball_sha256"] == info["expected_sha256"] == F.D4_FINAL_TARBALL_SHA256
+    assert info["rows_in_table"] == info["rows_in_state"] == 5 and info["run"] == F.D4_FINAL_RUN
+
+
+def test_the_pinned_d4_run_and_hash_are_the_final_run_and_the_prereg_says_the_same():
+    assert F.D4_FINAL_RUN == 47702620476 and F.D4_FINAL_TARBALL_SHA256 == "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff"
+    text = (F.HERE / "PREREG_DR4_CRITERIA_2026-12-06.md").read_text()
+    assert F.D4_FINAL_TARBALL_SHA256 in text and str(F.D4_FINAL_RUN) in text  # code and the pre-registration cannot drift apart silently
+
+
+def test_a_d4_table_with_another_row_count_than_its_own_state_stops(tmp_path, monkeypatch):
+    tar = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(7)}), state_rows=9)
+    with pytest.raises(SystemExit) as e:
+        F.read_final_d4(tar)
+    assert "7 data rows" in str(e.value) and "9" in str(e.value) and "no value is computed" in str(e.value)
+    for name, rows in (("null_rows.tar.gz", None), ("no_rows_key.tar.gz", "absent")):
+        tar = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(7)}), state_rows=rows, name=name)
+        with pytest.raises(SystemExit):
+            F.read_final_d4(tar)  # a state without a row count (null or no key) is no basis for the check
+
+
+def test_a_d4_tarball_without_the_table_or_the_state_member_stops(tmp_path, monkeypatch):
+    for members in (("state",), ("table",)):
+        tar = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(4)}), members=members, name="m_" + "_".join(members) + ".tar.gz")
+        with pytest.raises(SystemExit) as e:
+            F.read_final_d4(tar)
+        assert "lacks" in str(e.value) and "nothing is read" in str(e.value)
+
+
+def test_the_crf_command_line_takes_the_tarball_records_its_sha256_and_refuses_the_old_d4_option(tmp_path, monkeypatch):
+    d1, d1_dr3 = _d1_frames(n=400)
+    d1.to_csv(tmp_path / "d1.csv.gz", index=False)
+    d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
+    tar = _d4_tar(tmp_path, monkeypatch, d1.head(100))  # 100 objects: no value, the command still runs to the end
+    out = tmp_path / "out"
+    base = ["fix_dr4_values.py", "crf", "--d1", str(tmp_path / "d1.csv.gz"), "--d1-dr3", str(tmp_path / "d1_dr3.csv.gz"), "--out", str(out)]
+    monkeypatch.setattr(sys, "argv", [*base, "--d4-tarball", str(tar)])
+    assert F.main() == 0
+    got = json.loads((out / "crf.json").read_text())
+    assert got["d4_input"]["sha256_matches"] is True and got["d4_input"]["tarball_sha256"] == F.D4_FINAL_TARBALL_SHA256 and got["d4_input"]["rows_in_table"] == 100
+    inputs = {Path(x["path"]).name: x["sha256"] for x in json.loads((out / "run_info.json").read_text())["inputs"]}
+    assert inputs["d4.tar.gz"] == F.D4_FINAL_TARBALL_SHA256  # the input hash of the record is the pinned one
+    for old in ("--d4", "--d4-tar"):  # the old option (a CSV) and an abbreviation of the new one fail loudly (argparse: exit code 2), nothing is read
+        monkeypatch.setattr(sys, "argv", [*base, old, str(tar)])
+        with pytest.raises(SystemExit) as e:
+            F.main()
+        assert e.value.code == 2
