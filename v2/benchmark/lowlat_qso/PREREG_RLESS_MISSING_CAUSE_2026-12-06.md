@@ -56,3 +56,33 @@ LS 행의 열은 분류 표의 `desi_legacy_surveys_dr10__*` 열이다(`dissect_
 * 이 120개 원뿔은 `pzr_rc`를 고를 때 쓴 표본이다. 표의 개수는 서술이며 일반화하지 않는다.
 * 분류 표의 독립 천체만 센다(조각 천체 `parent_object_id` ≠ 빈 값은 빠짐; 재판정과 같다).
 * `maskbits` 비트의 뜻은 읽지 않았다.
+
+## 7. ADDENDUM 1 (2026-12-06, 분류와 첫 표 단계가 끝난 뒤, **그 표를 하나도 열어 보기 전**): 연구 방향 세션의 추가 요청 두 건
+시점: 분류(`none`, Q 설정, 커밋 50b4944, 09:05:25–09:10:23Z)와 §3 표 단계(09:10:23–09:10:54Z)가 끝났고 `dirty=false`였다. **그 출력(표, 로그)을 아직 열어 보지 않았다.** 아래 새 표는 도구에 더해 같은 분류 결과로 다시 계산한다. 첫 표 단계의 출력은 열지 않은 채 따로 두었다가 새 출력과 §3 표가 바이트까지 같은지만 센다.
+
+요청(연구 방향 세션 동료 메시지 2건, 사용자 지시 아님; 모두 표만, 판정 아님, 저장된 자료만):
+(a) 팔 A의 r 미관측 천체에서 g·i·z 각각의 상태(검출 S/N≥3 / 관측됐으나 미검출 / 미관측)별 개수, 그리고 `prior_gi` 세 단 T1/T2/T3에 해당하는 몫(형태별, z 등급 구간별).
+(b) `nobs` 진단: 대조 원뿔 120개에서 g·i·z 각각 `nobs>0`인데 `flux_ivar=0`, `nobs=0`인데 `flux_ivar>0`인 천체 수(전체와 T2 조건 천체 중). 팔 A r 미관측 천체에서 i가 관측된 몫과 T1/T2/T3 몫.
+연구 방향 세션이 **수를 보기 전에** 정한 기준(그대로 옮김): (i) "T2의 'g 관측 = nobs_g>0'은 그대로 두되 불일치가 T2 천체의 1 %를 넘으면 '두 조건 모두'로 좁힌다", (ii) "T1+T2 몫이 20 % 미만이면 `prior_gi`를 후보에서 내린다(실제 r 없는 하늘에 i가 없으면 쓸모가 없어서)". 이 기준은 내가 정한 것이 아니고 판정도 내가 내리지 않는다. 표에는 값, 기준 문장, 단순 산술 비교(`below_threshold` / `above_threshold`)만 적는다.
+
+### 7.1 정의 (밴드 b ∈ g, i, z; M3b와 같은 정의, `m3b_pattern_constants.photometry_b`를 그대로 부른다)
+* `det_b` = `flux_ivar_b > 0`이고 `flux_b × sqrt(flux_ivar_b)` ≥ 3. `seen_b` = `flux_ivar_b > 0`.
+* 밴드 상태: `det`(검출) / `obs_undet`(검출이 아니고 `nobs_b > 0`; ivar가 0이어도 `nobs>0`이면 여기) / `unobs`(검출이 아니고 `nobs_b`가 0 또는 NaN).
+* **T1** = g 검출이고 i 검출. **T2** = T1이 아니고, z 검출, i 검출, g `obs_undet`(= g가 `nobs_g>0`인데 미검출; 연구 방향 세션의 "g 관측 = nobs_g>0"). **T3** = 그 밖 전부. 보충으로 `T2_strict` = g가 `nobs_g>0`이고 `flux_ivar_g>0`(두 조건 모두)인 T2. T1/T2/T3는 `prior_gi` 세 단의 입구 조건만 옮긴 것이고 상수·보간은 계산하지 않는다.
+* 형태·z 구간은 §3과 같다.
+
+### 7.2 새 표 (모두 개수와 몫)
+8. `band_status.csv`: 팔(A_rless, B_control, 합계) × 묶음(r_not_observed, r_observed, all) × 층(전체; `cause`별; 형태별; z 구간별) × 밴드(g, i, z) × 상태: 개수, 층 안 몫, "관측됨"(det + obs_undet) 몫.
+9. `band_status_joint_A.csv`: 팔 A의 r 미관측 천체의 (g 상태, i 상태, z 상태) 조합별 개수.
+10. `tier_share.csv`: 같은 팔 × 묶음 × 층에서 T1, T2, T3, T2_strict 개수와 몫, T1+T2 몫(그리고 T1+T2_strict 몫).
+11. `nobs_diag.csv`: 표본(`m3_control` = M3·M3b와 같은 대조 원뿔 120개의 독립 천체, `rless_third_A_rless`, `rless_third_B_control`) × 밴드: 천체 수, (`nobs>0`, ivar>0), (`nobs>0`, ivar≤0 또는 NaN), (`nobs=0`, ivar>0), (`nobs=0`, ivar≤0 또는 NaN), (`nobs` NaN, ivar>0), (`nobs` NaN, ivar≤0 또는 NaN).
+12. `t2_nobs_diag.csv`: 표본별로 T2 조건 천체(z 검출, i 검출, g 미검출)를 g의 (`nobs`, ivar)로 나눈다: A(`nobs>0`, ivar>0), B(`nobs>0`, ivar≤0 또는 NaN), C(`nobs=0`), D(`nobs` NaN); 불일치 몫 = B / (A + B).
+13. `criteria.csv`: 연구 방향 세션의 두 기준에 해당하는 값(팔 A r 미관측의 T1+T2 몫, T2 불일치 몫), 기준 문장과 출처, 산술 비교.
+
+### 7.3 예측 (§4와 같이, 측정 전)
+* **E1** 팔 A r 미관측 천체의 T1+T2 몫은 20 % 이상이다. (근거: 팔 A 브릭 60개 중 52개가 `giz`, 곧 r만 없고 g·i·z가 있는 브릭; 검출은 깊이에 달려 있어 낮출 수 있으나 20 %는 낮은 문턱.)
+* **E2** 같은 천체 중 i가 관측된(`det` 또는 `obs_undet`) 몫은 80 % 이상이다.
+* **E3** 대조 원뿔 120개의 T2 조건 천체에서 불일치 몫(B / (A + B))은 1 % 미만이다. (근거 약함: DR10 문서가 `nobs`를 "중심 픽셀에 기여한 영상 수"로 정의한다고 연구 방향 세션이 전했으나 나는 이 문장을 원문에서 확인하지 않았다. ✗미확인.)
+
+### 7.4 도구와 측정 순서
+`rless_missing_cause.py`에 위 표를 더한다(분류는 다시 하지 않는다: 같은 `var/none` 표를 읽는다). 새 도구는 깨끗한 푸시된 커밋에서 표 단계만 다시 돌리고(분류 단계의 코드는 50b4944와 같다는 것은 `git diff 50b4944..<새 커밋>`이 `lowlat_qso` 도구·시험·문서 밖을 바꾸지 않았다는 것으로 확인해 README에 적는다), 대조 원뿔 표본은 M3b와 같은 `--control-cones density=<root> confirm=<root> --control-arms density=rless_density/arms.csv confirm=rless_confirm/arms.csv`로 읽는다.
