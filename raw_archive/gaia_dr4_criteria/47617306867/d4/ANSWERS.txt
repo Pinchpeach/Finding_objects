@@ -1,0 +1,4 @@
+== d4.collection_state.json
+{'tool': 'collect_dr4_crf4.py', 'cap': 20000, 'n_slabs': 64, 'crf4_present': True, 'tables_like_qso_crf': ['gaiadr4.gaia_crf4', 'gaiadr4.gaia_crf4_external_names', 'gaiadr4.gum_qso', 'gaiadr4.qso_candidates', 'gaiadr4.qso_morphology_input_list', 'gaiadr4.vari_agn'], 'true_form': {'tried': [{'form': "c.in_crf4 = 'true'", 'rows': 1, 'error': None}], 'used': "c.in_crf4 = 'true'"}, 'max_random_index': 2000033275, 'members_total': 2827696, 'thresholds_first': [2000033276, 2000033276, 385967723, 90932648, 36664670]}
+pass pilot slabs 8 not ok [] rows 38742
+pass main slabs 45 not ok ['14', '35', '36'] rows 83408

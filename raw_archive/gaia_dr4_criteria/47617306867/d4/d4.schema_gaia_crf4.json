@@ -1,0 +1,23 @@
+{
+ "table": "gaiadr4.gaia_crf4",
+ "present": true,
+ "columns": {
+  "source_id": "long",
+  "in_crf3": "boolean",
+  "source_id_dr3": "long",
+  "solution_id": "long",
+  "found_in_catalogue": "long",
+  "source_category": "short",
+  "in_crf4": "boolean",
+  "in_dr3_astrometric_selection": "boolean"
+ },
+ "tables_like_qso_crf": [
+  "gaiadr4.gaia_crf4",
+  "gaiadr4.gaia_crf4_external_names",
+  "gaiadr4.gum_qso",
+  "gaiadr4.qso_candidates",
+  "gaiadr4.qso_morphology_input_list",
+  "gaiadr4.vari_agn"
+ ],
+ "n_tables_in_schema": 120
+}

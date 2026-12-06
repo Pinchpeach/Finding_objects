@@ -1,0 +1,23 @@
+stored_by_run: 47640726798
+stored_at: 2026-12-06T12:02:27Z
+stored_by_commit: 356502627debc5da4c49c5375e8c8f0713ab42a1
+original_run: 47617306867
+artifact: crit-d4 (id 15986282993)
+artifact_digest: sha256:10280ca78234dd1fe89b62a359f0f53c7975209788f10377e80cbd1eb690a3a5
+received_zip_sha256: 10280ca78234dd1fe89b62a359f0f53c7975209788f10377e80cbd1eb690a3a5
+digest_check: the received zip equals the digest of the API
+state_check: d4.collection_state.json equals collection_state.json inside d4.tar.gz (byte for byte)
+files_unchanged: yes (each copy was compared with the SHA-256 of the unpacked file)
+original_job_cones_conclusion: skipped
+original_job_crf4_conclusion: cancelled
+original_job_plan_conclusion: success
+original_job_store_conclusion: failure
+original_job_truth_conclusion: skipped
+original_job_vari_conclusion: skipped
+original_run_conclusion: cancelled
+original_run_head_sha: b4b70b51627ea2ba58eb2c58f73a8d566abec448
+original_run_started_at: 2026-12-06T06:19:09Z
+files:
+  83682ad4685869df526cd86d7eb0cf80516ad12213d1514501acbcf7e9e24e1e  d4.collection_state.json
+  0c311a57abe34577b175d0b4b7a6cd1bd8c66d76bb77807961daf4d2db1d50ce  d4.schema_gaia_crf4.json
+  8182eafc7460f3278321e07768d33628dcb52d6048e76ea69e8555872d707620  d4.tar.gz
