@@ -86,3 +86,14 @@ LS 행의 열은 분류 표의 `desi_legacy_surveys_dr10__*` 열이다(`dissect_
 
 ### 7.4 도구와 측정 순서
 `rless_missing_cause.py`에 위 표를 더한다(분류는 다시 하지 않는다: 같은 `var/none` 표를 읽는다). 새 도구는 깨끗한 푸시된 커밋에서 표 단계만 다시 돌리고(분류 단계의 코드는 50b4944와 같다는 것은 `git diff 50b4944..<새 커밋>`이 `lowlat_qso` 도구·시험·문서 밖을 바꾸지 않았다는 것으로 확인해 README에 적는다), 대조 원뿔 표본은 M3b와 같은 `--control-cones density=<root> confirm=<root> --control-arms density=rless_density/arms.csv confirm=rless_confirm/arms.csv`로 읽는다.
+
+## 8. ADDENDUM 2 (2026-12-06): "바뀐" 정의 정정 — 내 규칙 문서(§3 표 1, §3 표 4, §1)의 오류
+**무엇이 틀렸나.** §3 표 1·4와 §3 표 7에서 "바뀐 천체"를 "`none` ≠ `pzr_rc`(Q) 라벨(재판정과 같은 정의)"로 적었다. 재판정 README(§2)의 "바뀐 1,022 / 10"은 그런 것이 아니라 **같은 변형 `pzr_rc`의 라벨이 이전 판정(`rless_third/results/objects_slim.csv.gz`)과 Q 사이에서 바뀐 천체**의 수다. "같은 정의"라는 문장이 틀렸고, 도구가 계산한 `none` 대 `pzr_rc`(같은 Q 안의 변형 효과)는 다른 양이다.
+**어떻게 알았나.** 도구를 끝까지 돌린 뒤 `cause_by_arm.csv`와 `reconcile.csv` 두 파일을 열었을 때, 개수(3,818 / 83,363 / 112,615 / 13,447)는 정확히 맞았으나 "바뀐" 열이 39,708 / 494로 README의 1,022 / 10과 달랐다. 이 두 표와 `cause_by_arm`의 원인별 개수만 열었다. **ADDENDUM 1의 새 표(밴드 상태, T1/T2/T3, nobs 진단, criteria)와 z·형태·maskbits 표는 아직 열지 않았다.** 정정은 README 숫자가 쓰는 정의로 맞추는 것이고 값을 보고 고르는 것이 아니다(두 정의를 모두 낸다).
+**정정.**
+* `--old-slim`(이전 판정 `objects_slim.csv.gz`)을 받는다. 재판정과 같은 규칙(구역·`object_id`가 같고 z_AB, LS 형태, `ivar_r`가 모두 같은 천체만 맞춘 것으로 인정)으로 이전 판정과 이 재실행(= Q `objects_slim`)을 맞춘다. `changed_old_to_Q_pzr_rc` = 맞춘 천체에서 `pzr_rc` 이전 라벨 ≠ Q 라벨. 이것이 README의 1,022 / 10의 정의이고 `reconcile.csv`가 그 숫자와 대조한다.
+* 같은 Q 안의 `none` ≠ `pzr_rc`는 지우지 않고 이름을 `differs_none_pzr_rc`로 바꾼다(변형이 이 천체들의 라벨을 얼마나 다르게 만드는가; README의 "바뀐"이 아님).
+* 표 1에 두 열을 모두 낸다(`n_changed_old_to_Q_pzr_rc`, `n_differs_none_pzr_rc`). 표 4는 둘로 나눈다: `cause_changed_matrix.csv`(이전 → Q `pzr_rc`; 재판정의 `label_change_matrix.csv`를 원인별로 나눈 것)와 `cause_differs_none_pzr_rc_matrix.csv`.
+* 천체별 표(`objects_cause.csv.gz`)에 `old_pzr_rc`, `changed_old_to_Q_pzr_rc`, `differs_none_pzr_rc`를 둔다.
+* 예측 C5는 그대로(재실행이 Q와 같은지)다. 새 예측 **C7**: 도구가 계산한 `changed_old_to_Q_pzr_rc`의 팔·묶음별 개수가 README의 0 / 1,022 / 0 / 10과 같다.
+첫 표 단계(커밋 be80cd8)의 출력은 이 정정으로 바뀌는 열이 있는 표를 제외하고 새 출력과 바이트까지 같아야 한다; 같은지 센다.
