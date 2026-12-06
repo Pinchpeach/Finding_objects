@@ -16,7 +16,17 @@
 | M1 | LS r(`flux_r`, `flux_ivar_r`, `nobs_r` 등 r 열 전부를 미관측 행의 표기로) | **주 판정** |
 | M2 | LS r + PS1 r + SDSS r | 전이 정보(판정 아님) |
 
-**가리는 열과 표기**: 실제 r 없는 브릭의 LS 행에서 r 관련 열이 갖는 값으로 바꾼다. 대상 열은 r이 붙은 열 전부다: `flux_r`, `flux_ivar_r`, `nobs_r`, `fiberflux_r`, `fibertotflux_r`, `apflux_r`·`apflux_ivar_r`·`apflux_resid_r`·`apflux_masked_r`·`apflux_blobresid_r`, `psfdepth_r`, `galdepth_r`, `psfsize_r`, `rchisq_r`, `fracflux_r`, `fracmasked_r`, `fracin_r`, `anymask_r`, `allmask_r`, `mw_transmission_r`(수집기가 받는 열에 한함). 각 열의 "미관측 값"은 **재판정 자료의 `nobs_r_zero` 천체 68,465개에서 그 열이 실제로 갖는 값**(상수이면 그 상수; 상수가 아니면 그 열은 가리지 않고 목록에 "가릴 수 없음"으로 적는다)으로 정하고, 열 목록과 값을 시험으로 고정한다. 기존 `mask_ls_bands.py`의 `ZERO`는 r에 대해 `flux_r`, `flux_ivar_r`, `nobs_r`, `fiberflux_r`, `fracflux_r`만 0으로 둔다(z만 남기는 실험용): 이 실험에는 r 열만 가리는 새 목록이 필요하다.
+**가리는 열과 표기(2026-12-06 09:55Z 확정; 작업 브랜치 `b2593b8`의 개수 세기, 새 분류 없음)**: 실제 r 없는 행(재판정 자료에서 `nobs_r` = 0 그리고 `flux_ivar_r` ≤ 0인 LS 행 69,247개: 팔 A 68,465 + 대조 782)이 갖는 값으로 바꾼다.
+| 열 | 실제 미관측 행의 값 | M1에서 |
+|---|---|---|
+| `flux_r`, `flux_ivar_r`, `nobs_r` | 전 행 정확히 0 | **0으로** |
+| `fiberflux_r`, `fracflux_r` | 69,242행 0, 예외 5행씩(합집합 6행 = 0.009 %; 한 행은 `fracflux_r` = 1.05e16인 이상값) | **0으로** |
+| `mw_transmission_r` | 위치마다 다름(0.506–0.980) | **그대로**(소광은 영상 유무와 무관하고 `prior_zr`이 이 열로 A_r을 복원한다) |
+| `shape_r`, `shape_r_ivar` | r 밴드 열이 아니라 반광반경 | 대상 아님 |
+* **규칙을 고쳤다(공개)**: 처음 적은 규칙은 "상수가 아닌 열은 가리지 않는다"였다. `fiberflux_r`·`fracflux_r`는 6행의 예외 때문에 엄격히는 상수가 아니다. 그러나 그대로 두면 M1 팔에 실제 r 측정값이 남고(관측된 행에서 이 값이 0인 몫은 `fiberflux_r` 0.57 %, `fracflux_r` 20.2 %), 수집기와 GBM 정답 보강 코드가 이 열을 읽는다. 0.009 %의 예외를 따르려고 r 정보를 남기는 쪽이 실제 하늘에서 더 멀다. 고친 규칙: **실제 미관측 행의 99.9 % 이상이 같은 값이면 그 값으로 가린다.** 이 변경은 열 값의 개수를 보고 한 것이고, 가린 자료의 분류 결과는 아직 어디에도 없다.
+* 초안이 나열했던 그 밖의 r 열 14개(`fibertotflux_r`, `apflux_*_r`, `psfdepth_r`, `galdepth_r`, `psfsize_r`, `rchisq_r`, `fracmasked_r`, `fracin_r`, `anymask_r`, `allmask_r`)는 **수집기가 받지 않아 원파일에 없다.** 가릴 대상이 아니다.
+* 가릴 수 없이 남는 r 정보: `type`, `sersic`, `shape_r*`, `dchisq_*`, `maskbits`(§6의 1-1).
+* 도구: 작업 세션의 상수 모듈 `r_mask_columns.py`(지금은 세 열)에 `fiberflux_r`, `fracflux_r`를 더하고 시험으로 고정한다. 기존 `mask_ls_bands.py`의 `ZERO`는 g·i도 0으로 만들므로 쓰지 않는다.
 
 미관측 행의 표기는 실제 r 없는 브릭의 행을 따른다: 원인 분해에서 r 미관측 LS 천체 68,465개가 모두 `nobs_r` = 0, `flux_ivar_r` ≤ 0이었다(§19). 기존 `mask_ls_bands.py`가 이 표기를 만드는지 작업 세션이 잠금 전에 확인하고, 다르면 도구를 고친 뒤 그 사실을 적는다.
 
