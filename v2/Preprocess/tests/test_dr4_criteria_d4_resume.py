@@ -200,33 +200,46 @@ def _probe_timeout(tmp: Path, fake: Path) -> str:
     return "\n".join(rows)
 
 
-@pytest.mark.parametrize("sigint,code", [("handled", 124), ("blocked", 137)])
-def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_not_a_cancelled_job(tmp_path, sigint, code):
+def _expected_codes(sigint: str, version_line: str) -> tuple[set[int], bool]:
+    """The exit codes a time limit may end with, for this ``timeout`` and this collector; second value: whether the ``timeout`` is GNU.
+
+    GNU: a collector that takes SIGINT ends 124, one that cannot (SIGINT blocked) needs the KILL after ``--kill-after``: 137.
+    Any other ``timeout`` (the runner has the Rust one, uutils): 137 for the collector that cannot take SIGINT as well, and 124 or 137 for the one that can, because uutils 0.10.0 was MEASURED to KILL at once
+    when ``--kill-after`` is given (see the test's docstring), whereas 124 is what a fixed uutils would give.  Both are the time limit for the workflow."""
+    gnu = "GNU" in version_line
+    if sigint == "blocked":
+        return {137}, gnu
+    return ({124} if gnu else {124, 137}), gnu
+
+
+@pytest.mark.parametrize("sigint", ["handled", "blocked"])
+def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_not_a_cancelled_job(tmp_path, sigint):
     """A collector that does not finish in time gets SIGINT; the step fails and writes ``timeout_note.json``; slabs written so far stay.  (Shortened to 2 s + 3 s; the workflow says 345m + 3m.)
 
-    The exit code depends on whether the collector ends on the signal: 124 = it ended by SIGINT, 137 = ``--kill-after`` had to KILL it.  What is known:
-    * GitHub runner, commit 9dc6da3 (Test Preprocess run 47648408332): a plain ``time.sleep`` collector ended 137 where this test passed 124 locally (GNU timeout 9.4).
-    * Commit 3b62f3e (run 47661954579): the "handled" case with only a handler ended 137 on the runner.  Commit 1db993c (run 47662477015): handler AND an unblocked SIGINT, still 137.  So a blocked signal mask
-      on the runner is NOT the explanation (an earlier version of this docstring said it "fits a blocked mask"; that was wrong).
-    * Locally a SIGINT *blocked* in the collector reproduces 137, a SIGINT *ignored* in the parent does not (timeout installs its own handler, which an exec resets).
-    * The runner image of that job was ubuntu-26.04 (Image Version 20261129.15.1); whether its ``timeout`` is GNU or the Rust one (uutils, the default coreutils from Ubuntu 25.10) is UNCHECKED, and so is the cause.
-    So this test collects its diagnostics BEFORE it asserts and puts them in the assertion message: ``timeout --version``, the signal state of the pytest process and of the collector (at start and after its own
-    setup), whether SIGINT reached the collector, the wall time, and, on a mismatch, direct ``timeout`` probes.  It is not skipped.  Either outcome counts as the time limit in the workflow (PREREG ADDENDUM 5, rule 5),
-    so a real run does not depend on the cause.
+    The exit code depends on the ``timeout`` in use and on whether the collector ends on the signal (124 = it ended by SIGINT, 137 = it was KILLed).  MEASURED on the GitHub runner (ubuntu-26.04, Image Version
+    20261129.15.1; Test Preprocess run 47663529654, commit 52903bb, diagnostics of this test): its ``timeout`` is **uutils coreutils 0.10.0** (``/usr/bin/timeout -> /usr/lib/cargo/bin/coreutils/timeout``), the signal
+    state of the pytest process and of the collector is normal (SigBlk 0, SIGINT not ignored, handler installed), and yet SIGINT never reached the collector.  Direct probes there: ``timeout --signal=INT --kill-after=3s 2s``
+    on this fake collector and on a plain ``sleep 30`` both ended **137 after 2.0 s** (no 3 s grace), ``--signal=INT`` alone ended 124 after 2.0 s, and the default TERM ended 124.  So with ``--kill-after`` that
+    ``timeout`` KILLs at the deadline.  Whether this is a known uutils bug was not checked; the statement is "the behaviour measured on that runner".  Earlier explanations here were wrong: a blocked signal mask on the
+    runner (commits 3b62f3e, 1db993c) and an ignored SIGINT were both refuted by that log.  Locally (GNU timeout 9.4) the handled collector ends 124 and a SIGINT *blocked* in the collector ends 137.
+    For the real run this means: at 345 minutes the collector is KILLed at once (137), which the workflow counts as the time limit like 124 (PREREG ADDENDUM 5, rule 5); it loses nothing, because ``finish()`` does not run on
+    SIGINT either.  A slab being written at that moment can be truncated: the restore step drops a file that is not a complete gzip.  So the test expects what the ``timeout`` in use does (``_expected_codes``), keeps its
+    diagnostics (they are in the assertion message) and is not skipped.
     """
     (tmp_path / "d4" / "slabs").mkdir(parents=True)
     (tmp_path / "d4" / "slabs" / "pilot_s00.csv.gz").write_bytes(_gz(b"x"))
     fake = tmp_path / "slow.py"
     fake.write_text(_FAKE_SLOW_COLLECTOR.replace("@STATE@", _STATE[sigint]))
     sh = _collect_script(tmp_path, f"{sys.executable} {fake}", "2s")
+    version = subprocess.run(["bash", "-c", 'timeout --version 2>&1 | head -1; echo "path: $(command -v timeout) -> $(readlink -f "$(command -v timeout)")"; grep PRETTY_NAME /etc/os-release; uname -sr'], capture_output=True, text=True).stdout.strip().replace("\n", "; ")
+    codes, gnu = _expected_codes(sigint, version.split("; ")[0])
     t_start = time.monotonic()
     done = subprocess.run(["bash", "-ec", sh], capture_output=True, text=True)
     wall = time.monotonic() - t_start
     # everything below up to the assertions only gathers; nothing here can fail the test
-    version = subprocess.run(["bash", "-c", 'timeout --version 2>&1 | head -1; echo "path: $(command -v timeout) -> $(readlink -f "$(command -v timeout)")"; grep PRETTY_NAME /etc/os-release; uname -sr'], capture_output=True, text=True).stdout.strip().replace("\n", "; ")
     d4 = tmp_path / "d4"
     diag = "\n".join([
-        f"time-limit diagnostics ({sigint}, expected exit {code}, got {done.returncode}, wall {wall:.1f} s):",
+        f"time-limit diagnostics ({sigint}, expected exit {sorted(codes)}, got {done.returncode}, wall {wall:.1f} s):",
         f"  timeout: {version}",
         f"  pytest process: {_own_signal_state()}",
         f"  collector at start: {_read(d4 / 'sig_at_start.txt')}",
@@ -236,7 +249,7 @@ def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_no
         f"  script stdout tail: {done.stdout.strip()[-400:]!r}",
         f"  script stderr tail: {done.stderr.strip()[-400:]!r}",
     ])
-    if done.returncode != code:
+    if done.returncode not in codes:
         diag += "\n  probes:\n" + _probe_timeout(tmp_path, fake)
     started = _read(d4 / "sig_at_start.txt")
     m = re.search(r"SigBlk: ([0-9a-f]+)", started)
@@ -244,8 +257,10 @@ def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_no
         warnings.warn(f"this test started with SIGINT blocked in its signal mask ({started}): a process started from here inherits it, SIGINT does not reach it, and a time limit ends with 137, not 124")
     assert (d4 / "timeout_note.json").exists(), diag
     note = json.loads((d4 / "timeout_note.json").read_text())
-    assert done.returncode == code, diag
-    assert note["exit_code"] == code and note["ended_by_time_limit"] is True, diag
+    if sigint == "handled" and not gnu and done.returncode == 137:
+        warnings.warn(f"this timeout is not GNU ({version}): with --kill-after it KILLed the collector at once (137) and SIGINT did not reach it; measured on the GitHub runner, uutils 0.10.0, Test Preprocess run 47663529654")
+    assert done.returncode in codes, diag
+    assert note["exit_code"] == done.returncode and note["ended_by_time_limit"] is True, diag
     assert note["commit"] == "abc123" and note["slab_files_at_start"] == 1 and note["slab_files_at_end"] == 2 and note["run_info_json_present"] is False, diag
     assert note["start"] <= note["end"] and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", note["start"]), diag
 
