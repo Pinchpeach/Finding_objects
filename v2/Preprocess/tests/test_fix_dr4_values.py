@@ -199,6 +199,20 @@ def test_crf_error_scale_gives_no_value_below_200_objects_and_flags_grade_depend
     assert any(v["n"] < F.CRF_MIN_N and not v["judged"] for v in F.crf_error_scale(_crf(rng, 300, g=np.full(300, 16.0)))["bins"].values())
 
 
+def test_crf_error_scale_sums_only_the_objects_with_g_below_21_and_counts_the_rest():
+    """Reading R5 (evaluation-session ruling): PREREG 3.4 'sum w' is the sum for G < 21, every origin; G >= 21 (21.0 itself too) and a missing G are counted, not used."""
+    rng = np.random.default_rng(10)
+    a = _crf(rng, 5000, w=1.2)
+    b = _crf(rng, 3000, w=3.0, g=rng.uniform(21.0, 21.9, 3000))
+    b.loc[0, "phot_g_mean_mag"] = 21.0
+    c = _crf(rng, 400, w=3.0)
+    c["phot_g_mean_mag"] = np.nan
+    r = F.crf_error_scale(pd.concat([a, b, c], ignore_index=True))
+    assert r["n"] == 5000 and r["n_g_ge_21"] == 3000 and r["n_g_missing"] == 400 and r["n_rows"] == 8400 and r["n_pm_not_finite"] == 0
+    assert r["value"] in (1.2, 1.25) and not r["grade_dependent"]  # the width-3 objects beyond G = 21 do not enter
+    assert F.crf_error_scale(a.drop(columns="phot_g_mean_mag"))["value"] is None  # no G column: nothing counts, nothing is guessed
+
+
 def test_width_is_half_the_16_84_range():
     x = np.concatenate([np.full(84, 0.0), np.full(8, -1.0), np.full(8, 1.0)])
     assert F.width_p16_p84(np.random.default_rng(1).normal(0, 2.0, 200000)) == pytest.approx(2.0, abs=0.03)
@@ -275,6 +289,23 @@ def test_choose_c8_with_few_dr3_triggers_reports_the_exact_interval_and_tries_no
     assert r["n_f3_triggers"] == 5 and len(r["f3_exact_interval"]) == 2 and r["f3_exact_interval"][0] < 0.005 < r["f3_exact_interval"][1]
     assert not r["table"].candidate.str.contains("floor").any() and len(r["table"]) == 3  # 0, 0+1, 1
     assert r["chosen"] is None and "no floor candidate" in r["note"]
+
+
+def test_c8_supplement_splits_the_significance_condition_into_proper_motion_parallax_10_and_parallax_15():
+    """Reading R6 supplementary report: the same candidates and objects, the condition split three ways; the main table is untouched and the supplement judges nothing."""
+    d4, d3, tc = _c8_frames(dr4_spur=0, dr3_spur=0)
+    d4.loc[0:9, "parallax"] = 12.0  # 12 sigma: parallax >= 10 yes, >= 15 no
+    d4.loc[10:14, "parallax"] = 20.0  # both
+    d4.loc[15:17, "pmra"] = 1.5  # 15 sigma of proper motion at k = 1
+    r = F.choose_c8(d4, d3, tc, k=1.0, shift4=0.0, shift3=0.0)
+    s = F.c8_supplement(d4, d3, tc, r["table"], shift4=0.0, shift3=0.0)
+    assert r["table"].iloc[0]["n_trigger"] == 18  # the main reading: proper motion OR parallax >= 10 sigma
+    row = lambda v: s[(s.variant == v) & (s.candidate == "0: gate")].iloc[0]
+    assert row("a_pm_10").n_trigger == 3 and row("b_plx_10").n_trigger == 15 and row("c_plx_15").n_trigger == 5
+    assert row("a_pm_10").star_triggers == 300 and row("a_pm_10").retention == pytest.approx(1.0)  # the stars move by 50 sigma
+    assert row("b_plx_10").star_triggers_dr3 == 0 and np.isnan(row("b_plx_10").retention)  # no parallax among the stars: no ratio
+    assert set(s.variant) == {"a_pm_10", "b_plx_10", "c_plx_15"} and len(s) == 3 * len(r["table"])
+    assert not any(c.startswith("meets") for c in s.columns) and row("a_pm_10").f3 == 0.0
 
 
 # --- 3.5 ---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -368,6 +399,12 @@ def test_duplicate_pairs_drop_the_larger_id_of_each_pair_and_ignore_pairs_beyond
     assert len(F.duplicate_pair_ids(ra[:1], dec[:1], sid[:1])) == 0
     assert F.density_duplicate_check([100, 100.5], [100, 100])["duplicate_influence"] is False
     assert F.density_duplicate_check([100, 103], [100, 100])["duplicate_influence"] is True
+
+
+def test_the_rulings_of_2026_12_06T0839_are_written_into_the_readings():
+    assert "G < 21" in F.READINGS["R5"] and "G >= 21" in F.READINGS["R5"]
+    assert "conservative" in F.READINGS["R6"] and "15 sigma" in F.READINGS["R6"] and "NOT a ruling" in F.READINGS["R6"]
+    assert "ZWARNING" in F.READINGS["R13"] and "truth_quality" in F.READINGS["R13"] and "not stopped" in F.READINGS["R13"]
 
 
 def test_every_open_reading_is_listed_for_the_evaluation_session():
@@ -467,6 +504,19 @@ def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
     assert r["d1_train_qso"]["split_info"]["n_train"] > 1000 and r["c8"]["n_matched_both"] == r["d1_train_qso"]["split_info"]["n_train"]
     assert "table" in r["c8"] and {"f4", "retention"} <= set(r["c8"]["table"].columns) and r["c8"]["n_dr3_star_triggers"] > 0
     assert r["total_width_difference_d4_minus_d1"] is not None
+    assert len(r["c8"]["supplement_r6"]) == 3 * len(r["c8"]["table"]) and r["d4"]["crf_error_scale"]["n_g_ge_21"] == 0 and r["d1_train_qso"]["split_info"]["truth_quality_column"] is False
+
+
+def test_d1_train_counts_truth_quality_other_than_the_construction_value_and_does_not_stop():
+    """Reading R13: ground_truth.csv holds only ZWARNING = 0 and sciencePrimary by construction; a column with another value is counted and reported, the run goes on."""
+    d1, _ = _d1_frames(n=600)
+    tr, info = F._d1_train(d1)
+    assert info["truth_quality_column"] is False and F.TRUTH_QUALITY in info["truth_quality_note"]
+    d1 = d1.assign(truth_quality=F.TRUTH_QUALITY)
+    d1.loc[d1.index[:30], "truth_quality"] = "OTHER"
+    tr, info = F._d1_train(d1)
+    assert info["truth_quality_column"] is True and info["n_d1_truth_quality_other"] == 30 and 0 <= info["n_train_truth_quality_other"] <= 30
+    assert len(tr) == info["n_train_without_evaluation_cones"]
 
 
 def test_one_sided_triggers_count_the_objects_matched_in_one_release_only_by_class_and_candidate():

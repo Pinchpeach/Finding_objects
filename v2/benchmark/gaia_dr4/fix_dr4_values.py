@@ -71,8 +71,10 @@ CRF_ROUND = 0.05
 CRF_FLOOR_K = 1.0
 CRF_BIN_DEVIATION = 0.15  # a G bin whose width differs from the total by more than this: "grade dependent"
 CRF_G_BINS = ((None, 17.0), (17.0, 18.0), (18.0, 19.0), (19.0, 20.0), (20.0, 21.0))
+CRF_G_MAX = 21.0  # PREREG 3.4 'sum w' is the sum for G < 21 [reading R5]
 PM_FLOORS = (0.05, 0.1, 0.2, 0.3, 0.5, 1.0)  # mas/yr, added in quadrature to the error multiplied by k
 DECISIVE_SIGMA = 10.0  # 05_likelihood_vectors.DECISIVE_MOTION_SIGMA, point-like source
+DECISIVE_PLX_NONPOINT = 15.0  # 05_likelihood_vectors.DECISIVE_PARALLAX_NONPOINT_SIGMA, the parallax of a non-point-like source (supplementary report of reading R6)
 F4_MARGIN = 0.001  # f4 <= f3 + 0.1 percentage point
 F3_MIN_TRIGGERS = 10
 RETENTION_MIN = 0.95  # ADDENDUM 3b: decisive triggers of true stars (G < 21) kept relative to the DR3 stored features
@@ -95,13 +97,13 @@ READINGS = {
     "R2": "3.2 the cross-validated rms pools every held-out (fold, bin) residual with its 1/se^2 weight; 'fewer parameters': F1 and F2 have 3, F3 has as many as counted bins, ties go to the lower rms.",
     "R3": "3.2 (b) the 3-sigma and 1-sigma shares use the B stars' own G-bin medians of C*, only stars in counted B bins; 'DR3 reference' is an input, computed outside from DR3 Eq. 18 and phot_bp_rp_excess_factor.",
     "R4": "3.3 the share difference is POOLED (all G<=18 sources with a RUWE of all cones, DR4 > 1.158488 minus DR3 > 1.4); the bootstrap resamples cones; not the mean of per-cone differences.",
-    "R5": "3.4 'sum w' = the width of the whole sample (all G, all origins) of each proper-motion component; crf_error_scale = mean of the two, rounded to 0.05, not below 1.0.",
-    "R6": "3.4 a floor enters the error in quadrature AFTER the factor k: sigma' = sqrt((k sigma)^2 + floor^2); f4/f3 count the significance condition only (parallax or proper motion >= 10 sigma, every object treated as point-like = the stricter test of false triggers); reliability factors are not applied.",
+    "R5": "3.4 'sum w' (PREREG 3.4: the sum for G < 21) = the width of the sample with the classifier's phot_g_mean_mag < 21 (R14) of each proper-motion component, ALL origins; crf_error_scale = mean of the two, rounded to 0.05, not below 1.0.  Objects with G >= 21 and with no G are not in the sample: they are counted and reported, not judged (D4 and D1 the same rule; evaluation-session ruling 2026-12-06T08:39Z).",
+    "R6": "3.4 a floor enters the error in quadrature AFTER the factor k: sigma' = sqrt((k sigma)^2 + floor^2); f4/f3 count the significance condition only (parallax or proper motion >= 10 sigma, every object treated as point-like; reliability factors are not applied).  Why: PREREG 3.4 says 'significance condition', both releases get the SAME condition so the pair comparison is fair, and it does not lean on C* / RUWE values that are not yet fixed.  The real classifier (``_decisive_motion``) uses proper motion only for point-like sources, a parallax of 15 sigma for the others, and requires reliability and association >= 0.8, so f can come out LARGER than in the classifier (conservative).  Supplementary report (NOT a ruling, the candidate choice uses the main reading only): per candidate f3, f4 and the retention for (a) proper motion >= 10 sigma only, (b) parallax >= 10 sigma only, (c) parallax >= 15 sigma only (the non-point-like path).",
     "R7": "ADDENDUM 3b: star retention = decisive triggers of the true STARS with G < 21 under the candidate / decisive triggers of the same stars in the DR3 stored features (same significance condition, DR3 zero point), >= 0.95.",
     "R8": "N2 gate zero: the gate passes only where unreliable_astrometry is False; True and null do not pass.",
     "R9": "3.5 the corrected parallax is parallax + GaiaAssumptions('DR4').parallax_shift(tentative_parallax_bias), i.e. - bias where it exists and +0.046 where it is null.",
     "R10": "3.7 delta_G is the median of G(DR4) - G(DR3) over matched objects with G - r (LS r) between 0.3 and 0.9; the object-level 95 % interval is a bootstrap.",
-    "R13": "D1 train = the frozen split of ``split_key/frozen_split.py`` (table sdss_ground_truth, looked up by benchmark_id) minus the truth objects inside an evaluation cone (column ``truth_in_evaluation``, when the D1 file has it). 'Spectral quality passed' of PREREG 3.4 is not applied by the tool (the D1 file has no such column): the truth_class QSO of the benchmark is used as it is.",
+    "R13": "D1 train = the frozen split of ``split_key/frozen_split.py`` (table sdss_ground_truth, looked up by benchmark_id) minus the truth objects inside an evaluation cone (column ``truth_in_evaluation``, when the D1 file has it).  'Spectral quality passed' of PREREG 3.4 holds by construction: ground_truth.csv is built only from SDSS ZWARNING = 0 and sciencePrimary (``truth_quality = ZWARNING_0_SCIENCEPRIMARY``, build_truth_sets.py).  When the D1 file has a ``truth_quality`` column the tool counts the objects with another value (reported, the run is not stopped); without the column this sentence is the record.",
     "R14": "G bins of 3.4 / 3.5 use the classifier's ``phot_g_mean_mag`` (v3.5-shifted, what ``_dr4_finish`` writes), not ``phot_g_mean_mag_archive`` used only for the D4 strata.",
     "R12": "ADDENDUM 3b: only objects matched in BOTH releases enter f3, f4 and the retention; the others are dropped, counted and their triggers (STAR G < 21 and the zero-motion classes, DR4-only per candidate, DR3-only at k = 1) are reported separately in ``one_sided`` -- the same treatment for the retention and for f3 / f4 (evaluation-session approval, 2026-12-06T08:21Z). With fewer than 10 DR3 triggers no floor candidate is tried, the other candidates are judged as usual.",
     "R11": "Where the DR3 stored features (VizieR names) and the DR4 features (the collector's names) are paired for 3.4 and 3.7, only columns that have the same name in both are used (pmra, pmra_error, pmdec, pmdec_error, parallax, parallax_error, phot_g_mean_mag, bp_rp).",
@@ -443,20 +445,24 @@ def g_bin_labels(g) -> np.ndarray:
 
 
 def crf_error_scale(df: pd.DataFrame) -> dict:
-    """crf_error_scale of the pre-registration: the widths of pmra/pmra_error and pmdec/pmdec_error, their mean rounded to 0.05, not below 1.0 [reading R5]; the minimum sample is 200.
+    """crf_error_scale of the pre-registration: the widths of pmra/pmra_error and pmdec/pmdec_error of the objects with G < 21, their mean rounded to 0.05, not below 1.0 [reading R5]; the minimum sample is 200.
 
+    G is the classifier's ``phot_g_mean_mag`` (reading R14), every origin is kept.  The objects with G >= 21 and those without G are counted (``n_g_ge_21``, ``n_g_missing``), not used.
     A G bin whose width differs from the total by more than 0.15 turns the value into 'grade dependent' (the decision goes to the evaluation session); a bin under 200 objects is reported, not judged."""
     x = df["pmra"].to_numpy(float) / df["pmra_error"].to_numpy(float)
     y = df["pmdec"].to_numpy(float) / df["pmdec_error"].to_numpy(float)
-    ok = np.isfinite(x) & np.isfinite(y)
+    g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in df else np.full(len(df), np.nan)
+    finite = np.isfinite(x) & np.isfinite(y)
+    ok = finite & np.isfinite(g) & (g < CRF_G_MAX)
     n = int(ok.sum())
-    out: dict = {"n": n, "w_pmra": width_p16_p84(x[ok]), "w_pmdec": width_p16_p84(y[ok]), "bins": {}}
+    out: dict = {"n": n, "n_rows": int(len(df)), "n_pm_not_finite": int((~finite).sum()), "n_g_ge_21": int((finite & np.isfinite(g) & (g >= CRF_G_MAX)).sum()),
+                 "n_g_missing": int((finite & ~np.isfinite(g)).sum()), "w_pmra": width_p16_p84(x[ok]), "w_pmdec": width_p16_p84(y[ok]), "bins": {}}
     if n < CRF_MIN_N:
-        return {**out, "value": None, "grade_dependent": False, "reason": f"{n} objects (< {CRF_MIN_N}): no value"}
+        return {**out, "value": None, "grade_dependent": False, "reason": f"{n} objects with G < 21 (< {CRF_MIN_N}): no value"}
     mean_w = 0.5 * (out["w_pmra"] + out["w_pmdec"])
     out["mean_width"] = mean_w
     out["value"] = float(max(CRF_FLOOR_K, round(round(mean_w / CRF_ROUND) * CRF_ROUND, 2)))
-    lab = g_bin_labels(df["phot_g_mean_mag"].to_numpy(float))
+    lab = g_bin_labels(g)
     dep = False
     for _, name in [(lo, f"<{hi:g}" if lo is None else f"{lo:g}-{hi:g}") for lo, hi in CRF_G_BINS]:
         m = ok & (lab == name)
@@ -483,11 +489,16 @@ def parallax_significance(df: pd.DataFrame, shift) -> np.ndarray:
     return np.maximum(df["parallax"].to_numpy(float) + shift, 0.0) / df["parallax_error"].to_numpy(float)
 
 
-def decisive(df: pd.DataFrame, scale: float = 1.0, floor: float = 0.0, shift=0.0, gate=None) -> np.ndarray:
-    """The significance condition of ``_decisive_motion`` for a point-like source: proper motion or parallax >= 10 sigma [reading R6]; ``gate`` (bool array) = candidate 0 of N2 [reading R8]."""
+def decisive(df: pd.DataFrame, scale: float = 1.0, floor: float = 0.0, shift=0.0, gate=None, use=("pm", "plx"), plx_sigma: float = DECISIVE_SIGMA) -> np.ndarray:
+    """The significance condition of ``_decisive_motion`` for a point-like source: proper motion or parallax >= 10 sigma [reading R6]; ``gate`` (bool array) = candidate 0 of N2 [reading R8].
+
+    ``use`` / ``plx_sigma`` only serve the supplementary report of reading R6 (proper motion only, parallax only, parallax at 15 sigma); the default is the main reading."""
     with np.errstate(invalid="ignore", divide="ignore"):
-        hit = (pm_significance(df, scale, floor) >= DECISIVE_SIGMA) | (parallax_significance(df, shift) >= DECISIVE_SIGMA)
-    hit = np.where(np.isfinite(hit), hit, False).astype(bool)
+        hit = np.zeros(len(df), dtype=bool)
+        if "pm" in use:
+            hit |= pm_significance(df, scale, floor) >= DECISIVE_SIGMA
+        if "plx" in use:
+            hit |= parallax_significance(df, shift) >= plx_sigma
     if gate is not None:
         hit &= np.asarray(gate, dtype=bool)
     return hit
@@ -501,6 +512,16 @@ def gate_zero(df: pd.DataFrame) -> np.ndarray:
     return (s.astype(str).str.strip().str.lower().isin({"false", "f", "0", "0.0"})).to_numpy(bool)
 
 
+def _c8_masks(dr4: pd.DataFrame, truth_class, shift4):
+    """The zero-motion objects (true GALAXY and QSO), the true stars with G < 21, the per-object DR4 zero-point shift and the gate of N2 candidate 0."""
+    tc = np.asarray(truth_class)
+    nz = np.isin(tc, ["GALAXY", "QSO"])
+    g = pd.to_numeric(dr4["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in dr4 else np.zeros(len(dr4))
+    star = (tc == "STAR") & (g < 21.0)
+    sh4 = np.asarray(shift4, dtype=float) if not np.isscalar(shift4) else np.full(len(dr4), float(shift4))
+    return nz, star, sh4, gate_zero(dr4)
+
+
 def choose_c8(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, k: float, shift4=0.0, shift3: float = 0.017) -> dict:
     """The candidate order of C8 (PREREG 3.4 + ADDENDUM 3 N2 as fixed by ADDENDUM 3b): the first candidate that meets BOTH conditions wins.
 
@@ -510,12 +531,7 @@ def choose_c8(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, k: float, shift
     Retention [reading R7] = decisive triggers of the true STARS with G < 21 under the candidate / decisive triggers of the same stars in the DR3 stored features (``shift3`` = the DR3 zero point).
     Fewer than 10 DR3 triggers among the zero-motion objects: the exact interval is reported and the floor candidates are not tried (PREREG 3.4: the floor stays 0).
     Every candidate is evaluated and listed (the 'no candidate' report needs the whole (f4, retention) table); ``chosen`` is the first that meets both."""
-    tc = np.asarray(truth_class)
-    nz = np.isin(tc, ["GALAXY", "QSO"])
-    g = pd.to_numeric(dr4["phot_g_mean_mag"], errors="coerce").to_numpy(float) if "phot_g_mean_mag" in dr4 else np.zeros(len(dr4))
-    star = (tc == "STAR") & (g < 21.0)
-    sh4 = np.asarray(shift4, dtype=float) if not np.isscalar(shift4) else np.full(len(dr4), float(shift4))
-    gate = gate_zero(dr4)
+    nz, star, sh4, gate = _c8_masks(dr4, truth_class, shift4)
     h3 = decisive(dr3[nz], 1.0, 0.0, shift3)
     f3, n3 = float(h3.mean()) if nz.any() else float("nan"), int(h3.sum())
     star3 = int(decisive(dr3[star], 1.0, 0.0, shift3).sum())
@@ -547,6 +563,28 @@ def choose_c8(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, k: float, shift
         out["f3_exact_interval"] = list(clopper_pearson(n3, int(nz.sum())))
         out["note"] = f"only {n3} DR3 triggers (< {F3_MIN_TRIGGERS}): the exact interval is reported and no floor candidate is tried"
     return out
+
+
+# the three readings of the supplementary report of reading R6: name -> (parts of the condition, parallax threshold)
+R6_SUPPLEMENT = {"a_pm_10": (("pm",), DECISIVE_SIGMA), "b_plx_10": (("plx",), DECISIVE_SIGMA), "c_plx_15": (("plx",), DECISIVE_PLX_NONPOINT)}
+
+
+def c8_supplement(dr4: pd.DataFrame, dr3: pd.DataFrame, truth_class, table: pd.DataFrame, shift4=0.0, shift3: float = 0.017) -> pd.DataFrame:
+    """Supplementary report of reading R6, NOT a ruling: for every candidate of ``choose_c8()['table']`` and each of (a) proper motion >= 10 sigma only, (b) parallax >= 10 sigma only,
+    (c) parallax >= 15 sigma only (the classifier's path for a non-point-like source) the f3, f4 and the star retention, with the same objects and the same candidate parameters.
+    No ``meets_*`` column: the candidate choice stays with the main reading (proper motion or parallax >= 10 sigma, every object point-like)."""
+    nz, star, sh4, gate = _c8_masks(dr4, truth_class, shift4)
+    rows = []
+    for var, (use, plx_sigma) in R6_SUPPLEMENT.items():
+        h3 = decisive(dr3[nz], 1.0, 0.0, shift3, None, use, plx_sigma)
+        f3, n3 = (float(h3.mean()) if nz.any() else float("nan")), int(h3.sum())
+        star3 = int(decisive(dr3[star], 1.0, 0.0, shift3, None, use, plx_sigma).sum())
+        for c in table.itertuples():
+            h = decisive(dr4[nz], c.k, c.floor, sh4[nz], gate[nz] if c.gate0 else None, use, plx_sigma)
+            hs = decisive(dr4[star], c.k, c.floor, sh4[star], gate[star] if c.gate0 else None, use, plx_sigma)
+            rows.append({"variant": var, "candidate": c.candidate, "k": c.k, "floor": c.floor, "gate0": bool(c.gate0), "f3": f3, "n_f3_triggers": n3, "f4": float(h.mean()) if nz.any() else float("nan"),
+                         "n_trigger": int(h.sum()), "star_triggers": int(hs.sum()), "star_triggers_dr3": star3, "retention": float(hs.sum() / star3) if star3 else float("nan")})
+    return pd.DataFrame(rows)
 
 
 def one_sided_triggers(table: pd.DataFrame, dr4_only: pd.DataFrame, dr3_only: pd.DataFrame, truth_dr4, truth_dr3, shift4_only=0.0, shift3: float = 0.017) -> dict:
@@ -818,14 +856,25 @@ def _train_lookup():
     return FS.splitter("sdss_ground_truth")
 
 
+TRUTH_QUALITY = "ZWARNING_0_SCIENCEPRIMARY"  # build_truth_sets.py: ground_truth.csv holds only SDSS ZWARNING = 0 and sciencePrimary
+
+
 def _d1_train(d1: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """D1 objects of the frozen train split, without the truth objects inside an evaluation cone (``truth_in_evaluation``) [reading R13]."""
+    """D1 objects of the frozen train split, without the truth objects inside an evaluation cone (``truth_in_evaluation``) [reading R13].
+
+    'Spectral quality passed' holds by construction (``TRUTH_QUALITY``); with a ``truth_quality`` column the objects of another value are counted and reported, the run goes on."""
     sp = d1["benchmark_id"].map(_train_lookup())
     out = d1[sp == "train"]
     n_all = len(out)
     if "truth_in_evaluation" in out:
         out = out[~out["truth_in_evaluation"].astype(str).str.strip().str.lower().isin({"true", "1", "t"})]
-    return out, {"n_train": n_all, "n_train_without_evaluation_cones": len(out), "n_d1": len(d1)}
+    info = {"n_train": n_all, "n_train_without_evaluation_cones": len(out), "n_d1": len(d1)}
+    if "truth_quality" in d1:
+        other = d1["truth_quality"].astype(str).str.strip() != TRUTH_QUALITY
+        info.update({"truth_quality_column": True, "n_d1_truth_quality_other": int(other.sum()), "n_train_truth_quality_other": int((out["truth_quality"].astype(str).str.strip() != TRUTH_QUALITY).sum())})
+    else:
+        info.update({"truth_quality_column": False, "truth_quality_note": f"no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only ({TRUTH_QUALITY}), so the spectral quality of 3.4 holds by construction"})
+    return out, info
 
 
 def cmd_crf(a) -> dict:
@@ -857,7 +906,9 @@ def cmd_crf(a) -> dict:
     if value is None or out["d4"]["crf_error_scale"]["grade_dependent"]:
         out["c8"]["note"] = "no single crf_error_scale (no value or grade dependent): the C8 candidates need k; the decision goes to the evaluation session"
     else:
-        out["c8"].update(choose_c8(d4m, d3m, d4m["truth_class"].to_numpy(), k=value, shift4=GA.for_release("DR4").parallax_shift(bias)))
+        shift4 = GA.for_release("DR4").parallax_shift(bias)
+        out["c8"].update(choose_c8(d4m, d3m, d4m["truth_class"].to_numpy(), k=value, shift4=shift4))
+        out["c8"]["supplement_r6"] = c8_supplement(d4m, d3m, d4m["truth_class"].to_numpy(), out["c8"]["table"], shift4=shift4)
         b4 = only4["tentative_parallax_bias"].to_numpy(float) if "tentative_parallax_bias" in only4 else np.full(len(only4), np.nan)
         out["c8"]["one_sided"] = one_sided_triggers(out["c8"]["table"], only4, only3, only4["truth_class"].to_numpy(), only3["truth_class"].to_numpy(), GA.for_release("DR4").parallax_shift(b4))
     return out
