@@ -9,6 +9,7 @@ import os
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -361,6 +362,92 @@ def test_the_exploratory_select_star_leaves_out_unreadable_columns_asks_2000_ids
     monkeypatch.setattr(P, "_NSS_COLUMNS", {})
     bad = D1.collect_all_columns(Flaky(pd.DataFrame(), fail_first=99), list(range(1, 10)), tmp_path / "x", 1, 0.0)
     assert bad["ok"] is False and bad["reason"]  # recorded, not raised
+
+
+# ------------------------------------------------------------------ D1: the product stage (run 47603245082 lost vari_summary to a 2,000-id request of 138 s against a budget of 80 s)
+def _split_top(text):
+    parts, depth, cur = [], 0, ""
+    for ch in text:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return parts + [cur]
+
+
+class Products:
+    """Answers the product queries of ``gaia_dr3._merge_optional``: one row per asked id with every selected column; ``fail`` = {table: number of requests that fail} (None: always)."""
+
+    def __init__(self, monkeypatch, fail=None):
+        self.calls, self.budgets, self.fail = [], [], dict(fail or {})
+        monkeypatch.setattr(G, "_tap", self.tap)
+        monkeypatch.setattr(G, "_bounded", self.bounded)
+
+    def bounded(self, fn, budget, *args):
+        self.budgets.append(budget)
+        return fn(*args)
+
+    def tap(self, q, retries=4, deadline=None):
+        m = re.match(r"SELECT (.*?) FROM (\S+) WHERE source_id IN \(([\d,]+)\)", q)
+        cols, table, ids = m.group(1), m.group(2), [int(x) for x in m.group(3).split(",")]
+        self.calls.append((table.split(".")[-1], len(ids)))
+        name = table.split(".")[-1]
+        if name in self.fail:
+            if self.fail[name] is None or self.fail[name] > 0:
+                if self.fail[name] is not None:
+                    self.fail[name] -= 1
+                raise TimeoutError("budget")
+        out = {"source_id": ids}
+        for c in _split_top(cols)[1:]:
+            out[re.split(r" AS ", c.strip())[-1].strip()] = 1.0
+        return pd.DataFrame(out)
+
+    def n(self, table):
+        return [n for t, n in self.calls if t == table]
+
+
+def _cands(n=1200):
+    return pd.DataFrame({"source_id": np.arange(1, n + 1, dtype="int64"), "ra": 1.0})
+
+
+def test_the_variability_summary_is_asked_500_ids_per_request_and_the_other_products_keep_the_production_size(monkeypatch):
+    a = Products(monkeypatch)
+    rel, state = G.RELEASES["DR4"], {}
+    df = D1.merge_products(G, _cands(), rel, time.monotonic() + 3600, state)
+    assert a.n("vari_summary") == [500, 500, 200]
+    assert a.n("ap_class") == [1200] and a.n("vari_classifier_result") == [1200]  # one request of 1,200 ids: the production chunk is 2,000
+    assert max(a.budgets) == 400.0 and min(a.budgets) == G.OPTIONAL_TAP_BUDGET_S  # 400 s only for the variability summary
+    assert (G.OPTIONAL_CHUNK, G.OPTIONAL_TAP_BUDGET_S) == (2000, 80.0)  # the production sizes are put back
+    assert state["product_first_pass_not_ok"] == {} and all(p["status"] == "ok" and not p["second_pass"] for p in state["product_passes"])
+    assert df["gaia_vari_summary_query_status"].eq("ok").all() and df["in_vari_agn"].eq(1.0).all()
+
+
+def test_a_product_that_is_not_ok_in_the_first_pass_is_asked_once_more_with_200_ids_and_its_columns_are_not_doubled(monkeypatch):
+    a = Products(monkeypatch, fail={"vari_summary": 1})  # the first request of the first pass times out
+    state = {}
+    df = D1.merge_products(G, _cands(), G.RELEASES["DR4"], time.monotonic() + 3600, state)
+    assert a.n("vari_summary") == [500] + [200] * 6  # one failed request of the first pass (it stops there), then 6 x 200 ids
+    assert state["product_first_pass_not_ok"] == {"gaia_vari_summary_query_status": "error:TimeoutError"}
+    second = [p for p in state["product_passes"] if p["second_pass"]]
+    assert len(second) == 1 and second[0]["ids_per_request"] == 200 and second[0]["status"] == "ok"
+    assert df["gaia_vari_summary_query_status"].eq("ok").all() and df["in_vari_agn"].eq(1.0).all()
+    assert not [c for c in df.columns if c.endswith(("_x", "_y"))] and df.columns.is_unique
+
+
+def test_a_product_that_is_not_ok_twice_is_reported_and_asked_only_twice(monkeypatch):
+    a = Products(monkeypatch, fail={"ap_class": None})  # always times out
+    state = {}
+    df = D1.merge_products(G, _cands(), G.RELEASES["DR4"], time.monotonic() + 3600, state)
+    assert a.n("ap_class") == [1200] + [200]  # the first pass stops at its first failing request, the second pass too: two asks, no third
+    assert df["gaia_ap_query_status"].iloc[0] == "error:TimeoutError"  # reported, not replaced
+    assert state["product_first_pass_not_ok"] == {"gaia_ap_query_status": "error:TimeoutError"}
+    cls = [dict(G.RELEASES["DR4"].products["ap_class"].rename or ()).get(c, c) for c in G.RELEASES["DR4"].products["ap_class"].columns]
+    xp = [dict(G.RELEASES["DR4"].products["ap_xp"].rename or ()).get(c, c) for c in G.RELEASES["DR4"].products["ap_xp"].columns]
+    assert df[cls].isna().all().all() and df[xp].eq(1.0).all().all()  # the failed table is empty, its sibling under the same status column was asked again and is filled
+    assert df["gaia_vari_summary_query_status"].eq("ok").all()  # the other products are untouched by the failure
 
 
 # ------------------------------------------------------------------ the cones: failed ones are asked once more, never replaced

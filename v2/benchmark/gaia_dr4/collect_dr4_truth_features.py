@@ -19,6 +19,8 @@ not per batch (2,000 ids per request), so the request count is about 100 + 7 x (
 
 Failure rule (fixed before the collection, PREREG section 2): a batch that fails after ``--tries`` is asked ONE more time in the same run (second pass; the batches that are done are not asked again);
 one that fails again is recorded with its first-pass reason and makes the exit code 1.  There is no substitute for a failed batch.
+The same rule holds for the optional products (``merge_products``): a product that is not ok after the first pass is asked once more in the same run with smaller requests; ``vari_summary`` is asked 500 ids per request
+from the start (PREREG section 9, ADDENDUM 1: the first run's 2,000-id requests timed out for every row).
 
 Exploratory file (PREREG 3.0, evaluation-session decision 7): ``matched_all_columns.csv.gz`` holds ``SELECT *`` of the matched sources (about 9,000 ids, 2,000 per request, columns the VOTable reader
 cannot parse -- ``arraysize`` with an ``x`` -- left out and listed in the state).  The registered decisions do not read it; it is there so that an alternative to the point-source test (``ipd_frac_multi_peak``,
@@ -174,6 +176,66 @@ def collect_batches(gaia, truth, batch: int, tries: int, wait: float, out: Path,
     return cand.drop_duplicates("source_id", keep="last").reset_index(drop=True) if len(cand) else cand, failed
 
 
+# The product stage.  The production fetch asks every product 2,000 ids per request with a budget of 80 s (``gaia_dr3.OPTIONAL_CHUNK``, ``OPTIONAL_TAP_BUDGET_S``).  The first D1 run (2026-12-06, run 47603245082)
+# lost ``vari_summary`` for EVERY row to a TimeoutError: asked with ids of one field (an arbitrary sample, no truth values), the table needed 26 s for 200 ids, 48 s for 500 and 138 s for 2,000
+# (~0.07 s per id, 321 rows back), so a 2,000-id request is over the 80 s budget every time -- a deterministic failure, which a repeat with the same settings cannot cure.  Hence (PREREG section 9, ADDENDUM 1):
+PRODUCT_REQUEST = {"vari_summary": (500, 400.0)}  # first pass: ids per request, seconds per request (the archive's own job limit is ~456 s); the other products keep the production sizes
+RETRY_REQUEST = (200, 440.0)  # the one more pass of a product that is not ok after the first pass (same run, same ids, no substitute)
+
+
+def _group_products(rel) -> dict:
+    """The products of the release's map by status column, in map order (DR4 delivers the ``ap_*`` columns from four tables under one status column)."""
+    groups: dict = {}
+    for key, prod in rel.products.items():
+        if key != "source":
+            groups.setdefault(prod.status_column, []).append((key, prod))
+    return groups
+
+
+def _merge_group(gaia, df, rel, group, deadline, request):
+    """Merge the products of one status column with ``request`` = (ids per request, seconds per request) or None for the production sizes; the production constants are put back afterwards."""
+    old = (gaia.OPTIONAL_CHUNK, gaia.OPTIONAL_TAP_BUDGET_S)
+    if request:
+        gaia.OPTIONAL_CHUNK, gaia.OPTIONAL_TAP_BUDGET_S = request
+    try:
+        for _key, prod in group:
+            extra = {}
+            if prod.rename:
+                extra["renames"] = dict(prod.rename)
+            if prod.where:
+                extra["where"] = prod.where
+            df = gaia._merge_optional(df, gaia._table(rel, prod.table), list(prod.columns), prod.status_column, deadline, **extra)
+    finally:
+        gaia.OPTIONAL_CHUNK, gaia.OPTIONAL_TAP_BUDGET_S = old
+    return df
+
+
+def merge_products(gaia, df, rel, deadline: float, state: dict):
+    """The optional products over the union of the candidate ids: ``gaia_dr3._merge_products`` with its own request size per product (``PRODUCT_REQUEST``) and the failure rule: a status column that
+    is not ok after the first pass gets ONE more pass in the same run (``RETRY_REQUEST``); the products of that status column are dropped first and asked again as a group.  Nothing replaces a product
+    that fails twice: its status column says so, and ``state`` keeps the first-pass status of every product that needed the second pass."""
+    first_not_ok, passes = {}, []
+    for status_col, group in _group_products(rel).items():
+        request = PRODUCT_REQUEST.get(group[0][0]) if len(group) == 1 else None
+        t = time.monotonic()
+        df = _merge_group(gaia, df, rel, group, deadline, request)
+        status = str(df[status_col].iloc[0]) if len(df) else "empty"
+        passes.append({"status_column": status_col, "products": [k for k, _ in group], "ids_per_request": request[0] if request else gaia.OPTIONAL_CHUNK, "seconds_per_request": request[1] if request else gaia.OPTIONAL_TAP_BUDGET_S,
+                       "status": status, "seconds": round(time.monotonic() - t, 1), "second_pass": False})
+        if status not in ("ok", "empty"):
+            first_not_ok[status_col] = status
+            print(f"[collect_dr4_truth] product {group[0][0]} ({status_col}): {status}; one more pass with {RETRY_REQUEST[0]} ids per request", flush=True)
+            drop = [c for _k, prod in group for c in [dict(prod.rename or ()).get(x, x) for x in prod.columns]] + [status_col]
+            df = df.drop(columns=[c for c in drop if c in df.columns])
+            t = time.monotonic()
+            df = _merge_group(gaia, df, rel, group, deadline, RETRY_REQUEST)
+            passes.append({"status_column": status_col, "products": [k for k, _ in group], "ids_per_request": RETRY_REQUEST[0], "seconds_per_request": RETRY_REQUEST[1],
+                           "status": str(df[status_col].iloc[0]) if len(df) else "empty", "seconds": round(time.monotonic() - t, 1), "second_pass": True})
+    state["product_passes"] = passes
+    state["product_first_pass_not_ok"] = first_not_ok
+    return df
+
+
 ALL_COLUMNS_CHUNK = 2000  # ids per request (the optional-product chunk of Get_data/gaia_dr3.OPTIONAL_CHUNK)
 
 
@@ -256,7 +318,7 @@ def main(argv=None) -> int:
     else:
         rel = gaia._release()
         deadline = time.monotonic() + 6 * 3600.0  # the optional products are merged over the union of the ids, 2,000 ids per request
-        cand = gaia._merge_products(cand, rel, deadline)
+        cand = merge_products(gaia, cand, rel, deadline, state)
         cand = gaia._label_rows(cand, rel, SEARCH_ARCSEC / 60.0)
         cand = gaia._dr4_finish(cand)
         bad = {c: sorted(set(cand[c].astype(str))) for c in cand.columns if c.endswith("_query_status") and set(cand[c].astype(str)) - {"ok", "tap"}}
