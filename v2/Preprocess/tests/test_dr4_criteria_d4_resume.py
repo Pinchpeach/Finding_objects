@@ -11,9 +11,11 @@ import io
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tarfile
+import warnings
 from pathlib import Path
 
 import pytest
@@ -146,20 +148,33 @@ def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_no
     The exit code depends on whether the collector can take the signal: 124 = it ended by SIGINT, 137 = ``--kill-after`` had to KILL it.  On the GitHub runner the fake collector (a plain ``time.sleep``) needed the KILL
     (Test Preprocess run 47648408332, commit 9dc6da3: 137 instead of 124, while the same test passed here).  Why is NOT established.  Checked here with GNU timeout 9.4: SIGINT *ignored* in a parent does not get
     through to the child (timeout installs its own handler, which an exec resets) so that is not the cause; a SIGINT *blocked* in the signal mask is inherited across exec and reproduces the 137.  Whether the runner
-    blocks it (or something else) is unchecked.  So the fake collector sets its own state and both ends are tested whatever the environment hands down.  The workflow counts both as the time limit (PREREG ADDENDUM 5,
+    blocks it (or something else) is unchecked: a handler alone did not help there (Test Preprocess run 47661954579, commit 3b62f3e: the handled case ended 137 too), which fits a blocked mask (a handler does not
+    unblock) but is not a direct reading of SigBlk; this test records the mask it starts with and warns when SIGINT is in it.  So the fake collector sets its own state and both ends are tested whatever the environment hands down.  The workflow counts both as the time limit (PREREG ADDENDUM 5,
     rule 5), so the outcome of a real run does not depend on the cause.
     """
     (tmp_path / "d4" / "slabs").mkdir(parents=True)
     (tmp_path / "d4" / "slabs" / "pilot_s00.csv.gz").write_bytes(_gz(b"x"))
     fake = tmp_path / "slow.py"
-    state = "signal.signal(signal.SIGINT, signal.default_int_handler)" if sigint == "handled" else "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})"
-    fake.write_text(f"import pathlib, signal, sys, time\n{state}\nout = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n(out / 'slabs' / 'main_s01.csv.gz').write_bytes(b'x')\ntime.sleep(60)\n")
+    state = "signal.signal(signal.SIGINT, signal.default_int_handler); signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})" if sigint == "handled" else "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})"
+    fake.write_text(
+        "import pathlib, signal, sys, time\n"
+        "out = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n"
+        "try:\n"  # the mask this process STARTS with (what a real collector inherits), before the test changes it
+        "    (out / 'sigblk.txt').write_text([l.split()[1] for l in open('/proc/self/status') if l.startswith('SigBlk')][0])\n"
+        "except OSError:\n"
+        "    pass\n"
+        f"{state}\n"
+        "(out / 'slabs' / 'main_s01.csv.gz').write_bytes(b'x')\n"
+        "time.sleep(60)\n")
     sh = _collect_script(tmp_path, f"{sys.executable} {fake}", "2s")
     done = subprocess.run(["bash", "-ec", sh], capture_output=True, text=True)
     note = json.loads((tmp_path / "d4" / "timeout_note.json").read_text())
     assert done.returncode == code and note["exit_code"] == code and note["ended_by_time_limit"] is True
     assert note["commit"] == "abc123" and note["slab_files_at_start"] == 1 and note["slab_files_at_end"] == 2 and note["run_info_json_present"] is False
     assert note["start"] <= note["end"] and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", note["start"])
+    seen = tmp_path / "d4" / "sigblk.txt"
+    if sigint == "handled" and seen.exists() and int(seen.read_text(), 16) & (1 << (signal.SIGINT - 1)):
+        warnings.warn(f"this test started with SIGINT blocked in its signal mask (SigBlk={seen.read_text()}): a process started from here inherits it, SIGINT does not reach it, and a time limit ends with 137, not 124")
 
 
 def test_a_collector_that_finishes_in_time_leaves_exit_code_zero_and_a_note_saying_so(tmp_path):
