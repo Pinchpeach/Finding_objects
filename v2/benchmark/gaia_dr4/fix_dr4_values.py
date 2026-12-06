@@ -5,7 +5,11 @@
     python fix_dr4_values.py sigma     --d2 DIR --out OUT          # 3.2  sigma_C*(G): shapes F1-F3 on D2-A by cone-level 6-fold CV, adoption on D2-B
     python fix_dr4_values.py ruwe      --d2 DIR --out OUT          # 3.3  RUWE (b) 1.158488 on all D2 cones
     python fix_dr4_values.py crf       --d4 FILE --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table
+    python fix_dr4_values.py extras    --d2 DIR --out OUT          # ADDENDUM 5d: the removal list from the state files alone (no star value, no CSV)
     python fix_dr4_values.py readings                              # the open readings R1-R14, printed for the evaluation session
+
+ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
+``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).
 
 ``bgs_shift``, ``bprp_map``, ``nss_missing_counts`` and ``duplicate_pair_ids`` (3.7 / ADDENDUM 3 N1, N3-N5) are pure functions with synthetic tests but have NO command yet: the files they read
 (the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
@@ -91,6 +95,11 @@ BGS_MIN_SHIFT = 0.005
 BPRP_MIN_PER_LETTER = 30
 BPRP_LETTER_SPREAD = 0.03
 LETTERS = "OBAFGKM"
+
+# --- ADDENDUM 5d (incomplete extras of a D2 cone) -------------------------------------------------------------------------------------------------------------
+EXTRAS_ROW_LIMIT = 50_000  # = collect_gaia_pair.ANON_ROW_LIMIT, the anonymous TAP cut (a test keeps the two equal); an extra with this many rows may be cut
+EXTRAS_SEEN = ("cstar_udf", "nss_two_body_orbit", "b_rows")  # the extras whose state is reported; only the first two have a rule that removes a cone (5d rules 3 and 4)
+EXTRAS_REPORT_ONLY = ("b_rows",)  # no rule removes a cone for it; the d2 run does not ask for it (workflow: --extras nss_two_body_orbit,cstar_udf), so "no record in any cone" = not requested, not incomplete
 
 READINGS = {
     "R1": "3.1 'R' = the median over regions of rho4/rho3, rho = the region's median S2 (10th-neighbour density of its Gaia sources); the interval is a region-level bootstrap of that median.",
@@ -740,6 +749,116 @@ def read_pair_cone(pair: Path, name: str) -> tuple[pd.DataFrame, pd.DataFrame] |
     return pd.read_csv(f3, low_memory=False), pd.read_csv(f4, low_memory=False)
 
 
+def pair_state_files(pair: Path) -> list[Path]:
+    """The state files of the cones of ``pair``: the merged ``collection_state.json`` and the per-chunk ``<chunk>.collection_state.json`` that the workflow stores beside the tarballs (extracting
+    every chunk tarball into one folder leaves only the last chunk's ``collection_state.json``, so the per-chunk files are the complete record)."""
+    return sorted(set(pair.glob("collection_state.json")) | set(pair.glob("*.collection_state.json")))
+
+
+def read_pair_state(pair: Path, required: bool = True) -> dict[str, dict] | None:
+    """Cone name -> its entry of the collector's state files (strings and counts only, no star value).  Two files that hold the same cone must hold the same entry; otherwise the run stops (which
+    one is right cannot be guessed).  No state file: ``SystemExit`` when ``required``, else None (the caller says so in its output)."""
+    files = pair_state_files(pair)
+    if not files:
+        if required:
+            raise SystemExit(f"no collection_state.json or <chunk>.collection_state.json in {pair}: ADDENDUM 5d needs the state of the extras of every cone (a cone without a record counts as incomplete, so nothing is guessed)")
+        return None
+    regions: dict[str, dict] = {}
+    for f in files:
+        for name, entry in json.loads(f.read_text(encoding="utf-8")).get("regions", {}).items():
+            if name in regions and regions[name] != entry:
+                raise SystemExit(f"cone {name} has two different state entries ({f.name} and an earlier state file in {pair}); remove the stale file")
+            regions[name] = entry
+    return regions
+
+
+def extras_reasons(entry: dict | None, extra: str) -> list[str]:
+    """ADDENDUM 5d rule 1: why the extra ``extra`` of a cone is incomplete (empty list = complete).  (a) ok is not True, or there is no record; (b) rows >= 50,000; (c) for ``cstar_udf``, rows differ from
+    the DR4 base rows of the cone (an archive answer cut at the anonymous limit is recorded ok=True by ``collect_cstar_udf``, which has no row check).  A count that cannot be compared is reported, not assumed fine."""
+    if entry is None:
+        return ["no record of the cone in the state files"]
+    ex = entry.get("extras")
+    rec = ex.get(extra) if isinstance(ex, dict) else None
+    if not isinstance(rec, dict):
+        return [f"no record of {extra}"]
+    why: list[str] = []
+    if rec.get("ok") is not True:
+        why.append(f"ok={rec.get('ok')!r}" + (f" ({rec['reason']})" if rec.get("reason") else ""))
+    rows = rec.get("rows", rec.get("extra_rows"))
+    if rec.get("ok") is True and (isinstance(rows, bool) or not isinstance(rows, (int, float))):
+        why.append("no row count in the record")
+    elif isinstance(rows, (int, float)) and not isinstance(rows, bool):
+        if rows >= EXTRAS_ROW_LIMIT:
+            why.append(f"rows {int(rows)} >= {EXTRAS_ROW_LIMIT}")
+        if extra == "cstar_udf":
+            dr4 = entry.get("DR4") if isinstance(entry.get("DR4"), dict) else {}
+            base = dr4.get("rows")
+            if dr4.get("ok") is not True or isinstance(base, bool) or not isinstance(base, (int, float)):
+                why.append("no DR4 base row count to compare with")
+            elif int(rows) != int(base):
+                why.append(f"rows {int(rows)} != DR4 base rows {int(base)}")
+    return why
+
+
+def split_labels(split: pd.DataFrame) -> dict[str, tuple[str, str]]:
+    """name -> (split A/B, |b| stratum) of ``criteria_d2_split.csv``."""
+    return dict(zip(split["name"].astype(str), zip(split["split"].astype(str), split["stratum"].astype(str))))
+
+
+def incomplete_cones(regions: dict[str, dict] | None, names, extra: str, split: pd.DataFrame) -> list[dict]:
+    """The cones of ``names`` whose ``extra`` is incomplete (5d rule 1), each with its split and stratum (rule 3's report: name, A/B, |b| stratum) and the reasons.  ``regions`` None = no state file."""
+    lab = split_labels(split)
+    out = []
+    for n in names:
+        why = ["no state file"] if regions is None else extras_reasons(regions.get(n), extra)
+        if why:
+            sp, st = lab.get(n, ("?", "?"))
+            out.append({"name": str(n), "extra": extra, "split": sp, "stratum": st, "reasons": why})
+    return out
+
+
+def without_incomplete(regions: dict[str, dict], names, extra: str, split: pd.DataFrame) -> tuple[list[str], list[dict]]:
+    """``names`` without the cones whose ``extra`` is incomplete (5d rules 3 and 4); the removed cones are returned and printed, never dropped silently, and a partial row set is never used (a cut
+    answer is the archive's order, not a random subset)."""
+    removed = incomplete_cones(regions, names, extra, split)
+    gone = {r["name"] for r in removed}
+    for r in removed:
+        print(f"[fix_dr4_values] ADDENDUM 5d: {r['extra']} incomplete, cone removed: {r['name']} (split {r['split']}, stratum {r['stratum']}): {'; '.join(r['reasons'])}", flush=True)
+    return [n for n in names if str(n) not in gone], removed
+
+
+def extras_report(regions: dict[str, dict] | None, split: pd.DataFrame) -> tuple[dict[str, list[dict]], list[str]]:
+    """(per extra of ``EXTRAS_SEEN`` the cones that are incomplete, the extras that were not requested).  Information only; the cone removal of a command is its own call of ``without_incomplete``.
+    A report-only extra (``EXTRAS_REPORT_ONLY``) that no cone has a record of was not asked for in this run: it is listed as not requested and is NOT counted incomplete (evaluation-session ruling
+    2026-12-06T18:18Z).  The two extras that have a removal rule are never treated so: a missing record there is always incomplete (rule 1 a), also when it is missing in every cone."""
+    names = list(split["name"])
+    out, not_requested = {}, []
+    for e in EXTRAS_SEEN:
+        asked = regions is None or any(isinstance((r.get("extras") if isinstance(r, dict) else None), dict) and isinstance(r["extras"].get(e), dict) for r in regions.values())
+        if e in EXTRAS_REPORT_ONLY and not asked:
+            not_requested.append(e)
+            out[e] = []
+        else:
+            out[e] = incomplete_cones(regions, names, e, split)
+    return out, not_requested
+
+
+def check_cstar_file_rows(pair: Path, names, regions: dict[str, dict]) -> None:
+    """Evaluation-session request 2026-12-06T18:18Z: a cone that is kept is read only if the stored ``extras_cstar_udf`` file holds exactly the number of rows its state record says (a cheap check of the
+    storage step: a truncated or damaged file shows up here).  Every mismatch is listed, then the run stops.  A cone without the file is not checked (the reader lists it as dropped)."""
+    bad = []
+    for n in names:
+        f = _one(pair / str(n) / "dr4", "extras_cstar_udf_*.csv")
+        if f is None:
+            continue
+        want = regions[str(n)]["extras"]["cstar_udf"].get("rows")  # the cone was kept, so the record exists and has a row count (extras_reasons)
+        got = int(len(pd.read_csv(f, usecols=["source_id"], low_memory=False)))
+        if got != want:
+            bad.append(f"{n}: {f.name} has {got} rows, the state says {want}")
+    if bad:
+        raise SystemExit("ADDENDUM 5d: stored cstar_udf file and state record disagree (damaged storage?): " + "; ".join(bad))
+
+
 def galactic_b(ra, dec) -> np.ndarray:
     from astropy import units as u
     from astropy.coordinates import SkyCoord
@@ -813,21 +932,77 @@ def _read_dr3_for_reference(pair: Path, names: list[str]) -> tuple[list[pd.DataF
     return frames, {"used": used, "dropped": dropped}
 
 
+def base_row_problems(release: str, names, frames, regions: dict[str, dict] | None) -> tuple[list[str], list[str]]:
+    """Evaluation-session request 2026-12-06T18:24Z: the number of rows of a DR3 or DR4 base file as it was READ must equal the ``rows`` of its state record (the frames are already in memory, so
+    the check costs no second pass over the file).  Returns (the mismatches, the cones whose state has no row count to compare with: they are listed in the output, never assumed fine)."""
+    bad, unchecked = [], []
+    for n, f in zip(names, frames):
+        rec = regions.get(str(n), {}).get(release) if regions is not None else None
+        want = rec.get("rows") if isinstance(rec, dict) else None
+        if isinstance(want, bool) or not isinstance(want, (int, float)):
+            unchecked.append(str(n))
+        elif len(f) != int(want):
+            bad.append(f"{n} {release}: the file has {len(f)} rows, the state says {int(want)}")
+    return bad, unchecked
+
+
+def stop_on_base_mismatch(bad: list[str]) -> None:
+    if bad:
+        raise SystemExit("ADDENDUM 5d: stored base file and state record disagree (damaged storage?), no value is computed: " + "; ".join(bad))
+
+
+def extras_5d_lists(regions: dict[str, dict] | None, split: pd.DataFrame) -> dict:
+    if regions is None:
+        return {"incomplete_extras": "no state file: not reported", "not_requested": "no state file: not reported"}
+    inc, not_requested = extras_report(regions, split)
+    return {"incomplete_extras": inc, "not_requested": not_requested}
+
+
+def cmd_extras(a) -> dict:
+    """ADDENDUM 5d, state only (evaluation-session request 2026-12-06T18:18Z): read the state files of a stored D2 folder and print who would be removed from 3.2 (``cstar_udf``) and from NSS items
+    (``nss_two_body_orbit``), per split and stratum.  No star value and no CSV is opened: the output is compared with the review session's report of the extras."""
+    split = pd.read_csv(a.split)
+    regions = read_pair_state(a.d2)
+    inc, not_requested = extras_report(regions, split)
+    names = set(split["name"].astype(str))
+    n = len(names)
+    summary = {e: {"n_cones": n, "n_incomplete": len(inc[e]), "n_complete": n - len(inc[e]) if e not in not_requested else None} for e in EXTRAS_SEEN}
+    for e in ("cstar_udf", "nss_two_body_orbit"):
+        for r in inc[e]:
+            print(f"[fix_dr4_values] ADDENDUM 5d: {e} incomplete: {r['name']} (split {r['split']}, stratum {r['stratum']}): {'; '.join(r['reasons'])}", flush=True)
+    return {"state_files": [f.name for f in pair_state_files(a.d2)], "n_cones_in_split": n, "cones_in_state_not_in_split": sorted(set(regions) - names), "summary": summary,
+            "removed_from_3_2": inc["cstar_udf"], "removed_from_nss_items": inc["nss_two_body_orbit"], "report_only": {e: inc[e] for e in EXTRAS_REPORT_ONLY}, "not_requested": not_requested}
+
+
 def cmd_sigma(a) -> dict:
     """3.2: shape selection on D2-A (cone-level CV), the fit on all of A, adoption on D2-B against the DR3 share of the same B cones."""
     split = pd.read_csv(a.split)
     names_a, names_b = list(split.loc[split["split"] == "A", "name"]), list(split.loc[split["split"] == "B", "name"])
+    # ADDENDUM 5d rule 3: a cone whose cstar_udf is incomplete leaves 3.2 as a whole (fit, CV, B adoption; its DR3 pair too, because the DR3 reference below reads only the B cones kept here)
+    regions = read_pair_state(a.d2)
+    names_a, removed_a = without_incomplete(regions, names_a, "cstar_udf", split)
+    names_b, removed_b = without_incomplete(regions, names_b, "cstar_udf", split)
+    check_cstar_file_rows(a.d2, names_a + names_b, regions)
     fa, info_a = DG.read_scatter_sample(a.d2, names_a)
+    fb, info_b = DG.read_scatter_sample(a.d2, names_b)
+    d3f, info3 = _read_dr3_for_reference(a.d2, info_b["used"])
+    # every file is read before any statistic is computed: a base file whose row count differs from its state record stops the run here, with every mismatch listed
+    bad, unchecked = [], {}
+    for rel, used, frames in (("DR4", info_a["used"], fa), ("DR4", info_b["used"], fb), ("DR3", info3["used"], d3f)):
+        b, u = base_row_problems(rel, used, frames, regions)
+        bad += b
+        unchecked.setdefault(rel, []).extend(u)
+    stop_on_base_mismatch(bad)
     cones = {n: DG.scatter_sample([f]) for n, f in zip(info_a["used"], fa)}
     sel = cv_select(cones)
-    out: dict = {"cones_A": info_a, "cv": {"table": sel["table"], "chosen": sel["chosen"], "reason": sel["reason"]}}
+    out: dict = {"extras_5d": {"extra": "cstar_udf", "removed": removed_a + removed_b, "n_removed": {"A": len(removed_a), "B": len(removed_b)}, "n_kept": {"A": len(names_a), "B": len(names_b)},
+                               "base_rows_checked": {"DR4": len(info_a["used"]) + len(info_b["used"]) - len(unchecked["DR4"]), "DR3": len(info3["used"]) - len(unchecked["DR3"])}, "base_rows_unchecked": unchecked},
+                 "cones_A": info_a, "cv": {"table": sel["table"], "chosen": sel["chosen"], "reason": sel["reason"]}}
     if sel["chosen"] is None:
         return out
     fit = fit_shape(DG.scatter_bins(pd.concat(list(cones.values()), ignore_index=True)), sel["chosen"])
     out["fit"] = _strip(fit)
-    fb, info_b = DG.read_scatter_sample(a.d2, names_b)
     stars_b = DG.scatter_sample(fb)
-    d3f, info3 = _read_dr3_for_reference(a.d2, info_b["used"])
     ref = dr3_reference_share(d3f)
     out.update({"cones_B": info_b, "dr3_cones_B": info3, "dr3_reference": ref, "adoption": adopt_sigma(fit, stars_b, ref["share_3sigma"])})
     return out
@@ -836,7 +1011,7 @@ def cmd_sigma(a) -> dict:
 def cmd_ruwe(a) -> dict:
     """3.3: RUWE (b) on all D2 cones: the pooled share difference with its cone bootstrap, the same per group A/B, and the NSS positives."""
     split = pd.read_csv(a.split)
-    cones, groups, dropped = [], [], {}
+    cones, groups, used, dropped = [], [], [], {}
     for n, g in zip(split["name"], split["split"]):
         c = read_pair_cone(a.d2, n)
         if c is None:
@@ -844,10 +1019,20 @@ def cmd_ruwe(a) -> dict:
             continue
         cones.append(c)
         groups.append(str(g))
+        used.append(str(n))
     if not cones:
         raise SystemExit(f"no cone of {len(split)} has both files: {dropped}")
+    regions = read_pair_state(a.d2, required=False)
+    # 5d (request 18:24Z): the DR3 and DR4 base files of all cones are compared with their state row counts before any share is computed; no state file: nothing to compare, said in the output
+    b3, u3 = base_row_problems("DR3", used, [c[0] for c in cones], regions)
+    b4, u4 = base_row_problems("DR4", used, [c[1] for c in cones], regions)
+    stop_on_base_mismatch(b3 + b4)
     return {"n_cones": len(cones), "dropped": dropped, "difference": ruwe_share_difference(cones), "by_group": ruwe_by_group(cones, groups),
-            "nss_positives": ruwe_nss_positives(pd.concat([d4 for _, d4 in cones], ignore_index=True))}
+            "nss_positives": ruwe_nss_positives(pd.concat([d4 for _, d4 in cones], ignore_index=True)),
+            # ADDENDUM 5d rule 2: this command reads only the base tables (and the base column astrometry_origin for the NSS positives), so every cone with a complete base answer counts; the extras
+            # that are incomplete are listed for the record and no cone is removed here (rule 4 removes a cone only from an item that reads the NSS table; this one does not)
+            "extras_5d": {"state_files": [f.name for f in pair_state_files(a.d2)], "removed_here": [], **extras_5d_lists(regions, split),
+                          "base_rows_checked": {"DR3": len(used) - len(u3), "DR4": len(used) - len(u4)}, "base_rows_unchecked": {"DR3": u3, "DR4": u4}}}
 
 
 def _train_lookup():
@@ -922,7 +1107,7 @@ def main() -> int:
     d.add_argument("--regions", type=Path, default=HERE / "regions_criteria_d3.csv")
     d.add_argument("--stored", type=Path, default=HERE / "criteria_d3_stored_dr3.csv")
     d.add_argument("--out", type=Path, required=True)
-    for name in ("sigma", "ruwe"):
+    for name in ("sigma", "ruwe", "extras"):
         x = sub.add_parser(name)
         x.add_argument("--d2", type=Path, required=True)
         x.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
@@ -944,9 +1129,11 @@ def main() -> int:
     if a.what == "density":
         result, inputs, note = cmd_density(a), [a.regions, a.stored], "PREREG_DR4_CRITERIA 3.1 density reference"
     elif a.what == "sigma":
-        result, inputs, note = cmd_sigma(a), [a.split], "PREREG_DR4_CRITERIA 3.2 sigma_C*(G)"
+        result, inputs, note = cmd_sigma(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.2 sigma_C*(G) and ADDENDUM 5d"
+    elif a.what == "extras":
+        result, inputs, note = cmd_extras(a), [a.split, *pair_state_files(a.d2)], "ADDENDUM 5d: removal list from the state files only"
     elif a.what == "ruwe":
-        result, inputs, note = cmd_ruwe(a), [a.split], "PREREG_DR4_CRITERIA 3.3 RUWE (b)"
+        result, inputs, note = cmd_ruwe(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.3 RUWE (b) and ADDENDUM 5d"
     else:
         result, inputs, note = cmd_crf(a), [a.d4, a.d1, a.d1_dr3], "PREREG_DR4_CRITERIA 3.4 / 3.5 and ADDENDUM 3b"
     _write(a.out, f"{a.what}.json", _strip(result))

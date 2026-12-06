@@ -25,10 +25,10 @@ on:
       store_from:
         description: "d4 only, NO collection: take the artifact crit-d4 of this earlier run and store it unchanged on validation-data at that run's place (PREREG ADDENDUM 4; for a run whose store job failed before the commit)"
         default: ""
-      resume_from:  # TEMPORARY (review branch only): a push run of this trigger commit uses resume_from = 47648955661
+      resume_from:
         description: "d4 only, a RESUME of a cut run (PREREG ADDENDUM 4, at most twice): the run number whose d4 slab files are taken over, from validation-data or, if not stored there, from that run's artifact crit-d4 (default: none)"
         default: ""
-      resume_skip:  # TEMPORARY (review branch only): a push run of this trigger commit uses resume_skip = main_s36.csv.gz
+      resume_skip:
         description: "d4 only, with resume_from (PREREG ADDENDUM 5c): space-separated slab file names of the earlier run that are NOT taken over and are asked again, e.g. main_s36.csv.gz (default: none)"
         default: ""
       note:
@@ -58,7 +58,7 @@ env:
   FIRST_D1_RUN: "47603245082"
   LOCK_FIRST_D1_TARBALL_SHA256: 82bd443f43814a0d7e1a7d50eb4939da151fc723bea37cb5058add7c72aacd01
   LOCK_FIRST_D1_IDS_SHA256: 6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d
-  PART: ${{ github.event.inputs.part || 'd4' }}  # TEMPORARY (review branch only): the push run of this trigger commit is part d4
+  PART: ${{ github.event.inputs.part || 'd3' }}  # TEMPORARY (review branch only): the push run of this trigger commit is part d3
 
 jobs:
   plan:
@@ -92,7 +92,7 @@ jobs:
           if [ -n "$STORE_FROM" ] && [ "$PART" != "d4" ]; then echo "store_from is for part d4 only"; exit 1; fi
       - name: The resume input is a run number, belongs to d4 only and is not combined with store_from
         env:
-          RESUME_FROM: ${{ (github.event.inputs.resume_from || '47648955661') }}
+          RESUME_FROM: ${{ github.event.inputs.resume_from }}
           STORE_FROM: ${{ github.event.inputs.store_from }}
         run: |
           case "$RESUME_FROM" in (*[!0-9]*) echo "resume_from must be a run number"; exit 1;; esac
@@ -100,8 +100,8 @@ jobs:
           if [ -n "$RESUME_FROM" ] && [ -n "$STORE_FROM" ]; then echo "resume_from and store_from are two different modes"; exit 1; fi
       - name: The skip input names slab files, belongs to a d4 resume only
         env:
-          RESUME_FROM: ${{ (github.event.inputs.resume_from || '47648955661') }}
-          RESUME_SKIP: ${{ (github.event.inputs.resume_skip || 'main_s36.csv.gz') }}
+          RESUME_FROM: ${{ github.event.inputs.resume_from }}
+          RESUME_SKIP: ${{ github.event.inputs.resume_skip }}
         run: |
           if [ -n "$RESUME_SKIP" ] && { [ "$PART" != "d4" ] || [ -z "$RESUME_FROM" ]; }; then echo "resume_skip is for a d4 resume (resume_from) only"; exit 1; fi
           for s in $RESUME_SKIP; do
@@ -225,10 +225,10 @@ jobs:
       - run: pip install pandas numpy requests astropy astroquery pyvo scipy
       - name: Resume source 1 (PREREG ADDENDUM 4) - the stored copy of the previous run on validation-data, with its SHA256SUMS
         id: stored
-        if: ${{ (github.event.inputs.resume_from || '47648955661') != '' }}
+        if: ${{ github.event.inputs.resume_from != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          RESUME_FROM: ${{ (github.event.inputs.resume_from || '47648955661') }}
+          RESUME_FROM: ${{ github.event.inputs.resume_from }}
         run: |
           base=raw_archive/gaia_dr4_criteria/${RESUME_FROM}/d4
           mkdir -p /tmp/d4resume_stored
@@ -239,19 +239,19 @@ jobs:
           echo "found=$found" >> "$GITHUB_OUTPUT"
           echo "stored copy found: $found"
       - name: Resume source 2 - the previous run's artifact crit-d4, only when there is no stored copy (the store job may not have stored it)
-        if: ${{ (github.event.inputs.resume_from || '47648955661') != '' && steps.stored.outputs.found != 'true' }}
+        if: ${{ github.event.inputs.resume_from != '' && steps.stored.outputs.found != 'true' }}
         id: artifact
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: crit-d4
-          run-id: ${{ (github.event.inputs.resume_from || '47648955661') }}
+          run-id: ${{ github.event.inputs.resume_from }}
           github-token: ${{ github.token }}
           path: /tmp/d4resume_artifact
       - name: Resume - take over the slab files (names, SHA-256 and complete gzip checked; nothing else; the skipped ones left out), the previous state kept apart, the inputs listed BEFORE any request
-        if: ${{ (github.event.inputs.resume_from || '47648955661') != '' }}
+        if: ${{ github.event.inputs.resume_from != '' }}
         env:
-          RESUME_SKIP: ${{ (github.event.inputs.resume_skip || 'main_s36.csv.gz') }}
+          RESUME_SKIP: ${{ github.event.inputs.resume_skip }}
         run: |
           mkdir -p /tmp/d4
           skip_args=""; for s in $RESUME_SKIP; do skip_args="$skip_args --skip $s"; done
@@ -260,24 +260,24 @@ jobs:
           elif [ -f /tmp/d4resume_artifact/d4.tar.gz ]; then
             python v2/benchmark/gaia_dr4/restore_d4_slabs.py --tarball /tmp/d4resume_artifact/d4.tar.gz --slabs-dir /tmp/d4/slabs --list /tmp/d4/resume_inputs.sha256 --prev-state /tmp/d4/resume_prev_state.json --skipped-dir /tmp/d4/skipped_inputs $skip_args
           elif [ -n "$RESUME_SKIP" ]; then
-            echo "resume_skip needs the slab files of run ${{ (github.event.inputs.resume_from || '47648955661') }}, and neither a stored copy nor an artifact has them"; exit 1
+            echo "resume_skip needs the slab files of run ${{ github.event.inputs.resume_from }}, and neither a stored copy nor an artifact has them"; exit 1
           else
-            echo "# no input: neither a stored copy nor an artifact of run ${{ (github.event.inputs.resume_from || '47648955661') }} has d4.tar.gz; this run asks every slab (PREREG ADDENDUM 4)" > /tmp/d4/resume_inputs.sha256
+            echo "# no input: neither a stored copy nor an artifact of run ${{ github.event.inputs.resume_from }} has d4.tar.gz; this run asks every slab (PREREG ADDENDUM 4)" > /tmp/d4/resume_inputs.sha256
           fi
           cat /tmp/d4/resume_inputs.sha256 | head -8; echo ...; tail -3 /tmp/d4/resume_inputs.sha256
       - name: Resume - check the skip BEFORE any request (tarball against the stored SHA256SUMS, every skipped name was in the tarball and is not in the slab folder, taken + skipped + dropped = the tarball's slab files, the skipped files kept); a failed check stops the job here (PREREG ADDENDUM 5c)
-        if: ${{ (github.event.inputs.resume_from || '47648955661') != '' && (github.event.inputs.resume_skip || 'main_s36.csv.gz') != '' }}
+        if: ${{ github.event.inputs.resume_from != '' && github.event.inputs.resume_skip != '' }}
         env:
-          RESUME_SKIP: ${{ (github.event.inputs.resume_skip || 'main_s36.csv.gz') }}
+          RESUME_SKIP: ${{ github.event.inputs.resume_skip }}
         run: |
           skip_args=""; for s in $RESUME_SKIP; do skip_args="$skip_args --skip $s"; done
           if [ "${{ steps.stored.outputs.found }}" != "true" ]; then
-            echo "resume_skip needs the stored copy of run ${{ (github.event.inputs.resume_from || '47648955661') }} with its SHA256SUMS; the artifact has no sums"; exit 1
+            echo "resume_skip needs the stored copy of run ${{ github.event.inputs.resume_from }} with its SHA256SUMS; the artifact has no sums"; exit 1
           fi
           python v2/benchmark/gaia_dr4/check_resume_skip.py --tarball /tmp/d4resume_stored/d4.tar.gz --sums /tmp/d4resume_stored/SHA256SUMS --slabs-dir /tmp/d4/slabs --list /tmp/d4/resume_inputs.sha256 --skipped-dir /tmp/d4/skipped_inputs $skip_args
       - name: Collect the Gaia-CRF4 quasars (ESA archive only; a missing table is recorded, not an error), under timeout so that the time limit is a failed step (124) and not a cancelled job (PREREG ADDENDUM 4)
         env:
-          RESUME_SKIP: ${{ (github.event.inputs.resume_skip || 'main_s36.csv.gz') }}
+          RESUME_SKIP: ${{ github.event.inputs.resume_skip }}
         run: |
           d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
           mkdir -p /tmp/d4/slabs

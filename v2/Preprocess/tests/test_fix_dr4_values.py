@@ -447,7 +447,21 @@ def _d2_tree(tmp_path, n_a=12, n_b=6, per=500, seed=21):
         dr3 = base.assign(bp_rp=1.0, phot_bp_rp_excess_factor=ga3.cstar_correction(1.0) + rng.normal(0, 1, per) * sig3)
         dr4 = base.assign(ruwe=rng.lognormal(0.0, 0.12, per))
         _write_cone(tmp_path, n, dr3=dr3, dr4=dr4, udf=udf)
+    _write_state(tmp_path, {n: _state_entry(per) for n in names})  # a complete record of every cone (ADDENDUM 5d); the tests of 5d change single entries
     return split
+
+
+def _state_entry(base_rows, cstar=None, nss=None, b_rows=None):
+    """One cone of ``collection_state.json`` as ``collect_gaia_pair.py`` writes it; ``cstar``/``nss``/``b_rows`` = the record of that extra (default: ok with the base row count / 0 rows)."""
+    ok = lambda rows: {"attempts": 1, "ok": True, "reason": None, "seconds": 1.0, "rows": rows}  # noqa: E731
+    return {"ra": 10.0, "dec": 20.0, "radius_arcmin": 5.0, "tag": "t", "group": "g",
+            "DR3": {"release": "DR3", "attempts": 1, "ok": True, "rows": base_rows}, "DR4": {"release": "DR4", "attempts": 1, "ok": True, "rows": base_rows},
+            "extras": {"b_rows": b_rows or {"attempts": 1, "ok": True, "reason": None, "seconds": 1.0, "all_source_rows": 5, "extra_rows": 0},
+                       "nss_two_body_orbit": nss or ok(3), "cstar_udf": cstar or ok(base_rows)}}
+
+
+def _write_state(folder, regions, name="collection_state.json"):
+    (Path(folder) / name).write_text(json.dumps({"regions": regions, "tool": "collect_gaia_pair.py"}), encoding="utf-8")
 
 
 def test_sigma_command_selects_a_shape_on_a_and_judges_it_on_b(tmp_path):
@@ -464,6 +478,328 @@ def test_sigma_command_lists_a_cone_without_the_probe_file_and_never_drops_it_si
     (tmp_path / "a0" / "dr4" / "extras_cstar_udf_1.csv").unlink()
     r = F.cmd_sigma(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
     assert "a0" in r["cones_A"]["dropped"] and "a0" not in r["cones_A"]["used"]
+
+
+# --- ADDENDUM 5d: a cone whose extras are incomplete leaves 3.2 (cstar_udf) or the NSS items, and the list is printed -----------------------------------------------------
+def _sigma(tmp_path):
+    return F.cmd_sigma(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+
+
+def _edit_state(tmp_path, edits):
+    """edits: {cone: function(entry) -> entry or None (None removes the cone)}"""
+    f = tmp_path / "collection_state.json"
+    st = json.loads(f.read_text())
+    for n, fn in edits.items():
+        e = fn(st["regions"][n])
+        if e is None:
+            del st["regions"][n]
+        else:
+            st["regions"][n] = e
+    f.write_text(json.dumps(st))
+
+
+def _bad_cstar(rec):
+    def fn(e):
+        e["extras"]["cstar_udf"] = rec
+        return e
+    return fn
+
+
+def test_a_complete_state_removes_no_cone(tmp_path, capsys):
+    _d2_tree(tmp_path)
+    r = _sigma(tmp_path)
+    assert r["extras_5d"]["removed"] == [] and r["extras_5d"]["n_kept"] == {"A": 12, "B": 6} and "ADDENDUM 5d" not in capsys.readouterr().out
+
+
+def test_ok_false_cstar_removes_the_cone_from_a_and_prints_name_split_stratum_and_reason(tmp_path, capsys):
+    _d2_tree(tmp_path)
+    _edit_state(tmp_path, {"a3": _bad_cstar({"attempts": 3, "ok": False, "reason": "RuntimeError: boom", "seconds": 5.0})})
+    (tmp_path / "a3" / "dr4" / "extras_cstar_udf_1.csv").write_text("not a table: it must not be read")  # a removed cone is not read at all (no partial rows)
+    r = _sigma(tmp_path)
+    (rem,) = r["extras_5d"]["removed"]
+    assert rem["name"] == "a3" and rem["split"] == "A" and rem["stratum"] == "s" and rem["extra"] == "cstar_udf" and "ok=False" in rem["reasons"][0] and "boom" in rem["reasons"][0]
+    assert "a3" not in r["cones_A"]["used"] and "a3" not in r["cones_A"]["dropped"] and len(r["cones_A"]["used"]) == 11 and r["extras_5d"]["n_kept"] == {"A": 11, "B": 6}
+    out = capsys.readouterr().out
+    assert "ADDENDUM 5d" in out and "a3 (split A, stratum s)" in out and "boom" in out
+
+
+def test_exactly_50000_cstar_rows_removes_the_cone_even_when_it_is_recorded_ok(tmp_path):
+    _d2_tree(tmp_path)
+    ok50k = {"attempts": 1, "ok": True, "reason": None, "seconds": 9.0, "rows": 50_000}
+    _edit_state(tmp_path, {"a1": _bad_cstar(ok50k)})  # DR4 base rows 500: the count differs too (rule 1 c)
+    r = _sigma(tmp_path)
+    (rem,) = r["extras_5d"]["removed"]
+    assert rem["name"] == "a1" and any("50000 >= 50000" in x for x in rem["reasons"]) and any("!= DR4 base rows 500" in x for x in rem["reasons"])
+
+
+def test_the_50000_rule_alone_when_the_base_has_the_same_row_count(tmp_path):
+    entry = _state_entry(50_000, cstar={"attempts": 1, "ok": True, "reason": None, "seconds": 9.0, "rows": 50_000})
+    assert F.extras_reasons(entry, "cstar_udf") == ["rows 50000 >= 50000"]
+    assert F.extras_reasons(_state_entry(49_999, cstar={"ok": True, "rows": 49_999}), "cstar_udf") == []  # one row below the limit and equal to the base: complete
+
+
+def test_cstar_rows_different_from_the_dr4_base_rows_remove_the_cone_from_b_and_its_dr3_pair(tmp_path):
+    _d2_tree(tmp_path)
+    _edit_state(tmp_path, {"b2": _bad_cstar({"attempts": 1, "ok": True, "reason": None, "seconds": 1.0, "rows": 499})})
+    r = _sigma(tmp_path)
+    (rem,) = r["extras_5d"]["removed"]
+    assert rem["name"] == "b2" and rem["split"] == "B" and rem["reasons"] == ["rows 499 != DR4 base rows 500"]
+    assert "b2" not in r["cones_B"]["used"] and r["extras_5d"]["n_removed"] == {"A": 0, "B": 1}
+    assert r["dr3_cones_B"]["used"] == r["cones_B"]["used"] and "b2" not in r["dr3_cones_B"]["used"]  # the DR3 file of the cone is not in the reference either
+
+
+def test_a_missing_record_counts_as_incomplete_a_cone_a_cstar_entry_and_the_extras_block(tmp_path):
+    _d2_tree(tmp_path)
+    def no_cstar(e):
+        del e["extras"]["cstar_udf"]
+        return e
+    def no_extras(e):
+        del e["extras"]
+        return e
+    _edit_state(tmp_path, {"a0": lambda e: None, "a1": no_cstar, "b0": no_extras})
+    r = _sigma(tmp_path)
+    got = {x["name"]: x["reasons"] for x in r["extras_5d"]["removed"]}
+    assert set(got) == {"a0", "a1", "b0"} and got["a0"] == ["no record of the cone in the state files"] and got["a1"] == ["no record of cstar_udf"] and got["b0"] == ["no record of cstar_udf"]
+    assert len(r["cones_A"]["used"]) == 10 and len(r["cones_B"]["used"]) == 5
+
+
+def test_no_cone_leaves_silently_used_removed_and_dropped_make_up_the_whole_split(tmp_path):
+    _d2_tree(tmp_path)
+    _edit_state(tmp_path, {"a2": _bad_cstar({"attempts": 3, "ok": False, "reason": "x", "seconds": 1.0}), "b1": _bad_cstar({"attempts": 1, "ok": True, "reason": None, "seconds": 1.0, "rows": 7})})
+    (tmp_path / "a5" / "dr4" / "extras_cstar_udf_1.csv").unlink()  # a different loss: the file is missing (listed by the reader as before)
+    r = _sigma(tmp_path)
+    allnames = {f"a{i}" for i in range(12)} | {f"b{i}" for i in range(6)}
+    listed = set(r["cones_A"]["used"]) | set(r["cones_B"]["used"]) | set(r["cones_A"]["dropped"]) | set(r["cones_B"]["dropped"]) | {x["name"] for x in r["extras_5d"]["removed"]}
+    assert listed == allnames and {x["name"] for x in r["extras_5d"]["removed"]} == {"a2", "b1"} and set(r["cones_A"]["dropped"]) == {"a5"}
+
+
+def test_an_incomplete_nss_table_does_not_remove_a_cone_from_sigma_or_ruwe_but_is_listed(tmp_path):
+    _d2_tree(tmp_path)
+    def bad_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "reason": "RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000", "seconds": 280.0}
+        return e
+    _edit_state(tmp_path, {"a4": bad_nss})
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == [] and len(_sigma(tmp_path)["cones_A"]["used"]) == 12
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["n_cones"] == 18 and r["extras_5d"]["removed_here"] == []  # 5d rule 2: RUWE (b) counts every cone with a complete base answer
+    (nss,) = r["extras_5d"]["incomplete_extras"]["nss_two_body_orbit"]
+    assert nss["name"] == "a4" and "50000 rows" in nss["reasons"][0] and r["extras_5d"]["incomplete_extras"]["cstar_udf"] == []
+
+
+def test_rule_4_removes_a_cone_from_a_reader_of_the_nss_table_only(tmp_path):
+    _d2_tree(tmp_path)
+    def bad_nss(e):
+        e["extras"]["nss_two_body_orbit"]["rows"] = 50_000
+        return e
+    _edit_state(tmp_path, {"a4": bad_nss})
+    regions = F.read_pair_state(tmp_path)
+    split = pd.read_csv(tmp_path / "split.csv")
+    names = list(split["name"])
+    kept, removed = F.without_incomplete(regions, names, "nss_two_body_orbit", split)
+    assert [x["name"] for x in removed] == ["a4"] and "a4" not in kept and len(kept) == 17
+    kept2, removed2 = F.without_incomplete(regions, names, "cstar_udf", split)
+    assert kept2 == names and removed2 == []
+
+
+def test_a_b_rows_problem_is_reported_but_removes_nothing(tmp_path):
+    _d2_tree(tmp_path)
+    def bad_b(e):
+        e["extras"]["b_rows"] = {"attempts": 3, "ok": False, "reason": "RuntimeError: x", "seconds": 3.0}
+        return e
+    _edit_state(tmp_path, {"b4": bad_b})
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == []
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert [x["name"] for x in r["extras_5d"]["incomplete_extras"]["b_rows"]] == ["b4"]
+
+
+def _drop_b_rows(e):
+    del e["extras"]["b_rows"]
+    return e
+
+
+def test_b_rows_absent_in_every_cone_is_not_requested_not_incomplete(tmp_path):
+    """The d2 run asks for nss_two_body_orbit and cstar_udf only (workflow plan step): no cone has a b_rows record (evaluation-session ruling 2026-12-06T18:18Z)."""
+    _d2_tree(tmp_path)
+    _edit_state(tmp_path, {n: _drop_b_rows for n in [f"a{i}" for i in range(12)] + [f"b{i}" for i in range(6)]})
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["extras_5d"]["not_requested"] == ["b_rows"] and r["extras_5d"]["incomplete_extras"]["b_rows"] == []
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == []
+    # a missing b_rows record in ONE cone while the others have it is a gap (the extra was asked for), reported as such
+    (tmp_path / "x").mkdir()
+    _d2_tree(tmp_path / "x")
+    _edit_state(tmp_path / "x", {"b4": _drop_b_rows})
+    r2 = F.cmd_ruwe(type("A", (), {"d2": tmp_path / "x", "split": tmp_path / "x" / "split.csv"})())
+    assert r2["extras_5d"]["not_requested"] == [] and [c["name"] for c in r2["extras_5d"]["incomplete_extras"]["b_rows"]] == ["b4"]
+
+
+def test_the_two_extras_with_a_rule_are_never_not_requested(tmp_path):
+    """cstar_udf missing in EVERY cone must not read as 'not requested': every cone is incomplete and sigma stops instead of computing from nothing."""
+    _d2_tree(tmp_path)
+    def no_cstar(e):
+        del e["extras"]["cstar_udf"]
+        return e
+    _edit_state(tmp_path, {n: no_cstar for n in [f"a{i}" for i in range(12)] + [f"b{i}" for i in range(6)]})
+    inc, not_requested = F.extras_report(F.read_pair_state(tmp_path), pd.read_csv(tmp_path / "split.csv"))
+    assert len(inc["cstar_udf"]) == 18 and "cstar_udf" not in not_requested
+    with pytest.raises(SystemExit):
+        _sigma(tmp_path)
+
+
+def test_a_cstar_file_with_another_row_count_than_its_state_stops_the_run_and_names_the_cone(tmp_path):
+    _d2_tree(tmp_path)
+    f = tmp_path / "a6" / "dr4" / "extras_cstar_udf_1.csv"
+    df = pd.read_csv(f)
+    df.iloc[:-1].to_csv(f, index=False)  # one row lost in storage: 499 rows, the state says 500
+    with pytest.raises(SystemExit) as ei:
+        _sigma(tmp_path)
+    msg = str(ei.value)
+    assert "a6" in msg and "has 499 rows, the state says 500" in msg and "a5" not in msg
+    # a removed cone is not checked (it is not read): the same damage in a cone that 5d removes does not stop the run
+    _edit_state(tmp_path, {"a6": _bad_cstar({"attempts": 3, "ok": False, "reason": "x", "seconds": 1.0})})
+    assert [x["name"] for x in _sigma(tmp_path)["extras_5d"]["removed"]] == ["a6"]
+
+
+def _base_file(tmp_path, cone, release):
+    return tmp_path / cone / release.lower() / "gaia_dr3_ra10.0_dec20.0.csv"
+
+
+def _shorten(path, drop=1):
+    df = pd.read_csv(path)
+    (df.iloc[:-drop] if drop > 0 else pd.concat([df, df.iloc[:1]])).to_csv(path, index=False)
+
+
+def test_sigma_counts_the_base_rows_it_checked_and_stops_on_any_mismatch_listing_all(tmp_path):
+    _d2_tree(tmp_path)
+    r = _sigma(tmp_path)
+    assert r["extras_5d"]["base_rows_checked"] == {"DR4": 18, "DR3": 6} and r["extras_5d"]["base_rows_unchecked"] == {"DR4": [], "DR3": []}
+    _shorten(_base_file(tmp_path, "a2", "dr4"))  # a DR4 file of an A cone with one row lost
+    _shorten(_base_file(tmp_path, "b1", "dr3"), drop=-1)  # a DR3 file of a B cone with one row too many
+    with pytest.raises(SystemExit) as ei:
+        _sigma(tmp_path)
+    msg = str(ei.value)
+    assert "a2 DR4: the file has 499 rows, the state says 500" in msg and "b1 DR3: the file has 501 rows, the state says 500" in msg and "no value is computed" in msg
+
+
+def test_a_removed_cone_is_not_checked_for_its_base_rows_and_a_state_without_a_row_count_is_listed_not_assumed(tmp_path):
+    _d2_tree(tmp_path)
+    _shorten(_base_file(tmp_path, "a3", "dr4"))
+    _edit_state(tmp_path, {"a3": _bad_cstar({"attempts": 3, "ok": False, "reason": "x", "seconds": 1.0})})  # a3 leaves 3.2 first: its files are not read
+    def no_dr3_rows(e):
+        del e["DR3"]["rows"]
+        return e
+    _edit_state(tmp_path, {"b2": no_dr3_rows})
+    r = _sigma(tmp_path)
+    assert [x["name"] for x in r["extras_5d"]["removed"]] == ["a3"] and r["extras_5d"]["base_rows_unchecked"] == {"DR4": [], "DR3": ["b2"]}
+    assert r["extras_5d"]["base_rows_checked"] == {"DR4": 17, "DR3": 5}
+
+
+def test_ruwe_compares_the_base_rows_of_all_cones_and_says_when_it_has_no_state(tmp_path):
+    _d2_tree(tmp_path)
+    ok = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert ok["extras_5d"]["base_rows_checked"] == {"DR3": 18, "DR4": 18} and ok["extras_5d"]["base_rows_unchecked"] == {"DR3": [], "DR4": []}
+    _shorten(_base_file(tmp_path, "b4", "dr4"))
+    with pytest.raises(SystemExit, match="b4 DR4: the file has 499 rows, the state says 500"):
+        F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    (tmp_path / "collection_state.json").unlink()  # no state: nothing to compare, and the output says so instead of passing silently
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["extras_5d"]["base_rows_checked"] == {"DR3": 0, "DR4": 0} and len(r["extras_5d"]["base_rows_unchecked"]["DR4"]) == 18
+
+
+def test_a_timeout_reason_is_copied_verbatim_and_removes_the_cone_from_the_nss_list_only(tmp_path, monkeypatch, capsys):
+    """d2 20:31Z: crit_l320_bm05 nss_two_body_orbit ok=False, 'TimeoutError: Gaia TAP exceeded 50 s' x3, 2849.0 s, no rows; its cstar_udf is complete (same rows as the DR4 base).
+    The reason string of the record reaches the lists unchanged, so a non-deterministic timeout can be told from the deterministic 50,000-row failure by reading it."""
+    _d2_tree(tmp_path)
+    def timeout_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "reason": "TimeoutError: Gaia TAP exceeded 50 s", "seconds": 2849.0}
+        return e
+    def row_limit_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "seconds": 276.7,
+                                             "reason": "RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000"}
+        return e
+    _edit_state(tmp_path, {"b3": timeout_nss, "a0": row_limit_nss})
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "extras", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(out)])
+    assert F.main() == 0
+    got = json.loads((out / "extras.json").read_text())
+    assert got["removed_from_3_2"] == []  # the cstar_udf of both cones is complete: they stay in 3.2
+    why = {x["name"]: x["reasons"] for x in got["removed_from_nss_items"]}
+    assert why == {"a0": ["ok=False (RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000)"],
+                   "b3": ["ok=False (TimeoutError: Gaia TAP exceeded 50 s)"]}
+    assert "TimeoutError: Gaia TAP exceeded 50 s" in capsys.readouterr().out
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == []
+
+
+def test_extras_command_reads_the_state_files_only_and_lists_the_removals(tmp_path, monkeypatch, capsys):
+    _d2_tree(tmp_path)
+    def bad_nss(e):
+        e["extras"]["nss_two_body_orbit"] = {"attempts": 3, "ok": False, "reason": "RuntimeError: cut", "seconds": 280.0}
+        return e
+    _edit_state(tmp_path, {"a4": bad_nss, "b2": _bad_cstar({"attempts": 1, "ok": True, "reason": None, "seconds": 9.0, "rows": 50_000}), "a1": bad_nss})
+    for n in ("a4", "b2"):
+        (tmp_path / n / "dr4" / "extras_cstar_udf_1.csv").write_text("not a table: the extras command must not open it")
+        (tmp_path / n / "dr4" / "gaia_dr3_ra10.0_dec20.0.csv").write_text("not a table either")
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "extras", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(out)])
+    assert F.main() == 0
+    got = json.loads((out / "extras.json").read_text())
+    assert [x["name"] for x in got["removed_from_3_2"]] == ["b2"] and [x["name"] for x in got["removed_from_nss_items"]] == ["a1", "a4"]
+    assert got["removed_from_3_2"][0]["split"] == "B" and got["summary"]["cstar_udf"] == {"n_cones": 18, "n_incomplete": 1, "n_complete": 17}
+    assert got["summary"]["nss_two_body_orbit"]["n_incomplete"] == 2 and got["not_requested"] == [] and got["cones_in_state_not_in_split"] == []
+    text = capsys.readouterr().out
+    assert "cstar_udf incomplete: b2 (split B, stratum s)" in text and "nss_two_body_orbit incomplete: a4" in text
+    assert set(got) == {"state_files", "n_cones_in_split", "cones_in_state_not_in_split", "summary", "removed_from_3_2", "removed_from_nss_items", "report_only", "not_requested"}  # state strings and counts only
+
+
+def test_without_any_state_file_sigma_stops_and_ruwe_says_so(tmp_path):
+    _d2_tree(tmp_path)
+    (tmp_path / "collection_state.json").unlink()
+    with pytest.raises(SystemExit, match="collection_state.json"):
+        _sigma(tmp_path)
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["n_cones"] == 18 and r["extras_5d"]["incomplete_extras"] == "no state file: not reported" and r["extras_5d"]["state_files"] == []
+
+
+def test_chunk_state_files_are_merged_and_a_conflicting_duplicate_stops_the_run(tmp_path):
+    _d2_tree(tmp_path)
+    st = json.loads((tmp_path / "collection_state.json").read_text())["regions"]
+    (tmp_path / "collection_state.json").unlink()
+    _write_state(tmp_path, {n: e for n, e in st.items() if n.startswith("a")}, "d2-00.collection_state.json")
+    _write_state(tmp_path, {n: e for n, e in st.items() if n.startswith("b")}, "d2-01.collection_state.json")
+    _write_state(tmp_path, {n: e for n, e in st.items() if n == "a0"}, "collection_state.json")  # the one that stays when the chunk tarballs are unpacked into one folder: same entry
+    assert set(F.read_pair_state(tmp_path)) == set(st) and [x.name for x in F.pair_state_files(tmp_path)] == ["collection_state.json", "d2-00.collection_state.json", "d2-01.collection_state.json"]
+    assert _sigma(tmp_path)["extras_5d"]["removed"] == []
+    other = dict(st["a0"], group="changed")
+    _write_state(tmp_path, {"a0": other}, "collection_state.json")
+    with pytest.raises(SystemExit, match="two different state entries"):
+        F.read_pair_state(tmp_path)
+
+
+def test_the_command_line_writes_the_removed_list_to_sigma_json_and_the_state_files_to_run_info(tmp_path, monkeypatch):
+    _d2_tree(tmp_path)
+    _edit_state(tmp_path, {"a3": _bad_cstar({"attempts": 3, "ok": False, "reason": "boom", "seconds": 1.0})})
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "sigma", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(out)])
+    assert F.main() == 0
+    got = json.loads((out / "sigma.json").read_text())
+    assert [x["name"] for x in got["extras_5d"]["removed"]] == ["a3"] and got["extras_5d"]["removed"][0]["stratum"] == "s"
+    inputs = [Path(x["path"]).name for x in json.loads((out / "run_info.json").read_text())["inputs"]]
+    assert inputs == ["split.csv", "collection_state.json"]  # the state is an input of the value: its SHA-256 is in the record
+
+
+def test_the_row_limit_of_5d_is_the_anonymous_limit_of_the_collector():
+    import collect_gaia_pair as CG
+
+    assert F.EXTRAS_ROW_LIMIT == CG.ANON_ROW_LIMIT == 50_000 and set(F.EXTRAS_SEEN) == set(CG.EXTRAS)
+
+
+def test_the_state_records_of_the_collector_have_the_keys_the_5d_check_reads():
+    import inspect
+    import collect_gaia_pair as CG
+
+    src = inspect.getsource(CG.collect_extra) + inspect.getsource(CG.collect_cstar_udf) + inspect.getsource(CG.collect_one)
+    for key in ('"ok"', '"reason"', '"rows"', '"attempts"'):
+        assert key in src, key
+    assert 'entry["extras"][name] = rec' in inspect.getsource(CG.main) and "entry[release] = rec" in inspect.getsource(CG.main)
 
 
 def test_ruwe_command_pools_all_cones_and_reports_the_groups(tmp_path):
