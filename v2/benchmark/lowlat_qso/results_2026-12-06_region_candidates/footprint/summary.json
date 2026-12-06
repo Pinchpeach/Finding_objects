@@ -1,7 +1,7 @@
 {
  "n": 300,
  "footprint": true,
- "candidates_after_all_steps": 93572,
+ "candidates_after_all_steps": 93565,
  "radius_arcmin": 4.0,
  "margin_arcmin": 6.0,
  "tile_radius_deg": 1.6,
