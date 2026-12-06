@@ -1,7 +1,7 @@
 Gaia DR4 criteria data, started by the review session by pushing this file (temporary push trigger on claude/code-review-7ox8zn only; never on main).
-part = d2, - = - (the 72 new independent cones of regions_criteria_d2.csv, 12 jobs, 3 at a time; D4 is complete after resume 1 = run 47648955661, 72 of 72 slab files, so no resume 2 (ADDENDUM 5)).
+part = d4, inputs: resume_from=47648955661 resume_skip=main_s36.csv.gz (D4 run 3 of 3: resume 2 of at most 2 (ADDENDUM 5 and 5c), taking over resume 1 = run 47648955661 except main_s36.csv.gz (ok with 0 rows), which is asked again, with the skip checked by the job before any request; decided by the evaluation session at 16:43Z and 17:00Z; after d2 = run 47673991823 and before d3).
 Order: d1 (47603245082), d1_vari (47616319241), d4 (47617306867, cut by the time limit), store_from of d4 (47640726798, ADDENDUM 4), d4 resumes (ADDENDUM 5, at most 2), d2, d3, one at a time.
-Code: the tree is commit 3d0ab061026e41c4df5a02df2ecadcd2db4f0182 (work branch ccr-68f28268-l0opfu; the lock commit 77601fa and every ADDENDUM up to that commit are ancestors) plus this temporary trigger only.
+Code: the tree is commit df2f06f651121df0bf6160cbaac59fc4157add58 (work branch ccr-68f28268-l0opfu; the lock commit 77601fa and every ADDENDUM up to that commit are ancestors) plus this temporary trigger only.
 The collector collect_dr4_crf4.py is unchanged since the lock (SHA-256 7ae99562...).
 Approvals:
 - the user approved the remaining collection (d1_vari, d4, d2, d3) in the evaluation session on 2026-12-06 at about 06:05Z;

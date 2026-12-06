@@ -39,7 +39,8 @@ def passes(s: dict) -> None:
     """D4: the slabs asked per pass (``passes``: label -> slab number -> record) and the ones not ok; the pilot and the long per-slab records stay out of the top line."""
     print({k: v for k, v in s.items() if k not in ("passes", "pilot", "strata")})
     for label, book in s.get("passes", {}).items():
-        print("pass", label, "slabs", len(book), "not ok", [k for k, v in book.items() if not v.get("ok")], "rows", sum(int(v.get("rows") or 0) for v in book.values()))
+        empty = [k for k, v in book.items() if v.get("ok") and not int(v.get("rows") or 0)]  # a slab recorded ok that has no rows (main slab 36 of run 47648955661): the collector accepts it, PREREG ADDENDUM 5c does not
+        print("pass", label, "slabs", len(book), "not ok", [k for k, v in book.items() if not v.get("ok")], "rows", sum(int(v.get("rows") or 0) for v in book.values()), *(["OK WITH 0 ROWS", empty] if empty else []))
 
 
 def strata(s: dict) -> None:
