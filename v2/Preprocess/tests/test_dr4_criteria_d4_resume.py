@@ -76,9 +76,25 @@ def test_takes_over_only_complete_slab_files_with_the_collectors_names_keeps_the
     lines = (out / "resume_inputs.sha256").read_text().splitlines()
     sha = hashlib.sha256(good).hexdigest()
     assert lines[0] == f"# tarball {hashlib.sha256(tb.read_bytes()).hexdigest()}  d4.tar.gz (checked against SHA256SUMS)"
-    assert lines[1] == f"# state {hashlib.sha256(state).hexdigest()}  resume_prev_state.json"
+    assert lines[1] == f"# state {hashlib.sha256(state).hexdigest()}  resume_prev_state.json (JSON ok)"
     assert lines[2:5] == [f"{sha}  main_s07.csv.gz", f"{sha}  pilot_s00.csv.gz", f"{sha}  topup2_s63.csv.gz"]
     assert len(lines) == 6 and lines[5].startswith("# dropped main_s08.csv.gz")  # the cut slab is listed and is asked again by the collector
+
+
+@pytest.mark.parametrize("name,cut", [("truncated", lambda b: b[:-9]), ("empty", lambda b: b""), ("not text", lambda b: b"\xff\xfe{"), ("cut inside a string", lambda b: b[: b.index(b"collect") + 4])])
+def test_a_cut_state_file_is_recorded_as_broken_kept_as_it_is_and_the_slabs_are_still_restored_with_exit_code_zero(tmp_path, name, cut):
+    """The KILL at the time limit can come while the collector writes ``collection_state.json`` (it writes in place; PREREG ADDENDUM 5b): the resume goes on from the slab files and the list says the state is broken."""
+    good = _gz(b"source_id\n1\n")
+    state = cut(json.dumps({"tool": "collect_dr4_crf4.py", "passes": {"pilot": {"0": {"ok": True, "rows": 3, "attempts": 2}}}}).encode())
+    tb = _tar(tmp_path / "d4.tar.gz", {"./slabs/pilot_s00.csv.gz": good, "./slabs/main_s07.csv.gz": good, "./collection_state.json": state})
+    out = tmp_path / "d4"
+    assert R.main(_args(tb, out, _sums(tb, tmp_path / "SHA256SUMS"))) == 0  # a broken state file does not stop the resume
+    assert sorted(p.name for p in (out / "slabs").iterdir()) == ["main_s07.csv.gz", "pilot_s00.csv.gz"]
+    assert (out / "resume_prev_state.json").read_bytes() == state  # kept as it is, not repaired or dropped
+    lines = (out / "resume_inputs.sha256").read_text().splitlines()
+    head = f"# state {hashlib.sha256(state).hexdigest()}  resume_prev_state.json (JSON broken: "
+    assert lines[1].startswith(head) and lines[1].endswith(")") and len(lines) == 4 and "\n" not in lines[1]
+    assert lines[2:] == [f"{hashlib.sha256(good).hexdigest()}  main_s07.csv.gz", f"{hashlib.sha256(good).hexdigest()}  pilot_s00.csv.gz"]
 
 
 def test_a_tarball_that_differs_from_the_stored_sums_or_is_not_listed_stops_before_anything_is_taken_over(tmp_path):
