@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """r-missing causes of the third r-less sample (PREREG_RLESS_MISSING_CAUSE_2026-12-06.md): counts and an object table, nothing is chosen here.
 
-    python rless_missing_cause.py --scratch SCRATCH --arms rless_third/arms.csv --slim results_2026-12-06_rejudge/Q/objects_slim.csv.gz --out DIR
+    python rless_missing_cause.py --scratch SCRATCH --arms rless_third/arms.csv --slim results_2026-12-06_rejudge/Q/objects_slim.csv.gz --old-slim results/objects_slim.csv.gz --out DIR
 
 ``SCRATCH`` holds ``var/none/<region>/classified_objects.csv`` (the real pipeline, variant ``none``, classified under the Q settings of the re-judgement
-``V2_POSERR_UNITS=legacy V2_ASSOC_AMBIG=none V2_SPEC_Z=legacy``).  ``--slim`` is the ``objects_slim.csv.gz`` of the re-judgement's Q run: its ``pzr_rc`` label and the
+``V2_POSERR_UNITS=legacy V2_ASSOC_AMBIG=none V2_SPEC_Z=legacy``).  ``--old-slim`` is the earlier judgement's ``objects_slim.csv.gz`` (ADDENDUM 2: the "changed" of the re-judgement README is this earlier ``pzr_rc`` label against the Q label).
+``--slim`` is the ``objects_slim.csv.gz`` of the re-judgement's Q run: its ``pzr_rc`` label and the
 fields (z_AB, LS type, ``ivar_r``, ``none`` label) the re-run must reproduce.
 
 Every independent object (``parent_object_id`` empty) gets exactly one ``cause`` (rules of section 2 of the pre-registration, in this order):
@@ -125,9 +126,28 @@ def join_rejudge(x: pd.DataFrame, slim: pd.DataFrame) -> pd.DataFrame:
     agree = matched & same_z & same_t & same_r & same_c
     m["matched"], m["fields_agree"] = matched, agree
     m["pzr_rc"] = np.where(agree, m["pzr_rc"], None)
-    m["changed"] = np.where(agree, m["none"].astype(str) != m["pzr_rc"].astype(str), None)
+    m["differs_none_pzr_rc"] = np.where(agree, m["none"].astype(str) != m["pzr_rc"].astype(str), None)
     m["_n_z"], m["_n_t"], m["_n_r"], m["_n_c"] = ~same_z & matched, ~same_t & matched, ~same_r & matched, ~same_c & matched
     return m.drop(columns=["z_ab_slim", "ls_type_slim", "ivar_r_slim", "none_slim", "_merge"])
+
+
+def join_old(x: pd.DataFrame, old: pd.DataFrame) -> pd.DataFrame:
+    """The ``pzr_rc`` label of the earlier judgement and whether it changed against Q: the "changed" of the re-judgement README (ADDENDUM 2).  The match rule is the re-judgement's own
+    (``rejudge_compare.match_objects``): same region and ``object_id``, and the same z_AB, LS type and ``ivar_r``; the others have no old label and are counted, not dropped."""
+    o = old[["region", "object_id", "z_ab", "ls_type", "ivar_r", "pzr_rc"]].copy()
+    o["object_id"] = o["object_id"].astype(str)
+    m = x[["region", "object_id", "z_ab", "ls_type", "ivar_r"]].merge(o, on=["region", "object_id"], how="left", suffixes=("", "_old"), indicator=True)
+    if len(m) != len(x):
+        raise SystemExit("the earlier judgement has a duplicated (region, object_id): the join would add rows")
+    ok = ((m["_merge"] == "both").to_numpy()
+          & np.isclose(m["z_ab"].astype(float), m["z_ab_old"].astype(float), rtol=0, atol=1e-6, equal_nan=True)
+          & (m["ls_type"].fillna("-").astype(str) == m["ls_type_old"].fillna("-").astype(str)).to_numpy()
+          & np.isclose(m["ivar_r"].astype(float), m["ivar_r_old"].astype(float), rtol=1e-9, atol=0, equal_nan=True))
+    x = x.copy()
+    x["matched_old"] = ok
+    x["old_pzr_rc"] = np.where(ok, m["pzr_rc"], None)
+    x["changed_old_to_Q_pzr_rc"] = np.where(ok & x["fields_agree"].to_numpy(bool), x["old_pzr_rc"].astype(str) != x["pzr_rc"].astype(str), None)
+    return x
 
 
 def _count(x: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
@@ -273,7 +293,14 @@ def tables(x: pd.DataFrame) -> dict[str, pd.DataFrame]:
         out["share_in_arm"] = out["n"] / out.groupby("arm")["n"].transform("sum") if len(out) else []
         return out
 
-    # 1. cause by arm, with the changed labels
+    # 1. cause by arm; ``changed_old_to_Q_pzr_rc`` is the "changed" of the re-judgement README (ADDENDUM 2), ``differs_none_pzr_rc`` the variant effect inside the Q run
+    def counts(s: pd.DataFrame) -> dict:
+        ao = s[s["matched_old"] & s["fields_agree"]]
+        an = s[s["fields_agree"]]
+        ch, df = int((ao["changed_old_to_Q_pzr_rc"] == True).sum()), int((an["differs_none_pzr_rc"] == True).sum())  # noqa: E712
+        return dict(n=len(s), n_matched_old=len(ao), n_changed_old_to_Q_pzr_rc=ch, share_changed_old_to_Q=ch / len(ao) if len(ao) else np.nan,
+                    n_differs_none_pzr_rc=df, share_differs_none_pzr_rc=df / len(an) if len(an) else np.nan)
+
     rows = []
     for a in arms:
         sub = x if a == "ALL" else x[x["arm"] == a]
@@ -281,13 +308,9 @@ def tables(x: pd.DataFrame) -> dict[str, pd.DataFrame]:
         for grp, causes in (("r_not_observed", NOT_OBSERVED), ("r_observed", CAUSES[5:])):
             for cs in causes:
                 s = sub[sub["cause"] == cs]
-                ag = s[s["fields_agree"]]
-                rows.append(dict(arm=a, group=grp, cause=cs, n=len(s), share_in_arm=len(s) / n_arm if n_arm else np.nan, n_matched_with_rejudge=len(ag), n_changed_none_to_pzr_rc=int((ag["changed"] == True).sum()),  # noqa: E712
-                                 share_changed=float((ag["changed"] == True).sum() / len(ag)) if len(ag) else np.nan))  # noqa: E712
+                rows.append(dict(arm=a, group=grp, cause=cs, share_in_arm=len(s) / n_arm if n_arm else np.nan, **counts(s)))
             g = sub[sub["group"] == grp]
-            ag = g[g["fields_agree"]]
-            rows.append(dict(arm=a, group=grp, cause="(group total)", n=len(g), share_in_arm=len(g) / n_arm if n_arm else np.nan, n_matched_with_rejudge=len(ag), n_changed_none_to_pzr_rc=int((ag["changed"] == True).sum()),  # noqa: E712
-                             share_changed=float((ag["changed"] == True).sum() / len(ag)) if len(ag) else np.nan))  # noqa: E712
+            rows.append(dict(arm=a, group=grp, cause="(group total)", share_in_arm=len(g) / n_arm if n_arm else np.nan, **counts(g)))
     t1 = pd.DataFrame(rows)
     t2 = per_arm(["cause", "zbin"])
     t2["zbin"] = pd.Categorical(t2["zbin"], categories=Z_LABELS, ordered=True)
@@ -299,8 +322,11 @@ def tables(x: pd.DataFrame) -> dict[str, pd.DataFrame]:
     t3 = t3.sort_values(["arm", "cause", "morph"]).reset_index(drop=True)
     t3b = per_arm(["cause", "ls_type_text"]).sort_values(["arm", "cause", "n"], ascending=[True, True, False]).reset_index(drop=True)
     ag = x[x["fields_agree"]]
-    t4 = ag.groupby(["cause", "none", "pzr_rc"], observed=True).size().rename("n").reset_index() if len(ag) else pd.DataFrame(columns=["cause", "none", "pzr_rc", "n"])
-    t4 = t4[t4["none"] != t4["pzr_rc"]].reset_index(drop=True)
+    t4b = ag.groupby(["cause", "none", "pzr_rc"], observed=True).size().rename("n").reset_index() if len(ag) else pd.DataFrame(columns=["cause", "none", "pzr_rc", "n"])
+    t4b = t4b[t4b["none"] != t4b["pzr_rc"]].reset_index(drop=True)
+    ao = x[x["matched_old"] & x["fields_agree"]]
+    t4 = ao.groupby(["cause", "old_pzr_rc", "pzr_rc"], observed=True).size().rename("n").reset_index() if len(ao) else pd.DataFrame(columns=["cause", "old_pzr_rc", "pzr_rc", "n"])
+    t4 = t4[t4["old_pzr_rc"] != t4["pzr_rc"]].reset_index(drop=True)
     bits = []
     mk = x[x["cause"] == "masked_ivar0"]
     for b in range(0, 31):
@@ -308,20 +334,21 @@ def tables(x: pd.DataFrame) -> dict[str, pd.DataFrame]:
         if have.sum():
             bits.append(dict(bit=b, n=int(have.sum()), share_of_masked=float(have.mean()), **{f"n_{a}": int(have[(mk["arm"] == a).to_numpy()].sum()) for a in sorted(x["arm"].unique())}))
     t5 = pd.DataFrame(bits, columns=["bit", "n", "share_of_masked", *[f"n_{a}" for a in sorted(x["arm"].unique())]])
-    return {"cause_by_arm.csv": t1, "cause_by_z.csv": t2, "cause_by_morph.csv": t3, "cause_by_type.csv": t3b, "cause_changed_matrix.csv": t4, "maskbits_bits.csv": t5}
+    return {"cause_by_arm.csv": t1, "cause_by_z.csv": t2, "cause_by_morph.csv": t3, "cause_by_type.csv": t3b, "cause_changed_matrix.csv": t4, "cause_differs_none_pzr_rc_matrix.csv": t4b, "maskbits_bits.csv": t5}
 
 
-def reconcile(x: pd.DataFrame, slim: pd.DataFrame) -> pd.DataFrame:
-    """Re-run against the re-judgement's Q run (counts) and the README numbers of the re-judgement (3,818 / 83,363 / 112,615 / 13,447; changed 0 / 1,022 / 0 / 10)."""
-    rows = [dict(item="independent objects of the re-run", n=len(x)), dict(item="objects of the re-judgement Q run (objects_slim)", n=len(slim)),
-            dict(item="key matched", n=int(x["matched"].sum())), dict(item="key matched and z_AB, LS type, ivar_r, none label agree (the re-judgement's rule)", n=int(x["fields_agree"].sum())),
+def reconcile(x: pd.DataFrame, slim: pd.DataFrame, old: pd.DataFrame) -> pd.DataFrame:
+    """Re-run against the re-judgement's Q run (counts) and the README numbers of the re-judgement (3,818 / 83,363 / 112,615 / 13,447; changed 0 / 1,022 / 0 / 10, the earlier ``pzr_rc`` against Q)."""
+    rows = [dict(item="independent objects of the re-run", n=len(x)), dict(item="objects of the re-judgement Q run (objects_slim)", n=len(slim)), dict(item="objects of the earlier judgement (objects_slim)", n=len(old)),
+            dict(item="key matched with Q", n=int(x["matched"].sum())), dict(item="key matched and z_AB, LS type, ivar_r, none label agree (the re-judgement's rule)", n=int(x["fields_agree"].sum())),
             dict(item="  of the key matched: z_AB differs", n=int(x["_n_z"].sum())), dict(item="  LS type differs", n=int(x["_n_t"].sum())), dict(item="  ivar_r differs", n=int(x["_n_r"].sum())),
             dict(item="  none label differs", n=int(x["_n_c"].sum())), dict(item="re-run objects without a key match", n=int((~x["matched"]).sum())),
-            dict(item="slim objects not in the re-run", n=int(len(slim) - x["matched"].sum()))]
+            dict(item="slim objects not in the re-run", n=int(len(slim) - x["matched"].sum())), dict(item="re-run objects matched with the earlier judgement (the re-judgement's rule)", n=int(x["matched_old"].sum()))]
     for (arm, grp), (n_ref, ch_ref) in REJUDGE_README.items():
-        g = x[(x["arm"] == arm) & (x["fields_agree"]) & (np.where(x["cause"].isin(NOT_OBSERVED), "r_not_observed", "r_observed") == grp)]
-        rows.append(dict(item=f"{arm} {grp}: matched (re-run)", n=len(g), readme=n_ref))
-        rows.append(dict(item=f"{arm} {grp}: changed none -> pzr_rc (re-run)", n=int((g["changed"] == True).sum()), readme=ch_ref))  # noqa: E712
+        g = x[(x["arm"] == arm) & (x["matched_old"]) & (x["fields_agree"]) & (np.where(x["cause"].isin(NOT_OBSERVED), "r_not_observed", "r_observed") == grp)]
+        rows.append(dict(item=f"{arm} {grp}: matched with the earlier judgement (re-run)", n=len(g), readme=n_ref))
+        rows.append(dict(item=f"{arm} {grp}: pzr_rc changed, earlier judgement -> Q (re-run)", n=int((g["changed_old_to_Q_pzr_rc"] == True).sum()), readme=ch_ref))  # noqa: E712
+        rows.append(dict(item=f"{arm} {grp}: none != pzr_rc inside Q (not the README's changed)", n=int((g["differs_none_pzr_rc"] == True).sum())))  # noqa: E712
     return pd.DataFrame(rows)
 
 
@@ -330,6 +357,7 @@ def main() -> int:
     ap.add_argument("--scratch", type=Path, required=True)
     ap.add_argument("--arms", type=Path, required=True)
     ap.add_argument("--slim", type=Path, required=True)
+    ap.add_argument("--old-slim", type=Path, required=True, help="objects_slim.csv.gz of the earlier judgement (rless_third/results)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--control-cones", nargs="*", default=[], help="NAME=ROOT of the control cones of M3 / M3b (ROOT/var/none/<region>/classified_objects.csv) for the nobs diagnostic")
     ap.add_argument("--control-arms", nargs="*", default=[], help="NAME=arms.csv of those cones (the B_control rows are read)")
@@ -348,8 +376,10 @@ def main() -> int:
     x["cause"] = assign_cause(x).to_numpy()
     slim = pd.read_csv(a.slim, low_memory=False)
     x = join_rejudge(x, slim)
+    old = pd.read_csv(a.old_slim, low_memory=False)
+    x = join_old(x, old)
     a.out.mkdir(parents=True, exist_ok=True)
-    rec = reconcile(x, slim)
+    rec = reconcile(x, slim, old)
     rec.to_csv(a.out / "reconcile.csv", index=False)
     for name, t in tables(x).items():
         t.to_csv(a.out / name, index=False)
@@ -362,7 +392,7 @@ def main() -> int:
     nd = nobs_diag(samples)
     for name, t in {**bt, **nd, "criteria.csv": criteria(bt["tier_share.csv"], nd["t2_nobs_diag.csv"])}.items():
         t.to_csv(a.out / name, index=False)
-    cols = ["region", "object_id", "ra", "dec", "arm", "cause", "z_ab", "ls_type", "nobs_r", "flux_r", "ivar_r", "maskbits", "none", "pzr_rc", "changed", "matched", "fields_agree"]
+    cols = ["region", "object_id", "ra", "dec", "arm", "cause", "z_ab", "ls_type", "nobs_r", "flux_r", "ivar_r", "maskbits", "none", "pzr_rc", "differs_none_pzr_rc", "old_pzr_rc", "changed_old_to_Q_pzr_rc", "matched", "fields_agree", "matched_old"]
     x[cols].to_csv(a.out / "objects_cause.csv.gz", index=False, float_format="%.9g")
     n_pos_nobs0 = int(((x["ivar_r"] > 0) & (x["nobs_r"] == 0)).sum())
     pd.DataFrame([dict(item="ivar_r > 0 with nobs_r == 0 (prediction C4)", n=n_pos_nobs0)]).to_csv(a.out / "ivar_pos_nobs0.csv", index=False)

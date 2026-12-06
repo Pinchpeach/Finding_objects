@@ -87,13 +87,17 @@ def _slim(tmp_path, root, flip_one=False):
     if flip_one:
         s.loc[s.index[0], "z_ab"] = s.loc[s.index[0], "z_ab"] + 1.0  # one object whose fields no longer agree
     s.to_csv(tmp_path / "slim.csv.gz", index=False)
+    old = s.copy()
+    old["z_ab"] = x["z_ab"].to_numpy()  # the earlier judgement saw the unflipped z_AB
+    old.loc[1, "pzr_rc"] = "STAR"  # object 1 (the star with nobs_r == 0 of cone tA_x): STAR in the earlier judgement, GALAXY in Q -> the README's "changed"
+    old.to_csv(tmp_path / "old_slim.csv.gz", index=False)
     return len(s)
 
 
 def _run(tmp_path, root, out):
     a = type("A", (), {"scratch": root, "arms": tmp_path / "arms.csv", "slim": tmp_path / "slim.csv.gz", "out": out})()
     old = sys.argv
-    sys.argv = ["x", "--scratch", str(root), "--arms", str(a.arms), "--slim", str(a.slim), "--out", str(out)]
+    sys.argv = ["x", "--scratch", str(root), "--arms", str(a.arms), "--slim", str(a.slim), "--old-slim", str(tmp_path / "old_slim.csv.gz"), "--out", str(out)]
     try:
         assert R.main() == 0
     finally:
@@ -113,7 +117,13 @@ def test_command_counts_causes_by_arm_keeps_ra_dec_and_counts_changed_labels(tmp
     assert tot[("A_rless", "r_not_observed")] == 3 and tot[("A_rless", "r_observed")] == 1 and tot[("B_control", "r_not_observed")] == 2 and tot[("B_control", "r_observed")] == 1
     assert tot[("ALL", "r_not_observed")] + tot[("ALL", "r_observed")] == 7
     zero = t1[(t1.arm == "A_rless") & (t1.cause == "nobs_r_zero")].iloc[0]
-    assert zero.n == 2 and zero.n_changed_none_to_pzr_rc == 1  # the two nobs_r == 0 objects are a galaxy and a star: only the star changes
+    assert zero.n == 2 and zero.n_differs_none_pzr_rc == 1 and zero.n_changed_old_to_Q_pzr_rc == 1  # a galaxy and a star: only the star differs between none and pzr_rc, and only it changed against the earlier judgement
+    tot_a = t1[(t1.arm == "A_rless") & (t1.cause == "(group total)")].set_index("group")
+    assert tot_a.loc["r_not_observed", "n_differs_none_pzr_rc"] == 2 and tot_a.loc["r_not_observed", "n_changed_old_to_Q_pzr_rc"] == 1 and tot_a.loc["r_observed", "n_changed_old_to_Q_pzr_rc"] == 0
+    mat = pd.read_csv(out / "cause_changed_matrix.csv")
+    assert mat.to_dict("records") == [{"cause": "nobs_r_zero", "old_pzr_rc": "STAR", "pzr_rc": "GALAXY", "n": 1}]
+    rec = pd.read_csv(out / "reconcile.csv").set_index("item")["n"]
+    assert rec["re-run objects matched with the earlier judgement (the re-judgement's rule)"] == 7 and rec["A_rless r_not_observed: pzr_rc changed, earlier judgement -> Q (re-run)"] == 1
     for name in ("cause_by_z.csv", "cause_by_morph.csv", "cause_by_type.csv"):  # every table adds up to the objects
         t = pd.read_csv(out / name)
         assert t[t.arm == "ALL"]["n"].sum() == 7, name
@@ -128,7 +138,7 @@ def test_a_re_run_object_that_disagrees_with_the_rejudgement_is_counted_not_drop
     out = tmp_path / "out"
     _run(tmp_path, root, out)
     r = pd.read_csv(out / "reconcile.csv").set_index("item")["n"]
-    assert r["independent objects of the re-run"] == 7 and r["key matched"] == 7 and r["  of the key matched: z_AB differs"] == 1
+    assert r["independent objects of the re-run"] == 7 and r["key matched with Q"] == 7 and r["  of the key matched: z_AB differs"] == 1
     assert r["key matched and z_AB, LS type, ivar_r, none label agree (the re-judgement's rule)"] == 6
     obj = pd.read_csv(out / "objects_cause.csv.gz")
     assert len(obj) == 7 and (~obj["fields_agree"]).sum() == 1  # still in the table, flagged
@@ -140,7 +150,7 @@ def test_an_arm_without_a_classified_table_stops_the_tool(tmp_path):
     pd.DataFrame({"arm": ["A_rless"], "region": ["tA_x"]}).to_csv(tmp_path / "arms.csv", index=False)
     pd.DataFrame({"arm": [], "region": [], "object_id": [], "z_ab": [], "ls_type": [], "ivar_r": [], "none": [], "pzr_rc": []}).to_csv(tmp_path / "slim.csv.gz", index=False)
     old = sys.argv
-    sys.argv = ["x", "--scratch", str(root), "--arms", str(tmp_path / "arms.csv"), "--slim", str(tmp_path / "slim.csv.gz"), "--out", str(tmp_path / "o")]
+    sys.argv = ["x", "--scratch", str(root), "--arms", str(tmp_path / "arms.csv"), "--slim", str(tmp_path / "slim.csv.gz"), "--old-slim", str(tmp_path / "slim.csv.gz"), "--out", str(tmp_path / "o")]
     try:
         with pytest.raises(SystemExit):
             R.main()
@@ -187,7 +197,7 @@ def test_command_writes_the_band_tier_and_nobs_tables_and_the_two_rules_with_pla
     _slim(tmp_path, root)
     out = tmp_path / "out"
     old = sys.argv
-    sys.argv = ["x", "--scratch", str(root), "--arms", str(tmp_path / "arms.csv"), "--slim", str(tmp_path / "slim.csv.gz"), "--out", str(out),
+    sys.argv = ["x", "--scratch", str(root), "--arms", str(tmp_path / "arms.csv"), "--slim", str(tmp_path / "slim.csv.gz"), "--old-slim", str(tmp_path / "old_slim.csv.gz"), "--out", str(out),
                 "--control-cones", f"c={root}", "--control-arms", f"c={tmp_path / 'arms.csv'}"]
     try:
         assert R.main() == 0
