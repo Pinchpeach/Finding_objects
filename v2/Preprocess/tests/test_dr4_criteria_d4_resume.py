@@ -139,16 +139,25 @@ def _collect_script(tmp: Path, command: str, limit: str) -> str:
     return sh
 
 
-def test_the_time_limit_is_a_failed_step_with_exit_code_124_and_a_note_not_a_cancelled_job(tmp_path):
-    """A collector that does not finish in time gets SIGINT; the step fails with 124 and writes ``timeout_note.json``; slabs written so far stay.  (Shortened to 2 s; the workflow says 345m.)"""
+@pytest.mark.parametrize("sigint,code", [("handled", 124), ("blocked", 137)])
+def test_the_time_limit_is_a_failed_step_with_exit_code_124_or_137_and_a_note_not_a_cancelled_job(tmp_path, sigint, code):
+    """A collector that does not finish in time gets SIGINT; the step fails and writes ``timeout_note.json``; slabs written so far stay.  (Shortened to 2 s + 3 s; the workflow says 345m + 3m.)
+
+    The exit code depends on whether the collector can take the signal: 124 = it ended by SIGINT, 137 = ``--kill-after`` had to KILL it.  On the GitHub runner the fake collector (a plain ``time.sleep``) needed the KILL
+    (Test Preprocess run 47648408332, commit 9dc6da3: 137 instead of 124, while the same test passed here).  Why is NOT established.  Checked here with GNU timeout 9.4: SIGINT *ignored* in a parent does not get
+    through to the child (timeout installs its own handler, which an exec resets) so that is not the cause; a SIGINT *blocked* in the signal mask is inherited across exec and reproduces the 137.  Whether the runner
+    blocks it (or something else) is unchecked.  So the fake collector sets its own state and both ends are tested whatever the environment hands down.  The workflow counts both as the time limit (PREREG ADDENDUM 5,
+    rule 5), so the outcome of a real run does not depend on the cause.
+    """
     (tmp_path / "d4" / "slabs").mkdir(parents=True)
     (tmp_path / "d4" / "slabs" / "pilot_s00.csv.gz").write_bytes(_gz(b"x"))
     fake = tmp_path / "slow.py"
-    fake.write_text("import pathlib, sys, time\nout = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n(out / 'slabs' / 'main_s01.csv.gz').write_bytes(b'x')\ntime.sleep(60)\n")
+    state = "signal.signal(signal.SIGINT, signal.default_int_handler)" if sigint == "handled" else "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})"
+    fake.write_text(f"import pathlib, signal, sys, time\n{state}\nout = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n(out / 'slabs' / 'main_s01.csv.gz').write_bytes(b'x')\ntime.sleep(60)\n")
     sh = _collect_script(tmp_path, f"{sys.executable} {fake}", "2s")
     done = subprocess.run(["bash", "-ec", sh], capture_output=True, text=True)
     note = json.loads((tmp_path / "d4" / "timeout_note.json").read_text())
-    assert done.returncode == 124 and note["exit_code"] == 124 and note["ended_by_time_limit"] is True
+    assert done.returncode == code and note["exit_code"] == code and note["ended_by_time_limit"] is True
     assert note["commit"] == "abc123" and note["slab_files_at_start"] == 1 and note["slab_files_at_end"] == 2 and note["run_info_json_present"] is False
     assert note["start"] <= note["end"] and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", note["start"])
 
