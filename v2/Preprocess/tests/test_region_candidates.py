@@ -122,3 +122,37 @@ def test_constants_follow_the_earlier_brick_selection_and_the_draft():
 
     assert R.TILE_RADIUS_DEG == RC.TILE_RADIUS_DEG and R.RADIUS_ARCMIN == RC.CONE_RADIUS_ARCMIN and R.MIN_ABSB == RC.MIN_ABSB
     assert (R.N_DEFAULT, R.MARGIN_ARCMIN) == (300, 6.0)
+
+
+RES = V2 / "benchmark" / "lowlat_qso" / "results_2026-12-06_region_candidates"
+
+
+@pytest.mark.parametrize("variant", ["footprint", "no_footprint"])
+def test_committed_lists_match_their_hashes_order_and_the_old_region_files(variant):
+    import json
+
+    d = RES / variant
+    sel = pd.read_csv(d / "selected.csv")
+    summ = json.loads((d / "summary.json").read_text())
+    assert len(sel) == 300 and sel.name.is_unique and list(sel["rank"]) == list(range(1, 301))
+    assert R.list_sha256(sel.name) == (d / "list_sha256.txt").read_text().strip() == summ["list_sha256"]
+    assert R.BM.sha256(d / "selected.csv") == summ["selected_csv_sha256"]
+    assert [hashlib.sha256(n.encode()).hexdigest() for n in sel.name] == list(sel.sha256)
+    assert list(sel.sha256) == sorted(sel.sha256)  # the order is the SHA-256 order (the list is the head of the full order)
+    assert (sel.pattern == "griz").all() and (sel.b_deg.abs() > R.MIN_ABSB).all()
+    ex, inp = R.read_exclusions(R.HERE / "region_exclusions.csv")
+    rec = pd.read_csv(d / "exclusion_lists.csv").set_index("label")
+    assert list(rec.index) == list(inp.label)
+    assert (rec.sha256 == inp.set_index("label").sha256).all() and (rec.rows == inp.set_index("label").rows).all()  # the old region files are unchanged since the list was made
+    chk = R.check_selected(sel, ex)
+    assert chk["min_gap_to_old_regions_arcmin"] > R.MARGIN_ARCMIN and chk["min_distance_between_listed_centres_arcmin"] > 2 * R.RADIUS_ARCMIN + R.MARGIN_ARCMIN
+    assert chk == summ["check"]
+    info = json.loads((d / "run_info.json").read_text())
+    assert info["status"] == "ok" and info["dirty"] is False
+
+
+def test_the_default_list_lies_in_the_desi_footprint_and_the_comparison_list_is_the_unrestricted_one():
+    a = pd.read_csv(RES / "footprint" / "selected.csv")
+    b = pd.read_csv(RES / "no_footprint" / "selected.csv")
+    assert (a.tile_sep_deg < R.TILE_RADIUS_DEG).all() and "tile_sep_deg" not in b.columns
+    assert len(set(a.name) & set(b.name)) == 119  # 40 % of the unrestricted list is inside the footprint list (README section 2)

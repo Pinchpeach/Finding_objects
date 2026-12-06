@@ -1,0 +1,20 @@
+label,path,sha256,rows,radius_arcmin,note,regions,removes_alone,removes_after_earlier_lists
+pair29,benchmark/gaia_dr4/regions_pair.csv,51bc52b787848c838c061826af34a8b264a3e5e7774b228d922d6bb8dd7d165e,29,column r,DR4 paired comparison cones (radius per row),29,42,42
+ruwe_cal36,benchmark/gaia_dr4/regions_ruwe_cal.csv,7ca3571d840c38510995c56d2b3c59040e53acbe76947c67a51d816a41ec9f07,36,column r,RUWE calibration cones,36,0,0
+dr4_d2_72,benchmark/gaia_dr4/regions_criteria_d2.csv,4764eb361465053ae92e62efc779d912faf6d328393a15077205354d731b9392,72,column r,DR4 criteria D2 cones,72,92,92
+dr4_d3_200,benchmark/gaia_dr4/regions_criteria_d3.csv,29998f00459d9218039f3dcea8b1b6e1f173312b712d66bf0a64314afd4259da,200,column r,DR4 criteria D3 cones,200,697,697
+ab76,benchmark/gaia_dr4/ab_subset.csv,dc63afd59a02c68bbf5c2be127e3c4334cab89c9c57a1347b569cf19fd1e124b,76,12.0,A/B subset of the independent fields; radius 12 arcmin is the workflow default (6 in crowded clusters: the larger value is used),76,293,134
+set_c60,benchmark/fields_c.csv,21c42406ce3700ce7c271f2773a81297484e4f7543a821aaa05cf521f378b7e4,60,12.0,locked test set C; 12 arcmin (LOCKED_TEST_SET_C.md),60,183,183
+indep_a197,benchmark/independent_fields_scores/fields_blind.json,c06245ee220c1631965ee422be6922dc30a4ab8c7ef3719563ec9fdccc4220b1,197,12.0,independent fields A (score table); radius 12 arcmin as above,197,721,19
+indep_b185,benchmark/independent_fields_b_scores/fields_blind.json,e0b7fdb6a8f5b33f8a8c5aa264a2b60413046187e74fad1d47bc9906f132c074,185,12.0,independent fields B (score table); radius 12 arcmin as above,185,571,444
+lowlat_cal169,benchmark/lowlat_qso/fields_lowlat.csv,8b0f52e28ea3819fd6a9ea97ab922c305acd2a404c5dcc8df9981337a7e4d0d7,169,3.0,low-latitude calibration cones; radius 3 arcmin (v2_bundle_2_64_lowlat.yml),169,0,0
+lowlat_conf140,benchmark/lowlat_qso/fields_lowlat_confirm.csv,8638a9dff5a583420b44e347f418974c0cad9511a08a6155eed986ac8fc75a09,140,3.0,low-latitude confirmation cones; radius 3 arcmin,140,1,1
+lowlat_posconf130,benchmark/object_position/fields_lowlat_posconf.csv,76d989bfdf7111ecf8e5d70014b7b109aa25ba8c0cb63ab1f5be928054958e97,130,3.0,low-latitude position confirmation cones; radius 3 arcmin assumed like the lists above,130,0,0
+m3_control120,benchmark/lowlat_qso/regions_m3_control.csv,ce0d89434a5b1b9daa80a4ec538a3038d905be9500a93ecd2d086672cb664290,120,column r,M3 and M3b control cones,120,120,120
+third120,benchmark/lowlat_qso/rless_third/regions_third.csv,3009d00b639c969f8b172335c6db51931c2ff9d073995b941d5dae0f49884355,120,column r,third sample (rejudgement) cones,120,60,60
+rless_confirm120,benchmark/lowlat_qso/rless_confirm/arms.csv,f4d28c8b532b6ae09c7dc8f653f00ab71898422eeb354fefca4bb6444f3dab0f,120,4.0,task 'ter' brick cones; radius 4 arcmin (CONE_RADIUS_ARCMIN),120,60,0
+rless_density120,benchmark/lowlat_qso/rless_density/arms.csv,5f8b66d3d9102b07dbe0be1594fc632a74edaf6b90748e6459b3ec85cd6c9638,120,4.0,task 'go' brick cones; radius 4 arcmin,120,60,0
+deep_cosmos26,benchmark/deep_cosmos_confirmation/fields_all26.csv,c00298015e91573e6095726316449733f2d29495e163a03ccdb77d77c3896100,26,column r,deep COSMOS fields,26,39,0
+deep_cosmos17,benchmark/deep_cosmos_fields_2.csv,94948fbc9cda04696dca5a952a2f0f913809756b43ad4f06b74e6d1ab0e66e79,17,column r,deep COSMOS fields (second list),17,32,0
+cosmos_gaps15,benchmark/object_position/fields_cosmos_gaps.csv,de1d9a485f95300966cdca5e30da58ec9324e1b7ed675d461cacaabef2d43aae,15,column r,COSMOS gap cones,15,20,0
+association26,benchmark/association_truth/fields_split.csv,f643f23d20cbfccb9aa3b525d47d3742233a29b4172f38dd8752948e0315b9da,26,6.0,association COSMOS fields; radius 6 arcmin assumed like the deep COSMOS lists,26,39,0

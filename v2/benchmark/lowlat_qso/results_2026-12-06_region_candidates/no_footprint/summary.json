@@ -1,0 +1,24 @@
+{
+ "n": 300,
+ "footprint": false,
+ "candidates_after_all_steps": 248709,
+ "radius_arcmin": 4.0,
+ "margin_arcmin": 6.0,
+ "tile_radius_deg": null,
+ "list_sha256": "5d44c6b361c07a54309d461cd33dec2fc1e4aee1c075167ed76587bd638e9490",
+ "selected_csv_sha256": "31a72fd909c27383a9aad26c5221a17c856bf12ee4e4cff7a0c272e5ebf1bdfa",
+ "first_name": "cq_3217m127",
+ "last_name": "cq_2568p117",
+ "check": {
+  "min_gap_to_old_regions_arcmin": 6.546,
+  "required_gap_arcmin": 6.0,
+  "tightest_candidate": "cq_1759m150",
+  "tightest_old_region": "crit_l280_bp45",
+  "tightest_old_list": "dr4_d2_72",
+  "min_distance_between_listed_centres_arcmin": 14.983,
+  "required_distance_between_listed_centres_arcmin": 14.0
+ },
+ "tile_file_sha256": null,
+ "bricks_sha256": "863e5ded7a4aae7abcb5df76f322f35cf89945483715ff6d1874c88f5a072d9a",
+ "bricks_rows": 366912
+}

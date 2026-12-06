@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "commit": "1b16092ed11488ded2559912cf1f1830ccbaa229",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T10:06:08Z",
+  "finished_utc": "2026-12-06T10:06:24Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/bricks_south.fits.gz",
+      "kind": "file",
+      "sha256": "863e5ded7a4aae7abcb5df76f322f35cf89945483715ff6d1874c88f5a072d9a",
+      "size": 104480980
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rc/wt/v2/Get_data/desi_dr1_tiles.csv.gz",
+      "kind": "file",
+      "sha256": "0659fe595dd27ff26b704a2d33ddfb31baa9c606ff69aa6a91f3206bc2bc16e9",
+      "size": 26920
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rc/wt/v2/benchmark/lowlat_qso/region_exclusions.csv",
+      "kind": "file",
+      "sha256": "616275d19b1b7923e8d3d35cbbbb21a5a8383ae3a01ff7a35d87d5649250ca1b",
+      "size": 2482
+    }
+  ],
+  "argv": [
+    "region_candidates.py",
+    "--bricks",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/desi/bricks_south.fits.gz",
+    "--no-footprint",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rc/no_footprint"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DRAFT_PAIRED_MISSING_BAND section 3: candidate regions for the DESI count query; offline, positions of regions and bricks only",
+  "input_runs": []
+}
