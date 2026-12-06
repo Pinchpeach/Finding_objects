@@ -1,0 +1,228 @@
+== d2-00.collection_state.json
+crit_l000_bm05 {'DR3': (63236, True, 1), 'DR4': (90725, True, 1)} 
+   extra nss_two_body_orbit FAILED RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000 {}
+   extra cstar_udf ok {'rows': 50000}
+crit_l120_bm11 {'DR3': (1933, True, 1), 'DR4': (2062, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 16, 'cone_sources': 4700, 'chunks': 16, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2062}
+crit_l240_bm25 {'DR3': (574, True, 1), 'DR4': (593, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 1233, 'chunks': 5, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 593}
+crit_l000_bp05 {'DR3': (42434, True, 1), 'DR4': (51706, True, 1)} 
+   extra nss_two_body_orbit FAILED RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000 {}
+   extra cstar_udf ok {'rows': 50000}
+crit_l120_bp11 {'DR3': (1913, True, 1), 'DR4': (2013, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 2798, 'chunks': 10, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2013}
+crit_l240_bp25 {'DR3': (522, True, 1), 'DR4': (530, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 977, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 530}
+== d2-01.collection_state.json
+crit_l040_bm05 {'DR3': (12600, True, 1), 'DR4': (15471, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 25, 'cone_sources': 18630, 'chunks': 63, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 15471}
+crit_l160_bm11 {'DR3': (1249, True, 1), 'DR4': (1278, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 2137, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1278}
+crit_l280_bm25 {'DR3': (827, True, 1), 'DR4': (865, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 8, 'cone_sources': 1442, 'chunks': 5, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 865}
+crit_l040_bp05 {'DR3': (13138, True, 1), 'DR4': (15246, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 21, 'cone_sources': 18121, 'chunks': 61, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 15246}
+crit_l160_bp11 {'DR3': (1347, True, 1), 'DR4': (1378, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 2116, 'chunks': 8, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1378}
+crit_l280_bp25 {'DR3': (683, True, 1), 'DR4': (710, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 3, 'cone_sources': 1164, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 710}
+== d2-02.collection_state.json
+crit_l080_bm05 {'DR3': (6374, True, 1), 'DR4': (6728, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 21, 'cone_sources': 8372, 'chunks': 28, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 6728}
+crit_l200_bm11 {'DR3': (1219, True, 1), 'DR4': (1258, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 1841, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1258}
+crit_l320_bm25 {'DR3': (1162, True, 1), 'DR4': (1230, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 7, 'cone_sources': 1994, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1230}
+crit_l080_bp05 {'DR3': (3666, True, 1), 'DR4': (3934, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 22, 'cone_sources': 5117, 'chunks': 18, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3934}
+crit_l200_bp11 {'DR3': (1211, True, 1), 'DR4': (1341, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 5, 'cone_sources': 1904, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1341}
+crit_l320_bp25 {'DR3': (1181, True, 1), 'DR4': (1305, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 7, 'cone_sources': 1856, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1305}
+== d2-03.collection_state.json
+crit_l120_bm05 {'DR3': (3410, True, 1), 'DR4': (3604, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 22, 'cone_sources': 4987, 'chunks': 17, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3604}
+crit_l240_bm11 {'DR3': (2514, True, 1), 'DR4': (2624, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 18, 'cone_sources': 3872, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2624}
+crit_l000_bm45 {'DR3': (502, True, 1), 'DR4': (515, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 5, 'cone_sources': 1239, 'chunks': 5, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 515}
+crit_l120_bp05 {'DR3': (2525, True, 1), 'DR4': (2700, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 3807, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2700}
+crit_l240_bp11 {'DR3': (1832, True, 1), 'DR4': (1906, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 11, 'cone_sources': 2627, 'chunks': 9, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1906}
+crit_l000_bp45 {'DR3': (391, True, 1), 'DR4': (421, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 1, 'cone_sources': 949, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 421}
+== d2-04.collection_state.json
+crit_l160_bm05 {'DR3': (2175, True, 1), 'DR4': (2269, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 3002, 'chunks': 11, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2269}
+crit_l280_bm11 {'DR3': (3130, True, 1), 'DR4': (3332, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 12, 'cone_sources': 4563, 'chunks': 16, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3332}
+crit_l040_bm45 {'DR3': (397, True, 1), 'DR4': (409, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 1017, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 409}
+crit_l160_bp05 {'DR3': (2685, True, 1), 'DR4': (2795, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 10, 'cone_sources': 3744, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2795}
+crit_l280_bp11 {'DR3': (2717, True, 1), 'DR4': (2858, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 4248, 'chunks': 15, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2858}
+crit_l040_bp45 {'DR3': (392, True, 1), 'DR4': (419, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 1586, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 419}
+== d2-05.collection_state.json
+crit_l200_bm05 {'DR3': (2620, True, 1), 'DR4': (2913, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 15, 'cone_sources': 3876, 'chunks': 13, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2913}
+crit_l320_bm11 {'DR3': (8199, True, 1), 'DR4': (8648, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 26, 'cone_sources': 11523, 'chunks': 39, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 8648}
+crit_l080_bm45 {'DR3': (247, True, 1), 'DR4': (275, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 870, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 275}
+crit_l200_bp05 {'DR3': (2426, True, 1), 'DR4': (2564, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 11, 'cone_sources': 3391, 'chunks': 12, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 2564}
+crit_l320_bp11 {'DR3': (5913, True, 1), 'DR4': (6734, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 17, 'cone_sources': 8325, 'chunks': 28, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 6734}
+crit_l080_bp45 {'DR3': (284, True, 1), 'DR4': (299, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 887, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 299}
+== d2-06.collection_state.json
+crit_l240_bm05 {'DR3': (4194, True, 1), 'DR4': (4395, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 27, 'cone_sources': 6257, 'chunks': 21, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 4395}
+crit_l000_bm25 {'DR3': (1659, True, 1), 'DR4': (1690, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 7, 'cone_sources': 2524, 'chunks': 9, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1690}
+crit_l120_bm45 {'DR3': (216, True, 1), 'DR4': (219, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 1, 'cone_sources': 680, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 219}
+crit_l240_bp05 {'DR3': (3698, True, 1), 'DR4': (3859, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 24, 'cone_sources': 5337, 'chunks': 18, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3859}
+crit_l000_bp25 {'DR3': (1325, True, 1), 'DR4': (1382, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 1887, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1382}
+crit_l120_bp45 {'DR3': (222, True, 1), 'DR4': (232, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 800, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 232}
+== d2-07.collection_state.json
+crit_l280_bm05 {'DR3': (9668, True, 1), 'DR4': (10385, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 40, 'cone_sources': 12688, 'chunks': 43, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 10385}
+crit_l040_bm25 {'DR3': (1328, True, 1), 'DR4': (1389, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1911, 'chunks': 7, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1389}
+crit_l160_bm45 {'DR3': (162, True, 1), 'DR4': (181, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 1, 'cone_sources': 589, 'chunks': 2, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 181}
+crit_l280_bp05 {'DR3': (7915, True, 1), 'DR4': (8364, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 35, 'cone_sources': 10476, 'chunks': 35, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 8364}
+crit_l040_bp25 {'DR3': (1253, True, 1), 'DR4': (1336, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 12, 'cone_sources': 2401, 'chunks': 9, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 1336}
+crit_l160_bp45 {'DR3': (196, True, 1), 'DR4': (200, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 668, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 200}
+== d2-08.collection_state.json
+crit_l320_bm05 {'DR3': (20066, True, 1), 'DR4': (22482, True, 1)} 
+   extra nss_two_body_orbit FAILED TimeoutError: Gaia TAP exceeded 50 s {}
+   extra cstar_udf ok {'rows': 22482}
+crit_l080_bm25 {'DR3': (698, True, 1), 'DR4': (762, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 5, 'cone_sources': 1458, 'chunks': 5, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 762}
+crit_l200_bm45 {'DR3': (244, True, 1), 'DR4': (259, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 3, 'cone_sources': 1066, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 259}
+crit_l320_bp05 {'DR3': (13459, True, 1), 'DR4': (14815, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 36, 'cone_sources': 17903, 'chunks': 60, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 14815}
+crit_l080_bp25 {'DR3': (707, True, 1), 'DR4': (744, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1557, 'chunks': 6, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 744}
+crit_l200_bp45 {'DR3': (197, True, 1), 'DR4': (207, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 0, 'cone_sources': 723, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 207}
+== d2-09.collection_state.json
+crit_l000_bm11 {'DR3': (20337, True, 1), 'DR4': (22295, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 35, 'cone_sources': 25246, 'chunks': 85, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 22295}
+crit_l120_bm25 {'DR3': (544, True, 1), 'DR4': (573, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 9, 'cone_sources': 1143, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 573}
+crit_l240_bm45 {'DR3': (237, True, 1), 'DR4': (253, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 1, 'cone_sources': 859, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 253}
+crit_l000_bp11 {'DR3': (15944, True, 1), 'DR4': (17502, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 13, 'cone_sources': 22037, 'chunks': 74, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 17502}
+crit_l120_bp25 {'DR3': (467, True, 1), 'DR4': (486, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 1009, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 486}
+crit_l240_bp45 {'DR3': (205, True, 1), 'DR4': (221, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 542, 'chunks': 2, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 221}
+== d2-10.collection_state.json
+crit_l040_bm11 {'DR3': (5905, True, 1), 'DR4': (6075, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 15, 'cone_sources': 7733, 'chunks': 26, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 6075}
+crit_l160_bm25 {'DR3': (410, True, 1), 'DR4': (442, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 1038, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 442}
+crit_l280_bm45 {'DR3': (301, True, 1), 'DR4': (317, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 797, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 317}
+crit_l040_bp11 {'DR3': (6140, True, 1), 'DR4': (6788, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 14, 'cone_sources': 7962, 'chunks': 27, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 6788}
+crit_l160_bp25 {'DR3': (453, True, 1), 'DR4': (481, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 2, 'cone_sources': 1096, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 481}
+crit_l280_bp45 {'DR3': (312, True, 1), 'DR4': (314, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 3, 'cone_sources': 770, 'chunks': 3, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 314}
+== d2-11.collection_state.json
+crit_l080_bm11 {'DR3': (3235, True, 1), 'DR4': (3418, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 14, 'cone_sources': 5420, 'chunks': 19, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3418}
+crit_l200_bm25 {'DR3': (502, True, 1), 'DR4': (515, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 6, 'cone_sources': 948, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 515}
+crit_l320_bm45 {'DR3': (448, True, 1), 'DR4': (467, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 4, 'cone_sources': 1036, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 467}
+crit_l080_bp11 {'DR3': (3379, True, 1), 'DR4': (3572, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 15, 'cone_sources': 4686, 'chunks': 16, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 3572}
+crit_l200_bp25 {'DR3': (444, True, 1), 'DR4': (462, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 1, 'cone_sources': 1122, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 462}
+crit_l320_bp45 {'DR3': (377, True, 1), 'DR4': (410, True, 1)} 
+   extra nss_two_body_orbit ok {'rows': 5, 'cone_sources': 1127, 'chunks': 4, 'excluded_columns': ['original_solution_types']}
+   extra cstar_udf ok {'rows': 410}

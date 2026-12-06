@@ -1,0 +1,299 @@
+{
+ "regions": {
+  "crit_l320_bm05": {
+   "ra": 232.2033,
+   "dec": -62.5352,
+   "radius_arcmin": 8.0,
+   "tag": "ra232p2033_decm62p5352_r8arcmin",
+   "group": "criteria_d2",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 34.9,
+    "ok": true,
+    "reason": null,
+    "rows": 20066,
+    "last_attempt_seconds": 34.9,
+    "last_attempt_requests": 6,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 44.5,
+    "ok": true,
+    "reason": null,
+    "rows": 22482,
+    "last_attempt_seconds": 44.5,
+    "last_attempt_requests": 4,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 3,
+     "ok": false,
+     "reason": "TimeoutError: Gaia TAP exceeded 50 s",
+     "seconds": 2849.0
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 28.3,
+     "rows": 22482
+    }
+   }
+  },
+  "crit_l080_bm25": {
+   "ra": 330.5714,
+   "dec": 23.4444,
+   "radius_arcmin": 8.0,
+   "tag": "ra330p5714_dec23p4444_r8arcmin",
+   "group": "criteria_d2",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 22.5,
+    "ok": true,
+    "reason": null,
+    "rows": 698,
+    "last_attempt_seconds": 22.5,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 37.5,
+    "ok": true,
+    "reason": null,
+    "rows": 762,
+    "last_attempt_seconds": 37.5,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 172.0,
+     "rows": 5,
+     "cone_sources": 1458,
+     "chunks": 5,
+     "excluded_columns": [
+      "original_solution_types"
+     ]
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 44.8,
+     "rows": 762
+    }
+   }
+  },
+  "crit_l200_bm45": {
+   "ra": 57.3526,
+   "dec": -10.4625,
+   "radius_arcmin": 8.0,
+   "tag": "ra57p3526_decm10p4625_r8arcmin",
+   "group": "criteria_d2",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 20.5,
+    "ok": true,
+    "reason": null,
+    "rows": 244,
+    "last_attempt_seconds": 20.5,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 26.0,
+    "ok": true,
+    "reason": null,
+    "rows": 259,
+    "last_attempt_seconds": 26.0,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 141.0,
+     "rows": 3,
+     "cone_sources": 1066,
+     "chunks": 4,
+     "excluded_columns": [
+      "original_solution_types"
+     ]
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 24.6,
+     "rows": 259
+    }
+   }
+  },
+  "crit_l320_bp05": {
+   "ra": 222.5983,
+   "dec": -53.8826,
+   "radius_arcmin": 8.0,
+   "tag": "ra222p5983_decm53p8826_r8arcmin",
+   "group": "criteria_d2",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 30.6,
+    "ok": true,
+    "reason": null,
+    "rows": 13459,
+    "last_attempt_seconds": 30.6,
+    "last_attempt_requests": 5,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 28.1,
+    "ok": true,
+    "reason": null,
+    "rows": 14815,
+    "last_attempt_seconds": 28.1,
+    "last_attempt_requests": 5,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 1440.7,
+     "rows": 36,
+     "cone_sources": 17903,
+     "chunks": 60,
+     "excluded_columns": [
+      "original_solution_types"
+     ]
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 28.1,
+     "rows": 14815
+    }
+   }
+  },
+  "crit_l080_bp25": {
+   "ra": 276.065,
+   "dec": 51.5612,
+   "radius_arcmin": 8.0,
+   "tag": "ra276p065_dec51p5612_r8arcmin",
+   "group": "criteria_d2",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 27.9,
+    "ok": true,
+    "reason": null,
+    "rows": 707,
+    "last_attempt_seconds": 27.9,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 15.4,
+    "ok": true,
+    "reason": null,
+    "rows": 744,
+    "last_attempt_seconds": 15.4,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 138.4,
+     "rows": 9,
+     "cone_sources": 1557,
+     "chunks": 6,
+     "excluded_columns": [
+      "original_solution_types"
+     ]
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 25.7,
+     "rows": 744
+    }
+   }
+  },
+  "crit_l200_bp45": {
+   "ra": 141.8132,
+   "dec": 27.5981,
+   "radius_arcmin": 8.0,
+   "tag": "ra141p8132_dec27p5981_r8arcmin",
+   "group": "criteria_d2",
+   "DR3": {
+    "release": "DR3",
+    "attempts": 1,
+    "seconds": 13.7,
+    "ok": true,
+    "reason": null,
+    "rows": 197,
+    "last_attempt_seconds": 13.7,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "DR4": {
+    "release": "DR4",
+    "attempts": 1,
+    "seconds": 13.4,
+    "ok": true,
+    "reason": null,
+    "rows": 207,
+    "last_attempt_seconds": 13.4,
+    "last_attempt_requests": 1,
+    "base_only": true
+   },
+   "extras": {
+    "nss_two_body_orbit": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 78.4,
+     "rows": 0,
+     "cone_sources": 723,
+     "chunks": 3,
+     "excluded_columns": [
+      "original_solution_types"
+     ]
+    },
+    "cstar_udf": {
+     "attempts": 1,
+     "ok": true,
+     "reason": null,
+     "seconds": 23.1,
+     "rows": 207
+    }
+   }
+  }
+ },
+ "tool": "collect_gaia_pair.py"
+}
