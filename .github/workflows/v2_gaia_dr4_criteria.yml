@@ -260,6 +260,16 @@ jobs:
             echo "# no input: neither a stored copy nor an artifact of run ${{ github.event.inputs.resume_from }} has d4.tar.gz; this run asks every slab (PREREG ADDENDUM 4)" > /tmp/d4/resume_inputs.sha256
           fi
           cat /tmp/d4/resume_inputs.sha256 | head -8; echo ...; tail -3 /tmp/d4/resume_inputs.sha256
+      - name: Resume - check the skip BEFORE any request (tarball against the stored SHA256SUMS, every skipped name was in the tarball and is not in the slab folder, taken + skipped + dropped = the tarball's slab files, the skipped files kept); a failed check stops the job here (PREREG ADDENDUM 5c)
+        if: ${{ github.event.inputs.resume_from != '' && github.event.inputs.resume_skip != '' }}
+        env:
+          RESUME_SKIP: ${{ github.event.inputs.resume_skip }}
+        run: |
+          skip_args=""; for s in $RESUME_SKIP; do skip_args="$skip_args --skip $s"; done
+          if [ "${{ steps.stored.outputs.found }}" != "true" ]; then
+            echo "resume_skip needs the stored copy of run ${{ github.event.inputs.resume_from }} with its SHA256SUMS; the artifact has no sums"; exit 1
+          fi
+          python v2/benchmark/gaia_dr4/check_resume_skip.py --tarball /tmp/d4resume_stored/d4.tar.gz --sums /tmp/d4resume_stored/SHA256SUMS --slabs-dir /tmp/d4/slabs --list /tmp/d4/resume_inputs.sha256 --skipped-dir /tmp/d4/skipped_inputs $skip_args
       - name: Collect the Gaia-CRF4 quasars (ESA archive only; a missing table is recorded, not an error), under timeout so that the time limit is a failed step (124) and not a cancelled job (PREREG ADDENDUM 4)
         env:
           RESUME_SKIP: ${{ github.event.inputs.resume_skip }}
