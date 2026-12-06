@@ -97,3 +97,11 @@ LS 행의 열은 분류 표의 `desi_legacy_surveys_dr10__*` 열이다(`dissect_
 * 천체별 표(`objects_cause.csv.gz`)에 `old_pzr_rc`, `changed_old_to_Q_pzr_rc`, `differs_none_pzr_rc`를 둔다.
 * 예측 C5는 그대로(재실행이 Q와 같은지)다. 새 예측 **C7**: 도구가 계산한 `changed_old_to_Q_pzr_rc`의 팔·묶음별 개수가 README의 0 / 1,022 / 0 / 10과 같다.
 첫 표 단계(커밋 be80cd8)의 출력은 이 정정으로 바뀌는 열이 있는 표를 제외하고 새 출력과 바이트까지 같아야 한다; 같은지 센다.
+
+## 9. ADDENDUM 3 (2026-12-06, 정정한 도구(커밋 1c2b6a6)의 표를 **열어 본 뒤**): 빠진 열 두 가지를 더함 — 사후 추가임을 밝힌다
+**시점과 순서.** ADDENDUM 2의 정정(커밋 1c2b6a6)을 깨끗한 푸시 커밋에서 표 단계만 다시 돌렸다(`dirty=false`). `reconcile.csv`가 README의 0 / 1,022 / 0 / 10과 정확히 맞았고(C7), 바뀌지 않아야 할 표(z, 형태, 유형, maskbits, `ivar_pos_nobs0`)는 첫 표 단계의 출력과 바이트까지 같았다. 그 뒤 §3과 §7의 표(원인, z, 형태, 밴드 상태, T1/T2/T3, `nobs_diag`, `t2_nobs_diag`, `criteria`, 천체별 표)를 **열었다.** 아래 두 가지는 그 표를 본 **뒤에** 더하는 것이다.
+**더하는 것 (값을 보고 고른 것이 아니라 요청 문장에서 빠진 부분을 채우는 것).**
+1. 연구 방향 세션의 요청 (b)는 "`nobs>0`인데 `flux_ivar=0`, `nobs=0`인데 `flux_ivar>0`인 천체 수(전체와 T2 조건 천체 중)"였다. `nobs_diag.csv`는 전체를 주지만 `t2_nobs_diag.csv`의 C열은 `nobs_g == 0` 전체여서 T2 조건 천체 중 "`nobs=0`이고 `flux_ivar>0`"가 따로 없다. `t2_nobs_diag.csv`에 `C_nobs_zero_ivar_pos`와 `C_nobs_zero_ivar_nonpos`를 더한다(C열은 그대로, 둘의 합).
+2. C4(예측: `ivar_r>0`이고 `nobs_r==0`이 0개)가 틀렸다(`ivar_pos_nobs0.csv` = 166). 어디에 있는지 세려고 `ivar_pos_nobs0_by_arm_cause.csv`(팔 × `cause` 개수, `maskbits`≠0 개수)를 더한다. `ivar_pos_nobs0.csv`는 그대로다.
+기존 표의 계산은 바꾸지 않는다: 새 출력에서 위 두 가지를 뺀 모든 표는 직전 출력(커밋 1c2b6a6)과 바이트까지 같아야 하고, 같은지 센다. 판정이나 규칙 선택에 쓰이지 않는다(서술).
+**C4 이후 표현:** C4는 틀린 것으로 채점하고 되돌려 고치지 않는다.

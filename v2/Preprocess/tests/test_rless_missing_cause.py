@@ -217,6 +217,25 @@ def test_command_writes_the_band_tier_and_nobs_tables_and_the_two_rules_with_pla
     t2 = pd.read_csv(out / "t2_nobs_diag.csv").set_index("sample")
     assert t2.loc["rless_third_A_rless", "n_t2_condition"] == 2 and t2.loc["rless_third_A_rless", "A_nobs_pos_ivar_pos"] == 1 and t2.loc["rless_third_A_rless", "B_nobs_pos_ivar_nonpos"] == 1
     assert t2.loc["rless_third_A_rless", "mismatch_share_B_over_AB"] == pytest.approx(0.5)
+    assert {"C_nobs_zero_ivar_pos", "C_nobs_zero_ivar_nonpos"} <= set(t2.columns)  # ADDENDUM 3: C is split by ivar
+    by = pd.read_csv(out / "ivar_pos_nobs0_by_arm_cause.csv")  # ADDENDUM 3
+    assert list(by.columns) == ["arm", "cause", "n", "n_maskbits_nonzero"] and by["n"].sum() == pd.read_csv(out / "ivar_pos_nobs0.csv")["n"].iloc[0]
     cr = pd.read_csv(out / "criteria.csv")
     assert cr.iloc[0].arithmetic == "not_below_threshold" and cr.iloc[0].threshold == 0.2 and "set before the number" in cr.iloc[0].rule
     assert (cr[cr.item.str.startswith("rless_third_A_rless")].arithmetic == "above_threshold").all()
+
+
+def test_t2_condition_objects_with_nobs_zero_are_split_by_ivar_addendum_3():
+    """Among z-detected, i-detected, g-not-detected objects: nobs_g == 0 with ivar_g > 0 and with ivar_g <= 0 are counted apart; the C total stays the sum."""
+    def frame(nobs_g, seen_g):
+        n = len(nobs_g)
+        d = {"det_z": [True] * n, "det_i": [True] * n, "det_g": [False] * n, "nobs_g": nobs_g, "seen_g": seen_g}
+        for b in "iz":
+            d[f"nobs_{b}"], d[f"seen_{b}"] = [3] * n, [True] * n
+        for b in "giz":
+            d.setdefault(f"det_{b}", [False] * n)
+        return pd.DataFrame(d)
+    P = frame([0, 0, 0, 2, 2, np.nan], [True, False, False, True, False, False])
+    t2 = R.nobs_diag({"s": P})["t2_nobs_diag.csv"].iloc[0]
+    assert (t2.n_t2_condition, t2.C_nobs_zero, t2.C_nobs_zero_ivar_pos, t2.C_nobs_zero_ivar_nonpos) == (6, 3, 1, 2)
+    assert (t2.A_nobs_pos_ivar_pos, t2.B_nobs_pos_ivar_nonpos, t2.D_nobs_nan) == (1, 1, 1)

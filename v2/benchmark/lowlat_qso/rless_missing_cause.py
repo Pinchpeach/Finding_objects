@@ -246,8 +246,11 @@ def nobs_diag(samples: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         cond = P["det_z"].to_numpy(bool) & P["det_i"].to_numpy(bool) & ~P["det_g"].to_numpy(bool)
         ng, sg = P["nobs_g"].to_numpy(float)[cond], P["seen_g"].to_numpy(bool)[cond]
         a, b_, c, d = int(((ng > 0) & sg).sum()), int(((ng > 0) & ~sg).sum()), int((ng == 0).sum()), int(np.isnan(ng).sum())
+        # ADDENDUM 3: the request also asked for ``nobs == 0`` with ``flux_ivar > 0`` among the T2-condition objects; C is split by ivar (the C column stays the total).
+        c_pos, c_nonpos = int(((ng == 0) & sg).sum()), int(((ng == 0) & ~sg).sum())
         t2.append(dict(sample=name, n_objects=len(P), n_t2_condition=int(cond.sum()), A_nobs_pos_ivar_pos=a, B_nobs_pos_ivar_nonpos=b_, C_nobs_zero=c, D_nobs_nan=d,
-                       mismatch_share_B_over_AB=b_ / (a + b_) if (a + b_) else np.nan, mismatch_share_B_over_condition=b_ / int(cond.sum()) if cond.sum() else np.nan))
+                       mismatch_share_B_over_AB=b_ / (a + b_) if (a + b_) else np.nan, mismatch_share_B_over_condition=b_ / int(cond.sum()) if cond.sum() else np.nan,
+                       C_nobs_zero_ivar_pos=c_pos, C_nobs_zero_ivar_nonpos=c_nonpos))
     return {"nobs_diag.csv": pd.DataFrame(rows), "t2_nobs_diag.csv": pd.DataFrame(t2)}
 
 
@@ -396,6 +399,10 @@ def main() -> int:
     x[cols].to_csv(a.out / "objects_cause.csv.gz", index=False, float_format="%.9g")
     n_pos_nobs0 = int(((x["ivar_r"] > 0) & (x["nobs_r"] == 0)).sum())
     pd.DataFrame([dict(item="ivar_r > 0 with nobs_r == 0 (prediction C4)", n=n_pos_nobs0)]).to_csv(a.out / "ivar_pos_nobs0.csv", index=False)
+    # ADDENDUM 3: where those objects are (arm x cause; counts only; maskbits != 0 counted, not interpreted)
+    pn = x[(x["ivar_r"] > 0) & (x["nobs_r"] == 0)]
+    by = pn.groupby(["arm", "cause"]).agg(n=("object_id", "size"), n_maskbits_nonzero=("maskbits", lambda s: int((s.fillna(0) != 0).sum()))).reset_index()
+    by.to_csv(a.out / "ivar_pos_nobs0_by_arm_cause.csv", index=False)
     print(rec.to_string(index=False))
     print(x.assign(group=np.where(x["cause"].isin(NOT_OBSERVED), "r_not_observed", "r_observed")).groupby(["arm", "group", "cause"]).size().to_string())
     RI.write_args(a, t0=t0, note="PREREG_RLESS_MISSING_CAUSE_2026-12-06: r missing causes (counts only)")
