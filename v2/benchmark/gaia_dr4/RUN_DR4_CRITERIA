@@ -1,6 +1,6 @@
 Gaia DR4 criteria data collection started by the review session by pushing this file (temporary push trigger on claude/code-review-7ox8zn only; never on main).
-part = d1_vari (the variability summary of the 11,786 candidate ids of the first d1 run 47603245082; stored in that run's folder as d1_vari_supplement_<run id>, the first run's files are read only). Next parts: d4, d2, d3, one at a time.
-Code: commit 7974ab4 (work branch ccr-68f28268-l0opfu; lock commit 77601fa and ADDENDUM 1 bdf3214 / ADDENDUM 2 7974ab4 are ancestors) is a parent of this trigger commit; the tree is 7974ab4 plus this temporary trigger only.
+part = d4 (the Gaia-CRF4 quasars, one job). Order: d1 (47603245082), d1_vari (47616319241), d4, d2, d3, one at a time.
+Code: the tree is commit 7974ab4 (work branch ccr-68f28268-l0opfu; lock commit 77601fa, ADDENDUM 1 bdf3214, ADDENDUM 2 7974ab4 are ancestors) plus this temporary trigger only.
 Pre-registration: PREREG_DR4_CRITERIA_2026-12-06.md v1 77601fa (02:45:45Z), ADDENDUM 1 bdf3214 (04:31:50Z), ADDENDUM 2 7974ab4 (04:41:10Z), all before this run.
-Review-session checks on 7974ab4: full test suite 1202 passed; the first run's d1.tar.gz SHA-256 82bd443f... and the candidate id list SHA-256 6bf67a30... (11,786 ids) recomputed from validation-data equal the locks.
-Approval: the user approved the remaining collection (d1_vari, d4, d2, d3) in the evaluation session on 2026-12-06 at about 06:05Z ("쭉 하고 결과 말해줘").
+Review-session checks on 7974ab4: full test suite 1202 passed (including the test that the D2 cones overlap no evaluation sample and no ruwe_cal cone).
+Approval: the user approved the remaining collection (d1_vari, d4, d2, d3) in the evaluation session on 2026-12-06 at about 06:05Z.

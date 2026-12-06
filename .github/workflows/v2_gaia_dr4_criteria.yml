@@ -49,7 +49,7 @@ env:
   FIRST_D1_RUN: "47603245082"
   LOCK_FIRST_D1_TARBALL_SHA256: 82bd443f43814a0d7e1a7d50eb4939da151fc723bea37cb5058add7c72aacd01
   LOCK_FIRST_D1_IDS_SHA256: 6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d
-  PART: ${{ github.event.inputs.part || 'd1_vari' }}  # TEMPORARY (review branch only): the push run of this trigger commit collects part d1_vari
+  PART: ${{ github.event.inputs.part || 'd4' }}  # TEMPORARY (review branch only): the push run of this trigger commit collects part d4
 
 jobs:
   plan:
