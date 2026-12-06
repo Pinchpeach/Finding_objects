@@ -150,3 +150,25 @@ def test_command_with_the_second_definition(tmp_path, monkeypatch):
     mask = json.loads((out / "r_only_mask.json").read_text())
     assert mask["flux_ivar_r"] == 0.0 and "mw_transmission_r" not in mask and "shape_r" not in mask
     assert "nobs0_ivar_nonpos" in (out / "run_info.json").read_text()
+
+
+def test_mask_columns_module_is_pinned_to_the_committed_results():
+    """r_mask_columns.py records what the committed tables of the rejudgement say (second definition); a change of either one fails here"""
+    import r_mask_columns as MC  # noqa: E402
+
+    res = V2 / "benchmark" / "lowlat_qso" / "results_2026-12-06_rless_unobserved_r_values" / "second_nobs0_ivar_nonpos"
+    t = pd.read_csv(res / "r_columns_unobserved.csv")
+    a = t[t.arm == "ALL"].set_index("column")
+    assert {c: float(a.at[c, "mode_value"]) for c in a.index if a.at[c, "status"] == "constant" and a.at[c, "is_band_column"]} == MC.R_ONLY_MASK
+    assert json.loads((res / "r_only_mask.json").read_text()) == MC.R_ONLY_MASK
+    assert {c for c in a.index if a.at[c, "status"] == "nonconstant"} == set(MC.NOT_MASKED)
+    assert {c for c in a.index if a.at[c, "status"] == "absent"} == set(MC.ABSENT)
+    assert a.at["flux_r", "n_unobserved_rows"] == 69247
+    for c, n in (("fiberflux_r", 5), ("fracflux_r", 5)):
+        assert a.at[c, "n_exceptions"] == n
+    for arm, n in (("A_rless", 68465), ("B_control", 782)):
+        assert t[(t.arm == arm) & (t.column == "flux_r")].n_unobserved_rows.iloc[0] == n
+    # the pre-registered first run is kept next to it: 166 rows with nobs_r == 0 and a positive ivar make the same columns nonconstant there
+    rc = pd.read_csv(res.parent / "first_run_nobs0" / "row_checks.csv").set_index("arm")
+    assert rc.at["ALL", "n_nobs_zero_ivar_positive"] == 166 and rc.at["ALL", "n_nobs_zero"] == 69413
+    assert set(U.EXISTING_ZERO_R) - set(MC.R_ONLY_MASK) == {"fiberflux_r", "fracflux_r"}  # mask_ls_bands.ZERO sets these two as well (0 in all but 6 rows)
