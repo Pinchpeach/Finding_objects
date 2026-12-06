@@ -4,8 +4,9 @@ name: v2 Gaia DR4 criteria data (D1 truth-sample features, D2 independent cones,
 #   d1  the Gaia DR4 features of the 9,999 truth objects (v2/benchmark/truth_data/ground_truth.csv), one job (v2/benchmark/gaia_dr4/collect_dr4_truth_features.py)
 #   d2  the 72 new independent cones (regions_criteria_d2.csv): DR3 + DR4 base table + NSS two-body orbits + C* UDF probe, the collector of the RUWE calibration cones (collect_gaia_pair.py --base-only)
 #   d3  the 200 regions of independent set A (regions_criteria_d3.csv): DR3 + DR4 base table, same day (the density reference 5,000 deg^-2 is re-measured from them)
+#   d1_vari  ADDENDUM 2: the variability summary (gaiadr4.vari_summary) of the candidate ids of the FIRST d1 run, merged into that run's tables by source_id (v2/benchmark/gaia_dr4/collect_dr4_vari_supplement.py); the first run's files are read, never overwritten
 #   d4  the Gaia-CRF4 quasars (gaiadr4.gaia_crf4 joined to gaia_source): 5 G strata, the 20,000 smallest random_index each, C* UDF; if the archive has no such table the part records that and finishes (v2/benchmark/gaia_dr4/collect_dr4_crf4.py)
-# Order (evaluation session): d1, d4, d2, d3 -- one part at a time.  Failure rule (fixed before the collection): a cone / batch / stratum that fails is asked ONE more time in the same run
+# Order (evaluation session): d1, d4, d2, d3 (d1_vari after d1) -- one part at a time.  Failure rule (fixed before the collection): a cone / batch / stratum that fails is asked ONE more time in the same run
 # (retry_failed_once.py for the cones, a second pass inside the two other collectors); when it fails again it is reported with its stratum and NOT replaced by another one; the job then fails AFTER the files are packed.
 # The raw files are kept on validation-data as raw_archive/gaia_dr4_criteria/<run id>/<part>/.  Run ONE part at a time: the ESA archive allows 5 concurrent jobs per user and answers HTTP 429 on busy days,
 # so every part has few jobs at a time and a random start delay; do not run this workflow together with v2_gaia_dr4_pair.yml.
@@ -14,10 +15,10 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "d1 = truth-sample DR4 features (one job, about an hour); d4 = Gaia-CRF4 quasars (one job); d2 = 72 independent cones; d3 = 200 density regions"
+        description: "d1 = truth-sample DR4 features (one job, about an hour); d4 = Gaia-CRF4 quasars (one job); d2 = 72 independent cones; d3 = 200 density regions; d1_vari = variability summary supplement of the first d1 run (one job, about 20 minutes)"
         default: "d3"
         type: choice
-        options: [d1, d4, d2, d3]
+        options: [d1, d4, d2, d3, d1_vari]
       only:
         description: "d2/d3 only: space-separated region names (default: all)"
         default: ""
@@ -39,6 +40,10 @@ env:
   LOCK_D3_SHA256: 29998f00459d9218039f3dcea8b1b6e1f173312b712d66bf0a64314afd4259da
   LOCK_D3_STORED_SHA256: 3b081d7a23eae3df42c5cf9c7a528141f8f6e22968228c7babea76cc8cef4b5b
   LOCK_TRUTH_SHA256: 51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9
+  # d1_vari: the first d1 run, whose files are read (its d1.tar.gz) and the sorted candidate id list the supplement is asked for (PREREG ADDENDUM 2)
+  FIRST_D1_RUN: "47603245082"
+  LOCK_FIRST_D1_TARBALL_SHA256: 82bd443f43814a0d7e1a7d50eb4939da151fc723bea37cb5058add7c72aacd01
+  LOCK_FIRST_D1_IDS_SHA256: 6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d
   PART: ${{ github.event.inputs.part || 'd3' }}
 
 jobs:
@@ -73,9 +78,9 @@ jobs:
           import json, os
           import pandas as pd
           part = os.environ["PART"]
-          regions = {"d1": "", "d4": "", "d2": "regions_criteria_d2.csv", "d3": "regions_criteria_d3.csv"}[part]
+          regions = {"d1": "", "d1_vari": "", "d4": "", "d2": "regions_criteria_d2.csv", "d3": "regions_criteria_d3.csv"}[part]
           # d2 = the RUWE calibration recipe (base table, NSS orbits, C* UDF probe); d3 needs positions and G only, so no extra file
-          extras = {"d1": "", "d4": "", "d2": "nss_two_body_orbit,cstar_udf", "d3": ""}[part]
+          extras = {"d1": "", "d1_vari": "", "d4": "", "d2": "nss_two_body_orbit,cstar_udf", "d3": ""}[part]
           chunks = []
           if regions:
               names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
@@ -198,9 +203,48 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  vari:
+    needs: plan
+    if: ${{ needs.plan.outputs.part == 'd1_vari' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: The first d1 run's files (read only), checked against the lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/d1first_tar /tmp/d1first
+          gh api -H "Accept: application/vnd.github.raw" "repos/${{ github.repository }}/contents/raw_archive/gaia_dr4_criteria/${FIRST_D1_RUN}/d1/d1.tar.gz?ref=validation-data" > /tmp/d1first_tar/d1.tar.gz
+          echo "$LOCK_FIRST_D1_TARBALL_SHA256  /tmp/d1first_tar/d1.tar.gz" | sha256sum -c - || { echo "the first run's d1.tar.gz differs from the locked one"; exit 1; }
+          tar -xzf /tmp/d1first_tar/d1.tar.gz -C /tmp/d1first
+      - name: Ask vari_summary for the candidate ids of the first run (ESA archive only; the id list is checked against the lock before any request)
+        run: |
+          d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
+          python -u v2/benchmark/gaia_dr4/collect_dr4_vari_supplement.py --first /tmp/d1first --out /tmp/d1v --ids-sha256 "$LOCK_FIRST_D1_IDS_SHA256" --tries 2 --wait 60 --max-minutes 270
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out && [ -d /tmp/d1v ] && tar -C /tmp/d1v -czf out/d1v.tar.gz .
+          cp /tmp/d1v/supplement_state.json out/d1v.supplement_state.json || true
+          cp /tmp/d1v/run_info.json out/d1v.run_info.json || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crit-d1v
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
   store:
-    needs: [plan, cones, truth, crf4]
-    if: ${{ !cancelled() && (needs.cones.result != 'skipped' || needs.truth.result != 'skipped' || needs.crf4.result != 'skipped') }}
+    needs: [plan, cones, truth, crf4, vari]
+    if: ${{ !cancelled() && (needs.cones.result != 'skipped' || needs.truth.result != 'skipped' || needs.crf4.result != 'skipped' || needs.vari.result != 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -215,20 +259,26 @@ jobs:
         working-directory: data
         run: |
           d=raw_archive/gaia_dr4_criteria/${{ github.run_id }}/${{ needs.plan.outputs.part }}
+          # the supplement of the first d1 run is kept beside that run's own files, in a folder of its own: nothing of the first run is overwritten
+          [ "${{ needs.plan.outputs.part }}" = "d1_vari" ] && d=raw_archive/gaia_dr4_criteria/${FIRST_D1_RUN}/d1_vari_supplement_${{ github.run_id }}
           mkdir -p $d && cp /tmp/crit/* $d/
           g=../code/v2/benchmark/gaia_dr4
           case "${{ needs.plan.outputs.part }}" in
             d1) cp ../code/v2/benchmark/truth_data/ground_truth.csv $d/ ;;
             d4) ;;
+            d1_vari) ;;
             d2) cp $g/regions_criteria_d2.csv $g/criteria_d2_split.csv $d/ ;;
             d3) cp $g/regions_criteria_d3.csv $g/criteria_d3_stored_dr3.csv $d/ ;;
           esac
-          (cd $d && sha256sum *.tar.gz *.csv > SHA256SUMS)
+          (cd $d && sha256sum $(ls *.tar.gz *.csv 2>/dev/null) > SHA256SUMS)  # d4 and d1_vari have no csv: a bare *.csv glob would fail this step before the commit
           python3 - <<'PY' > $d/ANSWERS.txt
           import glob, json
-          for f in sorted(glob.glob("/tmp/crit/*.collection_state.json")):
+          for f in sorted(glob.glob("/tmp/crit/*.collection_state.json") + glob.glob("/tmp/crit/*.supplement_state.json")):
               s = json.load(open(f))
-              if "regions" in s:
+              if "chunks" in s and s.get("tool", "").startswith("collect_dr4_vari"):
+                  print({k: v for k, v in s.items() if k != "chunks"})
+                  print("requests", len(s["chunks"]), "not ok", [k for k, v in s["chunks"].items() if not v["ok"]])
+              elif "regions" in s:
                   for name, r in s["regions"].items():
                       print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r}, "RETRIED, first pass " + json.dumps(r["first_pass"]) if r.get("retried") else "")
                       for x, v in r.get("extras", {}).items():

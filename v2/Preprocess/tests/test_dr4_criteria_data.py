@@ -212,8 +212,8 @@ def test_the_workflow_locks_every_list_and_the_truth_file_and_only_collects():
     # nothing is classified, fitted or scored in this workflow; D1 does not run the 13-job matrix of the DR3 truth features
     assert "pipeline.py" not in wf and "score_" not in wf and "paired_compare" not in wf and "fit_" not in wf and "collect_catalog_truth" not in wf
     assert "collect_dr4_truth_features.py" in wf and "collect_gaia_pair.py" in wf and "--base-only" in wf
-    assert "needs: [plan, cones, truth, crf4]" in wf
-    assert "collect_dr4_crf4.py" in wf and "retry_failed_once.py" in wf and "options: [d1, d4, d2, d3]" in wf  # the order of the parts: d1, d4, d2, d3
+    assert "needs: [plan, cones, truth, crf4, vari]" in wf
+    assert "collect_dr4_crf4.py" in wf and "retry_failed_once.py" in wf and "options: [d1, d4, d2, d3, d1_vari]" in wf  # the order of the parts: d1, d4, d2, d3; d1_vari is the supplement of the first d1 run
     assert wf.index("Second pass - the cones that failed") < wf.index("name: Pack")  # the failure rule: one more pass in the same run, before the files are packed
     assert max(int(x) for x in re.findall(r"max-parallel:\s*(\d+)", wf)) <= 3  # the ESA archive allows 5 concurrent jobs per user; this leaves room
     assert "push_with_retry.sh validation-data" in wf  # the raw data go to the data branch, never to main
@@ -229,3 +229,20 @@ def test_the_pre_registration_exists_and_names_the_locks_the_parts_and_the_failu
     assert "대체 원뿔·표본을 만들지 않는다" in text  # the failure rule: a failed cone / batch / slab is asked once more and never replaced
     assert "D1 → D4 → D2 → D3" in text
     assert "## 9. 잠금 뒤 변경 기록" in text
+
+
+def test_the_supplement_part_locks_the_first_run_and_its_id_list_and_stores_beside_the_first_run_without_overwriting_it(tmp_path):
+    wf = (V2.parent / ".github" / "workflows" / "v2_gaia_dr4_criteria.yml").read_text()
+    for key, sha in (("LOCK_FIRST_D1_TARBALL_SHA256", "82bd443f43814a0d7e1a7d50eb4939da151fc723bea37cb5058add7c72aacd01"), ("LOCK_FIRST_D1_IDS_SHA256", "6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d")):
+        assert re.search(rf"{key}:\s*{sha}\b", wf), key
+    assert 'FIRST_D1_RUN: "47603245082"' in wf and "collect_dr4_vari_supplement.py" in wf and '--ids-sha256 "$LOCK_FIRST_D1_IDS_SHA256"' in wf
+    assert "sha256sum -c" in wf and wf.index("LOCK_FIRST_D1_TARBALL_SHA256  ") < wf.index("tar -xzf /tmp/d1first_tar/d1.tar.gz")  # the tarball is checked before it is unpacked
+    assert "raw_archive/gaia_dr4_criteria/${FIRST_D1_RUN}/d1_vari_supplement_${{ github.run_id }}" in wf  # a folder of its own under the first run's folder
+    # the store step must not fail before the commit when a part has no csv (d4, d1_vari): the manifest line, run in a folder with a tarball only
+    line = "sha256sum $(ls *.tar.gz *.csv 2>/dev/null) > SHA256SUMS"
+    assert line in wf and "sha256sum *.tar.gz *.csv" not in wf
+    (tmp_path / "x.tar.gz").write_bytes(b"x")
+    import subprocess
+
+    done = subprocess.run(["bash", "-ec", f"cd {tmp_path} && {line}"], capture_output=True, text=True)
+    assert done.returncode == 0 and "x.tar.gz" in (tmp_path / "SHA256SUMS").read_text()
