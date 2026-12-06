@@ -10,9 +10,8 @@ asked which slab, so a resumed run is the same sample, not a replacement.  This 
 2. a member is taken only if it is ``slabs/<label>_s<kk>.csv.gz`` with a label the collector writes (pilot, main, topup<r>) -- no other path, link or file leaves the tarball,
 3. a member that is not a complete gzip file (a run cut while a slab was written) is dropped and listed; the collector then asks that slab again.
 
-``--list`` receives ``# tarball <sha256>  <name> (checked against SHA256SUMS | only recorded: no SHA256SUMS given)``, then ``# state <sha256>  <name> (JSON ok | JSON broken: <error>)`` for the kept state file, then ``<sha256>  <file name>`` for every slab taken over (the record of what was resumed; the collector's own state does not list slabs it did not ask), then ``# dropped <name>: <reason>`` lines.
-The state file is checked for being JSON because a run that was KILLed while the collector wrote it can leave a cut file (the collector writes it in place; the runner's ``timeout`` KILLs at the time limit at once, PREREG ADDENDUM 5b).  The check only RECORDS: a broken state file is kept as it is, the run goes on (the resume works from the slab files) and the exit code stays 0.
-Nothing here reads a value of a slab; the state file is only parsed, and the error text of ``json`` names a position, never a value.
+``--list`` receives ``# tarball <sha256>  <name> (checked against SHA256SUMS | only recorded: no SHA256SUMS given)``, then ``<sha256>  <file name>`` for every slab taken over (the record of what was resumed; the collector's own state does not list slabs it did not ask), then ``# dropped <name>: <reason>`` lines.
+Nothing here reads a value of a slab.
 """
 
 from __future__ import annotations
@@ -20,7 +19,6 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
-import json
 import re
 import sys
 import tarfile
@@ -35,15 +33,6 @@ def sha256_of(path: Path) -> str:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
-
-
-def json_status(path: Path) -> str:
-    """``(JSON ok)`` when the file parses as JSON, else ``(JSON broken: <error type and message on one line>)``.  Never raises: a broken file is recorded, not refused."""
-    try:
-        json.loads(path.read_bytes())
-    except Exception as exc:  # a cut file (JSONDecodeError), invalid bytes (UnicodeDecodeError), an empty file, ...
-        return f"(JSON broken: {' '.join(f'{type(exc).__name__}: {exc}'.split())[:160]})"
-    return "(JSON ok)"
 
 
 def check_tarball(tarball: Path, sums: Path) -> None:
@@ -98,7 +87,7 @@ def main(argv=None) -> int:
     taken, dropped = restore(a.tarball, a.slabs_dir, a.prev_state)
     lines = [head] + [f"{sha256_of(a.slabs_dir / n)}  {n}" for n in taken] + dropped
     if a.prev_state is not None and a.prev_state.exists():
-        lines.insert(1, f"# state {sha256_of(a.prev_state)}  {a.prev_state.name} {json_status(a.prev_state)}")
+        lines.insert(1, f"# state {sha256_of(a.prev_state)}  {a.prev_state.name}")
     a.list.parent.mkdir(parents=True, exist_ok=True)
     a.list.write_text("\n".join(lines) + ("\n" if lines else ""))
     print(f"[restore_d4_slabs] took over {len(taken)} slab files, dropped {len(dropped)}")
