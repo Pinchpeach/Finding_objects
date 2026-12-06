@@ -100,6 +100,12 @@ def test_a_wide_colour_range_makes_b_narrower_than_a_and_the_four_predictions_ar
     wb = M3.stats(s.r_b - s.r_true)["width"]
     assert wb < 0.5 * wa  # the stand-in is a per-type constant of the colour; (b) follows the colour of the object
     assert not res["sets"]["C"].r_c.isna().any() and len(res["sets"]["C"]) > 300
+    # the by-z table keeps its ``set`` and ``group`` columns (pandas 3 ``groupby.apply`` dropped them in the first run of 2026-12-06) and each block runs in z-bin order
+    bz = res["tables"]["residuals_by_z.csv"]
+    assert list(bz.columns[:2]) == ["set", "group"] and {"B2", "C"} <= set(bz["set"]) and {"PSF", "extended"} <= set(bz["group"])
+    for _, g in bz.groupby(["set", "group"], sort=False):
+        order = [M3.ZBIN_ORDER.index(z) for z in g["zbin"].drop_duplicates()]
+        assert order == sorted(order)
     boot = M3._boot_stats(res["sets"], res["seen"], np.array(sorted(res["E"].region.unique())), np.random.default_rng(1), 30)
     sc = M3.score(res, boot).set_index("id")
     assert list(sc.index) == ["G1", "G2", "G3", "G4"]

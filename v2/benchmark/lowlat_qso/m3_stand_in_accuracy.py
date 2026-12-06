@@ -247,7 +247,9 @@ def measure(P: pd.DataFrame, half: pd.DataFrame, k: int = K_DEFAULT) -> dict:
     t.insert(0, "set", "A_all")
     byc.append(t)
     T["residuals_pooled.csv"] = pd.concat(pooled, ignore_index=True)
-    T["residuals_by_z.csv"] = pd.concat(byz, ignore_index=True).pipe(lambda t: t.sort_values(["set", "group"], kind="stable").groupby(["set", "group"], sort=False, group_keys=False).apply(_by_zbin))
+    # one block per (set, group), its rows in z-bin order; an explicit loop, because ``groupby(...).apply`` of pandas 3 drops the grouping columns (the first run of 2026-12-06 08:12Z lost ``set`` and ``group`` that way)
+    zt = pd.concat(byz, ignore_index=True)
+    T["residuals_by_z.csv"] = pd.concat([_by_zbin(g) for _, g in zt.groupby(["set", "group"], sort=False)], ignore_index=True)
     T["residuals_by_combo.csv"] = pd.concat(byc, ignore_index=True)
     T["bin_change.csv"] = pd.DataFrame(wb)
     # where (b) and (c) apply, and G3: every E object with r observed (any S/N), z detected, in the z bin 22.0-22.7
