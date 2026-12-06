@@ -212,7 +212,20 @@ def test_the_workflow_locks_every_list_and_the_truth_file_and_only_collects():
     # nothing is classified, fitted or scored in this workflow; D1 does not run the 13-job matrix of the DR3 truth features
     assert "pipeline.py" not in wf and "score_" not in wf and "paired_compare" not in wf and "fit_" not in wf and "collect_catalog_truth" not in wf
     assert "collect_dr4_truth_features.py" in wf and "collect_gaia_pair.py" in wf and "--base-only" in wf
-    assert "needs: [plan, cones, truth]" in wf
+    assert "needs: [plan, cones, truth, crf4]" in wf
+    assert "collect_dr4_crf4.py" in wf and "retry_failed_once.py" in wf and "options: [d1, d4, d2, d3]" in wf  # the order of the parts: d1, d4, d2, d3
+    assert wf.index("Second pass - the cones that failed") < wf.index("name: Pack")  # the failure rule: one more pass in the same run, before the files are packed
     assert max(int(x) for x in re.findall(r"max-parallel:\s*(\d+)", wf)) <= 3  # the ESA archive allows 5 concurrent jobs per user; this leaves room
     assert "push_with_retry.sh validation-data" in wf  # the raw data go to the data branch, never to main
     assert "git push" not in wf.replace("push_with_retry", "")
+
+
+def test_the_pre_registration_exists_and_names_the_locks_the_parts_and_the_failure_rule():
+    text = (G4 / "PREREG_DR4_CRITERIA_2026-12-06.md").read_text()
+    for h in (*LOCK.values(), "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9"):
+        assert h[:8] in text  # the lists and the truth file it locks are the ones it names
+    for part in ("D1", "D2", "D3", "D4"):
+        assert re.search(rf"\*\*{part}\*\*", text)
+    assert "대체 원뿔·표본을 만들지 않는다" in text  # the failure rule: a failed cone / batch / slab is asked once more and never replaced
+    assert "D1 → D4 → D2 → D3" in text
+    assert "## 9. 잠금 뒤 변경 기록" in text

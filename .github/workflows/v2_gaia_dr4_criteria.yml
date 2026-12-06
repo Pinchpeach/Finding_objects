@@ -1,9 +1,12 @@
-name: v2 Gaia DR4 criteria data (D1 truth-sample features, D2 independent cones, D3 density regions; store on validation-data)
+name: v2 Gaia DR4 criteria data (D1 truth-sample features, D2 independent cones, D3 density regions, D4 CRF4 quasars; store on validation-data)
 
 # Gaia DR4 criteria collection (2026-12-06), pre-registration v2/benchmark/gaia_dr4/PREREG_DR4_CRITERIA_2026-12-06.md.  DATA COLLECTION ONLY: nothing is fitted, classified or decided here.
 #   d1  the Gaia DR4 features of the 9,999 truth objects (v2/benchmark/truth_data/ground_truth.csv), one job (v2/benchmark/gaia_dr4/collect_dr4_truth_features.py)
 #   d2  the 72 new independent cones (regions_criteria_d2.csv): DR3 + DR4 base table + NSS two-body orbits + C* UDF probe, the collector of the RUWE calibration cones (collect_gaia_pair.py --base-only)
 #   d3  the 200 regions of independent set A (regions_criteria_d3.csv): DR3 + DR4 base table, same day (the density reference 5,000 deg^-2 is re-measured from them)
+#   d4  the Gaia-CRF4 quasars (gaiadr4.gaia_crf4 joined to gaia_source): 5 G strata, the 20,000 smallest random_index each, C* UDF; if the archive has no such table the part records that and finishes (v2/benchmark/gaia_dr4/collect_dr4_crf4.py)
+# Order (evaluation session): d1, d4, d2, d3 -- one part at a time.  Failure rule (fixed before the collection): a cone / batch / stratum that fails is asked ONE more time in the same run
+# (retry_failed_once.py for the cones, a second pass inside the two other collectors); when it fails again it is reported with its stratum and NOT replaced by another one; the job then fails AFTER the files are packed.
 # The raw files are kept on validation-data as raw_archive/gaia_dr4_criteria/<run id>/<part>/.  Run ONE part at a time: the ESA archive allows 5 concurrent jobs per user and answers HTTP 429 on busy days,
 # so every part has few jobs at a time and a random start delay; do not run this workflow together with v2_gaia_dr4_pair.yml.
 # The lists and the truth file are locked by SHA-256 below (the same values as v2/Preprocess/tests/test_dr4_criteria_data.py).  Manual only.  Run it from the branch that holds this file; it commits to validation-data.
@@ -11,10 +14,10 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "d1 = truth-sample DR4 features (one job, about an hour); d2 = 72 independent cones; d3 = 200 density regions"
+        description: "d1 = truth-sample DR4 features (one job, about an hour); d4 = Gaia-CRF4 quasars (one job); d2 = 72 independent cones; d3 = 200 density regions"
         default: "d3"
         type: choice
-        options: [d1, d2, d3]
+        options: [d1, d4, d2, d3]
       only:
         description: "d2/d3 only: space-separated region names (default: all)"
         default: ""
@@ -70,9 +73,9 @@ jobs:
           import json, os
           import pandas as pd
           part = os.environ["PART"]
-          regions = {"d1": "", "d2": "regions_criteria_d2.csv", "d3": "regions_criteria_d3.csv"}[part]
+          regions = {"d1": "", "d4": "", "d2": "regions_criteria_d2.csv", "d3": "regions_criteria_d3.csv"}[part]
           # d2 = the RUWE calibration recipe (base table, NSS orbits, C* UDF probe); d3 needs positions and G only, so no extra file
-          extras = {"d1": "", "d2": "nss_two_body_orbit,cstar_udf", "d3": ""}[part]
+          extras = {"d1": "", "d4": "", "d2": "nss_two_body_orbit,cstar_udf", "d3": ""}[part]
           chunks = []
           if regions:
               names = list(pd.read_csv("v2/benchmark/gaia_dr4/" + regions).name)
@@ -90,7 +93,7 @@ jobs:
 
   cones:
     needs: plan
-    if: ${{ needs.plan.outputs.part != 'd1' }}
+    if: ${{ needs.plan.outputs.part == 'd2' || needs.plan.outputs.part == 'd3' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -106,14 +109,25 @@ jobs:
       - name: Collect Gaia DR3 and DR4 (ESA archive only, base table)
         run: |
           d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
+          # a failed cone does not stop the job here: the second pass below asks it once more, and the files are packed in any case
           python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/${{ needs.plan.outputs.regions }} \
-            --names ${{ matrix.chunk.names }} --out /tmp/crit --tries 8 --wait 90 --extras "${{ needs.plan.outputs.extras }}" --base-only
+            --names ${{ matrix.chunk.names }} --out /tmp/crit --tries 8 --wait 90 --extras "${{ needs.plan.outputs.extras }}" --base-only || echo "first pass: some cone is incomplete (exit $?)"
+      - name: Second pass - the cones that failed are asked once more in this run (no substitute)
+        run: |
+          failed=$(python v2/benchmark/gaia_dr4/retry_failed_once.py failed --dir /tmp/crit --names ${{ matrix.chunk.names }})
+          echo "failed after the first pass: [$failed]"
+          if [ -n "$failed" ]; then
+            python -u v2/benchmark/gaia_dr4/collect_gaia_pair.py --regions v2/benchmark/gaia_dr4/${{ needs.plan.outputs.regions }} \
+              --names "$failed" --out /tmp/crit_retry --tries 8 --wait 90 --extras "${{ needs.plan.outputs.extras }}" --base-only || echo "second pass: some cone is still incomplete (exit $?)"
+            python v2/benchmark/gaia_dr4/retry_failed_once.py merge --dir /tmp/crit --retry-dir /tmp/crit_retry
+          fi
       - name: Pack
         if: always()
         run: |
           mkdir -p out && [ -d /tmp/crit ] && tar -C /tmp/crit -czf out/${{ matrix.chunk.id }}.tar.gz .
           cp /tmp/crit/collection_state.json out/${{ matrix.chunk.id }}.collection_state.json || true
           cp /tmp/crit/run_info.json out/${{ matrix.chunk.id }}.run_info.json || true
+          [ -d /tmp/crit_retry ] && cp /tmp/crit_retry/run_info.json out/${{ matrix.chunk.id }}.retry_run_info.json || true
           ls -la out
       - uses: actions/upload-artifact@v4
         if: always()
@@ -122,6 +136,8 @@ jobs:
           path: out/
           retention-days: 7
           if-no-files-found: ignore
+      - name: The job fails when a cone is still incomplete after the second pass (files are already packed)
+        run: python v2/benchmark/gaia_dr4/retry_failed_once.py check --dir /tmp/crit --names ${{ matrix.chunk.names }}
 
   truth:
     needs: plan
@@ -152,9 +168,39 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  crf4:
+    needs: plan
+    if: ${{ needs.plan.outputs.part == 'd4' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Collect the Gaia-CRF4 quasars (ESA archive only; a missing table is recorded, not an error)
+        run: |
+          d=$((RANDOM % 60)); echo "start delay $d s"; sleep $d
+          python -u v2/benchmark/gaia_dr4/collect_dr4_crf4.py --out /tmp/d4 --tries 8 --wait 90
+      - name: Pack
+        if: always()
+        run: |
+          mkdir -p out && [ -d /tmp/d4 ] && tar -C /tmp/d4 -czf out/d4.tar.gz .
+          cp /tmp/d4/collection_state.json out/d4.collection_state.json || true
+          cp /tmp/d4/run_info.json out/d4.run_info.json || true
+          cp /tmp/d4/schema_gaia_crf4.json out/d4.schema_gaia_crf4.json || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crit-d4
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
   store:
-    needs: [plan, cones, truth]
-    if: ${{ !cancelled() && (needs.cones.result != 'skipped' || needs.truth.result != 'skipped') }}
+    needs: [plan, cones, truth, crf4]
+    if: ${{ !cancelled() && (needs.cones.result != 'skipped' || needs.truth.result != 'skipped' || needs.crf4.result != 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -173,6 +219,7 @@ jobs:
           g=../code/v2/benchmark/gaia_dr4
           case "${{ needs.plan.outputs.part }}" in
             d1) cp ../code/v2/benchmark/truth_data/ground_truth.csv $d/ ;;
+            d4) ;;
             d2) cp $g/regions_criteria_d2.csv $g/criteria_d2_split.csv $d/ ;;
             d3) cp $g/regions_criteria_d3.csv $g/criteria_d3_stored_dr3.csv $d/ ;;
           esac
@@ -183,12 +230,16 @@ jobs:
               s = json.load(open(f))
               if "regions" in s:
                   for name, r in s["regions"].items():
-                      print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r})
+                      print(name, {k: (r[k]["rows"], r[k]["ok"], r[k]["attempts"]) for k in ("DR3", "DR4") if k in r}, "RETRIED, first pass " + json.dumps(r["first_pass"]) if r.get("retried") else "")
                       for x, v in r.get("extras", {}).items():
                           print("   extra", x, "ok" if v["ok"] else "FAILED " + str(v["reason"]), {k: v[k] for k in v if k not in ("ok", "reason", "attempts", "seconds")})
+              elif "strata" in s:
+                  print({k: v for k, v in s.items() if k != "strata"})
+                  for k, v in s["strata"].items():
+                      print("stratum", k, {x: v.get(x) for x in ("stratum", "rows", "ok", "cstar_ok", "attempts", "cap_reached", "reason", "first_pass")})
               else:
                   print({k: v for k, v in s.items() if k != "batches"})
-                  print("batches", len(s["batches"]), "failed", [k for k, v in s["batches"].items() if not v["ok"]])
+                  print("batches", len(s["batches"]), "failed", [k for k, v in s["batches"].items() if not v["ok"]], "second pass of", s.get("second_pass_of"))
           PY
           ls -la $d | head -20; cat $d/ANSWERS.txt
           git config user.name github-actions[bot]

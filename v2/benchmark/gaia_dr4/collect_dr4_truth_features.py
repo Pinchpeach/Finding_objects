@@ -17,7 +17,14 @@ section 4); a query with 100 OR'ed ``CIRCLE`` conditions answered in 11.4 s.  Th
 not per batch (2,000 ids per request), so the request count is about 100 + 7 x (number of products), not 100 x (number of products).  The rows are those of ``Get_data/gaia_dr3.fetch`` for DR4
 (``_label_rows``, ``_dr4_finish``): the pipeline reads them as it reads a cone.
 
-Nothing is fitted or decided here.  The collector refuses nothing silently: a batch that fails after ``--tries`` is recorded and makes the exit code 1; unmatched objects are listed.
+Failure rule (fixed before the collection, PREREG section 2): a batch that fails after ``--tries`` is asked ONE more time in the same run (second pass; the batches that are done are not asked again);
+one that fails again is recorded with its first-pass reason and makes the exit code 1.  There is no substitute for a failed batch.
+
+Exploratory file (PREREG 3.0, evaluation-session decision 7): ``matched_all_columns.csv.gz`` holds ``SELECT *`` of the matched sources (about 9,000 ids, 2,000 per request, columns the VOTable reader
+cannot parse -- ``arraysize`` with an ``x`` -- left out and listed in the state).  The registered decisions do not read it; it is there so that an alternative to the point-source test (``ipd_frac_multi_peak``,
+``ipd_gof_harmonic_amplitude`` ...) needs no second collection.  A failure there is recorded (``all_columns``) and does not change the exit code.
+
+Nothing is fitted or decided here.  The collector refuses nothing silently: a batch that fails twice is recorded and makes the exit code 1; unmatched objects are listed.
 """
 
 from __future__ import annotations
@@ -118,8 +125,9 @@ def finish(truth, matched):
     return out[first + [c for c in out.columns if c not in first]].sort_values("benchmark_id").reset_index(drop=True)
 
 
-def collect_batches(gaia, truth, batch: int, tries: int, wait: float, out: Path, state: dict):
-    """The candidate rows of every batch (skipped when ``out/batches/b<k>.csv.gz`` exists).  Returns (rows, failed batch numbers)."""
+def collect_batches(gaia, truth, batch: int, tries: int, wait: float, out: Path, state: dict, second_pass: bool = False):
+    """The candidate rows of every batch (skipped when ``out/batches/b<k>.csv.gz`` exists).  Returns (rows, failed batch numbers).  ``second_pass``: the retry of the batches that failed in the first pass
+    (their first-pass attempts and reason are kept in the record as ``first_pass``)."""
     import pandas as pd
     from collect_gaia_pair import ANON_ROW_LIMIT, _REQUESTS, fetch_in_pieces
 
@@ -136,6 +144,9 @@ def collect_batches(gaia, truth, batch: int, tries: int, wait: float, out: Path,
         rows = truth.iloc[order[start : start + batch]]
         query = f"SELECT {','.join(base.columns)} FROM {gaia._table(rel, base.table)} WHERE ({batch_conditions(rows)})"
         rec = {"objects": len(rows), "attempts": 0, "ok": False, "rows": 0}
+        first = state["batches"].get(str(k))
+        if second_pass:
+            rec["first_pass"] = {"attempts": first["attempts"], "reason": first.get("reason")} if first else {}
         t0, n0 = time.monotonic(), _REQUESTS["n"]
         for attempt in range(1, tries + 1):
             rec["attempts"] = attempt
@@ -163,6 +174,47 @@ def collect_batches(gaia, truth, batch: int, tries: int, wait: float, out: Path,
     return cand.drop_duplicates("source_id", keep="last").reset_index(drop=True) if len(cand) else cand, failed
 
 
+ALL_COLUMNS_CHUNK = 2000  # ids per request (the optional-product chunk of Get_data/gaia_dr3.OPTIONAL_CHUNK)
+
+
+def collect_all_columns(gaia, ids, out: Path, tries: int, wait: float) -> dict:
+    """``SELECT *`` of the DR4 ``gaia_source`` rows of ``ids`` (the matched sources), written to ``out/matched_all_columns.csv.gz``; returns the record for the state file.  Exploratory (PREREG 3.0):
+    a failure is recorded, never raised.  Columns whose ``arraysize`` has an ``x`` are left out (``collect_gaia_pair.nss_columns``: astropy cannot read them) and listed."""
+    import pandas as pd
+    from collect_gaia_pair import nss_columns
+
+    rec = {"ok": False, "ids": len(ids), "rows": 0, "chunks": 0, "failed_chunks": [], "columns": 0, "left_out": [], "reason": None}
+    try:
+        rel = gaia._release()
+        table = gaia._table(rel, rel.products["source"].table)
+        keep, left_out = nss_columns(gaia, table)  # the schema-qualified name, as collect_gaia_pair.collect_nss passes it (TAP_SCHEMA.columns.table_name)
+        rec.update(columns=len(keep), left_out=list(left_out))
+        pieces = []
+        for k, start in enumerate(range(0, len(ids), ALL_COLUMNS_CHUNK)):
+            chunk = [str(int(i)) for i in ids[start : start + ALL_COLUMNS_CHUNK]]
+            query = f"SELECT {','.join(keep)} FROM {table} WHERE source_id IN ({','.join(chunk)})"
+            rec["chunks"] += 1
+            for attempt in range(1, tries + 1):
+                try:
+                    pieces.append(gaia._bounded(gaia._tap, 3 * gaia.BASE_TAP_BUDGET_S, query))
+                    break
+                except Exception as exc:  # a failed attempt, not a stop
+                    rec["reason"] = f"{type(exc).__name__}: {exc}"[:300]
+                    print(f"[collect_dr4_truth] all-columns chunk {k} attempt {attempt}/{tries}: {rec['reason']}", flush=True)
+                    if attempt < tries:
+                        time.sleep(wait)
+            else:
+                rec["failed_chunks"].append(k)
+        if pieces:
+            df = pd.concat(pieces, ignore_index=True).drop_duplicates("source_id", keep="last")
+            df.to_csv(out / "matched_all_columns.csv.gz", index=False, compression="gzip")
+            rec["rows"] = int(len(df))
+        rec["ok"] = bool(pieces) and not rec["failed_chunks"]
+    except Exception as exc:  # no table list, no ids ...: say so, do not stop the registered collection
+        rec["reason"] = f"{type(exc).__name__}: {exc}"[:300]
+    return rec
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--truth", type=Path, default=V2 / "benchmark" / "truth_data" / "ground_truth.csv")
@@ -171,6 +223,7 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=0, help="only the first N objects of the sky order (a dry run)")
     ap.add_argument("--tries", type=int, default=6)
     ap.add_argument("--wait", type=float, default=90.0)
+    ap.add_argument("--no-all-columns", action="store_true", help="skip the exploratory SELECT * of the matched sources")
     a = ap.parse_args(argv)
 
     os.environ["V2_CACHE"] = "0"  # a measurement never reads an earlier answer
@@ -190,6 +243,10 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     state: dict = {"tool": "collect_dr4_truth_features.py", "objects": int(len(truth)), "batch": a.batch, "batches": {}}
     cand, failed = collect_batches(gaia, truth, a.batch, a.tries, a.wait, a.out, state)
+    if failed:  # the failure rule: one more pass over the failed batches in the same run, no substitute
+        print(f"[collect_dr4_truth] second pass over the failed batches {failed}", flush=True)
+        state["second_pass_of"] = list(failed)
+        cand, failed = collect_batches(gaia, truth, a.batch, a.tries, a.wait, a.out, state, second_pass=True)
     status = "ok"
     if failed:
         status = "failed"
@@ -211,6 +268,9 @@ def main(argv=None) -> int:
         out.to_csv(a.out / "gaia_dr4_trd.csv.gz", index=False, compression="gzip")
         truth.loc[~truth["benchmark_id"].isin(out["benchmark_id"]), ["benchmark_id", "truth_class", "ra", "dec"]].to_csv(a.out / "unmatched.csv", index=False)
         state.update(candidates=int(len(cand)), matched=int(len(out)), unmatched=int(len(truth) - len(out)))
+        if not a.no_all_columns:
+            (a.out / "collection_state.json").write_text(json.dumps(state, indent=1))  # the registered part is safe on disk before the exploratory request
+            state["all_columns"] = collect_all_columns(gaia, sorted(pd.to_numeric(out["source_id"], errors="coerce").dropna().astype("int64").unique().tolist()), a.out, a.tries, a.wait)
         if bad:
             status = "failed"  # a product that did not answer is a hole in the features: say so in the exit code
     (a.out / "collection_state.json").write_text(json.dumps(state, indent=1))
