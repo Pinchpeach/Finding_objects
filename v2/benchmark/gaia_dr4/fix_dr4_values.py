@@ -932,6 +932,25 @@ def _read_dr3_for_reference(pair: Path, names: list[str]) -> tuple[list[pd.DataF
     return frames, {"used": used, "dropped": dropped}
 
 
+def base_row_problems(release: str, names, frames, regions: dict[str, dict] | None) -> tuple[list[str], list[str]]:
+    """Evaluation-session request 2026-12-06T18:24Z: the number of rows of a DR3 or DR4 base file as it was READ must equal the ``rows`` of its state record (the frames are already in memory, so
+    the check costs no second pass over the file).  Returns (the mismatches, the cones whose state has no row count to compare with: they are listed in the output, never assumed fine)."""
+    bad, unchecked = [], []
+    for n, f in zip(names, frames):
+        rec = regions.get(str(n), {}).get(release) if regions is not None else None
+        want = rec.get("rows") if isinstance(rec, dict) else None
+        if isinstance(want, bool) or not isinstance(want, (int, float)):
+            unchecked.append(str(n))
+        elif len(f) != int(want):
+            bad.append(f"{n} {release}: the file has {len(f)} rows, the state says {int(want)}")
+    return bad, unchecked
+
+
+def stop_on_base_mismatch(bad: list[str]) -> None:
+    if bad:
+        raise SystemExit("ADDENDUM 5d: stored base file and state record disagree (damaged storage?), no value is computed: " + "; ".join(bad))
+
+
 def extras_5d_lists(regions: dict[str, dict] | None, split: pd.DataFrame) -> dict:
     if regions is None:
         return {"incomplete_extras": "no state file: not reported", "not_requested": "no state file: not reported"}
@@ -965,17 +984,25 @@ def cmd_sigma(a) -> dict:
     names_b, removed_b = without_incomplete(regions, names_b, "cstar_udf", split)
     check_cstar_file_rows(a.d2, names_a + names_b, regions)
     fa, info_a = DG.read_scatter_sample(a.d2, names_a)
+    fb, info_b = DG.read_scatter_sample(a.d2, names_b)
+    d3f, info3 = _read_dr3_for_reference(a.d2, info_b["used"])
+    # every file is read before any statistic is computed: a base file whose row count differs from its state record stops the run here, with every mismatch listed
+    bad, unchecked = [], {}
+    for rel, used, frames in (("DR4", info_a["used"], fa), ("DR4", info_b["used"], fb), ("DR3", info3["used"], d3f)):
+        b, u = base_row_problems(rel, used, frames, regions)
+        bad += b
+        unchecked.setdefault(rel, []).extend(u)
+    stop_on_base_mismatch(bad)
     cones = {n: DG.scatter_sample([f]) for n, f in zip(info_a["used"], fa)}
     sel = cv_select(cones)
-    out: dict = {"extras_5d": {"extra": "cstar_udf", "removed": removed_a + removed_b, "n_removed": {"A": len(removed_a), "B": len(removed_b)}, "n_kept": {"A": len(names_a), "B": len(names_b)}},
+    out: dict = {"extras_5d": {"extra": "cstar_udf", "removed": removed_a + removed_b, "n_removed": {"A": len(removed_a), "B": len(removed_b)}, "n_kept": {"A": len(names_a), "B": len(names_b)},
+                               "base_rows_checked": {"DR4": len(info_a["used"]) + len(info_b["used"]) - len(unchecked["DR4"]), "DR3": len(info3["used"]) - len(unchecked["DR3"])}, "base_rows_unchecked": unchecked},
                  "cones_A": info_a, "cv": {"table": sel["table"], "chosen": sel["chosen"], "reason": sel["reason"]}}
     if sel["chosen"] is None:
         return out
     fit = fit_shape(DG.scatter_bins(pd.concat(list(cones.values()), ignore_index=True)), sel["chosen"])
     out["fit"] = _strip(fit)
-    fb, info_b = DG.read_scatter_sample(a.d2, names_b)
     stars_b = DG.scatter_sample(fb)
-    d3f, info3 = _read_dr3_for_reference(a.d2, info_b["used"])
     ref = dr3_reference_share(d3f)
     out.update({"cones_B": info_b, "dr3_cones_B": info3, "dr3_reference": ref, "adoption": adopt_sigma(fit, stars_b, ref["share_3sigma"])})
     return out
@@ -984,7 +1011,7 @@ def cmd_sigma(a) -> dict:
 def cmd_ruwe(a) -> dict:
     """3.3: RUWE (b) on all D2 cones: the pooled share difference with its cone bootstrap, the same per group A/B, and the NSS positives."""
     split = pd.read_csv(a.split)
-    cones, groups, dropped = [], [], {}
+    cones, groups, used, dropped = [], [], [], {}
     for n, g in zip(split["name"], split["split"]):
         c = read_pair_cone(a.d2, n)
         if c is None:
@@ -992,14 +1019,20 @@ def cmd_ruwe(a) -> dict:
             continue
         cones.append(c)
         groups.append(str(g))
+        used.append(str(n))
     if not cones:
         raise SystemExit(f"no cone of {len(split)} has both files: {dropped}")
     regions = read_pair_state(a.d2, required=False)
+    # 5d (request 18:24Z): the DR3 and DR4 base files of all cones are compared with their state row counts before any share is computed; no state file: nothing to compare, said in the output
+    b3, u3 = base_row_problems("DR3", used, [c[0] for c in cones], regions)
+    b4, u4 = base_row_problems("DR4", used, [c[1] for c in cones], regions)
+    stop_on_base_mismatch(b3 + b4)
     return {"n_cones": len(cones), "dropped": dropped, "difference": ruwe_share_difference(cones), "by_group": ruwe_by_group(cones, groups),
             "nss_positives": ruwe_nss_positives(pd.concat([d4 for _, d4 in cones], ignore_index=True)),
             # ADDENDUM 5d rule 2: this command reads only the base tables (and the base column astrometry_origin for the NSS positives), so every cone with a complete base answer counts; the extras
             # that are incomplete are listed for the record and no cone is removed here (rule 4 removes a cone only from an item that reads the NSS table; this one does not)
-            "extras_5d": {"state_files": [f.name for f in pair_state_files(a.d2)], "removed_here": [], **extras_5d_lists(regions, split)}}
+            "extras_5d": {"state_files": [f.name for f in pair_state_files(a.d2)], "removed_here": [], **extras_5d_lists(regions, split),
+                          "base_rows_checked": {"DR3": len(used) - len(u3), "DR4": len(used) - len(u4)}, "base_rows_unchecked": {"DR3": u3, "DR4": u4}}}
 
 
 def _train_lookup():

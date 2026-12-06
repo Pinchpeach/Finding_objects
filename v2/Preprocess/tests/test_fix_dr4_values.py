@@ -659,6 +659,52 @@ def test_a_cstar_file_with_another_row_count_than_its_state_stops_the_run_and_na
     assert [x["name"] for x in _sigma(tmp_path)["extras_5d"]["removed"]] == ["a6"]
 
 
+def _base_file(tmp_path, cone, release):
+    return tmp_path / cone / release.lower() / "gaia_dr3_ra10.0_dec20.0.csv"
+
+
+def _shorten(path, drop=1):
+    df = pd.read_csv(path)
+    (df.iloc[:-drop] if drop > 0 else pd.concat([df, df.iloc[:1]])).to_csv(path, index=False)
+
+
+def test_sigma_counts_the_base_rows_it_checked_and_stops_on_any_mismatch_listing_all(tmp_path):
+    _d2_tree(tmp_path)
+    r = _sigma(tmp_path)
+    assert r["extras_5d"]["base_rows_checked"] == {"DR4": 18, "DR3": 6} and r["extras_5d"]["base_rows_unchecked"] == {"DR4": [], "DR3": []}
+    _shorten(_base_file(tmp_path, "a2", "dr4"))  # a DR4 file of an A cone with one row lost
+    _shorten(_base_file(tmp_path, "b1", "dr3"), drop=-1)  # a DR3 file of a B cone with one row too many
+    with pytest.raises(SystemExit) as ei:
+        _sigma(tmp_path)
+    msg = str(ei.value)
+    assert "a2 DR4: the file has 499 rows, the state says 500" in msg and "b1 DR3: the file has 501 rows, the state says 500" in msg and "no value is computed" in msg
+
+
+def test_a_removed_cone_is_not_checked_for_its_base_rows_and_a_state_without_a_row_count_is_listed_not_assumed(tmp_path):
+    _d2_tree(tmp_path)
+    _shorten(_base_file(tmp_path, "a3", "dr4"))
+    _edit_state(tmp_path, {"a3": _bad_cstar({"attempts": 3, "ok": False, "reason": "x", "seconds": 1.0})})  # a3 leaves 3.2 first: its files are not read
+    def no_dr3_rows(e):
+        del e["DR3"]["rows"]
+        return e
+    _edit_state(tmp_path, {"b2": no_dr3_rows})
+    r = _sigma(tmp_path)
+    assert [x["name"] for x in r["extras_5d"]["removed"]] == ["a3"] and r["extras_5d"]["base_rows_unchecked"] == {"DR4": [], "DR3": ["b2"]}
+    assert r["extras_5d"]["base_rows_checked"] == {"DR4": 17, "DR3": 5}
+
+
+def test_ruwe_compares_the_base_rows_of_all_cones_and_says_when_it_has_no_state(tmp_path):
+    _d2_tree(tmp_path)
+    ok = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert ok["extras_5d"]["base_rows_checked"] == {"DR3": 18, "DR4": 18} and ok["extras_5d"]["base_rows_unchecked"] == {"DR3": [], "DR4": []}
+    _shorten(_base_file(tmp_path, "b4", "dr4"))
+    with pytest.raises(SystemExit, match="b4 DR4: the file has 499 rows, the state says 500"):
+        F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    (tmp_path / "collection_state.json").unlink()  # no state: nothing to compare, and the output says so instead of passing silently
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv"})())
+    assert r["extras_5d"]["base_rows_checked"] == {"DR3": 0, "DR4": 0} and len(r["extras_5d"]["base_rows_unchecked"]["DR4"]) == 18
+
+
 def test_extras_command_reads_the_state_files_only_and_lists_the_removals(tmp_path, monkeypatch, capsys):
     _d2_tree(tmp_path)
     def bad_nss(e):
