@@ -60,9 +60,15 @@ def label_tables(old: pd.DataFrame, new: pd.DataFrame, variants: list[str]) -> d
     both, match = match_objects(old, new)
     robs = both.ivar_r_old.astype(float) > 0
     groups = {"all": np.ones(len(both), bool), "r_observed": robs.to_numpy(), "r_not_observed": (~robs).to_numpy()}
-    summary, matrix = [], []
+    summary, matrix, by_arm = [], [], []
+    arm = both.arm_old.fillna(both.arm_new).astype(str)
     for v in variants:
         a, b = both[f"{v}_old"].astype(str), both[f"{v}_new"].astype(str)
+        for an in sorted(arm.unique()):  # the same count by arm (A_rless / B_control) and by whether r was observed
+            for g in ("r_observed", "r_not_observed"):
+                sel = ((arm == an) & (robs if g == "r_observed" else ~robs)).to_numpy()
+                n, ch = int(sel.sum()), int((a[sel] != b[sel]).sum())
+                by_arm.append(dict(variant=v, arm=an, group=g, n_matched=n, n_changed=ch, frac_changed=(ch / n if n else np.nan)))
         for g, sel in groups.items():
             n, ch = int(sel.sum()), int((a[sel] != b[sel]).sum())
             summary.append(dict(variant=v, group=g, n_matched=n, n_changed=ch, frac_changed=(ch / n if n else np.nan)))
@@ -71,7 +77,7 @@ def label_tables(old: pd.DataFrame, new: pd.DataFrame, variants: list[str]) -> d
                 for c in ct.columns:
                     if ct.at[o, c]:
                         matrix.append(dict(variant=v, group=g, old_class=o, new_class=c, n=int(ct.at[o, c])))
-    return {"match.csv": match, "label_change_summary.csv": pd.DataFrame(summary), "label_change_matrix.csv": pd.DataFrame(matrix)}
+    return {"match.csv": match, "label_change_summary.csv": pd.DataFrame(summary), "label_change_by_arm.csv": pd.DataFrame(by_arm), "label_change_matrix.csv": pd.DataFrame(matrix)}
 
 
 def side_by_side(old: pd.DataFrame, new: pd.DataFrame, keys: list[str]) -> pd.DataFrame:

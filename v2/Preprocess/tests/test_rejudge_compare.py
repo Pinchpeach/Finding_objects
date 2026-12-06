@@ -34,6 +34,9 @@ def test_objects_are_matched_by_id_and_a_changed_label_is_counted_by_whether_r_w
     assert s.loc[("pzr_rc", "r_not_observed"), "n_matched"] == 3
     m = t["label_change_matrix.csv"]
     assert ((m.variant == "pzr_rc") & (m.group == "all") & (m.old_class == "GALAXY") & (m.new_class == "STAR")).any()
+    a = t["label_change_by_arm.csv"].set_index(["variant", "arm", "group"])  # the same changes by arm: the changed object is in the control arm (B_control), r observed
+    assert a.loc[("pzr_rc", "B_control", "r_observed"), "n_changed"] == 1 and a.loc[("pzr_rc", "B_control", "r_observed"), "n_matched"] == 1
+    assert a.loc[("pzr_rc", "A_rless", "r_not_observed"), "n_changed"] == 0 and a.n_changed.sum() == 1
 
 
 def test_an_object_whose_id_matches_but_whose_fields_do_not_is_not_believed_and_is_counted():
