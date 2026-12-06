@@ -81,6 +81,62 @@ def test_takes_over_only_complete_slab_files_with_the_collectors_names_keeps_the
     assert len(lines) == 6 and lines[5].startswith("# dropped main_s08.csv.gz")  # the cut slab is listed and is asked again by the collector
 
 
+def test_skip_leaves_a_named_slab_file_out_lists_it_with_its_hash_and_does_not_touch_the_tarball(tmp_path):
+    """PREREG ADDENDUM 5c: main slab 36 was recorded ok with 0 rows; the third run does not take that file over, so that the collector asks it again."""
+    good, empty = _gz(b"source_id\n1\n"), _gz(b"source_id\n")
+    tb = _tar(tmp_path / "d4.tar.gz", {"./slabs/pilot_s00.csv.gz": good, "./slabs/main_s35.csv.gz": good, "./slabs/main_s36.csv.gz": empty, "./slabs/main_s37.csv.gz": good})
+    before = tb.read_bytes()
+    out = tmp_path / "d4"
+    assert R.main(_args(tb, out, _sums(tb, tmp_path / "SHA256SUMS")) + ["--skip", "main_s36.csv.gz"]) == 0
+    assert sorted(p.name for p in (out / "slabs").iterdir()) == ["main_s35.csv.gz", "main_s37.csv.gz", "pilot_s00.csv.gz"]  # 36 is not there: the collector asks it
+    lines = (out / "resume_inputs.sha256").read_text().splitlines()
+    assert f"# skipped main_s36.csv.gz {hashlib.sha256(empty).hexdigest()} (not taken over: asked again)" in lines  # the record of what was left out
+    assert not any(l.endswith("main_s36.csv.gz") and not l.startswith("#") for l in lines)  # and it is not in the list of what was taken over
+    assert tb.read_bytes() == before  # the stored copy of the earlier run is untouched
+
+
+def test_skipped_dir_keeps_the_left_out_file_byte_for_byte_outside_the_slab_folder_and_its_hash_is_the_listed_one(tmp_path):
+    """ADDENDUM 5c rule 4: the original empty answer stays in the evidence (``skipped_inputs/`` of the new run's d4.tar.gz), and a later resume must not read it as a slab."""
+    good, empty = _gz(b"source_id\n1\n"), _gz(b"source_id\n")
+    tb = _tar(tmp_path / "d4.tar.gz", {"./slabs/main_s35.csv.gz": good, "./slabs/main_s36.csv.gz": empty})
+    out = tmp_path / "d4"
+    assert R.main(_args(tb, out) + ["--skip", "main_s36.csv.gz", "--skipped-dir", str(out / "skipped_inputs")]) == 0
+    kept = out / "skipped_inputs" / "main_s36.csv.gz"
+    assert kept.read_bytes() == empty and hashlib.sha256(kept.read_bytes()).hexdigest() in (out / "resume_inputs.sha256").read_text()
+    assert [p.name for p in (out / "slabs").iterdir()] == ["main_s35.csv.gz"]  # not among the slabs the collector would skip as done
+    again = _tar(tmp_path / "again.tar.gz", {f"./{p.relative_to(out).as_posix()}": p.read_bytes() for p in sorted(out.rglob("*.gz"))})  # the packed folder of that run
+    out2 = tmp_path / "d4b"
+    assert R.main(_args(again, out2)) == 0 and [p.name for p in (out2 / "slabs").iterdir()] == ["main_s35.csv.gz"]  # a resume of the resume does not take the skipped file as a slab
+
+
+@pytest.mark.parametrize("bad", [["main_s36.csv"], ["main_s99.csv.gz"], ["../main_s36.csv.gz"], ["main_s36.csv.gz", "main_s40.csv.gz"]])
+def test_skip_stops_before_anything_is_taken_over_for_a_name_that_is_not_a_slab_file_of_the_tarball(tmp_path, bad):
+    tb = _tar(tmp_path / "d4.tar.gz", {"./slabs/pilot_s00.csv.gz": _gz(b"x"), "./slabs/main_s36.csv.gz": _gz(b"x")})
+    out = tmp_path / "d4"
+    with pytest.raises(SystemExit):
+        R.main(_args(tb, out) + [a for n in bad for a in ("--skip", n)])
+    assert not list((out / "slabs").glob("*")) if (out / "slabs").exists() else True  # nothing was copied
+
+
+def test_the_workflow_passes_the_skip_names_to_the_restore_tool_and_checks_them_in_the_plan_step():
+    wf = yaml.safe_load(WF.read_text())
+    assert "resume_skip" in (wf.get("on") or wf.get(True))["workflow_dispatch"]["inputs"]  # PyYAML reads the key "on" as True
+    text = WF.read_text()
+    assert text.count("--prev-state /tmp/d4/resume_prev_state.json --skipped-dir /tmp/d4/skipped_inputs $skip_args") == 2 and "RESUME_SKIP" in text  # both sources pass the skip names and keep the skipped files
+    assert 'elif [ -n "$RESUME_SKIP" ]; then' in text  # a skip without any input is refused, not silently ignored
+    # the collector is still the same file and the command still the real one
+    assert "timeout --signal=INT --kill-after=3m 345m python -u v2/benchmark/gaia_dr4/collect_dr4_crf4.py --out /tmp/d4 --tries 8 --wait 90" in text
+
+
+@pytest.mark.parametrize("skip,resume_from,part,ok", [("", "", "d4", True), ("main_s36.csv.gz", "47648955661", "d4", True), ("main_s36.csv.gz main_s40.csv.gz", "47648955661", "d4", True), ("main_s36.csv.gz", "", "d4", False),
+                                                      ("main_s36.csv.gz", "47648955661", "d2", False), ("main_s36.csv", "47648955661", "d4", False), ("main_s36.csv.gz; rm -rf /", "47648955661", "d4", False), ("$(id)_s36.csv.gz", "47648955661", "d4", False)])
+def test_the_plan_step_takes_skip_names_for_a_d4_resume_only(skip, resume_from, part, ok):
+    wf = yaml.safe_load(WF.read_text())
+    step = [x for x in wf["jobs"]["plan"]["steps"] if x.get("name", "").startswith("The skip input")][0]
+    done = subprocess.run(["bash", "-ec", step["run"]], capture_output=True, text=True, env={"RESUME_SKIP": skip, "RESUME_FROM": resume_from, "PART": part, "PATH": "/usr/bin:/bin"})
+    assert (done.returncode == 0) is ok, done.stdout + done.stderr
+
+
 def test_a_tarball_that_differs_from_the_stored_sums_or_is_not_listed_stops_before_anything_is_taken_over(tmp_path):
     tb = _tar(tmp_path / "d4.tar.gz", {"./slabs/pilot_s00.csv.gz": _gz(b"x")})
     wrong = _sums(tb, tmp_path / "wrong", sha="0" * 64)
@@ -272,6 +328,16 @@ def test_a_collector_that_finishes_in_time_leaves_exit_code_zero_and_a_note_sayi
     done = subprocess.run(["bash", "-ec", sh], capture_output=True, text=True)
     note = json.loads((tmp_path / "d4" / "timeout_note.json").read_text())
     assert done.returncode == 0 and note["exit_code"] == 0 and note["ended_by_time_limit"] is False and note["run_info_json_present"] is True
+
+
+@pytest.mark.parametrize("skip", ["", "main_s36.csv.gz"])
+def test_the_note_records_which_slab_files_were_left_out_of_the_resume(tmp_path, skip):
+    """ADDENDUM 5c: the skip list is part of what the run was told, so it is in ``timeout_note.json`` (empty when nothing was skipped)."""
+    fake = tmp_path / "quick.py"
+    fake.write_text("import pathlib, sys\nout = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n(out / 'run_info.json').write_text('{}')\n")
+    sh = _collect_script(tmp_path, f"{sys.executable} {fake}", "30s")
+    done = subprocess.run(["bash", "-ec", sh], capture_output=True, text=True, env={**os.environ, "RESUME_SKIP": skip})
+    assert done.returncode == 0 and json.loads((tmp_path / "d4" / "timeout_note.json").read_text())["resume_skip"] == skip
 
 
 def test_a_collector_that_fails_for_its_own_reasons_is_not_called_a_time_limit(tmp_path):

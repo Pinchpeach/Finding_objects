@@ -61,6 +61,14 @@ def test_the_summary_survives_every_state_shape_so_the_raw_files_are_always_stor
     assert f"== {name}" in done.stdout and "could not summarize" not in done.stdout
 
 
+def test_a_d4_slab_recorded_ok_with_zero_rows_is_flagged_in_the_summary(tmp_path):
+    """Main slab 36 of run 47648955661 was ok with 0 rows (the collector accepts an empty answer); PREREG ADDENDUM 5c does not, so the summary says so.  Nothing is added for a state without such a slab."""
+    state = {**D4_CUT, "passes": {"main": {"35": {"ok": True, "rows": 2716, "attempts": 1}, "36": {"ok": True, "rows": 0, "attempts": 2, "reason": "truncated"}, "37": {"ok": False, "rows": 0, "attempts": 8}}}}
+    out = _run(tmp_path, {"d4.collection_state.json": state}).stdout
+    assert "pass main slabs 3 not ok ['37'] rows 2716 OK WITH 0 ROWS ['36']" in out
+    assert "OK WITH 0 ROWS" not in _run(tmp_path, {"d4.collection_state.json": D4_CUT}).stdout
+
+
 def test_a_finished_d4_prints_one_line_per_stratum_with_the_collectors_own_keys(tmp_path):
     out = _run(tmp_path, {"d4.collection_state.json": D4_FINISHED}).stdout
     assert "stratum G<17" in out and "'rows_kept': 20000" in out and "'cap_reached': True" in out and "stratum 17-18" in out and "'cap_reached': False" in out
