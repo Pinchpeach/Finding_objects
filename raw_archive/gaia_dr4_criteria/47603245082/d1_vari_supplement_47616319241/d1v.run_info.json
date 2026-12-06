@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "commit": "295490bd0245ef41f1f5354db8f64eba7d4d8e2a",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE": "0",
+    "V2_GAIA_RELEASE": "DR4"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T06:09:01Z",
+  "finished_utc": "2026-12-06T06:16:12Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/d1first/candidates.csv.gz",
+      "kind": "file",
+      "sha256": "d4edae000bb676d931a36ec4fcc5ec39650555273bc9d349b64ae42e643cc140",
+      "size": 2887407
+    },
+    {
+      "path": "/tmp/d1first/gaia_dr4_trd.csv.gz",
+      "kind": "file",
+      "sha256": "2296a7e8ffe398a4d673f6d47f9a65f255379fd56a3cadfec9410eaf8bdde7c8",
+      "size": 2404492
+    }
+  ],
+  "argv": [
+    "v2/benchmark/gaia_dr4/collect_dr4_vari_supplement.py",
+    "--first",
+    "/tmp/d1first",
+    "--out",
+    "/tmp/d1v",
+    "--ids-sha256",
+    "6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d",
+    "--tries",
+    "2",
+    "--wait",
+    "60",
+    "--max-minutes",
+    "270"
+  ],
+  "python": "3.11.18",
+  "note": "Gaia DR4 vari_summary supplement of D1 (PREREG_DR4_CRITERIA_2026-12-06 ADDENDUM 2), ESA archive only",
+  "input_runs": [
+    {
+      "path": "/tmp/d1first/candidates.csv.gz",
+      "run_info": "/tmp/d1first/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1de02a11c21fe300b8aa5bc356121f216e9a831e59c3db0f22f66081409e2c60",
+      "commit": "a81d4071367ffda11931333d0826689f5feedb8c",
+      "dirty": false,
+      "status": "failed",
+      "env": {
+        "V2_CACHE": "0",
+        "V2_GAIA_RELEASE": "DR4"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/d1first/gaia_dr4_trd.csv.gz",
+      "run_info": "/tmp/d1first/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1de02a11c21fe300b8aa5bc356121f216e9a831e59c3db0f22f66081409e2c60",
+      "commit": "a81d4071367ffda11931333d0826689f5feedb8c",
+      "dirty": false,
+      "status": "failed",
+      "env": {
+        "V2_CACHE": "0",
+        "V2_GAIA_RELEASE": "DR4"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

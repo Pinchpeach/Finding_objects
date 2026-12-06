@@ -1,0 +1,225 @@
+{
+ "tool": "collect_dr4_vari_supplement.py",
+ "first_dir": "/tmp/d1first",
+ "ids_sha256_locked": "6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d",
+ "chunks": {
+  "0": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 22.4,
+   "rows": 371,
+   "reason": null
+  },
+  "1": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 16.2,
+   "rows": 376,
+   "reason": null
+  },
+  "2": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 16.1,
+   "rows": 224,
+   "reason": null
+  },
+  "3": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 14.7,
+   "rows": 167,
+   "reason": null
+  },
+  "4": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 13.7,
+   "rows": 229,
+   "reason": null
+  },
+  "5": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 15.9,
+   "rows": 274,
+   "reason": null
+  },
+  "6": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 15.9,
+   "rows": 300,
+   "reason": null
+  },
+  "7": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 17.4,
+   "rows": 295,
+   "reason": null
+  },
+  "8": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 15.8,
+   "rows": 182,
+   "reason": null
+  },
+  "9": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 15.4,
+   "rows": 197,
+   "reason": null
+  },
+  "10": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 19.2,
+   "rows": 309,
+   "reason": null
+  },
+  "11": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 18.7,
+   "rows": 250,
+   "reason": null
+  },
+  "12": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 17.9,
+   "rows": 239,
+   "reason": null
+  },
+  "13": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 19.6,
+   "rows": 275,
+   "reason": null
+  },
+  "14": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 17.3,
+   "rows": 319,
+   "reason": null
+  },
+  "15": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 17.5,
+   "rows": 324,
+   "reason": null
+  },
+  "16": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 18.2,
+   "rows": 349,
+   "reason": null
+  },
+  "17": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 19.7,
+   "rows": 339,
+   "reason": null
+  },
+  "18": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 22.9,
+   "rows": 313,
+   "reason": null
+  },
+  "19": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 21.3,
+   "rows": 333,
+   "reason": null
+  },
+  "20": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 17.4,
+   "rows": 325,
+   "reason": null
+  },
+  "21": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 20.4,
+   "rows": 292,
+   "reason": null
+  },
+  "22": {
+   "ids": 500,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 19.6,
+   "rows": 204,
+   "reason": null
+  },
+  "23": {
+   "ids": 286,
+   "ok": true,
+   "attempts": 1,
+   "seconds": 14.0,
+   "rows": 117,
+   "reason": null
+  }
+ },
+ "ids": 11786,
+ "ids_sha256": "6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d",
+ "candidate_rows": 11786,
+ "first_pass": {
+  "ids_per_request": 500,
+  "seconds_per_request": 400.0
+ },
+ "second_pass": {
+  "ids_per_request": 200,
+  "seconds_per_request": 440.0
+ },
+ "tries": 2,
+ "supplement_rows": 6603,
+ "failed_ids": 0,
+ "failed_reasons": [],
+ "candidates_status": {
+  "ok": 11786
+ },
+ "matched_rows": 8938,
+ "matched_status": {
+  "ok": 8938
+ },
+ "first_run_status_was": [
+  "error:TimeoutError"
+ ],
+ "status": "ok"
+}
