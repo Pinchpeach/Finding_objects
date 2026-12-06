@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T07:15:45Z",
+  "finished_utc": "2026-12-06T07:18:40Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "rless_third/arms.csv",
+      "kind": "file",
+      "sha256": "ce60a62708b56cab289dd06b79f9bf0de5817de362e24828161e171fb4a2eca4",
+      "size": 8816
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/P",
+      "kind": "directory",
+      "sha256": "4cb28045c8c92cbfc2739b741559fe8d096beeea714470bfaa1034216d435d82",
+      "n_files": 600,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "dissect_rless_labels.py",
+    "third",
+    "--arms",
+    "rless_third/arms.csv",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/P",
+    "--variants",
+    "none",
+    "ki_pzq",
+    "pzr_rc",
+    "hold",
+    "hold_ls",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_P"
+  ],
+  "python": "3.13.18",
+  "note": "",
+  "input_runs": [
+    {
+      "path": "rless_third/arms.csv",
+      "run_info": "rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "2fe1cbef62c997e46d164f5a0dba23ecc0055e00061a4e4c37241f53e26b2b3b",
+      "commit": "15b091df90a61ba98409236aa873380daefbd7dc",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/P",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}

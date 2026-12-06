@@ -1,0 +1,6 @@
+variant,qso_removed_in_A_old,qso_removed_in_A_new,qso_removed_in_A_delta,to_GALAXY_old,to_GALAXY_new,to_GALAXY_delta,to_STAR_old,to_STAR_new,to_STAR_delta,to_UNKNOWN_old,to_UNKNOWN_new,to_UNKNOWN_delta
+hold,4275,4275,0,0,0,0,0,0,0,4275,4275,0
+hold_ls,4241,4241,0,0,0,0,0,0,0,4241,4241,0
+ki_pzq,3695,3695,0,1643,1643,0,806,806,0,1246,1246,0
+none,0,0,0,0,0,0,0,0,0,0,0,0
+pzr_rc,4205,4205,0,4125,4135,10,29,24,-5,51,46,-5
