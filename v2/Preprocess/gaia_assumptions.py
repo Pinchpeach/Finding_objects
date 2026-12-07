@@ -107,8 +107,8 @@ close-companion tag       not applied: no tag for a source that                 
                                                                                  primary or the secondary (not found in the documentation).  Chance
                                                                                  projections are expected to be more frequent in dense fields (an expectation,
                                                                                  not measured).  Stars only; DR3 rows never get it; the class is unchanged;
-                                                                                 for a star with no other sub-class evidence the tag becomes the fallback
-                                                                                 label (effect on the classification not measured)
+                                                                                 it is listed in the tags but is never the fallback label of a star with no
+                                                                                 other sub-class evidence (``subclass.NO_LABEL_TAGS``, README 14.8)
 ========================  =====================================================  ==========================================================
 
 ``validation_failed`` (DR4: ``ruwe_binary``) lists constants whose independent validation was run and failed its pre-registered rule, the number kept as the rule says;

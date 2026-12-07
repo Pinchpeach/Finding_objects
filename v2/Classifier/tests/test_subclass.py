@@ -833,14 +833,61 @@ def test_a_dr4_source_from_the_source_environment_module_gets_the_close_companio
     # no class change: a star with sub-class evidence keeps it (this tag is never the label then); the coarse class is not an output of this module at all
     plain, tagged = sc.classify(dict(star)), sc.classify(dict(star, **env))
     assert {k: tagged[k] for k in ("code", "subclass", "status", "rule")} == {k: plain[k] for k in ("code", "subclass", "status", "rule")}
-    # a star with no other sub-class evidence: the first tag becomes the attribute label (the existing behaviour of ``classify``), here this one -- documented, not hidden
+    # a star with no other sub-class evidence: this tag is NOT the fallback label (evaluation session 2026-12-07, README 14.8) -- the tag is listed, the star stays as it is without it
     bare = sc.classify({"primary_class": "STAR"})
     assert bare["subclass"] is None and bare["status"] == "NO_SPECTRAL_INFORMATION"
     labelled = sc.classify({"primary_class": "STAR", **env})
-    assert labelled["subclass"] == "Close companion source (resolved by Gaia DR4 source-environment analysis)" and labelled["code"] == "STAR:?"
-    assert labelled["status"] == "CLASSIFIED" and labelled["rule"] == "GAIA_DR4_ENVIRONMENT"
+    assert [t["tag"] for t in labelled["tags"]] == ["CLOSE_COMPANION"]
+    assert {k: v for k, v in labelled.items() if k != "tags"} == {k: v for k, v in bare.items() if k != "tags"}
+    assert labelled["subclass"] is None and labelled["code"] is None and labelled["status"] == "NO_SPECTRAL_INFORMATION"
     # tags are a star-only mechanism: a QSO or galaxy row of the same origin, and a white dwarf, get none
     for coarse in ("QSO", "GALAXY"):
         assert "CLOSE_COMPANION" not in {t["tag"] for t in sc.classify({"primary_class": coarse, **env})["tags"]}
     wd = {"primary_class": "STAR", "physical_class": "WD", "gaia_dr3__bp_rp": 0.0, **env}
     assert sc.classify(wd)["code"] == "STAR:WD" and sc.classify(wd)["tags"] == []
+
+
+def test_the_close_companion_tag_is_never_the_fallback_label_of_a_star_and_changes_nothing_but_the_tag_list(monkeypatch):
+    """README 14.8 (evaluation session decision 2026-12-07): a star with no other sub-class evidence takes its FIRST tag as the attribute label (``STAR:?``, status CLASSIFIED).  CLOSE_COMPANION
+    is a neutral catalogue fact (55.5 % of its sources had DR3 RUWE <= 1.4), so it must not be offered as "what kind of star this is".  Everything ``classify`` returns -- label, code, rule,
+    basis, status, confidence -- is what the row gives WITHOUT the tag; only the tag list (and so ``subclass_tags`` / ``subclass_json``) keeps it.  The comparison switches the tag off with the one
+    function that decides it, so that no other effect of the DR4 origin (the good-parallax rule) is mixed in."""
+    import json
+
+    import pandas as pd
+
+    sc = _sc()
+    env = dict(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="gaia_source_environment")
+    rows = {
+        "bare": {"primary_class": "STAR"},
+        "nearby only": {"primary_class": "STAR", "gaia_dr3__parallax": 20.0, "gaia_dr3__parallax_error": 0.05, "gaia_dr3__ruwe": 1.0},  # NEARBY is then the first tag after CLOSE_COMPANION
+        "high pm only": {"primary_class": "STAR", "gaia_dr3__pmra": 200.0, "gaia_dr3__pmdec": 150.0},
+        "sub-class evidence": {"primary_class": "STAR", "gaia_dr3__bp_rp": 0.82, "gaia_dr3__teff_gspphot": 5770, "gaia_dr3__parallax": 10.0, "gaia_dr3__parallax_error": 0.05, "gaia_dr3__phot_g_mean_mag": 9.6},
+        "white dwarf": {"primary_class": "STAR", "physical_class": "WD", "gaia_dr3__bp_rp": 0.0},
+        "with RUWE": {"primary_class": "STAR", "gaia_dr3__ruwe": 2.0},
+    }
+    for name, base in rows.items():
+        row = dict(base, **env)
+        with_tag = sc.classify(row)
+        with monkeypatch.context() as m:
+            m.setattr(sc, "close_companion_here", lambda r: False)
+            without = sc.classify(row)
+        listed = [t["tag"] for t in with_tag["tags"]]
+        if name != "white dwarf":
+            assert "CLOSE_COMPANION" in listed and "CLOSE_COMPANION" not in [t["tag"] for t in without["tags"]], name
+        assert [t for t in with_tag["tags"] if t["tag"] != "CLOSE_COMPANION"] == without["tags"], name  # the tag list differs by this one entry
+        assert {k: v for k, v in with_tag.items() if k != "tags"} == {k: v for k, v in without.items() if k != "tags"}, name  # label, code, rule, basis, status, confidence: the same
+        assert (with_tag.get("subclass") or "") != sc.CLOSE_COMPANION_LABEL[0].upper() + sc.CLOSE_COMPANION_LABEL[1:], name
+    # a star with another tag and no sub-class evidence is labelled by that tag, as before the DR4 origin existed
+    nb = sc.classify(dict(rows["nearby only"], **env))
+    assert [t["tag"] for t in nb["tags"]] == ["CLOSE_COMPANION", "NEARBY"] and nb["code"] == "STAR:?" and nb["rule"] == "GAIA_PARALLAX" and nb["subclass"].startswith("Nearby star")
+    # the table and its consumers: a tag list that keeps the tag and a row that is not classified by it
+    assert sc.NO_LABEL_TAGS == frozenset({"CLOSE_COMPANION"})
+    df = sc.annotate(pd.DataFrame([dict(rows["bare"], **env)]))
+    assert df["subclass_tags"].iloc[0] == sc.CLOSE_COMPANION_LABEL and json.loads(df["subclass_json"].iloc[0])["tags"][0]["tag"] == "CLOSE_COMPANION"
+    assert pd.isna(df["subclass"].iloc[0]) or df["subclass"].iloc[0] is None
+    assert df["subclass_code"].iloc[0] is None or pd.isna(df["subclass_code"].iloc[0])
+    assert df["subclass_status"].iloc[0] == "NO_SPECTRAL_INFORMATION" and df["subclass_provenance"].iloc[0] == "NONE"
+    # NSS_BINARY is not in the table (this decision is about the neutral tag only): it keeps labelling a star without other evidence
+    nss = sc.classify({"primary_class": "STAR", "gaia_dr3__gaia_release": "DR4", "gaia_dr3__astrometry_origin": "nss_two_body_orbit"})
+    assert nss["code"] == "STAR:?" and nss["rule"] == "GAIA_DR4_NSS"

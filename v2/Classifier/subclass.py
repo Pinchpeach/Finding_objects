@@ -748,6 +748,11 @@ RUWE_REQUIRED_ORIGINS_BY_RELEASE = {"DR3": (), "DR4": ("gaia_source_environment"
 # any sub-class tag text containing it (a test in app/tests pins that).  The origin literal is the same as in RUWE_REQUIRED_ORIGINS_BY_RELEASE and in fix_dr4_reports.ENV (tests pin both).
 CLOSE_COMPANION_ORIGINS_BY_RELEASE = {"DR3": (), "DR4": ("gaia_source_environment",)}
 CLOSE_COMPANION_LABEL = "close companion source (resolved by Gaia DR4 source-environment analysis)"
+# Tags that are never the fallback label of a star with no other sub-class evidence (``classify``: first tag -> ``subclass``, code ``STAR:?``).  Evaluation session decision 2026-12-07
+# (README results_criteria_values_2026-12-07 14.8): the fallback label reads as "what kind of star this is", and CLOSE_COMPANION says only where the astrometry came from -- 55.5 % of the
+# sources it marks had DR3 RUWE <= 1.4 (14.2) and the share of chance projections grows with density, so it must not be offered as a kind.  The tag stays in ``tags`` (``subclass_tags``,
+# ``subclass_json``); the label, code, rule, basis and status of such a star are those it has without the tag (a test pins that, tag present or not).  Only DR4 rows can carry it.
+NO_LABEL_TAGS = frozenset({"CLOSE_COMPANION"})
 
 
 def _origin_in(row, table):
@@ -2130,11 +2135,12 @@ def classify(row):
         out = _result(None, None, None, None, "coarse class UNKNOWN", status="NOT_ROUTED")
         tags = []
     out["tags"] = tags
-    if tags and out.get("subclass") is None:
-        # Attributes without a main sub-class still describe the object.
-        out["subclass"] = tags[0]["label"][0].upper() + tags[0]["label"][1:]
-        out["rule"] = tags[0]["rule"]
-        out["basis"] = tags[0]["basis"]
+    # Attributes without a main sub-class still describe the object -- except the tags in NO_LABEL_TAGS, which stay in the list but never become the label.
+    labelling = [t for t in tags if t["tag"] not in NO_LABEL_TAGS]
+    if labelling and out.get("subclass") is None:
+        out["subclass"] = labelling[0]["label"][0].upper() + labelling[0]["label"][1:]
+        out["rule"] = labelling[0]["rule"]
+        out["basis"] = labelling[0]["basis"]
         out["code"] = f"{coarse}:?"
     if out.get("subclass"):
         out["status"] = "CLASSIFIED"
