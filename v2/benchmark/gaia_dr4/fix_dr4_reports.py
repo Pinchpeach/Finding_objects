@@ -23,6 +23,10 @@ ADDENDUM 5i and 5g supplement 2 (2026-12-07; definitions committed in 76e2ab3 BE
     python fix_dr4_reports.py plxtail    --d1 D1 --out DIR                      # item 4
     python fix_dr4_reports.py ruwefate   --d2 D2 --out DIR                      # item 5
 
+ADDENDUM 5k (2026-12-07; definition committed in e6df214 BEFORE this code and before any value):
+
+    python fix_dr4_reports.py newtag     --d2 D2 --ruwefate ruwefate.json --out DIR     # CLOSE_COMPANION: recovery with/without it, its sources' DR3 flag, overall shares
+
 Item 10 (the (e1)(e2) additions to the 5-sigma flag exploration) is ``results_criteria_values_2026-12-07/door5/explore_door5_post_hoc.py``.
 """
 from __future__ import annotations
@@ -1255,7 +1259,8 @@ def ruwefate_rows(d3: pd.DataFrame, d4: pd.DataFrame, radius: float) -> pd.DataF
     dup = np.zeros(len(s3), dtype=bool)
     dup[hit] = pd.Series(j[hit]).map(claimed).to_numpy() > 1
     pmk = np.where(hit, pm[jj] if len(d4) else np.nan, np.nan)
-    return pd.DataFrame({"flag3": r3[keep] > RUWE_DR3, "origin4": origin, "state": state, "claimed_twice": dup, "pm_offset_gt_0p25": np.isfinite(pmk) & (pmk > PM_OFFSET_ARCSEC), "pm_known": np.isfinite(pmk)})
+    return pd.DataFrame({"flag3": r3[keep] > RUWE_DR3, "origin4": origin, "state": state, "claimed_twice": dup, "pm_offset_gt_0p25": np.isfinite(pmk) & (pmk > PM_OFFSET_ARCSEC), "pm_known": np.isfinite(pmk),
+                         "ruwe4": r4})  # ruwe4 (5k): the matched DR4 source's RUWE, NaN without a match; no summary of ruwefate reads it
 
 
 TAGGED = ("NSS_BINARY", "ASTROMETRIC_BINARY")
@@ -1287,10 +1292,11 @@ def predict_s2_2(rec: dict) -> dict:
     return {"recovery": rec, "right": (None if not n or rec.get("share") is None else bool(3 * n <= 10 * (n - k) <= 6 * n))}
 
 
-def cmd_ruwefate(a) -> dict:
+def _fate_cones(a):
+    """The D2 cones that have both release files with their split and |b| layer labels, the names that were left out and why, and the unchecked-base-row notes (shared by ruwefate and newtag).
+    Stops when no cone has both files or a base file disagrees with the state records."""
     split = pd.read_csv(a.split)
     labels = F.split_labels(split)
-    out: dict = {}
     cones = []
     dropped = {}
     for n in split["name"]:
@@ -1305,18 +1311,120 @@ def cmd_ruwefate(a) -> dict:
     b3, u3 = F.base_row_problems("DR3", [c[0] for c in cones], [c[3] for c in cones], regions)
     b4, u4 = F.base_row_problems("DR4", [c[0] for c in cones], [c[4] for c in cones], regions)
     F.stop_on_base_mismatch(b3 + b4)
+    return cones, dropped, u3, u4
+
+
+def _fate_table(cones, radius: float) -> pd.DataFrame:
+    """``ruwefate_rows`` of every cone at one match radius, with the split and layer of the cone on each row."""
+    parts = []
+    for name, grp, layer, d3, d4 in cones:
+        x = ruwefate_rows(d3, d4, radius)
+        x["split"], x["layer"] = grp, layer
+        parts.append(x)
+    return pd.concat(parts, ignore_index=True)
+
+
+def cmd_ruwefate(a) -> dict:
+    out: dict = {}
+    cones, dropped, u3, u4 = _fate_cones(a)
     for r in MATCH_RADII:
-        parts = []
-        for name, grp, layer, d3, d4 in cones:
-            x = ruwefate_rows(d3, d4, r)
-            x["split"], x["layer"] = grp, layer
-            parts.append(x)
-        rows = pd.concat(parts, ignore_index=True)
+        rows = _fate_table(cones, r)
         out[f"radius_{r:g}"] = {"all": ruwefate_summary(rows), "by_split": {s: ruwefate_summary(rows[rows["split"] == s]) for s in sorted(rows["split"].unique())},
                                 "by_layer": {l: ruwefate_summary(rows[rows["layer"] == l]) for l in sorted(rows["layer"].unique())}}
     out["n_cones"], out["dropped"], out["base_rows_unchecked"] = len(cones), dropped, {"DR3": u3, "DR4": u4}
     rec = out[f"radius_{MATCH_RADII[0]:g}"]["all"]["b_recovery_any_tag"]
     out["predictions"] = {"P-s2-2_no_tag_share_30_to_60pct": predict_s2_2(rec)}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ADDENDUM 5k (2026-12-07): newtag -- what the DR4 sub-tag CLOSE_COMPANION (astrometry_origin = gaia_source_environment) adds to the DR3-flag recovery and to the overall tag share.
+# Definitions were committed before any value (e6df214).  Gaia tables only: no class is known, so the counts are the sources that would carry the tag if classified STAR (an upper bound).
+
+NEWTAG_KINDS = ("ruwe_tag_only", "nss_only", "env_only", "env_and_ruwe_tag", "no_tag", "no_match")
+NEWTAG_TAGGED = ("ruwe_tag_only", "nss_only", "env_only", "env_and_ruwe_tag")  # a DR4 source with at least one of ASTROMETRIC_BINARY / NSS_BINARY / CLOSE_COMPANION
+P5K1_EXPECTED = (3799, 4332)  # P-5k-1: (1,969 + 1,830) / 4,332 from the stored ruwefate counts (README 12.6), true if no environment source also carries the RUWE tag
+
+
+def newtag_kind(rows: pd.DataFrame) -> np.ndarray:
+    """Which DR4 marks each source of a ``ruwefate_rows`` table gets once the environment origin is a mark: 'no_match'; 'env_and_ruwe_tag' / 'env_only' (origin gaia_source_environment, with / without a
+    finite RUWE above the DR4 limit); 'nss_only' (state NSS_BINARY; the origin groups are exclusive, so an NSS source is never an environment one); 'ruwe_tag_only'; else 'no_tag'."""
+    env = (rows["origin4"] == ENV).to_numpy(bool)
+    st = rows["state"].to_numpy(object)
+    kind = np.full(len(rows), "no_tag", dtype=object)
+    kind[st == "ASTROMETRIC_BINARY"] = "ruwe_tag_only"
+    kind[st == "NSS_BINARY"] = "nss_only"
+    kind[env] = "env_only"
+    kind[env & (st == "ASTROMETRIC_BINARY")] = "env_and_ruwe_tag"
+    kind[st == "no_match"] = "no_match"
+    return kind
+
+
+def _wcell(k: int, n: int) -> dict:
+    """``share_cell`` plus the Wilson 95 % interval of the share (report only) where the share is printed."""
+    c = share_cell(k, n)
+    c["wilson95"] = wilson95(k, n) if c["share"] is not None else None
+    return c
+
+
+def newtag_summary(rows: pd.DataFrame) -> dict:
+    """ADDENDUM 5k (a), (b), (c) for one group of cones, plus the check on the RUWE of environment sources."""
+    kind = pd.Series(newtag_kind(rows), index=rows.index)
+    flag3 = rows["flag3"].astype(bool)
+    matched = kind != "no_match"
+    new_tag = kind.isin(NEWTAG_TAGGED)
+    old_tag = rows["state"].isin(TAGGED)
+    env = rows["origin4"] == ENV
+    f, nf = flag3, ~flag3
+
+    def kinds(sel):
+        return {k: share_cell(int((kind[sel] == k).sum()), int(sel.sum())) for k in NEWTAG_KINDS}
+
+    ruwe4 = pd.to_numeric(rows["ruwe4"], errors="coerce")
+    n_all, n_m = len(rows), int(matched.sum())
+    return {"n_dr3_g_le_18": int(n_all), "n_flagged_dr3": int(f.sum()), "n_new_tag_sources": int(env.sum()),
+            "a_recovery": {"without_new_tag": _wcell(int((old_tag & f).sum()), int(f.sum())), "with_new_tag": _wcell(int((new_tag & f).sum()), int(f.sum())), "kinds_among_flagged": kinds(f)},
+            "b_new_tag_sources": {"dr3_ruwe_le_1p4": _wcell(int((env & nf).sum()), int(env.sum())), "dr3_ruwe_gt_1p4": _wcell(int((env & f).sum()), int(env.sum())),
+                                  "kinds_among_unflagged": kinds(nf)},
+            "c_overall": {"dr3_flag_share_all": _wcell(int(f.sum()), n_all), "dr3_flag_share_matched": _wcell(int((matched & f).sum()), n_m),
+                          "dr4_old_tag_share_all": _wcell(int(old_tag.sum()), n_all), "dr4_old_tag_share_matched": _wcell(int(old_tag.sum()), n_m),
+                          "dr4_new_tag_share_all": _wcell(int(new_tag.sum()), n_all), "dr4_new_tag_share_matched": _wcell(int(new_tag.sum()), n_m),
+                          "cross_dr3_flag_by_dr4_kind": {"dr3_flagged": {k: int((kind[f] == k).sum()) for k in NEWTAG_KINDS}, "dr3_not_flagged": {k: int((kind[nf] == k).sum()) for k in NEWTAG_KINDS}}},
+            "check_environment_ruwe": {"environment_sources": int(env.sum()), "with_finite_dr4_ruwe": int((env & ruwe4.notna()).sum()), "with_dr4_ruwe_above_limit": int((env & (ruwe4 > F.RUWE_B)).sum())}}
+
+
+def predict_5k(s: dict) -> dict:
+    """P-5k-1..3 on the main radius, all cones.  Whole-number arithmetic for the inequalities (2 k >= n; 2 k4 >= 3 k3) so that a boundary is not decided by a float rounding."""
+    w = s["a_recovery"]["with_new_tag"]
+    b = s["b_new_tag_sources"]["dr3_ruwe_le_1p4"]
+    k3 = s["c_overall"]["dr3_flag_share_matched"]
+    k4 = s["c_overall"]["dr4_new_tag_share_matched"]
+    return {"P-5k-1_with_new_tag_is_3799_of_4332": {"cell": w, "expected": list(P5K1_EXPECTED), "right": bool((w["k"], w["n"]) == P5K1_EXPECTED)},
+            "P-5k-2_new_tag_sources_unflagged_share_at_least_half": {"cell": b, "right": (None if not b["n"] else bool(2 * b["k"] >= b["n"]))},
+            "P-5k-3_dr4_share_with_new_tag_at_least_1p5_times_dr3": {"dr3": k3, "dr4_with_new_tag": k4, "right": (None if not k3["k"] else bool(2 * k4["k"] >= 3 * k3["k"]))}}
+
+
+def check_against_stored_ruwefate(s: dict, stored: dict, radius: float) -> None:
+    """Stops when the recovery without the new tag differs from the stored ruwefate value of the same radius (the definition's identity check: same sample, same match, same states)."""
+    old = s["a_recovery"]["without_new_tag"]
+    ref = stored[f"radius_{radius:g}"]["all"]["b_recovery_any_tag"]
+    if (old["k"], old["n"]) != (ref["k"], ref["n"]) or s["n_dr3_g_le_18"] != stored[f"radius_{radius:g}"]["all"]["n_dr3_g_le_18"]:
+        raise SystemExit(f"newtag: recovery without the new tag at {radius:g} arcsec is {old['k']}/{old['n']} but the stored ruwefate says {ref['k']}/{ref['n']} (or the DR3 sample differs): the inputs are not those of ruwefate")
+
+
+def cmd_newtag(a) -> dict:
+    stored = json.loads(Path(a.ruwefate).read_text(encoding="utf-8"))
+    cones, dropped, u3, u4 = _fate_cones(a)
+    out: dict = {}
+    for r in MATCH_RADII:
+        rows = _fate_table(cones, r)
+        total = newtag_summary(rows)
+        check_against_stored_ruwefate(total, stored, r)
+        out[f"radius_{r:g}"] = {"all": total, "by_split": {s: newtag_summary(rows[rows["split"] == s]) for s in sorted(rows["split"].unique())},
+                                "by_layer": {l: newtag_summary(rows[rows["layer"] == l]) for l in sorted(rows["layer"].unique())}}
+    out["n_cones"], out["dropped"], out["base_rows_unchecked"] = len(cones), dropped, {"DR3": u3, "DR4": u4}
+    out["identity_with_stored_ruwefate"] = "checked at every radius: recovery without the new tag and the DR3 sample size equal the stored ruwefate.json values"
+    out["predictions"] = predict_5k(out[f"radius_{MATCH_RADII[0]:g}"]["all"])
     return out
 
 
@@ -1665,7 +1773,8 @@ def cmd_redend(a) -> dict:
 COMMANDS = {"layerdrop": cmd_layerdrop, "d1plx": cmd_d1plx, "envruwe": cmd_envruwe, "secmotion": cmd_secmotion, "fillratios": cmd_fillratios, "d2density": cmd_d2density,
             "worigin": cmd_worigin, "galg20": cmd_galg20, "retention": cmd_retention,
             "cstar5i": cmd_cstar5i, "ext_plx": cmd_extplx, "unrel": cmd_unrel, "denscomp": cmd_denscomp, "plxtail": cmd_plxtail, "ruwefate": cmd_ruwefate,
-            "denscomp2": cmd_denscomp2, "flagcross": cmd_flagcross, "truthflag": cmd_truthflag, "qualtest": cmd_qualtest, "kboot": cmd_kboot, "redend": cmd_redend}
+            "denscomp2": cmd_denscomp2, "flagcross": cmd_flagcross, "truthflag": cmd_truthflag, "qualtest": cmd_qualtest, "kboot": cmd_kboot, "redend": cmd_redend,
+            "newtag": cmd_newtag}
 NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation without each |b| layer (V1 fit unchanged, V2 F2 refitted on A without the layer)",
          "d1plx": "item 2: D1 train truth quasar corrected parallax, descriptive", "envruwe": "item 3: environment-origin sources against DR3 RUWE (nearest position, no proper-motion correction)",
          "secmotion": "item 4: motion significance of secondary-origin sources", "fillratios": "item 5: fill ratios and colour missing by origin x G",
@@ -1678,7 +1787,8 @@ NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation withou
          "denscomp2": "ADDENDUM 5j item 1: composition and proxy parameter classes of the five new density crossings, the two earlier controls and the two corrected (no crowded-field source) controls",
          "flagcross": "5j item 2: unreliable_astrometry x finite pmra x origin on D1-D4 and per D3 region (flagcross_by_region.csv)", "truthflag": "5j item 3: share of D1 train truth STAR / QSO / GALAXY whose flag is not false",
          "qualtest": "5j item 4 (a): the 5i qualification on the D1 test split from the stored cstar5i.json", "kboot": "5j item 5 (b): cone bootstrap (1,000 draws) of the T2 k(G) table",
-         "redend": "5j item 6 (c): truth-STAR DR3 flag against DR4 T2 flag per BP-RP bin"}
+         "redend": "5j item 6 (c): truth-STAR DR3 flag against DR4 T2 flag per BP-RP bin",
+         "newtag": "ADDENDUM 5k: recovery of DR3 RUWE-flagged sources with and without the DR4 sub-tag CLOSE_COMPANION, share of its sources that were not DR3-flagged, overall tag shares"}
 
 
 def main() -> int:
@@ -1687,7 +1797,7 @@ def main() -> int:
     for name in COMMANDS:
         p = sub.add_parser(name, allow_abbrev=False)
         p.add_argument("--out", type=Path, required=True)
-        if name in ("layerdrop", "envruwe", "secmotion", "fillratios", "d2density", "cstar5i", "unrel", "ruwefate", "flagcross", "kboot"):
+        if name in ("layerdrop", "envruwe", "secmotion", "fillratios", "d2density", "cstar5i", "unrel", "ruwefate", "flagcross", "kboot", "newtag"):
             p.add_argument("--d2", type=Path, required=True)
             p.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
         if name in ("layerdrop", "cstar5i", "kboot", "redend"):
@@ -1711,6 +1821,8 @@ def main() -> int:
             p.add_argument("--cstar5i", type=Path, required=True, help="the cstar5i.json of the cstar5i command (stored k table and 5i tables)")
         if name in ("d1plx", "plxtail"):
             p.add_argument("--truth", type=Path, default=V2 / "benchmark" / "truth_data" / "ground_truth.csv")
+        if name == "newtag":
+            p.add_argument("--ruwefate", type=Path, required=True, help="the ruwefate.json of the ruwefate command (the recovery without the new tag must equal it)")
     a = ap.parse_args()
     import run_info as RI
 
@@ -1719,7 +1831,7 @@ def main() -> int:
     result = COMMANDS[a.what](a)
     _write_all(a.out, f"{a.what}.json", result)
     # a pair folder is recorded by its state files (hundreds of cone files would only slow the hashing; the tools above check every base file against them)
-    inputs = [getattr(a, k) for k in ("d1", "d1_dr3", "d1_all_columns", "d4_tarball", "sigma", "layerdrop", "cstar5i", "truth", "split", "regions", "density_regions") if getattr(a, k, None) is not None]
+    inputs = [getattr(a, k) for k in ("d1", "d1_dr3", "d1_all_columns", "d4_tarball", "sigma", "layerdrop", "cstar5i", "ruwefate", "truth", "split", "regions", "density_regions") if getattr(a, k, None) is not None]
     for k in ("d2", "d3"):
         if getattr(a, k, None) is not None:
             inputs += F.pair_state_files(getattr(a, k))

@@ -54,9 +54,13 @@ DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Ta
                           quasar 0.000989                                        0.000989 (the numbers equal DR3's coarse ones; a different
                                                                                  DR4 table must change this entry, not Stage 4)
 C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     phot_bp_rp_excess_factor is in no DR4 table.  The archive UDF
-                                                                                 GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(..., 'DR4') returns C* itself with DR4
-                                                                                 coefficients (``cstar_column``); sigma_C*(G) is Eq. 18's form refitted on
-                                                                                 isolated stars (``cstar_scatter_coeffs``, PREREG ADDENDUM 2).  The
+                                                                                 GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(..., 'DR4') returns C* itself
+                                                                                 (``cstar_column``); on the same inputs its output differs from the
+                                                                                 'DR3' argument's on every row (PREREG_DR4_PAIRED A2.1, measured: median
+                                                                                 difference 0.113), but that it holds DR4 coefficients, and what they
+                                                                                 are, is not documented (LITERATURE_H, H6).  sigma_C*(G) is Eq. 18's
+                                                                                 form refitted on isolated stars (``cstar_scatter_coeffs``, PREREG
+                                                                                 ADDENDUM 2).  The
                                                                                  2026-12-04 fit was rejected by its own rule (ADDENDUM 2b: weighted
                                                                                  rms 0.73 > 0.25).  The 2026-12-07 refit (PREREG 3.2, shape F2, D2-B
                                                                                  36 cones) passed the adoption rule (rms 0.238), but the 5-sigma
@@ -70,10 +74,12 @@ C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     
                                                                                  the allowed 0.2317, a boundary the evaluation session did not move);
                                                                                  the GALAXY-share selection criterion could not tell the candidates
                                                                                  apart on this truth sample (DR3 99.8 %).  ``has_cstar`` stays False and
-                                                                                 ``cstar_scatter_coeffs`` None until the checks the evaluation session
-                                                                                 listed (test-split qualification, noise of k(G), the red end BP-RP >= 3,
-                                                                                 the archive UDF contrast) are finished: a HOLD decided by the evaluation
-                                                                                 session, not a result of the pre-registered rule
+                                                                                 ``cstar_scatter_coeffs`` None: DR4 C* is T2 of ADDENDUM 5i and is NOT
+                                                                                 switched on (evaluation session 2026-12-07: the k(G) table is noisy,
+                                                                                 the red end is untested, the UDF output was not re-contrasted) -- a
+                                                                                 decision, not a result of the pre-registered rule.  Switching it on
+                                                                                 needs a new pre-registration (a smooth k(G), a colour-residual
+                                                                                 correction (C7), red-star truth, a UDF re-contrast)
 decisive_motion_gate      not applied: a Gaia proper motion or parallax at    applied (``decisive_motion_requires_reliable_astrometry``):
 (Stage 5)                 >= 10 sigma decides a STAR by itself                   the decisive-motion rule fires only where ``unreliable_astrometry``
                                                                                  is False (null does not pass).  Candidate 0 of PREREG 3.4 / ADDENDUM
@@ -93,6 +99,16 @@ rule (subclass)           S/N >= 5 and RUWE < 1.4 where a RUWE exists           
                                                                                  there.  42.3 % of the DR3 RUWE > 1.4, G <= 18 sources are such sources in
                                                                                  DR4.  NSS and crowded-field origins are not named (the NSS tag covers
                                                                                  the first); effect on the classification not measured
+close-companion tag       not applied: no tag for a source that                  ``CLOSE_COMPANION`` (``subclass.close_companion_here``, PREREG ADDENDUM 5k):
+(subclass)                Gaia solved with its close neighbours                  ``astrometry_origin`` = ``gaia_source_environment`` (SEAPipe, LITERATURE_G).
+                                                                                 A catalogue fact with no threshold, no RUWE condition and no separation:
+                                                                                 it says the source was processed together with close neighbours, not whether
+                                                                                 the neighbour is bound or a chance projection, nor whether this row is the
+                                                                                 primary or the secondary (not found in the documentation).  Chance
+                                                                                 projections are expected to be more frequent in dense fields (an expectation,
+                                                                                 not measured).  Stars only; DR3 rows never get it; the class is unchanged;
+                                                                                 for a star with no other sub-class evidence the tag becomes the fallback
+                                                                                 label (effect on the classification not measured)
 ========================  =====================================================  ==========================================================
 
 ``validation_failed`` (DR4: ``ruwe_binary``) lists constants whose independent validation was run and failed its pre-registered rule, the number kept as the rule says;

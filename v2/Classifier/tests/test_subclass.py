@@ -790,3 +790,57 @@ def test_a_dr4_source_whose_astrometry_is_a_non_single_star_solution_gets_the_ns
     # a star with no other sub-class evidence takes the tag as its attribute label, and the rule id decides the provenance
     r = sc.classify(dict(base, gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="nss_two_body_orbit"))
     assert r["subclass"] is not None and "Gaia DR4 non-single-star" in " ".join(t["label"] for t in r["tags"])
+
+
+def test_a_dr4_source_from_the_source_environment_module_gets_the_close_companion_tag():
+    """ADDENDUM 5k: a catalogue fact like NSS_BINARY -- DR4 rows only, ``astrometry_origin`` exactly ``gaia_source_environment``, no threshold, no RUWE condition, no class change.
+    The wording says what Gaia says (processed together with close neighbours) and not more (bound or chance projection is not decided; the row may be primary or secondary)."""
+    sc = _sc()
+    spec = importlib.util.spec_from_file_location("v2_provenance_test", ROOT / "provenance.py")
+    prov = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prov)
+    star = {"primary_class": "STAR", "gaia_dr3__bp_rp": 0.82, "gaia_dr3__teff_gspphot": 5770, "gaia_dr3__parallax": 10.0, "gaia_dr3__parallax_error": 0.05, "gaia_dr3__phot_g_mean_mag": 9.6}
+
+    def tags_of(row=star, **extra):
+        return {t["tag"]: t for t in sc.classify(dict(row, **extra))["tags"]}
+
+    env = dict(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="gaia_source_environment")
+    for origin in ("gaia_source_environment", " Gaia_Source_Environment "):  # whitespace and case do not matter, like for the NSS origins
+        t = tags_of(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin=origin)
+        tag = t["CLOSE_COMPANION"]
+        assert tag["rule"] == "GAIA_DR4_ENVIRONMENT" and tag["label"] == sc.CLOSE_COMPANION_LABEL and "gaia_source_environment" in tag["basis"]
+    # the wording: neutral about bound pair versus chance projection, and never the word "binary" (app/qt_icons.kind_of draws the binary glyph for it)
+    assert "binary" not in sc.CLOSE_COMPANION_LABEL.lower() and "binary" not in tags_of(**env)["CLOSE_COMPANION"]["basis"].lower()
+    basis = tags_of(**env)["CLOSE_COMPANION"]["basis"]
+    assert "bound companion or a chance projection" in basis and "catalogue lookup, no threshold" in basis
+    assert prov.of_rule("GAIA_DR4_ENVIRONMENT") == "EXTERNAL_CLASSIFIER"  # the GAIA_DR4_ prefix; the other rules keep theirs
+    assert prov.of_rule("GAIA_DR4_NSS") == "EXTERNAL_CLASSIFIER" and prov.of_rule("GAIA_RUWE") == "INFERRED"
+    # every other origin, an empty value and a missing value: no tag; an origin that merely contains the word or starts like it is not the environment origin
+    for origin in ("all_source_astrometry", "crowded_field_source", "nss_two_body_orbit", "nss_acceleration_astro", "", None, "environment", "gaia_source_environment_x", "x_gaia_source_environment"):
+        assert "CLOSE_COMPANION" not in tags_of(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin=origin)
+    # the DR3 path: no release column (= DR3), an explicit DR3, or a stray origin column on a DR3 row never tag; DR3 star rows keep the tag list they had
+    assert tags_of() == {}
+    assert "CLOSE_COMPANION" not in tags_of(gaia_dr3__astrometry_origin="gaia_source_environment")
+    assert "CLOSE_COMPANION" not in tags_of(gaia_dr3__gaia_release="DR3", gaia_dr3__astrometry_origin="gaia_source_environment")
+    assert sc.CLOSE_COMPANION_ORIGINS_BY_RELEASE == {"DR3": (), "DR4": ("gaia_source_environment",)} == sc.RUWE_REQUIRED_ORIGINS_BY_RELEASE  # one origin literal, pinned for both uses
+    # no RUWE condition: the origin has no RUWE by the documentation, and a finite one (a data anomaly) neither adds nor removes the tag; the RUWE tag keeps its own rule
+    both = tags_of(**env, gaia_dr3__ruwe=2.0)
+    assert {"CLOSE_COMPANION", "ASTROMETRIC_BINARY"} <= set(both) and both["ASTROMETRIC_BINARY"]["rule"] == "GAIA_RUWE"
+    assert "ASTROMETRIC_BINARY" not in tags_of(**env) and "NSS_BINARY" not in tags_of(**env)  # this origin is neither of the other two marks
+    # order of the list: after the population tag, before NEARBY and HIGH_PM (a star with a Babusiaux window, a parallax above 10 mas and a proper motion above 150 mas/yr)
+    fast = dict(star, gaia_dr3__parallax=12.0, gaia_dr3__pmra=200.0, gaia_dr3__pmdec=150.0, **env)
+    assert [t["tag"] for t in sc.classify(fast)["tags"]] == ["THICK_DISC", "CLOSE_COMPANION", "NEARBY", "HIGH_PM"]
+    # no class change: a star with sub-class evidence keeps it (this tag is never the label then); the coarse class is not an output of this module at all
+    plain, tagged = sc.classify(dict(star)), sc.classify(dict(star, **env))
+    assert {k: tagged[k] for k in ("code", "subclass", "status", "rule")} == {k: plain[k] for k in ("code", "subclass", "status", "rule")}
+    # a star with no other sub-class evidence: the first tag becomes the attribute label (the existing behaviour of ``classify``), here this one -- documented, not hidden
+    bare = sc.classify({"primary_class": "STAR"})
+    assert bare["subclass"] is None and bare["status"] == "NO_SPECTRAL_INFORMATION"
+    labelled = sc.classify({"primary_class": "STAR", **env})
+    assert labelled["subclass"] == "Close companion source (resolved by Gaia DR4 source-environment analysis)" and labelled["code"] == "STAR:?"
+    assert labelled["status"] == "CLASSIFIED" and labelled["rule"] == "GAIA_DR4_ENVIRONMENT"
+    # tags are a star-only mechanism: a QSO or galaxy row of the same origin, and a white dwarf, get none
+    for coarse in ("QSO", "GALAXY"):
+        assert "CLOSE_COMPANION" not in {t["tag"] for t in sc.classify({"primary_class": coarse, **env})["tags"]}
+    wd = {"primary_class": "STAR", "physical_class": "WD", "gaia_dr3__bp_rp": 0.0, **env}
+    assert sc.classify(wd)["code"] == "STAR:WD" and sc.classify(wd)["tags"] == []

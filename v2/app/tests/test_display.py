@@ -943,3 +943,39 @@ def test_the_object_tab_follows_a_change_of_the_colour_mode_for_the_selected_obj
     w.close()
     w.deleteLater()
     app.processEvents()
+
+
+def test_close_companion_tag_leaves_the_glyph_as_it_was(tmp_path):
+    """ADDENDUM 5k: ``qt_icons.kind_of`` draws the binary glyph when the word "binary" is in the sub-class tag text.  The CLOSE_COMPANION label says nothing about a bound pair (Gaia's
+    source-environment analysis does not decide bound pair versus chance projection), so a star with that tag must draw exactly as the same star without it, while the NSS tag
+    (whose label says binary) does change the glyph -- the contrast shows this test can fail."""
+    _qapp()
+    import importlib.util
+
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QColor, QImage, QPainter
+
+    import qt_icons
+
+    spec = importlib.util.spec_from_file_location("v2_subclass_for_app_test", Path(__file__).resolve().parents[2] / "Classifier" / "subclass.py")
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    star = {"primary_class": "STAR", "gaia_dr3__bp_rp": 0.82, "gaia_dr3__teff_gspphot": 5770, "gaia_dr3__parallax": 10.0, "gaia_dr3__parallax_error": 0.05, "gaia_dr3__phot_g_mean_mag": 9.6}
+
+    def glyph(**extra):
+        r = sc.classify(dict(star, **extra))
+        row = {"primary_class": "STAR", "subclass_code": r["code"], "subclass_tags": "; ".join(t["label"] for t in r["tags"]) or None}  # what the pipeline writes (``subclass_tags``)
+        kind = qt_icons.kind_of(row)
+        img = QImage(40, 40, QImage.Format_ARGB32)
+        img.fill(QColor("white"))
+        p = QPainter(img)
+        qt_icons.draw(p, kind, QPointF(20, 20), 9.0)
+        p.end()
+        return row["subclass_tags"], kind, img.bits().tobytes()
+
+    plain_tags, plain_kind, plain_px = glyph()
+    env_tags, env_kind, env_px = glyph(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="gaia_source_environment")
+    assert plain_tags is None and env_tags == sc.CLOSE_COMPANION_LABEL
+    assert env_kind == plain_kind and not env_kind["binary"] and env_px == plain_px  # same kind dict, same pixels
+    nss_tags, nss_kind, nss_px = glyph(gaia_dr3__gaia_release="DR4", gaia_dr3__astrometry_origin="nss_two_body_orbit")
+    assert nss_kind["binary"] and nss_px != plain_px  # the binary mark does draw something else

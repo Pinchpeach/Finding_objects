@@ -734,6 +734,27 @@ RUWE_BINARY_BY_RELEASE = {"DR3": 1.4, "DR4": 1.158488}
 # (results_criteria_values_2026-12-07/README.md 12.6: 42.3 % of the DR3 RUWE > 1.4, G <= 18 sources become DR4 sources without a RUWE), so the RUWE test cannot see a companion there and S/N >= 5 alone
 # is not enough.  A test pins this copy to ``gaia_assumptions.parallax_needs_ruwe_origins``; DR3 rows have no such column and are not touched.
 RUWE_REQUIRED_ORIGINS_BY_RELEASE = {"DR3": (), "DR4": ("gaia_source_environment",)}
+# DR4 sub-tag CLOSE_COMPANION (PREREG_DR4_CRITERIA ADDENDUM 5k; evaluation session 2026-12-07 10:44Z).  A catalogue fact like NSS_BINARY: no threshold, the class is not changed.
+# Evidence (v2/LITERATURE_G_SEAPIPE_2026-12-07.md, research session, branch ccr-11b302f6-pzbklm commit fe9f4dd; ✔ the quotes are that document's, read by the work session through git, the
+# ESA pages themselves were not opened by it):
+#  - SEAPipe exists "to find the undetected bound or chance projection companions of the Gaia sources" and, where one is found, "to disentangle its measurements from those of the on-board
+#    detected primary source": whether the neighbour is a bound companion or a chance projection is NOT part of what the module decides (so neither is the tag's claim);
+#  - ``astrometry_origin = gaia_source_environment`` is "single-star astrometric solutions from the source environment analysis module (SEAPipe)";
+#  - ``ruwe`` is null for these sources, so ASTROMETRIC_BINARY cannot see them (the same gap NSS_BINARY covers for the NSS origins);
+#  - ✗ not found: a separation or magnitude-difference condition, and whether a gaia_source row of this origin is the primary or the secondary of the pair -- the tag therefore says "this
+#    row's astrometry came from the module that handles close neighbours", not "this row is the companion".
+# ✗ expectation, not measured: in dense star fields a larger share of the neighbours are chance projections (more stars per area within the same radius).
+# DR3 rows have no such column and are not touched (release gate as for NSS_BINARY).  The label must not contain the word "binary": ``app/qt_icons.kind_of`` draws the binary glyph for
+# any sub-class tag text containing it (a test in app/tests pins that).  The origin literal is the same as in RUWE_REQUIRED_ORIGINS_BY_RELEASE and in fix_dr4_reports.ENV (tests pin both).
+CLOSE_COMPANION_ORIGINS_BY_RELEASE = {"DR3": (), "DR4": ("gaia_source_environment",)}
+CLOSE_COMPANION_LABEL = "close companion source (resolved by Gaia DR4 source-environment analysis)"
+
+
+def _origin_in(row, table):
+    """True where this row's release (no column: DR3) lists its ``astrometry_origin`` in ``table`` ({release: origins}); an unknown release lists nothing, no ``astrometry_origin`` column means False."""
+    rel = str(_text(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper()
+    origin = _text(row, "gaia_dr3__astrometry_origin", "astrometry_origin")
+    return origin is not None and origin.lower() in table.get(rel, ())  # ``_text`` strips and returns None for an empty or null value
 
 
 def ruwe_binary_for(row):
@@ -747,9 +768,12 @@ def ruwe_binary_for(row):
 def ruwe_required_here(row):
     """True where this row's Gaia astrometry comes from an origin whose parallax needs a RUWE to count as good (DR4 environment origin; the table above) -- the row's release is
     read like ``ruwe_binary_for`` does, and no ``astrometry_origin`` column means False."""
-    rel = str(_text(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper()
-    origin = _text(row, "gaia_dr3__astrometry_origin", "astrometry_origin")
-    return origin is not None and origin.lower() in RUWE_REQUIRED_ORIGINS_BY_RELEASE.get(rel, ())  # ``_text`` strips and returns None for an empty or null value
+    return _origin_in(row, RUWE_REQUIRED_ORIGINS_BY_RELEASE)
+
+
+def close_companion_here(row):
+    """True where this row is a DR4 row whose astrometry comes from the source-environment (SEAPipe) module: the CLOSE_COMPANION tag (``star_tags``)."""
+    return _origin_in(row, CLOSE_COMPANION_ORIGINS_BY_RELEASE)
 
 
 def star_tags(row):
@@ -795,6 +819,17 @@ def star_tags(row):
                 "binary (Gaia DR4 non-single-star solution)",
                 "GAIA_DR4_NSS",
                 f"gaia_source.astrometry_origin = {str(origin).strip()}: the astrometry comes from Gaia DR4's own non-single-star solution (catalogue lookup, no threshold)",
+            )
+        )
+    # Gaia DR4 source-environment origin (ADDENDUM 5k; see CLOSE_COMPANION_* above): after NSS_BINARY (one row has one origin, so the two never stand together), before NEARBY.
+    if close_companion_here(row):
+        tags.append(
+            _tag(
+                "CLOSE_COMPANION",
+                CLOSE_COMPANION_LABEL,
+                "GAIA_DR4_ENVIRONMENT",
+                "gaia_source.astrometry_origin = gaia_source_environment: Gaia DR4 processed this source together with its close neighbours; it does not say whether the neighbour is "
+                "a bound companion or a chance projection, and in dense star fields a larger share are chance projections (catalogue lookup, no threshold)",
             )
         )
     # No tag from the Gaia DSC "binary" class (removed 2.17.0): its purity
