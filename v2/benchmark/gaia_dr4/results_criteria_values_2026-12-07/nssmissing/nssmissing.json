@@ -1,0 +1,307 @@
+{
+  "definitions": "ADDENDUM 5m definition 1 (ADDENDUM 3 N1 (i)(ii)(iii)); report only",
+  "nss_origins": [
+    "nss_acceleration_astro",
+    "nss_two_body_orbit"
+  ],
+  "d1": {
+    "split_info": {
+      "n_train": 5305,
+      "n_train_without_evaluation_cones": 5305,
+      "n_d1": 8938,
+      "truth_quality_column": false,
+      "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+    },
+    "all": {
+      "n_rows": 8938,
+      "by_origin": {
+        "nss_acceleration_astro": {
+          "n": 12,
+          "missing_parallax": 12,
+          "missing_pmra": 12,
+          "missing_pmdec": 12,
+          "missing_any": 12,
+          "missing_all": 12
+        },
+        "nss_two_body_orbit": {
+          "n": 13,
+          "missing_parallax": 0,
+          "missing_pmra": 0,
+          "missing_pmdec": 0,
+          "missing_any": 0,
+          "missing_all": 0
+        }
+      },
+      "total": {
+        "n": 25,
+        "missing_parallax": 12,
+        "missing_pmra": 12,
+        "missing_pmdec": 12,
+        "missing_any": 12,
+        "missing_all": 12
+      },
+      "other_nss_prefix": {},
+      "checked_against_nss_missing_counts": {
+        "n_nss": 25,
+        "n_nss_missing": 12
+      }
+    },
+    "train": {
+      "n_rows": 5305,
+      "by_origin": {
+        "nss_acceleration_astro": {
+          "n": 5,
+          "missing_parallax": 5,
+          "missing_pmra": 5,
+          "missing_pmdec": 5,
+          "missing_any": 5,
+          "missing_all": 5
+        },
+        "nss_two_body_orbit": {
+          "n": 10,
+          "missing_parallax": 0,
+          "missing_pmra": 0,
+          "missing_pmdec": 0,
+          "missing_any": 0,
+          "missing_all": 0
+        }
+      },
+      "total": {
+        "n": 15,
+        "missing_parallax": 5,
+        "missing_pmra": 5,
+        "missing_pmdec": 5,
+        "missing_any": 5,
+        "missing_all": 5
+      },
+      "other_nss_prefix": {},
+      "checked_against_nss_missing_counts": {
+        "n_nss": 15,
+        "n_nss_missing": 5
+      }
+    },
+    "truth_class": {
+      "all": {
+        "STAR": 25
+      },
+      "train": {
+        "STAR": 15
+      }
+    }
+  },
+  "d2": {
+    "n_cones": 72,
+    "dropped": {},
+    "n_rows": 381150,
+    "base_rows_unchecked": [],
+    "by_origin": {
+      "nss_acceleration_astro": {
+        "n": 403,
+        "missing_parallax": 403,
+        "missing_pmra": 403,
+        "missing_pmdec": 403,
+        "missing_any": 403,
+        "missing_all": 403
+      },
+      "nss_two_body_orbit": {
+        "n": 590,
+        "missing_parallax": 79,
+        "missing_pmra": 79,
+        "missing_pmdec": 79,
+        "missing_any": 79,
+        "missing_all": 79
+      }
+    },
+    "total": {
+      "n": 993,
+      "missing_parallax": 482,
+      "missing_pmra": 482,
+      "missing_pmdec": 482,
+      "missing_any": 482,
+      "missing_all": 482
+    },
+    "other_nss_prefix": {
+      "nss_multiple_orbits": 1
+    },
+    "checked_against_nss_missing_counts": {
+      "n_nss": 993,
+      "n_nss_missing": 482
+    }
+  },
+  "d3": {
+    "n_cones": 200,
+    "dropped": {},
+    "n_rows": 1398523,
+    "base_rows_unchecked": [],
+    "by_origin": {
+      "nss_acceleration_astro": {
+        "n": 1089,
+        "missing_parallax": 1089,
+        "missing_pmra": 1089,
+        "missing_pmdec": 1089,
+        "missing_any": 1089,
+        "missing_all": 1089
+      },
+      "nss_two_body_orbit": {
+        "n": 1448,
+        "missing_parallax": 194,
+        "missing_pmra": 194,
+        "missing_pmdec": 194,
+        "missing_any": 194,
+        "missing_all": 194
+      }
+    },
+    "total": {
+      "n": 2537,
+      "missing_parallax": 1283,
+      "missing_pmra": 1283,
+      "missing_pmdec": 1283,
+      "missing_any": 1283,
+      "missing_all": 1283
+    },
+    "other_nss_prefix": {
+      "nss_multiple_orbits": 9,
+      "nss_vim_fl": 3
+    },
+    "checked_against_nss_missing_counts": {
+      "n_nss": 2537,
+      "n_nss_missing": 1283
+    }
+  },
+  "code": {
+    "dirs": [
+      "Preprocess",
+      "Classifier",
+      "app"
+    ],
+    "patterns": {
+      "P1": "isfinite\\(.*(parallax|pmra|pmdec)",
+      "P2": "(parallax|pmra|pmdec).*isfinite\\(",
+      "P3": "(isna|notna|isnull|notnull)\\(.*(parallax|pmra|pmdec)",
+      "P4": "(parallax|pmra|pmdec).*\\.(isna|notna|isnull|notnull)\\(",
+      "P5": "_good_parallax",
+      "P6": "full_solution",
+      "P7": "_decisive_motion"
+    },
+    "patterns_sha256": "286c4315141d3ec4dc3b9fbcbd853340b51227c602bbf23f54cb1cd644e110e2",
+    "n_files": 90,
+    "n_lines": 21872,
+    "n_lines_matched": 13,
+    "lines_per_pattern": {
+      "P1": 2,
+      "P2": 0,
+      "P3": 0,
+      "P4": 3,
+      "P5": 5,
+      "P6": 2,
+      "P7": 2
+    },
+    "hits": [
+      {
+        "file": "Classifier/evaluate_star_diverse.py",
+        "line": 114,
+        "patterns": [
+          "P4"
+        ],
+        "text": "    usable = (all_x.parallax_over_error > 1) & all_x.absolute_g.notna() & all_x.bp_rp.notna()"
+      },
+      {
+        "file": "Classifier/subclass.py",
+        "line": 733,
+        "patterns": [
+          "P5"
+        ],
+        "text": "# DR4 (evaluation session 2026-12-07): an ``astrometry_origin`` in this tuple with no RUWE does not give a \"good\" parallax (``_good_parallax``).  Environment-origin solutions mostly carry no RUWE"
+      },
+      {
+        "file": "Classifier/subclass.py",
+        "line": 1086,
+        "patterns": [
+          "P5"
+        ],
+        "text": "def _good_parallax(row):"
+      },
+      {
+        "file": "Classifier/subclass.py",
+        "line": 1099,
+        "patterns": [
+          "P5"
+        ],
+        "text": "    plx = _good_parallax(row)"
+      },
+      {
+        "file": "Classifier/train_validate_star_wd.py",
+        "line": 116,
+        "patterns": [
+          "P4"
+        ],
+        "text": "    usable = (data.parallax_over_error > 1) & data.absolute_g.notna() & data.bp_rp.notna()"
+      },
+      {
+        "file": "Classifier/validate_star_wd_external.py",
+        "line": 97,
+        "patterns": [
+          "P4"
+        ],
+        "text": "    usable = (de.parallax_over_error > 1) & de.absolute_g.notna() & de.bp_rp.notna()"
+      },
+      {
+        "file": "Preprocess/05_likelihood_vectors.py",
+        "line": 383,
+        "patterns": [
+          "P7"
+        ],
+        "text": "def _decisive_motion(items):"
+      },
+      {
+        "file": "Preprocess/05_likelihood_vectors.py",
+        "line": 660,
+        "patterns": [
+          "P7"
+        ],
+        "text": "        rows.append((np.array([p[c] for c in CLASSES]), used, conflict and \"STAR\" in strong, conflict, in_host, bool(motion_gate[i]) and _decisive_motion(items)))"
+      },
+      {
+        "file": "Preprocess/gaia_assumptions.py",
+        "line": 96,
+        "patterns": [
+          "P5"
+        ],
+        "text": "good-parallax origin      not applied: ``subclass._good_parallax`` needs        an environment-origin solution (``astrometry_origin`` ="
+      },
+      {
+        "file": "Preprocess/gaia_assumptions.py",
+        "line": 168,
+        "patterns": [
+          "P5"
+        ],
+        "text": "    # DR4: ``astrometry_origin`` values whose parallax is not called good (Classifier.subclass._good_parallax) while the row has no RUWE: the RUWE flag cannot see such a solution, so"
+      },
+      {
+        "file": "Preprocess/gaia_assumptions.py",
+        "line": 184,
+        "patterns": [
+          "P1"
+        ],
+        "text": "        shift = np.where(np.isfinite(b), -b, self.parallax_offset_mas)"
+      },
+      {
+        "file": "Preprocess/sparse_priors.py",
+        "line": 79,
+        "patterns": [
+          "P1",
+          "P6"
+        ],
+        "text": "    full_solution = np.isfinite(_col(df, \"gaia_dr3__parallax\"))"
+      },
+      {
+        "file": "Preprocess/sparse_priors.py",
+        "line": 82,
+        "patterns": [
+          "P6"
+        ],
+        "text": "    return in_gaia & (full_solution | crowded)"
+      }
+    ]
+  }
+}

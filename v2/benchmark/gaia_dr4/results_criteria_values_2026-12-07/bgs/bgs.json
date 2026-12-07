@@ -1,0 +1,129 @@
+{
+  "definitions": "ADDENDUM 5m definition 2 (section 3.7 first item): delta_G = median(G(DR4) - G(DR3)) of the matched objects with G(DR3) - r_raw in [0.3, 0.9]",
+  "split_info": {
+    "n_train": 5305,
+    "n_train_without_evaluation_cones": 5305,
+    "n_d1": 8938,
+    "truth_quality_column": false,
+    "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction",
+    "n_rows_train": 5305,
+    "n_both_releases": 5206,
+    "n_same_source_id": 4773,
+    "n_different_source_id": 433,
+    "n_without_dr3_row_or_id": 99
+  },
+  "window": [
+    0.3,
+    0.9
+  ],
+  "min_shift": 0.005,
+  "min_matched": 30,
+  "boot": 2000,
+  "seed": 20261206,
+  "ls_rows": 9946,
+  "ls_type_column": true,
+  "classes": {
+    "GALAXY": {
+      "n_d1_train": 1368,
+      "n_both_releases": 1279,
+      "n_same_source_id": 902,
+      "n_with_ls_row": 902,
+      "all_types": {
+        "n_matched": 902,
+        "n_flux_r_positive": 844,
+        "n_in_window": 4,
+        "n_in_window_dr4_g": 3,
+        "judged": true,
+        "main": {
+          "n": 4,
+          "delta_G": 0.015534000000000603,
+          "ci_lo": -0.1893899999999995,
+          "ci_hi": 0.15937399999999968,
+          "shift": 0.0,
+          "rule": "keep 0.6"
+        },
+        "by_dr4_g": {
+          "n": 3,
+          "delta_G": 0.023709000000000202,
+          "ci_lo": 0.007359000000001004,
+          "ci_hi": 0.15937399999999968,
+          "shift": 0.023709000000000202,
+          "rule": "interval excludes 0 and |delta_G| >= 0.005: the threshold moves by delta_G"
+        }
+      },
+      "ls_types_rex_exp_dev_ser": {
+        "n_matched": 838,
+        "n_flux_r_positive": 838,
+        "n_in_window": 2,
+        "n_in_window_dr4_g": 1,
+        "judged": true,
+        "main": {
+          "n": 2,
+          "delta_G": -0.09101549999999925,
+          "ci_lo": -0.1893899999999995,
+          "ci_hi": 0.007359000000001004,
+          "shift": 0.0,
+          "rule": "keep 0.6"
+        },
+        "by_dr4_g": {
+          "n": 1,
+          "delta_G": 0.007359000000001004,
+          "ci_lo": 0.007359000000001004,
+          "ci_hi": 0.007359000000001004,
+          "shift": 0.007359000000001004,
+          "rule": "interval excludes 0 and |delta_G| >= 0.005: the threshold moves by delta_G"
+        }
+      }
+    },
+    "STAR": {
+      "n_d1_train": 1978,
+      "n_both_releases": 1974,
+      "n_same_source_id": 1947,
+      "n_with_ls_row": 1923,
+      "all_types": {
+        "n_matched": 1947,
+        "n_flux_r_positive": 1919,
+        "n_in_window": 8,
+        "n_in_window_dr4_g": 8,
+        "judged": true,
+        "main": {
+          "n": 8,
+          "delta_G": 0.028244500000001338,
+          "ci_lo": 0.013345999999998526,
+          "ci_hi": 0.03621400000000108,
+          "shift": 0.028244500000001338,
+          "rule": "interval excludes 0 and |delta_G| >= 0.005: the threshold moves by delta_G"
+        },
+        "by_dr4_g": {
+          "n": 8,
+          "delta_G": 0.028244500000001338,
+          "ci_lo": 0.013345999999998526,
+          "ci_hi": 0.03621400000000108,
+          "shift": 0.028244500000001338,
+          "rule": "interval excludes 0 and |delta_G| >= 0.005: the threshold moves by delta_G"
+        }
+      },
+      "ls_types_rex_exp_dev_ser": {
+        "n_matched": 14,
+        "n_flux_r_positive": 14,
+        "n_in_window": 6,
+        "n_in_window_dr4_g": 6,
+        "judged": false,
+        "note": "n<30: counts only"
+      }
+    }
+  },
+  "predictions": {
+    "P-5m-1_galaxy_delta_G_is_no_candidate_for_a_threshold_shift": {
+      "galaxy_main": {
+        "n": 4,
+        "delta_G": 0.015534000000000603,
+        "ci_lo": -0.1893899999999995,
+        "ci_hi": 0.15937399999999968,
+        "shift": 0.0,
+        "rule": "keep 0.6"
+      },
+      "right": true
+    }
+  }
+}
