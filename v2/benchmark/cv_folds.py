@@ -1,8 +1,14 @@
 """The cross-validation folds of the benchmark train split: ONE definition (A3, evaluation-session decision 2026-12-06/07).
 
-Two users must cut the same folds, so there is exactly one function: the out-of-fold labels of the published-quasar-list measurement (M2,
-``lowlat_qso/PLAN_M2_PUBLISHED_QSO_LISTS_2026-12-06.md`` section 5, revision 2) and the 5-fold cross-validation of DR4 PREREG section 3.6.  A fold that
-differs between them would make the two results impossible to compare, so neither reimplements it.
+Two users cut folds with the same recipe, so there is exactly one function: the out-of-fold labels of the published-quasar-list measurement (M2,
+``lowlat_qso/PLAN_M2_PUBLISHED_QSO_LISTS_2026-12-06.md`` section 5, revision 2) and the 5-fold cross-validation of DR4 PREREG section 3.6.  Neither
+reimplements it, so a difference between their folds cannot come from the recipe.
+
+What is shared is the function, the seed and the rule.  The FOLDS are the same only when the train set they are cut on is the same set, and here it is not:
+M2 cuts them on the train split of ``sdss_sky/manifest.csv`` (5,848 ids, ``folds_digest`` abc89ba4...), section 3.6 on the train split of the coarse benchmark
+manifest that ``validate_catalog_truth.py`` rebuilds from ``truth_data/ground_truth.csv`` (5,951 ids, ``folds_digest`` 954eeb5d...).  The two manifests have no
+``benchmark_id`` in common (checked at commit abcea77: 0 ids shared, in train and in all rows), so the two sets of folds are different folds made from one recipe and are
+not matched object by object.  The full digests are in ``gaia_dr4/results_criteria_values_2026-12-07/README.md`` section 16.10 and in the M2 plan section 8.
 
     folds = assign_folds(ids, classes)            # K = 5, seed 20261206 (PREREG section 3.6: "K = 5, fixed seed 20261206")
 
