@@ -98,7 +98,7 @@ def test_the_sensitivity_row_is_report_only_and_says_whether_the_interval_holds_
     assert nan["ci_contains_1"] is False and nan["report_only"] is True
 
 
-def _density_inputs(tmp_path, monkeypatch, dups=None, dups3=None):
+def _density_inputs(tmp_path, monkeypatch, dups=None, dups3=None, state="merged"):
     """A synthetic D3 pair folder where rho = number of rows (``local_density_s2`` is replaced), so that every ratio is set by hand: ratio = rows4 / rows3.
     Sources sit 3.6 arcsec apart along RA (no close pair); ``dups`` / ``dups3`` map a region to the base rows that get a partner 50 mas away (a larger ``source_id``) in the DR4 / DR3 table, so the
     number of pairs and S2 without them (rows - pairs) are set by hand too."""
@@ -137,7 +137,10 @@ def _density_inputs(tmp_path, monkeypatch, dups=None, dups3=None):
     out = tmp_path / "out"
     out.mkdir()
     import argparse
-    return argparse.Namespace(d3=pair, regions=tmp_path / "regions.csv", stored=tmp_path / "stored.csv", out=out), out
+    args = argparse.Namespace(d3=pair, regions=tmp_path / "regions.csv", stored=tmp_path / "stored.csv", out=out)
+    if state:  # ADDENDUM 5e supplement 4: density needs the state of the cones (as the real d3 store has it); state=None leaves it out for the test of that stop
+        _density_state(args, split_in_chunks=(state == "chunks"))
+    return args, out
 
 
 def test_density_command_keeps_the_decision_and_adds_the_report_only_rows_and_the_gc_quantiles(tmp_path, monkeypatch):
@@ -272,8 +275,7 @@ def _rewrite_state(args, name, edit):
 
 
 def test_density_counts_the_base_rows_it_checked_and_lists_the_cones_whose_state_has_no_row_count(tmp_path, monkeypatch):
-    args, out = _density_inputs(tmp_path, monkeypatch)
-    _density_state(args, split_in_chunks=True)  # the per-chunk files of the workflow, not one merged file
+    args, out = _density_inputs(tmp_path, monkeypatch, state="chunks")  # the per-chunk files of the workflow, not one merged file
     plain = F.cmd_density(args)
     b = plain["base_rows_5d"]
     assert b["state_files"] == ["d3-00.collection_state.json", "d3-01.collection_state.json"]
@@ -292,7 +294,6 @@ def test_density_counts_the_base_rows_it_checked_and_lists_the_cones_whose_state
 
 def test_density_stops_on_any_base_row_mismatch_listing_all_of_them_and_computes_nothing_for_a_damaged_cone(tmp_path, monkeypatch):
     args, out = _density_inputs(tmp_path, monkeypatch)
-    _density_state(args)
     _shorten(args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv")             # one DR4 row lost
     _shorten(args.d3 / "gc_a" / "dr3" / "gaia_dr3_ra1.csv", drop=-1)     # one DR3 row too many
     seen = []
@@ -305,13 +306,16 @@ def test_density_stops_on_any_base_row_mismatch_listing_all_of_them_and_computes
     assert 190 not in seen and 195 not in seen and 191 in seen            # no S2 on a damaged cone (RA 190 = des_1, 195 = gc_a); the others were read as usual
 
 
-def test_density_without_any_state_file_says_nothing_was_compared(tmp_path, monkeypatch):
-    args, out = _density_inputs(tmp_path, monkeypatch)
-    b = F.cmd_density(args)["base_rows_5d"]
-    assert b["state_files"] == [] and b["base_rows_checked"] == {"DR3": 0, "DR4": 0}
-    assert len(b["base_rows_unchecked"]["DR3"]) == 12 and len(b["base_rows_unchecked"]["DR4"]) == 12 and "gc_nofile" not in b["base_rows_unchecked"]["DR4"]
-    _shorten(args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv")
-    F.cmd_density(args)                                                    # without a state there is no row count to disagree with: the run goes on, and the output above says why it was not checked
+def test_density_without_any_state_file_stops_before_reading_anything(tmp_path, monkeypatch):
+    """ADDENDUM 5e supplement 4 (evaluation session 00:05Z): d3 carries the C11 decision and its store has the per-chunk state files, so no state file at all is a wrong input, not something to pass quietly."""
+    args, out = _density_inputs(tmp_path, monkeypatch, state=None)
+    seen = []
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: seen.append(1) or float(len(ra)))
+    with pytest.raises(SystemExit, match="collection_state.json"):
+        F.cmd_density(args)
+    assert seen == [] and not (out / "density_regions.csv").exists()      # nothing was read or computed
+    _density_state(args)                                                    # the same folder with its state runs
+    assert F.cmd_density(args)["base_rows_5d"]["base_rows_checked"] == {"DR3": 12, "DR4": 12}
 
 
 # --- 3.2 ---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -776,14 +780,23 @@ def test_sigma_command_reports_the_pairs_of_each_split_and_leaves_the_decision_a
     _d2_tree(tmp_path)
     before = _sigma(tmp_path)
     assert before["n4_pairs_in_3_2"]["report_only"] is True and before["n4_pairs_in_3_2"]["A"]["n_pairs"] == 0 and before["n4_pairs_in_3_2"]["B"]["n_members"] == 0
-    f = _base_file(tmp_path, "a1", "dr4")                   # the same row count: row 1 moves to 50 mas from row 0 (a larger source_id), so the pair is made and nothing is added
-    df = pd.read_csv(f)
-    df.loc[1, ["ra", "dec"]] = [df.loc[0, "ra"] + 0.05 / 3600.0, df.loc[0, "dec"]]
-    df.loc[[0, 1], "ruwe"] = 1.0
-    df.to_csv(f, index=False)
+    def make_pair(cone):                                    # the same row count: row 1 moves to 50 mas from row 0 (a larger source_id), so the pair is made and nothing is added
+        f = _base_file(tmp_path, cone, "dr4")
+        df = pd.read_csv(f)
+        df.loc[1, ["ra", "dec"]] = [df.loc[0, "ra"] + 0.05 / 3600.0, df.loc[0, "dec"]]
+        df.loc[[0, 1], "ruwe"] = 1.0
+        df.to_csv(f, index=False)
+    make_pair("a1")
     r = _sigma(tmp_path)["n4_pairs_in_3_2"]
     assert (r["A"]["n_cones"], r["A"]["n_pairs"], r["A"]["n_members"], r["A"]["n_members_pass_other_cuts"], r["A"]["n_regained"]) == (12, 1, 2, 2, 1)
     assert r["B"]["n_pairs"] == 0 and r["B"]["n_regained"] == 0
+    assert r["primary_figure"] == "n_regained" and r["auxiliary_figures"] == ["n_members_pass_other_cuts"]      # evaluation session 00:05Z: (b) is the figure of the pre-registered sentence
+    assert r["A_plus_B"]["n_regained"] == 1 and r["A_plus_B"]["n_members_pass_other_cuts"] == 2 and r["A_plus_B"]["n_pairs"] == 1 and "sigma" in r["note"]
+    make_pair("b3")                                         # a pair in a B cone too: the totals are the sum of the two splits, and B has its own row
+    r = _sigma(tmp_path)["n4_pairs_in_3_2"]
+    assert (r["B"]["n_pairs"], r["B"]["n_regained"], r["B"]["n_members_pass_other_cuts"]) == (1, 1, 2) and [x["name"] for x in r["B"]["by_cone"] if x["n_pairs"]] == ["b3"]
+    assert (r["A_plus_B"]["n_pairs"], r["A_plus_B"]["n_regained"], r["A_plus_B"]["n_members_pass_other_cuts"]) == (2, 2, 4)
+    assert r["A_plus_B"]["n_sample"] == r["A"]["n_sample"] + r["B"]["n_sample"]
     assert [x["name"] for x in r["A"]["by_cone"] if x["n_pairs"]] == ["a1"]
     frames, _ = F.DG.read_scatter_sample(tmp_path, [f"a{i}" for i in range(12)])
     assert r["A"]["n_sample"] == sum(len(F.DG.scatter_sample([x])) for x in frames)

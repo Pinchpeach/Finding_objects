@@ -9,7 +9,7 @@
     python fix_dr4_values.py readings                              # the open readings R1-R15, printed for the evaluation session
 
 ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
-``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).  ``density`` compares the rows of the D3 DR3/DR4 base files with the state records too (5e supplement 3).
+``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).  ``density`` compares the rows of the D3 DR3/DR4 base files with the state records too (5e supplement 3); no state file at all stops it (supplement 4).
 
 ``bgs_shift``, ``bprp_map`` and ``nss_missing_counts`` (3.7 / ADDENDUM 3 N1, N3, N5) are pure functions with synthetic tests but have NO command yet (the N4 duplicate pairs are read by ``density``, ADDENDUM 5e supplement 2, and N4 (ii) by ``sigma``, supplement 3): the files they read
 (the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
@@ -805,6 +805,7 @@ def sigma_pair_members(df: pd.DataFrame) -> dict:
       * ``n_members_pass_other_cuts``: members of a pair that pass every other §3.2 cut (finite G and C*, RUWE not above 1.4, astrometry not from an NSS solution), i.e. the stars the pair keeps out;
       * ``n_regained``: the size of the sample when the larger-``source_id`` member of every pair is dropped BEFORE the isolation test, minus the sample size now (the smaller member of a pair
         stays and is isolated when nothing else is within 5 arcsec).  That is what a 'drop the duplicate, keep the star' treatment would add; the sample itself is not changed.
+    The PRIMARY figure of N4 (ii) is ``n_regained`` (evaluation session 00:05Z: it counts the stars lost to duplicates, which is what the pre-registered sentence asks); ``n_members_pass_other_cuts`` is auxiliary.
     ``n_sample`` is ``decide_dr4_gaia.scatter_sample`` of the table as it is (the one function that defines the sample); a column that is missing gives the counts as None and the reason, nothing is guessed."""
     miss = [c for c in N4_II_COLUMNS if c not in df.columns]
     if miss:
@@ -1001,10 +1002,12 @@ def _write(out: Path, name: str, obj) -> None:
 def cmd_density(a) -> dict:
     regions = pd.read_csv(a.regions)
     stored = pd.read_csv(a.stored)
-    # ADDENDUM 5e supplement 3 (evaluation session 23:53Z): the rows of every DR3 and DR4 base file as READ are compared with the ``rows`` of its state record, like ``sigma`` and ``ruwe`` do.  The check sits
-    # in the read loop (the frame is in memory anyway, no second pass over a 405,000-row file); a cone that fails it is not computed (no S2 on a damaged file) and the run stops after the loop with EVERY
-    # mismatch listed, before any statistic.  No state file: nothing is compared and the output says so (as ``ruwe``; ``density`` reads no extra, so a missing state is not by itself a reason to stop).
-    state = read_pair_state(a.d3, required=False)
+    # ADDENDUM 5e supplements 3 and 4 (evaluation session 23:53Z, 00:05Z): the rows of every DR3 and DR4 base file as READ are compared with the ``rows`` of its state record.  The check sits in the read
+    # loop (the frame is in memory anyway, no second pass over a 405,000-row file); a cone that fails it is not computed (no S2 on a damaged file) and the run stops after the loop with EVERY mismatch
+    # listed, before any statistic.  No state file at all stops the run before anything is read (d3 carries the decision of C11, and its storage has per-chunk state files): as ``sigma``, not as ``ruwe``.
+    if not pair_state_files(a.d3):
+        raise SystemExit(f"no collection_state.json or <chunk>.collection_state.json in {a.d3}: the DR3/DR4 base-file rows cannot be compared with the state (ADDENDUM 5e supplement 4), so density does not run")
+    state = read_pair_state(a.d3)
     bad, checked, unchecked = [], {"DR3": 0, "DR4": 0}, {"DR3": [], "DR4": []}
     rows = []
     for n in regions["name"]:
@@ -1031,7 +1034,7 @@ def cmd_density(a) -> dict:
     cal3 = set(stored.loc[stored["criterion3_field"].astype(str).str.lower() == "true", "name"])
     pops = density_population(t, t["b"], cal3)
     out = {"base_rows_5d": {"state_files": [f.name for f in pair_state_files(a.d3)], "base_rows_checked": checked, "base_rows_unchecked": unchecked,
-                            "note": "rows of each read DR3/DR4 base file vs the state record; no state file or no row count: listed as unchecked, never assumed fine (ADDENDUM 5e supplement 3)"},
+                            "note": "rows of each read DR3/DR4 base file vs the state record; a cone whose record has no row count is listed as unchecked, never assumed fine; no state file at all stops the run (ADDENDUM 5e supplements 3 and 4)"},
            "populations": {}}
     for key, m in pops.items():
         s = t[m & t["rho3"].notna() & t["rho4"].notna()]
@@ -1175,8 +1178,11 @@ def cmd_sigma(a) -> dict:
                                "base_rows_checked": {"DR4": len(info_a["used"]) + len(info_b["used"]) - len(unchecked["DR4"]), "DR3": len(info3["used"]) - len(unchecked["DR3"])}, "base_rows_unchecked": unchecked},
                  "cones_A": info_a, "cv": {"table": sel["table"], "chosen": sel["chosen"], "reason": sel["reason"]}}
     # ADDENDUM 3 N4 (ii) (wired by 5e supplement 3): the pair members the 5 arcsec isolation keeps out of the sample; report only, the sample and every rule below are as before
-    out["n4_pairs_in_3_2"] = {"report_only": True, "note": "pair members (< 120 mas) never pass the 5 arcsec isolation; counts only (ADDENDUM 5e supplement 3)",
-                              "A": sigma_pair_summary(info_a["used"], fa), "B": sigma_pair_summary(info_b["used"], fb)}
+    n4a, n4b = sigma_pair_summary(info_a["used"], fa), sigma_pair_summary(info_b["used"], fb)
+    out["n4_pairs_in_3_2"] = {"report_only": True, "primary_figure": "n_regained", "auxiliary_figures": ["n_members_pass_other_cuts"],
+                              "note": "primary figure (evaluation session 00:05Z): the stars the 3.2 sample would gain if the larger-source_id member of each pair < 120 mas were dropped before the 5 arcsec isolation (n_regained); "
+                                      "pair members never pass the isolation; counts only, no sigma is recomputed (ADDENDUM 5e supplements 3 and 4)",
+                              "A": n4a, "B": n4b, "A_plus_B": {k: n4a[k] + n4b[k] for k in N4_II_COUNTS}}
     if sel["chosen"] is None:
         return out
     fit = fit_shape(DG.scatter_bins(pd.concat(list(cones.values()), ignore_index=True)), sel["chosen"])
