@@ -31,6 +31,12 @@ ADDENDUM 5l (2026-12-07; definition committed in 7eae75c BEFORE this code and be
 
     python fix_dr4_reports.py paramscheck --d1 matched_all_columns.csv.gz --out DIR   # the 5j proxy for the parameter count against the real astrometric_params of D1, per astrometry_origin cell
 
+ADDENDUM 5m (2026-12-07; definitions committed in 2385d0c BEFORE this code and before any of their values):
+
+    python fix_dr4_reports.py nssmissing  --d1 D1 --d2 D2 --d3 D3 [--code-root V2] --out DIR   # ADDENDUM 3 N1 (i)(ii)(iii)
+    python fix_dr4_reports.py bgs         --d1 D1 --d1-dr3 DR3 [--ls LS] --out DIR            # section 3.7 first item: delta_G of the BGS G - r window
+    python fix_dr4_reports.py bprpmap     --d1 D1 --d1-dr3 DR3 [--truth GT] --out DIR         # section 3.7 second item: BP-RP shift per spectral letter
+
 Item 10 (the (e1)(e2) additions to the 5-sigma flag exploration) is ``results_criteria_values_2026-12-07/door5/explore_door5_post_hoc.py``.
 """
 from __future__ import annotations
@@ -1849,11 +1855,281 @@ def cmd_paramscheck(a) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ADDENDUM 5m  (``nssmissing``, ``bgs``, ``bprpmap``): three report items that were registered long ago (ADDENDUM 3 N1, section 3.7 first and second item) and had no command.  The
+# definitions were committed in 2385d0c BEFORE this code and before any of their values.  The decisions of ``bgs`` and ``bprpmap`` are the already tested pure functions
+# ``F.bgs_shift`` and ``F.bprp_map``; the code below only reads the stored tables, matches the two releases by ``benchmark_id`` and ``source_id`` (reading R11) and counts.
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+NSS_ORIGINS = ("nss_acceleration_astro", "nss_two_body_orbit")  # the two values of the N1 identification query
+NSS_AXES = ("parallax", "pmra", "pmdec")
+NSS_CODE_DIRS = ("Preprocess", "Classifier", "app")  # under v2/; every *.py except below a folder named tests
+NSS_CODE_PATTERNS = (("P1", r"isfinite\(.*(parallax|pmra|pmdec)"), ("P2", r"(parallax|pmra|pmdec).*isfinite\("),
+                     ("P3", r"(isna|notna|isnull|notnull)\(.*(parallax|pmra|pmdec)"), ("P4", r"(parallax|pmra|pmdec).*\.(isna|notna|isnull|notnull)\("),
+                     ("P5", r"_good_parallax"), ("P6", r"full_solution"), ("P7", r"_decisive_motion"))
+BGS_TYPES = ("REX", "EXP", "DEV", "SER")  # the Legacy Surveys morphological types ``bgs_galaxy.galaxy_test`` is applied to
+BGS_MIN_MATCHED = 30  # a cell with fewer matched objects is counted, never judged
+BPRP_G_BANDS = FILL_G_BINS  # the repository's G bands of the 5g supplement (item 5); with the 'G none' label they are the seven bands of 5m definition 3
+P8_RANGE = (0.02, 0.05)  # section 4, P8: the pooled shift median of the letters
+
+
+def read_exact_ids(path: Path, usecols=None) -> pd.DataFrame:
+    """A stored table with ``source_id`` read as TEXT: a 19-digit id is not exact in a float, and two different ids must never compare equal because a missing value turned the column into floats."""
+    cols = None if usecols is None else set(usecols)
+    return pd.read_csv(path, low_memory=False, dtype={"source_id": "string"}, usecols=None if cols is None else (lambda c: c in cols))
+
+
+def read_pair_columns(pair: Path, names, wanted) -> tuple[pd.DataFrame, dict]:
+    """The DR4 cone files of a D2 / D3 pair folder, the ``wanted`` columns only, every file's row count compared with its state record.  (``cmd_fillratios`` keeps its own copy of these lines: a command
+    whose values are already reported is not edited.)"""
+    frames, used, dropped = [], [], {}
+    for n in names:
+        f = _read_dr4_columns(pair, str(n), wanted)
+        if f is None:
+            dropped[str(n)] = "missing dr4 file"
+            continue
+        frames.append(f)
+        used.append(str(n))
+    bad, unchecked = F.base_row_problems("DR4", used, frames, F.read_pair_state(pair, required=False))
+    F.stop_on_base_mismatch(bad)
+    df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    return df, {"n_cones": len(used), "dropped": dropped, "n_rows": int(len(df)), "base_rows_unchecked": unchecked}
+
+
+# ---- nssmissing (ADDENDUM 3 N1) -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def nss_origin_table(df: pd.DataFrame) -> dict:
+    """N1 (i) for one table: the sources whose astrometry comes from an NSS solution (the two ``NSS_ORIGINS``, raw value after ``strip`` / ``lower``), per value and in total, and how many of them have no parallax /
+    pmra / pmdec (each, any of them, all three).  Other ``nss_`` values are only counted (the classifier's NSS tag takes the prefix, the N1 query the two values).  A missing column gives ``None``, never a zero.
+    The totals are compared with the tested ``F.nss_missing_counts``; a difference stops the run."""
+    out: dict = {"n_rows": int(len(df))}
+    if "astrometry_origin" not in df:
+        return {**out, "note": "no astrometry_origin column"}
+    org = df["astrometry_origin"].astype("string").fillna("").str.strip().str.lower()
+    miss = {c: df[c].isna().to_numpy(bool) for c in NSS_AXES if c in df}
+    all_axes = len(miss) == len(NSS_AXES)
+
+    def block(m: np.ndarray) -> dict:
+        b: dict = {"n": int(m.sum())}
+        for c in NSS_AXES:
+            b[f"missing_{c}"] = int((m & miss[c]).sum()) if c in miss else None
+        stack = np.column_stack([miss[c] for c in NSS_AXES]) if all_axes else None
+        b["missing_any"] = int((m & stack.any(axis=1)).sum()) if all_axes else None
+        b["missing_all"] = int((m & stack.all(axis=1)).sum()) if all_axes else None
+        return b
+
+    by = {o: block((org == o).to_numpy(bool)) for o in NSS_ORIGINS}
+    total = block(org.isin(NSS_ORIGINS).to_numpy(bool))
+    other = org[org.str.startswith("nss_") & ~org.isin(NSS_ORIGINS)].value_counts()
+    out.update({"by_origin": by, "total": total, "other_nss_prefix": {str(k): int(v) for k, v in sorted(other.items())}})
+    if all_axes:
+        ref = F.nss_missing_counts(df)
+        out["checked_against_nss_missing_counts"] = {"n_nss": ref["n_nss"], "n_nss_missing": ref["n_nss_missing"]}
+        if ref["n_nss"] != total["n"] or ref["n_nss_missing"] != total["missing_any"]:
+            raise SystemExit(f"ADDENDUM 5m nssmissing: the table counts ({total['n']} NSS rows, {total['missing_any']} with a missing value) disagree with F.nss_missing_counts {ref}; no value is reported.")
+    return out
+
+
+def nss_class_counts(df: pd.DataFrame) -> dict:
+    """N1 (ii): the ``truth_class`` of the rows of the two NSS origins (D1 only)."""
+    if "astrometry_origin" not in df or "truth_class" not in df:
+        return {"note": "no astrometry_origin or truth_class column"}
+    org = df["astrometry_origin"].astype("string").fillna("").str.strip().str.lower()
+    cls = df.loc[org.isin(NSS_ORIGINS).to_numpy(bool), "truth_class"].astype("string").fillna("(none)").str.strip()
+    return {str(k): int(v) for k, v in sorted(cls.value_counts().items())}
+
+
+def patterns_sha256(patterns=NSS_CODE_PATTERNS) -> str:
+    import hashlib
+
+    return hashlib.sha256("\n".join(f"{pid}\t{rx}" for pid, rx in patterns).encode("utf-8")).hexdigest()
+
+
+def scan_code(root: Path, dirs=NSS_CODE_DIRS, patterns=NSS_CODE_PATTERNS) -> dict:
+    """N1 (iii): every line of every ``*.py`` under ``root/<dir>`` (a folder named ``tests`` left out) that one of the fixed regular expressions matches: (file, line, the patterns it matches, the line).
+    The result also holds the patterns, their SHA-256 and how many files and lines were searched, so that 'every line' can be checked.  What each line DOES with a missing value is read by hand afterwards."""
+    import re
+
+    rx = [(pid, re.compile(p)) for pid, p in patterns]
+    files = sorted(p for d in dirs if (root / d).is_dir() for p in (root / d).rglob("*.py") if "tests" not in p.relative_to(root).parts[:-1])
+    hits, n_lines, per_pattern = [], 0, {pid: 0 for pid, _ in rx}
+    for f in files:
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            for i, line in enumerate(fh, 1):
+                n_lines += 1
+                got = [pid for pid, r in rx if r.search(line)]
+                if got:
+                    hits.append({"file": f.relative_to(root).as_posix(), "line": i, "patterns": got, "text": line.rstrip()})
+                    for pid in got:
+                        per_pattern[pid] += 1
+    return {"dirs": list(dirs), "patterns": {pid: p for pid, p in patterns}, "patterns_sha256": patterns_sha256(patterns), "n_files": len(files), "n_lines": n_lines,
+            "n_lines_matched": len(hits), "lines_per_pattern": per_pattern, "hits": hits}
+
+
+def cmd_nssmissing(a) -> dict:
+    wanted = {"astrometry_origin", *NSS_AXES}
+    d1 = read_exact_ids(a.d1)
+    tr, info = F._d1_train(d1)
+    out: dict = {"definitions": "ADDENDUM 5m definition 1 (ADDENDUM 3 N1 (i)(ii)(iii)); report only", "nss_origins": list(NSS_ORIGINS),
+                 "d1": {"split_info": info, "all": nss_origin_table(d1), "train": nss_origin_table(tr), "truth_class": {"all": nss_class_counts(d1), "train": nss_class_counts(tr)}}}
+    for tag, pair, names in (("d2", a.d2, list(pd.read_csv(a.split)["name"])), ("d3", a.d3, list(pd.read_csv(a.regions)["name"]))):
+        df, meta = read_pair_columns(pair, names, wanted)
+        out[tag] = {**meta, **nss_origin_table(df)}
+    out["code"] = scan_code(a.code_root)
+    return out
+
+
+# ---- the two releases of the D1 train objects (readings R11, R13) ---------------------------------------------------------------------------------------------------------------------
+
+def _exact_id(col: pd.Series, what: str) -> np.ndarray:
+    """``source_id`` as text (None where missing); a float column is refused, the ids in it would not be exact."""
+    if pd.api.types.is_float_dtype(col):
+        raise SystemExit(f"ADDENDUM 5m: {what} has source_id as a float column; a 19-digit id is not exact in it.  Read the table with read_exact_ids().")
+    s = col.astype("string").fillna("").str.strip()
+    return np.array([x if x else None for x in s], dtype=object)
+
+
+def d1_release_pairs(d1: pd.DataFrame, d3: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """The D1 train objects (R13) with the Gaia values of both releases in one row: the DR4 side from ``d1``, the DR3 side from ``d3`` by ``benchmark_id``.  Only the three columns both tables carry under the same
+    name are used (``source_id``, ``phot_g_mean_mag``, ``bp_rp``; R11).  ``both`` = a source_id in both releases, ``same`` = and it is the same id (the matched objects).  A ``benchmark_id`` twice in a table stops the run."""
+    tr, info = F._d1_train(d1)
+    for what, t in (("D1 DR4 table", tr), ("D1 DR3 table", d3)):
+        for c in ("benchmark_id", "source_id"):
+            if c not in t:
+                raise SystemExit(f"ADDENDUM 5m: the {what} has no {c} column.")
+        if t["benchmark_id"].duplicated().any():
+            raise SystemExit(f"ADDENDUM 5m: the {what} has a benchmark_id twice; the two releases cannot be matched by it.")
+    a = pd.DataFrame({"benchmark_id": tr["benchmark_id"].to_numpy(), "truth_class": tr["truth_class"].astype(object).to_numpy() if "truth_class" in tr else np.full(len(tr), None, dtype=object),
+                      "sid4": _exact_id(tr["source_id"], "the D1 DR4 table"), "g4": _num(tr, "phot_g_mean_mag"), "bp4": _num(tr, "bp_rp")})
+    b = pd.DataFrame({"benchmark_id": d3["benchmark_id"].to_numpy(), "sid3": _exact_id(d3["source_id"], "the D1 DR3 table"), "g3": _num(d3, "phot_g_mean_mag"), "bp3": _num(d3, "bp_rp")})
+    m = a.merge(b, on="benchmark_id", how="left")
+    has4, has3 = (m[c].map(lambda x: x is not None and x == x).to_numpy(bool) for c in ("sid4", "sid3"))  # the merge turns a missing DR3 id into NaN
+    both = has4 & has3
+    same = np.zeros(len(m), dtype=bool)
+    same[both] = m.loc[both, "sid4"].astype(str).to_numpy() == m.loc[both, "sid3"].astype(str).to_numpy()
+    m["both"], m["same"] = both, same
+    info = {**info, "n_rows_train": int(len(m)), "n_both_releases": int(both.sum()), "n_same_source_id": int(same.sum()), "n_different_source_id": int((both & ~same).sum()),
+            "n_without_dr3_row_or_id": int((~both).sum())}
+    return m, info
+
+
+# ---- bgs (section 3.7, first item) ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+def r_raw_mag(flux) -> np.ndarray:
+    """R10: the Legacy Surveys r magnitude WITHOUT extinction correction, 22.5 - 2.5 log10(flux_r) where flux_r > 0 (the quantity of ``Preprocess.bgs_galaxy._raw_mag`` and of its ``G_MINUS_R`` rule); NaN elsewhere."""
+    f = np.asarray(flux, dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(f > 0, 22.5 - 2.5 * np.log10(f), np.nan)
+
+
+def bgs_cell(g3, g4, r_raw, min_matched: int = BGS_MIN_MATCHED) -> dict:
+    """The counts and, from ``min_matched`` matched objects on, the two delta_G values of one set of matched objects: ``main`` windows the DR3 G - r (the decision; ``F.bgs_shift``), ``by_dr4_g`` the DR4 G - r
+    (report only).  The window sizes are counted here independently and must equal the ``n`` of the tested function."""
+    g3, g4, r = (np.asarray(x, dtype=float) for x in (g3, g4, r_raw))
+    lo, hi = F.BGS_WINDOW
+    c3, c4 = g3 - r, g4 - r
+    inw = lambda c: np.isfinite(g3) & np.isfinite(g4) & np.isfinite(c) & (c >= lo) & (c <= hi)  # noqa: E731
+    cell = {"n_matched": int(len(g3)), "n_flux_r_positive": int(np.isfinite(r).sum()), "n_in_window": int(inw(c3).sum()), "n_in_window_dr4_g": int(inw(c4).sum())}
+    if len(g3) < min_matched:
+        return {**cell, "judged": False, "note": f"n<{min_matched}: counts only"}
+    main, side = F.bgs_shift(g3, g4, c3), F.bgs_shift(g3, g4, c4)
+    if main["n"] != cell["n_in_window"] or side["n"] != cell["n_in_window_dr4_g"]:
+        raise SystemExit(f"ADDENDUM 5m bgs: the window counts {cell} disagree with F.bgs_shift ({main['n']}, {side['n']}); no value is reported.")
+    return {**cell, "judged": True, "main": main, "by_dr4_g": side}
+
+
+def cmd_bgs(a) -> dict:
+    d1 = read_exact_ids(a.d1)
+    d3 = read_exact_ids(a.d1_dr3, usecols=["benchmark_id", "source_id", "phot_g_mean_mag", "bp_rp"])
+    ls = pd.read_csv(a.ls, low_memory=False, usecols=lambda c: c in {"benchmark_id", "flux_r", "type"})
+    if "flux_r" not in ls or ls["benchmark_id"].duplicated().any():
+        raise SystemExit("ADDENDUM 5m bgs: the Legacy Surveys table has no flux_r column or a benchmark_id twice.")
+    pairs, info = d1_release_pairs(d1, d3)
+    ls = ls.set_index("benchmark_id")
+    flux = pd.to_numeric(ls["flux_r"], errors="coerce").reindex(pairs["benchmark_id"]).to_numpy(float)
+    has_type = "type" in ls
+    ltype = ls["type"].astype("string").str.strip().str.upper().reindex(pairs["benchmark_id"]).to_numpy(object) if has_type else None
+    r = r_raw_mag(flux)
+    g3, g4 = pairs["g3"].to_numpy(float), pairs["g4"].to_numpy(float)
+    out: dict = {"definitions": "ADDENDUM 5m definition 2 (section 3.7 first item): delta_G = median(G(DR4) - G(DR3)) of the matched objects with G(DR3) - r_raw in [0.3, 0.9]", "split_info": info,
+                 "window": list(F.BGS_WINDOW), "min_shift": F.BGS_MIN_SHIFT, "min_matched": BGS_MIN_MATCHED, "boot": F.BOOT, "seed": F.SEED, "ls_rows": int(len(ls)),
+                 "ls_type_column": has_type, "classes": {}}
+    for cls in ("GALAXY", "STAR"):
+        in_cls = (pairs["truth_class"] == cls).to_numpy(bool)
+        same = in_cls & pairs["same"].to_numpy(bool)
+        cell = {"n_d1_train": int(in_cls.sum()), "n_both_releases": int((in_cls & pairs["both"].to_numpy(bool)).sum()), "n_same_source_id": int(same.sum()),
+                "n_with_ls_row": int((same & pairs["benchmark_id"].isin(ls.index).to_numpy(bool)).sum()), "all_types": bgs_cell(g3[same], g4[same], r[same])}
+        if has_type:
+            sel = same & pd.Series(ltype).isin(BGS_TYPES).to_numpy(bool)
+            cell["ls_types_rex_exp_dev_ser"] = bgs_cell(g3[sel], g4[sel], r[sel])
+        else:
+            cell["ls_types_rex_exp_dev_ser"] = {"note": "no type column in the stored table"}
+        out["classes"][cls] = cell
+    gal = out["classes"]["GALAXY"]["all_types"]
+    right = None if not gal.get("judged") else bool(gal["main"]["shift"] == 0.0)
+    out["predictions"] = {"P-5m-1_galaxy_delta_G_is_no_candidate_for_a_threshold_shift": {"galaxy_main": (gal.get("main") if gal.get("judged") else None), "right": right}}
+    return out
+
+
+# ---- bprpmap (section 3.7, second item) -----------------------------------------------------------------------------------------------------------------------------------------------
+
+def first_letters(subclass) -> np.ndarray:
+    """The first character of the (stripped) ``subclass`` text, '' where there is none."""
+    return pd.Series(subclass).astype("string").fillna("").str.strip().str[:1].to_numpy(object)
+
+
+def pooled_median(letters, d, sel, judged) -> float | None:
+    """The median of ``d`` over the rows of the judged letters (all of them together, whatever the spread of the letters' own medians) inside ``sel``."""
+    m = np.asarray(sel, dtype=bool) & np.isin(np.asarray(letters, dtype=object), list(judged)) & np.isfinite(d)
+    return float(np.median(d[m])) if m.any() else None
+
+
+def bprp_tables(letters, bp3, bp4, g4) -> dict:
+    """``F.bprp_map`` for the two decision scopes (all, G < 19) with the pooled median of the judged letters beside it, and for each of the seven G bands (report only; the 'all' scope of the function on the
+    band's stars).  G is the DR4 ``phot_g_mean_mag`` (R14)."""
+    L, bp3, bp4, g4 = np.asarray(letters, dtype=object), (np.asarray(bp3, dtype=float)), np.asarray(bp4, dtype=float), np.asarray(g4, dtype=float)
+    d = bp4 - bp3
+    res = F.bprp_map(L, bp3, bp4, g4)
+    for scope, sel in (("all", np.ones(len(d), dtype=bool)), ("G<19", g4 < 19.0)):
+        block = res["scopes"][scope]
+        judged = [ch for ch, v in block["letters"].items() if v["judged"]]
+        block["judged_letters"] = judged
+        block["pooled_median_of_judged_letters"] = pooled_median(L, d, sel, judged)
+    lab = band_labels(g4, BPRP_G_BANDS, none_label="G none")
+    res["g_bands"] = {name: F.bprp_map(L[lab == name], bp3[lab == name], bp4[lab == name], g4[lab == name])["scopes"]["all"] for name in band_names(BPRP_G_BANDS) + ["G none"]}
+    return res
+
+
+def cmd_bprpmap(a) -> dict:
+    d1 = read_exact_ids(a.d1)
+    d3 = read_exact_ids(a.d1_dr3, usecols=["benchmark_id", "source_id", "phot_g_mean_mag", "bp_rp"])
+    truth = pd.read_csv(a.truth, low_memory=False, usecols=["benchmark_id", "subclass"])
+    if truth["benchmark_id"].duplicated().any():
+        raise SystemExit("ADDENDUM 5m bprpmap: ground_truth.csv has a benchmark_id twice; the spectral letter cannot be joined.")
+    pairs, info = d1_release_pairs(d1, d3)
+    sub = truth.set_index("benchmark_id")["subclass"].reindex(pairs["benchmark_id"]).to_numpy(object)
+    letter = first_letters(sub)
+    star = (pairs["truth_class"] == "STAR").to_numpy(bool)
+    same = star & pairs["same"].to_numpy(bool)
+    colour = same & np.isfinite(pairs["bp3"].to_numpy(float)) & np.isfinite(pairs["bp4"].to_numpy(float))
+    count = lambda ls: {str(k): int(v) for k, v in sorted(pd.Series(ls).value_counts().items())}  # noqa: E731
+    out: dict = {"definitions": "ADDENDUM 5m definition 3 (section 3.7 second item): (BP-RP)(DR4) - (BP-RP)(DR3) per spectral letter of the truth subclass; stars of D1 train, matched, a colour in both releases",
+                 "split_info": info, "letters": "OBAFGKM", "min_per_letter": F.BPRP_MIN_PER_LETTER, "max_spread": F.BPRP_LETTER_SPREAD,
+                 "counts": {"n_star_train": int(star.sum()), "n_star_both_releases": int((star & pairs["both"].to_numpy(bool)).sum()), "n_star_same_source_id": int(same.sum()),
+                            "n_star_colour_in_both": int(colour.sum()), "first_letter_all_star_train": count(letter[star]), "first_letter_matched_with_colour": count(letter[colour]),
+                            "matched_with_colour_outside_OBAFGKM": int(sum(v for k, v in count(letter[colour]).items() if k not in set(F.LETTERS)))}}
+    res = bprp_tables(letter[colour], pairs["bp3"].to_numpy(float)[colour], pairs["bp4"].to_numpy(float)[colour], pairs["g4"].to_numpy(float)[colour])
+    out["tables"] = res
+    p_all, p_19 = (res["scopes"][s]["pooled_median_of_judged_letters"] for s in ("all", "G<19"))
+    out["predictions"] = {"P8_pooled_letter_shift_median_between_0.02_and_0.05": {"scope_all": p_all, "scope_G_lt_19": p_19, "range": list(P8_RANGE),
+                                                                                  "right": (None if p_all is None else bool(P8_RANGE[0] <= p_all <= P8_RANGE[1]))}}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 COMMANDS = {"layerdrop": cmd_layerdrop, "d1plx": cmd_d1plx, "envruwe": cmd_envruwe, "secmotion": cmd_secmotion, "fillratios": cmd_fillratios, "d2density": cmd_d2density,
             "worigin": cmd_worigin, "galg20": cmd_galg20, "retention": cmd_retention,
             "cstar5i": cmd_cstar5i, "ext_plx": cmd_extplx, "unrel": cmd_unrel, "denscomp": cmd_denscomp, "plxtail": cmd_plxtail, "ruwefate": cmd_ruwefate,
             "denscomp2": cmd_denscomp2, "flagcross": cmd_flagcross, "truthflag": cmd_truthflag, "qualtest": cmd_qualtest, "kboot": cmd_kboot, "redend": cmd_redend,
-            "newtag": cmd_newtag, "paramscheck": cmd_paramscheck}
+            "newtag": cmd_newtag, "paramscheck": cmd_paramscheck, "nssmissing": cmd_nssmissing, "bgs": cmd_bgs, "bprpmap": cmd_bprpmap}
 NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation without each |b| layer (V1 fit unchanged, V2 F2 refitted on A without the layer)",
          "d1plx": "item 2: D1 train truth quasar corrected parallax, descriptive", "envruwe": "item 3: environment-origin sources against DR3 RUWE (nearest position, no proper-motion correction)",
          "secmotion": "item 4: motion significance of secondary-origin sources", "fillratios": "item 5: fill ratios and colour missing by origin x G",
@@ -1868,16 +2144,19 @@ NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation withou
          "qualtest": "5j item 4 (a): the 5i qualification on the D1 test split from the stored cstar5i.json", "kboot": "5j item 5 (b): cone bootstrap (1,000 draws) of the T2 k(G) table",
          "redend": "5j item 6 (c): truth-STAR DR3 flag against DR4 T2 flag per BP-RP bin",
          "newtag": "ADDENDUM 5k: recovery of DR3 RUWE-flagged sources with and without the DR4 sub-tag CLOSE_COMPANION, share of its sources that were not DR3-flagged, overall tag shares",
-         "paramscheck": "ADDENDUM 5l: the 5j proxy for the parameter count (pmra and parallax finite or not) against the real astrometric_params of D1, per astrometry_origin cell"}
+         "paramscheck": "ADDENDUM 5l: the 5j proxy for the parameter count (pmra and parallax finite or not) against the real astrometric_params of D1, per astrometry_origin cell",
+         "nssmissing": "ADDENDUM 5m definition 1 (N1): NSS-origin sources with a missing parallax / pmra / pmdec on D1-D3, their truth classes on D1, the fixed-pattern code survey",
+         "bgs": "ADDENDUM 5m definition 2: delta_G = median(G(DR4) - G(DR3)) of the matched D1 train GALAXY (and STAR) with G(DR3) - r_raw in [0.3, 0.9], and the LS-type sensitivity row",
+         "bprpmap": "ADDENDUM 5m definition 3: (BP-RP)(DR4) - (BP-RP)(DR3) per spectral letter of the D1 train truth STAR, all / G < 19 and the seven G bands"}
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
     for name in COMMANDS:
         p = sub.add_parser(name, allow_abbrev=False)
         p.add_argument("--out", type=Path, required=True)
-        if name in ("layerdrop", "envruwe", "secmotion", "fillratios", "d2density", "cstar5i", "unrel", "ruwefate", "flagcross", "kboot", "newtag"):
+        if name in ("layerdrop", "envruwe", "secmotion", "fillratios", "d2density", "cstar5i", "unrel", "ruwefate", "flagcross", "kboot", "newtag", "nssmissing"):
             p.add_argument("--d2", type=Path, required=True)
             p.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
         if name in ("layerdrop", "cstar5i", "kboot", "redend"):
@@ -1885,25 +2164,33 @@ def main() -> int:
         if name == "cstar5i":
             p.add_argument("--layerdrop", type=Path, required=True, help="the layerdrop.json of the layerdrop command (the |b| = 5 V2 refit)")
             p.add_argument("--d1-all-columns", type=Path, default=None, help="R2: the SELECT * table of D1 (matched_all_columns.csv.gz), header only")
-        if name in ("fillratios", "unrel", "denscomp", "denscomp2", "flagcross"):
+        if name in ("fillratios", "unrel", "denscomp", "denscomp2", "flagcross", "nssmissing"):
             p.add_argument("--d3", type=Path, required=True)
-        if name in ("fillratios", "unrel", "flagcross"):
+        if name in ("fillratios", "unrel", "flagcross", "nssmissing"):
             p.add_argument("--regions", type=Path, default=HERE / "regions_criteria_d3.csv")
         if name in ("denscomp", "denscomp2", "flagcross"):
             p.add_argument("--density-regions", type=Path, dest="density_regions", required=True, help="density_regions.csv of the density command")
         if name in ("secmotion", "worigin", "unrel", "flagcross"):
             p.add_argument("--d4-tarball", type=Path, required=True)
-        if name in ("d1plx", "worigin", "galg20", "retention", "cstar5i", "ext_plx", "unrel", "plxtail", "flagcross", "truthflag", "redend", "paramscheck"):
+        if name in ("d1plx", "worigin", "galg20", "retention", "cstar5i", "ext_plx", "unrel", "plxtail", "flagcross", "truthflag", "redend", "paramscheck", "nssmissing", "bgs", "bprpmap"):
             p.add_argument("--d1", type=Path, required=True)
-        if name in ("galg20", "retention", "cstar5i", "ext_plx", "redend"):
+        if name in ("galg20", "retention", "cstar5i", "ext_plx", "redend", "bgs", "bprpmap"):
             p.add_argument("--d1-dr3", type=Path, required=True)
         if name in ("qualtest", "kboot", "redend"):
             p.add_argument("--cstar5i", type=Path, required=True, help="the cstar5i.json of the cstar5i command (stored k table and 5i tables)")
-        if name in ("d1plx", "plxtail"):
+        if name in ("d1plx", "plxtail", "bprpmap"):
             p.add_argument("--truth", type=Path, default=V2 / "benchmark" / "truth_data" / "ground_truth.csv")
+        if name == "bgs":
+            p.add_argument("--ls", type=Path, default=V2 / "benchmark" / "catalog_features" / "desi_legacy_trd.csv.gz", help="the stored Legacy Surveys table of D1 (flux_r, type); default benchmark/catalog_features/desi_legacy_trd.csv.gz")
+        if name == "nssmissing":
+            p.add_argument("--code-root", type=Path, dest="code_root", default=V2, help="the folder that holds Preprocess/, Classifier/ and app/ (the code survey of definition 1 item 3)")
         if name == "newtag":
             p.add_argument("--ruwefate", type=Path, required=True, help="the ruwefate.json of the ruwefate command (the recovery without the new tag must equal it)")
-    a = ap.parse_args()
+    return ap
+
+
+def main() -> int:
+    a = build_parser().parse_args()
     import run_info as RI
 
     t0 = RI.start()
@@ -1911,7 +2198,7 @@ def main() -> int:
     result = COMMANDS[a.what](a)
     _write_all(a.out, f"{a.what}.json", result)
     # a pair folder is recorded by its state files (hundreds of cone files would only slow the hashing; the tools above check every base file against them)
-    inputs = [getattr(a, k) for k in ("d1", "d1_dr3", "d1_all_columns", "d4_tarball", "sigma", "layerdrop", "cstar5i", "ruwefate", "truth", "split", "regions", "density_regions") if getattr(a, k, None) is not None]
+    inputs = [getattr(a, k) for k in ("d1", "d1_dr3", "d1_all_columns", "d4_tarball", "sigma", "layerdrop", "cstar5i", "ruwefate", "truth", "split", "regions", "density_regions", "ls") if getattr(a, k, None) is not None]
     for k in ("d2", "d3"):
         if getattr(a, k, None) is not None:
             inputs += F.pair_state_files(getattr(a, k))
