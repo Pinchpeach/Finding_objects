@@ -46,8 +46,21 @@
 - tarball 목록: 영역 200곳 = 영역 목록 200 = 상태 파일 200(누락 0, 추가 0). 영역마다 `dr3/`·`dr4/`에 `gaia_dr3_ra*.csv` 1개씩(CSV 400개)이고, 그 밖의 파일은 청크마다 `collection_state.json`·`run_info.json` 1개씩(tarball 안 파일 합 420). extras 없음(base_only).
 - 행 수: DR3 725,389(최소 61, 중앙값 718, 최대 45,852; 50,000 이상 0곳), DR4 1,398,523(최소 66, 중앙값 760, 최대 405,191; 50,000 이상 3곳: gc_omegacen 405,191, gc_47tuc 174,343, lmc_bar 88,614). 영역별 값은 `d3_rows_by_region.csv`.
 - 실패·재시도: 영역×릴리스 400개 모두 ok. 시도 1회는 DR3 196·DR4 198, 시도 2회는 DR3 4(lmc_bar, smc_bar, ngp_177p02, oc_m11)·DR4 2(gc_omegacen, lam_160p40), 3회 이상 없음. 모두 같은 실행의 두 번째 시도에서 성공했고 영역을 바꾼 일은 없다.
-- 첫 시도 실패 사유(✔작업 로그; 최종 ok라 상태 파일에는 안 남음): DR3 4건은 `not all tables answered from the archive: gaia_base_query_status vizier_fallback …`(기본 질의가 VizieR 사본으로 답해짐), DR4 2건은 `rows labelled ['DR3'], asked DR4`(DR4를 물었는데 행이 DR3 표지). 즉 400개 중 6개(1.5 %)에서 기본 질의가 아카이브 대신 VizieR 사본으로 폴백했고 수집기가 그 시도를 실패로 세어 다시 물었다.
-- 시간·요청: 상태 기록의 질의 시간 합(실패한 시도 포함)은 DR3 13,336.6 s, DR4 15,259.2 s, 영역당 중앙값 DR3 26.4 s·DR4 27.1 s. gc_omegacen DR4는 1,603.6 s(두 시도 합)이고 성공한 시도가 906.0 s·요청 120개, 나머지 약 697.6 s가 폴백한 첫 시도다(상태의 seconds − last_attempt_seconds; 대기 시간이 섞였는지는 확인 못 함). 요청 수(마지막 시도 기준)는 DR3 1,227, DR4 1,515, 영역당 중앙값 5.
+- 첫 시도 실패 사유(✔작업 로그 4개: 청크 d3-02·d3-04·d3-06·d3-09의 잡 로그; 최종 ok라 상태 파일에는 안 남음). 400개 중 6개(1.5 %; DR3 4/200 = 2.0 %, DR4 2/200 = 1.0 %)에서 기본 질의가 아카이브 대신 VizieR 사본으로 폴백했고 수집기가 그 시도를 실패로 세어 90 s 뒤 다시 물었다. 6건 모두 두 번째 시도에서 성공했다. 아래 표의 "첫 시도 s"는 `seconds − 90 − last_attempt_seconds`로 구했고, 로그 시각(앞 영역 줄 → 첫 시도 실패 줄)과 0.1 s 안에서 일치한다(6건 모두 대조).
+
+| 영역 | 릴리스 | 청크 | 반지름′ | 첫 시도 s | 대기 s | 둘째 시도 s | 둘째 시도 요청 | 최종 행 수 | 첫 시도 실패 줄 시각(Z) |
+|---|---|---|---|---|---|---|---|---|---|
+| gc_omegacen | DR4 | d3-02 | 6 | 607.6 | 90 | 906.0 | 120 | 405,191 | 2026-12-06 21:44:14 |
+| lmc_bar | DR3 | d3-02 | 6 | 524.0 | 90 | 593.6 | 64 | 41,343 | 2026-12-06 22:18:47 |
+| smc_bar | DR3 | d3-04 | 6 | 563.3 | 90 | 34.7 | 5 | 33,359 | 2026-12-06 22:56:08 |
+| lam_160p40 | DR4 | d3-06 | 12 | 596.6 | 90 | 23.7 | 5 | 372 | 2026-12-06 23:14:55 |
+| ngp_177p02 | DR3 | d3-09 | 12 | 344.7 | 90 | 25.3 | 5 | 426 | 2026-12-06 23:57:38 |
+| oc_m11 | DR3 | d3-09 | 6 | 509.4 | 90 | 669.3 | 54 | 23,683 | 2026-12-07 00:14:42 |
+
+- 원인 줄, DR4 2건(✔로그 원문, `[gaia_dr3]` 줄): gc_omegacen(21:43:27Z) `Gaia DR4 was requested; answered by the VizieR DR3 copy, labelled DR3 (band G in [19.75, 20.0) still fails when split as far as allowed: Gaia TAP exceeded 50 s)`; lam_160p40(23:14:44Z) 같은 문구에서 괄호만 `(band G in [NULL, None) still fails when split as far as allowed: Gaia TAP exceeded 50 s)`. 곧 두 건 모두 TAP 질의가 기본 질의 예산 50 s를 넘긴 시간 초과이고, 띠를 허용된 만큼 나눠도 실패했다. 이어서 수집기 줄 `DR4 (ra, dec, r=…) attempt 1/8: rows labelled ['DR3'], asked DR4`가 찍혔다. lam_160p40의 실패한 띠는 G 값이 없는 쪽(NULL)이다.
+- 원인 줄, DR3 4건(✔로그 원문, 수집기 줄만 있음): `DR3 (ra, dec, r=…) attempt 1/8: not all tables answered from the archive: {'gaia_base_query_status': ['vizier_fallback'], 'gaia_ap_query_status': ['fallback_partial'], 'gaia_vari_classifier_query_status': ['vizier_fallback'], 'gaia_vari_summary_query_status': ['fallback_unavailable']}` — 네 건 글자가 같다(좌표만 다름: smc_bar 13.19 −72.83 r=6.0, lmc_bar 80.89 −69.76 r=6.0, ngp_177p02 177.1775 1.71556 r=12.0, oc_m11 282.77 −6.27 r=6.0).
+- **DR3 4건의 시간 초과 대 HTTP/아카이브 오류 구분은 로그에 없다(✗미확인).** 이유: `gaia_dr3.fetch`가 예외 문구를 찍는 곳은 요청 릴리스가 DR3가 아닐 때뿐이다(`if rel.name != "DR3": print(...)`, ✔코드 읽기). 4개 로그에는 `exceeded`·`Traceback`·`Error`·HTTP 코드·`WARNING` 줄이 없다(검색해 0건; `INFO: Query finished` 줄만 있음). 따라서 "DR3 4건도 같은 50 s 시간 초과일 것"은 ✗추정이다. 같은 상태 문구가 시간 초과로도 오류로도 나올 수 있다. 참고로 DR3 4건의 첫 시도는 344.7–563.3 s였다(50 s 예산의 7–11배; 띠를 나눠 여러 번 묻는 시간이 섞인 것으로 보이나 ✗미확인).
+- 시간·요청: 상태 기록의 `seconds`는 영역×릴리스마다 첫 시도 시작부터 끝까지의 시간이라 실패한 시도와 시도 사이 대기 90 s를 포함한다(✔코드 읽기 `collect_one`: `t0`는 시도 루프 앞, `time.sleep(wait)`는 루프 안; 위 두 건은 로그 시각으로도 확인). 합은 DR3 13,336.6 s(대기 4건 360 s 포함), DR4 15,259.2 s(대기 2건 180 s 포함), 영역당 중앙값 DR3 26.4 s·DR4 27.1 s. `last_attempt_seconds`는 대기를 뺀 마지막 시도 시간이다. gc_omegacen DR4는 1,603.6 s = 첫 시도 607.6 + 대기 90 + 둘째 시도 906.0이다(요청 120개는 둘째 시도). 요청 수(마지막 시도 기준)는 DR3 1,227, DR4 1,515, 영역당 중앙값 5.
 - `product_status_not_ok`는 D1 수집기의 상태 항목이라 D3 상태·run_info에는 없다. 같은 역할을 하는 두 검사(행 표지, 표 응답 상태)에 6건이 모두 걸렸다.
 - 5c: "ok인데 0행"은 DR3 0곳, DR4 0곳(최소 행 DR3 61, DR4 66; `ANSWERS.txt`의 `OK WITH 0 ROWS` 0건). 다시 물을 영역도 추가 실행도 없다.
 - 읽기 구성(`fix_dr4_values.py density`): `--d3` 폴더에 tarball 10개를 풀고 `d3-NN.collection_state.json` 10개를 같은 폴더에 둔다(푸는 것만으로는 `collection_state.json`이 마지막 청크 것만 남는다). 상태 파일이 없으면 `density`는 멈춘다(ADDENDUM 5e 보충 4).
