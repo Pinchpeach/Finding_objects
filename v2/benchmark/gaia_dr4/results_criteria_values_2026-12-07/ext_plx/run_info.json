@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "commit": "5b0efa2ac5c9d92c7bd510e090f0d0e317acefd1",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 2,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T11:12:28Z",
+  "finished_utc": "2026-12-07T11:12:29Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/gaia_dr4_trd.csv.gz",
+      "kind": "file",
+      "sha256": "2296a7e8ffe398a4d673f6d47f9a65f255379fd56a3cadfec9410eaf8bdde7c8",
+      "size": 2404492
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "917adb75087a9fde414ba9ca53ff2122b10a6940a9588a9a75ae26fce7ead6a5",
+      "size": 2682623
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/fix_dr4_reports.py",
+    "ext_plx",
+    "--d1",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/gaia_dr4_trd.csv.gz",
+    "--d1-dr3",
+    "/home/user/Finding_objects/v2/benchmark/catalog_features/gaia_dr3_trd.csv.gz",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/ext_plx"
+  ],
+  "python": "3.13.18",
+  "note": "ADDENDUM 5g supplement 2 item 1: share of truth quasars with parallax_error > 0.3 mas, DR3 and DR4, by DR4 G band",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/gaia_dr4_trd.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1de02a11c21fe300b8aa5bc356121f216e9a831e59c3db0f22f66081409e2c60",
+      "commit": "a81d4071367ffda11931333d0826689f5feedb8c",
+      "dirty": false,
+      "status": "failed",
+      "env": {
+        "V2_CACHE": "0",
+        "V2_GAIA_RELEASE": "DR4"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}
