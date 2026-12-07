@@ -432,6 +432,32 @@ def test_ruwe_nss_positives_below_thirty_are_insufficient():
     assert r["n_positives_with_ruwe"] == 10 and r["insufficient"] is True and r["share_above"] == 1.0
 
 
+def test_ruwe_nss_positives_without_any_ruwe_are_zero_not_the_number_of_nss_rows():
+    """The 2026-12-07 finding: every NSS-origin source of the DR4 file has a null RUWE; the filter kept nothing and pandas returned one row per NSS source (994 'positives')."""
+    df = pd.DataFrame({"phot_g_mean_mag": [15.0] * 40 + [15.0] * 5, "ruwe": [np.nan] * 40 + [1.0] * 5, "astrometry_origin": ["nss_two_body_orbit"] * 40 + ["all_source_astrometry"] * 5})
+    r = F.ruwe_nss_positives(df)
+    assert r["n_positives_with_ruwe"] == 0 and r["insufficient"] is True and np.isnan(r["share_above"])
+    assert r["filter_rows"] == {"nss_origin_rows_in": 40, "with_g_le_18": 40, "kept_by_filter": 0, "kept_by_mask": 0}
+    some = df.copy()
+    some.loc[:3, "ruwe"] = 1.3  # four NSS sources do have a RUWE
+    r = F.ruwe_nss_positives(some)
+    assert r["n_positives_with_ruwe"] == 4 and r["filter_rows"]["kept_by_filter"] == r["filter_rows"]["kept_by_mask"] == 4 and r["share_above"] == 1.0
+
+
+def test_ruwe_share_difference_reports_the_rows_in_and_kept_and_a_cone_with_no_kept_row_changes_nothing():
+    d3 = pd.DataFrame({"phot_g_mean_mag": [15.0, 15.0, 15.0], "ruwe": [1.5, 1.0, 1.0]})
+    d4 = pd.DataFrame({"phot_g_mean_mag": [15.0, 15.0, 15.0], "ruwe": [1.2, 1.0, 1.0]})
+    dead3 = pd.DataFrame({"phot_g_mean_mag": [15.0, 16.0], "ruwe": [np.nan, np.nan]})  # a cone whose DR3 side has no RUWE at all
+    dead4 = pd.DataFrame({"phot_g_mean_mag": [15.0, 16.0, 17.0], "ruwe": [np.nan] * 3})
+    alone = F.ruwe_share_difference([(d3, d4)], n_boot=10)
+    both = F.ruwe_share_difference([(d3, d4), (dead3, dead4)], n_boot=10)
+    for k in ("share_dr3", "share_dr4", "difference"):
+        assert both[k] == alone[k]  # the dead cone adds no source to any share
+    f = both["filter_rows"]
+    assert f == {"dr3_rows_in": 5, "dr3_kept_by_filter": 3, "dr3_kept_by_mask": 3, "dr4_rows_in": 6, "dr4_kept_by_filter": 3, "dr4_kept_by_mask": 3,
+                 "n_cones_without_a_kept_row": {"dr3": 1, "dr4": 1}}
+
+
 # --- 3.4 ---------------------------------------------------------------------------------------------------------------------------------------------------------
 def _crf(rng, n, w=1.25, g=None):
     g = rng.uniform(15.0, 20.9, n) if g is None else g

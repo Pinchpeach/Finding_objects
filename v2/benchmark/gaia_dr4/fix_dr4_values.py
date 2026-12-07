@@ -493,8 +493,15 @@ def ruwe_share_difference(cones: list[tuple[pd.DataFrame, pd.DataFrame]], n_boot
 
     ``cones`` = [(dr3 frame, dr4 frame)] of the same cones and day.  Pass when the 95 % interval lies inside +-1.0 percentage points."""
     n3, k3, n4, k4 = [], [], [], []
+    rows_in = {"dr3": 0, "dr4": 0}
+    by_mask = {"dr3": 0, "dr4": 0}  # the rows the masks keep, counted apart from the frames bright() returns (ADDENDUM 5g: a filter that keeps nothing must stay empty)
     for d3, d4 in cones:
         b3, b4 = DG.bright(d3), DG.bright(d4)
+        c3, c4 = DG.bright_counts(d3), DG.bright_counts(d4)
+        rows_in["dr3"] += c3["n_rows"]
+        rows_in["dr4"] += c4["n_rows"]
+        by_mask["dr3"] += c3["n_kept"]
+        by_mask["dr4"] += c4["n_kept"]
         n3.append(len(b3)), k3.append(int((b3["ruwe"] > RUWE_DR3).sum()))
         n4.append(len(b4)), k4.append(int((b4["ruwe"] > RUWE_B).sum()))
     n3, k3, n4, k4 = (np.asarray(x, dtype=float) for x in (n3, k3, n4, k4))
@@ -506,7 +513,10 @@ def ruwe_share_difference(cones: list[tuple[pd.DataFrame, pd.DataFrame]], n_boot
     diff = stat(np.arange(len(n3)))
     lo, hi = unit_bootstrap(len(n3), stat, n_boot, seed)
     return {"n_cones": int(len(n3)), "share_dr4": float(k4.sum() / n4.sum()) if n4.sum() else float("nan"), "share_dr3": float(k3.sum() / n3.sum()) if n3.sum() else float("nan"),
-            "difference": diff, "ci_lo": lo, "ci_hi": hi, "passes": bool(lo >= -RUWE_PASS and hi <= RUWE_PASS)}
+            "difference": diff, "ci_lo": lo, "ci_hi": hi, "passes": bool(lo >= -RUWE_PASS and hi <= RUWE_PASS),
+            "filter_rows": {"dr3_rows_in": rows_in["dr3"], "dr3_kept_by_filter": int(n3.sum()), "dr3_kept_by_mask": by_mask["dr3"],
+                            "dr4_rows_in": rows_in["dr4"], "dr4_kept_by_filter": int(n4.sum()), "dr4_kept_by_mask": by_mask["dr4"],
+                            "n_cones_without_a_kept_row": {"dr3": int((n3 == 0).sum()), "dr4": int((n4 == 0).sum())}}}
 
 
 def ruwe_by_group(cones: list[tuple[pd.DataFrame, pd.DataFrame]], groups: list[str]) -> pd.DataFrame:
@@ -522,9 +532,12 @@ def ruwe_by_group(cones: list[tuple[pd.DataFrame, pd.DataFrame]], groups: list[s
 def ruwe_nss_positives(dr4: pd.DataFrame) -> dict:
     """Report: NSS astrometric-solution sources (G <= 18) whose RUWE exceeds the threshold; fewer than 30 positives with a RUWE: 'insufficient sample'."""
     nss = DG.flag_d(dr4)
-    b = DG.bright(dr4[nss])
+    sub = dr4[nss]
+    b = DG.bright(sub)
     n = int(len(b))
-    return {"n_positives_with_ruwe": n, "share_above": float((b["ruwe"] > RUWE_B).mean()) if n else float("nan"), "insufficient": bool(n < RUWE_MIN_POSITIVES)}
+    c = DG.bright_counts(sub)
+    return {"n_positives_with_ruwe": n, "share_above": float((b["ruwe"] > RUWE_B).mean()) if n else float("nan"), "insufficient": bool(n < RUWE_MIN_POSITIVES),
+            "filter_rows": {"nss_origin_rows_in": c["n_rows"], "with_g_le_18": c["n_g_le_max"], "kept_by_filter": n, "kept_by_mask": c["n_kept"]}}
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------
