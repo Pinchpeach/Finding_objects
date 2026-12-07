@@ -294,7 +294,7 @@ def test_matched_galaxy_counts_by_the_dr4_g_and_keeps_the_dr3_g_for_reference():
 
 # --- 6. the density ratio and the command line ---------------------------------------------------------------------------------------------------------------------
 def test_every_command_has_a_help_text_and_a_note_for_run_info(capsys):
-    assert set(R.COMMANDS) == set(R.NOTES) and len(R.COMMANDS) == 9
+    assert set(R.COMMANDS) == set(R.NOTES) and len(R.COMMANDS) == 15  # 9 of supplement 1, cstar5i of ADDENDUM 5i, 5 of supplement 2
     for name in R.COMMANDS:
         sys.argv = ["fix_dr4_reports.py", name, "--help"]
         with pytest.raises(SystemExit) as e:
