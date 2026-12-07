@@ -1,0 +1,747 @@
+{
+  "reading": "5i: a class cell under 100 objects, or without a bin of >= 100 objects, does not qualify; judged_bins says how many bins were judged",
+  "candidates": [
+    "T0",
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "test_info": {
+    "n_split": 1785,
+    "n_split_without_evaluation_cones": 1785,
+    "n_d1": 8938,
+    "n_matched_both_3_classes": 1749,
+    "duplicates_dropped_dr3": 0,
+    "duplicates_dropped_dr4": 0
+  },
+  "train_info": {
+    "n_train": 5305,
+    "n_train_without_evaluation_cones": 5305,
+    "n_d1": 8938,
+    "truth_quality_column": false,
+    "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction",
+    "n_matched_both_3_classes": 5206,
+    "duplicates_dropped_dr3": 0,
+    "duplicates_dropped_dr4": 0
+  },
+  "test": {
+    "T0": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": false,
+          "reason": "pooled 0.0779 > DR3 0.0623 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": false,
+          "reason": "pooled 0.0782 > DR3 0.0595 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2884 > DR3 0.1975 + 0.01; 1 bin(s) above the limit",
+          "pooled_ok": false,
+          "bins_ok": false,
+          "judged_bins": 2,
+          "bins_failing": [
+            {
+              "g_lo": 18.5,
+              "g_hi": 19.0,
+              "n": 166,
+              "dr3_share": 0.0783132530120482,
+              "dr4_share": 0.1686746987951807
+            }
+          ]
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2884 > DR3 0.1975 + 0.01; 1 bin(s) above the limit",
+          "pooled_ok": false,
+          "bins_ok": false,
+          "judged_bins": 2,
+          "bins_failing": [
+            {
+              "g_lo": 18.5,
+              "g_hi": 19.0,
+              "n": 166,
+              "dr3_share": 0.0783132530120482,
+              "dr4_share": 0.1686746987951807
+            }
+          ]
+        }
+      },
+      "galaxy_share_denominator_A": 0.997867803837953,
+      "n": {
+        "STAR_A": 642,
+        "STAR_B": 639,
+        "QSO_A": 638,
+        "QSO_B": 638,
+        "GALAXY_A": 469,
+        "GALAXY_B": 467
+      }
+    },
+    "T1": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2132 > DR3 0.1975 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2132 > DR3 0.1975 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 0.9957356076759062,
+      "n": {
+        "STAR_A": 642,
+        "STAR_B": 639,
+        "QSO_A": 638,
+        "QSO_B": 638,
+        "GALAXY_A": 469,
+        "GALAXY_B": 467
+      }
+    },
+    "T2": {
+      "qualifies": true,
+      "detail": {
+        "STAR_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 0.9957356076759062,
+      "n": {
+        "STAR_A": 642,
+        "STAR_B": 639,
+        "QSO_A": 638,
+        "QSO_B": 638,
+        "GALAXY_A": 469,
+        "GALAXY_B": 467
+      }
+    },
+    "T3": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2085 > DR3 0.1975 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2085 > DR3 0.1975 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 0.9957356076759062,
+      "n": {
+        "STAR_A": 642,
+        "STAR_B": 639,
+        "QSO_A": 638,
+        "QSO_B": 638,
+        "GALAXY_A": 469,
+        "GALAXY_B": 467
+      }
+    },
+    "T4": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": false,
+          "reason": "pooled 0.0732 > DR3 0.0623 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": false,
+          "reason": "pooled 0.0736 > DR3 0.0595 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2774 > DR3 0.1975 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2774 > DR3 0.1975 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 2,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 0.997867803837953,
+      "n": {
+        "STAR_A": 642,
+        "STAR_B": 639,
+        "QSO_A": 638,
+        "QSO_B": 638,
+        "GALAXY_A": 469,
+        "GALAXY_B": 467
+      }
+    }
+  },
+  "train_for_comparison": {
+    "T0": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": false,
+          "reason": "pooled 0.0871 > DR3 0.0578 + 0.01; 1 bin(s) above the limit",
+          "pooled_ok": false,
+          "bins_ok": false,
+          "judged_bins": 7,
+          "bins_failing": [
+            {
+              "g_lo": 16.5,
+              "g_hi": 17.0,
+              "n": 295,
+              "dr3_share": 0.04067796610169491,
+              "dr4_share": 0.0847457627118644
+            }
+          ]
+        },
+        "STAR_B": {
+          "qualifies": false,
+          "reason": "pooled 0.0849 > DR3 0.0552 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2970 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2970 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 1.0,
+      "n": {
+        "STAR_A": 1974,
+        "STAR_B": 1956,
+        "QSO_A": 1953,
+        "QSO_B": 1953,
+        "GALAXY_A": 1279,
+        "GALAXY_B": 1277
+      }
+    },
+    "T1": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2350 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2350 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 1.0,
+      "n": {
+        "STAR_A": 1974,
+        "STAR_B": 1956,
+        "QSO_A": 1953,
+        "QSO_B": 1953,
+        "GALAXY_A": 1279,
+        "GALAXY_B": 1277
+      }
+    },
+    "T2": {
+      "qualifies": true,
+      "detail": {
+        "STAR_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 0.9992181391712275,
+      "n": {
+        "STAR_A": 1974,
+        "STAR_B": 1956,
+        "QSO_A": 1953,
+        "QSO_B": 1953,
+        "GALAXY_A": 1279,
+        "GALAXY_B": 1277
+      }
+    },
+    "T3": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": true,
+          "reason": "",
+          "pooled_ok": true,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2320 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2320 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 1.0,
+      "n": {
+        "STAR_A": 1974,
+        "STAR_B": 1956,
+        "QSO_A": 1953,
+        "QSO_B": 1953,
+        "GALAXY_A": 1279,
+        "GALAXY_B": 1277
+      }
+    },
+    "T4": {
+      "qualifies": false,
+      "detail": {
+        "STAR_A": {
+          "qualifies": false,
+          "reason": "pooled 0.0795 > DR3 0.0578 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "STAR_B": {
+          "qualifies": false,
+          "reason": "pooled 0.0772 > DR3 0.0552 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 7,
+          "bins_failing": []
+        },
+        "QSO_A": {
+          "qualifies": false,
+          "reason": "pooled 0.2888 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        },
+        "QSO_B": {
+          "qualifies": false,
+          "reason": "pooled 0.2888 > DR3 0.2217 + 0.01",
+          "pooled_ok": false,
+          "bins_ok": true,
+          "judged_bins": 5,
+          "bins_failing": []
+        }
+      },
+      "galaxy_share_denominator_A": 1.0,
+      "n": {
+        "STAR_A": 1974,
+        "STAR_B": 1956,
+        "QSO_A": 1953,
+        "QSO_B": 1953,
+        "GALAXY_A": 1279,
+        "GALAXY_B": 1277
+      }
+    }
+  },
+  "selection_on_test_for_reference_only": {
+    "selected": "T2",
+    "qualified": [
+      "T2"
+    ],
+    "within_1pp_of_best": [
+      "T2"
+    ],
+    "galaxy_share_denominator_A": {
+      "T0": 0.997867803837953,
+      "T1": 0.9957356076759062,
+      "T2": 0.9957356076759062,
+      "T3": 0.9957356076759062,
+      "T4": 0.997867803837953
+    },
+    "qualification": {
+      "T0": {
+        "qualifies": false,
+        "detail": {
+          "STAR_A": {
+            "qualifies": false,
+            "reason": "pooled 0.0779 > DR3 0.0623 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "STAR_B": {
+            "qualifies": false,
+            "reason": "pooled 0.0782 > DR3 0.0595 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_A": {
+            "qualifies": false,
+            "reason": "pooled 0.2884 > DR3 0.1975 + 0.01; 1 bin(s) above the limit",
+            "pooled_ok": false,
+            "bins_ok": false,
+            "judged_bins": 2,
+            "bins_failing": [
+              {
+                "g_lo": 18.5,
+                "g_hi": 19.0,
+                "n": 166,
+                "dr3_share": 0.0783132530120482,
+                "dr4_share": 0.1686746987951807
+              }
+            ]
+          },
+          "QSO_B": {
+            "qualifies": false,
+            "reason": "pooled 0.2884 > DR3 0.1975 + 0.01; 1 bin(s) above the limit",
+            "pooled_ok": false,
+            "bins_ok": false,
+            "judged_bins": 2,
+            "bins_failing": [
+              {
+                "g_lo": 18.5,
+                "g_hi": 19.0,
+                "n": 166,
+                "dr3_share": 0.0783132530120482,
+                "dr4_share": 0.1686746987951807
+              }
+            ]
+          }
+        }
+      },
+      "T1": {
+        "qualifies": false,
+        "detail": {
+          "STAR_A": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "STAR_B": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_A": {
+            "qualifies": false,
+            "reason": "pooled 0.2132 > DR3 0.1975 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_B": {
+            "qualifies": false,
+            "reason": "pooled 0.2132 > DR3 0.1975 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          }
+        }
+      },
+      "T2": {
+        "qualifies": true,
+        "detail": {
+          "STAR_A": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "STAR_B": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_A": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_B": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          }
+        }
+      },
+      "T3": {
+        "qualifies": false,
+        "detail": {
+          "STAR_A": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "STAR_B": {
+            "qualifies": true,
+            "reason": "",
+            "pooled_ok": true,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_A": {
+            "qualifies": false,
+            "reason": "pooled 0.2085 > DR3 0.1975 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_B": {
+            "qualifies": false,
+            "reason": "pooled 0.2085 > DR3 0.1975 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          }
+        }
+      },
+      "T4": {
+        "qualifies": false,
+        "detail": {
+          "STAR_A": {
+            "qualifies": false,
+            "reason": "pooled 0.0732 > DR3 0.0623 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "STAR_B": {
+            "qualifies": false,
+            "reason": "pooled 0.0736 > DR3 0.0595 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_A": {
+            "qualifies": false,
+            "reason": "pooled 0.2774 > DR3 0.1975 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          },
+          "QSO_B": {
+            "qualifies": false,
+            "reason": "pooled 0.2774 > DR3 0.1975 + 0.01",
+            "pooled_ok": false,
+            "bins_ok": true,
+            "judged_bins": 2,
+            "bins_failing": []
+          }
+        }
+      }
+    },
+    "reason": "best GALAXY share 0.9957 among ['T2']; within 1 point: ['T2']; first in ('T3', 'T1', 'T0', 'T4', 'T2'): T2"
+  },
+  "predictions": {
+    "P-5j-3_T2_qualifies_on_all_four_test_cells": {
+      "cells": {
+        "STAR_A": true,
+        "STAR_B": true,
+        "QSO_A": true,
+        "QSO_B": true
+      },
+      "right": true
+    }
+  }
+}

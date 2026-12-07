@@ -1,0 +1,3569 @@
+{
+  "controls_rule": "rho3 >= 1e5, no crowded_field_source row in the DR4 base table, not gc_omegacen, the two smallest rho3 (ties by name); evaluation session 10:50Z/10:55Z; the density values were seen before the rule was applied: post hoc.  Source of the judgement: the D3 density-threshold analysis (README 10.3), not d2density",
+  "crowded_field_rows_of_candidates": {
+    "gc_47tuc": 119400,
+    "gc_m13": 0,
+    "gc_m15": 0,
+    "gc_m2": 0,
+    "gc_m3": 0,
+    "gc_m4": 3395,
+    "gc_m5": 0,
+    "gc_m92": 0,
+    "gc_ngc288": 0,
+    "gc_ngc6397": 0,
+    "gc_ngc6752": 0,
+    "lmc_30dor": 0,
+    "lmc_bar": 40024,
+    "lmc_east": 0,
+    "lmc_north": 0,
+    "lmc_south": 0,
+    "lmc_west": 0,
+    "oc_ic2391": 0,
+    "oc_m11": 0,
+    "oc_ngc6791": 0,
+    "sfr_carina": 0,
+    "sfr_m16": 0,
+    "smc_bar": 6094,
+    "smc_ne": 0
+  },
+  "new_controls": [
+    "oc_ic2391",
+    "sfr_m16"
+  ],
+  "old_controls_note": "lmc_bar and smc_bar are kept and CARRY crowded-field-source rows (see their origin_group)",
+  "regions": {
+    "sb_m82": {
+      "kind": "new_crossing",
+      "rho3": 5746.151674998346,
+      "rho4": 6058168.965191816,
+      "dr3_rows_stored": 768,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 1826,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 1810,
+          "n": 1826,
+          "share": 0.9912376779846659,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 7,
+          "n": 1826,
+          "share": 0.0038335158817086527,
+          "note": ""
+        },
+        "nss": {
+          "k": 9,
+          "n": 1826,
+          "share": 0.004928806133625411,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 1810,
+        "gaia_source_environment": 7,
+        "nss_two_body_orbit": 5,
+        "nss_acceleration_astro": 4
+      },
+      "g_band": {
+        "<17": {
+          "k": 88,
+          "n": 1826,
+          "share": 0.04819277108433735,
+          "note": ""
+        },
+        "17-18": {
+          "k": 39,
+          "n": 1826,
+          "share": 0.02135815991237678,
+          "note": ""
+        },
+        "18-19": {
+          "k": 81,
+          "n": 1826,
+          "share": 0.0443592552026287,
+          "note": ""
+        },
+        "19-20": {
+          "k": 168,
+          "n": 1826,
+          "share": 0.09200438116100766,
+          "note": ""
+        },
+        "20-21": {
+          "k": 421,
+          "n": 1826,
+          "share": 0.23055859802847756,
+          "note": ""
+        },
+        ">=21": {
+          "k": 1029,
+          "n": 1826,
+          "share": 0.5635268346111719,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 358,
+          "n": 1826,
+          "share": 0.19605695509309967,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 1468,
+          "n": 1826,
+          "share": 0.8039430449069004,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 1826,
+          "5/6-param": {
+            "k": 1002,
+            "n": 1826,
+            "share": 0.5487404162102957,
+            "note": ""
+          },
+          "2-param": {
+            "k": 824,
+            "n": 1826,
+            "share": 0.45125958378970427,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 1826,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 1810,
+            "5/6-param": {
+              "k": 990,
+              "n": 1810,
+              "share": 0.5469613259668509,
+              "note": ""
+            },
+            "2-param": {
+              "k": 820,
+              "n": 1810,
+              "share": 0.4530386740331492,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1810,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 7,
+            "5/6-param": {
+              "k": 7,
+              "n": 7,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 7,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 7,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "nss": {
+            "n": 9,
+            "5/6-param": {
+              "k": 5,
+              "n": 9,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 4,
+              "n": 9,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 9,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 88,
+            "5/6-param": {
+              "k": 84,
+              "n": 88,
+              "share": 0.9545454545454546,
+              "note": ""
+            },
+            "2-param": {
+              "k": 4,
+              "n": 88,
+              "share": 0.045454545454545456,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 88,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 39,
+            "5/6-param": {
+              "k": 39,
+              "n": 39,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 39,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 39,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 81,
+            "5/6-param": {
+              "k": 79,
+              "n": 81,
+              "share": 0.9753086419753086,
+              "note": ""
+            },
+            "2-param": {
+              "k": 2,
+              "n": 81,
+              "share": 0.024691358024691357,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 81,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 168,
+            "5/6-param": {
+              "k": 154,
+              "n": 168,
+              "share": 0.9166666666666666,
+              "note": ""
+            },
+            "2-param": {
+              "k": 14,
+              "n": 168,
+              "share": 0.08333333333333333,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 168,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 421,
+            "5/6-param": {
+              "k": 305,
+              "n": 421,
+              "share": 0.7244655581947743,
+              "note": ""
+            },
+            "2-param": {
+              "k": 116,
+              "n": 421,
+              "share": 0.2755344418052256,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 421,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 1029,
+            "5/6-param": {
+              "k": 341,
+              "n": 1029,
+              "share": 0.33138969873663754,
+              "note": ""
+            },
+            "2-param": {
+              "k": 688,
+              "n": 1029,
+              "share": 0.6686103012633625,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1029,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "sfr_onc": {
+      "kind": "new_crossing",
+      "rho3": 55547.71738715589,
+      "rho4": 3283930.286787768,
+      "dr3_rows_stored": 968,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 15731,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 15649,
+          "n": 15731,
+          "share": 0.9947873625325789,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 57,
+          "n": 15731,
+          "share": 0.003623418727353633,
+          "note": ""
+        },
+        "nss": {
+          "k": 25,
+          "n": 15731,
+          "share": 0.001589218740067383,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 15649,
+        "gaia_source_environment": 57,
+        "nss_acceleration_astro": 20,
+        "nss_two_body_orbit": 4,
+        "nss_vim_fl": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 398,
+          "n": 15731,
+          "share": 0.025300362341872735,
+          "note": ""
+        },
+        "17-18": {
+          "k": 171,
+          "n": 15731,
+          "share": 0.0108702561820609,
+          "note": ""
+        },
+        "18-19": {
+          "k": 248,
+          "n": 15731,
+          "share": 0.015765049901468438,
+          "note": ""
+        },
+        "19-20": {
+          "k": 1218,
+          "n": 15731,
+          "share": 0.0774267370160829,
+          "note": ""
+        },
+        "20-21": {
+          "k": 5938,
+          "n": 15731,
+          "share": 0.3774712351408048,
+          "note": ""
+        },
+        ">=21": {
+          "k": 7758,
+          "n": 15731,
+          "share": 0.49316635941771025,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 9717,
+          "n": 15731,
+          "share": 0.6176975398893904,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 6014,
+          "n": 15731,
+          "share": 0.38230246011060964,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 15731,
+          "5/6-param": {
+            "k": 1243,
+            "n": 15731,
+            "share": 0.07901595575615028,
+            "note": ""
+          },
+          "2-param": {
+            "k": 14488,
+            "n": 15731,
+            "share": 0.9209840442438497,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 15731,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 15649,
+            "5/6-param": {
+              "k": 1181,
+              "n": 15649,
+              "share": 0.0754680810275417,
+              "note": ""
+            },
+            "2-param": {
+              "k": 14468,
+              "n": 15649,
+              "share": 0.9245319189724583,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 15649,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 57,
+            "5/6-param": {
+              "k": 57,
+              "n": 57,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 57,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 57,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 25,
+            "5/6-param": {
+              "k": 5,
+              "n": 25,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 20,
+              "n": 25,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 25,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 398,
+            "5/6-param": {
+              "k": 378,
+              "n": 398,
+              "share": 0.949748743718593,
+              "note": ""
+            },
+            "2-param": {
+              "k": 20,
+              "n": 398,
+              "share": 0.05025125628140704,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 398,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 171,
+            "5/6-param": {
+              "k": 165,
+              "n": 171,
+              "share": 0.9649122807017544,
+              "note": ""
+            },
+            "2-param": {
+              "k": 6,
+              "n": 171,
+              "share": 0.03508771929824561,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 171,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 248,
+            "5/6-param": {
+              "k": 162,
+              "n": 248,
+              "share": 0.6532258064516129,
+              "note": ""
+            },
+            "2-param": {
+              "k": 86,
+              "n": 248,
+              "share": 0.3467741935483871,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 248,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 1218,
+            "5/6-param": {
+              "k": 224,
+              "n": 1218,
+              "share": 0.1839080459770115,
+              "note": ""
+            },
+            "2-param": {
+              "k": 994,
+              "n": 1218,
+              "share": 0.8160919540229885,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1218,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 5938,
+            "5/6-param": {
+              "k": 261,
+              "n": 5938,
+              "share": 0.04395419333108791,
+              "note": ""
+            },
+            "2-param": {
+              "k": 5677,
+              "n": 5938,
+              "share": 0.9560458066689121,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 5938,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 7758,
+            "5/6-param": {
+              "k": 53,
+              "n": 7758,
+              "share": 0.006831657643722609,
+              "note": ""
+            },
+            "2-param": {
+              "k": 7705,
+              "n": 7758,
+              "share": 0.9931683423562774,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 7758,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "sfr_m8": {
+      "kind": "new_crossing",
+      "rho3": 80777.51323135803,
+      "rho4": 130323.23383034056,
+      "dr3_rows_stored": 1843,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 2695,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 2623,
+          "n": 2695,
+          "share": 0.9732838589981447,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 54,
+          "n": 2695,
+          "share": 0.020037105751391466,
+          "note": ""
+        },
+        "nss": {
+          "k": 18,
+          "n": 2695,
+          "share": 0.006679035250463822,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 2623,
+        "gaia_source_environment": 54,
+        "nss_acceleration_astro": 10,
+        "nss_two_body_orbit": 7,
+        "nss_vim_fl": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 221,
+          "n": 2695,
+          "share": 0.08200371057513915,
+          "note": ""
+        },
+        "17-18": {
+          "k": 175,
+          "n": 2695,
+          "share": 0.06493506493506493,
+          "note": ""
+        },
+        "18-19": {
+          "k": 307,
+          "n": 2695,
+          "share": 0.11391465677179963,
+          "note": ""
+        },
+        "19-20": {
+          "k": 479,
+          "n": 2695,
+          "share": 0.1777365491651206,
+          "note": ""
+        },
+        "20-21": {
+          "k": 878,
+          "n": 2695,
+          "share": 0.32578849721706865,
+          "note": ""
+        },
+        ">=21": {
+          "k": 635,
+          "n": 2695,
+          "share": 0.23562152133580705,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 939,
+          "n": 2695,
+          "share": 0.3484230055658627,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 1756,
+          "n": 2695,
+          "share": 0.6515769944341373,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 2695,
+          "5/6-param": {
+            "k": 1886,
+            "n": 2695,
+            "share": 0.6998144712430426,
+            "note": ""
+          },
+          "2-param": {
+            "k": 809,
+            "n": 2695,
+            "share": 0.3001855287569573,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 2695,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 2623,
+            "5/6-param": {
+              "k": 1824,
+              "n": 2623,
+              "share": 0.695386961494472,
+              "note": ""
+            },
+            "2-param": {
+              "k": 799,
+              "n": 2623,
+              "share": 0.304613038505528,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 2623,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 54,
+            "5/6-param": {
+              "k": 54,
+              "n": 54,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 54,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 54,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 18,
+            "5/6-param": {
+              "k": 8,
+              "n": 18,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 10,
+              "n": 18,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 18,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 221,
+            "5/6-param": {
+              "k": 208,
+              "n": 221,
+              "share": 0.9411764705882353,
+              "note": ""
+            },
+            "2-param": {
+              "k": 13,
+              "n": 221,
+              "share": 0.058823529411764705,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 221,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 175,
+            "5/6-param": {
+              "k": 175,
+              "n": 175,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 175,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 175,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 307,
+            "5/6-param": {
+              "k": 298,
+              "n": 307,
+              "share": 0.9706840390879479,
+              "note": ""
+            },
+            "2-param": {
+              "k": 9,
+              "n": 307,
+              "share": 0.029315960912052116,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 307,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 479,
+            "5/6-param": {
+              "k": 437,
+              "n": 479,
+              "share": 0.9123173277661796,
+              "note": ""
+            },
+            "2-param": {
+              "k": 42,
+              "n": 479,
+              "share": 0.08768267223382047,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 479,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 878,
+            "5/6-param": {
+              "k": 700,
+              "n": 878,
+              "share": 0.7972665148063781,
+              "note": ""
+            },
+            "2-param": {
+              "k": 178,
+              "n": 878,
+              "share": 0.20273348519362186,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 878,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 635,
+            "5/6-param": {
+              "k": 68,
+              "n": 635,
+              "share": 0.10708661417322834,
+              "note": ""
+            },
+            "2-param": {
+              "k": 567,
+              "n": 635,
+              "share": 0.8929133858267716,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 635,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "sb_ngc253": {
+      "kind": "new_crossing",
+      "rho3": 72880.87318563025,
+      "rho4": 114333.67193306386,
+      "dr3_rows_stored": 1505,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 1883,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 1848,
+          "n": 1883,
+          "share": 0.9814126394052045,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 29,
+          "n": 1883,
+          "share": 0.015400955921402018,
+          "note": ""
+        },
+        "nss": {
+          "k": 6,
+          "n": 1883,
+          "share": 0.003186404673393521,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 1848,
+        "gaia_source_environment": 29,
+        "nss_two_body_orbit": 5,
+        "nss_acceleration_astro": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 69,
+          "n": 1883,
+          "share": 0.03664365374402549,
+          "note": ""
+        },
+        "17-18": {
+          "k": 29,
+          "n": 1883,
+          "share": 0.015400955921402018,
+          "note": ""
+        },
+        "18-19": {
+          "k": 66,
+          "n": 1883,
+          "share": 0.03505045140732873,
+          "note": ""
+        },
+        "19-20": {
+          "k": 204,
+          "n": 1883,
+          "share": 0.10833775889537971,
+          "note": ""
+        },
+        "20-21": {
+          "k": 833,
+          "n": 1883,
+          "share": 0.4423791821561338,
+          "note": ""
+        },
+        ">=21": {
+          "k": 682,
+          "n": 1883,
+          "share": 0.3621879978757302,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 338,
+          "n": 1883,
+          "share": 0.17950079660116836,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 1545,
+          "n": 1883,
+          "share": 0.8204992033988316,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 1883,
+          "5/6-param": {
+            "k": 1496,
+            "n": 1883,
+            "share": 0.7944768985661179,
+            "note": ""
+          },
+          "2-param": {
+            "k": 387,
+            "n": 1883,
+            "share": 0.2055231014338821,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 1883,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 1848,
+            "5/6-param": {
+              "k": 1462,
+              "n": 1848,
+              "share": 0.7911255411255411,
+              "note": ""
+            },
+            "2-param": {
+              "k": 386,
+              "n": 1848,
+              "share": 0.20887445887445888,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1848,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 29,
+            "5/6-param": {
+              "k": 29,
+              "n": 29,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 29,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 29,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "nss": {
+            "n": 6,
+            "5/6-param": {
+              "k": 5,
+              "n": 6,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 1,
+              "n": 6,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 6,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 69,
+            "5/6-param": {
+              "k": 68,
+              "n": 69,
+              "share": 0.9855072463768116,
+              "note": ""
+            },
+            "2-param": {
+              "k": 1,
+              "n": 69,
+              "share": 0.014492753623188406,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 69,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 29,
+            "5/6-param": {
+              "k": 29,
+              "n": 29,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 29,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 29,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "18-19": {
+            "n": 66,
+            "5/6-param": {
+              "k": 66,
+              "n": 66,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 66,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 66,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 204,
+            "5/6-param": {
+              "k": 203,
+              "n": 204,
+              "share": 0.9950980392156863,
+              "note": ""
+            },
+            "2-param": {
+              "k": 1,
+              "n": 204,
+              "share": 0.004901960784313725,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 204,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 833,
+            "5/6-param": {
+              "k": 792,
+              "n": 833,
+              "share": 0.9507803121248499,
+              "note": ""
+            },
+            "2-param": {
+              "k": 41,
+              "n": 833,
+              "share": 0.04921968787515006,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 833,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 682,
+            "5/6-param": {
+              "k": 338,
+              "n": 682,
+              "share": 0.49560117302052786,
+              "note": ""
+            },
+            "2-param": {
+              "k": 344,
+              "n": 682,
+              "share": 0.5043988269794721,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 682,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "smc_wing": {
+      "kind": "new_crossing",
+      "rho3": 92802.81376203393,
+      "rho4": 101477.60246429204,
+      "dr3_rows_stored": 2827,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 3102,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 3032,
+          "n": 3102,
+          "share": 0.9774339136041263,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 65,
+          "n": 3102,
+          "share": 0.020954223081882658,
+          "note": ""
+        },
+        "nss": {
+          "k": 5,
+          "n": 3102,
+          "share": 0.0016118633139909735,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 3032,
+        "gaia_source_environment": 65,
+        "nss_two_body_orbit": 3,
+        "nss_acceleration_astro": 2
+      },
+      "g_band": {
+        "<17": {
+          "k": 127,
+          "n": 3102,
+          "share": 0.04094132817537073,
+          "note": ""
+        },
+        "17-18": {
+          "k": 151,
+          "n": 3102,
+          "share": 0.0486782720825274,
+          "note": ""
+        },
+        "18-19": {
+          "k": 387,
+          "n": 3102,
+          "share": 0.12475822050290135,
+          "note": ""
+        },
+        "19-20": {
+          "k": 866,
+          "n": 3102,
+          "share": 0.2791747259832366,
+          "note": ""
+        },
+        "20-21": {
+          "k": 1253,
+          "n": 3102,
+          "share": 0.403932946486138,
+          "note": ""
+        },
+        ">=21": {
+          "k": 318,
+          "n": 3102,
+          "share": 0.10251450676982592,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 137,
+          "n": 3102,
+          "share": 0.04416505480335268,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 2965,
+          "n": 3102,
+          "share": 0.9558349451966474,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 3102,
+          "5/6-param": {
+            "k": 2886,
+            "n": 3102,
+            "share": 0.9303675048355899,
+            "note": ""
+          },
+          "2-param": {
+            "k": 216,
+            "n": 3102,
+            "share": 0.06963249516441006,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 3102,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 3032,
+            "5/6-param": {
+              "k": 2818,
+              "n": 3032,
+              "share": 0.929419525065963,
+              "note": ""
+            },
+            "2-param": {
+              "k": 214,
+              "n": 3032,
+              "share": 0.07058047493403694,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 3032,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 65,
+            "5/6-param": {
+              "k": 65,
+              "n": 65,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 65,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 65,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 5,
+            "5/6-param": {
+              "k": 3,
+              "n": 5,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 2,
+              "n": 5,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 5,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 127,
+            "5/6-param": {
+              "k": 125,
+              "n": 127,
+              "share": 0.984251968503937,
+              "note": ""
+            },
+            "2-param": {
+              "k": 2,
+              "n": 127,
+              "share": 0.015748031496062992,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 127,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 151,
+            "5/6-param": {
+              "k": 151,
+              "n": 151,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 151,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 151,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 387,
+            "5/6-param": {
+              "k": 387,
+              "n": 387,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 387,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 387,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 866,
+            "5/6-param": {
+              "k": 866,
+              "n": 866,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 866,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 866,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 1253,
+            "5/6-param": {
+              "k": 1228,
+              "n": 1253,
+              "share": 0.9800478850758181,
+              "note": ""
+            },
+            "2-param": {
+              "k": 25,
+              "n": 1253,
+              "share": 0.019952114924181964,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1253,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 318,
+            "5/6-param": {
+              "k": 129,
+              "n": 318,
+              "share": 0.4056603773584906,
+              "note": ""
+            },
+            "2-param": {
+              "k": 189,
+              "n": 318,
+              "share": 0.5943396226415094,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 318,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "lmc_bar": {
+      "kind": "control_cf_mixed",
+      "rho3": 1334052.2787829395,
+      "rho4": 2927921.60715002,
+      "dr3_rows_stored": 41344,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 88614,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 44027,
+          "n": 88614,
+          "share": 0.4968402284063466,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 4560,
+          "n": 88614,
+          "share": 0.051459137382354934,
+          "note": ""
+        },
+        "nss": {
+          "k": 3,
+          "n": 88614,
+          "share": 3.385469564628614e-05,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 40024,
+          "n": 88614,
+          "share": 0.45166677951565215,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 88614,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 44027,
+        "crowded_field_source": 40024,
+        "gaia_source_environment": 4560,
+        "nss_acceleration_astro": 2,
+        "nss_two_body_orbit": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 1409,
+          "n": 88614,
+          "share": 0.015900422055205723,
+          "note": ""
+        },
+        "17-18": {
+          "k": 2788,
+          "n": 88614,
+          "share": 0.03146229715394858,
+          "note": ""
+        },
+        "18-19": {
+          "k": 11102,
+          "n": 88614,
+          "share": 0.12528494368835624,
+          "note": ""
+        },
+        "19-20": {
+          "k": 21878,
+          "n": 88614,
+          "share": 0.24689101044981607,
+          "note": ""
+        },
+        "20-21": {
+          "k": 46693,
+          "n": 88614,
+          "share": 0.5269257679373462,
+          "note": ""
+        },
+        ">=21": {
+          "k": 4744,
+          "n": 88614,
+          "share": 0.05353555871532715,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 88614,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 57603,
+          "n": 88614,
+          "share": 0.6500440111043402,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 88614,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 31011,
+          "n": 88614,
+          "share": 0.3499559888956598,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 88614,
+          "5/6-param": {
+            "k": 87230,
+            "n": 88614,
+            "share": 0.9843817004085134,
+            "note": ""
+          },
+          "2-param": {
+            "k": 1384,
+            "n": 88614,
+            "share": 0.015618299591486673,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 88614,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 44027,
+            "5/6-param": {
+              "k": 43367,
+              "n": 44027,
+              "share": 0.9850091989006746,
+              "note": ""
+            },
+            "2-param": {
+              "k": 660,
+              "n": 44027,
+              "share": 0.014990801099325414,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 44027,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 4560,
+            "5/6-param": {
+              "k": 4560,
+              "n": 4560,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 4560,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 4560,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 3,
+            "5/6-param": {
+              "k": 1,
+              "n": 3,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 2,
+              "n": 3,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 3,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 40024,
+            "5/6-param": {
+              "k": 39302,
+              "n": 40024,
+              "share": 0.9819608235058964,
+              "note": ""
+            },
+            "2-param": {
+              "k": 722,
+              "n": 40024,
+              "share": 0.018039176494103536,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 40024,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 1409,
+            "5/6-param": {
+              "k": 1407,
+              "n": 1409,
+              "share": 0.9985805535841022,
+              "note": ""
+            },
+            "2-param": {
+              "k": 2,
+              "n": 1409,
+              "share": 0.0014194464158978,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1409,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 2788,
+            "5/6-param": {
+              "k": 2788,
+              "n": 2788,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 2788,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 2788,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 11102,
+            "5/6-param": {
+              "k": 11097,
+              "n": 11102,
+              "share": 0.9995496306971717,
+              "note": ""
+            },
+            "2-param": {
+              "k": 5,
+              "n": 11102,
+              "share": 0.0004503693028283192,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 11102,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 21878,
+            "5/6-param": {
+              "k": 21814,
+              "n": 21878,
+              "share": 0.9970746869000823,
+              "note": ""
+            },
+            "2-param": {
+              "k": 64,
+              "n": 21878,
+              "share": 0.0029253130999177257,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 21878,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 46693,
+            "5/6-param": {
+              "k": 45531,
+              "n": 46693,
+              "share": 0.9751140427901398,
+              "note": ""
+            },
+            "2-param": {
+              "k": 1162,
+              "n": 46693,
+              "share": 0.02488595720986015,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 46693,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 4744,
+            "5/6-param": {
+              "k": 4593,
+              "n": 4744,
+              "share": 0.9681703204047217,
+              "note": ""
+            },
+            "2-param": {
+              "k": 151,
+              "n": 4744,
+              "share": 0.03182967959527824,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 4744,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "smc_bar": {
+      "kind": "control_cf_mixed",
+      "rho3": 1083953.4266116184,
+      "rho4": 1393624.732194165,
+      "dr3_rows_stored": 33357,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 42334,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 33562,
+          "n": 42334,
+          "share": 0.7927906647139416,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 2676,
+          "n": 42334,
+          "share": 0.06321160296688241,
+          "note": ""
+        },
+        "nss": {
+          "k": 2,
+          "n": 42334,
+          "share": 4.7243350498417346e-05,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 6094,
+          "n": 42334,
+          "share": 0.14395048896867765,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 42334,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 33562,
+        "crowded_field_source": 6094,
+        "gaia_source_environment": 2676,
+        "nss_acceleration_astro": 1,
+        "nss_two_body_orbit": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 859,
+          "n": 42334,
+          "share": 0.02029101903907025,
+          "note": ""
+        },
+        "17-18": {
+          "k": 1456,
+          "n": 42334,
+          "share": 0.03439315916284783,
+          "note": ""
+        },
+        "18-19": {
+          "k": 4330,
+          "n": 42334,
+          "share": 0.10228185382907355,
+          "note": ""
+        },
+        "19-20": {
+          "k": 11324,
+          "n": 42334,
+          "share": 0.267491850522039,
+          "note": ""
+        },
+        "20-21": {
+          "k": 19703,
+          "n": 42334,
+          "share": 0.4654178674351585,
+          "note": ""
+        },
+        ">=21": {
+          "k": 4662,
+          "n": 42334,
+          "share": 0.11012425001181084,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 42334,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 16745,
+          "n": 42334,
+          "share": 0.3955449520479992,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 42334,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 25589,
+          "n": 42334,
+          "share": 0.6044550479520008,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 42334,
+          "5/6-param": {
+            "k": 41778,
+            "n": 42334,
+            "share": 0.98686634856144,
+            "note": ""
+          },
+          "2-param": {
+            "k": 556,
+            "n": 42334,
+            "share": 0.013133651438560023,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 42334,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 33562,
+            "5/6-param": {
+              "k": 33020,
+              "n": 33562,
+              "share": 0.9838507836243371,
+              "note": ""
+            },
+            "2-param": {
+              "k": 542,
+              "n": 33562,
+              "share": 0.016149216375662953,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 33562,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 2676,
+            "5/6-param": {
+              "k": 2676,
+              "n": 2676,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 2676,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 2676,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 2,
+            "5/6-param": {
+              "k": 1,
+              "n": 2,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 1,
+              "n": 2,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 2,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 6094,
+            "5/6-param": {
+              "k": 6081,
+              "n": 6094,
+              "share": 0.9978667541844437,
+              "note": ""
+            },
+            "2-param": {
+              "k": 13,
+              "n": 6094,
+              "share": 0.002133245815556285,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 6094,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 859,
+            "5/6-param": {
+              "k": 858,
+              "n": 859,
+              "share": 0.9988358556461001,
+              "note": ""
+            },
+            "2-param": {
+              "k": 1,
+              "n": 859,
+              "share": 0.0011641443538998836,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 859,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 1456,
+            "5/6-param": {
+              "k": 1456,
+              "n": 1456,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 1456,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1456,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 4330,
+            "5/6-param": {
+              "k": 4329,
+              "n": 4330,
+              "share": 0.9997690531177829,
+              "note": ""
+            },
+            "2-param": {
+              "k": 1,
+              "n": 4330,
+              "share": 0.00023094688221709007,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 4330,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 11324,
+            "5/6-param": {
+              "k": 11318,
+              "n": 11324,
+              "share": 0.9994701518897916,
+              "note": ""
+            },
+            "2-param": {
+              "k": 6,
+              "n": 11324,
+              "share": 0.0005298481102084069,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 11324,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 19703,
+            "5/6-param": {
+              "k": 19562,
+              "n": 19703,
+              "share": 0.9928437293813125,
+              "note": ""
+            },
+            "2-param": {
+              "k": 141,
+              "n": 19703,
+              "share": 0.007156270618687509,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 19703,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 4662,
+            "5/6-param": {
+              "k": 4255,
+              "n": 4662,
+              "share": 0.9126984126984127,
+              "note": ""
+            },
+            "2-param": {
+              "k": 407,
+              "n": 4662,
+              "share": 0.0873015873015873,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 4662,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "oc_ic2391": {
+      "kind": "control_cf0",
+      "rho3": 101067.65185366636,
+      "rho4": 107631.16489663578,
+      "dr3_rows_stored": 12472,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 13281,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 12877,
+          "n": 13281,
+          "share": 0.9695806038701905,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 345,
+          "n": 13281,
+          "share": 0.025976959566297718,
+          "note": ""
+        },
+        "nss": {
+          "k": 59,
+          "n": 13281,
+          "share": 0.004442436563511783,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 13281,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 13281,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 12877,
+        "gaia_source_environment": 345,
+        "nss_two_body_orbit": 32,
+        "nss_acceleration_astro": 27
+      },
+      "g_band": {
+        "<17": {
+          "k": 1048,
+          "n": 13281,
+          "share": 0.07890972065356525,
+          "note": ""
+        },
+        "17-18": {
+          "k": 1082,
+          "n": 13281,
+          "share": 0.08146976884270762,
+          "note": ""
+        },
+        "18-19": {
+          "k": 1997,
+          "n": 13281,
+          "share": 0.15036518334462767,
+          "note": ""
+        },
+        "19-20": {
+          "k": 3457,
+          "n": 13281,
+          "share": 0.26029666440780064,
+          "note": ""
+        },
+        "20-21": {
+          "k": 4742,
+          "n": 13281,
+          "share": 0.35705142685038777,
+          "note": ""
+        },
+        ">=21": {
+          "k": 955,
+          "n": 13281,
+          "share": 0.07190723590091108,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 13281,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 639,
+          "n": 13281,
+          "share": 0.04811384684888186,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 13281,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 12642,
+          "n": 13281,
+          "share": 0.9518861531511181,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 13281,
+          "5/6-param": {
+            "k": 12728,
+            "n": 13281,
+            "share": 0.9583615691589489,
+            "note": ""
+          },
+          "2-param": {
+            "k": 553,
+            "n": 13281,
+            "share": 0.04163843084105113,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 13281,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 12877,
+            "5/6-param": {
+              "k": 12356,
+              "n": 12877,
+              "share": 0.9595402655898113,
+              "note": ""
+            },
+            "2-param": {
+              "k": 521,
+              "n": 12877,
+              "share": 0.04045973441018871,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 12877,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 345,
+            "5/6-param": {
+              "k": 345,
+              "n": 345,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 345,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 345,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 59,
+            "5/6-param": {
+              "k": 27,
+              "n": 59,
+              "share": 0.4576271186440678,
+              "note": ""
+            },
+            "2-param": {
+              "k": 32,
+              "n": 59,
+              "share": 0.5423728813559322,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 59,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 1048,
+            "5/6-param": {
+              "k": 1018,
+              "n": 1048,
+              "share": 0.9713740458015268,
+              "note": ""
+            },
+            "2-param": {
+              "k": 30,
+              "n": 1048,
+              "share": 0.02862595419847328,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1048,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 1082,
+            "5/6-param": {
+              "k": 1080,
+              "n": 1082,
+              "share": 0.9981515711645101,
+              "note": ""
+            },
+            "2-param": {
+              "k": 2,
+              "n": 1082,
+              "share": 0.0018484288354898336,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1082,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 1997,
+            "5/6-param": {
+              "k": 1997,
+              "n": 1997,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 1997,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1997,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 3457,
+            "5/6-param": {
+              "k": 3448,
+              "n": 3457,
+              "share": 0.9973965866358114,
+              "note": ""
+            },
+            "2-param": {
+              "k": 9,
+              "n": 3457,
+              "share": 0.0026034133641886026,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 3457,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 4742,
+            "5/6-param": {
+              "k": 4700,
+              "n": 4742,
+              "share": 0.9911429776465627,
+              "note": ""
+            },
+            "2-param": {
+              "k": 42,
+              "n": 4742,
+              "share": 0.008857022353437369,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 4742,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 955,
+            "5/6-param": {
+              "k": 485,
+              "n": 955,
+              "share": 0.5078534031413613,
+              "note": ""
+            },
+            "2-param": {
+              "k": 470,
+              "n": 955,
+              "share": 0.49214659685863876,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 955,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    },
+    "sfr_m16": {
+      "kind": "control_cf0",
+      "rho3": 104754.2064622098,
+      "rho4": 127731.1443867372,
+      "dr3_rows_stored": 2809,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 3264,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 3108,
+          "n": 3264,
+          "share": 0.9522058823529411,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 128,
+          "n": 3264,
+          "share": 0.0392156862745098,
+          "note": ""
+        },
+        "nss": {
+          "k": 28,
+          "n": 3264,
+          "share": 0.00857843137254902,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 3264,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 3264,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 3108,
+        "gaia_source_environment": 128,
+        "nss_acceleration_astro": 15,
+        "nss_two_body_orbit": 12,
+        "nss_vim_fl": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 416,
+          "n": 3264,
+          "share": 0.12745098039215685,
+          "note": ""
+        },
+        "17-18": {
+          "k": 261,
+          "n": 3264,
+          "share": 0.07996323529411764,
+          "note": ""
+        },
+        "18-19": {
+          "k": 465,
+          "n": 3264,
+          "share": 0.14246323529411764,
+          "note": ""
+        },
+        "19-20": {
+          "k": 758,
+          "n": 3264,
+          "share": 0.23223039215686275,
+          "note": ""
+        },
+        "20-21": {
+          "k": 1074,
+          "n": 3264,
+          "share": 0.3290441176470588,
+          "note": ""
+        },
+        ">=21": {
+          "k": 290,
+          "n": 3264,
+          "share": 0.08884803921568628,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 3264,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 732,
+          "n": 3264,
+          "share": 0.22426470588235295,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 3264,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 2532,
+          "n": 3264,
+          "share": 0.7757352941176471,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column",
+      "proxy_params": {
+        "all": {
+          "n": 3264,
+          "5/6-param": {
+            "k": 2919,
+            "n": 3264,
+            "share": 0.8943014705882353,
+            "note": ""
+          },
+          "2-param": {
+            "k": 345,
+            "n": 3264,
+            "share": 0.1056985294117647,
+            "note": ""
+          },
+          "mixed": {
+            "k": 0,
+            "n": 3264,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "n": 3108,
+            "5/6-param": {
+              "k": 2778,
+              "n": 3108,
+              "share": 0.8938223938223938,
+              "note": ""
+            },
+            "2-param": {
+              "k": 330,
+              "n": 3108,
+              "share": 0.10617760617760617,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 3108,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "gaia_source_environment": {
+            "n": 128,
+            "5/6-param": {
+              "k": 128,
+              "n": 128,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 128,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 128,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "nss": {
+            "n": 28,
+            "5/6-param": {
+              "k": 13,
+              "n": 28,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 15,
+              "n": 28,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 28,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        },
+        "by_g": {
+          "<17": {
+            "n": 416,
+            "5/6-param": {
+              "k": 400,
+              "n": 416,
+              "share": 0.9615384615384616,
+              "note": ""
+            },
+            "2-param": {
+              "k": 16,
+              "n": 416,
+              "share": 0.038461538461538464,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 416,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "n": 261,
+            "5/6-param": {
+              "k": 261,
+              "n": 261,
+              "share": 1.0,
+              "note": ""
+            },
+            "2-param": {
+              "k": 0,
+              "n": 261,
+              "share": 0.0,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 261,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "18-19": {
+            "n": 465,
+            "5/6-param": {
+              "k": 461,
+              "n": 465,
+              "share": 0.9913978494623656,
+              "note": ""
+            },
+            "2-param": {
+              "k": 4,
+              "n": 465,
+              "share": 0.008602150537634409,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 465,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "19-20": {
+            "n": 758,
+            "5/6-param": {
+              "k": 752,
+              "n": 758,
+              "share": 0.9920844327176781,
+              "note": ""
+            },
+            "2-param": {
+              "k": 6,
+              "n": 758,
+              "share": 0.0079155672823219,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 758,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "20-21": {
+            "n": 1074,
+            "5/6-param": {
+              "k": 990,
+              "n": 1074,
+              "share": 0.9217877094972067,
+              "note": ""
+            },
+            "2-param": {
+              "k": 84,
+              "n": 1074,
+              "share": 0.0782122905027933,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 1074,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          ">=21": {
+            "n": 290,
+            "5/6-param": {
+              "k": 55,
+              "n": 290,
+              "share": 0.1896551724137931,
+              "note": ""
+            },
+            "2-param": {
+              "k": 235,
+              "n": 290,
+              "share": 0.8103448275862069,
+              "note": ""
+            },
+            "mixed": {
+              "k": 0,
+              "n": 290,
+              "share": 0.0,
+              "note": ""
+            }
+          },
+          "G none": {
+            "n": 0,
+            "5/6-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "2-param": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            },
+            "mixed": {
+              "k": 0,
+              "n": 0,
+              "share": null,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,893 @@
+{
+  "reading": "R8: only a false flag opens the gate; true and null close it.  motion = a finite pmra",
+  "d1": {
+    "n_rows": 8938,
+    "pmra_column_present": true,
+    "cells": {
+      "all_source_astrometry": {
+        "motion": {
+          "n": 8514,
+          "true": 1960,
+          "false": 6554,
+          "null": 0,
+          "share_not_false": 0.23020906741836974
+        },
+        "no_motion": {
+          "n": 345,
+          "true": 0,
+          "false": 0,
+          "null": 345,
+          "share_not_false": 1.0
+        }
+      },
+      "gaia_source_environment": {
+        "motion": {
+          "n": 54,
+          "true": 2,
+          "false": 0,
+          "null": 52,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "motion": {
+          "n": 13,
+          "true": 0,
+          "false": 0,
+          "null": 13,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 12,
+          "true": 0,
+          "false": 0,
+          "null": 12,
+          "note": "n<30"
+        }
+      },
+      "crowded_field_source": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "other": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "all_origins": {
+        "motion": {
+          "n": 8581,
+          "true": 1962,
+          "false": 6554,
+          "null": 65,
+          "share_not_false": 0.23621955483043935
+        },
+        "no_motion": {
+          "n": 357,
+          "true": 0,
+          "false": 0,
+          "null": 357,
+          "share_not_false": 1.0
+        }
+      }
+    },
+    "E": {
+      "E_pm_all": {
+        "k": 2027,
+        "n": 8581,
+        "share": 0.23621955483043935,
+        "note": ""
+      },
+      "E_pm_ordinary": {
+        "k": 1960,
+        "n": 8514,
+        "share": 0.23020906741836974,
+        "note": ""
+      },
+      "E_plx_all": {
+        "k": 2027,
+        "n": 8581,
+        "share": 0.23621955483043935,
+        "note": ""
+      },
+      "E_plx_ordinary": {
+        "k": 1960,
+        "n": 8514,
+        "share": 0.23020906741836974,
+        "note": ""
+      }
+    }
+  },
+  "d2": {
+    "n_cones": 72,
+    "dropped": {},
+    "base_rows_unchecked": [],
+    "n_rows": 381150,
+    "pmra_column_present": true,
+    "cells": {
+      "all_source_astrometry": {
+        "motion": {
+          "n": 326634,
+          "true": 109647,
+          "false": 216987,
+          "null": 0,
+          "share_not_false": 0.3356876503976928
+        },
+        "no_motion": {
+          "n": 35909,
+          "true": 0,
+          "false": 0,
+          "null": 35909,
+          "share_not_false": 1.0
+        }
+      },
+      "gaia_source_environment": {
+        "motion": {
+          "n": 17613,
+          "true": 3536,
+          "false": 0,
+          "null": 14077,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "motion": {
+          "n": 512,
+          "true": 0,
+          "false": 0,
+          "null": 512,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 482,
+          "true": 0,
+          "false": 0,
+          "null": 482,
+          "share_not_false": 1.0
+        }
+      },
+      "crowded_field_source": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "other": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "all_origins": {
+        "motion": {
+          "n": 344759,
+          "true": 113183,
+          "false": 216987,
+          "null": 14589,
+          "share_not_false": 0.37061251482919955
+        },
+        "no_motion": {
+          "n": 36391,
+          "true": 0,
+          "false": 0,
+          "null": 36391,
+          "share_not_false": 1.0
+        }
+      }
+    },
+    "E": {
+      "E_pm_all": {
+        "k": 127772,
+        "n": 344759,
+        "share": 0.37061251482919955,
+        "note": ""
+      },
+      "E_pm_ordinary": {
+        "k": 109647,
+        "n": 326634,
+        "share": 0.3356876503976928,
+        "note": ""
+      },
+      "E_plx_all": {
+        "k": 127772,
+        "n": 344759,
+        "share": 0.37061251482919955,
+        "note": ""
+      },
+      "E_plx_ordinary": {
+        "k": 109647,
+        "n": 326634,
+        "share": 0.3356876503976928,
+        "note": ""
+      }
+    }
+  },
+  "d3": {
+    "n_cones": 200,
+    "dropped": {},
+    "base_rows_unchecked": [],
+    "n_rows": 1398523,
+    "pmra_column_present": true,
+    "cells": {
+      "all_source_astrometry": {
+        "motion": {
+          "n": 734859,
+          "true": 260640,
+          "false": 474219,
+          "null": 0,
+          "share_not_false": 0.3546802856058101
+        },
+        "no_motion": {
+          "n": 77927,
+          "true": 0,
+          "false": 0,
+          "null": 77927,
+          "share_not_false": 1.0
+        }
+      },
+      "gaia_source_environment": {
+        "motion": {
+          "n": 51429,
+          "true": 9777,
+          "false": 0,
+          "null": 41652,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "motion": {
+          "n": 1266,
+          "true": 0,
+          "false": 0,
+          "null": 1266,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 1283,
+          "true": 0,
+          "false": 0,
+          "null": 1283,
+          "share_not_false": 1.0
+        }
+      },
+      "crowded_field_source": {
+        "motion": {
+          "n": 530345,
+          "true": 0,
+          "false": 0,
+          "null": 530345,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 1414,
+          "true": 0,
+          "false": 0,
+          "null": 1414,
+          "share_not_false": 1.0
+        }
+      },
+      "other": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "all_origins": {
+        "motion": {
+          "n": 1317899,
+          "true": 270417,
+          "false": 474219,
+          "null": 573263,
+          "share_not_false": 0.6401704531227355
+        },
+        "no_motion": {
+          "n": 80624,
+          "true": 0,
+          "false": 0,
+          "null": 80624,
+          "share_not_false": 1.0
+        }
+      }
+    },
+    "E": {
+      "E_pm_all": {
+        "k": 843680,
+        "n": 1317899,
+        "share": 0.6401704531227355,
+        "note": ""
+      },
+      "E_pm_ordinary": {
+        "k": 260640,
+        "n": 734859,
+        "share": 0.3546802856058101,
+        "note": ""
+      },
+      "E_plx_all": {
+        "k": 843680,
+        "n": 1317899,
+        "share": 0.6401704531227355,
+        "note": ""
+      },
+      "E_plx_ordinary": {
+        "k": 260640,
+        "n": 734859,
+        "share": 0.3546802856058101,
+        "note": ""
+      }
+    }
+  },
+  "d3_regions_named_and_top_null": {
+    "named_regions": [
+      "sb_m82",
+      "sfr_onc",
+      "sfr_m8",
+      "sb_ngc253",
+      "smc_wing",
+      "lmc_bar",
+      "smc_bar",
+      "oc_ic2391",
+      "sfr_m16"
+    ],
+    "top_by_n_ord_motion_flag_null": [
+      "des_060m45",
+      "gc_47tuc",
+      "gc_m13",
+      "gc_m15",
+      "gc_m2",
+      "gc_m3",
+      "gc_m4",
+      "gc_m5",
+      "gc_m92",
+      "gc_ngc288"
+    ],
+    "rows": [
+      {
+        "region": "des_060m45",
+        "n": 528,
+        "n_ordinary": 514,
+        "n_motion": 500,
+        "n_ord_motion": 488,
+        "n_motion_flag_true": 62,
+        "n_ord_motion_flag_true": 61,
+        "n_motion_flag_false": 427,
+        "n_ord_motion_flag_false": 427,
+        "n_motion_flag_null": 11,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.146,
+        "E_pm_ordinary": 0.125,
+        "E_plx_all": 0.146,
+        "E_plx_ordinary": 0.125
+      },
+      {
+        "region": "gc_47tuc",
+        "n": 174343,
+        "n_ordinary": 48861,
+        "n_motion": 173115,
+        "n_ord_motion": 47721,
+        "n_motion_flag_true": 24364,
+        "n_ord_motion_flag_true": 23405,
+        "n_motion_flag_false": 24316,
+        "n_ord_motion_flag_false": 24316,
+        "n_motion_flag_null": 124435,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.8595384570949947,
+        "E_pm_ordinary": 0.4904549359820624,
+        "E_plx_all": 0.8595384570949947,
+        "E_plx_ordinary": 0.4904549359820624
+      },
+      {
+        "region": "gc_m13",
+        "n": 48827,
+        "n_ordinary": 45113,
+        "n_motion": 44316,
+        "n_ord_motion": 40605,
+        "n_motion_flag_true": 20160,
+        "n_ord_motion_flag_true": 19453,
+        "n_motion_flag_false": 21152,
+        "n_ord_motion_flag_false": 21152,
+        "n_motion_flag_null": 3004,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.522700604747721,
+        "E_pm_ordinary": 0.47907893116611255,
+        "E_plx_all": 0.522700604747721,
+        "E_plx_ordinary": 0.47907893116611255
+      },
+      {
+        "region": "gc_m15",
+        "n": 30637,
+        "n_ordinary": 28891,
+        "n_motion": 25585,
+        "n_ord_motion": 23840,
+        "n_motion_flag_true": 15036,
+        "n_ord_motion_flag_true": 14691,
+        "n_motion_flag_false": 9149,
+        "n_ord_motion_flag_false": 9149,
+        "n_motion_flag_null": 1400,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.6424076607387141,
+        "E_pm_ordinary": 0.61623322147651,
+        "E_plx_all": 0.6424076607387141,
+        "E_plx_ordinary": 0.61623322147651
+      },
+      {
+        "region": "gc_m2",
+        "n": 28978,
+        "n_ordinary": 27471,
+        "n_motion": 24014,
+        "n_ord_motion": 22507,
+        "n_motion_flag_true": 15823,
+        "n_ord_motion_flag_true": 15558,
+        "n_motion_flag_false": 6949,
+        "n_ord_motion_flag_false": 6949,
+        "n_motion_flag_null": 1242,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.7106271341717332,
+        "E_pm_ordinary": 0.6912516106100325,
+        "E_plx_all": 0.7106271341717332,
+        "E_plx_ordinary": 0.6912516106100325
+      },
+      {
+        "region": "gc_m3",
+        "n": 34764,
+        "n_ordinary": 32361,
+        "n_motion": 30228,
+        "n_ord_motion": 27825,
+        "n_motion_flag_true": 15311,
+        "n_ord_motion_flag_true": 14823,
+        "n_motion_flag_false": 13002,
+        "n_ord_motion_flag_false": 13002,
+        "n_motion_flag_null": 1915,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.5698689956331878,
+        "E_pm_ordinary": 0.532722371967655,
+        "E_plx_all": 0.5698689956331878,
+        "E_plx_ordinary": 0.532722371967655
+      },
+      {
+        "region": "gc_m4",
+        "n": 23035,
+        "n_ordinary": 18356,
+        "n_motion": 22213,
+        "n_ord_motion": 17958,
+        "n_motion_flag_true": 6153,
+        "n_ord_motion_flag_true": 5990,
+        "n_motion_flag_false": 11968,
+        "n_ord_motion_flag_false": 11968,
+        "n_motion_flag_null": 4092,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.4612164048079953,
+        "E_pm_ordinary": 0.3335560752867803,
+        "E_plx_all": 0.4612164048079953,
+        "E_plx_ordinary": 0.3335560752867803
+      },
+      {
+        "region": "gc_m5",
+        "n": 38397,
+        "n_ordinary": 36192,
+        "n_motion": 34059,
+        "n_ord_motion": 31854,
+        "n_motion_flag_true": 16683,
+        "n_ord_motion_flag_true": 16288,
+        "n_motion_flag_false": 15566,
+        "n_ord_motion_flag_false": 15566,
+        "n_motion_flag_null": 1810,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.5429695528347867,
+        "E_pm_ordinary": 0.5113329566145539,
+        "E_plx_all": 0.5429695528347867,
+        "E_plx_ordinary": 0.5113329566145539
+      },
+      {
+        "region": "gc_m92",
+        "n": 28414,
+        "n_ordinary": 26654,
+        "n_motion": 25624,
+        "n_ord_motion": 23868,
+        "n_motion_flag_true": 11600,
+        "n_ord_motion_flag_true": 11289,
+        "n_motion_flag_false": 12579,
+        "n_ord_motion_flag_false": 12579,
+        "n_motion_flag_null": 1445,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.509093037777084,
+        "E_pm_ordinary": 0.47297637003519355,
+        "E_plx_all": 0.509093037777084,
+        "E_plx_ordinary": 0.47297637003519355
+      },
+      {
+        "region": "gc_ngc288",
+        "n": 14733,
+        "n_ordinary": 13951,
+        "n_motion": 14013,
+        "n_ord_motion": 13233,
+        "n_motion_flag_true": 3278,
+        "n_ord_motion_flag_true": 3164,
+        "n_motion_flag_false": 10069,
+        "n_ord_motion_flag_false": 10069,
+        "n_motion_flag_null": 666,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.28145293655890957,
+        "E_pm_ordinary": 0.23909922164286254,
+        "E_plx_all": 0.28145293655890957,
+        "E_plx_ordinary": 0.23909922164286254
+      },
+      {
+        "region": "lmc_bar",
+        "n": 88614,
+        "n_ordinary": 44027,
+        "n_motion": 87230,
+        "n_ord_motion": 43367,
+        "n_motion_flag_true": 17534,
+        "n_ord_motion_flag_true": 16897,
+        "n_motion_flag_false": 26470,
+        "n_ord_motion_flag_false": 26470,
+        "n_motion_flag_null": 43226,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.6965493522870572,
+        "E_pm_ordinary": 0.3896280582009362,
+        "E_plx_all": 0.6965493522870572,
+        "E_plx_ordinary": 0.3896280582009362
+      },
+      {
+        "region": "oc_ic2391",
+        "n": 13281,
+        "n_ordinary": 12877,
+        "n_motion": 12728,
+        "n_ord_motion": 12356,
+        "n_motion_flag_true": 1443,
+        "n_ord_motion_flag_true": 1343,
+        "n_motion_flag_false": 11013,
+        "n_ord_motion_flag_false": 11013,
+        "n_motion_flag_null": 272,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.13474230043997487,
+        "E_pm_ordinary": 0.10869213337649725,
+        "E_plx_all": 0.13474230043997487,
+        "E_plx_ordinary": 0.10869213337649725
+      },
+      {
+        "region": "sb_m82",
+        "n": 1826,
+        "n_ordinary": 1810,
+        "n_motion": 1002,
+        "n_ord_motion": 990,
+        "n_motion_flag_true": 529,
+        "n_ord_motion_flag_true": 526,
+        "n_motion_flag_false": 464,
+        "n_ord_motion_flag_false": 464,
+        "n_motion_flag_null": 9,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.5369261477045908,
+        "E_pm_ordinary": 0.5313131313131313,
+        "E_plx_all": 0.5369261477045908,
+        "E_plx_ordinary": 0.5313131313131313
+      },
+      {
+        "region": "sb_ngc253",
+        "n": 1883,
+        "n_ordinary": 1848,
+        "n_motion": 1496,
+        "n_ord_motion": 1462,
+        "n_motion_flag_true": 749,
+        "n_ord_motion_flag_true": 741,
+        "n_motion_flag_false": 721,
+        "n_ord_motion_flag_false": 721,
+        "n_motion_flag_null": 26,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.518048128342246,
+        "E_pm_ordinary": 0.5068399452804377,
+        "E_plx_all": 0.518048128342246,
+        "E_plx_ordinary": 0.5068399452804377
+      },
+      {
+        "region": "sfr_m16",
+        "n": 3264,
+        "n_ordinary": 3108,
+        "n_motion": 2919,
+        "n_ord_motion": 2778,
+        "n_motion_flag_true": 872,
+        "n_ord_motion_flag_true": 840,
+        "n_motion_flag_false": 1938,
+        "n_ord_motion_flag_false": 1938,
+        "n_motion_flag_null": 109,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.33607399794450155,
+        "E_pm_ordinary": 0.3023758099352052,
+        "E_plx_all": 0.33607399794450155,
+        "E_plx_ordinary": 0.3023758099352052
+      },
+      {
+        "region": "sfr_m8",
+        "n": 2695,
+        "n_ordinary": 2623,
+        "n_motion": 1886,
+        "n_ord_motion": 1824,
+        "n_motion_flag_true": 697,
+        "n_ord_motion_flag_true": 684,
+        "n_motion_flag_false": 1140,
+        "n_ord_motion_flag_false": 1140,
+        "n_motion_flag_null": 49,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.3955461293743372,
+        "E_pm_ordinary": 0.375,
+        "E_plx_all": 0.3955461293743372,
+        "E_plx_ordinary": 0.375
+      },
+      {
+        "region": "sfr_onc",
+        "n": 15731,
+        "n_ordinary": 15649,
+        "n_motion": 1243,
+        "n_ord_motion": 1181,
+        "n_motion_flag_true": 566,
+        "n_ord_motion_flag_true": 545,
+        "n_motion_flag_false": 636,
+        "n_ord_motion_flag_false": 636,
+        "n_motion_flag_null": 41,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.4883346741753821,
+        "E_pm_ordinary": 0.46147332768839966,
+        "E_plx_all": 0.4883346741753821,
+        "E_plx_ordinary": 0.46147332768839966
+      },
+      {
+        "region": "smc_bar",
+        "n": 42334,
+        "n_ordinary": 33562,
+        "n_motion": 41778,
+        "n_ord_motion": 33020,
+        "n_motion_flag_true": 8513,
+        "n_ord_motion_flag_true": 8143,
+        "n_motion_flag_false": 24877,
+        "n_ord_motion_flag_false": 24877,
+        "n_motion_flag_null": 8388,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.4045430609411652,
+        "E_pm_ordinary": 0.24660811629315565,
+        "E_plx_all": 0.4045430609411652,
+        "E_plx_ordinary": 0.24660811629315565
+      },
+      {
+        "region": "smc_wing",
+        "n": 3102,
+        "n_ordinary": 3032,
+        "n_motion": 2886,
+        "n_ord_motion": 2818,
+        "n_motion_flag_true": 508,
+        "n_ord_motion_flag_true": 496,
+        "n_motion_flag_false": 2322,
+        "n_ord_motion_flag_false": 2322,
+        "n_motion_flag_null": 56,
+        "n_ord_motion_flag_null": 0,
+        "E_pm_all": 0.19542619542619544,
+        "E_pm_ordinary": 0.1760113555713272,
+        "E_plx_all": 0.19542619542619544,
+        "E_plx_ordinary": 0.1760113555713272
+      }
+    ]
+  },
+  "d4": {
+    "d4_input": {
+      "run": 47702620476,
+      "tarball_sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+      "expected_sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+      "sha256_matches": true,
+      "table_member": "gaia_dr4_crf4.csv.gz",
+      "rows_in_table": 84086,
+      "rows_in_state": 84086
+    },
+    "n_rows": 84086,
+    "pmra_column_present": true,
+    "cells": {
+      "all_source_astrometry": {
+        "motion": {
+          "n": 83902,
+          "true": 6363,
+          "false": 77539,
+          "null": 0,
+          "share_not_false": 0.07583847822459536
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "gaia_source_environment": {
+        "motion": {
+          "n": 184,
+          "true": 0,
+          "false": 0,
+          "null": 184,
+          "share_not_false": 1.0
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "crowded_field_source": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "other": {
+        "motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "all_origins": {
+        "motion": {
+          "n": 84086,
+          "true": 6363,
+          "false": 77539,
+          "null": 184,
+          "share_not_false": 0.0778607616012178
+        },
+        "no_motion": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      }
+    },
+    "E": {
+      "E_pm_all": {
+        "k": 6547,
+        "n": 84086,
+        "share": 0.0778607616012178,
+        "note": ""
+      },
+      "E_pm_ordinary": {
+        "k": 6363,
+        "n": 83902,
+        "share": 0.07583847822459536,
+        "note": ""
+      },
+      "E_plx_all": {
+        "k": 6547,
+        "n": 84086,
+        "share": 0.0778607616012178,
+        "note": ""
+      },
+      "E_plx_ordinary": {
+        "k": 6363,
+        "n": 83902,
+        "share": 0.07583847822459536,
+        "note": ""
+      }
+    }
+  },
+  "d3_ordinary_motion_flag_null_share": {
+    "k": 0,
+    "n": 734859,
+    "share": 0.0,
+    "note": ""
+  },
+  "predictions": {
+    "P-5j-1_majority_of_ordinary_null_flags_have_pmra": {
+      "ordinary_null_rows": 77927,
+      "ordinary_null_with_pmra": 0,
+      "right": false
+    }
+  }
+}
