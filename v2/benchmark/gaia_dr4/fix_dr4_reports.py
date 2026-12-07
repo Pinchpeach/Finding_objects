@@ -27,6 +27,10 @@ ADDENDUM 5k (2026-12-07; definition committed in e6df214 BEFORE this code and be
 
     python fix_dr4_reports.py newtag     --d2 D2 --ruwefate ruwefate.json --out DIR     # CLOSE_COMPANION: recovery with/without it, its sources' DR3 flag, overall shares
 
+ADDENDUM 5l (2026-12-07; definition committed in 7eae75c BEFORE this code and before any value):
+
+    python fix_dr4_reports.py paramscheck --d1 matched_all_columns.csv.gz --out DIR   # the 5j proxy for the parameter count against the real astrometric_params of D1, per astrometry_origin cell
+
 Item 10 (the (e1)(e2) additions to the 5-sigma flag exploration) is ``results_criteria_values_2026-12-07/door5/explore_door5_post_hoc.py``.
 """
 from __future__ import annotations
@@ -1172,8 +1176,22 @@ def cmd_unrel(a) -> dict:
     return out
 
 
+# The solution-type column is ``astrometric_params_solved`` in Gaia DR3 and ``astrometric_params`` in the DR4 documentation (live_columns_2026-12-03.json, type short; the D1 DR4 ``SELECT *`` table has it,
+# the D3 / D2 cone tables do not).  The values are read as DR3 codes (3 = 2 parameters, 31 = 5, 95 = 6; ADDENDUM 5l: the DR4 value table was not opened).  DR3 name first: a table never carries both.
+PARAMS_COLUMNS = ("astrometric_params_solved", "astrometric_params")
+
+
+def solved_params_column(df: pd.DataFrame):
+    """The solution-type column of a table under either release's name, or None when it has neither (a missing column is not a missing value)."""
+    for c in PARAMS_COLUMNS:
+        if c in df:
+            return df[c]
+    return None
+
+
 def composition(df: pd.DataFrame) -> dict:
-    """Item 3 for one region: the DR4 base rows by origin group (and the raw astrometry_origin values), ``astrometric_params_solved`` (or 'no column'), G band and ``bp_rp`` missing / zero / present."""
+    """Item 3 for one region: the DR4 base rows by origin group (and the raw astrometry_origin values), the solution type (``astrometric_params_solved`` or DR4 ``astrometric_params``; 'no column' when
+    neither exists; the output key keeps the DR3 name so stored results read the same), G band and ``bp_rp`` missing / zero / present."""
     n = len(df)
     grp = orig_group(df["astrometry_origin"] if "astrometry_origin" in df else np.full(n, ""))
     raw = df["astrometry_origin"].astype("string").fillna("(none)") if "astrometry_origin" in df else pd.Series(["(none)"] * n, dtype="string")
@@ -1184,7 +1202,8 @@ def composition(df: pd.DataFrame) -> dict:
                  "astrometry_origin_raw": {k: int(v) for k, v in raw.value_counts().items()},
                  "g_band": {b: share_cell(int((lab == b).sum()), n) for b in band_names(FILL_G_BINS) + ["G none"]},
                  "bp_rp": {"missing": share_cell(int((~np.isfinite(bp)).sum()), n), "exactly_zero": share_cell(int((bp == 0.0).sum()), n), "other": share_cell(int((np.isfinite(bp) & (bp != 0.0)).sum()), n)}}
-    out["astrometric_params_solved"] = ({str(k): share_cell(int(v), n) for k, v in df["astrometric_params_solved"].value_counts(dropna=False).items()} if "astrometric_params_solved" in df else "no column")
+    col = solved_params_column(df)
+    out["astrometric_params_solved"] = ({str(k): share_cell(int(v), n) for k, v in col.value_counts(dropna=False).items()} if col is not None else "no column")
     return out
 
 
@@ -1195,7 +1214,7 @@ def cmd_denscomp(a) -> dict:
         raise SystemExit(f"supplement 2 item 3 fixed the control regions {CONTROL_REGIONS} before any composition was seen; the density table now gives {derived}: stop, nothing is read")
     stored = dict(zip(dens["name"].astype(str), pd.to_numeric(dens["gaia_dr3_rows_stored_2026_10_24"], errors="coerce")))
     out: dict = {"controls_rule": "rho3 >= 1e5, is_gc False, largest rho3 (density values were seen before the names were fixed: post hoc)", "regions": {}}
-    wanted = {"astrometry_origin", "phot_g_mean_mag", "bp_rp", "astrometric_params_solved"}
+    wanted = {"astrometry_origin", "phot_g_mean_mag", "bp_rp", *PARAMS_COLUMNS}
     for kind, names in (("new_crossing", NEW_CROSSERS), ("control_dr3_also_above", CONTROL_REGIONS)):
         for n in names:
             df, info = _dr4_cone_frames(a.d3, [n], wanted)
@@ -1442,7 +1461,7 @@ RED_MIN_N = 100
 
 
 def proxy_params(df: pd.DataFrame) -> np.ndarray:
-    """5j item 1 (proxy for the missing ``astrometric_params_solved``): '5/6-param' where ``pmra`` and ``parallax`` are both finite, '2-param' where neither is, 'mixed' where exactly one is."""
+    """5j item 1 (proxy for the solution-type column the cone tables lack; checked against the real column on D1 by ``paramscheck``, ADDENDUM 5l): '5/6-param' where ``pmra`` and ``parallax`` are both finite, '2-param' where neither is, 'mixed' where exactly one is."""
     pm, plx = np.isfinite(_num(df, "pmra")), np.isfinite(_num(df, "parallax"))
     out = np.full(len(df), "mixed", dtype=object)
     out[pm & plx] = "5/6-param"
@@ -1492,7 +1511,7 @@ def cmd_denscomp2(a) -> dict:
                                   "before the rule was applied: post hoc.  Source of the judgement: the D3 density-threshold analysis (README 10.3), not d2density",
                  "crowded_field_rows_of_candidates": cf_rows, "new_controls": new_ctrl,
                  "old_controls_note": "lmc_bar and smc_bar are kept and CARRY crowded-field-source rows (see their origin_group)", "regions": {}}
-    wanted = {"astrometry_origin", "phot_g_mean_mag", "bp_rp", "astrometric_params_solved", "pmra", "parallax"}
+    wanted = {"astrometry_origin", "phot_g_mean_mag", "bp_rp", *PARAMS_COLUMNS, "pmra", "parallax"}
     for kind, names in (("new_crossing", NEW_CROSSERS), ("control_cf_mixed", CONTROL_REGIONS), ("control_cf0", tuple(new_ctrl))):
         for n in names:
             df, info = _dr4_cone_frames(a.d3, [n], wanted)
@@ -1770,11 +1789,71 @@ def cmd_redend(a) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ADDENDUM 5l  (``paramscheck``): the 5j proxy for the parameter count against the real ``astrometric_params`` of D1.  Report only; the rule of "match" was written before any value.
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+PARAMS_MATCH_MIN_N = 30                                     # a cell with fewer rows is counted, never judged
+PARAMS_CODES = {"2-param": (3,), "5/6-param": (31, 95)}      # the DR3 codes read for DR4 (ADDENDUM 5l: the DR4 value table was not opened); 2079 and 2015 are counted as themselves
+
+
+def params_value_labels(col: pd.Series) -> np.ndarray:
+    """The real solution-type values as labels: integers as '3', '95', ...; anything that is not a finite number as 'null'."""
+    v = pd.to_numeric(col, errors="coerce").to_numpy(float)
+    return np.array([str(int(x)) if np.isfinite(x) else "null" for x in v], dtype=object)
+
+
+def params_cross(df: pd.DataFrame) -> dict:
+    """Proxy class (``proxy_params``) x real ``astrometric_params`` of one table, and the rows that break the pre-registered match rule: a proxy '2-param' row whose real value is not 3, a proxy
+    '5/6-param' row whose real value is not 31 or 95, and every 'mixed' row.  ``match`` is None below ``PARAMS_MATCH_MIN_N`` rows (counted, not judged).  A table without ``pmra``, ``parallax`` or
+    the real column gives a note, never a match."""
+    col = solved_params_column(df)
+    if col is None or "pmra" not in df or "parallax" not in df:
+        return {"note": "no pmra, parallax or astrometric_params(_solved) column in this table", "n_rows": int(len(df))}
+    st, lab = proxy_params(df), params_value_labels(col)
+    n = len(df)
+    values = sorted(set(lab.tolist()), key=lambda x: (x == "null", int(x) if x != "null" else 0))
+    cross = {c: {v: int(((st == c) & (lab == v)).sum()) for v in values} for c in ("5/6-param", "2-param", "mixed")}
+    ok = np.zeros(n, dtype=bool)
+    for c, codes in PARAMS_CODES.items():
+        ok |= (st == c) & np.isin(lab, [str(x) for x in codes])
+    wrong = ~ok
+    judged = n >= PARAMS_MATCH_MIN_N
+    return {"n_rows": int(n), "actual_values": values, "crosstab": cross, "wrong_rows": int(wrong.sum()),
+            "wrong_rows_proxy_2param": int((wrong & (st == "2-param")).sum()), "wrong_rows_proxy_5_6param": int((wrong & (st == "5/6-param")).sum()), "wrong_rows_proxy_mixed": int((wrong & (st == "mixed")).sum()),
+            "judged": bool(judged), "match": (bool(wrong.sum() == 0) if judged else None)}
+
+
+def cmd_paramscheck(a) -> dict:
+    d1 = pd.read_csv(a.d1, low_memory=False)
+    out: dict = {"source": "D1 DR4 SELECT * table (matched_all_columns.csv.gz), every row", "n_rows": int(len(d1)),
+                 "column_used": next((c for c in PARAMS_COLUMNS if c in d1), None),
+                 "match_rule": f"a cell (rows with the same raw astrometry_origin) with >= {PARAMS_MATCH_MIN_N} rows matches when NO row breaks: proxy 2-param needs real 3, proxy 5/6-param needs real 31 or 95, mixed never; "
+                               "other codes (2079, 2015, null) are counted as themselves and break the match",
+                 "overall": params_cross(d1)}
+    if "astrometry_origin" in d1:
+        raw = d1["astrometry_origin"].astype("string").fillna("(none)").str.strip()
+        out["by_origin"] = {str(o): params_cross(d1[(raw == o).to_numpy()]) for o in sorted(raw.unique())}
+    else:
+        out["by_origin"] = {"note": "no astrometry_origin column"}
+    cells = out["by_origin"] if "note" not in out["by_origin"] else {}
+    ordinary, env = cells.get("all_source_astrometry"), cells.get("gaia_source_environment")
+    nss_acc = cells.get("nss_acceleration_astro")
+    all_wrong2 = out["overall"].get("wrong_rows_proxy_2param") if "note" not in out["overall"] else None
+    out["predictions"] = {
+        "P-5l-1_ordinary_origin_cell_matches": {"cell": None if ordinary is None else {k: ordinary.get(k) for k in ("n_rows", "wrong_rows", "judged", "match")}, "right": (None if ordinary is None or ordinary.get("match") is None else bool(ordinary["match"]))},
+        "P-5l-2_environment_origin_cell_matches": {"cell": None if env is None else {k: env.get(k) for k in ("n_rows", "wrong_rows", "judged", "match")}, "right": (None if env is None or env.get("match") is None else bool(env["match"]))},
+        "P-5l-3_nss_cells_not_judged_and_the_proxy_2param_rows_that_are_not_3_are_exactly_12_in_nss_acceleration":
+            {"n_proxy_2param_real_not_3_overall": all_wrong2, "in_nss_acceleration": (None if nss_acc is None or "note" in nss_acc else nss_acc.get("wrong_rows_proxy_2param")),
+             "nss_cells_judged": {k: v.get("judged") for k, v in cells.items() if k.startswith("nss") and isinstance(v, dict)},
+             "right": (None if all_wrong2 is None or nss_acc is None or "note" in nss_acc else bool(all_wrong2 == 12 and nss_acc.get("wrong_rows_proxy_2param") == 12 and not any(v.get("judged") for k, v in cells.items() if k.startswith("nss"))))}}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 COMMANDS = {"layerdrop": cmd_layerdrop, "d1plx": cmd_d1plx, "envruwe": cmd_envruwe, "secmotion": cmd_secmotion, "fillratios": cmd_fillratios, "d2density": cmd_d2density,
             "worigin": cmd_worigin, "galg20": cmd_galg20, "retention": cmd_retention,
             "cstar5i": cmd_cstar5i, "ext_plx": cmd_extplx, "unrel": cmd_unrel, "denscomp": cmd_denscomp, "plxtail": cmd_plxtail, "ruwefate": cmd_ruwefate,
             "denscomp2": cmd_denscomp2, "flagcross": cmd_flagcross, "truthflag": cmd_truthflag, "qualtest": cmd_qualtest, "kboot": cmd_kboot, "redend": cmd_redend,
-            "newtag": cmd_newtag}
+            "newtag": cmd_newtag, "paramscheck": cmd_paramscheck}
 NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation without each |b| layer (V1 fit unchanged, V2 F2 refitted on A without the layer)",
          "d1plx": "item 2: D1 train truth quasar corrected parallax, descriptive", "envruwe": "item 3: environment-origin sources against DR3 RUWE (nearest position, no proper-motion correction)",
          "secmotion": "item 4: motion significance of secondary-origin sources", "fillratios": "item 5: fill ratios and colour missing by origin x G",
@@ -1788,7 +1867,8 @@ NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation withou
          "flagcross": "5j item 2: unreliable_astrometry x finite pmra x origin on D1-D4 and per D3 region (flagcross_by_region.csv)", "truthflag": "5j item 3: share of D1 train truth STAR / QSO / GALAXY whose flag is not false",
          "qualtest": "5j item 4 (a): the 5i qualification on the D1 test split from the stored cstar5i.json", "kboot": "5j item 5 (b): cone bootstrap (1,000 draws) of the T2 k(G) table",
          "redend": "5j item 6 (c): truth-STAR DR3 flag against DR4 T2 flag per BP-RP bin",
-         "newtag": "ADDENDUM 5k: recovery of DR3 RUWE-flagged sources with and without the DR4 sub-tag CLOSE_COMPANION, share of its sources that were not DR3-flagged, overall tag shares"}
+         "newtag": "ADDENDUM 5k: recovery of DR3 RUWE-flagged sources with and without the DR4 sub-tag CLOSE_COMPANION, share of its sources that were not DR3-flagged, overall tag shares",
+         "paramscheck": "ADDENDUM 5l: the 5j proxy for the parameter count (pmra and parallax finite or not) against the real astrometric_params of D1, per astrometry_origin cell"}
 
 
 def main() -> int:
@@ -1813,7 +1893,7 @@ def main() -> int:
             p.add_argument("--density-regions", type=Path, dest="density_regions", required=True, help="density_regions.csv of the density command")
         if name in ("secmotion", "worigin", "unrel", "flagcross"):
             p.add_argument("--d4-tarball", type=Path, required=True)
-        if name in ("d1plx", "worigin", "galg20", "retention", "cstar5i", "ext_plx", "unrel", "plxtail", "flagcross", "truthflag", "redend"):
+        if name in ("d1plx", "worigin", "galg20", "retention", "cstar5i", "ext_plx", "unrel", "plxtail", "flagcross", "truthflag", "redend", "paramscheck"):
             p.add_argument("--d1", type=Path, required=True)
         if name in ("galg20", "retention", "cstar5i", "ext_plx", "redend"):
             p.add_argument("--d1-dr3", type=Path, required=True)
