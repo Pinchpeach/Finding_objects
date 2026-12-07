@@ -1309,3 +1309,222 @@ def test_the_crf_command_line_takes_the_tarball_records_its_sha256_and_refuses_t
         with pytest.raises(SystemExit) as e:
             F.main()
         assert e.value.code == 2
+
+
+# --- ADDENDUM 5f (a): the D2-B validation of sigma_C* by |b| layer, and the adoption rule without the densest layer (report only) ----------------------------------------------------
+def _layer_stars(rng, offsets):
+    """Four B 'cones' (two per layer) of isolated stars: layer |b|=5 carries ``offsets[0]`` in C*, layer |b|=45 ``offsets[1]``."""
+    cones = _cstar_cones(rng, 4, per_cone=1500, names=["b0", "b1", "b2", "b3"])
+    cones["b0"]["cstar"] += offsets[0]
+    cones["b1"]["cstar"] += offsets[0]
+    cones["b2"]["cstar"] += offsets[1]
+    cones["b3"]["cstar"] += offsets[1]
+    return cones, {"b0": "bm05", "b1": "bp05", "b2": "bm45", "b3": "bp45"}
+
+
+def test_the_stratum_label_gives_the_absolute_latitude():
+    assert (F.abs_b_of_stratum("bm05"), F.abs_b_of_stratum("bp45"), F.abs_b_of_stratum("bp11")) == (5, 45, 11)
+    assert F.abs_b_of_stratum("s") is None and F.abs_b_of_stratum("") is None and F.abs_b_of_stratum("bx05") is None
+
+
+def test_share_within_is_the_brute_force_share_of_its_own_bins():
+    rng = np.random.default_rng(5)
+    stars = pd.concat(_cstar_cones(rng, 3).values(), ignore_index=True)
+    fit = F.fit_shape(F.DG.scatter_bins(stars), "F2")
+    got = F.share_within(stars, fit["predict"])
+    bins = F.DG.scatter_bins(stars)
+    edges = np.asarray(F.DG.SCATTER_BIN_EDGES)
+    idx = np.digitize(stars["G"].to_numpy(float), edges) - 1
+    hits1, hits3, n = 0, 0, 0
+    for g, c, i in zip(stars["G"], stars["cstar"], idx):
+        if 0 <= i < len(edges) - 1 and bool(bins.loc[i, "counted"]):
+            s, d = float(fit["predict"](np.array([g]))[0]), abs(c - bins.loc[i, "cstar_median"])
+            n, hits1, hits3 = n + 1, hits1 + (d < s), hits3 + (d < 3 * s)
+    assert got["n"] == n and got["share_1sigma"] == pytest.approx(hits1 / n) and got["share_3sigma"] == pytest.approx(hits3 / n)
+    assert F.share_within(stars.iloc[0:0], fit["predict"])["n"] == 0
+
+
+def test_b_layer_residuals_pool_to_the_adoption_shares_and_show_the_offset_of_a_layer():
+    rng = np.random.default_rng(8)
+    cones, strata = _layer_stars(rng, offsets=(0.0, 0.0))
+    stars = pd.concat(cones.values(), ignore_index=True)
+    bins = F.DG.scatter_bins(stars)
+    fit = F.fit_shape(bins, "F2")
+    layer_of = {n: f"|b|={F.abs_b_of_stratum(s)}" for n, s in strata.items()}
+    lay = F.b_layer_residuals(cones, layer_of, bins, fit["predict"])
+    assert set(lay) == {"|b|=5", "|b|=45"} and lay["|b|=5"]["n_cones"] == 2
+    whole = F.share_within(stars, fit["predict"])
+    assert sum(v["n_stars"] for v in lay.values()) == whole["n"]                       # the layers are a partition of the adoption's stars
+    for k in ("share_1sigma", "share_3sigma"):
+        assert sum(v["n_stars"] * v[k] for v in lay.values()) / whole["n"] == pytest.approx(whole[k])
+    assert abs(lay["|b|=5"]["median_z"]) < 0.15 and 0.8 < lay["|b|=5"]["halfwidth_z"] < 1.2
+    shifted, _ = _layer_stars(np.random.default_rng(8), offsets=(0.0, 0.0))
+    shifted["b0"]["cstar"] += 0.02
+    shifted["b1"]["cstar"] += 0.02                                                      # one layer sits 0.02 above the B-wide medians (many sigma at the bright end)
+    all_shifted = pd.concat(shifted.values(), ignore_index=True)
+    lay2 = F.b_layer_residuals(shifted, layer_of, F.DG.scatter_bins(all_shifted), fit["predict"])
+    assert lay2["|b|=5"]["median_z"] > 0.5 > -lay2["|b|=45"]["median_z"] + 0.0 or lay2["|b|=5"]["median_z"] > lay2["|b|=45"]["median_z"] + 0.5
+    assert lay2["|b|=5"]["share_3sigma"] < lay["|b|=5"]["share_3sigma"]
+
+
+def test_a_layer_without_stars_gives_nan_and_no_error():
+    stars = pd.concat(_cstar_cones(np.random.default_rng(2), 2).values(), ignore_index=True)
+    bins = F.DG.scatter_bins(stars)
+    fit = F.fit_shape(bins, "F2")
+    lay = F.b_layer_residuals({"x": stars.iloc[0:0]}, {"x": "|b|=5"}, bins, fit["predict"])
+    assert lay["|b|=5"]["n_stars"] == 0 and np.isnan(lay["|b|=5"]["median_z"]) and np.isnan(lay["|b|=5"]["share_3sigma"])
+
+
+def _sigma_with_strata(tmp_path, monkeypatch, rows):
+    """The D2 test tree with the B cones b0..b5 in the strata bm05 bp05 bm11 bp11 bm25 bp45; ``rows`` = the DR4 base rows the state records (a count) per B cone."""
+    split = _d2_tree(tmp_path)
+    strata = {"b0": "bm05", "b1": "bp05", "b2": "bm11", "b3": "bp11", "b4": "bm25", "b5": "bp45"}
+    split["stratum"] = [strata.get(n, "bm05") for n in split["name"]]
+    split.to_csv(tmp_path / "split.csv", index=False)
+    monkeypatch.setattr(F, "_dr4_rows", lambda regions, name: rows.get(name))
+    return strata
+
+
+def test_sigma_command_reports_the_b_layers_and_the_adoption_without_the_densest_one(tmp_path, monkeypatch):
+    rows = {"b0": 900, "b1": 800, "b2": 100, "b3": 100, "b4": 100, "b5": 100}
+    _sigma_with_strata(tmp_path, monkeypatch, rows)
+    r = _sigma(tmp_path)
+    lay = r["b_by_layer_5f"]
+    assert lay["report_only"] is True and set(lay["layers"]) == {"|b|=5", "|b|=11", "|b|=25", "|b|=45"} and lay["densest_layer"] == "|b|=5"
+    assert lay["dr4_base_rows_by_layer"]["|b|=5"] == 1700 and lay["dr4_base_rows_by_layer"]["|b|=11"] == 200
+    assert lay["layers"]["|b|=5"]["n_cones"] == 2 and lay["strata"]["bm05"]["n_cones"] == 1 and set(lay["strata"]) == {"bm05", "bp05", "bm11", "bp11", "bm25", "bp45"}
+    assert sum(v["n_stars"] for v in lay["layers"].values()) == r["adoption"]["n_stars"]            # a partition of the stars the adoption uses
+    wo = lay["without_densest_layer"]
+    assert wo["removed_layer"] == "|b|=5" and wo["n_cones"] == 4 and set(wo["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"} and wo["dr3_reference"]["n_stars"] > 0
+    assert wo["adoption"]["n_stars"] < r["adoption"]["n_stars"] and lay["cones_without_row_count"] == [] and lay["cones_unknown_layer"] == []
+    assert set(r["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"} and "predict" not in json.dumps(F._strip(r), default=str)
+
+
+def test_the_densest_layer_comes_from_the_state_counts_and_a_cone_without_a_count_is_listed(tmp_path, monkeypatch):
+    rows = {"b0": 10, "b1": 10, "b2": 10, "b3": 10, "b4": 5000, "b5": None}
+    _sigma_with_strata(tmp_path, monkeypatch, rows)
+    lay = _sigma(tmp_path)["b_by_layer_5f"]
+    assert lay["densest_layer"] == "|b|=25" and lay["cones_without_row_count"] == ["b5"] and lay["without_densest_layer"]["n_cones"] == 5
+
+
+def test_a_stratum_label_that_is_not_a_latitude_layer_is_listed_and_never_the_densest(tmp_path, monkeypatch):
+    rows = {n: 100 for n in ("b0", "b1", "b2", "b3", "b4", "b5")}
+    _sigma_with_strata(tmp_path, monkeypatch, rows)
+    split = pd.read_csv(tmp_path / "split.csv")
+    split.loc[split["name"] == "b5", "stratum"] = "weird"
+    split.to_csv(tmp_path / "split.csv", index=False)
+    rows["b5"] = 10**6
+    lay = _sigma(tmp_path)["b_by_layer_5f"]
+    assert lay["cones_unknown_layer"] == ["b5"] and lay["densest_layer"] != "unknown" and "unknown" in lay["layers"]
+
+
+# --- ADDENDUM 5f (b): the DR4 base rows per value of astrometry_origin, per region (D3) and per cone (D2) -----------------------------------------------------------------------------
+def test_origin_counts_keep_the_values_as_written_and_count_every_row_once():
+    df = pd.DataFrame({"astrometry_origin": ["gaia_dr4 ", "gaia_dr4", "nss_two_body_orbit", None, "", "  ", "cf_x"]})
+    r = F.origin_counts(df)
+    assert r == {"n_rows": 7, "column_present": True, "counts": {"<missing>": 3, "cf_x": 1, "gaia_dr4": 2, "nss_two_body_orbit": 1}}
+    assert sum(r["counts"].values()) == r["n_rows"]
+    assert F.origin_counts(pd.DataFrame({"x": [1, 2]})) == {"n_rows": 2, "column_present": False, "counts": {}}
+    assert F.origin_counts(df.iloc[0:0]) == {"n_rows": 0, "column_present": True, "counts": {}}
+
+
+def test_origin_table_has_a_line_per_cone_and_value_and_says_when_there_is_no_column_or_no_row():
+    per = {"a": F.origin_counts(pd.DataFrame({"astrometry_origin": ["x", "x", "y"]})), "b": F.origin_counts(pd.DataFrame({"z": [1]})), "c": F.origin_counts(pd.DataFrame({"astrometry_origin": []}))}
+    t = F.origin_table(per, {"a": {"split": "A"}, "b": {"split": "B"}, "c": {"split": "B"}})
+    assert list(t["name"]) == ["a", "a", "b", "c"] and list(t["value"]) == ["x", "y", "<no column>", "<no rows>"] and list(t["n"]) == [2, 1, 1, 0] and list(t["split"]) == ["A", "A", "B", "B"]
+    tot = F.origin_totals(per)
+    assert tot == {"n_cones": 3, "n_rows": 4, "counts": {"x": 2, "y": 1}, "n_cones_without_the_column": 1}
+
+
+def test_density_reports_the_origins_of_every_region_it_computed_and_leaves_the_decision_alone(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    before = F.cmd_density(args)
+    f = args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv"
+    df = pd.read_csv(f)
+    df["astrometry_origin"] = ["gaia_dr4"] * (len(df) - 7) + ["nss_two_body_orbit"] * 4 + [None] * 3
+    df.to_csv(f, index=False)
+    r = F.cmd_density(args)
+    o = r["astrometry_origin_dr4"]
+    dirs = [d for d in args.d3.iterdir() if d.is_dir()]
+    n_regions = len(dirs)
+    assert o["report_only"] is True and o["n_cones"] == n_regions and o["n_cones_without_the_column"] == n_regions - 1
+    assert o["counts"] == {"<missing>": 3, "gaia_dr4": len(df) - 7, "nss_two_body_orbit": 4}
+    assert o["n_rows"] == sum(len(pd.read_csv(d / "dr4" / "gaia_dr3_ra1.csv")) for d in dirs)
+    t = pd.read_csv(out / "astrometry_origin_dr4_d3.csv")
+    assert set(t["name"]) == {d.name for d in dirs} and t.loc[t["name"] == "des_1", "n"].sum() == len(df)
+    assert json.dumps(F._strip(r["populations"]), sort_keys=True, default=str) == json.dumps(F._strip(before["populations"]), sort_keys=True, default=str)      # no population value moves (NaN compares by its text)
+
+
+def test_ruwe_reports_the_origins_of_every_cone_by_split_and_writes_the_table(tmp_path):
+    _d2_tree(tmp_path)
+    f = tmp_path / "a0" / "dr4" / "gaia_dr3_ra10.0_dec20.0.csv"
+    df = pd.read_csv(f)
+    df["astrometry_origin"] = ["nss_acceleration_astro"] * 5 + ["gaia_dr4"] * (len(df) - 5)
+    df.to_csv(f, index=False)
+    out = tmp_path / "out"
+    out.mkdir()
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv", "out": out})())
+    o = r["astrometry_origin_dr4"]
+    assert o["n_cones"] == 18 and o["counts"]["nss_acceleration_astro"] == 5 and o["counts"]["gaia_dr4"] == len(df) - 5 and o["counts"]["<missing>"] == 17 * len(df)
+    assert o["by_split"]["A"]["n_cones"] == 12 and o["by_split"]["B"]["n_cones"] == 6 and o["by_split"]["A"]["counts"]["nss_acceleration_astro"] == 5 and "nss_acceleration_astro" not in o["by_split"]["B"]["counts"]
+    t = pd.read_csv(out / "astrometry_origin_dr4_d2.csv")
+    assert {"name", "split", "stratum", "n_rows", "value", "n"} <= set(t.columns) and set(t.loc[t["name"] == "a0", "split"]) == {"A"}
+
+
+# --- ADDENDUM 5f (d): the composition of the D1 truth objects without a DR4 match -------------------------------------------------------------------------------------------------------
+def _d1_unmatched_dir(tmp_path, state_unmatched=None, sub="d1"):
+    rep = pd.DataFrame([
+        {"benchmark_id": "m1", "n_cand_15": 2, "n_within_2": 1, "sep_arcsec": 0.4},          # matched
+        {"benchmark_id": "u1", "n_cand_15": 0, "n_within_2": 0, "sep_arcsec": np.nan},       # nothing within 15 arcsec
+        {"benchmark_id": "u2", "n_cand_15": 0, "n_within_2": 0, "sep_arcsec": np.nan},
+        {"benchmark_id": "u3", "n_cand_15": 1, "n_within_2": 0, "sep_arcsec": 2.5},          # nearest 2-3
+        {"benchmark_id": "u4", "n_cand_15": 3, "n_within_2": 0, "sep_arcsec": 4.0},          # 3-5
+        {"benchmark_id": "u5", "n_cand_15": 1, "n_within_2": 0, "sep_arcsec": 3.0},          # exactly 3: the bin (2, 3]
+        {"benchmark_id": "u6", "n_cand_15": 1, "n_within_2": 0, "sep_arcsec": 9.0},          # 5-15
+        {"benchmark_id": "u7", "n_cand_15": 2, "n_within_2": 0, "sep_arcsec": 17.0}])        # moved beyond 15
+    un = pd.DataFrame({"benchmark_id": ["u1", "u2", "u3", "u4", "u5", "u6", "u7"], "truth_class": ["QSO", "STAR", "QSO", "GALAXY", "STAR", "QSO", "QSO"], "ra": 1.0, "dec": 2.0})
+    d = tmp_path / sub
+    d.mkdir()
+    rep.to_csv(d / "match_report.csv", index=False)
+    un.to_csv(d / "unmatched.csv", index=False)
+    (d / "collection_state.json").write_text(json.dumps({"candidates": 99, "matched": 1, "unmatched": 7 if state_unmatched is None else state_unmatched}), encoding="utf-8")
+    return d
+
+
+def test_d1_unmatched_counts_the_reasons_by_class_and_puts_every_object_in_one_reason(tmp_path):
+    d = _d1_unmatched_dir(tmp_path)
+    r = F.cmd_d1unmatched(type("A", (), {"d1_dir": d})())
+    assert r["n_unmatched"] == 7 and sum(r["by_reason"].values()) == 7 and r["inconsistent"] == [] and r["state"] == {"candidates": 99, "matched": 1, "unmatched": 7}
+    br = r["by_reason"]
+    assert br["no DR4 source within 15 arcsec"] == 2
+    key = "sources within 15 arcsec, none within 2 arcsec after the motion: nearest "
+    assert (br[key + "2-3 arcsec after the move"], br[key + "3-5 arcsec after the move"], br[key + "5-15 arcsec after the move"], br[key + "beyond 15 arcsec after the move"]) == (2, 1, 1, 1)
+    cell = {(x["reason"], x["truth_class"]): x["n"] for x in r["table"]}
+    assert cell[("no DR4 source within 15 arcsec", "QSO")] == 1 and cell[("no DR4 source within 15 arcsec", "STAR")] == 1 and sum(cell.values()) == 7
+
+
+def test_d1_unmatched_names_an_object_the_report_matches_or_does_not_list_and_stops_on_a_wrong_state(tmp_path):
+    d = _d1_unmatched_dir(tmp_path)
+    un = pd.read_csv(d / "unmatched.csv")
+    un = pd.concat([un, pd.DataFrame({"benchmark_id": ["m1", "ghost"], "truth_class": ["STAR", "STAR"], "ra": 1.0, "dec": 2.0})], ignore_index=True)
+    un.to_csv(d / "unmatched.csv", index=False)
+    (d / "collection_state.json").write_text(json.dumps({"candidates": 99, "matched": 1, "unmatched": 9}), encoding="utf-8")
+    r = F.cmd_d1unmatched(type("A", (), {"d1_dir": d})())
+    assert sorted(r["inconsistent"]) == ["ghost", "m1"] and r["n_unmatched"] == 9 and sum(r["by_reason"].values()) == 9
+    assert r["by_reason"]["inconsistent: the report has a match"] == 1 and r["by_reason"]["inconsistent: not in match_report.csv"] == 1
+    d2 = _d1_unmatched_dir(tmp_path, state_unmatched=1066, sub="d1_wrong_state")
+    with pytest.raises(SystemExit, match="state says"):
+        F.cmd_d1unmatched(type("A", (), {"d1_dir": d2})())
+    (d2 / "unmatched.csv").unlink()
+    with pytest.raises(SystemExit, match="unmatched.csv"):
+        F.cmd_d1unmatched(type("A", (), {"d1_dir": d2})())
+
+
+def test_d1_unmatched_command_line_writes_the_table_json_and_the_run_info_inputs(tmp_path, monkeypatch):
+    d = _d1_unmatched_dir(tmp_path)
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "d1unmatched", "--d1-dir", str(d), "--out", str(out)])
+    assert F.main() == 0
+    assert json.loads((out / "d1unmatched.json").read_text())["n_unmatched"] == 7 and (out / "d1_unmatched_by_reason.csv").is_file()
+    inputs = sorted(Path(x["path"]).name for x in json.loads((out / "run_info.json").read_text())["inputs"])
+    assert inputs == ["collection_state.json", "match_report.csv", "unmatched.csv"]

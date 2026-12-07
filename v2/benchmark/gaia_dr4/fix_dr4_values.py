@@ -6,6 +6,7 @@
     python fix_dr4_values.py ruwe      --d2 DIR --out OUT          # 3.3  RUWE (b) 1.158488 on all D2 cones
     python fix_dr4_values.py crf       --d4-tarball d4.tar.gz --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table; D4 = the FINAL run's tarball (SHA-256 pinned, 5c suppl. 7)
     python fix_dr4_values.py extras    --d2 DIR --out OUT          # ADDENDUM 5d: the removal list from the state files alone (no star value, no CSV)
+    python fix_dr4_values.py d1unmatched --d1-dir DIR --out OUT    # ADDENDUM 5f (d): why the D1 truth objects have no DR4 match (counts by reason and class)
     python fix_dr4_values.py readings                              # the open readings R1-R15, printed for the evaluation session
 
 ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
@@ -28,6 +29,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -367,9 +369,8 @@ def cv_select(cones: dict[str, pd.DataFrame], k: int = CV_FOLDS) -> dict:
             "reason": f"best cross-validated rms {best:.4f}; candidates within {CV_TIE} of it: {', '.join(near['shape'])}; fewest parameters then lowest rms: {chosen['shape']}"}
 
 
-def share_within(stars: pd.DataFrame, predict) -> dict:
-    """Shares of stars with |C* - median of its own G bin| < 1 and < 3 sigma_fit(G) [reading R3]; only stars in counted bins of ``stars`` itself."""
-    bins = DG.scatter_bins(stars)
+def _deviations(stars: pd.DataFrame, bins: pd.DataFrame, predict) -> tuple[np.ndarray, np.ndarray]:
+    """(C* minus the median of its own G bin, sigma_fit(G)) of the stars that sit in the COUNTED bins of ``bins`` (a ``DG.scatter_bins`` table, which need not be built from ``stars``); empty arrays when none does."""
     edges = np.asarray(DG.SCATTER_BIN_EDGES)
     counted = np.zeros(len(edges) - 1, dtype=bool)
     med = np.full(len(edges) - 1, np.nan)
@@ -379,11 +380,69 @@ def share_within(stars: pd.DataFrame, predict) -> dict:
     use = (idx >= 0) & (idx < len(edges) - 1)
     use[use] = counted[idx[use]]
     if not use.any():
-        return {"n": 0, "share_1sigma": float("nan"), "share_3sigma": float("nan")}
+        return np.empty(0), np.empty(0)
     g, c = stars["G"].to_numpy(float)[use], stars["cstar"].to_numpy(float)[use]
-    sig = np.asarray(predict(g), dtype=float)
-    dev = np.abs(c - med[idx[use]])
-    return {"n": int(use.sum()), "share_1sigma": float(np.mean(dev < sig)), "share_3sigma": float(np.mean(dev < 3 * sig))}
+    return c - med[idx[use]], np.asarray(predict(g), dtype=float)
+
+
+def share_within(stars: pd.DataFrame, predict) -> dict:
+    """Shares of stars with |C* - median of its own G bin| < 1 and < 3 sigma_fit(G) [reading R3]; only stars in counted bins of ``stars`` itself."""
+    d, sig = _deviations(stars, DG.scatter_bins(stars), predict)
+    if not len(d):
+        return {"n": 0, "share_1sigma": float("nan"), "share_3sigma": float("nan")}
+    dev = np.abs(d)
+    return {"n": int(len(d)), "share_1sigma": float(np.mean(dev < sig)), "share_3sigma": float(np.mean(dev < 3 * sig))}
+
+
+def abs_b_of_stratum(stratum: str) -> int | None:
+    """|b| in degrees of a D2 stratum label (``criteria_samples.stratum``: ``bm05`` = b = -5, ``bp45`` = b = +45); None for any other label."""
+    m = re.fullmatch(r"b[mp](\d+)", str(stratum))
+    return int(m.group(1)) if m else None
+
+
+def b_layer_residuals(cone_stars: dict[str, pd.DataFrame], layer_of: dict[str, str], bins_all: pd.DataFrame, predict) -> dict[str, dict]:
+    """ADDENDUM 5f (a), report only: the normalised residual z = (C* - median of its G bin in ALL B stars) / sigma_fit(G) of the B stars of each layer.
+
+    ``cone_stars``: cone -> its ``DG.scatter_sample`` stars; ``layer_of``: cone -> layer label; ``bins_all``: the ``DG.scatter_bins`` of all B stars (the bins of the adoption, so a layer's offset from the B-wide median
+    shows up in ``median_z`` instead of being absorbed by a median of its own).  Per layer: cones, stars in counted bins, the median of z, its half 16-84 range, the 1 and 3 sigma shares (the pooled shares of the
+    adoption are the star-weighted mean of these)."""
+    out: dict[str, dict] = {}
+    for layer in sorted(set(layer_of.values())):
+        names = [n for n in cone_stars if layer_of.get(n) == layer]
+        stars = pd.concat([cone_stars[n] for n in names], ignore_index=True) if names else pd.DataFrame(columns=["G", "cstar"])
+        d, sig = _deviations(stars, bins_all, predict)
+        z = d / sig if len(d) else d
+        out[layer] = {"n_cones": len(names), "n_stars": int(len(z)),
+                      "median_z": float(np.median(z)) if len(z) else float("nan"),
+                      "halfwidth_z": float((np.percentile(z, 84) - np.percentile(z, 16)) / 2.0) if len(z) else float("nan"),
+                      "share_1sigma": float(np.mean(np.abs(d) < sig)) if len(z) else float("nan"),
+                      "share_3sigma": float(np.mean(np.abs(d) < 3 * sig)) if len(z) else float("nan")}
+    return out
+
+
+def sigma_b_by_layer(cone_stars: dict[str, pd.DataFrame], strata: dict[str, str], bins_all: pd.DataFrame, fit: dict, dr3_frames: dict[str, pd.DataFrame], cone_rows: dict[str, float | None]) -> dict:
+    """ADDENDUM 5f (a): the D2-B validation of sigma_C* by |b| layer and by stratum, and the adoption rule recomputed without the densest |b| layer (report only; the adoption of 3.2 is the one in ``adoption``).
+
+    The densest |b| layer is the one whose B cones hold the most DR4 base rows by the state records (``cone_rows``, a count, no star value); a cone without a row count counts 0 and is listed.
+    ``dr3_frames``: the DR3 base frames of the same B cones, for the DR3 reference share of the reduced B."""
+    layer_of = {n: f"|b|={abs_b_of_stratum(strata.get(n, ''))}" if abs_b_of_stratum(strata.get(n, "")) is not None else "unknown" for n in cone_stars}
+    stratum_of = {n: str(strata.get(n, "unknown")) for n in cone_stars}
+    rows_by_layer: dict[str, float] = {}
+    for n, layer in layer_of.items():
+        rows_by_layer[layer] = rows_by_layer.get(layer, 0.0) + float(cone_rows.get(n) or 0.0)
+    known = {k: v for k, v in rows_by_layer.items() if k != "unknown"}
+    densest = max(sorted(known), key=lambda k: known[k]) if known else None
+    out: dict = {"report_only": True, "layers": b_layer_residuals(cone_stars, layer_of, bins_all, fit["predict"]), "strata": b_layer_residuals(cone_stars, stratum_of, bins_all, fit["predict"]),
+                 "dr4_base_rows_by_layer": rows_by_layer, "densest_layer": densest, "cones_without_row_count": sorted(n for n in cone_stars if cone_rows.get(n) is None), "cones_unknown_layer": sorted(n for n, l in layer_of.items() if l == "unknown")}
+    if densest is not None:
+        keep = [n for n in cone_stars if layer_of[n] != densest]
+        if keep:
+            stars_k = pd.concat([cone_stars[n] for n in keep], ignore_index=True)
+            ref = dr3_reference_share([dr3_frames[n] for n in keep if n in dr3_frames])
+            out["without_densest_layer"] = {"removed_layer": densest, "n_cones": len(keep), "dr3_reference": ref, "adoption": adopt_sigma(fit, stars_k, ref["share_3sigma"])}
+        else:
+            out["without_densest_layer"] = {"removed_layer": densest, "n_cones": 0, "adoption": None}
+    return out
 
 
 def dr3_reference_share(frames: list[pd.DataFrame]) -> dict:
@@ -999,6 +1058,105 @@ def _write(out: Path, name: str, obj) -> None:
     (out / name).write_text(json.dumps(obj, indent=2, default=default), encoding="utf-8")
 
 
+def _dr4_rows(regions: dict[str, dict] | None, name: str) -> int | None:
+    """The DR4 base row count of a cone in the state records, or None (no record, no count, or not a number)."""
+    dr4 = ((regions or {}).get(name) or {}).get("DR4")
+    rows = dr4.get("rows") if isinstance(dr4, dict) else None
+    return None if isinstance(rows, bool) or not isinstance(rows, (int, float)) else int(rows)
+
+
+def origin_counts(df: pd.DataFrame) -> dict:
+    """ADDENDUM 5f (b), report only: the rows of a DR4 base table per value of ``astrometry_origin`` (values as written, whitespace stripped; a missing or empty value is ``<missing>``).
+    A table without the column gets ``column_present`` False and no counts, which is said and never guessed."""
+    n = int(len(df))
+    if "astrometry_origin" not in df:
+        return {"n_rows": n, "column_present": False, "counts": {}}
+    s = df["astrometry_origin"].astype("string").str.strip()
+    s = s.where(s.notna() & (s != ""), "<missing>")
+    return {"n_rows": n, "column_present": True, "counts": {str(k): int(v) for k, v in s.value_counts().sort_index().items()}}
+
+
+def origin_table(per_name: dict[str, dict], labels: dict[str, dict] | None = None) -> pd.DataFrame:
+    """Long table name, [labels], n_rows, value, n (one line per cone and value; a cone with no value, or no column, has one line with value ``<no column>`` / ``<no rows>``)."""
+    rows = []
+    for name, rec in per_name.items():
+        base = {"name": name, **((labels or {}).get(name) or {}), "n_rows": rec["n_rows"]}
+        if not rec["column_present"]:
+            rows.append({**base, "value": "<no column>", "n": rec["n_rows"]})
+        elif not rec["counts"]:
+            rows.append({**base, "value": "<no rows>", "n": 0})
+        for k, v in rec["counts"].items():
+            rows.append({**base, "value": k, "n": v})
+    return pd.DataFrame(rows)
+
+
+def origin_totals(per_name: dict[str, dict]) -> dict:
+    """The sum of the per-cone counts over the cones and the number of cones whose table had no ``astrometry_origin`` column."""
+    tot: dict[str, int] = {}
+    for rec in per_name.values():
+        for k, v in rec["counts"].items():
+            tot[k] = tot.get(k, 0) + v
+    return {"n_cones": len(per_name), "n_rows": int(sum(r["n_rows"] for r in per_name.values())), "counts": dict(sorted(tot.items())), "n_cones_without_the_column": int(sum(not r["column_present"] for r in per_name.values()))}
+
+
+# ADDENDUM 5f (d): the composition of the D1 truth objects without a DR4 match (counts by reason and class; no Gaia value)
+D1_SEP_BINS = ((2.0, 3.0), (3.0, 5.0), (5.0, 15.0))
+
+
+def d1_unmatched_composition(report: pd.DataFrame, unmatched: pd.DataFrame) -> dict:
+    """Why the unmatched D1 truth objects have no match, from ``match_report.csv`` of the collector (``n_cand_15``: DR4 sources within 15 arcsec of the truth position, ``n_within_2``: of those within 2 arcsec after the
+    proper-motion move to the truth epoch, ``sep_arcsec``: the nearest separation after the move).  Reasons: (i) no DR4 source within 15 arcsec; (ii) sources within 15 arcsec but none within 2 arcsec after the move, split by
+    the nearest separation (2-3, 3-5, 5-15 arcsec, beyond 15 after the move).  An unmatched object the report lists with a match (``n_within_2 > 0``) or does not list at all is counted as ``inconsistent`` and named, never placed in a reason."""
+    rep = report.set_index("benchmark_id")
+    cls = unmatched.set_index("benchmark_id")["truth_class"].astype(str).to_dict() if "truth_class" in unmatched else {}
+    counts: dict[tuple[str, str], int] = {}
+    inconsistent = []
+    for bid in unmatched["benchmark_id"]:
+        c = cls.get(bid, "unknown")
+        if bid not in rep.index:
+            inconsistent.append(str(bid))
+            reason = "inconsistent: not in match_report.csv"
+        else:
+            r = rep.loc[bid]
+            n15, n2, sep = int(r["n_cand_15"]), int(r["n_within_2"]), float(r["sep_arcsec"]) if pd.notna(r["sep_arcsec"]) else float("nan")
+            if n2 > 0:
+                inconsistent.append(str(bid))
+                reason = "inconsistent: the report has a match"
+            elif n15 == 0:
+                reason = "no DR4 source within 15 arcsec"
+            else:
+                reason = "sources within 15 arcsec, none within 2 arcsec after the motion: nearest beyond 15 arcsec after the move"
+                for lo, hi in D1_SEP_BINS:
+                    if lo < sep <= hi:
+                        reason = f"sources within 15 arcsec, none within 2 arcsec after the motion: nearest {lo:g}-{hi:g} arcsec after the move"
+                        break
+        counts[(reason, c)] = counts.get((reason, c), 0) + 1
+    table = pd.DataFrame([{"reason": k[0], "truth_class": k[1], "n": v} for k, v in sorted(counts.items())], columns=["reason", "truth_class", "n"])
+    by_reason = table.groupby("reason")["n"].sum().to_dict() if len(table) else {}
+    return {"n_unmatched": int(len(unmatched)), "by_reason": {k: int(v) for k, v in sorted(by_reason.items())}, "table": table.to_dict("records"), "inconsistent": inconsistent}
+
+
+def cmd_d1unmatched(a) -> dict:
+    """ADDENDUM 5f (d): the composition of the D1 truth objects without a DR4 match, from the collector's ``match_report.csv`` and ``unmatched.csv`` (stored in ``d1.tar.gz``) and its state counts."""
+    d = Path(a.d1_dir)
+    need = {"match_report.csv": None, "unmatched.csv": None, "collection_state.json": None}
+    missing = [k for k in need if not (d / k).is_file()]
+    if missing:
+        raise SystemExit(f"{d} has no {', '.join(missing)} (the members of the stored D1 tarball)")
+    state = json.loads((d / "collection_state.json").read_text(encoding="utf-8"))
+    report, unmatched = pd.read_csv(d / "match_report.csv"), pd.read_csv(d / "unmatched.csv")
+    for col in ("benchmark_id", "n_cand_15", "n_within_2", "sep_arcsec"):
+        if col not in report:
+            raise SystemExit(f"match_report.csv has no column {col}")
+    if "unmatched" in state and int(state["unmatched"]) != len(unmatched):
+        raise SystemExit(f"unmatched.csv has {len(unmatched)} rows but the state says {state['unmatched']}")
+    out = d1_unmatched_composition(report, unmatched)
+    out.update({"n_objects_in_report": int(len(report)), "state": {k: state.get(k) for k in ("candidates", "matched", "unmatched")}, "report_only": True})
+    if getattr(a, "out", None) is not None:
+        pd.DataFrame(out["table"]).to_csv(Path(a.out) / "d1_unmatched_by_reason.csv", index=False)
+    return out
+
+
 def cmd_density(a) -> dict:
     regions = pd.read_csv(a.regions)
     stored = pd.read_csv(a.stored)
@@ -1009,7 +1167,7 @@ def cmd_density(a) -> dict:
         raise SystemExit(f"no collection_state.json or <chunk>.collection_state.json in {a.d3}: the DR3/DR4 base-file rows cannot be compared with the state (ADDENDUM 5e supplement 4), so density does not run")
     state = read_pair_state(a.d3)
     bad, checked, unchecked = [], {"DR3": 0, "DR4": 0}, {"DR3": [], "DR4": []}
-    rows = []
+    rows, origins = [], {}
     for n in regions["name"]:
         c = read_pair_cone(a.d3, n)
         if c is None:
@@ -1024,6 +1182,7 @@ def cmd_density(a) -> dict:
         if b3 or b4:
             bad += b3 + b4
             continue
+        origins[n] = origin_counts(d4)  # ADDENDUM 5f (b): report only, no use below
         du4, du3 = duplicate_summary(d4), duplicate_summary(d3, s2_without=False)  # ADDENDUM 5e supplement 2 (N4): DR4 is the release of the known issue, DR3 the reference count
         rows.append({"name": n, "rho3": local_density_s2(d3["ra"], d3["dec"], d3["phot_g_mean_mag"]), "rho4": local_density_s2(d4["ra"], d4["dec"], d4["phot_g_mean_mag"]),
                      "s1_dr3": float(d3["phot_g_mean_mag"].notna().sum()), "s1_dr4": float(d4["phot_g_mean_mag"].notna().sum()),
@@ -1036,6 +1195,9 @@ def cmd_density(a) -> dict:
     out = {"base_rows_5d": {"state_files": [f.name for f in pair_state_files(a.d3)], "base_rows_checked": checked, "base_rows_unchecked": unchecked,
                             "note": "rows of each read DR3/DR4 base file vs the state record; a cone whose record has no row count is listed as unchecked, never assumed fine; no state file at all stops the run (ADDENDUM 5e supplements 3 and 4)"},
            "populations": {}}
+    out["astrometry_origin_dr4"] = {"report_only": True, "note": "rows of each region's DR4 base table per value of astrometry_origin (ADDENDUM 5f b); the per-region table is astrometry_origin_dr4_d3.csv", **origin_totals(origins)}
+    if getattr(a, "out", None) is not None:
+        origin_table(origins).to_csv(Path(a.out) / "astrometry_origin_dr4_d3.csv", index=False)
     for key, m in pops.items():
         s = t[m & t["rho3"].notna() & t["rho4"].notna()]
         r = density_ratio(s["rho3"], s["rho4"])
@@ -1190,6 +1352,10 @@ def cmd_sigma(a) -> dict:
     stars_b = DG.scatter_sample(fb)
     ref = dr3_reference_share(d3f)
     out.update({"cones_B": info_b, "dr3_cones_B": info3, "dr3_reference": ref, "adoption": adopt_sigma(fit, stars_b, ref["share_3sigma"])})
+    # ADDENDUM 5f (a), report only: the same validation by |b| layer of the B cones, and the adoption rule without the densest layer; nothing above is changed by it
+    strata = {n: split_labels(split).get(n, ("", ""))[1] for n in info_b["used"]}
+    out["b_by_layer_5f"] = sigma_b_by_layer({n: DG.scatter_sample([f]) for n, f in zip(info_b["used"], fb)}, strata, DG.scatter_bins(stars_b), fit, dict(zip(info3["used"], d3f)),
+                                            {n: _dr4_rows(regions, n) for n in info_b["used"]})
     return out
 
 
@@ -1212,7 +1378,14 @@ def cmd_ruwe(a) -> dict:
     b3, u3 = base_row_problems("DR3", used, [c[0] for c in cones], regions)
     b4, u4 = base_row_problems("DR4", used, [c[1] for c in cones], regions)
     stop_on_base_mismatch(b3 + b4)
+    # ADDENDUM 5f (b), report only: the DR4 base rows of every cone per value of astrometry_origin, with the cone's split and stratum
+    origins = {n: origin_counts(c[1]) for n, c in zip(used, cones)}
+    lab = {n: {"split": g, "stratum": split_labels(split).get(n, ("", ""))[1]} for n, g in zip(used, groups)}
+    if getattr(a, "out", None) is not None:
+        origin_table(origins, lab).to_csv(Path(a.out) / "astrometry_origin_dr4_d2.csv", index=False)
     return {"n_cones": len(cones), "dropped": dropped, "difference": ruwe_share_difference(cones), "by_group": ruwe_by_group(cones, groups),
+            "astrometry_origin_dr4": {"report_only": True, "note": "rows of each cone's DR4 base table per value of astrometry_origin (ADDENDUM 5f b); the per-cone table is astrometry_origin_dr4_d2.csv",
+                                      **origin_totals(origins), "by_split": {g: origin_totals({n: origins[n] for n in used if lab[n]["split"] == g}) for g in sorted(set(groups))}},
             "nss_positives": ruwe_nss_positives(pd.concat([d4 for _, d4 in cones], ignore_index=True)),
             # ADDENDUM 5d rule 2: this command reads only the base tables (and the base column astrometry_origin for the NSS positives), so every cone with a complete base answer counts; the extras
             # that are incomplete are listed for the record and no cone is removed here (rule 4 removes a cone only from an item that reads the NSS table; this one does not)
@@ -1327,6 +1500,9 @@ def main() -> int:
         x.add_argument("--d2", type=Path, required=True)
         x.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
         x.add_argument("--out", type=Path, required=True)
+    u = sub.add_parser("d1unmatched")
+    u.add_argument("--d1-dir", type=Path, required=True, help="the unpacked d1.tar.gz of the D1 run (match_report.csv, unmatched.csv, collection_state.json)")
+    u.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("crf", allow_abbrev=False)  # no abbreviation: an old ``--d4 FILE`` (a CSV) must fail loudly, not be read as ``--d4-tarball``
     c.add_argument("--d4-tarball", type=Path, required=True, help=f"the stored d4.tar.gz of the FINAL D4 run {D4_FINAL_RUN} (SHA-256 {D4_FINAL_TARBALL_SHA256[:8]}..., compared before anything is read)")
     c.add_argument("--d1", type=Path, required=True, help="gaia_dr4_trd.csv.gz of collect_dr4_truth_features.py")
@@ -1349,6 +1525,8 @@ def main() -> int:
         result, inputs, note = cmd_extras(a), [a.split, *pair_state_files(a.d2)], "ADDENDUM 5d: removal list from the state files only"
     elif a.what == "ruwe":
         result, inputs, note = cmd_ruwe(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.3 RUWE (b) and ADDENDUM 5d"
+    elif a.what == "d1unmatched":
+        result, inputs, note = cmd_d1unmatched(a), [a.d1_dir / "match_report.csv", a.d1_dir / "unmatched.csv", a.d1_dir / "collection_state.json"], "ADDENDUM 5f (d): composition of the D1 truth objects without a DR4 match"
     else:
         result, inputs, note = cmd_crf(a), [a.d4_tarball, a.d1, a.d1_dr3], "PREREG_DR4_CRITERIA 3.4 / 3.5 and ADDENDUM 3b; D4 = the final run's tarball (ADDENDUM 5c supplement 7)"
     _write(a.out, f"{a.what}.json", _strip(result))
