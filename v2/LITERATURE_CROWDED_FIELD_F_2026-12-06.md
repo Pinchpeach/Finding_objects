@@ -79,3 +79,47 @@
 - arXiv:2310.06551 (Gaia FPR, ω Cen): https://arxiv.org/abs/2310.06551
 - arXiv:2208.09335 (부록: 1,050,000 deg⁻², BP/RP 750,000, RVS 35,000): https://arxiv.org/abs/2208.09335
 - Gaia Collaboration et al. 2016, §6.6: [찾지 못함, 원문 미확인]
+
+---
+
+## 추가 요청 F1–F3 (연구 방향 세션, 2026-12-07)
+
+요청: 연구 방향 세션 `session_01UbDfvS7vj8Hhsyu6ABnmp3`. 표기는 위와 같다. ✔ 원문 확인 / 요약만 / 찾지 못함.
+
+### F1. `gaia_source`에서 원천별로 가려내는 표지
+
+- ✔ **[인용] (DR4 known issues, 중복 항목)**: "When sources from the respective source environment (SEAPipe) and crowded field (CF) analysis were not matched to any source from the main catalogue (all_source_astrometry), they have been added to gaia_source irrespective of whether these sources could themselves be a match of one another, as reported in crowded_field_source_environment_match. There are 87,970 such source pairs and they can be identified as both_in_gaia_source = 'true' in crowded_field_source_environment_match."
+  - 식별 질의: 원문에 별도의 SQL 질의는 없다. 식별 방법은 위 문장의 **표 이름 + 열 이름 + 값 `'true'`**이다.
+  - 해당 표지는 `crowded_field_source_environment_match` 표에 있고, `gaia_source` 행 자체에 붙은 열은 아니다.
+- ✔ **[인용] (known issues, 중복 항목)**: "Such sources are marked with field astrometric_duplicate_source_id in tables such as 'all_source_astrometry ', gaia_source_environment and crowded_field_source".
+- ✔ **[인용] (DR4 content, all_source_astrometry)**: "The sole exceptions are the sources only recognized in the special crowded-fields processing (see the crowded field source and related tables), and the sources only recognized in the Source Environment Analysis (SEApipe)." — 구별 방법은 원문상 "표 이름"뿐이다.
+- ✔ **[인용] (known issues, 측광 항목)**: "select source_id from gaiadr4.gaia_source inner join gaiadr4.all_source_photometry using(source_id) where unreliable_g != unreliable_g_photometry and g_photometry_origin = 'all_source_photometry' and" — 원문 줄이 잘려 있어 전문은 미확인. 이 질의는 `gaia_source`에 **`g_photometry_origin`이라는 원천 표지 열**이 있음을 보여준다. 그 값 목록(`'all_source_photometry'` 외 값)은 **찾지 못함**.
+- ✗ `astrometry_origin`의 값 목록 중 밀집·SEApipe 값: 원문에 두 값(`nss_acceleration_astro`, `nss_two_body_orbit`)만 나온다. 밀집·SEApipe 값은 **찾지 못함**.
+- ✔ **[인용] (known issues, 측광 항목)**: "Flag has_epoch_photometry incorrectly set to false in table crowded_field_source".
+
+### F2. 정밀도·색 문장과 권고
+
+- ✔ **[인용] (arXiv:2310.06551 초록)**: "Apart from positions and brightnesses, the additional catalogue contains parallaxes and proper motions, but no meaningful colour information. While SIF CF source parameters generally have a lower precision than nominal {\it Gaia} sources, in the cluster centre they increase the depth of the combined catalogue by three magnitudes and improve the source density by a factor of ten."
+  - 출처: https://arxiv.org/abs/2310.06551
+- ✔ **[인용] (FPR ω Cen 페이지, 필드 설명 정정)**: "The nominal limitations regarding the magnitude (G < 13 ) and the AC observations ( astrometric_n_obs_ac > 0 ) mentioned in the fields astrometric_n_obs_ac , ipd_gof_harmonic_phase and scan_direction_* don't hold for the SIF CF FPR data." — 공식 정오표 성격. 일반 Gaia 필드 설명을 그대로 적용하면 안 된다는 뜻으로 읽힌다(해석은 여기서 하지 않음).
+- ✔ **[인용] (FPR ω Cen 페이지)**: "pseudocolour and related fields are empty for a few sources for which a position-only solution is reported."
+- ✗ **제외 권고·품질 절단 권고**: FPR, DR4 content, DR4 known issues 본문에서 밀집·SEApipe 원천을 제외하라거나 품질 절단을 하라는 문장은 **찾지 못함**.
+- ✔ **[인용] (DR4 papers 페이지, 일반 권고)**: "The Gaia Data Release 4 paper will also discuss the limitations of the Gaia DR4 data and provides recommendations for responsible use." — 밀집 원천 전용 권고가 아니다. 이 논문의 원문은 이번에 열지 못했다(목록 페이지 문장).
+
+### F3. DR4 밝은 원천(G<19) 수와 DR3 비교
+
+- ✔ **[인용] (DR3 documentation 14.1.1 Completeness of source contents)**: "Based on star counts, the Gaia DR3 catalogue seems to be essentially complete between G = 12 and G = 17 (Section 14.3 ). Thus, the source list for the release will be incomplete at the bright end and has an ill-defined faint magnitude limit. Fainter than G = 17 the completeness is complex, being affected by crowding and strongly depending on celestial position (Section 14.2 )."
+  - 출처: https://gea.esac.esa.int/archive/documentation/GDR3/Catalogue_consolidation/chap_cu9val/sec_cu9val_introduction/ssec_cu9val_intro_completeness.html
+- ✔ **[인용] (DR3 documentation 14.1.1)**: "The sources covered by the gaia_source table in Gaia DR3 and in Gaia EDR3 are the same, with identical astrometry. The source completeness is therefore unchanged."
+- ✔ **[인용] (DR4 content)**: "In contrast to previous releases, data is published for all processed sources, which amount to about 2.8 billion sources in total. The gaia_source table in Gaia DR4 contains a high-quality subset of about 2 billion of these sources that are considered to have both high-quality astrometry and photometry."
+- ✗ **DR4 G<19 원천 수와 DR3 대비 완전성 비교 문장**: DR4 content, DR4 papers, DR4 known issues 페이지에서 **찾지 못함**. DR3 G<19 수와 DR4 G<19 수의 등급별 비교도 **찾지 못함**.
+- **[검색 요약]** (미확인, 원문 대조 전):
+  - EDR3 검증 논문(arXiv:2012.06242)은 DR4의 긴 관측 기간이 완전성을 "noticeably improve"할 것으로 예상한다는 취지로 요약됨.
+  - arXiv:2108.01100은 DR4의 5-parameter 부분집합을 G≤21에서 EDR3 선택함수와 대략 같다고 가정했다는 취지로 요약됨.
+  - 두 항목 모두 검색 요약이며 원문 문장은 확인하지 못했다.
+
+## 이번 추가분의 한계
+
+1. DR4 본 자료에 접근하지 못했으므로 `gaia_source` 행별 원천 값의 실제 분포는 확인하지 못했다.
+2. `g_photometry_origin`의 값 목록, 밀집 원천이 `gaia_source`에서 차지하는 비율은 미확인.
+3. DR4 G<19 대 DR3 G<19 수 비교는 공식 문서에서 찾지 못함.
