@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T22:55:04Z",
+  "finished_utc": "2026-12-06T23:35:40Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/gaia_dr4/regions_criteria_d3.csv",
+      "kind": "file",
+      "sha256": "29998f00459d9218039f3dcea8b1b6e1f173312b712d66bf0a64314afd4259da",
+      "size": 8851
+    }
+  ],
+  "argv": [
+    "v2/benchmark/gaia_dr4/collect_gaia_pair.py",
+    "--regions",
+    "v2/benchmark/gaia_dr4/regions_criteria_d3.csv",
+    "--names",
+    "gc_m5,lam_009p10,lam_063p40,lam_112p35,lam_161p15,lam_216p10,lam_330p25,mag_bridge,ngp_173p02,ngp_195p01,oc_hyades,oc_pleiades,s82_054m01,sb_m82,sfr_m16,sgp_005m29,sgp_032m24,sgp_329m25,smc_wing,sth_320m40",
+    "--out",
+    "/tmp/crit",
+    "--tries",
+    "8",
+    "--wait",
+    "90",
+    "--extras",
+    "",
+    "--base-only"
+  ],
+  "python": "3.11.18",
+  "note": "Gaia DR3 and DR4 cones of the paired comparison, same day, ESA archive only",
+  "input_runs": []
+}
