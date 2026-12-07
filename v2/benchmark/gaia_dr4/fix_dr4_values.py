@@ -7,6 +7,9 @@
     python fix_dr4_values.py crf       --d4-tarball d4.tar.gz --d1 FILE --d1-dr3 FILE --out OUT   # 3.4/3.5 + ADDENDUM 3b: crf_error_scale, parallax zero point, the C8 candidate table; D4 = the FINAL run's tarball (SHA-256 pinned, 5c suppl. 7)
     python fix_dr4_values.py extras    --d2 DIR --out OUT          # ADDENDUM 5d: the removal list from the state files alone (no star value, no CSV)
     python fix_dr4_values.py d1unmatched --d1-dir DIR --out OUT    # ADDENDUM 5f (d): why the D1 truth objects have no DR4 match (counts by reason and class)
+    python fix_dr4_values.py door5      --d2 DIR --sigma sigma.json --out OUT    # 3.2 doors (i), ADDENDUM 5h: DR4/DR3 ratio of the 5-sigma C* flag share per G bin, D2-B cones, the adopted sigma_C*(G)
+    python fix_dr4_values.py doorwd     --d1 FILE --d1-dr3 FILE --out OUT        # 3.2 doors (ii), ADDENDUM 5h: |C*| < 0.6 pass rate of the D1 train truth WD / hot subdwarfs, DR4 vs DR3
+    python fix_dr4_values.py ruwelayers --d2 DIR --out OUT                       # 3.3 (iii), ADDENDUM 5h: the RUWE (b) share difference per |b| layer (report only)
     python fix_dr4_values.py readings                              # the open readings R1-R15, printed for the evaluation session
 
 ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
@@ -70,6 +73,17 @@ F2_RATES = np.arange(0.02, 3.0001, 0.01)  # sigma = a + b exp(c (G - 15)), c > 0
 # --- 3.3 ------------------------------------------------------------------------------------------------------------------------------------------------------
 RUWE_B = 1.158488
 RUWE_DR3 = 1.4
+
+# --- late-implemented checks (PREREG 3.2 doors, 3.3 (iii); ADDENDUM 5h; evaluation-session decisions 1 and 2 of 2026-12-07) ------------------------------------------------------------------
+HOST5_SIGMA = 5.0  # 05_likelihood_vectors.CSTAR_MAX_SIGMA: host grouping and Stage 5 treat |C*| / sigma_C*(G) > 5 as "not a point source"
+HOST5_MIN_N = 100  # PREREG 3.2: bins "with 100 or more sources"; read as: at least 100 in BOTH releases
+HOST5_RATIO = (0.5, 2.0)  # PREREG 3.2: DR4 / DR3 share ratio inside [0.5, 2] in every such bin
+HOST5_EDGES = tuple(float(x) for x in np.arange(8.0, 21.0001, 0.5))  # G half-magnitude bins as in 3.2 (a bin = 0.5 mag), wider than the sigma fit's 11-20.5 so that the faint end, where sigma is extrapolated, is seen
+GATE_ABS_CSTAR = 0.6  # Classifier.axes.physical.HSD_MAX_ABS_CSTAR (Culpan+2022 Table 1): the |C*| cut of the hot-subdwarf evidence
+GATE_PAIR_MIN = 30  # PREREG 3.2: fewer matched objects than this: no verdict ("not verified")
+GATE_PASS_MARGIN = 0.02  # DR4 pass rate >= DR3 pass rate - 2 percentage points
+WD_SUBCLASS = re.compile(r"WD")  # SDSS spectral subclass: WD, CarbonWD, ... (white dwarfs)
+HS_SUBCLASS = re.compile(r"^sd[OB]")  # SDSS spectral subclass: sdO, sdB, sdOB (hot subdwarfs; sdM and other cool subdwarfs are not hot subdwarfs)
 RUWE_PASS = 0.010  # the 95 % interval of the share difference must lie inside +-1.0 percentage points
 RUWE_MIN_POSITIVES = 30
 
@@ -1406,6 +1420,222 @@ def cmd_ruwe(a) -> dict:
                           "base_rows_checked": {"DR3": len(used) - len(u3), "DR4": len(used) - len(u4)}, "base_rows_unchecked": {"DR3": u3, "DR4": u4}}}
 
 
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 3.2 doors, late implementation (ADDENDUM 5h): the places where C* is USED, checked on the adopted sigma_C*(G)
+
+def predict_from_fit(fit: dict):
+    """The callable sigma_C*(G) of a stored fit (``sigma.json``: ``fit.shape`` and ``fit.params``), the same formula as ``fit_shape``."""
+    shape, p = fit["shape"], fit["params"]
+    if shape == "F1":
+        return lambda x: p["a"] + p["b"] * np.asarray(x, dtype=float) ** p["c"]
+    if shape == "F2":
+        return lambda x: p["a"] + p["b"] * np.exp(p["c"] * (np.asarray(x, dtype=float) - 15.0))
+    if shape == "F3":
+        gx, ly = np.asarray(p["g"], dtype=float), np.log(np.asarray(p["sigma"], dtype=float))
+        return lambda x: np.exp(np.interp(np.asarray(x, dtype=float), gx, ly))
+    raise ValueError(shape)
+
+
+def host5_counts(g, cstar, predict, edges=HOST5_EDGES, k_sigma: float = HOST5_SIGMA) -> pd.DataFrame:
+    """Per half-magnitude bin of G: the sources with a finite G, C* and sigma_C*(G) > 0 (``n``) and those with |C*| / sigma_C*(G) above ``k_sigma`` (``k``).  Sources outside the bins are not counted."""
+    g, c = np.asarray(g, dtype=float), np.asarray(cstar, dtype=float)
+    sig = np.full(len(g), np.nan)
+    ok_g = np.isfinite(g)
+    sig[ok_g] = predict(g[ok_g])
+    ok = ok_g & np.isfinite(c) & np.isfinite(sig) & (sig > 0)
+    idx = np.digitize(g, np.asarray(edges)) - 1
+    inside = ok & (idx >= 0) & (idx < len(edges) - 1)
+    flag = np.zeros(len(g), dtype=bool)
+    flag[inside] = np.abs(c[inside]) / sig[inside] > k_sigma
+    nb = len(edges) - 1
+    n = np.bincount(idx[inside], minlength=nb)
+    k = np.bincount(idx[inside & flag], minlength=nb)
+    return pd.DataFrame({"g_lo": np.asarray(edges[:-1]), "g_hi": np.asarray(edges[1:]), "n": n.astype(int), "k": k.astype(int)})
+
+
+def host5_compare(t4: pd.DataFrame, t3: pd.DataFrame, fit_range: tuple[float, float] | None = None) -> dict:
+    """PREREG 3.2: the DR4 / DR3 ratio of the 5-sigma flag share in every G bin that holds at least ``HOST5_MIN_N`` sources in both releases must lie in [0.5, 2]; else the threshold goes to review.
+
+    Ratio rules (fixed here, before any value): share_dr3 > 0 -> share_dr4 / share_dr3; both shares 0 -> ratio 1 (nothing is flagged in either); share_dr3 = 0 < share_dr4 -> ratio undefined and OUT of range.
+    ``passes`` is None when no bin has enough sources in both releases ("not verified").  ``fit_range`` = (lo, hi) gives the same verdict for the bins inside the sigma fit's G range (report only)."""
+    t = t3.merge(t4, on=["g_lo", "g_hi"], suffixes=("_dr3", "_dr4"))
+    t["share_dr3"] = np.where(t["n_dr3"] > 0, t["k_dr3"] / t["n_dr3"].where(t["n_dr3"] > 0, 1), np.nan)
+    t["share_dr4"] = np.where(t["n_dr4"] > 0, t["k_dr4"] / t["n_dr4"].where(t["n_dr4"] > 0, 1), np.nan)
+    t["evaluated"] = (t["n_dr3"] >= HOST5_MIN_N) & (t["n_dr4"] >= HOST5_MIN_N)
+    both_zero = (t["k_dr3"] == 0) & (t["k_dr4"] == 0)
+    ratio = np.where(t["k_dr3"] > 0, t["share_dr4"] / t["share_dr3"].where(t["share_dr3"] > 0, np.nan), np.where(both_zero, 1.0, np.nan))
+    t["ratio"] = ratio
+    t["in_range"] = both_zero | ((t["k_dr3"] > 0) & (t["ratio"] >= HOST5_RATIO[0]) & (t["ratio"] <= HOST5_RATIO[1]))
+    if fit_range is not None:
+        t["in_fit_range"] = (t["g_lo"] >= fit_range[0]) & (t["g_hi"] <= fit_range[1] + 1e-9)
+
+    def verdict(mask) -> dict:
+        ev = t[mask & t["evaluated"]]
+        bad = ev[~ev["in_range"]]
+        return {"n_bins_evaluated": int(len(ev)), "n_bins_in_range": int(ev["in_range"].sum()), "passes": None if len(ev) == 0 else bool(len(bad) == 0),
+                "failing_bins": [{"g_lo": float(r.g_lo), "g_hi": float(r.g_hi), "n_dr3": int(r.n_dr3), "k_dr3": int(r.k_dr3), "n_dr4": int(r.n_dr4), "k_dr4": int(r.k_dr4)} for r in bad.itertuples()]}
+
+    out = {"rule": "PREREG 3.2 doors: every G half-magnitude bin with >= 100 sources in both releases has a DR4/DR3 share ratio of |C*|/sigma > 5 inside [0.5, 2]",
+           "all_bins": verdict(pd.Series(True, index=t.index)),
+           "pooled_evaluated_bins": {}}
+    ev = t[t["evaluated"]]
+    if len(ev):
+        n3, k3, n4, k4 = (int(ev[c].sum()) for c in ("n_dr3", "k_dr3", "n_dr4", "k_dr4"))
+        out["pooled_evaluated_bins"] = {"n_dr3": n3, "k_dr3": k3, "n_dr4": n4, "k_dr4": k4, "share_dr3": k3 / n3, "share_dr4": k4 / n4, "ratio": (k4 / n4) / (k3 / n3) if k3 > 0 else None}
+    if fit_range is not None:
+        out["inside_sigma_fit_range"] = {"range": list(fit_range), **verdict(t["in_fit_range"])}
+    out["bins"] = t.drop(columns=[c for c in ("in_fit_range",) if c in t and fit_range is None]).to_dict(orient="records")
+    return out
+
+
+def cstar_dr3(df: pd.DataFrame) -> np.ndarray:
+    """DR3 C* = phot_bp_rp_excess_factor - f(BP-RP) (Riello+2021 Eq. 6 / Table 2, ``GaiaAssumptions('DR3')``); NaN where the colour or the excess factor is missing."""
+    import gaia_assumptions as GA
+
+    ga = GA.for_release("DR3")
+    bprp = pd.to_numeric(df["bp_rp"], errors="coerce").to_numpy(float)
+    exc = pd.to_numeric(df["phot_bp_rp_excess_factor"], errors="coerce").to_numpy(float)
+    f = np.full(len(df), np.nan)
+    ok = np.isfinite(bprp)
+    f[ok] = [ga.cstar_correction(x) for x in bprp[ok]]
+    return exc - f
+
+
+def gate_pass_rates(c3, c4, groups) -> dict:
+    """The |C*| < ``GATE_ABS_CSTAR`` pass rate of the same truth objects in DR3 and in DR4 (PREREG 3.2, the white-dwarf / hot-subdwarf gate), paired.
+
+    ``c3``, ``c4`` = C* of each object in the two releases (NaN = no value), ``groups`` = the group label of each object ('WD', 'HS' or '').  Fixed here, before any value:
+    the denominator is the objects matched in BOTH releases and a missing C* is NOT a pass (the gate then returns no evidence); the same rates over the objects with a C* in both are
+    given beside it.  The verdict (DR4 rate >= DR3 rate - 2 points) is over the WD and HS objects together and is None ("not verified") with fewer than ``GATE_PAIR_MIN`` of them."""
+    c3, c4, grp = np.asarray(c3, dtype=float), np.asarray(c4, dtype=float), np.asarray(groups, dtype=object)
+
+    def one(sel) -> dict:
+        a3, a4 = c3[sel], c4[sel]
+        p3, p4 = np.isfinite(a3) & (np.abs(a3) < GATE_ABS_CSTAR), np.isfinite(a4) & (np.abs(a4) < GATE_ABS_CSTAR)
+        n = int(sel.sum())
+        fin = np.isfinite(a3) & np.isfinite(a4)
+        nf = int(fin.sum())
+        r3, r4 = (float(p3.mean()), float(p4.mean())) if n else (float("nan"), float("nan"))
+        return {"n_matched_both": n, "n_without_cstar_dr3": int((~np.isfinite(a3)).sum()), "n_without_cstar_dr4": int((~np.isfinite(a4)).sum()),
+                "pass_dr3": int(p3.sum()), "pass_dr4": int(p4.sum()), "rate_dr3": r3, "rate_dr4": r4, "difference": r4 - r3,
+                "pairs": {"both": int((p3 & p4).sum()), "dr3_only": int((p3 & ~p4).sum()), "dr4_only": int((~p3 & p4).sum()), "neither": int((~p3 & ~p4).sum())},
+                "with_cstar_in_both": {"n": nf, "rate_dr3": float(p3[fin].mean()) if nf else float("nan"), "rate_dr4": float(p4[fin].mean()) if nf else float("nan")}}
+
+    union = np.isin(grp, ["WD", "HS"])
+    out = {"union": one(union), "WD": one(grp == "WD"), "HS": one(grp == "HS")}
+    n = out["union"]["n_matched_both"]
+    if n < GATE_PAIR_MIN:
+        out["verdict"] = {"passes": None, "reason": f"{n} WD / hot-subdwarf objects matched in both releases (< {GATE_PAIR_MIN}): not verified"}
+    else:
+        d = out["union"]["difference"]
+        out["verdict"] = {"passes": bool(d >= -GATE_PASS_MARGIN - 1e-12), "reason": f"DR4 pass rate {out['union']['rate_dr4']:.4f} vs DR3 {out['union']['rate_dr3']:.4f} (difference {d:+.4f}; limit {-GATE_PASS_MARGIN:+.2f})"}
+    return out
+
+
+def truth_group(subclass) -> np.ndarray:
+    """'WD' for the white-dwarf SDSS subclasses, 'HS' for the hot-subdwarf ones (sdO/sdB), '' for the rest."""
+    sub = pd.Series(subclass).fillna("").astype(str)
+    out = np.full(len(sub), "", dtype=object)
+    out[sub.str.contains(WD_SUBCLASS).to_numpy()] = "WD"
+    out[sub.str.contains(HS_SUBCLASS).to_numpy()] = "HS"
+    return out
+
+
+def ruwe_layers(cones: list[tuple[pd.DataFrame, pd.DataFrame]], strata: list[str]) -> list[dict]:
+    """PREREG 3.3 (iii), report only: the share difference (DR4 > 1.158488 minus DR3 > 1.4, G <= 18, with a RUWE) per |b| stratum (8 signed strata), per |b| (4, both signs) and per sign of b,
+    each with the numbers of sources behind it; no interval."""
+    def lab(f):
+        return [f(x) for x in strata]
+
+    rows = []
+    for kind, labels in (("stratum", lab(str)), ("abs_b", lab(lambda x: str(abs_b_of_stratum(x)))), ("sign", lab(lambda x: "north" if x.startswith("bp") else "south" if x.startswith("bm") else "?"))):
+        for g in sorted(set(labels)):
+            sub = [c for c, gg in zip(cones, labels) if gg == g]
+            r = ruwe_share_difference(sub, n_boot=1)
+            f = r["filter_rows"]
+            rows.append({"kind": kind, "layer": g, "n_cones": r["n_cones"], "n_dr3": f["dr3_kept_by_filter"], "n_dr4": f["dr4_kept_by_filter"], "share_dr3": r["share_dr3"], "share_dr4": r["share_dr4"], "difference": r["difference"]})
+    return rows
+
+
+def cmd_door5(a) -> dict:
+    """PREREG 3.2 doors (i), ADDENDUM 5h: the DR4 / DR3 ratio of the host-grouping 5-sigma flag share per G half-magnitude bin on the D2-B cones, with the ADOPTED sigma_C*(G) read from ``sigma.json``.
+
+    DR4 C* = the archive UDF value of the cone's ``extras_cstar_udf`` file; DR3 C* = excess factor minus f(BP-RP); the DR3 sigma is Eq. 18; sources are ALL base rows of the cones (host grouping meets every Gaia source,
+    not only the isolated clean stars of the fit)."""
+    import gaia_assumptions as GA
+
+    sig = json.loads(Path(a.sigma).read_text(encoding="utf-8"))
+    if "fit" not in sig or "adoption" not in sig:
+        raise SystemExit(f"{a.sigma} has no fit / adoption: sigma_C*(G) was not fitted there, the door check has nothing to apply")
+    names = list(sig["cones_B"]["used"])
+    f4, info4 = DG.read_scatter_sample(a.d2, names)
+    f3, info3 = _read_dr3_for_reference(a.d2, info4["used"])
+    use = [n for n in info4["used"] if n in set(info3["used"])]
+    d4 = dict(zip(info4["used"], f4))
+    d3 = dict(zip(info3["used"], f3))
+    regions = read_pair_state(a.d2, required=False)
+    b4, u4 = base_row_problems("DR4", use, [d4[n] for n in use], regions)
+    b3, u3 = base_row_problems("DR3", use, [d3[n] for n in use], regions)
+    stop_on_base_mismatch(b4 + b3)
+    df4 = pd.concat([d4[n] for n in use], ignore_index=True)
+    df3 = pd.concat([d3[n] for n in use], ignore_index=True)
+    pred4 = predict_from_fit(sig["fit"])
+    ga3 = GA.for_release("DR3")
+    t4 = host5_counts(pd.to_numeric(df4["phot_g_mean_mag"], errors="coerce"), pd.to_numeric(df4["cstar_udf_dr4arg"], errors="coerce"), pred4)
+    t3 = host5_counts(pd.to_numeric(df3["phot_g_mean_mag"], errors="coerce"), cstar_dr3(df3), lambda x: ga3.cstar_scatter(np.asarray(x, dtype=float)))
+    out = {"sigma_json": str(a.sigma), "sigma_fit": sig["fit"], "sigma_adopted": bool(sig["adoption"]["adopted"]),
+           "cones": {"used": use, "n": len(use), "dropped_dr4": info4["dropped"], "dropped_dr3": info3["dropped"], "not_in_both": [n for n in info4["used"] if n not in set(info3["used"])]},
+           "n_sources": {"dr4_rows": int(len(df4)), "dr3_rows": int(len(df3)), "dr4_with_cstar_in_bins": int(t4["n"].sum()), "dr3_with_cstar_in_bins": int(t3["n"].sum())},
+           "base_rows_checked": {"DR3": len(use) - len(u3), "DR4": len(use) - len(u4)}}
+    out.update(host5_compare(t4, t3, fit_range=(float(DG.SCATTER_BIN_EDGES[0]), float(DG.SCATTER_BIN_EDGES[-1]))))
+    return out
+
+
+def cmd_doorwd(a) -> dict:
+    """PREREG 3.2 doors (ii), ADDENDUM 5h: the |C*| < 0.6 pass rate of the D1 train truth white dwarfs and hot subdwarfs matched in both releases, DR4 against DR3."""
+    sys.path.insert(0, str(V2 / "benchmark" / "split_key"))
+    d1 = pd.read_csv(a.d1, low_memory=False)
+    tr, info = _d1_train(d1)
+    dr3 = pd.read_csv(a.d1_dr3, low_memory=False, usecols=["benchmark_id", "bp_rp", "E(BP/RP)"]).rename(columns={"E(BP/RP)": "phot_bp_rp_excess_factor"})
+    truth = pd.read_csv(a.truth, low_memory=False, usecols=["benchmark_id", "truth_class", "subclass"])
+    dup = {"d1_train": int(tr["benchmark_id"].duplicated().sum()), "dr3": int(dr3["benchmark_id"].duplicated().sum()), "truth": int(truth["benchmark_id"].duplicated().sum())}
+    tr = tr.drop_duplicates("benchmark_id")
+    both = tr[["benchmark_id", "phot_bp_rp_excess_factor_corr"]].merge(dr3.drop_duplicates("benchmark_id"), on="benchmark_id", how="inner").merge(truth.drop_duplicates("benchmark_id"), on="benchmark_id", how="left")
+    both = both[both["truth_class"] == "STAR"]
+    c3 = cstar_dr3(both)
+    c4 = pd.to_numeric(both["phot_bp_rp_excess_factor_corr"], errors="coerce").to_numpy(float)
+    grp = truth_group(both["subclass"])
+    out = {"d1_split_info": info, "duplicates_dropped": dup, "n_train_matched_both_star": int(len(both)), "subclass_counts_in_groups": both.loc[grp != "", "subclass"].value_counts().to_dict(),
+           "definitions": {"WD": WD_SUBCLASS.pattern, "HS": HS_SUBCLASS.pattern, "abs_cstar_max": GATE_ABS_CSTAR, "margin": GATE_PASS_MARGIN, "min_pairs": GATE_PAIR_MIN}}
+    out.update(gate_pass_rates(c3, c4, grp))
+    return out
+
+
+def cmd_ruwelayers(a) -> dict:
+    """PREREG 3.3 (iii), ADDENDUM 5h, report only: the RUWE (b) share difference per |b| layer of the D2 strata."""
+    split = pd.read_csv(a.split)
+    lab = split_labels(split)
+    cones, strata, used, dropped = [], [], [], {}
+    for n in split["name"]:
+        c = read_pair_cone(a.d2, str(n))
+        if c is None:
+            dropped[str(n)] = "missing dr3 or dr4 file"
+            continue
+        cones.append(c)
+        strata.append(lab[str(n)][1])
+        used.append(str(n))
+    if not cones:
+        raise SystemExit(f"no cone of {len(split)} has both files: {dropped}")
+    regions = read_pair_state(a.d2, required=False)
+    b3, u3 = base_row_problems("DR3", used, [c[0] for c in cones], regions)
+    b4, u4 = base_row_problems("DR4", used, [c[1] for c in cones], regions)
+    stop_on_base_mismatch(b3 + b4)
+    rows = ruwe_layers(cones, strata)
+    pooled = ruwe_share_difference(cones, n_boot=1)
+    return {"n_cones": len(cones), "dropped": dropped, "pooled_difference": pooled["difference"], "layers": rows,
+            "base_rows_checked": {"DR3": len(used) - len(u3), "DR4": len(used) - len(u4)}}
+
+
 def _train_lookup():
     import frozen_split as FS
 
@@ -1521,6 +1751,19 @@ def main() -> int:
     c.add_argument("--d1", type=Path, required=True, help="gaia_dr4_trd.csv.gz of collect_dr4_truth_features.py")
     c.add_argument("--d1-dr3", type=Path, required=True, help="benchmark/catalog_features/gaia_dr3_trd.csv.gz (the DR3 stored features of the same truth objects)")
     c.add_argument("--out", type=Path, required=True)
+    d5 = sub.add_parser("door5")
+    d5.add_argument("--d2", type=Path, required=True)
+    d5.add_argument("--sigma", type=Path, required=True, help="the sigma.json of the sigma command (the adopted sigma_C*(G) and the B cones it was judged on)")
+    d5.add_argument("--out", type=Path, required=True)
+    dw = sub.add_parser("doorwd")
+    dw.add_argument("--d1", type=Path, required=True, help="gaia_dr4_trd.csv.gz of collect_dr4_truth_features.py")
+    dw.add_argument("--d1-dr3", type=Path, required=True, help="benchmark/catalog_features/gaia_dr3_trd.csv.gz")
+    dw.add_argument("--truth", type=Path, default=V2 / "benchmark" / "truth_data" / "ground_truth.csv")
+    dw.add_argument("--out", type=Path, required=True)
+    rl = sub.add_parser("ruwelayers")
+    rl.add_argument("--d2", type=Path, required=True)
+    rl.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
+    rl.add_argument("--out", type=Path, required=True)
     sub.add_parser("readings")
     a = ap.parse_args()
     if a.what == "readings":
@@ -1538,6 +1781,12 @@ def main() -> int:
         result, inputs, note = cmd_extras(a), [a.split, *pair_state_files(a.d2)], "ADDENDUM 5d: removal list from the state files only"
     elif a.what == "ruwe":
         result, inputs, note = cmd_ruwe(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.3 RUWE (b) and ADDENDUM 5d"
+    elif a.what == "door5":
+        result, inputs, note = cmd_door5(a), [a.sigma, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.2 doors (i), ADDENDUM 5h: host-grouping 5-sigma flag share DR4/DR3 per G bin"
+    elif a.what == "doorwd":
+        result, inputs, note = cmd_doorwd(a), [a.d1, a.d1_dr3, a.truth], "PREREG_DR4_CRITERIA 3.2 doors (ii), ADDENDUM 5h: |C*| < 0.6 pass rate of D1 train WD and hot subdwarfs, DR4 vs DR3"
+    elif a.what == "ruwelayers":
+        result, inputs, note = cmd_ruwelayers(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.3 (iii), ADDENDUM 5h: RUWE (b) share difference per |b| layer (report only)"
     elif a.what == "d1unmatched":
         result, inputs, note = cmd_d1unmatched(a), [a.d1_dir / "match_report.csv", a.d1_dir / "unmatched.csv", a.d1_dir / "collection_state.json"], "ADDENDUM 5f (d): composition of the D1 truth objects without a DR4 match"
     else:

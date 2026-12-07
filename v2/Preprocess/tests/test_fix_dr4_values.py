@@ -1554,3 +1554,198 @@ def test_d1_unmatched_command_line_writes_the_table_json_and_the_run_info_inputs
     assert json.loads((out / "d1unmatched.json").read_text())["n_unmatched"] == 7 and (out / "d1_unmatched_by_reason.csv").is_file()
     inputs = sorted(Path(x["path"]).name for x in json.loads((out / "run_info.json").read_text())["inputs"])
     assert inputs == ["collection_state.json", "match_report.csv", "unmatched.csv"]
+
+
+# --- ADDENDUM 5h: the late-implemented checks (PREREG 3.2 doors (i) (ii), 3.3 (iii)) -----------------------------------------------------------------------------------------
+def _fit_bins(f):
+    g = np.arange(11.25, 20.5, 0.5)
+    sig = f(g)
+    return pd.DataFrame({"counted": True, "g_median": g, "sigma": sig, "se": 0.1 * sig})
+
+
+@pytest.mark.parametrize("shape", F.SHAPES)
+def test_a_stored_fit_gives_back_the_same_sigma_as_the_fit_it_was_written_from(shape):
+    fit = F.fit_shape(_fit_bins(lambda g: 0.004 + 0.0004 * np.exp(1.03 * (g - 15.0))), shape)
+    back = F.predict_from_fit(json.loads(json.dumps(F._strip(fit))))  # through JSON, as sigma.json is read
+    g = np.array([9.0, 12.3, 15.0, 18.7, 20.5, 21.5])
+    assert np.allclose(back(g), fit["predict"](g), rtol=1e-12, atol=0.0)
+
+
+def test_host5_counts_flags_only_what_is_strictly_beyond_five_sigma_and_ignores_what_has_no_value():
+    sigma = lambda g: np.full(len(g), 0.01)  # noqa: E731
+    g = np.array([12.1, 12.2, 12.3, 12.4, 12.45, 30.0, 12.2, np.nan, 12.2])  # bin 12.0-12.5; 30.0 is outside every bin
+    c = np.array([0.0501, -0.0501, 0.05, 0.0, 0.1, 0.2, np.nan, 0.2, -0.2])  # |C*| / 0.01: 5.01 5.01 5.0 0 10 20 nan 20 20
+    t = F.host5_counts(g, c, sigma)
+    row = t[(t.g_lo == 12.0)].iloc[0]
+    assert (row.n, row.k) == (6, 4)  # counted: 12.1, 12.2, 12.3, 12.4, 12.45 and the last 12.2 (the one without C* and the one without G are out); flagged: 5.01 twice, 10 and 20 (exactly 5.0 is not beyond 5)
+    assert t.loc[t.g_lo != 12.0, ["n", "k"]].to_numpy().sum() == 0  # the source at G 30 and the one without G are in no bin
+    assert F.host5_counts(g, c, lambda x: np.zeros(len(x)))["n"].sum() == 0  # sigma = 0: no source has a usable sigma, nothing is invented
+
+
+def _tab(n3, k3, n4, k4, lo=12.0):
+    mk = lambda n, k: pd.DataFrame({"g_lo": [lo + 0.5 * i for i in range(len(n))], "g_hi": [lo + 0.5 * (i + 1) for i in range(len(n))], "n": n, "k": k})  # noqa: E731
+    return mk(n4, k4), mk(n3, k3)
+
+
+def test_the_flag_share_ratio_must_lie_in_half_to_two_in_every_bin_with_a_hundred_sources_in_both_releases():
+    t4, t3 = _tab([1000, 1000, 1000], [50, 50, 50], [1000, 1000, 1000], [50, 100, 25])  # ratios 1, 2, 0.5: the edges are inside
+    r = F.host5_compare(t4, t3)
+    assert r["all_bins"]["passes"] is True and r["all_bins"]["n_bins_evaluated"] == 3
+    t4, t3 = _tab([1000, 1000, 1000], [50, 50, 50], [1000, 1000, 1000], [50, 101, 25])  # 2.02 is outside
+    r = F.host5_compare(t4, t3)
+    assert r["all_bins"]["passes"] is False and [b["g_lo"] for b in r["all_bins"]["failing_bins"]] == [12.5]
+    t4, t3 = _tab([1000, 1000], [50, 50], [1000, 1000], [50, 24])  # 0.48
+    assert F.host5_compare(t4, t3)["all_bins"]["passes"] is False
+
+
+def test_a_bin_with_fewer_than_a_hundred_sources_in_either_release_is_listed_and_not_judged():
+    t4, t3 = _tab([1000, 99, 1000], [50, 5, 50], [1000, 1000, 99], [50, 500, 50])  # the wild ratios sit in bins with 99 sources in one release
+    r = F.host5_compare(t4, t3)
+    assert r["all_bins"]["n_bins_evaluated"] == 1 and r["all_bins"]["passes"] is True
+    assert [bool(b["evaluated"]) for b in r["bins"]] == [True, False, False] and len(r["bins"]) == 3
+    t4, t3 = _tab([50, 99], [5, 5], [1000, 1000], [50, 50])
+    assert F.host5_compare(t4, t3)["all_bins"]["passes"] is None  # no bin with enough sources: not verified, neither passed nor failed
+
+
+def test_the_ratio_of_two_empty_flag_shares_is_one_and_a_new_flag_where_dr3_has_none_is_out_of_range():
+    t4, t3 = _tab([1000, 1000], [0, 0], [1000, 1000], [0, 0])
+    assert F.host5_compare(t4, t3)["all_bins"]["passes"] is True
+    t4, t3 = _tab([1000, 1000], [0, 0], [1000, 1000], [0, 1])
+    r = F.host5_compare(t4, t3)
+    assert r["all_bins"]["passes"] is False and r["all_bins"]["failing_bins"][0]["g_lo"] == 12.5
+    t4, t3 = _tab([1000], [10], [1000], [0])  # DR4 flags nothing where DR3 flags some: ratio 0
+    assert F.host5_compare(t4, t3)["all_bins"]["passes"] is False
+
+
+def test_the_verdict_is_given_for_the_sigma_fit_range_too_and_the_pooled_ratio_is_beside_it():
+    t4, t3 = _tab([1000] * 4, [50] * 4, [1000] * 4, [50, 50, 50, 500], lo=19.0)  # the last bin (20.5-21) is beyond the fit range 11-20.5
+    r = F.host5_compare(t4, t3, fit_range=(11.0, 20.5))
+    assert r["all_bins"]["passes"] is False and r["inside_sigma_fit_range"]["passes"] is True and r["inside_sigma_fit_range"]["n_bins_evaluated"] == 3
+    assert r["pooled_evaluated_bins"]["n_dr3"] == 4000 and r["pooled_evaluated_bins"]["k_dr4"] == 650
+
+
+def test_the_dr3_cstar_is_the_excess_factor_minus_the_colour_term():
+    import gaia_assumptions as GA
+
+    ga = GA.for_release("DR3")
+    df = pd.DataFrame({"bp_rp": [1.0, np.nan, 0.2], "phot_bp_rp_excess_factor": [ga.cstar_correction(1.0) + 0.3, 1.2, np.nan]})
+    c = F.cstar_dr3(df)
+    assert c[0] == pytest.approx(0.3) and np.isnan(c[1]) and np.isnan(c[2])
+
+
+def test_the_truth_groups_are_the_white_dwarf_and_the_hot_subdwarf_subclasses_and_nothing_else():
+    g = F.truth_group(["WD", "CarbonWD", "sdB", "sdO", "sdOB", "sdM", "K5", "CV", "", None, "A0"])
+    assert g.tolist() == ["WD", "WD", "HS", "HS", "HS", "", "", "", "", "", ""]
+
+
+def _gate(n_wd=40, n_hs=0, p3=0.9, p4=0.9, seed=3):
+    rng = np.random.default_rng(seed)
+    n = n_wd + n_hs
+    grp = np.array(["WD"] * n_wd + ["HS"] * n_hs, dtype=object)
+    def cs(p):
+        ok = rng.random(n) < p
+        return np.where(ok, 0.3, 1.5)
+    return cs(p3), cs(p4), grp
+
+
+def test_the_gate_pass_rate_of_dr4_must_be_within_two_points_of_dr3_over_the_same_objects():
+    c3 = np.r_[np.full(90, 0.2), np.full(10, 1.0)]  # 90 % pass in DR3
+    grp = np.array(["WD"] * 100, dtype=object)
+    ok = F.gate_pass_rates(c3, np.r_[np.full(88, 0.2), np.full(12, 1.0)], grp)  # 88 %: exactly 2 points lower
+    assert ok["verdict"]["passes"] is True and ok["union"]["difference"] == pytest.approx(-0.02)
+    bad = F.gate_pass_rates(c3, np.r_[np.full(87, 0.2), np.full(13, 1.0)], grp)
+    assert bad["verdict"]["passes"] is False
+    up = F.gate_pass_rates(c3, np.full(100, 0.1), grp)
+    assert up["verdict"]["passes"] is True and up["union"]["pairs"] == {"both": 90, "dr3_only": 0, "dr4_only": 10, "neither": 0}
+
+
+def test_the_cstar_cut_of_the_gate_is_the_one_the_classifier_uses_and_a_value_on_the_cut_does_not_pass():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("physical_axis", F.V2 / "Classifier" / "axes" / "physical.py")
+    src = Path(spec.origin).read_text(encoding="utf-8")
+    assert f"HSD_MAX_ABS_CSTAR = {F.GATE_ABS_CSTAR}" in src  # the hot-subdwarf evidence (Culpan+2022 Table 1) is where the 0.6 comes from; a change there must come here
+    grp = np.array(["WD"] * 40, dtype=object)
+    r = F.gate_pass_rates(np.r_[np.full(20, 0.59), np.full(20, 0.6)], np.r_[np.full(20, -0.59), np.full(20, -0.6)], grp)
+    assert r["union"]["pass_dr3"] == 20 and r["union"]["pass_dr4"] == 20  # |C*| < 0.6, not <=; the sign does not matter
+
+
+def test_fewer_than_thirty_matched_objects_are_not_verified_and_a_missing_cstar_is_no_pass():
+    c3, c4, grp = _gate(n_wd=29)
+    r = F.gate_pass_rates(c3, c4, grp)
+    assert r["verdict"]["passes"] is None and "not verified" in r["verdict"]["reason"]
+    c3 = np.full(40, 0.2)
+    c4 = np.r_[np.full(30, 0.2), np.full(10, np.nan)]  # ten objects without a DR4 C*: the gate gives them no evidence
+    grp = np.array(["WD"] * 40, dtype=object)
+    r = F.gate_pass_rates(c3, c4, grp)
+    assert r["union"]["rate_dr4"] == pytest.approx(0.75) and r["union"]["n_without_cstar_dr4"] == 10 and r["verdict"]["passes"] is False
+    assert r["union"]["with_cstar_in_both"] == {"n": 30, "rate_dr3": 1.0, "rate_dr4": 1.0}  # beside it, over the objects with a value in both: no loss of the value itself
+
+
+def test_the_gate_verdict_counts_white_dwarfs_and_hot_subdwarfs_together_and_splits_them_beside_it():
+    c3, c4, grp = _gate(n_wd=20, n_hs=15)
+    r = F.gate_pass_rates(c3, c4, grp)
+    assert r["union"]["n_matched_both"] == 35 and r["WD"]["n_matched_both"] == 20 and r["HS"]["n_matched_both"] == 15 and r["verdict"]["passes"] is not None
+    stars_only = F.gate_pass_rates(np.full(50, 0.2), np.full(50, 0.2), np.array([""] * 50, dtype=object))
+    assert stars_only["union"]["n_matched_both"] == 0 and stars_only["verdict"]["passes"] is None  # other stars are in neither group
+
+
+def test_ruwe_layers_gives_the_difference_and_the_source_counts_per_stratum_per_abs_b_and_per_sign():
+    rng = np.random.default_rng(8)
+    strata = ["bm05", "bm05", "bp05", "bp05", "bm45", "bp45"]
+    cones = [_ruwe_cone(rng, 0.08, 0.08 + 0.01 * i) for i in range(6)]
+    rows = F.ruwe_layers(cones, strata)
+    by = {(r["kind"], r["layer"]): r for r in rows}
+    assert {r["kind"] for r in rows} == {"stratum", "abs_b", "sign"}
+    assert by[("stratum", "bm05")]["n_cones"] == 2 and by[("abs_b", "5")]["n_cones"] == 4 and by[("sign", "north")]["n_cones"] == 3 and by[("sign", "south")]["n_cones"] == 3
+    assert by[("abs_b", "5")]["n_dr4"] == by[("stratum", "bm05")]["n_dr4"] + by[("stratum", "bp05")]["n_dr4"]
+    pooled = F.ruwe_share_difference(cones, n_boot=1)
+    total = sum(r["n_dr4"] for r in rows if r["kind"] == "sign")
+    assert total == pooled["filter_rows"]["dr4_kept_by_filter"] and by[("stratum", "bm45")]["difference"] == pytest.approx(
+        F.ruwe_share_difference([cones[4]], n_boot=1)["difference"])
+
+
+def test_the_door_commands_run_on_synthetic_folders_and_leave_run_info(tmp_path, monkeypatch):
+    split = _d2_tree(tmp_path)
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "sigma", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(out)])
+    assert F.main() == 0
+    sigma = json.loads((out / "sigma.json").read_text())
+    out5 = tmp_path / "out5"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "door5", "--d2", str(tmp_path), "--sigma", str(out / "sigma.json"), "--out", str(out5)])
+    assert F.main() == 0
+    d5 = json.loads((out5 / "door5.json").read_text())
+    assert d5["cones"]["used"] == sigma["cones_B"]["used"] and d5["sigma_adopted"] == sigma["adoption"]["adopted"] and d5["sigma_fit"] == sigma["fit"]
+    assert d5["all_bins"]["passes"] in (True, False, None) and len(d5["bins"]) == len(F.HOST5_EDGES) - 1 and d5["n_sources"]["dr4_with_cstar_in_bins"] > 0
+    assert {Path(x["path"]).name for x in json.loads((out5 / "run_info.json").read_text())["inputs"]} >= {"sigma.json", "collection_state.json"}
+    # ruwelayers: strata written into the split file
+    strata = ["bm05", "bm11", "bp05", "bp11"] * 5
+    split.assign(stratum=strata[: len(split)]).to_csv(tmp_path / "split.csv", index=False)
+    outl = tmp_path / "outl"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "ruwelayers", "--d2", str(tmp_path), "--split", str(tmp_path / "split.csv"), "--out", str(outl)])
+    assert F.main() == 0
+    rl = json.loads((outl / "ruwelayers.json").read_text())
+    assert rl["n_cones"] == 18 and {r["layer"] for r in rl["layers"] if r["kind"] == "stratum"} == {"bm05", "bm11", "bp05", "bp11"} and (outl / "run_info.json").exists()
+
+
+def test_the_wd_door_command_reads_only_the_train_objects_matched_in_both_releases(tmp_path, monkeypatch):
+    ids = [f"TRD{i:06d}" for i in range(300)]
+    subclass = ["WD"] * 60 + ["sdB"] * 5 + ["K5"] * 100 + ["WD"] * 10 + ["F5"] * 125
+    truth = pd.DataFrame({"benchmark_id": ids, "truth_class": "STAR", "subclass": subclass})
+    truth.to_csv(tmp_path / "truth.csv", index=False)
+    rng = np.random.default_rng(5)
+    import gaia_assumptions as GA
+
+    ga3 = GA.for_release("DR3")
+    d3 = pd.DataFrame({"benchmark_id": ids[:290], "bp_rp": 0.0, "E(BP/RP)": ga3.cstar_correction(0.0) + np.where(rng.random(290) < 0.9, 0.2, 1.4)})  # 10 ids with no DR3 match
+    d4 = pd.DataFrame({"benchmark_id": ids, "phot_bp_rp_excess_factor_corr": np.where(rng.random(300) < 0.9, 0.2, 1.4), "truth_class": "STAR"})
+    d3.to_csv(tmp_path / "d3.csv.gz", index=False)
+    d4.to_csv(tmp_path / "d4.csv.gz", index=False)
+    monkeypatch.setattr(F, "_train_lookup", lambda: {i: ("train" if k < 280 else "test") for k, i in enumerate(ids)})  # the last 20 objects are test objects: never read
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "doorwd", "--d1", str(tmp_path / "d4.csv.gz"), "--d1-dr3", str(tmp_path / "d3.csv.gz"), "--truth", str(tmp_path / "truth.csv"), "--out", str(out)])
+    assert F.main() == 0
+    r = json.loads((out / "doorwd.json").read_text())
+    assert r["union"]["n_matched_both"] == 60 + 5 + 10 - 0 - 0  # 75 white dwarfs and hot subdwarfs, all inside the train rows 0-279 and the DR3 rows 0-289 (the 10 WD at 165-174 included)
+    assert r["WD"]["n_matched_both"] == 70 and r["HS"]["n_matched_both"] == 5 and r["verdict"]["passes"] in (True, False)
+    assert r["d1_split_info"]["n_train"] == 280 and (out / "run_info.json").exists()
