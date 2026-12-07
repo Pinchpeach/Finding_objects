@@ -859,4 +859,4 @@ DR4의 BP/RP 초과 인자 보정식과 산포가 DR3와 달라졌는지는 조�
 * **상태**: 새 규칙이라 사전 등록이 필요하다. 지금은 G 의존 이동 표를 만들지 않는다.
 
 ### 34.1 덧붙임: 정답 점검 목록의 TRD006849와 M2
-작업 세션 README §16.10에 따르면 M2의 표본 ①(`benchmark/sdss_sky/manifest.csv`)과 coarse 벤치마크(`truth_data/ground_truth.csv`, TRD 번호)는 `benchmark_id`가 하나도 겹치지 않는다. 따라서 §30.5의 TRD006849는 **M2 표본 ①에 없다.** M2 초안의 한계 12는 규칙으로는 남기되 지금 해당 천체는 0개다.
+작업 세션 README §16.10에 따르면 M2의 표본 ①(`benchmark/sdss_sky/manifest.csv`)과 coarse 벤치마크(`truth_data/ground_truth.csv`, TRD 번호)는 `benchmark_id`가 하나도 겹치지 않는다. 따라서 §30.5의 TRD006849는 **M2 표본 ①에 없다.** M2 초안의 한계 12는 규칙으로는 남기되 지금 해당 천체는 0개다. 평가 세션의 위치 대조(1″)로도 겹침은 0/9,999다(가장 가까운 SKY 천체 1,741″).
