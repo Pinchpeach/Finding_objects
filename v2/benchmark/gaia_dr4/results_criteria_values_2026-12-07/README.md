@@ -87,7 +87,8 @@
 |---|---|
 | `density/` | `density.json`(모집단별 R·구간·분해·`gc_*` 영역·중복 쌍·대조), `density_regions.csv`(영역별 값), `astrometry_origin_dr4_d3.csv`, `run_info.json` |
 | `sigma/` | `sigma.json`(맞춤·CV·채택·B 층별·N4), `run_info.json` |
-| `ruwe/` | `ruwe.json`, `astrometry_origin_dr4_d2.csv`, `run_info.json` |
+| `ruwe/` | `ruwe.json`, `astrometry_origin_dr4_d2.csv`, `run_info.json` (판정을 읽을 때의 기록, 보존) |
+| `ruwe_rerun/` | `ruwe.json`, `astrometry_origin_dr4_d2.csv`, `run_info.json` (고친 코드 7f079c0, **정본**; §7의 1) |
 | `crf/` | `crf.json`, `run_info.json` |
 | `d1unmatched/` | `d1unmatched.json`, `d1_unmatched_by_reason.csv`, `run_info.json` |
 
@@ -95,7 +96,10 @@
 
 ## 7. 값을 읽은 뒤 발견한 것 (사후 확인, 판정·규칙은 바뀌지 않음)
 
-1. **`ruwe.json`의 `nss_positives`(n = 994, share_above = 0.0)는 도구 결함이 낸 허위 값이다.** 원인(✔재현): `decide_dr4_gaia.bright()`가 마지막에 `.assign(ruwe=r)`를 하는데, 앞의 걸러내기 결과가 **0행**이면 pandas(3.0.5)가 길이 0인 프레임에 Series를 넣을 때 그 Series의 색인으로 행을 되살려 NaN 행 994개를 돌려준다(최소 재현: 3행 프레임, RUWE 전부 NaN → 걸러내기 0행, `assign` 뒤 3행). 실제로는 D2의 NSS 기원(`nss_*`) 원천 994개(G ≤ 18은 990개) **전부 RUWE가 결측**이라 RUWE를 가진 NSS 양성은 **0개**(< 30, "표본 부족")다. `ruwe.json`은 도구가 낸 그대로 두고 여기에 정정을 적는다. 판정 값(RUWE 차이, 구간)은 이 결함의 영향이 없다: 원뿔마다 걸러낸 결과가 비지 않고, 아래 2의 독립 재계산이 같은 값(+1.11 %p, [−0.23, +2.76])을 냈다. 다른 `bright()` 호출(`decide_dr4_gaia.py` 132행, `explore_ruwe_robustness.py` 49행)은 빈 결과에서 영향이 있을 수 있으나 확인하지 않았다(✗미확인; 그 결과들이 비지 않았을 가능성이 높다). 고치려면 한 줄(`out = df[mask].copy(); out["ruwe"] = r[mask]`)과 빈 결과 시험이 필요하며 **평가 세션 결정을 기다린다**.
+1. **`ruwe.json`의 `nss_positives`(n = 994, share_above = 0.0)는 도구 결함이 낸 허위 값이다.** 원인(✔재현): `decide_dr4_gaia.bright()`가 마지막에 `.assign(ruwe=r)`를 하는데, 앞의 걸러내기 결과가 **0행**이면 pandas(3.0.5)가 길이 0인 프레임에 Series를 넣을 때 그 Series의 색인으로 행을 되살려 NaN 행 994개를 돌려준다(최소 재현: 3행 프레임, RUWE 전부 NaN → 걸러내기 0행, `assign` 뒤 3행). 실제로는 D2의 NSS 기원(`nss_*`) 원천 994개(G ≤ 18은 990개) **전부 RUWE가 결측**이라 RUWE를 가진 NSS 양성은 **0개**(< 30, "표본 부족")다. `ruwe.json`은 도구가 낸 그대로 두고 여기에 정정을 적는다. 판정 값(RUWE 차이, 구간)은 이 결함의 영향이 없다: 원뿔마다 걸러낸 결과가 비지 않고, 아래 2의 독립 재계산이 같은 값(+1.11 %p, [−0.23, +2.76])을 냈다. **고침(2026-12-07, 평가 세션 결정 3, 결과가 같은 PATCH, 커밋 7f079c0):** `bright()`가 같은 마스크로 `out["ruwe"] = r[keep]`를 쓰게 했고, 걸러내기 전·후 행 수(`filter_rows`: 들어온 행, 걸러내기가 돌려준 행, 마스크로 센 행)를 `ruwe_candidates`·`ruwe_share_difference`·`ruwe_nss_positives` 출력에 함께 남긴다. 시험 5개 추가(빈 결과가 빈 채로 남는지, 행 수가 마스크 수와 같은지); 옛 한 줄을 되돌려 놓으면 그중 4개가 실패한다(✔변이 확인).
+   - **정본:** `ruwe_rerun/ruwe.json`(고친 코드로 같은 저장본 `d2_x`를 다시 돌린 것, `run_info.json`의 커밋 7f079c0·깨끗함). `ruwe/ruwe.json`은 판정을 읽을 때의 기록으로 **그대로 보존**한다. 두 파일은 `nss_positives`의 세 값만 다르다(`n_positives_with_ruwe` 994 → 0, `share_above` 0.0 → NaN, `insufficient` false → true); RUWE 차이·구간·`astrometry_origin_dr4_d2.csv`는 비트 단위로 같다(✔`cmp`와 JSON 비교). `ruwe_rerun/ruwe.json`의 `difference.filter_rows`: DR3 들어온 324,475행 → 걸러내기 51,853행(마스크 51,853), DR4 381,150행 → 46,633행(마스크 46,633), 걸러내기 결과가 빈 원뿔 0개(DR3·DR4); `nss_positives.filter_rows`: NSS 기원 994행(G ≤ 18은 990행) → 걸러내기 0행(마스크 0).
+   - **다른 호출 확인(✔재계산):** (a) 2b 보정 1.158488은 저장된 ruwe_cal 원자료(`raw_archive/gaia_dr4_pair/47499250288/`, SHA256SUMS 전부 일치)에서 고친 코드로 다시 계산하니 **임계값 1.158488308964451과 `ruwe_candidates.csv`의 옛 열 전부가 비트 단위로 같다**(양성 454, RUWE 있음 73, 원뿔 36). `decide_dr4_gaia.py` 132행의 `bright()`는 36개 원뿔을 합친 프레임(DR3 28,468행, DR4 26,613행이 남음)에 불렸으므로 빈 결과가 아니었다. (b) `explore_ruwe_robustness.py` 49행은 NSS 양성 454행 중 RUWE 있는 73행에 불렸고(빈 결과 아님), 고친 코드로 스크립트 전체를 다시 돌린 출력이 저장된 `robustness.txt`와 한 줄도 다르지 않다. 따라서 2b 선택(b)과 그 부트스트랩·한 개 빼기 결과는 이 결함의 영향이 없다.
+   - **같은 모양(걸러낸 프레임에 다른 색인의 Series를 `assign`) 점검, 목록만(Preprocess·Classifier·Get_data 아래 비시험 코드 `.assign(` 전수 grep):** `Preprocess/faint_class_prior.py:162`(csv를 읽은 프레임에 같은 색인의 Series), `Classifier/evaluate_star_diverse.py:66, 71, 75`(스칼라), `Get_data/probe_vizier_form.py:132-134, 147, 295, 319`(스칼라·같은 프레임의 Series·lambda), `Get_data/panstarrs1.py:192`(같은 프레임의 Series). 이 모양(걸러낸 결과 + 다른 색인)은 **없다**. 고치지 않았고, `v2/benchmark/` 아래 도구는 범위 밖이라 훑어보기만 했다(✗미확인, 전수 검토 아님).
 2. **DR4 G ≤ 18 원천의 10.1 %가 RUWE가 없다**(✔측정, D2 72개 원뿔): DR4 51,865개 중 5,232개(`gaia_source_environment` 4,219, NSS 기원 990, `all_source_astrometry` 23); DR3는 52,461개 중 608개(1.2 %). 판정 비율의 분모는 `bright()`대로 **RUWE가 있는 원천**(DR4 46,633, DR3 51,853)이다. 이 정의의 영향(사후, 사전 등록 아님, 같은 시드·같은 부트스트랩):
 
 | 분모 | DR4 비율 | DR3 비율 | 차 | 95 % 구간 |
