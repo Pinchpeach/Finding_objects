@@ -102,7 +102,7 @@
 1. **`ruwe.json`의 `nss_positives`(n = 994, share_above = 0.0)는 도구 결함이 낸 허위 값이다.** 원인(✔재현): `decide_dr4_gaia.bright()`가 마지막에 `.assign(ruwe=r)`를 하는데, 앞의 걸러내기 결과가 **0행**이면 pandas(3.0.5)가 길이 0인 프레임에 Series를 넣을 때 그 Series의 색인으로 행을 되살려 NaN 행 994개를 돌려준다(최소 재현: 3행 프레임, RUWE 전부 NaN → 걸러내기 0행, `assign` 뒤 3행). 실제로는 D2의 NSS 기원(`nss_*`) 원천 994개(G ≤ 18은 990개) **전부 RUWE가 결측**이라 RUWE를 가진 NSS 양성은 **0개**(< 30, "표본 부족")다. `ruwe.json`은 도구가 낸 그대로 두고 여기에 정정을 적는다. 판정 값(RUWE 차이, 구간)은 이 결함의 영향이 없다: 원뿔마다 걸러낸 결과가 비지 않고, 아래 2의 독립 재계산이 같은 값(+1.11 %p, [−0.23, +2.76])을 냈다. **고침(2026-12-07, 평가 세션 결정 3, 결과가 같은 PATCH, 커밋 7f079c0):** `bright()`가 같은 마스크로 `out["ruwe"] = r[keep]`를 쓰게 했고, 걸러내기 전·후 행 수(`filter_rows`: 들어온 행, 걸러내기가 돌려준 행, 마스크로 센 행)를 `ruwe_candidates`·`ruwe_share_difference`·`ruwe_nss_positives` 출력에 함께 남긴다. 시험 5개 추가(빈 결과가 빈 채로 남는지, 행 수가 마스크 수와 같은지); 옛 한 줄을 되돌려 놓으면 그중 4개가 실패한다(✔변이 확인).
    - **정본:** `ruwe_rerun/ruwe.json`(고친 코드로 같은 저장본 `d2_x`를 다시 돌린 것, `run_info.json`의 커밋 7f079c0·깨끗함). `ruwe/ruwe.json`은 판정을 읽을 때의 기록으로 **그대로 보존**한다. 두 파일은 `nss_positives`의 세 값만 다르다(`n_positives_with_ruwe` 994 → 0, `share_above` 0.0 → NaN, `insufficient` false → true); RUWE 차이·구간·`astrometry_origin_dr4_d2.csv`는 비트 단위로 같다(✔`cmp`와 JSON 비교). `ruwe_rerun/ruwe.json`의 `difference.filter_rows`: DR3 들어온 324,475행 → 걸러내기 51,853행(마스크 51,853), DR4 381,150행 → 46,633행(마스크 46,633), 걸러내기 결과가 빈 원뿔 0개(DR3·DR4); `nss_positives.filter_rows`: NSS 기원 994행(G ≤ 18은 990행) → 걸러내기 0행(마스크 0).
    - **다른 호출 확인(✔재계산):** (a) 2b 보정 1.158488은 저장된 ruwe_cal 원자료(`raw_archive/gaia_dr4_pair/47499250288/`, SHA256SUMS 전부 일치)에서 고친 코드로 다시 계산하니 **임계값 1.158488308964451과 `ruwe_candidates.csv`의 옛 열 전부가 비트 단위로 같다**(양성 454, RUWE 있음 73, 원뿔 36). `decide_dr4_gaia.py` 132행의 `bright()`는 36개 원뿔을 합친 프레임(DR3 28,468행, DR4 26,613행이 남음)에 불렸으므로 빈 결과가 아니었다. (b) `explore_ruwe_robustness.py` 49행은 NSS 양성 454행 중 RUWE 있는 73행에 불렸고(빈 결과 아님), 고친 코드로 스크립트 전체를 다시 돌린 출력이 저장된 `robustness.txt`와 한 줄도 다르지 않다. 따라서 2b 선택(b)과 그 부트스트랩·한 개 빼기 결과는 이 결함의 영향이 없다.
-   - **같은 모양(걸러낸 프레임에 다른 색인의 Series를 `assign`) 점검, 목록만(Preprocess·Classifier·Get_data 아래 비시험 코드 `.assign(` 전수 grep):** `Preprocess/faint_class_prior.py:162`(csv를 읽은 프레임에 같은 색인의 Series), `Classifier/evaluate_star_diverse.py:66, 71, 75`(스칼라), `Get_data/probe_vizier_form.py:132-134, 147, 295, 319`(스칼라·같은 프레임의 Series·lambda), `Get_data/panstarrs1.py:192`(같은 프레임의 Series). 이 모양(걸러낸 결과 + 다른 색인)은 **없다**. 고치지 않았고, `v2/benchmark/` 아래 도구는 범위 밖이라 훑어보기만 했다(✗미확인, 전수 검토 아님).
+   - **같은 모양(걸러낸 프레임에 다른 색인의 Series를 `assign`) 점검, 목록만(Preprocess·Classifier·Get_data 아래 비시험 코드 `.assign(` 전수 grep):** `Preprocess/faint_class_prior.py:162`(csv를 읽은 프레임에 같은 색인의 Series), `Classifier/evaluate_star_diverse.py:66, 71, 75`(스칼라), `Get_data/probe_vizier_form.py:132-134, 147, 295, 319`(스칼라·같은 프레임의 Series·lambda), `Get_data/panstarrs1.py:192`(같은 프레임의 Series). 이 모양(걸러낸 결과 + 다른 색인)은 **없다**. 고치지 않았다. **`v2/benchmark/` 아래(2026-12-07 추가 점검; 평가 세션이 699bc13 기준으로 `gaia_dr4` 전수와 `.assign(이름=변수)` 형태를 먼저 훑었고, 작업 세션이 `grep -rn "\.assign(" --include=*.py v2/benchmark`로 시험 파일을 뺀 86곳, 51개 파일을 다시 훑었다 ✔재현):** 걸러낸 프레임에 **다른 색인의 비어 있지 않은 Series**를 넣는 곳은 없다. 쓰임새는 스칼라·`lambda`·같은 프레임의 열·같은 길이 배열(`.to_numpy()`·`np.where`)·`.values`다. 가장 가까운 `compare_ab_fields.py:123`(`m[ok != okb][…].assign(base=b.ours[ok != okb])`)도 같은 불리언 마스크를 양쪽에 써서 마스크가 비어도 양쪽이 같이 빈다. `gaia_dr4/decide_dr4_gaia.py:140`(`lambda`)은 고친 코드에 남은 호출이다. 시험 파일(`Preprocess/tests`, `Classifier/tests`의 67곳)은 훑지 않았다(✗미확인; 시험 안에서만 쓰여 제품 결과에 영향을 주지 않는다).
 2. **DR4 G ≤ 18 원천의 10.1 %가 RUWE가 없다**(✔측정, D2 72개 원뿔): DR4 51,865개 중 5,232개(`gaia_source_environment` 4,219, NSS 기원 990, `all_source_astrometry` 23); DR3는 52,461개 중 608개(1.2 %). 판정 비율의 분모는 `bright()`대로 **RUWE가 있는 원천**(DR4 46,633, DR3 51,853)이다. 이 정의의 영향(사후, 사전 등록 아님, 같은 시드·같은 부트스트랩):
 
 | 분모 | DR4 비율 | DR3 비율 | 차 | 95 % 구간 |
@@ -147,3 +147,34 @@ D2 72개 원뿔, G ≤ 18 RUWE 있는 원천의 DR4(> 1.158488) − DR3(> 1.4) �
 | 북 45° | 637 / 578 | 6.75 % | 5.36 % | −1.39 |
 
 |b|(두 부호 합침): 5° +1.86, 11° +0.19, 25° +0.22, 45° −0.42 %p. 부호별: 북 +0.73, 남 +1.45 %p. 읽을 수 있는 것: 합친 +1.11 %p의 대부분은 |b| 5°(특히 남 5°의 +2.64 %p, 원천이 가장 많은 층)에서 오고, 고위도(|b| 25° 이상)는 ±0.4 %p 안팎이다(북 45°만 −1.39, 원천 수 578–637개). 층마다 원천 수가 달라 층별 차이의 불확실성이 같지 않다(구간을 내지 않았다).
+
+## 9. PREREG §3의 "보고만" 항목 — 어디까지 했나 (2026-12-07 점검, 평가 세션 요청)
+
+각 줄은 사전 등록 §3의 보고 항목이고, 완료는 이 폴더의 JSON·README 어디에 있는지, 미완은 이유와 계획을 적는다. 새 질의는 필요 없고 모두 이미 받은 D1–D4 저장본으로 센다.
+
+| § | 항목 | 상태 | 위치·사유 |
+|---|---|---|---|
+| 3.1 | R의 |b| 층(30–45°, 45–60°, > 60°)별·DR3 밀도 사분위별 값, 사분위 최대−최소 | **완료** | `density/density.json` `populations.p104.breakdown`: |b| 층 1.0605(27)·1.0633(37)·1.0496(40), 사분위 1.0436·1.0609·1.0601·1.0652(영역 26개씩), 최대−최소 0.0215 ≤ 0.05 → "밀도 의존" 아님. 사분위 경계는 DR3 밀도 2,455 / 3,223 / 4,008 / 5,594 / … deg⁻² |
+| 3.1 | 통제: 같은 날 DR3 S1 대 저장된 2026-10-24 S1의 영역별 비 중앙값 | **완료** | `density.json` `control`: 200개 영역, 중앙값 0.9990(±2 % 안, 단서 없음) |
+| 3.1 | 130개 모집단(`p130`)의 R, 중복 쌍 영향(N4) | **완료** | `density.json` `populations.p130`, `duplicates`(`p130`·`p104` 모두 "중복 영향 없음") |
+| 3.1 | **D2의 \|b\| = 45° 18개 원뿔에서의 R(새 하늘 교차 확인)** | **미완** | `density` 명령은 D3 영역만 읽는다. D2 원뿔(DR3·DR4 기본 표 모두 있음)에서 같은 S2를 내는 코드가 없다. 5g 정의 커밋에 넣어 값을 보기 전에 정의하고 돌린다 |
+| 3.2 | 문 검사 (i) 5σ 표지 DR4/DR3, (ii) WD·뜨거운 준왜성 \|C*\| < 0.6 | **완료** | §8.1(**실패**), §8.2 |
+| 3.3 | (i) NSS 기원 중 RUWE가 문턱을 넘는 비율 | **완료(표본 부족)** | `ruwe_rerun/ruwe.json` `nss_positives`: RUWE 있는 NSS 양성 0개(< 30). NSS 기원 994개는 전부 RUWE 결측 |
+| 3.3 | (ii) A·B 각각의 차이 | **완료** | `ruwe_rerun/ruwe.json` `by_group`: A +2.48 %p(DR4 12.74 % 대 DR3 10.26 %), B −0.33 %p(5.71 % 대 6.03 %); 구간은 내지 않음 |
+| 3.3 | (iii) \|b\| 8층별 차이 | **완료** | §8.3 |
+| 3.3 | (iv) 문헌 값과의 관계(Guerriero+2025 UWE 한계 1.15는 **다른 정의**) | **문장만** | 값 비교가 아니라 사전 등록의 주의 문장이라 계산 항목이 없다. 문턱은 일치 여부로 바꾸지 않았다 |
+| 3.4 | 구간별 w(G < 17, 17–18, 18–19, 19–20, 20–21)와 합계, D1 train 대 D4 합계 w 차이 | **완료** | `crf/crf.json` `d4.crf_error_scale.bins`, `total_width_difference_d4_minus_d1`(0.0097) |
+| 3.4 | **`astrometry_origin` 묶음별 w** | **미완** | `crf` 명령이 묶음별 w를 내지 않는다. D4 표에는 `astrometry_origin`이 있으므로 5g에서 정의하고 센다(결과가 판정이 아니므로 판정 규칙은 그대로) |
+| 3.4 | **맞춘 진실 GALAXY 중 G ≥ 20의 수(희미한 쪽 30개 규칙)** | **미완** | 수를 세는 코드가 없다. 판정이 걸린 규칙(30개 미만이면 "검증 불가")이므로 값 확인이 먼저 필요하다. 5g에 넣는다 |
+| 3.4 | **별 유지율의 G 띠별 값**(합계 G < 21은 완료: 후보 ⓪ 1.042) | **미완(띠별)** | `c8.table`은 G < 21 합계만 낸다. 띠별(5개 띠)은 보고만 하기로 한 값이라 5g에 넣는다 |
+| 3.4 | C8 후보 ⓪ 정확 구간, DR3·DR4 한쪽에만 맞춘 객체 | **완료** | §1, `crf.json` `c8.f3_exact_interval`·`one_sided` |
+| 3.5 | D4 보정 시차(합계·구간별·대체값 묶음), D1 일관성 | **완료** | §1(C1 통과), `crf.json` `d4.parallax`·`d1_train_qso.consistency`(D1 평균 − D4 평균 = 0.0569 mas로 **"불일치"**: 95 % 구간이 D4 평균을 빼고 0.02 mas 초과; D1은 확인 용도이고 판정에 쓰지 않음) |
+| 3.5 | **`ext_max_parallax_error` 비율**(진실 QSO의 `parallax_error` > 0.3 mas, DR3·DR4, G 구간별) | **미완** | 도구에 구현이 없다. 5g에 넣는다 |
+| 3.6·3.7 | DSC·융합 가중치·GBM(§3.6), BGS·BP−RP 사상(§3.7) | **이 폴더 밖** | A3(§3.6 교차검증)와 A4(N1·N3·N5, §3.7) 몫이다 |
+| P6 | 맞춤 비율 87.8 %의 분모 | **✗미확인** | 8,938/9,999 = 89.4 %는 센 값이고, 사전 등록 예측의 87.8 %가 어느 비(분모 9,999 대 11,786 등)인지는 §4의 정의를 확인하지 못했다. 예측은 "적중"으로 적지 않았다 |
+
+**RUWE 결측이 분류기에 미치는 영향(코드 읽기만, 고치지 않음; DR4 G ≤ 18 원천의 10.1 %가 RUWE 없음, §7 2번):**
+- `Classifier/branches/star.py`: 기본 HR 문(`DEFAULT_HR_GATE = "plx4_or_pm10_p75"`)은 RUWE를 읽지 않는다. RUWE를 읽는 것은 기본이 아닌 평가용 변형 `plx4_cstar5_ruwe`뿐이고(`max_ruwe` 1.4, 릴리스와 무관한 상수), 거기서 RUWE가 없으면 문을 통과시키지 않는다(None).
+- `Classifier/subclass.py` 757–770행·1034–1035행: RUWE가 없으면 `ASTROMETRIC_BINARY` 꼬리표를 붙이지 않고 `_good_parallax`는 RUWE가 없는 시차를 그대로 받아들인다(결측 = "이중성 아님"으로 읽음). NSS 기원 원천의 이중성은 RUWE와 별도로 `astrometry_origin` 꼬리표가 담당한다. RUWE 이진 표지(문턱 초과)는 RUWE가 없는 원천에는 붙지 않는다.
+- `Preprocess/03_extract_features.py` 224–228행: RUWE가 없으면 `catalog_confidence_gaia_astrometry`는 NaN이다(0이나 1이 아님).
+- 이 결측이 DR3에서는 1.2 %, DR4에서는 10.1 %라는 점이 변화다. 환경 기원 원천(RUWE 결측의 대부분)의 분류 결과가 달라지는지는 측정하지 않았다(✗미시험).

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "commit": "bac004e02c68552d18a6a82f8475183975068592",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T09:47:18Z",
+  "finished_utc": "2026-12-07T09:48:09Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/gaia_dr4/collect_dr4_origin_counts.py",
+    "--out",
+    "/tmp/origin_counts",
+    "--tries",
+    "2",
+    "--wait",
+    "30",
+    "--budget",
+    "1800"
+  ],
+  "python": "3.11.18",
+  "note": "Gaia DR4 origin-column counts, Q1 sky sample and Q2 omega Cen cone (PREREG_DR4_CRITERIA ADDENDUM 5f item 4), ESA archive only",
+  "input_runs": []
+}

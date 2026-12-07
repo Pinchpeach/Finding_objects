@@ -1,0 +1,40 @@
+{
+ "tool": "collect_dr4_origin_counts.py",
+ "tries": 2,
+ "queries": {
+  "q1": {
+   "sql": "SELECT g_photometry_origin, colour_origin, astrometry_origin, COUNT(*) AS n FROM gaiadr4.gaia_source WHERE random_index < 2000000 GROUP BY g_photometry_origin, colour_origin, astrometry_origin",
+   "started_utc": "2026-12-07T09:47:18Z",
+   "attempts": [
+    {
+     "attempt": 1,
+     "seconds": 37.2,
+     "error": null
+    }
+   ],
+   "status": "ok",
+   "rows": 28,
+   "sum_n": 2000000,
+   "null_groups": 0
+  },
+  "q2": {
+   "sql": "SELECT g_photometry_origin, colour_origin, astrometry_origin, COUNT(*) AS n FROM gaiadr4.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',201.697,-47.48,0.1)) GROUP BY g_photometry_origin, colour_origin, astrometry_origin",
+   "started_utc": "2026-12-07T09:47:55Z",
+   "attempts": [
+    {
+     "attempt": 1,
+     "seconds": 14.3,
+     "error": null
+    }
+   ],
+   "status": "ok",
+   "rows": 21,
+   "sum_n": 405191,
+   "null_groups": 0,
+   "expected_sum": 405191,
+   "difference": 0,
+   "matches_expected": true
+  }
+ },
+ "status": "ok"
+}
