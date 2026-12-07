@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "210a8a19aa84671a9caaad5b2592de6258396ad7",
+  "commit": "e08aefeffb455f1d0c9a400af14f1ba323d849b1",
   "branch": "ccr-68f28268-l0opfu",
-  "dirty": true,
-  "dirty_files": 6,
+  "dirty": false,
+  "dirty_files": 0,
   "env": {},
   "effective": {
     "POSERR_UNITS": "fixed",
@@ -24,8 +24,8 @@
     "LOWLAT_QSO_ABSB": 20.0
   },
   "effective_scope": "process",
-  "started_utc": "2026-12-07T10:21:32Z",
-  "finished_utc": "2026-12-07T10:21:33Z",
+  "started_utc": "2026-12-07T10:23:17Z",
+  "finished_utc": "2026-12-07T10:23:18Z",
   "status": "ok",
   "inputs": [
     {
@@ -94,5 +94,35 @@
       "effective_scope": "process",
       "mixed": false
     }
-  ]
+  ],
+  "previous": [
+    {
+      "commit": "210a8a19aa84671a9caaad5b2592de6258396ad7",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-12-07T10:21:32Z",
+      "finished_utc": "2026-12-07T10:21:33Z",
+      "status": "ok",
+      "note": "PREREG_DR4_CRITERIA 3.2 path c, report only: HR-gate signal of the D1 train truth WDs matched in both releases, DR3 vs DR4 (C* off)"
+    }
+  ],
+  "mixed": true
 }
