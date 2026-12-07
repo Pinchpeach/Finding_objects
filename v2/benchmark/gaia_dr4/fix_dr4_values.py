@@ -9,9 +9,9 @@
     python fix_dr4_values.py readings                              # the open readings R1-R15, printed for the evaluation session
 
 ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.collection_state.json`` of the D2 folder; ``sigma`` removes every cone whose ``cstar_udf`` is incomplete (and prints the list),
-``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).
+``ruwe`` lists the incomplete extras and removes nothing (it reads only the base tables).  ``density`` compares the rows of the D3 DR3/DR4 base files with the state records too (5e supplement 3).
 
-``bgs_shift``, ``bprp_map`` and ``nss_missing_counts`` (3.7 / ADDENDUM 3 N1, N3, N5) are pure functions with synthetic tests but have NO command yet (the N4 duplicate pairs are read by ``density``, ADDENDUM 5e supplement 2): the files they read
+``bgs_shift``, ``bprp_map`` and ``nss_missing_counts`` (3.7 / ADDENDUM 3 N1, N3, N5) are pure functions with synthetic tests but have NO command yet (the N4 duplicate pairs are read by ``density``, ADDENDUM 5e supplement 2, and N4 (ii) by ``sigma``, supplement 3): the files they read
 (the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
 
 Status: **no star value has been read by this tool.**  Real files were read twice, for a check and not for a value: ``extras`` on the 12 stored D2 state files (JSON only) and ``read_final_d4`` on the stored D4 tarball (SHA-256, row counts
@@ -793,6 +793,62 @@ def density_duplicate_check(s2_all, s2_without) -> dict:
     return {"n": int(ok.sum()), "median_ratio": m, "duplicate_influence": bool(np.isfinite(m) and abs(m - 1.0) > 0.01)}
 
 
+N4_II_COLUMNS = ("ra", "dec", "source_id", "phot_g_mean_mag", "ruwe", "astrometry_origin", "cstar_udf_dr4arg")
+N4_II_COUNTS = ("n_pairs", "n_members", "n_members_pass_other_cuts", "n_sample", "n_sample_without_larger_id", "n_regained", "n_unusable_rows")
+
+
+def sigma_pair_members(df: pd.DataFrame) -> dict:
+    """ADDENDUM 3 N4 (ii) of one DR4 cone table of §3.2 (ADDENDUM 5e supplement 3; report only, no rule and no sample changes).
+
+    §3.2's stars have no other source within 5 arcsec, so a member of a pair closer than 120 mas (its partner is inside the 5 arcsec) can never be in the sample: the pair is removed by the
+    isolation test.  Two counts say how much that is:
+      * ``n_members_pass_other_cuts``: members of a pair that pass every other §3.2 cut (finite G and C*, RUWE not above 1.4, astrometry not from an NSS solution), i.e. the stars the pair keeps out;
+      * ``n_regained``: the size of the sample when the larger-``source_id`` member of every pair is dropped BEFORE the isolation test, minus the sample size now (the smaller member of a pair
+        stays and is isolated when nothing else is within 5 arcsec).  That is what a 'drop the duplicate, keep the star' treatment would add; the sample itself is not changed.
+    ``n_sample`` is ``decide_dr4_gaia.scatter_sample`` of the table as it is (the one function that defines the sample); a column that is missing gives the counts as None and the reason, nothing is guessed."""
+    miss = [c for c in N4_II_COLUMNS if c not in df.columns]
+    if miss:
+        return {**{k: None for k in N4_II_COUNTS}, "reason": f"missing column(s) {', '.join(miss)}"}
+    ra, dec = pd.to_numeric(df["ra"], errors="coerce"), pd.to_numeric(df["dec"], errors="coerce")
+    sid = pd.to_numeric(df["source_id"], errors="coerce")
+    use = (ra.notna() & dec.notna() & sid.notna()).to_numpy()
+    pos = np.flatnonzero(use)
+    pairs = close_pairs(ra.to_numpy(float)[use], dec.to_numpy(float)[use])
+    n_sample = int(len(DG.scatter_sample([df])))
+    out = {"n_pairs": int(len(pairs)), "n_members": 0, "n_members_pass_other_cuts": 0, "n_sample": n_sample, "n_sample_without_larger_id": n_sample, "n_regained": 0, "n_unusable_rows": int((~use).sum()), "reason": None}
+    if len(pairs) == 0:
+        return out
+    member = pos[np.unique(pairs.ravel())]
+    g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce").to_numpy(float)
+    c = pd.to_numeric(df["cstar_udf_dr4arg"], errors="coerce").to_numpy(float)
+    ruwe = pd.to_numeric(df["ruwe"], errors="coerce").to_numpy(float)
+    nss = df["astrometry_origin"].astype("string").fillna("").str.startswith("nss_").to_numpy(bool)
+    other = np.isfinite(g) & np.isfinite(c) & ~(ruwe > DG.CLEAN_RUWE) & ~nss      # the cuts of scatter_sample except the isolation
+    ids = sid.to_numpy()[use].astype(np.int64)
+    larger = np.unique(np.where(ids[pairs[:, 0]] > ids[pairs[:, 1]], pairs[:, 0], pairs[:, 1]))   # by position: the 19-digit ids are only compared as integers
+    keep = np.ones(len(df), dtype=bool)
+    keep[pos[larger]] = False
+    out["n_members"] = int(len(member))
+    out["n_members_pass_other_cuts"] = int(other[member].sum())
+    out["n_sample_without_larger_id"] = int(len(DG.scatter_sample([df[keep]])))
+    out["n_regained"] = out["n_sample_without_larger_id"] - n_sample
+    return out
+
+
+def sigma_pair_summary(names, frames) -> dict:
+    """N4 (ii) over the cones of one split: the counts of ``sigma_pair_members`` summed, the cones without a usable table listed, and one row per cone (counts only, no star value)."""
+    rows, total, unusable = [], {k: 0 for k in N4_II_COUNTS}, {}
+    for n, f in zip(names, frames):
+        r = sigma_pair_members(f)
+        if r["reason"]:
+            unusable[str(n)] = r["reason"]
+            continue
+        rows.append({"name": str(n), **{k: r[k] for k in N4_II_COUNTS}})
+        for k in N4_II_COUNTS:
+            total[k] += r[k]
+    return {"n_cones": len(rows), **total, "cones_without_usable_table": unusable, "by_cone": rows}
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 # readers (column moving only) and the command line
 
@@ -945,6 +1001,11 @@ def _write(out: Path, name: str, obj) -> None:
 def cmd_density(a) -> dict:
     regions = pd.read_csv(a.regions)
     stored = pd.read_csv(a.stored)
+    # ADDENDUM 5e supplement 3 (evaluation session 23:53Z): the rows of every DR3 and DR4 base file as READ are compared with the ``rows`` of its state record, like ``sigma`` and ``ruwe`` do.  The check sits
+    # in the read loop (the frame is in memory anyway, no second pass over a 405,000-row file); a cone that fails it is not computed (no S2 on a damaged file) and the run stops after the loop with EVERY
+    # mismatch listed, before any statistic.  No state file: nothing is compared and the output says so (as ``ruwe``; ``density`` reads no extra, so a missing state is not by itself a reason to stop).
+    state = read_pair_state(a.d3, required=False)
+    bad, checked, unchecked = [], {"DR3": 0, "DR4": 0}, {"DR3": [], "DR4": []}
     rows = []
     for n in regions["name"]:
         c = read_pair_cone(a.d3, n)
@@ -952,15 +1013,26 @@ def cmd_density(a) -> dict:
             rows.append({"name": n, "dropped": "missing dr3 or dr4 file"})
             continue
         d3, d4 = c
+        b3, u3 = base_row_problems("DR3", [n], [d3], state)
+        b4, u4 = base_row_problems("DR4", [n], [d4], state)
+        for rel, u in (("DR3", u3), ("DR4", u4)):
+            unchecked[rel] += u
+            checked[rel] += 0 if u else 1
+        if b3 or b4:
+            bad += b3 + b4
+            continue
         du4, du3 = duplicate_summary(d4), duplicate_summary(d3, s2_without=False)  # ADDENDUM 5e supplement 2 (N4): DR4 is the release of the known issue, DR3 the reference count
         rows.append({"name": n, "rho3": local_density_s2(d3["ra"], d3["dec"], d3["phot_g_mean_mag"]), "rho4": local_density_s2(d4["ra"], d4["dec"], d4["phot_g_mean_mag"]),
                      "s1_dr3": float(d3["phot_g_mean_mag"].notna().sum()), "s1_dr4": float(d4["phot_g_mean_mag"].notna().sum()),
                      "dup_pairs_dr4": du4["pairs"], "dup_pairs_dr3": du3["pairs"], "dup_s2_dr4_without": du4["s2_without"], "dup_reason": du4["reason"] or du3["reason"]})
+    stop_on_base_mismatch(bad)
     t = pd.DataFrame(rows).merge(regions[["name", "ra", "dec", "r"]], on="name").merge(stored, on="name", how="left")
     t["b"] = galactic_b(t["ra"], t["dec"])
     cal3 = set(stored.loc[stored["criterion3_field"].astype(str).str.lower() == "true", "name"])
     pops = density_population(t, t["b"], cal3)
-    out = {"populations": {}}
+    out = {"base_rows_5d": {"state_files": [f.name for f in pair_state_files(a.d3)], "base_rows_checked": checked, "base_rows_unchecked": unchecked,
+                            "note": "rows of each read DR3/DR4 base file vs the state record; no state file or no row count: listed as unchecked, never assumed fine (ADDENDUM 5e supplement 3)"},
+           "populations": {}}
     for key, m in pops.items():
         s = t[m & t["rho3"].notna() & t["rho4"].notna()]
         r = density_ratio(s["rho3"], s["rho4"])
@@ -1102,6 +1174,9 @@ def cmd_sigma(a) -> dict:
     out: dict = {"extras_5d": {"extra": "cstar_udf", "removed": removed_a + removed_b, "n_removed": {"A": len(removed_a), "B": len(removed_b)}, "n_kept": {"A": len(names_a), "B": len(names_b)},
                                "base_rows_checked": {"DR4": len(info_a["used"]) + len(info_b["used"]) - len(unchecked["DR4"]), "DR3": len(info3["used"]) - len(unchecked["DR3"])}, "base_rows_unchecked": unchecked},
                  "cones_A": info_a, "cv": {"table": sel["table"], "chosen": sel["chosen"], "reason": sel["reason"]}}
+    # ADDENDUM 3 N4 (ii) (wired by 5e supplement 3): the pair members the 5 arcsec isolation keeps out of the sample; report only, the sample and every rule below are as before
+    out["n4_pairs_in_3_2"] = {"report_only": True, "note": "pair members (< 120 mas) never pass the 5 arcsec isolation; counts only (ADDENDUM 5e supplement 3)",
+                              "A": sigma_pair_summary(info_a["used"], fa), "B": sigma_pair_summary(info_b["used"], fb)}
     if sel["chosen"] is None:
         return out
     fit = fit_shape(DG.scatter_bins(pd.concat(list(cones.values()), ignore_index=True)), sel["chosen"])
@@ -1261,7 +1336,7 @@ def main() -> int:
     t0 = RI.start()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.what == "density":
-        result, inputs, note = cmd_density(a), [a.regions, a.stored], "PREREG_DR4_CRITERIA 3.1 density reference"
+        result, inputs, note = cmd_density(a), [a.regions, a.stored, *pair_state_files(a.d3)], "PREREG_DR4_CRITERIA 3.1 density reference; ADDENDUM 5e (+ supplements 1-3)"
     elif a.what == "sigma":
         result, inputs, note = cmd_sigma(a), [a.split, *pair_state_files(a.d2)], "PREREG_DR4_CRITERIA 3.2 sigma_C*(G) and ADDENDUM 5d"
     elif a.what == "extras":

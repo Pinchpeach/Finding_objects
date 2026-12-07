@@ -243,6 +243,77 @@ def test_density_command_without_any_pair_says_no_duplicate_influence(tmp_path, 
     assert d["p130_no_gc"]["duplicate_influence"] is False
 
 
+# --- ADDENDUM 5e supplement 3: `density` compares the rows of every DR3 / DR4 base file with the state record (as sigma and ruwe do) ------------------------------------------
+def _density_state(args, split_in_chunks=False):
+    """The state record of every cone of the synthetic D3 folder as ``collect_gaia_pair.py`` writes it: rows = the rows of the file that is there (so every record agrees with its file)."""
+    st = {}
+    for d in sorted(args.d3.iterdir()):
+        r3, r4 = len(pd.read_csv(d / "dr3" / "gaia_dr3_ra1.csv")), len(pd.read_csv(d / "dr4" / "gaia_dr3_ra1.csv"))
+        e = _state_entry(r4)
+        e["DR3"]["rows"] = r3
+        st[d.name] = e
+    if split_in_chunks:
+        names = sorted(st)
+        _write_state(args.d3, {n: st[n] for n in names[:6]}, "d3-00.collection_state.json")
+        _write_state(args.d3, {n: st[n] for n in names[6:]}, "d3-01.collection_state.json")
+    else:
+        _write_state(args.d3, st)
+    return st
+
+
+def _rewrite_state(args, name, edit):
+    for f in F.pair_state_files(args.d3):
+        doc = json.loads(f.read_text())
+        if name in doc["regions"]:
+            edit(doc["regions"][name])
+            f.write_text(json.dumps(doc))
+            return
+    raise AssertionError(name)
+
+
+def test_density_counts_the_base_rows_it_checked_and_lists_the_cones_whose_state_has_no_row_count(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    _density_state(args, split_in_chunks=True)  # the per-chunk files of the workflow, not one merged file
+    plain = F.cmd_density(args)
+    b = plain["base_rows_5d"]
+    assert b["state_files"] == ["d3-00.collection_state.json", "d3-01.collection_state.json"]
+    assert b["base_rows_checked"] == {"DR3": 12, "DR4": 12} and b["base_rows_unchecked"] == {"DR3": [], "DR4": []}   # gc_nofile has no file: it is in neither count, it is in `dropped`
+    def no_dr4_rows(e):
+        del e["DR4"]["rows"]
+    def no_dr3_rows(e):
+        e["DR3"]["rows"] = None
+    _rewrite_state(args, "des_2", no_dr4_rows)
+    _rewrite_state(args, "des_4", no_dr3_rows)
+    r = F.cmd_density(args)["base_rows_5d"]
+    assert r["base_rows_unchecked"] == {"DR3": ["des_4"], "DR4": ["des_2"]} and r["base_rows_checked"] == {"DR3": 11, "DR4": 11}
+    # the check changes no value: the decision rows are those of the run before it
+    assert {k: F.cmd_density(args)["populations"][k]["R"] for k in ("p104", "p130")} == {k: plain["populations"][k]["R"] for k in ("p104", "p130")}
+
+
+def test_density_stops_on_any_base_row_mismatch_listing_all_of_them_and_computes_nothing_for_a_damaged_cone(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    _density_state(args)
+    _shorten(args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv")             # one DR4 row lost
+    _shorten(args.d3 / "gc_a" / "dr3" / "gaia_dr3_ra1.csv", drop=-1)     # one DR3 row too many
+    seen = []
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: seen.append(round(float(np.asarray(ra)[0]))) or float(len(ra)))
+    with pytest.raises(SystemExit) as ei:
+        F.cmd_density(args)
+    msg = str(ei.value)
+    assert "des_1 DR4: the file has 109 rows, the state says 110" in msg and "gc_a DR3: the file has 101 rows, the state says 100" in msg and "no value is computed" in msg
+    assert not (out / "density_regions.csv").exists()                     # nothing is written
+    assert 190 not in seen and 195 not in seen and 191 in seen            # no S2 on a damaged cone (RA 190 = des_1, 195 = gc_a); the others were read as usual
+
+
+def test_density_without_any_state_file_says_nothing_was_compared(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    b = F.cmd_density(args)["base_rows_5d"]
+    assert b["state_files"] == [] and b["base_rows_checked"] == {"DR3": 0, "DR4": 0}
+    assert len(b["base_rows_unchecked"]["DR3"]) == 12 and len(b["base_rows_unchecked"]["DR4"]) == 12 and "gc_nofile" not in b["base_rows_unchecked"]["DR4"]
+    _shorten(args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv")
+    F.cmd_density(args)                                                    # without a state there is no row count to disagree with: the run goes on, and the output above says why it was not checked
+
+
 # --- 3.2 ---------------------------------------------------------------------------------------------------------------------------------------------------------
 def _cstar_cones(rng, n_cones=12, per_cone=900, shape="flat_then_rise", names=None):
     """Isolated clean stars per cone whose C* scatter follows a chosen sigma(G); C* ~ N(0.02, sigma(G))."""
@@ -654,6 +725,69 @@ def test_sigma_command_selects_a_shape_on_a_and_judges_it_on_b(tmp_path):
     assert r["cv"]["chosen"] in F.SHAPES and len(r["cones_A"]["used"]) == 12 and len(r["cones_B"]["used"]) == 6
     assert "predict" not in json.dumps(F._strip(r), default=str) and set(r["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"}
     assert r["dr3_reference"]["n_stars"] > 0 and 0.0 <= r["dr3_reference"]["share_3sigma"] <= 1.0
+
+
+# --- ADDENDUM 5e supplement 3: N4 (ii), the pair members the 5 arcsec isolation keeps out of the 3.2 sample (report only) ---------------------------------------------------
+def _pair_frame():
+    """Ten isolated clean stars 10 arcsec apart (the sample) and four pairs, all on dec 0 so that the offsets are plain arcseconds:
+    P/Q   50 mas, both clean, P has the smaller id          -> dropping Q leaves P isolated and clean: +1
+    R/S   80 mas, both fine for position, S fails RUWE; R has the LARGER id -> dropping R leaves S, which fails the cuts: +0 (dropping the smaller one would give +1)
+    V/W   60 mas, both clean, and U sits 3 arcsec from them -> dropping W leaves V with U inside 5 arcsec: +0, and U was never isolated
+    X/Y   70 mas, astrometry from an NSS solution           -> members, but they fail the other cuts: +0"""
+    rows = [(10.0 + k * 10.0 / 3600.0, 100 + k, 1.0, "") for k in range(10)]
+    def at(base, off_mas):
+        return base + off_mas / 1000.0 / 3600.0
+    rows += [(11.0, 500, 1.0, ""), (at(11.0, 50), 600, 1.0, ""),                    # P, Q
+             (12.0, 800, 1.0, ""), (at(12.0, 80), 700, 3.0, ""),                    # R (larger id), S (RUWE 3)
+             (13.0, 900, 1.0, ""), (at(13.0, 60), 950, 1.0, ""), (at(13.0, 3000), 960, 1.0, ""),   # V, W, U (3 arcsec away)
+             (14.0, 1000, 1.0, "nss_two_body_orbit"), (at(14.0, 70), 1100, 1.0, "nss_two_body_orbit")]  # X, Y
+    ra, sid, ruwe, org = map(list, zip(*rows))
+    return pd.DataFrame({"source_id": sid, "ra": ra, "dec": 0.0, "phot_g_mean_mag": 16.0, "ruwe": ruwe, "astrometry_origin": org, "cstar_udf_dr4arg": 0.1})
+
+
+def test_sigma_pair_members_counts_the_stars_the_pair_keeps_out_and_the_stars_a_duplicate_drop_would_give_back():
+    r = F.sigma_pair_members(_pair_frame())
+    assert r["n_pairs"] == 4 and r["n_members"] == 8 and r["reason"] is None and r["n_unusable_rows"] == 0
+    assert r["n_members_pass_other_cuts"] == 5      # P, Q, R, V, W; S fails RUWE, X and Y are NSS
+    assert r["n_sample"] == 10                      # the ten grid stars: every pair member and U are within 5 arcsec of another source
+    assert r["n_sample_without_larger_id"] == 11 and r["n_regained"] == 1     # only P comes back (see _pair_frame)
+    # the sample is the one function that defines it
+    assert r["n_sample"] == len(F.DG.scatter_sample([_pair_frame()]))
+    # no pair: nothing to count and nothing regained
+    lone = F.sigma_pair_members(_pair_frame().iloc[:10])
+    assert (lone["n_pairs"], lone["n_members"], lone["n_members_pass_other_cuts"], lone["n_regained"], lone["n_sample"]) == (0, 0, 0, 0, 10)
+    # a missing column is said, never guessed
+    bad = F.sigma_pair_members(_pair_frame().drop(columns=["ruwe"]))
+    assert bad["n_pairs"] is None and "ruwe" in bad["reason"]
+    summed = F.sigma_pair_summary(["c1", "c2", "c3"], [_pair_frame(), _pair_frame().iloc[:10], _pair_frame().drop(columns=["ruwe"])])
+    assert summed["n_cones"] == 2 and summed["n_pairs"] == 4 and summed["n_regained"] == 1 and summed["n_sample"] == 20 and list(summed["cones_without_usable_table"]) == ["c3"]
+    assert [x["name"] for x in summed["by_cone"]] == ["c1", "c2"]
+
+
+def test_sigma_pair_members_finds_the_pairs_the_same_way_as_density_does(monkeypatch):
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    df = _pair_frame()
+    d = F.duplicate_summary(df)
+    n = F.sigma_pair_members(df)
+    assert d["pairs"] == n["n_pairs"] and d["s2_without"] == len(df) - 4        # one source dropped per pair: the same larger-id rule as the S2 sensitivity of density
+
+
+def test_sigma_command_reports_the_pairs_of_each_split_and_leaves_the_decision_alone(tmp_path):
+    _d2_tree(tmp_path)
+    before = _sigma(tmp_path)
+    assert before["n4_pairs_in_3_2"]["report_only"] is True and before["n4_pairs_in_3_2"]["A"]["n_pairs"] == 0 and before["n4_pairs_in_3_2"]["B"]["n_members"] == 0
+    f = _base_file(tmp_path, "a1", "dr4")                   # the same row count: row 1 moves to 50 mas from row 0 (a larger source_id), so the pair is made and nothing is added
+    df = pd.read_csv(f)
+    df.loc[1, ["ra", "dec"]] = [df.loc[0, "ra"] + 0.05 / 3600.0, df.loc[0, "dec"]]
+    df.loc[[0, 1], "ruwe"] = 1.0
+    df.to_csv(f, index=False)
+    r = _sigma(tmp_path)["n4_pairs_in_3_2"]
+    assert (r["A"]["n_cones"], r["A"]["n_pairs"], r["A"]["n_members"], r["A"]["n_members_pass_other_cuts"], r["A"]["n_regained"]) == (12, 1, 2, 2, 1)
+    assert r["B"]["n_pairs"] == 0 and r["B"]["n_regained"] == 0
+    assert [x["name"] for x in r["A"]["by_cone"] if x["n_pairs"]] == ["a1"]
+    frames, _ = F.DG.read_scatter_sample(tmp_path, [f"a{i}" for i in range(12)])
+    assert r["A"]["n_sample"] == sum(len(F.DG.scatter_sample([x])) for x in frames)
+    assert "predict" not in json.dumps(F._strip(_sigma(tmp_path)), default=str)
 
 
 def test_sigma_command_lists_a_cone_without_the_probe_file_and_never_drops_it_silently(tmp_path):
