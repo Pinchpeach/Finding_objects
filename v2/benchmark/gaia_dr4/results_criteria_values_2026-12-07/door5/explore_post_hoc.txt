@@ -1,0 +1,32 @@
+as run (not centred)
+all sources, |C*|/sigma > 5                    bins evaluated 18, in [0.5, 2]  6, pooled share DR3 0.0913 DR4 0.1526 ratio 1.67
+(1) C* centred on the median of its own G bin (both releases)
+all sources, |C* - median|/sigma > 5           bins evaluated 18, in [0.5, 2]  9, pooled share DR3 0.0913 DR4 0.1509 ratio 1.65
+(2) by astrometry_origin of the DR4 source (DR3 has none): DR4 share / DR3 share of the as-run flag, bins G 14-19
+DR3, all sources G 14-19: n 42853, flagged 2915, share 0.0680
+DR4 all_source_astrometry       : n  40487, flagged  5562, share 0.1374, ratio to DR3 2.02
+DR4 gaia_source_environment     : n   2111, flagged  1897, share 0.8986, ratio to DR3 13.21
+DR4 nss_two_body_orbit          : n    220, flagged    10, share 0.0455, ratio to DR3 0.67
+DR4 nss_acceleration_astro      : n    173, flagged    16, share 0.0925, ratio to DR3 1.36
+(3) median C* per G bin of the isolated clean stars: bin lo, DR3, DR4, sigma_DR4(G)
+   10.5   -0.0012    0.0042  0.00395
+   11.0   -0.0032    0.0042  0.00396
+   11.5   -0.0020    0.0036  0.00396
+   12.0   -0.0021    0.0028  0.00397
+   12.5   -0.0023    0.0037  0.00399
+   13.0   -0.0025    0.0041  0.00401
+   13.5   -0.0025    0.0039  0.00406
+   14.0   -0.0016    0.0050  0.00413
+   14.5   -0.0005    0.0063  0.00425
+   15.0    0.0001    0.0071  0.00446
+   15.5   -0.0001    0.0072  0.00481
+   16.0   -0.0009    0.0064  0.00539
+   16.5   -0.0032    0.0048  0.00636
+   17.0   -0.0066    0.0027  0.00798
+   17.5   -0.0105    0.0006  0.01069
+   18.0   -0.0157    0.0005  0.01524
+   18.5   -0.0226    0.0007  0.02285
+   19.0   -0.0322   -0.0026  0.03558
+   19.5   -0.0353   -0.0094  0.05689
+   20.0   -0.0028   -0.0150  0.09255
+   20.5    0.0946   -0.0227  0.15224
