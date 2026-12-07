@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "commit": "e4345e3da6fab0e86a095ec93333e940f618ef34",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T12:32:26Z",
+  "finished_utc": "2026-12-07T12:32:26Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/matched_all_columns.csv.gz",
+      "kind": "file",
+      "sha256": "ac605d7af0ee6dbd780be0d4c00ac8f24ead2682fc84cec50166a14a85dd7bee",
+      "size": 3982053
+    }
+  ],
+  "argv": [
+    "benchmark/gaia_dr4/fix_dr4_reports.py",
+    "paramscheck",
+    "--d1",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/matched_all_columns.csv.gz",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/paramscheck"
+  ],
+  "python": "3.13.18",
+  "note": "ADDENDUM 5l: the 5j proxy for the parameter count (pmra and parallax finite or not) against the real astrometric_params of D1, per astrometry_origin cell",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/matched_all_columns.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1de02a11c21fe300b8aa5bc356121f216e9a831e59c3db0f22f66081409e2c60",
+      "commit": "a81d4071367ffda11931333d0826689f5feedb8c",
+      "dirty": false,
+      "status": "failed",
+      "env": {
+        "V2_CACHE": "0",
+        "V2_GAIA_RELEASE": "DR4"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}
