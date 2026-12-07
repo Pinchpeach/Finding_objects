@@ -69,3 +69,11 @@ DR4 `ap_class`·`ap_class_ir`는 §9.2가 "그 천체에 DR4 수집물이 있을
 * Zenodo 파일: 파일 이름·크기·행 수(헤더만 읽음; 천체 값은 열지 않음). VizieR 세 표(`J/ApJS/271/54`, `J/ApJS/279/54` `table3`·`table4`): 열 이름과 행 수(`COUNT(*)` 한 요청씩), 위치 한 개짜리 시험 질의 한 건으로 열 이름 확인.
 * **문서와 다르면 멈추고 보고한다**: 열 이름이 다르거나, 행 수가 §2의 값(Quaia 1,295,502 / 755,850; C75 2,734,464; CatGlobe 약 190만; CatNorth 150만 이상)과 1 % 넘게 다르거나, 식별자 열(Gaia `source_id`)이 없으면 본 요청을 시작하지 않고 보고한다. 바뀐 열 이름으로 고쳐 계속하는 일은 하지 않는다(사전 등록에 적은 정의와 달라지므로 사전 등록 갱신이 먼저).
 * 시험 결과(열 이름·행 수·파일 크기만)를 사전 등록에 적은 뒤에 본 요청을 한다. 천체 값은 그 뒤에도 사전 등록 커밋 전에는 열지 않는다.
+
+## 8. out-of-fold(OOF) 폴드의 정의 (개정 3, 2026-12-07; 평가 세션 12:58Z 지시, 값은 A3의 `cv_folds.py`에서)
+채점 표본 ①(§5 항목 1)의 OOF 예측이 쓰는 폴드는 **새로 정의하지 않고 하나의 함수**를 쓴다. 예측 도구는 자기 폴드 규칙을 두지 않고 이 함수를 불러 쓴다.
+* **함수:** `v2/benchmark/cv_folds.py`의 `train_folds(manifest)` (규칙: 클래스 안에서 `sha256("20261206|클래스|benchmark_id")`의 순위 j → 폴드 = j mod 5; 씨앗 20261206, K = 5; 행 순서·다른 클래스의 개수와 무관; **항상 train 분할 전체**로 자른다 — 일부만 넘기면 클래스 안 순위가 달라진다). 규칙·시험은 `Preprocess/tests/test_cv_folds.py`(12개; 같은 규칙을 독립으로 다시 계산하는 시험과 3×40 합성 집합의 고정 해시 포함).
+* **M2 표본:** `v2/benchmark/sdss_sky/manifest.csv`(SHA-256 `229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9`, 마지막 변경 커밋 `7d2f4af`)의 train 5,848개(GALAXY 1,930 / QSO 1,929 / STAR 1,989). 폴드별 크기(GALAXY / QSO / STAR): 폴드 0–3 = 386 / 386 / 398, 폴드 4 = 386 / 385 / 397 (클래스별 폴드 크기 차이 ≤ 1).
+* **폴드 해시(`folds_digest`, 표 전체의 SHA-256):** `abc89ba45effa61b37121f79a35dd9552b5e75c1e552098cb3d32b4283486047`. 예측 도구는 시작할 때 이 값과 같은지 확인하고 다르면 멈춘다. 확인 명령(v2에서): `python -B -c "import sys,pandas as pd; sys.path.insert(0,'benchmark'); import cv_folds as C; print(C.folds_digest(C.train_folds(pd.read_csv('benchmark/sdss_sky/manifest.csv'))))"`.
+* **정정(✔):** A3 보고에서 먼저 보낸 해시 `954eeb5d83d6c4f1d3131517763b0f2905d8d1f0c202be7b5d3fd1697ffa3f0d`는 **이 매니페스트의 값이 아니다.** 그것은 `validate_catalog_truth.py`가 `benchmark/truth_data/ground_truth.csv`에서 다시 만든 coarse 벤치마크 매니페스트(train 5,951; 아이디 `benchmark_id`가 `sdss_sky`와 달라 한 행도 겹치지 않는다)의 값이고, 가중치 재학습 동일성 시험(A3)에 쓴 것이다. M2에는 위의 `abc89ba4…`를 쓴다.
+* **이 폴드로 하지 않는 것:** 시험 분할 2,070개와 보정 분할 2,081개는 폴드에 넣지 않는다(§5 항목 1). 도구 쪽의 가드는 `cv_folds.reject_split_ids`(시험 아이디가 적합 행에 섞이면 멈춤)와 `fit_fusion_weights.guard_fit_rows`가 한다.

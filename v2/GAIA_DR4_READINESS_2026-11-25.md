@@ -158,6 +158,7 @@ DR4는 2026-12-02 약 12:00 CET에 공개된다. Gaia ESA 아카이브는 2026-1
 5. `Classifier/branches/star.py`, `subclass.py`의 RUWE·C*를 릴리스 표로.
 6. DR4 DSC 3개 클래스와 융합 가중치 재보정(필요하면).
 7. **`ipd_*` 열 주의(2026-12-07, 코드 없음).** DR4의 `ipd_frac_multi_peak`는 `astrometry_origin`이 AGIS 기원이 아니면 0이다(연구 방향 세션 조사 G, fe9f4dd). 그래서 `ipd_*` 열을 규칙에 쓰려면 **먼저 `astrometry_origin`으로 가른 뒤** 쓴다(원천 기원이 AGIS가 아닌 행의 0은 "단일 봉우리"가 아니라 "측정 없음"이다). 현재 분류기는 `ipd_*`를 읽지 않고, 이 열은 D1–D4 저장본에도 없다(ADDENDUM 5g 보충 5번).
+8. **`astrometric_params` 열 주의(2026-12-07, 코드 없음).** 이 열은 비트 표다(✔원문; 평가 세션이 전한 조사 세션 문서 `LITERATURE_GAIA_DR4_ASTROMETRIC_PARAMS_J`, 커밋 5756c45는 다른 가지라 이름만 참조, 작업 세션은 그 문서를 열지 않았다): 3 = 2모수, 31 = 5모수, 95 = 6모수, 2015 = 가속·저크 10모수, 2079 = 5모수 + 궤도 비트(2015·2079와 NSS 해 이름의 대응은 조사 세션의 추정 ✗). **known issue(원문):** "the value taken by the 'astrometric_params' field is representative of the expected number of resolved parameters rather than those effectively tabulated in 'gaia_source'". 그래서 **분류기 규칙에 이 열을 쓰지 않는다**: 모수의 유무는 `parallax`·`pmra`가 유한한지로 판단한다(지금 방식; 이 열 이름은 `Preprocess`·`Classifier`·`app`·`Get_data`에 없다). D1에서 이 판단과 열 값이 맞는 정도는 `results_criteria_values_2026-12-07/README.md` §15.
 
 ## 6. 개정 기록
 - 2026-11-25: 초판(DR4 자료는 보지 못했다).
