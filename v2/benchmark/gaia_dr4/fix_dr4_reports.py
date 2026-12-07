@@ -1129,7 +1129,8 @@ def env_quasar_report(d4: pd.DataFrame) -> dict:
     return out
 
 
-def _dr4_cone_frames(pair: Path, names, wanted) -> tuple[pd.DataFrame, dict]:
+def _dr4_cone_frame_list(pair: Path, names, wanted) -> tuple[list[str], list[pd.DataFrame], dict]:
+    """The DR4 base file of each named cone / region (the columns in ``wanted`` only), each checked against its state record; (used names, frames, info)."""
     frames, used, dropped = [], [], {}
     for n in names:
         f = _read_dr4_columns(pair, str(n), wanted)
@@ -1141,7 +1142,12 @@ def _dr4_cone_frames(pair: Path, names, wanted) -> tuple[pd.DataFrame, dict]:
     regions = F.read_pair_state(pair, required=False)
     bad, unchecked = F.base_row_problems("DR4", used, frames, regions)
     F.stop_on_base_mismatch(bad)
-    return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=sorted(wanted))), {"n_cones": len(used), "dropped": dropped, "base_rows_unchecked": unchecked}
+    return used, frames, {"n_cones": len(used), "dropped": dropped, "base_rows_unchecked": unchecked}
+
+
+def _dr4_cone_frames(pair: Path, names, wanted) -> tuple[pd.DataFrame, dict]:
+    used, frames, info = _dr4_cone_frame_list(pair, names, wanted)
+    return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=sorted(wanted))), info
 
 
 def cmd_unrel(a) -> dict:
@@ -1315,9 +1321,351 @@ def cmd_ruwefate(a) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ADDENDUM 5j (2026-12-07): denscomp2, flagcross, truthflag, qualtest, kboot, redend  (all post hoc, report only; definitions committed in bbf8ccc before any value)
+
+OMEGA_CEN = "gc_omegacen"
+PROXY_STATES = ("5/6-param", "2-param", "mixed")
+FLAG_STATES = ("true", "false", "null")
+KBOOT_DRAWS = 1000
+KBOOT_SEED = F.SEED  # 20261206
+EVIDENCE_SIGMA = 5.0  # a row "has evidence" when AST-GAL-001's x or AST-GAL-002's x reaches this
+TOP_NULL_REGIONS = 10
+RED_MIN_N = 100
+
+
+def proxy_params(df: pd.DataFrame) -> np.ndarray:
+    """5j item 1 (proxy for the missing ``astrometric_params_solved``): '5/6-param' where ``pmra`` and ``parallax`` are both finite, '2-param' where neither is, 'mixed' where exactly one is."""
+    pm, plx = np.isfinite(_num(df, "pmra")), np.isfinite(_num(df, "parallax"))
+    out = np.full(len(df), "mixed", dtype=object)
+    out[pm & plx] = "5/6-param"
+    out[~pm & ~plx] = "2-param"
+    return out
+
+
+def proxy_table(df: pd.DataFrame) -> dict:
+    """The proxy classes of one region: overall, by ``astrometry_origin`` group (five) and by G band (the six FILL bands and 'G none').  A table without ``pmra`` or ``parallax`` gives a note, never a
+    count of '2-param' (a missing column is not a missing value)."""
+    if "pmra" not in df or "parallax" not in df:
+        return {"note": "no pmra or parallax column in this table"}
+    st = proxy_params(df)
+    grp = orig_group(df["astrometry_origin"] if "astrometry_origin" in df else np.full(len(df), ""))
+    lab = band_labels(_num(df, "phot_g_mean_mag"), FILL_G_BINS)
+
+    def cell(m) -> dict:
+        n = int(m.sum())
+        return {"n": n, **{s: share_cell(int((m & (st == s)).sum()), n) for s in PROXY_STATES}}
+
+    return {"all": cell(np.ones(len(df), dtype=bool)), "by_origin": {g: cell(grp == g) for g in ORIGIN_GROUPS}, "by_g": {b: cell(lab == b) for b in band_names(FILL_G_BINS) + ["G none"]}}
+
+
+def control_regions_cf0(dens: pd.DataFrame, cf_rows: dict, n: int = 2) -> list[str]:
+    """5j item 1, the evaluation session's corrected rule: among the regions with ``rho3 >= 1e5`` that are not ``gc_omegacen`` and whose DR4 base table holds NO crowded-field-source row
+    (``cf_rows[name] == 0``; a region whose count is unknown never qualifies), the ``n`` with the SMALLEST ``rho3``; a tie goes to the name in dictionary order."""
+    d = dens[(pd.to_numeric(dens["rho3"], errors="coerce") >= DENSITY_THRESHOLD) & (dens["name"].astype(str) != OMEGA_CEN)]
+    d = d[[cf_rows.get(str(x)) == 0 for x in d["name"]]]
+    return list(d.sort_values(["rho3", "name"], ascending=[True, True])["name"].astype(str).head(n))
+
+
+def derive_new_controls(dens: pd.DataFrame, d3: Path) -> tuple[list[str], dict]:
+    """The two corrected control regions and the crowded-field-source row counts of every region the rule looks at (read from each region's DR4 base table)."""
+    cand = [str(x) for x in dens.loc[(pd.to_numeric(dens["rho3"], errors="coerce") >= DENSITY_THRESHOLD) & (dens["name"].astype(str) != OMEGA_CEN), "name"]]
+    cf_rows: dict = {}
+    for n in cand:
+        f = _read_dr4_columns(d3, n, {"astrometry_origin"})
+        cf_rows[n] = None if f is None else int((orig_group(f["astrometry_origin"]) == "crowded_field_source").sum())
+    return control_regions_cf0(dens, cf_rows), cf_rows
+
+
+def cmd_denscomp2(a) -> dict:
+    dens = pd.read_csv(a.density_regions)
+    new_ctrl, cf_rows = derive_new_controls(dens, a.d3)
+    stored = dict(zip(dens["name"].astype(str), pd.to_numeric(dens["gaia_dr3_rows_stored_2026_10_24"], errors="coerce")))
+    out: dict = {"controls_rule": "rho3 >= 1e5, no crowded_field_source row in the DR4 base table, not gc_omegacen, the two smallest rho3 (ties by name); evaluation session 10:50Z/10:55Z; the density values were seen "
+                                  "before the rule was applied: post hoc.  Source of the judgement: the D3 density-threshold analysis (README 10.3), not d2density",
+                 "crowded_field_rows_of_candidates": cf_rows, "new_controls": new_ctrl,
+                 "old_controls_note": "lmc_bar and smc_bar are kept and CARRY crowded-field-source rows (see their origin_group)", "regions": {}}
+    wanted = {"astrometry_origin", "phot_g_mean_mag", "bp_rp", "astrometric_params_solved", "pmra", "parallax"}
+    for kind, names in (("new_crossing", NEW_CROSSERS), ("control_cf_mixed", CONTROL_REGIONS), ("control_cf0", tuple(new_ctrl))):
+        for n in names:
+            df, info = _dr4_cone_frames(a.d3, [n], wanted)
+            row = dens[dens["name"] == n].iloc[0]
+            out["regions"][n] = {"kind": kind, "rho3": float(row["rho3"]), "rho4": float(row["rho4"]), "dr3_rows_stored": (None if not np.isfinite(stored.get(n, np.nan)) else int(stored[n])), **info,
+                                 **composition(df), "proxy_params": proxy_table(df)}
+    return out
+
+
+def e_quantities(df: pd.DataFrame, st: np.ndarray, grp: np.ndarray) -> dict:
+    """5j item 2: E_pm = (rows with a finite ``pmra`` whose flag is not false) / (rows with a finite ``pmra``); E_plx the same with a finite ``parallax`` and ``parallax_error`` > 0; all origins and ordinary
+    origin only.  An upper bound of the share of AST-GAL-002 / -001 evidence the gate switches off (rows whose evidence is near zero are counted too)."""
+    pm = np.isfinite(_num(df, "pmra"))
+    with np.errstate(invalid="ignore"):
+        plx = np.isfinite(_num(df, "parallax")) & (_num(df, "parallax_error") > 0)
+    out = {}
+    for tag, m in (("pm", pm), ("plx", plx)):
+        for scope, s in (("all", np.ones(len(df), dtype=bool)), ("ordinary", grp == ORD)):
+            mm = m & s
+            out[f"E_{tag}_{scope}"] = share_cell(int((mm & (st != "false")).sum()), int(mm.sum()))
+    return out
+
+
+def cross_table(df: pd.DataFrame) -> dict:
+    """5j item 2 for one table: flag state (true / false / null) x finite ``pmra`` (motion / no motion) x origin group, with the E quantities.  No flag column: a note."""
+    if "unreliable_astrometry" not in df:
+        return {"note": "no unreliable_astrometry column in this table"}
+    st = flag_state(df["unreliable_astrometry"])
+    grp = orig_group(df["astrometry_origin"] if "astrometry_origin" in df else np.full(len(df), ""))
+    motion = np.isfinite(_num(df, "pmra"))
+
+    def counts(m) -> dict:
+        n = int(m.sum())
+        k = {s: int((m & (st == s)).sum()) for s in FLAG_STATES}
+        return {"n": n, **k, **({"share_not_false": (n - k["false"]) / n} if n >= MIN_CELL else {"note": f"n<{MIN_CELL}"})}
+
+    cells = {g: {"motion": counts((grp == g) & motion), "no_motion": counts((grp == g) & ~motion)} for g in ORIGIN_GROUPS}
+    cells["all_origins"] = {"motion": counts(motion), "no_motion": counts(~motion)}
+    return {"n_rows": int(len(df)), "pmra_column_present": bool("pmra" in df), "cells": cells, "E": e_quantities(df, st, grp)}
+
+
+def region_row(name: str, df: pd.DataFrame) -> dict:
+    """One line of ``flagcross_by_region.csv``: counts of flag states among the rows with a finite ``pmra`` (all origins and ordinary origin) and the E quantities as plain numbers (None: no denominator)."""
+    st = flag_state(df["unreliable_astrometry"]) if "unreliable_astrometry" in df else np.full(len(df), "null", dtype=object)
+    grp = orig_group(df["astrometry_origin"] if "astrometry_origin" in df else np.full(len(df), ""))
+    motion = np.isfinite(_num(df, "pmra"))
+    ordn = grp == ORD
+    row: dict = {"region": name, "n": int(len(df)), "n_ordinary": int(ordn.sum()), "n_motion": int(motion.sum()), "n_ord_motion": int((ordn & motion).sum())}
+    for s in FLAG_STATES:
+        row[f"n_motion_flag_{s}"] = int((motion & (st == s)).sum())
+        row[f"n_ord_motion_flag_{s}"] = int((ordn & motion & (st == s)).sum())
+    e = e_quantities(df, st, grp)
+    for k in ("E_pm_all", "E_pm_ordinary", "E_plx_all", "E_plx_ordinary"):
+        row[k] = (e[k]["k"] / e[k]["n"]) if e[k]["n"] else None
+    return row
+
+
+def top_null_regions(rows: pd.DataFrame, n: int = TOP_NULL_REGIONS) -> list[str]:
+    """The ``n`` regions with the most ordinary-origin rows that have a finite ``pmra`` and a null flag (ties: name)."""
+    return list(rows.sort_values(["n_ord_motion_flag_null", "region"], ascending=[False, True])["region"].astype(str).head(n))
+
+
+def cmd_flagcross(a) -> dict:
+    wanted = {"unreliable_astrometry", "astrometry_origin", "pmra", "parallax", "parallax_error"}
+    out: dict = {"reading": "R8: only a false flag opens the gate; true and null close it.  motion = a finite pmra"}
+    out["d1"] = cross_table(pd.read_csv(a.d1, low_memory=False))
+    d2, i2 = _dr4_cone_frames(a.d2, list(pd.read_csv(a.split)["name"]), wanted)
+    out["d2"] = {**i2, **cross_table(d2)}
+    names = [str(n) for n in pd.read_csv(a.regions)["name"]]
+    used, frames, i3 = _dr4_cone_frame_list(a.d3, names, wanted)
+    rows = pd.DataFrame([region_row(n, f) for n, f in zip(used, frames)])
+    rows.to_csv(a.out / "flagcross_by_region.csv", index=False)
+    out["d3"] = {**i3, **cross_table(pd.concat(frames, ignore_index=True))}
+    new_ctrl, _ = derive_new_controls(pd.read_csv(a.density_regions), a.d3)
+    named = [n for n in list(NEW_CROSSERS) + list(CONTROL_REGIONS) + list(new_ctrl) if n in set(rows["region"])]
+    top = top_null_regions(rows)
+    sel = list(dict.fromkeys(named + top))
+    out["d3_regions_named_and_top_null"] = {"named_regions": named, "top_by_n_ord_motion_flag_null": top, "rows": rows[rows["region"].isin(sel)].to_dict(orient="records")}
+    d4, d4_input = F.read_final_d4(a.d4_tarball)
+    out["d4"] = {"d4_input": d4_input, **cross_table(d4)}
+    ord_null = rows["n_ord_motion_flag_null"].sum()
+    ord_motion = rows["n_ord_motion"].sum()
+    out["d3_ordinary_motion_flag_null_share"] = share_cell(int(ord_null), int(ord_motion))
+    n_null_ord = int(sum(((orig_group(f["astrometry_origin"]) == ORD) & (flag_state(f["unreliable_astrometry"]) == "null")).sum() for f in frames if "unreliable_astrometry" in f and "astrometry_origin" in f))
+    out["predictions"] = {"P-5j-1_majority_of_ordinary_null_flags_have_pmra": {"ordinary_null_rows": n_null_ord, "ordinary_null_with_pmra": int(ord_null),
+                                                                              "right": (None if not n_null_ord else bool(ord_null * 2 > n_null_ord))}}
+    return out
+
+
+def evidence_mask(df: pd.DataFrame, k_sigma: float = EVIDENCE_SIGMA) -> np.ndarray:
+    """5j item 3: rows with AST-GAL evidence: x_plx = max(parallax, 0) / parallax_error >= ``k_sigma`` (AST-GAL-001) or x_pm = sqrt((pmra / pmra_error)^2 + (pmdec / pmdec_error)^2) >= ``k_sigma``
+    (AST-GAL-002, the diagonal approximation of Stage 4)."""
+    plx, e = _num(df, "parallax"), _num(df, "parallax_error")
+    a, ae, d, de = (_num(df, c) for c in ("pmra", "pmra_error", "pmdec", "pmdec_error"))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x_plx = np.where(e > 0, np.maximum(plx, 0.0) / e, np.nan)
+        x_pm = np.where((ae > 0) & (de > 0), np.sqrt((a / ae) ** 2 + (d / de) ** 2), np.nan)
+        return (np.isfinite(x_plx) & (x_plx >= k_sigma)) | (np.isfinite(x_pm) & (x_pm >= k_sigma))
+
+
+def truthflag_table(df: pd.DataFrame) -> dict:
+    """5j item 3 for the rows of one truth class: flag counts and the share that is not false, in all rows, in the rows with a finite ``pmra``, in the rows with AST-GAL evidence, by origin (general /
+    environment / other) and by G band."""
+    if "unreliable_astrometry" not in df:
+        return {"note": "no unreliable_astrometry column in this table"}
+    st = flag_state(df["unreliable_astrometry"])
+    motion = np.isfinite(_num(df, "pmra"))
+    ev = evidence_mask(df)
+    og = orig_group(df["astrometry_origin"] if "astrometry_origin" in df else np.full(len(df), ""))
+    og3 = np.where(og == ORD, ORD, np.where(og == ENV, ENV, "other"))
+    lab = band_labels(_num(df, "phot_g_mean_mag"), FILL_G_BINS)
+
+    def cell(m) -> dict:
+        n = int(m.sum())
+        k = {s: int((m & (st == s)).sum()) for s in FLAG_STATES}
+        return {"n": n, **k, "not_false": share_cell(n - k["false"], n)}
+
+    return {"all": cell(np.ones(len(df), dtype=bool)), "pmra_finite": cell(motion), "with_evidence": cell(ev),
+            "by_origin": {g: cell(og3 == g) for g in (ORD, ENV, "other")}, "by_g": {b: cell(lab == b) for b in band_names(FILL_G_BINS) + ["G none"]}}
+
+
+def cmd_truthflag(a) -> dict:
+    d1 = pd.read_csv(a.d1, low_memory=False)
+    tr, info = F._d1_train(d1)
+    tr = tr.drop_duplicates("benchmark_id")
+    out: dict = {"split_info": info, "n_train_rows": int(len(tr)), "evidence_sigma": EVIDENCE_SIGMA, "classes": {c: truthflag_table(tr[tr["truth_class"] == c]) for c in CLASSES_5I}}
+    star = out["classes"]["STAR"]
+    cell = star["pmra_finite"]["not_false"] if "pmra_finite" in star else None
+    out["predictions"] = {"P-5j-2_star_pmra_finite_not_false_share_lt_10pct": {"cell": cell, "right": (None if not cell or cell.get("share") is None else bool(cell["share"] < 0.10))}}
+    return out
+
+
+def qualtest_tables(tables: dict, cands) -> dict:
+    """5j item 4: ``qualify`` for every candidate in ``cands`` on STAR and QSO x denominators A and B of a ``tables`` structure of ``cstar5i.json`` (``d1_train.tables`` or ``d1_test_report_only.tables``)."""
+    out = {}
+    for c in cands:
+        per = {f"{cls}_{d}": qualify(tables[cls][d], c) for cls in ("STAR", "QSO") for d in ("A", "B")}
+        out[c] = {"qualifies": bool(all(v["qualifies"] for v in per.values())), "detail": per, "galaxy_share_denominator_A": tables["GALAXY"]["A"]["candidates"][c]["share"],
+                  "n": {f"{cls}_{d}": tables[cls][d]["n"] for cls in CLASSES_5I for d in ("A", "B")}}
+    return out
+
+
+def cmd_qualtest(a) -> dict:
+    res = json.loads(Path(a.cstar5i).read_text(encoding="utf-8"))
+    cands = list(res["candidates_run"]["in_selection"])
+    tests = res["d1_test_report_only"]["tables"]
+    out: dict = {"reading": "5i: a class cell under 100 objects, or without a bin of >= 100 objects, does not qualify; judged_bins says how many bins were judged", "candidates": cands,
+                 "test_info": res["d1_test_report_only"]["info"], "train_info": res["d1_train"]["info"],
+                 "test": qualtest_tables(tests, cands), "train_for_comparison": qualtest_tables(res["d1_train"]["tables"], cands),
+                 "selection_on_test_for_reference_only": select_candidate({c: {d: tests[c][d] for d in ("A", "B")} for c in CLASSES_5I}, tuple(cands))}
+    t2 = out["test"].get("T2")
+    out["predictions"] = {"P-5j-3_T2_qualifies_on_all_four_test_cells": {"cells": (None if t2 is None else {k: v["qualifies"] for k, v in t2["detail"].items()}), "right": (None if t2 is None else bool(t2["qualifies"]))}}
+    return out
+
+
+def _cat(parts, key) -> np.ndarray:
+    return np.concatenate([p[key] for p in parts]) if parts else np.array([], dtype=float)
+
+
+def kboot_table(units: dict, predict4, scatter3, n_boot: int = KBOOT_DRAWS, seed: int = KBOOT_SEED) -> dict:
+    """5j item 5: cone bootstrap of the T2 k(G) table.  ``units`` = {cone: {'g4','c4','g3','c3'}} (arrays; a cone without a release has empty arrays).  Each draw takes len(units) cones with replacement, pools their
+    DR4 and DR3 rows together and rebuilds ``t2_k_table`` from scratch (neighbour inheritance and the ``judged`` rule included).  Per half-magnitude bin: the point k, the mean, the 2.5 / 50 / 97.5 percentiles of the draws that
+    give a k, the share of draws in which the bin is judged (>= 100 sources in both releases), and whether the 95 % interval of the next bin overlaps."""
+    names = sorted(units)
+    parts = [units[n] for n in names]
+    point = t2_k_table(_cat(parts, "g4"), _cat(parts, "c4"), predict4, _cat(parts, "g3"), _cat(parts, "c3"), scatter3)
+    nb = len(point)
+    ks, judged = np.full((n_boot, nb), np.nan), np.zeros((n_boot, nb), dtype=bool)
+    rng = np.random.default_rng(seed)
+    for b in range(n_boot):
+        pick = [parts[i] for i in rng.integers(0, len(parts), len(parts))]
+        tab = t2_k_table(_cat(pick, "g4"), _cat(pick, "c4"), predict4, _cat(pick, "g3"), _cat(pick, "c3"), scatter3)
+        ks[b] = [np.nan if r["k"] is None else r["k"] for r in tab]
+        judged[b] = [bool(r["judged"]) for r in tab]
+    rows = []
+    for j, r in enumerate(point):
+        col = ks[:, j]
+        ok = np.isfinite(col)
+        lo, med, hi = (float(np.percentile(col[ok], q)) for q in (2.5, 50, 97.5)) if ok.any() else (None, None, None)
+        rows.append({"g_lo": r["g_lo"], "g_hi": r["g_hi"], "n_dr4": r["n_dr4"], "n_dr3": r["n_dr3"], "judged_point": r["judged"], "k_point": r["k"], "k_mean": (float(col[ok].mean()) if ok.any() else None),
+                     "k_p2_5": lo, "k_p50": med, "k_p97_5": hi, "share_draws_judged": float(judged[:, j].mean()), "n_draws_with_k": int(ok.sum())})
+    for j in range(nb - 1):
+        x, y = rows[j], rows[j + 1]
+        both = None not in (x["k_p2_5"], x["k_p97_5"], y["k_p2_5"], y["k_p97_5"])
+        x["interval_overlaps_next"] = bool(x["k_p2_5"] <= y["k_p97_5"] and y["k_p2_5"] <= x["k_p97_5"]) if both else None
+    rows[-1]["interval_overlaps_next"] = None
+    n_pairs = sum(1 for r in rows if r["interval_overlaps_next"] is not None)
+    n_over = sum(1 for r in rows if r["interval_overlaps_next"])
+    return {"n_cones": len(names), "n_draws": int(n_boot), "seed": int(seed), "bins": rows, "adjacent_pairs_judged": n_pairs, "adjacent_pairs_overlapping": n_over}
+
+
+def cmd_kboot(a) -> dict:
+    import gaia_assumptions as GA
+
+    sig = json.loads(Path(a.sigma).read_text(encoding="utf-8"))
+    stored = json.loads(Path(a.cstar5i).read_text(encoding="utf-8"))
+    predict1 = F.predict_from_fit(sig["fit"])
+    ga3 = GA.for_release("DR3")
+    scatter3 = lambda x: ga3.cstar_scatter(np.asarray(x, dtype=float))  # noqa: E731
+    names_b = list(sig["cones_B"]["used"])
+    fb, ib = _read_d2_dr4(a.d2, names_b)
+    d3b, i3b = F._read_dr3_for_reference(a.d2, ib["used"])
+    regions = F.read_pair_state(a.d2, required=False)
+    bad, unchecked = [], {}
+    for rel, used, frames in (("DR4", ib["used"], fb), ("DR3", i3b["used"], d3b)):
+        b, u = F.base_row_problems(rel, used, frames, regions)
+        bad += b
+        unchecked.setdefault(rel, []).extend(u)
+    F.stop_on_base_mismatch(bad)
+    units: dict = {}
+    empty = {"g4": np.array([]), "c4": np.array([]), "g3": np.array([]), "c3": np.array([])}
+    for n, f in zip(ib["used"], fb):
+        units.setdefault(n, dict(empty)).update(g4=_num(f, "phot_g_mean_mag"), c4=_num(f, "cstar_udf_dr4arg"))
+    for n, f in zip(i3b["used"], d3b):
+        units.setdefault(n, dict(empty)).update(g3=_num(f, "phot_g_mean_mag"), c3=F.cstar_dr3(f))
+    out = kboot_table(units, predict1, scatter3)
+    ref = stored["t2_k_table"]
+    same = len(ref) == len(out["bins"]) and all((r["k"] is None) == (b["k_point"] is None) and (r["k"] is None or abs(r["k"] - b["k_point"]) < 1e-9) for r, b in zip(ref, out["bins"]))
+    if not same:
+        raise SystemExit("the k table rebuilt from the D2-B cones differs from the stored t2_k_table of cstar5i.json: stop, nothing is bootstrapped on a different table")
+    out["point_table_equals_stored_t2_k_table"] = True
+    out["cones"] = {"used_dr4": ib["used"], "used_dr3": i3b["used"], "dropped": {**ib["dropped"], **i3b["dropped"]}, "base_rows_unchecked": unchecked}
+    frac = out["adjacent_pairs_overlapping"] / out["adjacent_pairs_judged"] if out["adjacent_pairs_judged"] else None
+    out["predictions"] = {"P-5j-4_at_least_80pct_adjacent_intervals_overlap": {"overlapping": out["adjacent_pairs_overlapping"], "pairs": out["adjacent_pairs_judged"], "share": frac,
+                                                                                 "right": (None if frac is None else bool(frac >= 0.8))}}
+    return out
+
+
+def redend_tables(frame: pd.DataFrame, k_table: list, scatter3, predict4, bp: dict, min_n: int = RED_MIN_N) -> dict:
+    """5j item 6: the truth-STAR flag share per BP-RP bin, DR3 flag against the DR4 T2 flag of the SAME objects, denominators A (every matched STAR) and B (a C* in both releases).  ``bp`` = {'dr4_colour',
+    'dr3_colour'}: the bin of an object follows the named colour (a missing colour: 'no colour').  A cell under ``min_n`` objects gives counts only."""
+    g4, c4, g3, c3 = (frame[k].to_numpy(float) for k in ("g4", "c4", "g3", "c3"))
+    sig_f2, sig_e18 = np.full(len(g4), np.nan), np.full(len(g4), np.nan)
+    ok = np.isfinite(g4)
+    sig_f2[ok], sig_e18[ok] = predict4(g4[ok]), scatter3(g4[ok])
+    t2 = candidate_flags(g4, c4, sig_f2, sig_e18, None, k_of_g(k_table, g4))["T2"]
+    f3 = dr3_flag(g3, c3, scatter3)
+    star = (frame["truth_class"] == "STAR").to_numpy(bool)
+    both = np.isfinite(c3) & np.isfinite(c4)
+    out = {}
+    for tag, colour in bp.items():
+        lab = band_labels(np.asarray(colour, dtype=float), BPRP_BINS, none_label="no colour")
+        per_den = {}
+        for den, dm in (("A", star), ("B", star & both)):
+            rows = []
+            for name in band_names(BPRP_BINS) + ["no colour"]:
+                m = dm & (lab == name)
+                n = int(m.sum())
+                k3, k4 = int((f3 & m).sum()), int((t2 & m).sum())
+                rows.append({"bprp": name, "n": n, "dr3": share_cell(k3, n, min_n), "dr4_T2": share_cell(k4, n, min_n), "dr3_wilson95": wilson95(k3, n), "dr4_T2_wilson95": wilson95(k4, n),
+                             "dr4_minus_dr3": (None if n < min_n else (k4 - k3) / n), "ratio_dr4_over_dr3": (None if n < min_n or k3 == 0 else k4 / k3)})
+            per_den[den] = rows
+        out[tag] = per_den
+    return out
+
+
+def cmd_redend(a) -> dict:
+    import gaia_assumptions as GA
+
+    sig = json.loads(Path(a.sigma).read_text(encoding="utf-8"))
+    stored = json.loads(Path(a.cstar5i).read_text(encoding="utf-8"))
+    predict1 = F.predict_from_fit(sig["fit"])
+    ga3 = GA.for_release("DR3")
+    scatter3 = lambda x: ga3.cstar_scatter(np.asarray(x, dtype=float))  # noqa: E731
+    d1 = pd.read_csv(a.d1, low_memory=False)
+    dr3 = pd.read_csv(a.d1_dr3, low_memory=False, usecols=["benchmark_id", "bp_rp", "E(BP/RP)", "phot_g_mean_mag"]).rename(columns={"E(BP/RP)": "phot_bp_rp_excess_factor"})
+    frame, info = d1_cstar_frame(d1, dr3, "train")
+    bp4 = pd.Series(pd.to_numeric(d1.drop_duplicates("benchmark_id").set_index("benchmark_id")["bp_rp"], errors="coerce")).reindex(frame["benchmark_id"]).to_numpy(float)
+    bp3 = pd.Series(pd.to_numeric(dr3.drop_duplicates("benchmark_id").set_index("benchmark_id")["bp_rp"], errors="coerce")).reindex(frame["benchmark_id"]).to_numpy(float)
+    k_table = stored["t2_k_table"]
+    out = {"info": info, "bprp_bins": band_names(BPRP_BINS), "min_n": RED_MIN_N, "t2_k_table_from": "cstar5i.json (stored; D2-B)", "tables": redend_tables(frame, k_table, scatter3, predict1, {"dr4_colour": bp4, "dr3_colour": bp3})}
+    red = out["tables"]["dr4_colour"]["A"][-2]  # the last bin before 'no colour' (BP-RP >= 3)
+    out["predictions"] = {"P-5j-5_red_end_dr4_T2_share_at_least_twice_dr3": {"bin": red, "right": (None if red["ratio_dr4_over_dr3"] is None else bool(red["ratio_dr4_over_dr3"] >= 2.0))}}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 COMMANDS = {"layerdrop": cmd_layerdrop, "d1plx": cmd_d1plx, "envruwe": cmd_envruwe, "secmotion": cmd_secmotion, "fillratios": cmd_fillratios, "d2density": cmd_d2density,
             "worigin": cmd_worigin, "galg20": cmd_galg20, "retention": cmd_retention,
-            "cstar5i": cmd_cstar5i, "ext_plx": cmd_extplx, "unrel": cmd_unrel, "denscomp": cmd_denscomp, "plxtail": cmd_plxtail, "ruwefate": cmd_ruwefate}
+            "cstar5i": cmd_cstar5i, "ext_plx": cmd_extplx, "unrel": cmd_unrel, "denscomp": cmd_denscomp, "plxtail": cmd_plxtail, "ruwefate": cmd_ruwefate,
+            "denscomp2": cmd_denscomp2, "flagcross": cmd_flagcross, "truthflag": cmd_truthflag, "qualtest": cmd_qualtest, "kboot": cmd_kboot, "redend": cmd_redend}
 NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation without each |b| layer (V1 fit unchanged, V2 F2 refitted on A without the layer)",
          "d1plx": "item 2: D1 train truth quasar corrected parallax, descriptive", "envruwe": "item 3: environment-origin sources against DR3 RUWE (nearest position, no proper-motion correction)",
          "secmotion": "item 4: motion significance of secondary-origin sources", "fillratios": "item 5: fill ratios and colour missing by origin x G",
@@ -1326,7 +1674,11 @@ NOTES = {"layerdrop": "ADDENDUM 5g supplement item 1: sigma_C* validation withou
          "cstar5i": "ADDENDUM 5i: DR4 C* 5-sigma threshold candidates T0-T4 on D1 train/test, qualification on two denominators, selection, R1/R2/V2 report items, predictions P-5i-1..6",
          "ext_plx": "ADDENDUM 5g supplement 2 item 1: share of truth quasars with parallax_error > 0.3 mas, DR3 and DR4, by DR4 G band",
          "unrel": "supplement 2 item 2: unreliable_astrometry true/false/null by origin group x G band on D1-D4, D4 environment quasars", "denscomp": "supplement 2 item 3: source composition of the five new density-threshold crossings and two controls",
-         "plxtail": "supplement 2 item 4: D1 train truth quasars at G 17-18 with corrected parallax / error > 3", "ruwefate": "supplement 2 item 5: fate of DR3 RUWE-flagged sources (G <= 18) in DR4: origin and tag state"}
+         "plxtail": "supplement 2 item 4: D1 train truth quasars at G 17-18 with corrected parallax / error > 3", "ruwefate": "supplement 2 item 5: fate of DR3 RUWE-flagged sources (G <= 18) in DR4: origin and tag state",
+         "denscomp2": "ADDENDUM 5j item 1: composition and proxy parameter classes of the five new density crossings, the two earlier controls and the two corrected (no crowded-field source) controls",
+         "flagcross": "5j item 2: unreliable_astrometry x finite pmra x origin on D1-D4 and per D3 region (flagcross_by_region.csv)", "truthflag": "5j item 3: share of D1 train truth STAR / QSO / GALAXY whose flag is not false",
+         "qualtest": "5j item 4 (a): the 5i qualification on the D1 test split from the stored cstar5i.json", "kboot": "5j item 5 (b): cone bootstrap (1,000 draws) of the T2 k(G) table",
+         "redend": "5j item 6 (c): truth-STAR DR3 flag against DR4 T2 flag per BP-RP bin"}
 
 
 def main() -> int:
@@ -1335,26 +1687,28 @@ def main() -> int:
     for name in COMMANDS:
         p = sub.add_parser(name, allow_abbrev=False)
         p.add_argument("--out", type=Path, required=True)
-        if name in ("layerdrop", "envruwe", "secmotion", "fillratios", "d2density", "cstar5i", "unrel", "ruwefate"):
+        if name in ("layerdrop", "envruwe", "secmotion", "fillratios", "d2density", "cstar5i", "unrel", "ruwefate", "flagcross", "kboot"):
             p.add_argument("--d2", type=Path, required=True)
             p.add_argument("--split", type=Path, default=HERE / "criteria_d2_split.csv")
-        if name in ("layerdrop", "cstar5i"):
+        if name in ("layerdrop", "cstar5i", "kboot", "redend"):
             p.add_argument("--sigma", type=Path, required=True, help="the sigma.json of the sigma command")
         if name == "cstar5i":
             p.add_argument("--layerdrop", type=Path, required=True, help="the layerdrop.json of the layerdrop command (the |b| = 5 V2 refit)")
             p.add_argument("--d1-all-columns", type=Path, default=None, help="R2: the SELECT * table of D1 (matched_all_columns.csv.gz), header only")
-        if name in ("fillratios", "unrel", "denscomp"):
+        if name in ("fillratios", "unrel", "denscomp", "denscomp2", "flagcross"):
             p.add_argument("--d3", type=Path, required=True)
-        if name in ("fillratios", "unrel"):
+        if name in ("fillratios", "unrel", "flagcross"):
             p.add_argument("--regions", type=Path, default=HERE / "regions_criteria_d3.csv")
-        if name == "denscomp":
+        if name in ("denscomp", "denscomp2", "flagcross"):
             p.add_argument("--density-regions", type=Path, dest="density_regions", required=True, help="density_regions.csv of the density command")
-        if name in ("secmotion", "worigin", "unrel"):
+        if name in ("secmotion", "worigin", "unrel", "flagcross"):
             p.add_argument("--d4-tarball", type=Path, required=True)
-        if name in ("d1plx", "worigin", "galg20", "retention", "cstar5i", "ext_plx", "unrel", "plxtail"):
+        if name in ("d1plx", "worigin", "galg20", "retention", "cstar5i", "ext_plx", "unrel", "plxtail", "flagcross", "truthflag", "redend"):
             p.add_argument("--d1", type=Path, required=True)
-        if name in ("galg20", "retention", "cstar5i", "ext_plx"):
+        if name in ("galg20", "retention", "cstar5i", "ext_plx", "redend"):
             p.add_argument("--d1-dr3", type=Path, required=True)
+        if name in ("qualtest", "kboot", "redend"):
+            p.add_argument("--cstar5i", type=Path, required=True, help="the cstar5i.json of the cstar5i command (stored k table and 5i tables)")
         if name in ("d1plx", "plxtail"):
             p.add_argument("--truth", type=Path, default=V2 / "benchmark" / "truth_data" / "ground_truth.csv")
     a = ap.parse_args()
@@ -1365,7 +1719,7 @@ def main() -> int:
     result = COMMANDS[a.what](a)
     _write_all(a.out, f"{a.what}.json", result)
     # a pair folder is recorded by its state files (hundreds of cone files would only slow the hashing; the tools above check every base file against them)
-    inputs = [getattr(a, k) for k in ("d1", "d1_dr3", "d1_all_columns", "d4_tarball", "sigma", "layerdrop", "truth", "split", "regions", "density_regions") if getattr(a, k, None) is not None]
+    inputs = [getattr(a, k) for k in ("d1", "d1_dr3", "d1_all_columns", "d4_tarball", "sigma", "layerdrop", "cstar5i", "truth", "split", "regions", "density_regions") if getattr(a, k, None) is not None]
     for k in ("d2", "d3"):
         if getattr(a, k, None) is not None:
             inputs += F.pair_state_files(getattr(a, k))
