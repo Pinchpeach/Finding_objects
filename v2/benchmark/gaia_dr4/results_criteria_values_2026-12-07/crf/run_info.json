@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "commit": "7083980d1086cbc28ee964378b2a77729f7f14ec",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T09:17:07Z",
+  "finished_utc": "2026-12-07T09:17:14Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d4/d4.tar.gz",
+      "kind": "file",
+      "sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+      "size": 49707181
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/gaia_dr4_trd.csv.gz",
+      "kind": "file",
+      "sha256": "2296a7e8ffe398a4d673f6d47f9a65f255379fd56a3cadfec9410eaf8bdde7c8",
+      "size": 2404492
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "917adb75087a9fde414ba9ca53ff2122b10a6940a9588a9a75ae26fce7ead6a5",
+      "size": 2682623
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/fix_dr4_values.py",
+    "crf",
+    "--d4-tarball",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d4/d4.tar.gz",
+    "--d1",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/gaia_dr4_trd.csv.gz",
+    "--d1-dr3",
+    "/home/user/Finding_objects/v2/benchmark/catalog_features/gaia_dr3_trd.csv.gz",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/crf"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DR4_CRITERIA 3.4 / 3.5 and ADDENDUM 3b; D4 = the final run's tarball (ADDENDUM 5c supplement 7)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d4/d4.tar.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d4/d4.run_info.json",
+      "via": "file result",
+      "sha256": "af73da9e0a8969568729cb7574decab2332c7cd6f9439c76bf27756237073971",
+      "commit": "e7652855bafed3585cda9d32fb152f1ecaa026a8",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0",
+        "V2_GAIA_RELEASE": "DR4"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/gaia_dr4_trd.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d1_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1de02a11c21fe300b8aa5bc356121f216e9a831e59c3db0f22f66081409e2c60",
+      "commit": "a81d4071367ffda11931333d0826689f5feedb8c",
+      "dirty": false,
+      "status": "failed",
+      "env": {
+        "V2_CACHE": "0",
+        "V2_GAIA_RELEASE": "DR4"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

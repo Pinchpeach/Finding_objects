@@ -15,8 +15,8 @@ ADDENDUM 5d: ``sigma`` and ``ruwe`` read ``collection_state.json`` / ``<chunk>.c
 ``bgs_shift``, ``bprp_map`` and ``nss_missing_counts`` (3.7 / ADDENDUM 3 N1, N3, N5) are pure functions with synthetic tests but have NO command yet (the N4 duplicate pairs are read by ``density``, ADDENDUM 5e supplement 2, and N4 (ii) by ``sigma``, supplement 3): the files they read
 (the legacy-surveys r magnitude of D1, the spectral letters) are not fixed by the pre-registration, so the wiring waits for the evaluation session's answer on the readings.
 
-Status: **no star value has been read by this tool.**  Real files were read twice, for a check and not for a value: ``extras`` on the 12 stored D2 state files (JSON only) and ``read_final_d4`` on the stored D4 tarball (SHA-256, row counts
-and column count only).  It exists so that the choice is a computation (the rules of the pre-registration are pure functions below, pinned by synthetic tests in
+Status: the rules below were written and committed BEFORE any star value was read (ADDENDUM 5f, commit 7083980).  The values were first read on 2026-12-07, after that commit; they are in ``results_criteria_values_2026-12-07/``.  Before that, real files were read only
+for checks and not for a value: ``extras`` on the 12 stored D2 state files (JSON only) and ``read_final_d4`` on the stored D4 tarball (SHA-256, row counts and column count only).  It exists so that the choice is a computation (the rules of the pre-registration are pure functions below, pinned by synthetic tests in
 ``Preprocess/tests/test_fix_dr4_values.py``); a rule that is wrong here cannot be 'fixed' after the data are seen without a visible change of that test file.  Every place where the
 pre-registration leaves a reading open is marked ``[reading]`` and listed in ``READINGS`` so that the evaluation session can confirm or change it BEFORE the first value is looked at.
 

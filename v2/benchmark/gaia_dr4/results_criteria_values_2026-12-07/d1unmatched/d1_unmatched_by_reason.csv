@@ -1,0 +1,12 @@
+reason,truth_class,n
+no DR4 source within 15 arcsec,GALAXY,791
+no DR4 source within 15 arcsec,QSO,28
+no DR4 source within 15 arcsec,STAR,6
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 2-3 arcsec after the move",GALAXY,5
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 2-3 arcsec after the move",STAR,4
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 3-5 arcsec after the move",GALAXY,18
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 3-5 arcsec after the move",STAR,3
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move",GALAXY,193
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move",QSO,7
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move",STAR,3
+"sources within 15 arcsec, none within 2 arcsec after the motion: nearest beyond 15 arcsec after the move",GALAXY,3
