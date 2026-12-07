@@ -1,0 +1,77 @@
+{
+ "n_wd_train_matched_both": 83,
+ "gates": {
+  "plx4_or_pm10_p75": {
+   "DR3": {
+    "True": 75,
+    "False": 2,
+    "None": 6
+   },
+   "DR4": {
+    "True": 77,
+    "False": 2,
+    "None": 4
+   }
+  },
+  "plx4_or_pm10": {
+   "DR3": {
+    "True": 75,
+    "False": 2,
+    "None": 6
+   },
+   "DR4": {
+    "True": 78,
+    "False": 2,
+    "None": 3
+   }
+  },
+  "plx4": {
+   "DR3": {
+    "True": 63,
+    "False": 0,
+    "None": 20
+   },
+   "DR4": {
+    "True": 67,
+    "False": 0,
+    "None": 16
+   }
+  },
+  "plx4_cstar5": {
+   "DR3": {
+    "True": 63,
+    "False": 0,
+    "None": 20
+   },
+   "DR4": {
+    "True": 0,
+    "False": 0,
+    "None": 83
+   }
+  },
+  "plx4_cstar5_ruwe": {
+   "DR3": {
+    "True": 63,
+    "False": 0,
+    "None": 20
+   },
+   "DR4": {
+    "True": 0,
+    "False": 0,
+    "None": 83
+   }
+  },
+  "plx4_or_pm10_cstar5": {
+   "DR3": {
+    "True": 75,
+    "False": 1,
+    "None": 7
+   },
+   "DR4": {
+    "True": 0,
+    "False": 0,
+    "None": 83
+   }
+  }
+ }
+}

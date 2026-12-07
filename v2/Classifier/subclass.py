@@ -726,7 +726,9 @@ POP_LABEL = {"THICK_DISC": "thick-disc star", "HALO": "halo star"}
 RUWE_BINARY = 1.4  # Lindegren et al. (2018); Belokurov et al. (2020)
 # Per Gaia release (Preprocess/gaia_assumptions.py is the table; a test pins this copy to it).  DR4 keeps ruwe "with the same name and nominal meaning" but
 # re-normalises it and names no threshold (ESA DR4 documentation): the DR4 value is the quantile of PREREG 7.2 candidate (b) (the RUWE that flags as many
-# G <= 18 sources as 1.4 does in DR3), chosen on the 36 ruwe_cal cones by the pre-registered rule (ADDENDUM 2b); it is calibrated, not validated.
+# G <= 18 sources as 1.4 does in DR3), chosen on the 36 ruwe_cal cones by the pre-registered rule (ADDENDUM 2b).  Validation failed 2026-12-07 (PREREG_DR4_CRITERIA 3.3, the 72
+# independent D2 cones, G <= 18, sources with a RUWE): DR4 - DR3 = +1.11 pp, 95 % interval [-0.23, +2.76] pp, not inside +-1.0 pp; the pre-registered rule keeps the
+# threshold.  Note 10.1 % of the DR4 G <= 18 sources have no RUWE at all (environment-origin and NSS-origin solutions), against 1.2 % in DR3: the flag is not attached to them.
 RUWE_BINARY_BY_RELEASE = {"DR3": 1.4, "DR4": 1.158488}
 
 

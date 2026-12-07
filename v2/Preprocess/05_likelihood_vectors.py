@@ -405,6 +405,25 @@ def _decisive_motion(items):
     return False
 
 
+UNRELIABLE_ASTROMETRY_COLUMN = "gaia_dr3__unreliable_astrometry"
+_NOT_UNRELIABLE = frozenset({"false", "f", "0", "0.0"})
+
+
+def decisive_gate(df: pd.DataFrame) -> np.ndarray:
+    """Per row: may the decisive-motion rule fire (Gaia DR4, PREREG_DR4_CRITERIA 3.4 candidate 0, chosen 2026-12-07)?
+
+    On a release with ``decisive_motion_requires_reliable_astrometry`` (DR4) the rule needs the row's ``unreliable_astrometry`` flag to be False; True and
+    null do not pass (a flagged or unflagged-because-missing solution cannot settle a class by itself).  DR3 has no such flag: every row passes, so the DR3
+    result does not change.  A DR4 table without the column cannot be gated and passes unchanged -- the same reading as the measurement tool
+    (``fix_dr4_values.gate_zero``).  The significance condition itself (10 sigma point-like, 15 sigma for a non-point parallax) is not touched, and no error scale or floor is
+    added: candidate 0 alone met both pre-registered conditions (false triggers on true galaxies and quasars <= DR3 + 0.1 pp, true-star triggers >= 0.95 of DR3's)."""
+    n = len(df)
+    ga = GA.for_values(df["gaia_dr3__gaia_release"] if "gaia_dr3__gaia_release" in df else None)
+    if not ga.decisive_motion_requires_reliable_astrometry or UNRELIABLE_ASTROMETRY_COLUMN not in df:
+        return np.ones(n, dtype=bool)
+    return df[UNRELIABLE_ASTROMETRY_COLUMN].astype(str).str.strip().str.lower().isin(_NOT_UNRELIABLE).to_numpy(bool)
+
+
 def _spectroscopic_qso(items):
     """Pipeline spectral class QSO at this position (SPC-SDSS-003, SPC-DESI-003, SPC-LAMOST-003)."""
     return any(
@@ -619,7 +638,8 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
                 if has[i] and not any(str(e.get("rule_id", "")).startswith(CATALOG_LABEL_RULES) for e in items):
                     fused[i] = (dict(zip(CLASSES, G[i])), fused[i][1])
     rows = []
-    for items, hr, (p, used) in zip(item_lists, host_r, fused):
+    motion_gate = decisive_gate(df)
+    for i, (items, hr, (p, used)) in enumerate(zip(item_lists, host_r, fused)):
         strong = set()
         for e in items:
             c = e.get("class")
@@ -637,7 +657,7 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
         in_host = (
             hr < HOST_RADIUS and not _gaia_foreground_star(items) and not _spectroscopic(items) and not _atlas_galaxy(items)
         )
-        rows.append((np.array([p[c] for c in CLASSES]), used, conflict and "STAR" in strong, conflict, in_host, _decisive_motion(items)))
+        rows.append((np.array([p[c] for c in CLASSES]), used, conflict and "STAR" in strong, conflict, in_host, bool(motion_gate[i]) and _decisive_motion(items)))
     P = np.array([r[0] for r in rows]).reshape(len(rows), len(CLASSES))
     # Field-prior adjustment needs calibrated posteriors (fitted model) and
     # enough independent objects in the field to estimate the class mix.

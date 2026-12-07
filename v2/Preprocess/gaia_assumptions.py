@@ -24,19 +24,31 @@ parallax zero point       +0.017 mas added to the parallax: the Gaia-CRF3       
                                                                                  = +0.046 added; decided 2026-12-03, a rule, not a measurement)
 ext_max_parallax_error    0.3 mas: AST-EXT-001 is informative only when the     0.3, unvalidated (DR4 errors are re-derived)
                           parallax error is small (2.16.0)
-crf_error_scale           1.1: Gaia-CRF3 quasar astrometry is 1.05-1.1 times     1.1, unvalidated: the documentation says formal errors are
-                          wider than the formal errors (Lindegren+2021)          "generally underestimated ... usually in the range 1.05 to
-                                                                                 1.3" and gives no quasar value
+crf_error_scale           1.1: Gaia-CRF3 quasar astrometry is 1.05-1.1 times     1.1, measured 2026-12-07 (PREREG_DR4_CRITERIA 3.4, D4 = 84,043
+                          wider than the formal errors (Lindegren+2021)          Gaia-CRF4 quasars): mean width of the two proper-motion
+                                                                                 residuals 1.092 -> 1.10 (0.05 steps, floor 1.0); no G bin
+                                                                                 further than 0.15 from it.  The documentation says formal
+                                                                                 errors are "generally underestimated ... usually in the range
+                                                                                 1.05 to 1.3" and gives no quasar value
 ruwe_binary               1.4 (Lindegren+2018; Belokurov+2020)                   1.158488 (3.0.0, PREREG ADDENDUM 2b, candidate (b)): the DR4
                                                                                  RUWE that flags the same share of G <= 18 sources (5.80 %)
                                                                                  as RUWE > 1.4 flags in DR3 on the same 36 calibration cones.
                                                                                  "ruwe is retained with the same name and nominal meaning" but
-                                                                                 is re-normalised and no threshold is named.  Calibrated, not
-                                                                                 validated: it finds 13 of the 73 two-body-orbit sources that
+                                                                                 is re-normalised and no threshold is named.  Calibrated, and the
+                                                                                 independent validation on the 72 D2 cones FAILED the pre-registered
+                                                                                 rule (2026-12-07, PREREG 3.3): DR4 - DR3 = +1.11 pp, 95 % interval
+                                                                                 [-0.23, +2.76] pp, not inside +-1.0 pp (the threshold is kept, as
+                                                                                 the rule says).  It finds 13 of the 73 two-body-orbit sources that
                                                                                  have a RUWE (17.8 %, 1.4 finds 7 = 9.6 %), and 84 % of the
                                                                                  454 orbit sources have no RUWE at all
-density_reference_deg2    5,000 deg^-2: the local Gaia density at which the      5,000, unvalidated: to be re-measured on DR4 regions
-                          position prior of GALAXY and QSO starts to fall        (protocol item C11); DR4 has more sources
+density_reference_deg2    5,000 deg^-2: the local Gaia density at which the      5,300, measured 2026-12-07 (PREREG_DR4_CRITERIA 3.1, 104 D3
+                          position prior of GALAXY and QSO starts to fall        regions at |b| > 30 deg): median per-region ratio of the
+                                                                                 10th-neighbour density DR4/DR3 R = 1.0580, 95 % interval
+                                                                                 [1.0442, 1.0709] excludes 1, so 5,000 x R rounded to 100.
+                                                                                 The thresholds written in density units (bgs_galaxy.
+                                                                                 MAX_GAIA_DENSITY, sparse_priors.CROWDED_GAIA_DENSITY, both
+                                                                                 1e5 deg^-2) do not move with this constant: rho_ref cancels
+                                                                                 in ``density_prior >= rho_ref / MAX`` (benchmark/gaia_dr4/results_criteria_values_2026-12-07/README.md section 10)
 DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Table 16.11 of the DR4 documentation (3 classes, no white
 (dsc_prior)               classes: star+binary+WD 0.998813, galaxy 0.000198,     dwarf / binary): star 0.998813, galaxy 0.000198, quasar
                           quasar 0.000989                                        0.000989 (the numbers equal DR3's coarse ones; a different
@@ -44,9 +56,21 @@ DSC class prior           Delchambre+2023 A&A 674 A31 Table 2, three coarse   Ta
 C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     phot_bp_rp_excess_factor is in no DR4 table.  The archive UDF
                                                                                  GAIA_PHOT_BP_RP_EXCESS_FACTOR_CORR(..., 'DR4') returns C* itself with DR4
                                                                                  coefficients (``cstar_column``); sigma_C*(G) is Eq. 18's form refitted on
-                                                                                 isolated stars (``cstar_scatter_coeffs``, PREREG ADDENDUM 2).  The fit was
-                                                                                 rejected by its own acceptance rule (ADDENDUM 2b: weighted rms of the
-                                                                                 relative residual 0.73 > 0.25), so ``has_cstar`` stays False
+                                                                                 isolated stars (``cstar_scatter_coeffs``, PREREG ADDENDUM 2).  The
+                                                                                 2026-12-04 fit was rejected by its own rule (ADDENDUM 2b: weighted
+                                                                                 rms 0.73 > 0.25).  The 2026-12-07 refit (PREREG 3.2, shape F2, D2-B
+                                                                                 36 cones) passed the adoption rule (rms 0.238), but the 5-sigma
+                                                                                 point-likeness test then flags 1.67 times (G 15-16.5: 3.4 times)
+                                                                                 as many DR4 as DR3 sources (door (i), ratio outside [0.5, 2] in 12
+                                                                                 of 18 bins).  ``has_cstar`` stays False and ``cstar_scatter_coeffs``
+                                                                                 None until that threshold is reviewed: a HOLD decided by the
+                                                                                 evaluation session, not a result of the pre-registered rule
+decisive_motion_gate      not applied: a Gaia proper motion or parallax at    applied (``decisive_motion_requires_reliable_astrometry``):
+(Stage 5)                 >= 10 sigma decides a STAR by itself                   the decisive-motion rule fires only where ``unreliable_astrometry``
+                                                                                 is False (null does not pass).  Candidate 0 of PREREG 3.4 / ADDENDUM
+                                                                                 3b, chosen on D1 train: false decisive triggers on 3,232 true
+                                                                                 galaxies and quasars 10 (0.309 %) against 8 (0.248 %) for DR3,
+                                                                                 true-star triggers kept 1.042 times the DR3 number
 ========================  =====================================================  ==========================================================
 
 What a missing C* does (DR4 while ``has_cstar`` is False, and any row whose UDF value is missing), written down because several rules read it:
@@ -85,6 +109,8 @@ class GaiaAssumptions:
     unvalidated: tuple = ()
     # the class prior DSC divides out of its published posterior (DSC-001); coarse classes STAR (every stellar class of the release) / GALAXY / QSO
     dsc_prior: tuple = (("STAR", 0.988728 + 0.009887 + 0.000198), ("GALAXY", 0.000198), ("QSO", 0.000989))
+    # DR4 (2026-12-07, PREREG 3.4 candidate 0): Stage 5's decisive-motion rule needs the row's ``unreliable_astrometry`` flag to be False.  DR3 has no such column: False, nothing changes.
+    decisive_motion_requires_reliable_astrometry: bool = False
 
     def parallax_shift(self, bias=None):
         """The shift (mas) ADDED to a parallax to correct its zero point.
@@ -138,13 +164,17 @@ ASSUMPTIONS = {
         ext_max_parallax_error_mas=0.3,
         crf_error_scale=1.1,
         ruwe_binary=1.158488,  # candidate (b) of PREREG 7.2, chosen by the pre-registered rule on the 36 ruwe_cal cones (ADDENDUM 2b); DR3 keeps 1.4
-        density_reference_deg2=5.0e3,
+        density_reference_deg2=5.3e3,  # 5,000 x R, R = 1.0580 [1.0442, 1.0709] on the 104 D3 regions (PREREG_DR4_CRITERIA 3.1, results_criteria_values_2026-12-07)
         parallax_bias_column="tentative_parallax_bias",
-        has_cstar=False,  # the DR4 scatter refit was rejected by its acceptance rule (ADDENDUM 2b), so C* stays off; cstar_column says where C* would come from
+        # C* stays off.  The 2026-12-04 refit was rejected by its acceptance rule (ADDENDUM 2b); the 2026-12-07 refit (F2) passed adoption but its 5-sigma point-likeness test fails door (i), and
+        # the evaluation session HOLDS C* on DR4 until that threshold is reviewed (ADDENDUM 5i) -- a decision, not a result of the pre-registered rule.  cstar_column says where C* would come from
+        has_cstar=False,
         cstar_column="phot_bp_rp_excess_factor_corr",
         cstar_scatter_coeffs=None,
         dsc_prior=(("STAR", 0.998813), ("GALAXY", 0.000198), ("QSO", 0.000989)),  # Table 16.11 (documentation 2026-12-03)
-        unvalidated=("parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "density_reference_deg2"),
+        decisive_motion_requires_reliable_astrometry=True,
+        # parallax_offset_mas (+0.046 for null-bias rows: C1 on D4 passed, 2026-12-07), crf_error_scale (1.10, measured) and density_reference_deg2 (5,300, measured) are no longer carried-over numbers
+        unvalidated=("ext_max_parallax_error_mas",),
     ),
 }
 KNOWN_RELEASES = ("DR3", "DR4")  # releases the collection side knows (Get_data/gaia_release.py)
