@@ -12,12 +12,17 @@ NED evidence, which this benchmark does not contain).
 """
 
 from __future__ import annotations
-import argparse, importlib.util, json, tempfile
+import argparse, importlib.util, json, sys, tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 import numpy as np, pandas as pd
 
 V2 = Path(__file__).resolve().parents[1]
 PRE = V2 / "Preprocess"
+if str(Path(__file__).resolve().parent) not in sys.path:  # loaded by path from another tool: its own helpers must be importable
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cv_folds  # noqa: E402  (the one fold / split-guard definition, A3 of the 2026-12-07 plan)
+import run_info as RI  # noqa: E402
 CLASSES = ["STAR", "GALAXY", "QSO"]
 GBM_BLEND = 0.5
 
@@ -231,67 +236,58 @@ def fit_gbm(a, ev, s5, keys, keep, y, tr, ca, used):
     }
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    # Several truth sets may be combined (same order in each list); each keeps
-    # its own deterministic train/calibration/test split and is reported apart.
-    ap.add_argument("--truth", type=Path, nargs="+", required=True)
-    ap.add_argument("--catalog-root", type=Path, nargs="+", required=True)
-    ap.add_argument("--manifest", type=Path, nargs="+", required=True)
-    ap.add_argument("--out", type=Path, default=PRE / "fusion_weights.json")
-    ap.add_argument("--linear-only", nargs="*", default=[], help="evidence-key prefixes kept out of the --gbm trees")
-    ap.add_argument("--drop-keys", nargs="*", default=[], help="evidence-key prefixes to exclude (ablation)")
-    ap.add_argument(
-        "--augment-drop",
-        nargs="*",
-        default=[],
-        help="augmentation groups, each a comma-separated list of evidence-key prefixes dropped together "
-        "in an extra copy of every train row that has them (e.g. 'LS-MORPH,PS1-MORPH,SDSS-PHOTO' 'LS-'), "
-        "so the remaining weights also learn the case where they are missing",
-    )
-    ap.add_argument(
-        "--target-scope",
-        choices=("pooled", "each"),
-        default="pooled",
-        help="'each': the abstention threshold must reach --target-accuracy on every dataset's calibration split",
-    )
-    ap.add_argument("--augment-weight", type=float, default=1.0, help="sample weight of the augmented copies")
-    ap.add_argument(
-        "--report-drop",
-        nargs="*",
-        default=None,
-        help="also report test accuracy with these evidence prefixes removed (default: --augment-drop)",
-    )
-    ap.add_argument("--min-support", type=int, default=30)
-    ap.add_argument("--gbm", action="store_true", help="fit the hybrid tree model (see module docstring)")
-    ap.add_argument(
-        "--target-accuracy",
-        type=float,
-        default=0.95,
-        help="calibration-split accuracy the abstention threshold must reach",
-    )
-    a = ap.parse_args()
+@dataclass
+class FitConfig:
+    """What ``fit_fusion_model`` needs from the command line (the attribute names are those of the arguments, so the namespace of ``main`` fills it unchanged)."""
+
+    truth: list = field(default_factory=list)  # provenance only (the benchmarks the rows came from)
+    out: Path = PRE / "fusion_weights.json"  # where the weights go; the tree file ``<stem>_gbm.npz`` and Stage 5's lookup directory are beside it
+    linear_only: list = field(default_factory=list)
+    drop_keys: list = field(default_factory=list)
+    augment_drop: list = field(default_factory=list)
+    augment_weight: float = 1.0
+    report_drop: list | None = None
+    min_support: int = 30
+    gbm: bool = False
+    target_accuracy: float = 0.95
+    target_scope: str = "pooled"
+
+
+FIT_SPLITS = ("train", "calibration")
+
+
+def guard_fit_rows(ev, mask, split_table=None):
+    """Fail when a row the fit is about to read is not a train or calibration row of the split table (a test id, or an id the table does not list).
+
+    Rows are keyed ``<dataset>|<benchmark_id>`` (several benchmarks may reuse an id).  ``split_table`` (columns ``benchmark_id`` in that key form and ``split``) defaults to
+    the ``split`` column of ``ev``; a caller that has the split table from another source passes it, so a row whose ``ev.split`` was edited is still caught."""
+    key = ev["dataset"].astype(str) + "|" + ev["benchmark_id"].astype(str)
+    if split_table is None:
+        split_table = pd.DataFrame({"benchmark_id": key, "split": ev["split"].to_numpy()})
+    cv_folds.reject_split_ids(key[np.asarray(mask, dtype=bool)], split_table, allowed=FIT_SPLITS)
+
+
+def fit_fusion_model(ev, s5, cfg, fit_mask=None, cal_mask=None, split_table=None, report_test=True):
+    """The fit of ``main`` as a function: ``ev`` (columns ``benchmark_id``, ``evidence_json``, ``truth_class``, ``split``, ``dataset``), Stage 5 module ``s5`` and a
+    ``FitConfig`` (or the argparse namespace) in, the model dict out.  Nothing is written except, with ``cfg.gbm``, the tree file ``<cfg.out stem>_gbm.npz``.
+
+    The same input (rows in the same order) gives the same model, byte for byte after ``json.dumps(model, indent=1, sort_keys=True)``: the only random element is the
+    ``random_state=0`` of the trees.  ``fit_mask`` / ``cal_mask`` (default: the train / calibration rows of ``ev.split``) let a
+    cross-validation fold of the train split use the same code; every row they select is checked by ``guard_fit_rows``.  ``report_test=False`` leaves the test report out."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import log_loss
 
-    s5 = load(PRE / "05_likelihood_vectors.py", "s5")
-    if not len(a.truth) == len(a.catalog_root) == len(a.manifest):
-        ap.error("--truth/--catalog-root/--manifest counts differ")
-    parts = []
-    for t, root, man in zip(a.truth, a.catalog_root, a.manifest):
-        e = evidence_table(pd.read_csv(t), root).merge(
-            pd.read_csv(man)[["benchmark_id", "truth_class", "split"]], on="benchmark_id"
-        )
-        e["dataset"] = t.parent.name
-        parts.append(e)
-    ev = pd.concat(parts, ignore_index=True)
+    a = cfg
     X, keys, kinds, used = design(ev, s5)
     y = ev.truth_class.to_numpy()
     dropped = np.array([any(k.startswith(p) for p in a.drop_keys) for k in keys], dtype=bool)
     if a.drop_keys:
         X[:, dropped] = 0.0
-    tr = ev.split.eq("train").to_numpy()
-    ca = ev.split.eq("calibration").to_numpy()
+    # The rows the fit may read: train (fit) and calibration (regularisation, abstention threshold).  A caller that cuts its own rows (a cross-validation fold of the
+    # train split) passes masks; they are checked against the split column BEFORE any row is read, so a test id cannot enter (``guard_fit_rows``).
+    tr = ev.split.eq("train").to_numpy() if fit_mask is None else np.asarray(fit_mask, dtype=bool)
+    ca = ev.split.eq("calibration").to_numpy() if cal_mask is None else np.asarray(cal_mask, dtype=bool)
+    guard_fit_rows(ev, tr | ca, split_table)
     te = ev.split.eq("test").to_numpy()
     support = (X[tr] != 0).sum(axis=0)
     keep = support >= a.min_support
@@ -439,7 +435,7 @@ def main():
     model["provenance"]["target_calibration_accuracy"] = a.target_accuracy
     model["provenance"]["target_scope"] = a.target_scope
     test = {}
-    for name in ev.dataset[te].unique():
+    for name in ev.dataset[te].unique() if report_test else ():
         mask = te & ev.dataset.eq(name).to_numpy()
         pte = probs(mask)
         yte = y[mask]
@@ -468,13 +464,73 @@ def main():
                 "argmax_accuracy": float((pr == yte).mean()),
                 "recall": {c: float((pr[yte == c] == c).mean()) for c in CLASSES},
             }
-    model["provenance"]["test"] = test
+    if report_test:
+        model["provenance"]["test"] = test
+    return model
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    # Several truth sets may be combined (same order in each list); each keeps
+    # its own deterministic train/calibration/test split and is reported apart.
+    ap.add_argument("--truth", type=Path, nargs="+", required=True)
+    ap.add_argument("--catalog-root", type=Path, nargs="+", required=True)
+    ap.add_argument("--manifest", type=Path, nargs="+", required=True)
+    ap.add_argument("--out", type=Path, default=PRE / "fusion_weights.json")
+    ap.add_argument("--linear-only", nargs="*", default=[], help="evidence-key prefixes kept out of the --gbm trees")
+    ap.add_argument("--drop-keys", nargs="*", default=[], help="evidence-key prefixes to exclude (ablation)")
+    ap.add_argument(
+        "--augment-drop",
+        nargs="*",
+        default=[],
+        help="augmentation groups, each a comma-separated list of evidence-key prefixes dropped together "
+        "in an extra copy of every train row that has them (e.g. 'LS-MORPH,PS1-MORPH,SDSS-PHOTO' 'LS-'), "
+        "so the remaining weights also learn the case where they are missing",
+    )
+    ap.add_argument(
+        "--target-scope",
+        choices=("pooled", "each"),
+        default="pooled",
+        help="'each': the abstention threshold must reach --target-accuracy on every dataset's calibration split",
+    )
+    ap.add_argument("--augment-weight", type=float, default=1.0, help="sample weight of the augmented copies")
+    ap.add_argument(
+        "--report-drop",
+        nargs="*",
+        default=None,
+        help="also report test accuracy with these evidence prefixes removed (default: --augment-drop)",
+    )
+    ap.add_argument("--min-support", type=int, default=30)
+    ap.add_argument("--gbm", action="store_true", help="fit the hybrid tree model (see module docstring)")
+    ap.add_argument(
+        "--target-accuracy",
+        type=float,
+        default=0.95,
+        help="calibration-split accuracy the abstention threshold must reach",
+    )
+    a = ap.parse_args()
+    t0 = RI.start()
+    s5 = load(PRE / "05_likelihood_vectors.py", "s5")
+    if not len(a.truth) == len(a.catalog_root) == len(a.manifest):
+        ap.error("--truth/--catalog-root/--manifest counts differ")
+    parts = []
+    for t, root, man in zip(a.truth, a.catalog_root, a.manifest):
+        e = evidence_table(pd.read_csv(t), root).merge(
+            pd.read_csv(man)[["benchmark_id", "truth_class", "split"]], on="benchmark_id"
+        )
+        e["dataset"] = t.parent.name
+        parts.append(e)
+    ev = pd.concat(parts, ignore_index=True)
+    cfg = FitConfig(**{f: getattr(a, f) for f in FitConfig.__dataclass_fields__})
+    model = fit_fusion_model(ev, s5, cfg)
     a.out.write_text(json.dumps(model, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    RI.write_args(a, t0=t0, note="fit_fusion_weights: Stage-5 fusion weights fitted on the train split; the record sits beside the weights file")
+    test = model["provenance"]["test"]
     print(
         json.dumps(
             {
-                "C": C,
-                "kept_keys": len(kept),
+                "C": model["provenance"]["C"],
+                "kept_keys": len(model["coef"]),
                 "prior_keys": model["provenance"]["prior_weight_keys"],
                 "min_confidence": model["min_confidence"],
                 "test": test,

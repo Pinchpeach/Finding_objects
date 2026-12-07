@@ -59,7 +59,6 @@ benchmark/evaluate_spectro.py
 benchmark/evaluate_subclass.py
 benchmark/evaluate_xray_rules.py
 benchmark/faint_qso_candidates.py
-benchmark/fit_fusion_weights.py
 benchmark/gaia_dr4/parse_dr4_draft.py
 benchmark/gaia_source_ablation.py
 benchmark/local_lists/compare_local_vs_vizier.py
