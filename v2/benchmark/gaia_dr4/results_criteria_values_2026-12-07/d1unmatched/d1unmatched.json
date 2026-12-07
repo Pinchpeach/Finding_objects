@@ -1,0 +1,75 @@
+{
+  "n_unmatched": 1061,
+  "by_reason": {
+    "no DR4 source within 15 arcsec": 825,
+    "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 2-3 arcsec after the move": 9,
+    "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 3-5 arcsec after the move": 21,
+    "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move": 203,
+    "sources within 15 arcsec, none within 2 arcsec after the motion: nearest beyond 15 arcsec after the move": 3
+  },
+  "table": [
+    {
+      "reason": "no DR4 source within 15 arcsec",
+      "truth_class": "GALAXY",
+      "n": 791
+    },
+    {
+      "reason": "no DR4 source within 15 arcsec",
+      "truth_class": "QSO",
+      "n": 28
+    },
+    {
+      "reason": "no DR4 source within 15 arcsec",
+      "truth_class": "STAR",
+      "n": 6
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 2-3 arcsec after the move",
+      "truth_class": "GALAXY",
+      "n": 5
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 2-3 arcsec after the move",
+      "truth_class": "STAR",
+      "n": 4
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 3-5 arcsec after the move",
+      "truth_class": "GALAXY",
+      "n": 18
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 3-5 arcsec after the move",
+      "truth_class": "STAR",
+      "n": 3
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move",
+      "truth_class": "GALAXY",
+      "n": 193
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move",
+      "truth_class": "QSO",
+      "n": 7
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest 5-15 arcsec after the move",
+      "truth_class": "STAR",
+      "n": 3
+    },
+    {
+      "reason": "sources within 15 arcsec, none within 2 arcsec after the motion: nearest beyond 15 arcsec after the move",
+      "truth_class": "GALAXY",
+      "n": 3
+    }
+  ],
+  "inconsistent": [],
+  "n_objects_in_report": 9999,
+  "state": {
+    "candidates": 11786,
+    "matched": 8938,
+    "unmatched": 1061
+  },
+  "report_only": true
+}

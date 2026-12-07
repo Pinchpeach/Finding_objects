@@ -60,6 +60,264 @@ def test_density_control_caveat_beyond_two_percent():
     assert F.density_control([110, 112, 108], [100, 100, 100])["caveat"] is True
 
 
+# --- ADDENDUM 5e: report-only sensitivity without the gc_* fields ---------------------------------------------------------------------------------------------
+def test_gc_names_are_dropped_by_prefix_only_in_the_two_sensitivity_populations():
+    reg = pd.DataFrame({"name": ["des_a", "gc_m3", "GC_M5", "lam_gc_x", "gcl_1", "gc_m2"]})
+    b = np.full(6, 60.0)
+    p = F.density_population(reg, b, criterion3={"gc_m2"})
+    assert p["p130"].tolist() == [True] * 6                      # the decision populations are what they were
+    assert p["p104"].tolist() == [True, True, True, True, True, False]
+    assert p["p130_no_gc"].tolist() == [True, False, False, True, True, False]   # prefix "gc_" only, any case; "lam_gc_x" and "gcl_1" stay
+    assert p["p104_no_gc"].tolist() == [True, False, False, True, True, False]
+
+
+def test_rank_quantile_is_the_mid_rank_share_and_handles_ties_outside_values_and_nothing_to_compare():
+    d = [1.0, 2.0, 3.0, 4.0]
+    assert F.rank_quantile(2.5, d) == pytest.approx(0.5)
+    assert F.rank_quantile(2.0, d) == pytest.approx((1 + 0.5) / 4)     # a member: the tie counts half
+    assert F.rank_quantile(0.0, d) == 0.0 and F.rank_quantile(9.0, d) == 1.0
+    assert F.rank_quantile(2.0, [2.0, 2.0, 2.0]) == pytest.approx(0.5)
+    assert F.rank_quantile(2.0, [1.0, np.nan, 3.0]) == pytest.approx(0.5)  # non-finite entries are ignored
+    assert np.isnan(F.rank_quantile(2.0, [])) and np.isnan(F.rank_quantile(np.nan, d))
+
+
+def test_rank_quantile_agrees_with_scipys_mean_percentile_of_score_when_scipy_is_there():
+    stats = pytest.importorskip("scipy.stats")  # scipy is an app dependency, not a dependency of this tool: the check runs where it exists
+    d = [1.0, 1.05, 1.1, 1.2, 1.2, 1.3, 3.0]
+    for x in (0.5, 1.0, 1.2, 1.25, 3.0, 9.0):
+        assert F.rank_quantile(x, d) == pytest.approx(stats.percentileofscore(d, x, kind="mean") / 100.0)
+
+
+def test_the_sensitivity_row_is_report_only_and_says_whether_the_interval_holds_one():
+    r_in = {"n": 5, "R": 1.02, "ci_lo": 0.97, "ci_hi": 1.08, "n_dropped": 0}
+    r_out = {"n": 5, "R": 1.12, "ci_lo": 1.05, "ci_hi": 1.2, "n_dropped": 0}
+    a, b = F.density_report_only(r_in), F.density_report_only(r_out)
+    assert a["report_only"] is True and a["ci_contains_1"] is True and b["ci_contains_1"] is False
+    assert "value" not in a and "rule" not in a and "value" not in b and "rule" not in b
+    nan = F.density_report_only({"n": 0, "R": float("nan"), "ci_lo": float("nan"), "ci_hi": float("nan"), "n_dropped": 3})
+    assert nan["ci_contains_1"] is False and nan["report_only"] is True
+
+
+def _density_inputs(tmp_path, monkeypatch, dups=None, dups3=None, state="merged"):
+    """A synthetic D3 pair folder where rho = number of rows (``local_density_s2`` is replaced), so that every ratio is set by hand: ratio = rows4 / rows3.
+    Sources sit 3.6 arcsec apart along RA (no close pair); ``dups`` / ``dups3`` map a region to the base rows that get a partner 50 mas away (a larger ``source_id``) in the DR4 / DR3 table, so the
+    number of pairs and S2 without them (rows - pairs) are set by hand too."""
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    dups, dups3 = dups or {}, dups3 or {}
+    spec = [  # name, ra, dec, rows3, rows4, criterion3
+        ("des_1", 190.0, 40.0, 100, 110, False), ("des_2", 191.0, 40.0, 100, 120, False), ("des_3", 192.0, 40.0, 100, 100, False),
+        ("des_4", 193.0, 40.0, 200, 210, False), ("des_5", 194.0, 40.0, 50, 60, False),
+        ("gc_a", 195.0, 40.0, 100, 300, False), ("gc_b", 196.0, 40.0, 100, 130, False),          # inside p104
+        ("gc_c", 197.0, 40.0, 100, 500, True), ("des_c3", 198.0, 40.0, 100, 150, True),          # criterion-3 fields: p130 only
+        ("gc_out", 266.4, -28.9, 100, 1200, False),                                               # |b| < 30: outside both
+        ("lmc_x", 199.0, 40.0, 100, 700, False),                                                  # Magellanic: outside both
+        ("sgp_wrap", 0.0, 40.0, 100, 110, False),                                                 # |b| < 30 (outside both); its cone crosses RA = 0 / 360
+        ("gc_nofile", 200.0, 40.0, 0, 0, False)]
+    pair = tmp_path / "d3"
+    for name, ra, dec, n3, n4, _ in spec:
+        if name == "gc_nofile":
+            continue
+        for rel, n, dd in (("dr3", n3, dups3.get(name, [])), ("dr4", n4, dups.get(name, []))):
+            nb = n - len(dd)
+            k = np.arange(nb)
+            ras = (ra + 0.001 * (k - nb // 2)) % 360.0
+            decs = np.full(nb, dec)
+            ids = 10_000 + k
+            if dd:  # a partner 50 mas to the west of each listed row, with a larger source_id
+                ras = np.concatenate([ras, (ras[dd] - 0.05 / 3600.0 / np.cos(np.radians(dec))) % 360.0])
+                decs = np.concatenate([decs, decs[dd]])
+                ids = np.concatenate([ids, 10_000_000 + np.asarray(dd)])
+            d = pair / name / rel
+            d.mkdir(parents=True)
+            pd.DataFrame({"source_id": ids, "ra": ras, "dec": decs, "phot_g_mean_mag": np.full(n, 15.0)}).to_csv(d / "gaia_dr3_ra1.csv", index=False)
+    regions = pd.DataFrame([{"name": n, "ra": ra, "dec": dec, "r": 6.0} for n, ra, dec, *_ in spec])
+    stored = pd.DataFrame([{"name": n, "r_arcmin": 6.0, "gaia_dr3_rows_stored_2026_10_24": n3, "magellanic": n.startswith("lmc"), "criterion3_field": c3} for n, _, _, n3, _, c3 in spec])
+    regions.to_csv(tmp_path / "regions.csv", index=False)
+    stored.to_csv(tmp_path / "stored.csv", index=False)
+    out = tmp_path / "out"
+    out.mkdir()
+    import argparse
+    args = argparse.Namespace(d3=pair, regions=tmp_path / "regions.csv", stored=tmp_path / "stored.csv", out=out)
+    if state:  # ADDENDUM 5e supplement 4: density needs the state of the cones (as the real d3 store has it); state=None leaves it out for the test of that stop
+        _density_state(args, split_in_chunks=(state == "chunks"))
+    return args, out
+
+
+def test_density_command_keeps_the_decision_and_adds_the_report_only_rows_and_the_gc_quantiles(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    res = F.cmd_density(args)
+    pops = res["populations"]
+    # (1) the decision populations carry a value and a rule as before; the sensitivity ones do not
+    assert set(pops) == {"p130", "p104", "p130_no_gc", "p104_no_gc"}
+    for k in ("p104", "p130"):
+        assert "value" in pops[k] and "rule" in pops[k] and "breakdown" in pops[k]
+    for k in ("p104_no_gc", "p130_no_gc"):
+        assert pops[k]["report_only"] is True and "value" not in pops[k] and "rule" not in pops[k]
+    # (2) R by hand: p104 ratios 1.0 1.05 1.1 1.2 1.2 1.3 3.0 -> 1.2; without gc_a, gc_b -> 1.1; p130 adds 1.5 and 5.0 -> 1.2; without the three gc_* -> (1.1 + 1.2) / 2
+    assert (pops["p104"]["n"], pops["p104"]["R"]) == (7, pytest.approx(1.2))
+    assert (pops["p104_no_gc"]["n"], pops["p104_no_gc"]["R"]) == (5, pytest.approx(1.1))
+    assert (pops["p130"]["n"], pops["p130"]["R"]) == (9, pytest.approx(1.2))
+    assert (pops["p130_no_gc"]["n"], pops["p130_no_gc"]["R"]) == (6, pytest.approx(1.15))
+    # (3) the decision rows are exactly what density_ratio + density_value give on the p104 regions (nothing of 5e leaks into them)
+    t = pd.read_csv(out / "density_regions.csv")
+    s = t[t["in_p104"] & t["rho3"].notna() & t["rho4"].notna()]   # the command filters regions without both densities before it counts
+    r = F.density_ratio(s["rho3"], s["rho4"])
+    assert {k: pops["p104"][k] for k in r} == r and pops["p104"]["value"] == F.density_value(r)["value"]
+    # (4) the gc_* quantiles: members are compared with the distribution as it is (gc_* included); gc_out is outside and only compared
+    gc = {g["name"]: g for g in res["gc_regions"]}
+    assert set(gc) == {"gc_a", "gc_b", "gc_c", "gc_out", "gc_nofile"}
+    assert (gc["gc_a"]["in_p104"], gc["gc_a"]["in_p130"], gc["gc_c"]["in_p104"], gc["gc_c"]["in_p130"], gc["gc_out"]["in_p130"]) == (True, True, False, True, False)
+    assert gc["gc_a"]["q_p104"] == pytest.approx(6.5 / 7) and gc["gc_b"]["q_p104"] == pytest.approx(5.5 / 7)   # members tie with themselves: half a rank
+    assert gc["gc_a"]["q_p130"] == pytest.approx(7.5 / 9) and gc["gc_b"]["q_p130"] == pytest.approx(5.5 / 9) and gc["gc_c"]["q_p130"] == pytest.approx(8.5 / 9)
+    assert gc["gc_c"]["q_p104"] == 1.0 and gc["gc_out"]["q_p104"] == 1.0 and gc["gc_out"]["ratio"] == pytest.approx(12.0)
+    # (5) a region without a file is listed with its reason, never guessed
+    assert gc["gc_nofile"]["ratio"] is None and gc["gc_nofile"]["q_p104"] is None and "missing" in gc["gc_nofile"]["dropped"]
+    sm = res["gc_summary"]
+    assert (sm["n_gc"], sm["n_in_p130"], sm["n_in_p104"], sm["n_without_ratio"]) == (5, 4, 3, 1)   # membership is by coordinates: gc_nofile is in both populations but has no ratio, and is counted as such
+    assert sm["median_q_p104_of_gc_in_p104"] == pytest.approx(6 / 7)
+    # (6) every region has its ratio and quantile in the table; the non-gc regions are there too
+    assert {"ratio", "is_gc", "in_p104", "in_p130", "q_p104", "q_p130"} <= set(t.columns) and int(t["is_gc"].sum()) == 5
+
+
+# --- ADDENDUM 5e supplement 2: N4 (120 mas pairs) read by `density` -------------------------------------------------------------------------------------------------
+def test_close_pairs_are_found_across_ra_zero_and_by_the_chord_not_a_projection_around_the_mean_ra():
+    ra = np.array([359.999995, 0.000005, 0.5])  # 20 mas apart across the wrap, the third source far away
+    dec = np.array([0.0, 0.0, 0.0])
+    assert F.close_pairs(ra, dec).tolist() == [[0, 1]]
+    assert F.duplicate_pair_ids(ra, dec, np.array([7, 5, 9])).tolist() == [7]       # the larger id of the pair across the wrap
+    assert F.close_pairs(np.array([10.0, 10.0 + 0.2 / 3600]), np.array([0.0, 0.0])).tolist() == []   # 200 mas: not a pair
+    assert len(F.close_pairs(np.array([1.0]), np.array([1.0]))) == 0
+
+
+def test_duplicate_summary_counts_each_pair_once_and_recomputes_s2_without_the_larger_id(monkeypatch):
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    ra = np.array([10.0, 10.0 + 0.05 / 3600, 10.0 + 0.10 / 3600, 20.0, 20.0 + 1.0 / 3600])  # a chain of three (0-1, 1-2; 0-2 is 100 mas: also a pair) and one wide pair
+    df = pd.DataFrame({"source_id": [5, 3, 4, 8, 9], "ra": ra, "dec": 0.0, "phot_g_mean_mag": 15.0})
+    r = F.duplicate_summary(df)
+    assert r["pairs"] == 3 and r["n_unusable"] == 0 and r["reason"] is None          # (0,1), (1,2), (0,2); the 1 arcsec pair is beyond 120 mas
+    assert r["s2_without"] == 3.0                                                       # ids 5 and 4 are the larger ones of their pairs: 5 sources - 2 dropped
+    assert F.duplicate_summary(df, s2_without=False)["s2_without"] is None
+    lone = F.duplicate_summary(df.iloc[[3, 4]])
+    assert lone["pairs"] == 0 and lone["s2_without"] is None                            # nothing to drop: no second S2
+    bad = F.duplicate_summary(df.drop(columns=["source_id"]))
+    assert bad["pairs"] is None and "source_id" in bad["reason"]                         # a missing column is said, never guessed
+    holes = df.copy()
+    holes.loc[1, "ra"] = np.nan
+    assert F.duplicate_summary(holes)["n_unusable"] == 1
+
+
+def test_density_command_reports_the_duplicate_pairs_the_s2_ratio_and_the_label_per_region_and_population(tmp_path, monkeypatch):
+    dups = {"des_1": [0, 1, 2], "des_2": [0, 1, 2], "des_4": [0, 1, 2, 3, 4], "des_5": [0, 1], "gc_a": [0, 1, 2], "gc_c": [0], "sgp_wrap": [54]}
+    args, out = _density_inputs(tmp_path, monkeypatch, dups=dups, dups3={"des_1": [0]})
+    res = F.cmd_density(args)
+    t = pd.read_csv(out / "density_regions.csv").set_index("name")
+    # per region, by hand: pairs = listed rows; S2 without = rows - pairs; ratio = rows / (rows - pairs); the wrap region's pair straddles RA = 0
+    assert t.loc["des_1", "dup_pairs_dr4"] == 3 and t.loc["des_1", "dup_ratio"] == pytest.approx(110 / 107)
+    assert t.loc["des_4", "dup_pairs_dr4"] == 5 and t.loc["des_4", "dup_ratio"] == pytest.approx(210 / 205)
+    assert t.loc["sgp_wrap", "dup_pairs_dr4"] == 1 and t.loc["sgp_wrap", "dup_ratio"] == pytest.approx(110 / 109)
+    assert t.loc["des_3", "dup_pairs_dr4"] == 0 and t.loc["des_3", "dup_ratio"] == pytest.approx(1.0)
+    assert t.loc["des_1", "dup_pairs_dr3"] == 1 and t.loc["des_2", "dup_pairs_dr3"] == 0          # the DR3 count is a reference, and it is its own table
+    assert np.isnan(t.loc["gc_nofile", "dup_pairs_dr4"]) and np.isnan(t.loc["gc_nofile", "dup_ratio"])
+    # populations: the label is the median of the region ratios, 1 % from one
+    d = res["duplicates"]["populations"]
+    r104 = sorted([110 / 107, 120 / 117, 1.0, 210 / 205, 60 / 58, 300 / 297, 1.0])               # p104 = des_1..5, gc_a, gc_b
+    assert d["p104"]["median_ratio"] == pytest.approx(r104[3]) and d["p104"]["duplicate_influence"] is True and d["p104"]["n"] == 7
+    assert d["p104"]["pairs_dr4_total"] == 16 and d["p104"]["pairs_dr4_median"] == 3.0 and d["p104"]["pairs_dr3_total"] == 1
+    assert d["p104_no_gc"]["median_ratio"] == pytest.approx(sorted([110 / 107, 120 / 117, 1.0, 210 / 205, 60 / 58])[2]) and d["p104_no_gc"]["pairs_dr4_total"] == 13
+    r130 = sorted(r104 + [500 / 499, 1.0])                                                          # p130 adds gc_c and des_c3
+    assert d["p130"]["median_ratio"] == pytest.approx(r130[4]) and d["p130"]["n"] == 9
+    assert all(v["report_only"] is True for v in d.values()) and "120 mas" in res["duplicates"]["note"]
+    # the same table as the gc_* flag: the gc_* regions carry their pairs and ratio
+    gc = {g["name"]: g for g in res["gc_regions"]}
+    assert gc["gc_a"]["dup_pairs_dr4"] == 3 and gc["gc_a"]["dup_ratio"] == pytest.approx(300 / 297) and gc["gc_b"]["dup_pairs_dr4"] == 0
+    assert gc["gc_nofile"]["dup_pairs_dr4"] is None and gc["gc_nofile"]["dup_ratio"] is None
+    # nothing of N4 touches the decision rows: the values are those of the run without any duplicate
+    args0, _ = _density_inputs(tmp_path / "again", monkeypatch)
+    res0 = F.cmd_density(args0)
+    for k in ("p104", "p130"):
+        assert {x: res["populations"][k][x] for x in ("n", "R", "ci_lo", "ci_hi", "value", "rule")} == {x: res0["populations"][k][x] for x in ("n", "R", "ci_lo", "ci_hi", "value", "rule")}
+
+
+def test_density_command_without_any_pair_says_no_duplicate_influence(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    res = F.cmd_density(args)
+    d = res["duplicates"]["populations"]
+    assert d["p104"]["median_ratio"] == pytest.approx(1.0) and d["p104"]["duplicate_influence"] is False and d["p104"]["pairs_dr4_total"] == 0
+    assert d["p130_no_gc"]["duplicate_influence"] is False
+
+
+# --- ADDENDUM 5e supplement 3: `density` compares the rows of every DR3 / DR4 base file with the state record (as sigma and ruwe do) ------------------------------------------
+def _density_state(args, split_in_chunks=False):
+    """The state record of every cone of the synthetic D3 folder as ``collect_gaia_pair.py`` writes it: rows = the rows of the file that is there (so every record agrees with its file)."""
+    st = {}
+    for d in sorted(args.d3.iterdir()):
+        r3, r4 = len(pd.read_csv(d / "dr3" / "gaia_dr3_ra1.csv")), len(pd.read_csv(d / "dr4" / "gaia_dr3_ra1.csv"))
+        e = _state_entry(r4)
+        e["DR3"]["rows"] = r3
+        st[d.name] = e
+    if split_in_chunks:
+        names = sorted(st)
+        _write_state(args.d3, {n: st[n] for n in names[:6]}, "d3-00.collection_state.json")
+        _write_state(args.d3, {n: st[n] for n in names[6:]}, "d3-01.collection_state.json")
+    else:
+        _write_state(args.d3, st)
+    return st
+
+
+def _rewrite_state(args, name, edit):
+    for f in F.pair_state_files(args.d3):
+        doc = json.loads(f.read_text())
+        if name in doc["regions"]:
+            edit(doc["regions"][name])
+            f.write_text(json.dumps(doc))
+            return
+    raise AssertionError(name)
+
+
+def test_density_counts_the_base_rows_it_checked_and_lists_the_cones_whose_state_has_no_row_count(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch, state="chunks")  # the per-chunk files of the workflow, not one merged file
+    plain = F.cmd_density(args)
+    b = plain["base_rows_5d"]
+    assert b["state_files"] == ["d3-00.collection_state.json", "d3-01.collection_state.json"]
+    assert b["base_rows_checked"] == {"DR3": 12, "DR4": 12} and b["base_rows_unchecked"] == {"DR3": [], "DR4": []}   # gc_nofile has no file: it is in neither count, it is in `dropped`
+    def no_dr4_rows(e):
+        del e["DR4"]["rows"]
+    def no_dr3_rows(e):
+        e["DR3"]["rows"] = None
+    _rewrite_state(args, "des_2", no_dr4_rows)
+    _rewrite_state(args, "des_4", no_dr3_rows)
+    r = F.cmd_density(args)["base_rows_5d"]
+    assert r["base_rows_unchecked"] == {"DR3": ["des_4"], "DR4": ["des_2"]} and r["base_rows_checked"] == {"DR3": 11, "DR4": 11}
+    # the check changes no value: the decision rows are those of the run before it
+    assert {k: F.cmd_density(args)["populations"][k]["R"] for k in ("p104", "p130")} == {k: plain["populations"][k]["R"] for k in ("p104", "p130")}
+
+
+def test_density_stops_on_any_base_row_mismatch_listing_all_of_them_and_computes_nothing_for_a_damaged_cone(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    _shorten(args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv")             # one DR4 row lost
+    _shorten(args.d3 / "gc_a" / "dr3" / "gaia_dr3_ra1.csv", drop=-1)     # one DR3 row too many
+    seen = []
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: seen.append(round(float(np.asarray(ra)[0]))) or float(len(ra)))
+    with pytest.raises(SystemExit) as ei:
+        F.cmd_density(args)
+    msg = str(ei.value)
+    assert "des_1 DR4: the file has 109 rows, the state says 110" in msg and "gc_a DR3: the file has 101 rows, the state says 100" in msg and "no value is computed" in msg
+    assert not (out / "density_regions.csv").exists()                     # nothing is written
+    assert 190 not in seen and 195 not in seen and 191 in seen            # no S2 on a damaged cone (RA 190 = des_1, 195 = gc_a); the others were read as usual
+
+
+def test_density_without_any_state_file_stops_before_reading_anything(tmp_path, monkeypatch):
+    """ADDENDUM 5e supplement 4 (evaluation session 00:05Z): d3 carries the C11 decision and its store has the per-chunk state files, so no state file at all is a wrong input, not something to pass quietly."""
+    args, out = _density_inputs(tmp_path, monkeypatch, state=None)
+    seen = []
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: seen.append(1) or float(len(ra)))
+    with pytest.raises(SystemExit, match="collection_state.json"):
+        F.cmd_density(args)
+    assert seen == [] and not (out / "density_regions.csv").exists()      # nothing was read or computed
+    _density_state(args)                                                    # the same folder with its state runs
+    assert F.cmd_density(args)["base_rows_5d"]["base_rows_checked"] == {"DR3": 12, "DR4": 12}
+
+
 # --- 3.2 ---------------------------------------------------------------------------------------------------------------------------------------------------------
 def _cstar_cones(rng, n_cones=12, per_cone=900, shape="flat_then_rise", names=None):
     """Isolated clean stars per cone whose C* scatter follows a chosen sigma(G); C* ~ N(0.02, sigma(G))."""
@@ -408,7 +666,7 @@ def test_the_rulings_of_2026_12_06T0839_are_written_into_the_readings():
 
 
 def test_every_open_reading_is_listed_for_the_evaluation_session():
-    assert set(F.READINGS) == {f"R{i}" for i in range(1, 15)}
+    assert set(F.READINGS) == {f"R{i}" for i in range(1, 16)}  # R15 (ADDENDUM 5c supplement 7: the D4 input) was added by the evaluation session on 2026-12-06 21:22Z
     doc = (Path(F.__file__).read_text(encoding="utf-8"))
     for key in F.READINGS:
         assert f"[reading {key}]" in doc, key
@@ -471,6 +729,78 @@ def test_sigma_command_selects_a_shape_on_a_and_judges_it_on_b(tmp_path):
     assert r["cv"]["chosen"] in F.SHAPES and len(r["cones_A"]["used"]) == 12 and len(r["cones_B"]["used"]) == 6
     assert "predict" not in json.dumps(F._strip(r), default=str) and set(r["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"}
     assert r["dr3_reference"]["n_stars"] > 0 and 0.0 <= r["dr3_reference"]["share_3sigma"] <= 1.0
+
+
+# --- ADDENDUM 5e supplement 3: N4 (ii), the pair members the 5 arcsec isolation keeps out of the 3.2 sample (report only) ---------------------------------------------------
+def _pair_frame():
+    """Ten isolated clean stars 10 arcsec apart (the sample) and four pairs, all on dec 0 so that the offsets are plain arcseconds:
+    P/Q   50 mas, both clean, P has the smaller id          -> dropping Q leaves P isolated and clean: +1
+    R/S   80 mas, both fine for position, S fails RUWE; R has the LARGER id -> dropping R leaves S, which fails the cuts: +0 (dropping the smaller one would give +1)
+    V/W   60 mas, both clean, and U sits 3 arcsec from them -> dropping W leaves V with U inside 5 arcsec: +0, and U was never isolated
+    X/Y   70 mas, astrometry from an NSS solution           -> members, but they fail the other cuts: +0"""
+    rows = [(10.0 + k * 10.0 / 3600.0, 100 + k, 1.0, "") for k in range(10)]
+    def at(base, off_mas):
+        return base + off_mas / 1000.0 / 3600.0
+    rows += [(11.0, 500, 1.0, ""), (at(11.0, 50), 600, 1.0, ""),                    # P, Q
+             (12.0, 800, 1.0, ""), (at(12.0, 80), 700, 3.0, ""),                    # R (larger id), S (RUWE 3)
+             (13.0, 900, 1.0, ""), (at(13.0, 60), 950, 1.0, ""), (at(13.0, 3000), 960, 1.0, ""),   # V, W, U (3 arcsec away)
+             (14.0, 1000, 1.0, "nss_two_body_orbit"), (at(14.0, 70), 1100, 1.0, "nss_two_body_orbit")]  # X, Y
+    ra, sid, ruwe, org = map(list, zip(*rows))
+    return pd.DataFrame({"source_id": sid, "ra": ra, "dec": 0.0, "phot_g_mean_mag": 16.0, "ruwe": ruwe, "astrometry_origin": org, "cstar_udf_dr4arg": 0.1})
+
+
+def test_sigma_pair_members_counts_the_stars_the_pair_keeps_out_and_the_stars_a_duplicate_drop_would_give_back():
+    r = F.sigma_pair_members(_pair_frame())
+    assert r["n_pairs"] == 4 and r["n_members"] == 8 and r["reason"] is None and r["n_unusable_rows"] == 0
+    assert r["n_members_pass_other_cuts"] == 5      # P, Q, R, V, W; S fails RUWE, X and Y are NSS
+    assert r["n_sample"] == 10                      # the ten grid stars: every pair member and U are within 5 arcsec of another source
+    assert r["n_sample_without_larger_id"] == 11 and r["n_regained"] == 1     # only P comes back (see _pair_frame)
+    # the sample is the one function that defines it
+    assert r["n_sample"] == len(F.DG.scatter_sample([_pair_frame()]))
+    # no pair: nothing to count and nothing regained
+    lone = F.sigma_pair_members(_pair_frame().iloc[:10])
+    assert (lone["n_pairs"], lone["n_members"], lone["n_members_pass_other_cuts"], lone["n_regained"], lone["n_sample"]) == (0, 0, 0, 0, 10)
+    # a missing column is said, never guessed
+    bad = F.sigma_pair_members(_pair_frame().drop(columns=["ruwe"]))
+    assert bad["n_pairs"] is None and "ruwe" in bad["reason"]
+    summed = F.sigma_pair_summary(["c1", "c2", "c3"], [_pair_frame(), _pair_frame().iloc[:10], _pair_frame().drop(columns=["ruwe"])])
+    assert summed["n_cones"] == 2 and summed["n_pairs"] == 4 and summed["n_regained"] == 1 and summed["n_sample"] == 20 and list(summed["cones_without_usable_table"]) == ["c3"]
+    assert [x["name"] for x in summed["by_cone"]] == ["c1", "c2"]
+
+
+def test_sigma_pair_members_finds_the_pairs_the_same_way_as_density_does(monkeypatch):
+    monkeypatch.setattr(F, "local_density_s2", lambda ra, dec, g: float(len(ra)))
+    df = _pair_frame()
+    d = F.duplicate_summary(df)
+    n = F.sigma_pair_members(df)
+    assert d["pairs"] == n["n_pairs"] and d["s2_without"] == len(df) - 4        # one source dropped per pair: the same larger-id rule as the S2 sensitivity of density
+
+
+def test_sigma_command_reports_the_pairs_of_each_split_and_leaves_the_decision_alone(tmp_path):
+    _d2_tree(tmp_path)
+    before = _sigma(tmp_path)
+    assert before["n4_pairs_in_3_2"]["report_only"] is True and before["n4_pairs_in_3_2"]["A"]["n_pairs"] == 0 and before["n4_pairs_in_3_2"]["B"]["n_members"] == 0
+    def make_pair(cone):                                    # the same row count: row 1 moves to 50 mas from row 0 (a larger source_id), so the pair is made and nothing is added
+        f = _base_file(tmp_path, cone, "dr4")
+        df = pd.read_csv(f)
+        df.loc[1, ["ra", "dec"]] = [df.loc[0, "ra"] + 0.05 / 3600.0, df.loc[0, "dec"]]
+        df.loc[[0, 1], "ruwe"] = 1.0
+        df.to_csv(f, index=False)
+    make_pair("a1")
+    r = _sigma(tmp_path)["n4_pairs_in_3_2"]
+    assert (r["A"]["n_cones"], r["A"]["n_pairs"], r["A"]["n_members"], r["A"]["n_members_pass_other_cuts"], r["A"]["n_regained"]) == (12, 1, 2, 2, 1)
+    assert r["B"]["n_pairs"] == 0 and r["B"]["n_regained"] == 0
+    assert r["primary_figure"] == "n_regained" and r["auxiliary_figures"] == ["n_members_pass_other_cuts"]      # evaluation session 00:05Z: (b) is the figure of the pre-registered sentence
+    assert r["A_plus_B"]["n_regained"] == 1 and r["A_plus_B"]["n_members_pass_other_cuts"] == 2 and r["A_plus_B"]["n_pairs"] == 1 and "sigma" in r["note"]
+    make_pair("b3")                                         # a pair in a B cone too: the totals are the sum of the two splits, and B has its own row
+    r = _sigma(tmp_path)["n4_pairs_in_3_2"]
+    assert (r["B"]["n_pairs"], r["B"]["n_regained"], r["B"]["n_members_pass_other_cuts"]) == (1, 1, 2) and [x["name"] for x in r["B"]["by_cone"] if x["n_pairs"]] == ["b3"]
+    assert (r["A_plus_B"]["n_pairs"], r["A_plus_B"]["n_regained"], r["A_plus_B"]["n_members_pass_other_cuts"]) == (2, 2, 4)
+    assert r["A_plus_B"]["n_sample"] == r["A"]["n_sample"] + r["B"]["n_sample"]
+    assert [x["name"] for x in r["A"]["by_cone"] if x["n_pairs"]] == ["a1"]
+    frames, _ = F.DG.read_scatter_sample(tmp_path, [f"a{i}" for i in range(12)])
+    assert r["A"]["n_sample"] == sum(len(F.DG.scatter_sample([x])) for x in frames)
+    assert "predict" not in json.dumps(F._strip(_sigma(tmp_path)), default=str)
 
 
 def test_sigma_command_lists_a_cone_without_the_probe_file_and_never_drops_it_silently(tmp_path):
@@ -826,7 +1156,33 @@ def _d1_frames(n=2400, seed=31, scale4=1.0):
     return d4, frame(1.0)
 
 
-def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
+def _d4_tar(tmp_path, monkeypatch, frame, state_rows="auto", name="d4.tar.gz", members=("table", "state"), pin=True, table_bytes=None):
+    """A stored-run style ``d4.tar.gz`` (members as in the real one: ``./gaia_dr4_crf4.csv.gz``, ``./collection_state.json``); its SHA-256 becomes the pinned one unless ``pin`` is False."""
+    import gzip
+    import io
+    import tarfile
+
+    path = tmp_path / name
+    data = {"table": ("./gaia_dr4_crf4.csv.gz", table_bytes if table_bytes is not None else gzip.compress(frame.to_csv(index=False).encode())),
+            "state": ("./collection_state.json", json.dumps({} if state_rows == "absent" else {"rows": len(frame) if state_rows == "auto" else state_rows}).encode())}
+    with tarfile.open(path, "w:gz") as t:
+        for key in members:
+            member, blob = data[key]
+            info = tarfile.TarInfo(member)
+            info.size = len(blob)
+            t.addfile(info, io.BytesIO(blob))
+    if pin:
+        monkeypatch.setattr(F, "D4_FINAL_TARBALL_SHA256", F.sha256_file(path))
+    return path
+
+
+def _crf_via_tarball(tmp_path, monkeypatch):
+    """``cmd_crf`` on the D4 table the test wrote to ``d4.csv.gz``, put into a pinned stored-run style tarball (ADDENDUM 5c supplement 7)."""
+    tar = _d4_tar(tmp_path, monkeypatch, pd.read_csv(tmp_path / "d4.csv.gz"))
+    return F.cmd_crf(type("A", (), {"d4_tarball": tar, "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+
+
+def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path, monkeypatch):
     d1, d1_dr3 = _d1_frames()
     d1.to_csv(tmp_path / "d1.csv.gz", index=False)
     d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
@@ -835,7 +1191,7 @@ def test_crf_command_gives_a_value_for_d4_and_d1_and_the_c8_table(tmp_path):
     err = rng.uniform(0.05, 0.4, n)
     pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
                   "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
-    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    r = _crf_via_tarball(tmp_path, monkeypatch)
     assert r["d4"]["crf_error_scale"]["value"] == 1.2 and r["d1_train_qso"]["crf_error_scale"]["value"] is not None
     assert r["d1_train_qso"]["split_info"]["n_train"] > 1000 and r["c8"]["n_matched_both"] == r["d1_train_qso"]["split_info"]["n_train"]
     assert "table" in r["c8"] and {"f4", "retention"} <= set(r["c8"]["table"].columns) and r["c8"]["n_dr3_star_triggers"] > 0
@@ -868,7 +1224,7 @@ def test_one_sided_triggers_count_the_objects_matched_in_one_release_only_by_cla
     assert o["dr3_only"] == {"star_n": 30, "star_triggers": 30, "zero_motion_n": 60, "zero_motion_triggers": 6}
 
 
-def test_crf_command_reports_the_one_sided_objects_separately(tmp_path):
+def test_crf_command_reports_the_one_sided_objects_separately(tmp_path, monkeypatch):
     d1, d1_dr3 = _d1_frames()
     d1_dr3 = d1_dr3.drop(index=range(0, 40))  # these 40 are matched in DR4 only
     d1 = d1.drop(index=range(40, 100))  # these 60 are matched in DR3 only (the frozen train split takes about 60 % of each)
@@ -879,17 +1235,296 @@ def test_crf_command_reports_the_one_sided_objects_separately(tmp_path):
     err = rng.uniform(0.05, 0.4, n)
     pd.DataFrame({"pmra": rng.normal(0, 1, n) * err * 1.2, "pmra_error": err, "pmdec": rng.normal(0, 1, n) * err * 1.2, "pmdec_error": err,
                   "parallax": -0.03 + rng.normal(0, 1, n) * err, "parallax_error": err, "tentative_parallax_bias": -0.03, "phot_g_mean_mag": rng.uniform(15, 20.9, n)}).to_csv(tmp_path / "d4.csv.gz", index=False)
-    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    r = _crf_via_tarball(tmp_path, monkeypatch)
     c8 = r["c8"]
     assert 10 < c8["n_matched_dr4_only"] <= 40 and 10 < c8["n_matched_dr3_only"] <= 60
     assert c8["one_sided"]["n_dr4_only"] == c8["n_matched_dr4_only"] and c8["one_sided"]["n_dr3_only"] == c8["n_matched_dr3_only"]
     assert len(c8["one_sided"]["dr4_only_by_candidate"]) == len(c8["table"])
 
 
-def test_crf_command_stops_at_the_value_when_d4_is_too_small(tmp_path):
+def test_crf_command_stops_at_the_value_when_d4_is_too_small(tmp_path, monkeypatch):
     d1, d1_dr3 = _d1_frames(n=400)
     d1.to_csv(tmp_path / "d1.csv.gz", index=False)
     d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
     d1.head(100).to_csv(tmp_path / "d4.csv.gz", index=False)  # 100 objects: no value
-    r = F.cmd_crf(type("A", (), {"d4": tmp_path / "d4.csv.gz", "d1": tmp_path / "d1.csv.gz", "d1_dr3": tmp_path / "d1_dr3.csv.gz"})())
+    r = _crf_via_tarball(tmp_path, monkeypatch)
     assert r["d4"]["crf_error_scale"]["value"] is None and "no single" in r["c8"]["note"] and "table" not in r["c8"]
+
+
+# ---- ADDENDUM 5c supplement 7: D4 = the final run's stored tarball, SHA-256 pinned ---------------------------------------------------------------------------------------
+
+
+def test_a_d4_tarball_with_another_sha256_stops_before_anything_is_read(tmp_path, monkeypatch):
+    final = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(5)}), name="final.tar.gz")  # pins this one
+    earlier = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(3)}), name="earlier.tar.gz", pin=False, table_bytes=b"not a gzip at all")  # a table that cannot even be parsed
+    with pytest.raises(SystemExit) as e:
+        F.read_final_d4(earlier)
+    msg = str(e.value)
+    assert F.sha256_file(earlier) in msg and F.D4_FINAL_TARBALL_SHA256 in msg and "not used" in msg and "nothing is read" in msg  # the hash message, not a parse error of the garbage member
+    d4, info = F.read_final_d4(final)
+    assert len(d4) == 5 and info["sha256_matches"] is True and info["tarball_sha256"] == info["expected_sha256"] == F.D4_FINAL_TARBALL_SHA256
+    assert info["rows_in_table"] == info["rows_in_state"] == 5 and info["run"] == F.D4_FINAL_RUN
+
+
+def test_the_pinned_d4_run_and_hash_are_the_final_run_and_the_prereg_says_the_same():
+    assert F.D4_FINAL_RUN == 47702620476 and F.D4_FINAL_TARBALL_SHA256 == "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff"
+    text = (F.HERE / "PREREG_DR4_CRITERIA_2026-12-06.md").read_text()
+    assert F.D4_FINAL_TARBALL_SHA256 in text and str(F.D4_FINAL_RUN) in text  # code and the pre-registration cannot drift apart silently
+
+
+def test_a_d4_table_with_another_row_count_than_its_own_state_stops(tmp_path, monkeypatch):
+    tar = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(7)}), state_rows=9)
+    with pytest.raises(SystemExit) as e:
+        F.read_final_d4(tar)
+    assert "7 data rows" in str(e.value) and "9" in str(e.value) and "no value is computed" in str(e.value)
+    for name, rows in (("null_rows.tar.gz", None), ("no_rows_key.tar.gz", "absent")):
+        tar = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(7)}), state_rows=rows, name=name)
+        with pytest.raises(SystemExit):
+            F.read_final_d4(tar)  # a state without a row count (null or no key) is no basis for the check
+
+
+def test_a_d4_tarball_without_the_table_or_the_state_member_stops(tmp_path, monkeypatch):
+    for members in (("state",), ("table",)):
+        tar = _d4_tar(tmp_path, monkeypatch, pd.DataFrame({"x": range(4)}), members=members, name="m_" + "_".join(members) + ".tar.gz")
+        with pytest.raises(SystemExit) as e:
+            F.read_final_d4(tar)
+        assert "lacks" in str(e.value) and "nothing is read" in str(e.value)
+
+
+def test_the_crf_command_line_takes_the_tarball_records_its_sha256_and_refuses_the_old_d4_option(tmp_path, monkeypatch):
+    d1, d1_dr3 = _d1_frames(n=400)
+    d1.to_csv(tmp_path / "d1.csv.gz", index=False)
+    d1_dr3.to_csv(tmp_path / "d1_dr3.csv.gz", index=False)
+    tar = _d4_tar(tmp_path, monkeypatch, d1.head(100))  # 100 objects: no value, the command still runs to the end
+    out = tmp_path / "out"
+    base = ["fix_dr4_values.py", "crf", "--d1", str(tmp_path / "d1.csv.gz"), "--d1-dr3", str(tmp_path / "d1_dr3.csv.gz"), "--out", str(out)]
+    monkeypatch.setattr(sys, "argv", [*base, "--d4-tarball", str(tar)])
+    assert F.main() == 0
+    got = json.loads((out / "crf.json").read_text())
+    assert got["d4_input"]["sha256_matches"] is True and got["d4_input"]["tarball_sha256"] == F.D4_FINAL_TARBALL_SHA256 and got["d4_input"]["rows_in_table"] == 100
+    inputs = {Path(x["path"]).name: x["sha256"] for x in json.loads((out / "run_info.json").read_text())["inputs"]}
+    assert inputs["d4.tar.gz"] == F.D4_FINAL_TARBALL_SHA256  # the input hash of the record is the pinned one
+    for old in ("--d4", "--d4-tar"):  # the old option (a CSV) and an abbreviation of the new one fail loudly (argparse: exit code 2), nothing is read
+        monkeypatch.setattr(sys, "argv", [*base, old, str(tar)])
+        with pytest.raises(SystemExit) as e:
+            F.main()
+        assert e.value.code == 2
+
+
+# --- ADDENDUM 5f (a): the D2-B validation of sigma_C* by |b| layer, and the adoption rule without the densest layer (report only) ----------------------------------------------------
+def _layer_stars(rng, offsets):
+    """Four B 'cones' (two per layer) of isolated stars: layer |b|=5 carries ``offsets[0]`` in C*, layer |b|=45 ``offsets[1]``."""
+    cones = _cstar_cones(rng, 4, per_cone=1500, names=["b0", "b1", "b2", "b3"])
+    cones["b0"]["cstar"] += offsets[0]
+    cones["b1"]["cstar"] += offsets[0]
+    cones["b2"]["cstar"] += offsets[1]
+    cones["b3"]["cstar"] += offsets[1]
+    return cones, {"b0": "bm05", "b1": "bp05", "b2": "bm45", "b3": "bp45"}
+
+
+def test_the_stratum_label_gives_the_absolute_latitude():
+    assert (F.abs_b_of_stratum("bm05"), F.abs_b_of_stratum("bp45"), F.abs_b_of_stratum("bp11")) == (5, 45, 11)
+    assert F.abs_b_of_stratum("s") is None and F.abs_b_of_stratum("") is None and F.abs_b_of_stratum("bx05") is None
+
+
+def test_share_within_is_the_brute_force_share_of_its_own_bins():
+    rng = np.random.default_rng(5)
+    stars = pd.concat(_cstar_cones(rng, 3).values(), ignore_index=True)
+    fit = F.fit_shape(F.DG.scatter_bins(stars), "F2")
+    got = F.share_within(stars, fit["predict"])
+    bins = F.DG.scatter_bins(stars)
+    edges = np.asarray(F.DG.SCATTER_BIN_EDGES)
+    idx = np.digitize(stars["G"].to_numpy(float), edges) - 1
+    hits1, hits3, n = 0, 0, 0
+    for g, c, i in zip(stars["G"], stars["cstar"], idx):
+        if 0 <= i < len(edges) - 1 and bool(bins.loc[i, "counted"]):
+            s, d = float(fit["predict"](np.array([g]))[0]), abs(c - bins.loc[i, "cstar_median"])
+            n, hits1, hits3 = n + 1, hits1 + (d < s), hits3 + (d < 3 * s)
+    assert got["n"] == n and got["share_1sigma"] == pytest.approx(hits1 / n) and got["share_3sigma"] == pytest.approx(hits3 / n)
+    assert F.share_within(stars.iloc[0:0], fit["predict"])["n"] == 0
+
+
+def test_b_layer_residuals_pool_to_the_adoption_shares_and_show_the_offset_of_a_layer():
+    rng = np.random.default_rng(8)
+    cones, strata = _layer_stars(rng, offsets=(0.0, 0.0))
+    stars = pd.concat(cones.values(), ignore_index=True)
+    bins = F.DG.scatter_bins(stars)
+    fit = F.fit_shape(bins, "F2")
+    layer_of = {n: f"|b|={F.abs_b_of_stratum(s)}" for n, s in strata.items()}
+    lay = F.b_layer_residuals(cones, layer_of, bins, fit["predict"])
+    assert set(lay) == {"|b|=5", "|b|=45"} and lay["|b|=5"]["n_cones"] == 2
+    whole = F.share_within(stars, fit["predict"])
+    assert sum(v["n_stars"] for v in lay.values()) == whole["n"]                       # the layers are a partition of the adoption's stars
+    for k in ("share_1sigma", "share_3sigma"):
+        assert sum(v["n_stars"] * v[k] for v in lay.values()) / whole["n"] == pytest.approx(whole[k])
+    assert abs(lay["|b|=5"]["median_z"]) < 0.15 and 0.8 < lay["|b|=5"]["halfwidth_z"] < 1.2
+    shifted, _ = _layer_stars(np.random.default_rng(8), offsets=(0.0, 0.0))
+    shifted["b0"]["cstar"] += 0.02
+    shifted["b1"]["cstar"] += 0.02                                                      # one layer sits 0.02 above the B-wide medians (many sigma at the bright end)
+    all_shifted = pd.concat(shifted.values(), ignore_index=True)
+    lay2 = F.b_layer_residuals(shifted, layer_of, F.DG.scatter_bins(all_shifted), fit["predict"])
+    assert lay2["|b|=5"]["median_z"] > 0.5 > -lay2["|b|=45"]["median_z"] + 0.0 or lay2["|b|=5"]["median_z"] > lay2["|b|=45"]["median_z"] + 0.5
+    assert lay2["|b|=5"]["share_3sigma"] < lay["|b|=5"]["share_3sigma"]
+
+
+def test_a_layer_without_stars_gives_nan_and_no_error():
+    stars = pd.concat(_cstar_cones(np.random.default_rng(2), 2).values(), ignore_index=True)
+    bins = F.DG.scatter_bins(stars)
+    fit = F.fit_shape(bins, "F2")
+    lay = F.b_layer_residuals({"x": stars.iloc[0:0]}, {"x": "|b|=5"}, bins, fit["predict"])
+    assert lay["|b|=5"]["n_stars"] == 0 and np.isnan(lay["|b|=5"]["median_z"]) and np.isnan(lay["|b|=5"]["share_3sigma"])
+
+
+def _sigma_with_strata(tmp_path, monkeypatch, rows):
+    """The D2 test tree with the B cones b0..b5 in the strata bm05 bp05 bm11 bp11 bm25 bp45; ``rows`` = the DR4 base rows the state records (a count) per B cone."""
+    split = _d2_tree(tmp_path)
+    strata = {"b0": "bm05", "b1": "bp05", "b2": "bm11", "b3": "bp11", "b4": "bm25", "b5": "bp45"}
+    split["stratum"] = [strata.get(n, "bm05") for n in split["name"]]
+    split.to_csv(tmp_path / "split.csv", index=False)
+    monkeypatch.setattr(F, "_dr4_rows", lambda regions, name: rows.get(name))
+    return strata
+
+
+def test_sigma_command_reports_the_b_layers_and_the_adoption_without_the_densest_one(tmp_path, monkeypatch):
+    rows = {"b0": 900, "b1": 800, "b2": 100, "b3": 100, "b4": 100, "b5": 100}
+    _sigma_with_strata(tmp_path, monkeypatch, rows)
+    r = _sigma(tmp_path)
+    lay = r["b_by_layer_5f"]
+    assert lay["report_only"] is True and set(lay["layers"]) == {"|b|=5", "|b|=11", "|b|=25", "|b|=45"} and lay["densest_layer"] == "|b|=5"
+    assert lay["dr4_base_rows_by_layer"]["|b|=5"] == 1700 and lay["dr4_base_rows_by_layer"]["|b|=11"] == 200
+    assert lay["layers"]["|b|=5"]["n_cones"] == 2 and lay["strata"]["bm05"]["n_cones"] == 1 and set(lay["strata"]) == {"bm05", "bp05", "bm11", "bp11", "bm25", "bp45"}
+    assert sum(v["n_stars"] for v in lay["layers"].values()) == r["adoption"]["n_stars"]            # a partition of the stars the adoption uses
+    wo = lay["without_densest_layer"]
+    assert wo["removed_layer"] == "|b|=5" and wo["n_cones"] == 4 and set(wo["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"} and wo["dr3_reference"]["n_stars"] > 0
+    assert wo["adoption"]["n_stars"] < r["adoption"]["n_stars"] and lay["cones_without_row_count"] == [] and lay["cones_unknown_layer"] == []
+    assert set(r["adoption"]) >= {"a_ok", "b_ok", "adopted", "reason"} and "predict" not in json.dumps(F._strip(r), default=str)
+
+
+def test_the_densest_layer_comes_from_the_state_counts_and_a_cone_without_a_count_is_listed(tmp_path, monkeypatch):
+    rows = {"b0": 10, "b1": 10, "b2": 10, "b3": 10, "b4": 5000, "b5": None}
+    _sigma_with_strata(tmp_path, monkeypatch, rows)
+    lay = _sigma(tmp_path)["b_by_layer_5f"]
+    assert lay["densest_layer"] == "|b|=25" and lay["cones_without_row_count"] == ["b5"] and lay["without_densest_layer"]["n_cones"] == 5
+
+
+def test_a_stratum_label_that_is_not_a_latitude_layer_is_listed_and_never_the_densest(tmp_path, monkeypatch):
+    rows = {n: 100 for n in ("b0", "b1", "b2", "b3", "b4", "b5")}
+    _sigma_with_strata(tmp_path, monkeypatch, rows)
+    split = pd.read_csv(tmp_path / "split.csv")
+    split.loc[split["name"] == "b5", "stratum"] = "weird"
+    split.to_csv(tmp_path / "split.csv", index=False)
+    rows["b5"] = 10**6
+    lay = _sigma(tmp_path)["b_by_layer_5f"]
+    assert lay["cones_unknown_layer"] == ["b5"] and lay["densest_layer"] != "unknown" and "unknown" in lay["layers"]
+
+
+# --- ADDENDUM 5f (b): the DR4 base rows per value of astrometry_origin, per region (D3) and per cone (D2) -----------------------------------------------------------------------------
+def test_origin_counts_keep_the_values_as_written_and_count_every_row_once():
+    df = pd.DataFrame({"astrometry_origin": ["gaia_dr4 ", "gaia_dr4", "nss_two_body_orbit", None, "", "  ", "cf_x"]})
+    r = F.origin_counts(df)
+    assert r == {"n_rows": 7, "column_present": True, "counts": {"<missing>": 3, "cf_x": 1, "gaia_dr4": 2, "nss_two_body_orbit": 1}}
+    assert sum(r["counts"].values()) == r["n_rows"]
+    assert F.origin_counts(pd.DataFrame({"x": [1, 2]})) == {"n_rows": 2, "column_present": False, "counts": {}}
+    assert F.origin_counts(df.iloc[0:0]) == {"n_rows": 0, "column_present": True, "counts": {}}
+
+
+def test_origin_table_has_a_line_per_cone_and_value_and_says_when_there_is_no_column_or_no_row():
+    per = {"a": F.origin_counts(pd.DataFrame({"astrometry_origin": ["x", "x", "y"]})), "b": F.origin_counts(pd.DataFrame({"z": [1]})), "c": F.origin_counts(pd.DataFrame({"astrometry_origin": []}))}
+    t = F.origin_table(per, {"a": {"split": "A"}, "b": {"split": "B"}, "c": {"split": "B"}})
+    assert list(t["name"]) == ["a", "a", "b", "c"] and list(t["value"]) == ["x", "y", "<no column>", "<no rows>"] and list(t["n"]) == [2, 1, 1, 0] and list(t["split"]) == ["A", "A", "B", "B"]
+    tot = F.origin_totals(per)
+    assert tot == {"n_cones": 3, "n_rows": 4, "counts": {"x": 2, "y": 1}, "n_cones_without_the_column": 1}
+
+
+def test_density_reports_the_origins_of_every_region_it_computed_and_leaves_the_decision_alone(tmp_path, monkeypatch):
+    args, out = _density_inputs(tmp_path, monkeypatch)
+    before = F.cmd_density(args)
+    f = args.d3 / "des_1" / "dr4" / "gaia_dr3_ra1.csv"
+    df = pd.read_csv(f)
+    df["astrometry_origin"] = ["gaia_dr4"] * (len(df) - 7) + ["nss_two_body_orbit"] * 4 + [None] * 3
+    df.to_csv(f, index=False)
+    r = F.cmd_density(args)
+    o = r["astrometry_origin_dr4"]
+    dirs = [d for d in args.d3.iterdir() if d.is_dir()]
+    n_regions = len(dirs)
+    assert o["report_only"] is True and o["n_cones"] == n_regions and o["n_cones_without_the_column"] == n_regions - 1
+    assert o["counts"] == {"<missing>": 3, "gaia_dr4": len(df) - 7, "nss_two_body_orbit": 4}
+    assert o["n_rows"] == sum(len(pd.read_csv(d / "dr4" / "gaia_dr3_ra1.csv")) for d in dirs)
+    t = pd.read_csv(out / "astrometry_origin_dr4_d3.csv")
+    assert set(t["name"]) == {d.name for d in dirs} and t.loc[t["name"] == "des_1", "n"].sum() == len(df)
+    assert json.dumps(F._strip(r["populations"]), sort_keys=True, default=str) == json.dumps(F._strip(before["populations"]), sort_keys=True, default=str)      # no population value moves (NaN compares by its text)
+
+
+def test_ruwe_reports_the_origins_of_every_cone_by_split_and_writes_the_table(tmp_path):
+    _d2_tree(tmp_path)
+    f = tmp_path / "a0" / "dr4" / "gaia_dr3_ra10.0_dec20.0.csv"
+    df = pd.read_csv(f)
+    df["astrometry_origin"] = ["nss_acceleration_astro"] * 5 + ["gaia_dr4"] * (len(df) - 5)
+    df.to_csv(f, index=False)
+    out = tmp_path / "out"
+    out.mkdir()
+    r = F.cmd_ruwe(type("A", (), {"d2": tmp_path, "split": tmp_path / "split.csv", "out": out})())
+    o = r["astrometry_origin_dr4"]
+    assert o["n_cones"] == 18 and o["counts"]["nss_acceleration_astro"] == 5 and o["counts"]["gaia_dr4"] == len(df) - 5 and o["counts"]["<missing>"] == 17 * len(df)
+    assert o["by_split"]["A"]["n_cones"] == 12 and o["by_split"]["B"]["n_cones"] == 6 and o["by_split"]["A"]["counts"]["nss_acceleration_astro"] == 5 and "nss_acceleration_astro" not in o["by_split"]["B"]["counts"]
+    t = pd.read_csv(out / "astrometry_origin_dr4_d2.csv")
+    assert {"name", "split", "stratum", "n_rows", "value", "n"} <= set(t.columns) and set(t.loc[t["name"] == "a0", "split"]) == {"A"}
+
+
+# --- ADDENDUM 5f (d): the composition of the D1 truth objects without a DR4 match -------------------------------------------------------------------------------------------------------
+def _d1_unmatched_dir(tmp_path, state_unmatched=None, sub="d1"):
+    rep = pd.DataFrame([
+        {"benchmark_id": "m1", "n_cand_15": 2, "n_within_2": 1, "sep_arcsec": 0.4},          # matched
+        {"benchmark_id": "u1", "n_cand_15": 0, "n_within_2": 0, "sep_arcsec": np.nan},       # nothing within 15 arcsec
+        {"benchmark_id": "u2", "n_cand_15": 0, "n_within_2": 0, "sep_arcsec": np.nan},
+        {"benchmark_id": "u3", "n_cand_15": 1, "n_within_2": 0, "sep_arcsec": 2.5},          # nearest 2-3
+        {"benchmark_id": "u4", "n_cand_15": 3, "n_within_2": 0, "sep_arcsec": 4.0},          # 3-5
+        {"benchmark_id": "u5", "n_cand_15": 1, "n_within_2": 0, "sep_arcsec": 3.0},          # exactly 3: the bin (2, 3]
+        {"benchmark_id": "u6", "n_cand_15": 1, "n_within_2": 0, "sep_arcsec": 9.0},          # 5-15
+        {"benchmark_id": "u7", "n_cand_15": 2, "n_within_2": 0, "sep_arcsec": 17.0}])        # moved beyond 15
+    un = pd.DataFrame({"benchmark_id": ["u1", "u2", "u3", "u4", "u5", "u6", "u7"], "truth_class": ["QSO", "STAR", "QSO", "GALAXY", "STAR", "QSO", "QSO"], "ra": 1.0, "dec": 2.0})
+    d = tmp_path / sub
+    d.mkdir()
+    rep.to_csv(d / "match_report.csv", index=False)
+    un.to_csv(d / "unmatched.csv", index=False)
+    (d / "collection_state.json").write_text(json.dumps({"candidates": 99, "matched": 1, "unmatched": 7 if state_unmatched is None else state_unmatched}), encoding="utf-8")
+    return d
+
+
+def test_d1_unmatched_counts_the_reasons_by_class_and_puts_every_object_in_one_reason(tmp_path):
+    d = _d1_unmatched_dir(tmp_path)
+    r = F.cmd_d1unmatched(type("A", (), {"d1_dir": d})())
+    assert r["n_unmatched"] == 7 and sum(r["by_reason"].values()) == 7 and r["inconsistent"] == [] and r["state"] == {"candidates": 99, "matched": 1, "unmatched": 7}
+    br = r["by_reason"]
+    assert br["no DR4 source within 15 arcsec"] == 2
+    key = "sources within 15 arcsec, none within 2 arcsec after the motion: nearest "
+    assert (br[key + "2-3 arcsec after the move"], br[key + "3-5 arcsec after the move"], br[key + "5-15 arcsec after the move"], br[key + "beyond 15 arcsec after the move"]) == (2, 1, 1, 1)
+    cell = {(x["reason"], x["truth_class"]): x["n"] for x in r["table"]}
+    assert cell[("no DR4 source within 15 arcsec", "QSO")] == 1 and cell[("no DR4 source within 15 arcsec", "STAR")] == 1 and sum(cell.values()) == 7
+
+
+def test_d1_unmatched_names_an_object_the_report_matches_or_does_not_list_and_stops_on_a_wrong_state(tmp_path):
+    d = _d1_unmatched_dir(tmp_path)
+    un = pd.read_csv(d / "unmatched.csv")
+    un = pd.concat([un, pd.DataFrame({"benchmark_id": ["m1", "ghost"], "truth_class": ["STAR", "STAR"], "ra": 1.0, "dec": 2.0})], ignore_index=True)
+    un.to_csv(d / "unmatched.csv", index=False)
+    (d / "collection_state.json").write_text(json.dumps({"candidates": 99, "matched": 1, "unmatched": 9}), encoding="utf-8")
+    r = F.cmd_d1unmatched(type("A", (), {"d1_dir": d})())
+    assert sorted(r["inconsistent"]) == ["ghost", "m1"] and r["n_unmatched"] == 9 and sum(r["by_reason"].values()) == 9
+    assert r["by_reason"]["inconsistent: the report has a match"] == 1 and r["by_reason"]["inconsistent: not in match_report.csv"] == 1
+    d2 = _d1_unmatched_dir(tmp_path, state_unmatched=1066, sub="d1_wrong_state")
+    with pytest.raises(SystemExit, match="state says"):
+        F.cmd_d1unmatched(type("A", (), {"d1_dir": d2})())
+    (d2 / "unmatched.csv").unlink()
+    with pytest.raises(SystemExit, match="unmatched.csv"):
+        F.cmd_d1unmatched(type("A", (), {"d1_dir": d2})())
+
+
+def test_d1_unmatched_command_line_writes_the_table_json_and_the_run_info_inputs(tmp_path, monkeypatch):
+    d = _d1_unmatched_dir(tmp_path)
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["fix_dr4_values.py", "d1unmatched", "--d1-dir", str(d), "--out", str(out)])
+    assert F.main() == 0
+    assert json.loads((out / "d1unmatched.json").read_text())["n_unmatched"] == 7 and (out / "d1_unmatched_by_reason.csv").is_file()
+    inputs = sorted(Path(x["path"]).name for x in json.loads((out / "run_info.json").read_text())["inputs"])
+    assert inputs == ["collection_state.json", "match_report.csv", "unmatched.csv"]

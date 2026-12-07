@@ -34,11 +34,6 @@ on:
       note:
         description: "free text for the commit message"
         default: ""
-  # TEMPORARY, review branch only (never on main, where this workflow is manual only): a workflow that is not on main cannot be dispatched, so the
-  # review session starts each part by pushing the trigger file.  The part of a push run is the default of PART below; only and note take their defaults.
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths: ["v2/benchmark/gaia_dr4/RUN_DR4_CRITERIA"]
 
 permissions:
   contents: read
@@ -58,7 +53,7 @@ env:
   FIRST_D1_RUN: "47603245082"
   LOCK_FIRST_D1_TARBALL_SHA256: 82bd443f43814a0d7e1a7d50eb4939da151fc723bea37cb5058add7c72aacd01
   LOCK_FIRST_D1_IDS_SHA256: 6bf67a3044ad8eeaf52b44662faf11c9a62720a31ddaea25df6d7e48c6a1ee0d
-  PART: ${{ github.event.inputs.part || 'd3' }}  # TEMPORARY (review branch only): the push run of this trigger commit is part d3
+  PART: ${{ github.event.inputs.part || 'd3' }}
 
 jobs:
   plan:

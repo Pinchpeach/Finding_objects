@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "commit": "7083980d1086cbc28ee964378b2a77729f7f14ec",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T09:15:46Z",
+  "finished_utc": "2026-12-07T09:16:11Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/gaia_dr4/regions_criteria_d3.csv",
+      "kind": "file",
+      "sha256": "29998f00459d9218039f3dcea8b1b6e1f173312b712d66bf0a64314afd4259da",
+      "size": 8851
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/gaia_dr4/criteria_d3_stored_dr3.csv",
+      "kind": "file",
+      "sha256": "3b081d7a23eae3df42c5cf9c7a528141f8f6e22968228c7babea76cc8cef4b5b",
+      "size": 6411
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/collection_state.json",
+      "kind": "file",
+      "sha256": "34e854412ffd883e43be92d69c35507f763d5340994bcbdc4a0fcaa5b9f82881",
+      "size": 12075
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-00.collection_state.json",
+      "kind": "file",
+      "sha256": "8e7502b473e1ebcf1ab56761c5a6b0069ca8f517cc2b96f22fae896876f19b81",
+      "size": 12082
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-01.collection_state.json",
+      "kind": "file",
+      "sha256": "9bb73744c89ecd53a5b8edeff835f169c13365a5491ac54ae464c73781fabf60",
+      "size": 12038
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-02.collection_state.json",
+      "kind": "file",
+      "sha256": "b5501f64c876b1a33f81beb95c6f7d9126726694689e6896c666c2e057df5daf",
+      "size": 12053
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-03.collection_state.json",
+      "kind": "file",
+      "sha256": "e7f1daf36fd3d11e589e14fca068688da304ccec54890981b95b9a18b42dfaf0",
+      "size": 12073
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-04.collection_state.json",
+      "kind": "file",
+      "sha256": "fba9f12d750a0535eee0b39bf15ada4be7681a1f809ff0983411e569d45a7b01",
+      "size": 12057
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-05.collection_state.json",
+      "kind": "file",
+      "sha256": "7f034a7a6b99bea7cc0ab5d99a52d6ae6e6e33f256b127418dc562cdc978a39a",
+      "size": 12054
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-06.collection_state.json",
+      "kind": "file",
+      "sha256": "72b30e79af373d2e191ad18390d2b14a240b1c03c291848383a16f748595660d",
+      "size": 12052
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-07.collection_state.json",
+      "kind": "file",
+      "sha256": "4c0d80f4bb4b73a09c257a70af90ba8cdf8fa425abc16da29f4069697820e35d",
+      "size": 12017
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-08.collection_state.json",
+      "kind": "file",
+      "sha256": "0797ed55303b810b89dd2379a880dd7ccae7cdf6be54cf5f1144e2fc78ac3b8c",
+      "size": 12060
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-09.collection_state.json",
+      "kind": "file",
+      "sha256": "34e854412ffd883e43be92d69c35507f763d5340994bcbdc4a0fcaa5b9f82881",
+      "size": 12075
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/fix_dr4_values.py",
+    "density",
+    "--d3",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/density"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DR4_CRITERIA 3.1 density reference; ADDENDUM 5e (+ supplements 1-3)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-00.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-01.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-02.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-03.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-04.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-05.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-06.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-07.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-08.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/d3-09.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d3_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "4ec5e7586786ebba954d7a1ad7eef2299050827757a3b62efce16fee2257f919",
+      "commit": "099b07a42785c7a47dd3a491b5585601b8aa36f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

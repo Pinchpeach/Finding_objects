@@ -1,0 +1,44 @@
+name: v2 Gaia DR4 origin-column counts (Q1 sky sample, Q2 omega Cen cone)
+
+# PREREG_DR4_CRITERIA_2026-12-06.md ADDENDUM 5f item 4 (c): two aggregate queries on gaiadr4.gaia_source that count the rows per (g_photometry_origin, colour_origin, astrometry_origin)
+# combination, once on a 0.1 % random sample of the sky (Q1) and once on the D3 cone gc_omegacen (Q2; the counts must add up to the 405,191 DR4 rows of its D3 collection).
+# COUNTS ONLY: no star value comes back, nothing is fitted or decided.  Asked asynchronously; a failed query is asked ONE more time in the same run, then it is reported as missing and nothing replaces it.
+# Manual only (workflow_dispatch), from the branch that holds this file.  The tables are printed in the job log between "=== q1_counts.csv ===" markers and kept as the artifact origin-counts
+# (never on validation-data: a few dozen rows per table are committed by hand from the log).  The job fails AFTER the files are kept when a query is missing.
+# Same concurrency group as v2_gaia_dr4_criteria.yml: the ESA archive allows 5 concurrent jobs per user and answers HTTP 429 on busy days, so the two workflows do not run together.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/code-review-7ox8zn]
+    paths: ["v2/benchmark/gaia_dr4/RUN_DR4_ORIGIN_COUNTS"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-gaia-dr4-criteria
+  cancel-in-progress: false
+
+env:
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    # worst case: 2 queries x 2 attempts x 1800 s budget + 30 s pauses = 2 h 2 min
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Q1 and Q2
+        run: |
+          python -u v2/benchmark/gaia_dr4/collect_dr4_origin_counts.py --out /tmp/origin_counts --tries 2 --wait 30 --budget 1800
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: origin-counts
+          path: /tmp/origin_counts
+          if-no-files-found: warn
