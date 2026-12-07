@@ -730,6 +730,10 @@ RUWE_BINARY = 1.4  # Lindegren et al. (2018); Belokurov et al. (2020)
 # independent D2 cones, G <= 18, sources with a RUWE): DR4 - DR3 = +1.11 pp, 95 % interval [-0.23, +2.76] pp, not inside +-1.0 pp; the pre-registered rule keeps the
 # threshold.  Note 10.1 % of the DR4 G <= 18 sources have no RUWE at all (environment-origin and NSS-origin solutions), against 1.2 % in DR3: the flag is not attached to them.
 RUWE_BINARY_BY_RELEASE = {"DR3": 1.4, "DR4": 1.158488}
+# DR4 (evaluation session 2026-12-07): an ``astrometry_origin`` in this tuple with no RUWE does not give a "good" parallax (``_good_parallax``).  Environment-origin solutions mostly carry no RUWE
+# (results_criteria_values_2026-12-07/README.md 12.6: 42.3 % of the DR3 RUWE > 1.4, G <= 18 sources become DR4 sources without a RUWE), so the RUWE test cannot see a companion there and S/N >= 5 alone
+# is not enough.  A test pins this copy to ``gaia_assumptions.parallax_needs_ruwe_origins``; DR3 rows have no such column and are not touched.
+RUWE_REQUIRED_ORIGINS_BY_RELEASE = {"DR3": (), "DR4": ("gaia_source_environment",)}
 
 
 def ruwe_binary_for(row):
@@ -738,6 +742,14 @@ def ruwe_binary_for(row):
     if rel not in RUWE_BINARY_BY_RELEASE:
         raise LookupError(f"no RUWE threshold for Gaia {rel}")
     return RUWE_BINARY_BY_RELEASE[rel]
+
+
+def ruwe_required_here(row):
+    """True where this row's Gaia astrometry comes from an origin whose parallax needs a RUWE to count as good (DR4 environment origin; the table above) -- the row's release is
+    read like ``ruwe_binary_for`` does, and no ``astrometry_origin`` column means False."""
+    rel = str(_text(row, "gaia_dr3__gaia_release", "gaia_release") or "DR3").strip().upper()
+    origin = _text(row, "gaia_dr3__astrometry_origin", "astrometry_origin")
+    return origin is not None and origin.lower() in RUWE_REQUIRED_ORIGINS_BY_RELEASE.get(rel, ())  # ``_text`` strips and returns None for an empty or null value
 
 
 def star_tags(row):
@@ -1035,6 +1047,8 @@ def _good_parallax(row):
     p = _parallax(row)
     ruwe = _num(row, "gaia_dr3__ruwe", "ruwe")
     if p is None or (ruwe is not None and ruwe >= ruwe_binary_for(row)):
+        return None
+    if ruwe is None and ruwe_required_here(row):
         return None
     return p[0]
 

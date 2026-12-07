@@ -406,7 +406,7 @@ def _decisive_motion(items):
 
 
 UNRELIABLE_ASTROMETRY_COLUMN = "gaia_dr3__unreliable_astrometry"
-_NOT_UNRELIABLE = frozenset({"false", "f", "0", "0.0"})
+_NOT_UNRELIABLE = GA.NOT_UNRELIABLE  # one copy with Stage 4's AST-GAL gate (gaia_assumptions.astrometry_flag_is_false)
 
 
 def decisive_gate(df: pd.DataFrame) -> np.ndarray:

@@ -62,16 +62,41 @@ C* (cstar_*)              Riello+2021 A&A 649 A3 Eq. 6 / Table 2 and Eq. 18     
                                                                                  36 cones) passed the adoption rule (rms 0.238), but the 5-sigma
                                                                                  point-likeness test then flags 1.67 times (G 15-16.5: 3.4 times)
                                                                                  as many DR4 as DR3 sources (door (i), ratio outside [0.5, 2] in 12
-                                                                                 of 18 bins).  ``has_cstar`` stays False and ``cstar_scatter_coeffs``
-                                                                                 None until that threshold is reviewed: a HOLD decided by the
-                                                                                 evaluation session, not a result of the pre-registered rule
+                                                                                 of 18 bins).  ADDENDUM 5i (values 2026-12-07, results_criteria_values_
+                                                                                 2026-12-07/README.md section 12) then compared five candidate
+                                                                                 thresholds: T2 (k(G) from a per-0.5-mag quantile of the DR3 flag rate) is
+                                                                                 the only one that met the qualification; T3 (the larger of two
+                                                                                 sigmas) missed it by one object (combined QSO share 0.2320 against
+                                                                                 the allowed 0.2317, a boundary the evaluation session did not move);
+                                                                                 the GALAXY-share selection criterion could not tell the candidates
+                                                                                 apart on this truth sample (DR3 99.8 %).  ``has_cstar`` stays False and
+                                                                                 ``cstar_scatter_coeffs`` None until the checks the evaluation session
+                                                                                 listed (test-split qualification, noise of k(G), the red end BP-RP >= 3,
+                                                                                 the archive UDF contrast) are finished: a HOLD decided by the evaluation
+                                                                                 session, not a result of the pre-registered rule
 decisive_motion_gate      not applied: a Gaia proper motion or parallax at    applied (``decisive_motion_requires_reliable_astrometry``):
 (Stage 5)                 >= 10 sigma decides a STAR by itself                   the decisive-motion rule fires only where ``unreliable_astrometry``
                                                                                  is False (null does not pass).  Candidate 0 of PREREG 3.4 / ADDENDUM
                                                                                  3b, chosen on D1 train: false decisive triggers on 3,232 true
                                                                                  galaxies and quasars 10 (0.309 %) against 8 (0.248 %) for DR3,
                                                                                  true-star triggers kept 1.042 times the DR3 number
+AST-GAL evidence gate     not applied: AST-GAL-001 (parallax S/N) and -002      the same flag (``ast_gal_requires_reliable_astrometry``, evaluation
+(Stage 4)                 (proper-motion S/N) give STAR evidence from any       session 2026-12-07): both rules give no evidence where
+                          row with the measurement                              ``unreliable_astrometry`` is not False (True and null).  A table without
+                                                                                 the column passes, as in Stage 5.  Candidate 0 was chosen on decisive
+                                                                                 triggers only: this extension is UNTESTED as a change of the
+                                                                                 classification (the share of true stars that lose the evidence is a
+                                                                                 report-only item of ADDENDUM 5g supplement 2); AST-EXT-001/002 are not gated
+good-parallax origin      not applied: ``subclass._good_parallax`` needs        an environment-origin solution (``astrometry_origin`` =
+rule (subclass)           S/N >= 5 and RUWE < 1.4 where a RUWE exists           ``gaia_source_environment``) without a RUWE has no good parallax
+                                                                                 (``parallax_needs_ruwe_origins``): the RUWE test cannot see a companion
+                                                                                 there.  42.3 % of the DR3 RUWE > 1.4, G <= 18 sources are such sources in
+                                                                                 DR4.  NSS and crowded-field origins are not named (the NSS tag covers
+                                                                                 the first); effect on the classification not measured
 ========================  =====================================================  ==========================================================
+
+``validation_failed`` (DR4: ``ruwe_binary``) lists constants whose independent validation was run and failed its pre-registered rule, the number kept as the rule says;
+``unvalidated`` lists constants never validated on the release.  A constant is in at most one of the two.
 
 What a missing C* does (DR4 while ``has_cstar`` is False, and any row whose UDF value is missing), written down because several rules read it:
 * Stage 4 ``cstar_sigma`` is None, so no ``cstar_sigma`` tag; Stage 5 ``_point_like`` then keeps "not measured: keep the old behaviour" (point-like),
@@ -86,6 +111,15 @@ What a missing C* does (DR4 while ``has_cstar`` is False, and any row whose UDF 
 from dataclasses import dataclass
 
 import numpy as np
+
+# The strings (lower case, stripped) that read as "``unreliable_astrometry`` is False".  Anything else -- true, null, NaN, text -- does not pass.  One copy for Stage 4
+# (AST-GAL evidence) and Stage 5 (decisive-motion rule) so the two readings cannot drift apart.
+NOT_UNRELIABLE = frozenset({"false", "f", "0", "0.0"})
+
+
+def astrometry_flag_is_false(value) -> bool:
+    """One ``unreliable_astrometry`` value: True only where it reads as False (None, NaN, <NA>, true and anything else: False)."""
+    return str(value).strip().lower() in NOT_UNRELIABLE
 
 
 @dataclass(frozen=True)
@@ -111,6 +145,16 @@ class GaiaAssumptions:
     dsc_prior: tuple = (("STAR", 0.988728 + 0.009887 + 0.000198), ("GALAXY", 0.000198), ("QSO", 0.000989))
     # DR4 (2026-12-07, PREREG 3.4 candidate 0): Stage 5's decisive-motion rule needs the row's ``unreliable_astrometry`` flag to be False.  DR3 has no such column: False, nothing changes.
     decisive_motion_requires_reliable_astrometry: bool = False
+    # DR4 (2026-12-07, evaluation session): the same flag also takes the Gaia astrometric STAR evidence (Stage 4 AST-GAL-001 parallax S/N, AST-GAL-002 proper-motion S/N) away where
+    # ``unreliable_astrometry`` is not False.  Separate from the field above because candidate 0 was chosen on decisive triggers only; this extension was not measured (PREREG ADDENDUM 5g
+    # supplement 2 reports its cost afterwards).  DR3 has no such flag: False, nothing changes.
+    ast_gal_requires_reliable_astrometry: bool = False
+    # DR4: ``astrometry_origin`` values whose parallax is not called good (Classifier.subclass._good_parallax) while the row has no RUWE: the RUWE flag cannot see such a solution, so
+    # S/N >= 5 alone is not enough.  The names are the DR4 data model's own (gaia_source.astrometry_origin).  DR3 has no such column: empty.
+    parallax_needs_ruwe_origins: tuple = ()
+    # names of the constants above whose independent validation on this release was run and FAILED its pre-registered rule (the number is kept, as the rule says); distinct from
+    # ``unvalidated`` (carried over, never validated)
+    validation_failed: tuple = ()
 
     def parallax_shift(self, bias=None):
         """The shift (mas) ADDED to a parallax to correct its zero point.
@@ -173,6 +217,9 @@ ASSUMPTIONS = {
         cstar_scatter_coeffs=None,
         dsc_prior=(("STAR", 0.998813), ("GALAXY", 0.000198), ("QSO", 0.000989)),  # Table 16.11 (documentation 2026-12-03)
         decisive_motion_requires_reliable_astrometry=True,
+        ast_gal_requires_reliable_astrometry=True,
+        parallax_needs_ruwe_origins=("gaia_source_environment",),
+        validation_failed=("ruwe_binary",),  # PREREG_DR4_CRITERIA 3.3: DR4 - DR3 = +1.11 pp on the 72 independent D2 cones, not inside +-1.0 pp; kept as the rule says
         # parallax_offset_mas (+0.046 for null-bias rows: C1 on D4 passed, 2026-12-07), crf_error_scale (1.10, measured) and density_reference_deg2 (5,300, measured) are no longer carried-over numbers
         unvalidated=("ext_max_parallax_error_mas",),
     ),
