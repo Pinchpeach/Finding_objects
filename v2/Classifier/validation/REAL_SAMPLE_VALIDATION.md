@@ -13,7 +13,7 @@ Transient event rows are associated in a separate entity layer from persistent h
 | RR Lyr | variability | RR_LYRAE | RR_LYRAE | GAIA_DR3_VARIABLE_CANDIDATE | 3.591 |
 | delta Cep | variability | CEPHEID | CEPHEID | GAIA_DR3_VARIABLE_CANDIDATE | 0.239 |
 | Mira | physical | AGB | AGB | SUH2021_AGB_CATALOG_MATCH | 1.885 |
-| PSR B0531+21 | compact | PULSAR | PULSAR | ATNF_CATALOG_MATCH | 0.367 |
+| PSR B0531+21 | compact | PULSAR | PULSAR | ATNF_CATALOG_MATCH | 0.197 |
 | M 57 | phenomenon | PN | PN | HASH_PN_CATALOG_MATCH | 0.291 |
 | SN 2018fhw | phenomenon | SN | SN | ASASSN_SUPERNOVA_EVENT_MATCH | 2.531 |
 | SN 2011fe | phenomenon | SN | SN | ASIAGO_SUPERNOVA_EVENT_MATCH | 0.886 |
@@ -47,9 +47,9 @@ Transient event rows are associated in a separate entity layer from persistent h
 
 ### PSR B0531+21
 
-- measured fields: {"ra": 83.6332208, "dec": 22.0144611, "anchor_catalog": "ATNF Pulsar Catalog", "entity_kind": "persistent_source", "atnf_pulsar_catalog__P0": 0.0333924123, "P0": 0.0333924123, "atnf_pulsar_catalog__e_P0": 1.2e-09, "e_P0": 1.2e-09, "atnf_pulsar_catalog__r_P0": "ljg+15", "r_P0": "ljg+15", "atnf_pulsar_catalog__DM": 56.791, "atnf_pulsar_catalog__DMsinb": -5.72}
+- measured fields: {"ra": 83.63305654, "dec": 22.01449797, "anchor_catalog": "ATNF Pulsar Catalog", "entity_kind": "persistent_source", "parallax": 0.53, "parallax_error": 0.06, "atnf_pulsar_catalog__period": 0.0333924123, "period": 0.0333924123, "atnf_pulsar_catalog__period_error": 1.2e-09, "period_error": 1.2e-09, "atnf_pulsar_catalog__ref_period": "ljg+15", "ref_period": "ljg+15", "atnf_pulsar_catalog__period_dot": 4.20972e-13, "period_dot": 4.20972e-13, "atnf_pulsar_catalog__period_dot_error": 3e-18, "period_dot_error": 3e-18, "atnf_pulsar_catalog__ref_period_dot": "ljg+15", "ref_period_dot": "ljg+15", "atnf_pulsar_catalog__period_epoch": 48442.5, "period_epoch": 48442.5, "atnf_pulsar_catalog__dm": 56.7712, "atnf_pulsar_catalog__dm_error": 0.0003, "atnf_pulsar_catalog__dm_distance": 1.311, "atnf_pulsar_catalog__dm_sin_bii": -5.72, "atnf_pulsar_catalog__corr_period_dot": 4.21e-13, "corr_period_dot": 4.21e-13}
 - collectors: [{"collector": "atnf_pulsar", "status": "ok", "rows": 1, "error": ""}]
-- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.3670836919727218, "catalogs": "ATNF Pulsar Catalog", "entity_kind": "persistent_source", "anchor_catalog": "ATNF Pulsar Catalog", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "PULSAR", "phenomenon_class": "UNKNOWN"}]
+- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.1972017048961296, "catalogs": "ATNF Pulsar Catalog", "entity_kind": "persistent_source", "anchor_catalog": "ATNF Pulsar Catalog", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "PULSAR", "phenomenon_class": "UNKNOWN"}]
 
 ### M 57
 
