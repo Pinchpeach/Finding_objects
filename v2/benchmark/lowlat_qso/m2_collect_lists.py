@@ -360,6 +360,22 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
 
 
 # --- Zenodo ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZENODO_ONLY_CAP = 5  # ``--only zenodo``: the two records and the three files; ADDENDUM 2 of the pre-registration (decision of the evaluation session, 2026-12-08)
+
+
+class LimitedGet:
+    """``get`` that refuses the request after the last one allowed (``--only zenodo``: the VizieR cap does not apply, Zenodo has its own).  A request that was made and failed still counts."""
+
+    def __init__(self, get, limit: int):
+        self.get, self.limit, self.n = get, int(limit), 0
+
+    def __call__(self, *args, **kwargs):
+        if self.n >= self.limit:
+            raise TQ.CapReached(f"Zenodo request limit {self.limit} reached")
+        self.n += 1
+        return self.get(*args, **kwargs)
+
+
 def download(get, url: str, dest: Path, chunk=1 << 20) -> dict:
     t0 = time.monotonic()
     r = get(url, stream=True, timeout=600)
@@ -416,7 +432,13 @@ def run_membership(sample_csv: Path, sample_name: str, manifest: Path | None, li
 
 # --- the run --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: bool = False, get=TQ.http_get, block_fn=vizier_block, sample_dirs=None, expected=None, counter=None,
-        sleep=time.sleep, wait: float = 30.0, membership_fn=None) -> dict:
+        sleep=time.sleep, wait: float = 30.0, membership_fn=None, only: str | None = None, zenodo_cap: int = ZENODO_ONLY_CAP) -> dict:
+    """``only="zenodo"``: the three Zenodo lists and their membership tables, nothing from VizieR (no request, the cache is not read), under a request limit of its own (``zenodo_cap``, 5); ``requests_before`` is only
+    recorded.  ``only=None``: the whole collection under the VizieR cap, exactly as before."""
+    if only not in (None, "zenodo"):
+        raise ValueError(f"only={only!r}: the only partial run is 'zenodo'")
+    if only == "zenodo" and resume:
+        raise ValueError("--only zenodo does not read the VizieR cache: it cannot be combined with --resume")
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     counter = counter or TQ.RequestCounter()
@@ -424,7 +446,7 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
     positions, samples = build_samples(sample_dirs, expected)
     positions_sha = sha256_frame(positions)
     positions.to_csv(out / "positions_queried.csv.gz", index=False, float_format="%.9f")
-    state: dict = {"started_utc": started, "config": cfg, "requests_before": requests_before, "positions": int(len(positions)), "positions_sha256": positions_sha, "lists": {}, "missing": []}
+    state: dict = {"started_utc": started, "only": only, "config": cfg, "requests_before": requests_before, "positions": int(len(positions)), "positions_sha256": positions_sha, "lists": {}, "missing": []}
     sample_csv = {}
     for name, s in samples.items():
         sample_csv[name] = work / f"sample_{name}.csv"
@@ -433,8 +455,9 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
 
     # VizieR lists
     rows_dir = out / "vizier_rows"
-    rows_dir.mkdir(exist_ok=True)
-    for name in VIZIER_LISTS:
+    if only is None:
+        rows_dir.mkdir(exist_ok=True)
+    for name in (VIZIER_LISTS if only is None else ()):
         rows, info = collect_vizier_list(name, cfg, positions, positions_sha, out / "vizier_cache", counter, requests_before, block_fn=block_fn, sleep=sleep, wait=wait, resume=resume)
         state["lists"][name] = info
         if rows is None:
@@ -475,22 +498,23 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
 
     # Zenodo lists
     records = {}
+    zget = LimitedGet(get, zenodo_cap) if only == "zenodo" else get  # in the partial run Zenodo has its own limit and the VizieR cap is not looked at
     for name in ZENODO_LISTS:
         spec = cfg["zenodo"][name]
         try:
             if spec["record"] not in records:
-                if requests_before + counter.n >= int(cfg["request_cap"]):
+                if only is None and requests_before + counter.n >= int(cfg["request_cap"]):
                     raise TQ.CapReached(f"request cap {cfg['request_cap']} reached")
-                records[spec["record"]] = TQ.zenodo_record(get, spec["record"])
+                records[spec["record"]] = TQ.zenodo_record(zget, spec["record"])
             f = next((x for x in records[spec["record"]]["files"] if x["name"] == spec["file"]), None)
             if f is None:
                 raise ValueError(f"file {spec['file']} is not in record {spec['record']}")
             if f["size"] != int(spec["size"]):
                 raise ValueError(f"the record says {f['size']} bytes, the config {spec['size']}: the file changed since the test queries")
-            if requests_before + counter.n >= int(cfg["request_cap"]):
+            if only is None and requests_before + counter.n >= int(cfg["request_cap"]):
                 raise TQ.CapReached(f"request cap {cfg['request_cap']} reached")
             dest = work / spec["file"]
-            dl = download(get, f["url"], dest)
+            dl = download(zget, f["url"], dest)
             sha, md5 = sha256_file(dest, md5=True)
             if dl["bytes"] != int(spec["size"]) or md5 != str(spec["md5"]).replace("md5:", ""):
                 raise ValueError(f"downloaded {dl['bytes']} bytes, md5 {md5}; expected {spec['size']} bytes, md5 {spec['md5']}")
@@ -516,6 +540,8 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
     state["requests"] = counter.n
     state["requests_total"] = requests_before + counter.n
     state["cap"] = int(cfg["request_cap"])
+    if only == "zenodo":
+        state["zenodo_cap"], state["zenodo_requests"] = int(zenodo_cap), zget.n
     state["status"] = "ok" if not state["missing"] else "incomplete"
     state["finished_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (out / "collect_info.json").write_text(json.dumps(state, indent=1, ensure_ascii=False, default=str) + "\n")
@@ -529,8 +555,11 @@ def main(argv=None) -> int:
     ap.add_argument("--work", type=Path, default=Path("/tmp/m2_work"))
     ap.add_argument("--requests-before", type=int, default=0, help="requests already used (the test queries and any earlier part of the collection); counted against the cap")
     ap.add_argument("--resume", action="store_true", help="take over the blocks of an earlier run found in OUT/vizier_cache (same positions and config)")
+    ap.add_argument("--only", choices=["zenodo"], help="the Zenodo lists only: no VizieR request, no cache, a request limit of its own (5); --requests-before is recorded and not compared with the cap")
     ap.add_argument("--wait", type=float, default=30.0)
     a = ap.parse_args(argv)
+    if a.only and a.resume:
+        ap.error("--only zenodo does not read the VizieR cache: it cannot be combined with --resume")
     import run_info as RI
 
     t0 = RI.start()
@@ -539,11 +568,11 @@ def main(argv=None) -> int:
 
     throttle.install()
     counter = TQ.RequestCounter().install()
-    state = run(cfg, a.out, a.work, requests_before=a.requests_before, resume=a.resume, counter=counter, wait=a.wait)
-    print(json.dumps({k: state[k] for k in ("status", "requests", "requests_total", "cap", "missing", "positions")}, indent=1), flush=True)
+    state = run(cfg, a.out, a.work, requests_before=a.requests_before, resume=a.resume, counter=counter, wait=a.wait, only=a.only)
+    print(json.dumps({k: state[k] for k in ("status", "only", "requests", "requests_total", "cap", "missing", "positions", *(("zenodo_requests", "zenodo_cap") if a.only else ()))}, indent=1), flush=True)
     RI.write(a.out, inputs=[a.config, V2 / "benchmark" / "sdss_sky" / "truth.csv", V2 / "benchmark" / "sdss_sky" / "manifest.csv", V2 / "benchmark" / "desi_external" / "truth.csv"], t0=t0, status=state["status"],
-             note="M2 main collection: the published quasar lists matched to the benchmark objects (PREREG_M2_SCORING section 10 steps 4-5)", extra={"requests": state["requests"], "requests_total": state["requests_total"], "cap": state["cap"],
-             "positions_sha256": state["positions_sha256"], "missing": state["missing"]})
+             note="M2 main collection: the published quasar lists matched to the benchmark objects (PREREG_M2_SCORING section 10 steps 4-5)", extra={"only": state["only"], "requests": state["requests"], "requests_total": state["requests_total"], "cap": state["cap"],
+             "positions_sha256": state["positions_sha256"], "missing": state["missing"], **({"zenodo_requests": state["zenodo_requests"], "zenodo_cap": state["zenodo_cap"]} if a.only else {})})
     return 0 if state["status"] == "ok" else 1
 
 

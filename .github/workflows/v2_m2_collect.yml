@@ -10,6 +10,10 @@ name: v2 M2 main collection (published quasar lists matched to the benchmark obj
 # of the earlier run: its artifact holds the finished VizieR blocks; the Zenodo files are downloaded again, about five requests) -- the requests of the earlier run are then part of `requests_used_before`.
 #
 # Refuses to run without v2/benchmark/lowlat_qso/m2_list_columns_v1.json, the machine-readable companion of ADDENDUM 1 of the pre-registration (written after the test queries, committed BEFORE this run).
+# `only: zenodo` (ADDENDUM 2 of the pre-registration): fetch the three Zenodo lists and make their membership tables, nothing from VizieR (no request, no cache).  The VizieR cap of 200 is not looked at
+# in this mode (`requests_used_before` is recorded only; give the number used so far, 201); the tool stops before its 6th Zenodo request.  `resume_run` must be empty then.
+# A branch that adds a `push:` trigger on a trigger file (v2/benchmark/lowlat_qso/RUN_M2_COLLECT) gives the parameters as lines `requests_used_before=N`, `only=zenodo`, `resume_run=ID` in that file
+# (a push event has no inputs); the step "Parameters" reads them.
 # Manual only (workflow_dispatch), from the branch that holds this file.  Results go to v2/benchmark/lowlat_qso/m2_collect_<run id>/ by .github/scripts/push_with_retry.sh.
 on:
   workflow_dispatch:
@@ -19,6 +23,9 @@ on:
         required: true
       resume_run:
         description: "run id of an earlier run of this workflow whose finished VizieR blocks are taken over (empty: a new collection)"
+        default: ""
+      only:
+        description: "empty: the whole collection; zenodo: only the three Zenodo lists (no VizieR request; requests_used_before is recorded and not compared with the cap)"
         default: ""
       note:
         description: "free text for the commit message"
@@ -44,32 +51,49 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Inputs and the configuration of ADDENDUM 1
+      - name: Parameters (the inputs, or the lines of the trigger file for a push) and the configuration of ADDENDUM 1
+        id: par
         env:
-          BEFORE: ${{ github.event.inputs.requests_used_before }}
+          EVENT: ${{ github.event_name }}
+          IN_BEFORE: ${{ github.event.inputs.requests_used_before }}
+          IN_RESUME: ${{ github.event.inputs.resume_run }}
+          IN_ONLY: ${{ github.event.inputs.only }}
         run: |
+          f=v2/benchmark/lowlat_qso/RUN_M2_COLLECT
+          if [ "$EVENT" = push ]; then
+            key() { sed -n "s/^$1=//p" "$f" | head -n 1 | tr -d '[:space:]'; }
+            BEFORE=$(key requests_used_before); RESUME=$(key resume_run); ONLY=$(key only)
+          else
+            BEFORE="$IN_BEFORE"; RESUME="$IN_RESUME"; ONLY="$IN_ONLY"
+          fi
           case "$BEFORE" in ''|*[!0-9]*) echo "requests_used_before must be a whole number, got '$BEFORE'"; exit 1;; esac
-          if [ "$BEFORE" -ge 200 ]; then echo "requests_used_before=$BEFORE: the cap of 200 is already used"; exit 1; fi
+          case "$ONLY" in ''|zenodo) ;; *) echo "only must be empty or zenodo, got '$ONLY'"; exit 1;; esac
+          if [ -n "$ONLY" ] && [ -n "$RESUME" ]; then echo "only=$ONLY reads no VizieR cache: resume_run must be empty"; exit 1; fi
+          if [ -z "$ONLY" ] && [ "$BEFORE" -ge 200 ]; then echo "requests_used_before=$BEFORE: the cap of 200 is already used"; exit 1; fi
+          { echo "before=$BEFORE"; echo "resume=$RESUME"; echo "only=$ONLY"; } >> "$GITHUB_OUTPUT"
+          echo "requests_used_before=$BEFORE resume_run='$RESUME' only='$ONLY'"
           test -f v2/benchmark/lowlat_qso/m2_list_columns_v1.json || { echo "v2/benchmark/lowlat_qso/m2_list_columns_v1.json is not in this commit: ADDENDUM 1 comes first"; exit 1; }
           git log -1 --format='code commit %H'
       - run: pip install pandas numpy requests astropy astroquery scipy
       - name: Finished blocks of the earlier run
-        if: ${{ github.event.inputs.resume_run != '' }}
+        if: ${{ steps.par.outputs.resume != '' }}
         uses: actions/download-artifact@v4
         with:
           name: m2-collect
           path: /tmp/m2_out
-          run-id: ${{ github.event.inputs.resume_run }}
+          run-id: ${{ steps.par.outputs.resume }}
           github-token: ${{ github.token }}
       - name: Collect
         id: col
         env:
-          BEFORE: ${{ github.event.inputs.requests_used_before }}
-          RESUME: ${{ github.event.inputs.resume_run }}
+          BEFORE: ${{ steps.par.outputs.before }}
+          RESUME: ${{ steps.par.outputs.resume }}
+          ONLY: ${{ steps.par.outputs.only }}
         run: |
           set +e
           flags=""
           if [ -n "$RESUME" ]; then flags="--resume"; fi
+          if [ -n "$ONLY" ]; then flags="$flags --only $ONLY"; fi
           python -u v2/benchmark/lowlat_qso/m2_collect_lists.py --config v2/benchmark/lowlat_qso/m2_list_columns_v1.json --out /tmp/m2_out --work /tmp/m2_work --requests-before "$BEFORE" $flags
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

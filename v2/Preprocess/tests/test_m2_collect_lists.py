@@ -1047,3 +1047,98 @@ def test_the_scope_constants_match_the_pre_registration():
     assert MC.MIN_QUERY_RADIUS_ARCSEC == 2.0 and MC.RADII_SCORED == (1.0, 0.5, 2.0) and MC.VARIANT_TAG == {1.0: "", 0.5: "@0.5", 2.0: "@2"}
     assert set(MC.VIZIER_LISTS) | set(MC.ZENODO_LISTS) == {"catnorth", "catsouth", "catglobe", "quaia", "quaia_g20", "shu_c75"}
     assert MC.CONFIG_SCHEMA == 1 and TQ.REQUEST_CAP == 200
+
+
+# ---- --only zenodo (ADDENDUM 2: the VizieR cap is used up, the Zenodo lists are still to be fetched) -----------------------------------------------------------------------------
+def test_only_zenodo_fetches_the_three_lists_with_no_vizier_request_and_makes_their_membership_tables(tmp_path):
+    w = World(tmp_path)
+    (tmp_path / "out" / "vizier_cache" / "catnorth").mkdir(parents=True)
+    (tmp_path / "out" / "vizier_cache" / "catnorth" / "0000.json").write_text("this is not json")  # a cache that must not be read
+    st = _run(w, tmp_path, membership=True, only="zenodo", requests_before=201)  # 201 > 200: the VizieR cap is used up and does not matter here
+    out = tmp_path / "out"
+    assert st["status"] == "ok" and st["only"] == "zenodo" and st["missing"] == [] and list(st["lists"]) == list(MC.ZENODO_LISTS)
+    assert w.block_calls == [] and st["requests_before"] == 201 and st["requests_total"] == 201 + st["requests"]  # requests_before is recorded and only what the counter saw is added (in this fake world the counter also sees the five Zenodo calls, as the throttle layer would for a service that goes through it)
+    assert len(w.http_calls) == 5 == st["zenodo_requests"] and st["zenodo_cap"] == 5  # two records and three files
+    assert not (out / "vizier_rows").exists() and (out / "vizier_cache" / "catnorth" / "0000.json").read_text() == "this is not json"  # no VizieR rows are written and the cache was not touched
+    d = out / "membership_sdss_train"
+    assert sorted(p.name for p in d.glob("membership_*.csv.gz")) == sorted(f"membership_{n}{t}.csv.gz" for n in MC.ZENODO_LISTS for t in ("", "@0.5", "@2"))
+    assert sorted(p.name for p in (out / "membership_desi_external").glob("membership_*.csv.gz")) == sorted(f"membership_{n}.csv.gz" for n in MC.ZENODO_LISTS)
+    info = pd.read_csv(out / "lists_info.csv", dtype={"md5": str}).set_index("list")
+    assert list(info.index) == list(MC.ZENODO_LISTS) and info.loc["quaia", "md5"] == hashlib.md5(w.files["quaia_G20.5.fits"][1]).hexdigest()  # noqa: S324
+    j = json.loads((out / "collect_info.json").read_text())
+    assert j["only"] == "zenodo" and j["zenodo_requests"] == 5 and j["positions_sha256"] == st["positions_sha256"] == MC.sha256_frame(MC.build_samples(w.sample_dirs, EXPECTED)[0])  # the same positions as the VizieR collection
+
+
+def test_only_zenodo_stops_before_the_request_after_its_own_limit(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, only="zenodo", zenodo_cap=4)  # quaia: record, file; quaia_g20: file; shu_c75: its record is the 4th request, its file would be the 5th
+    assert len(w.http_calls) == 4 == st["zenodo_requests"] and st["status"] == "incomplete"
+    assert st["lists"]["quaia"]["status"] == "ok" and st["lists"]["quaia_g20"]["status"] == "ok"
+    assert st["lists"]["shu_c75"]["status"] == "missing" and "Zenodo request limit 4" in st["lists"]["shu_c75"]["error"]
+    assert w.block_calls == []
+
+
+def test_only_zenodo_counts_a_request_that_failed(tmp_path):
+    w = World(tmp_path, zenodo_down=True)
+    st = _run(w, tmp_path, only="zenodo")
+    assert st["status"] == "incomplete" and len(st["missing"]) == 3 and len(w.http_calls) == 3 == st["zenodo_requests"]  # each list asked its record once and failed
+    assert w.block_calls == []
+
+
+def test_only_zenodo_is_not_stopped_by_the_vizier_cap_but_the_default_still_is(tmp_path):
+    w = World(tmp_path / "z")
+    assert _run(w, tmp_path / "z", only="zenodo", requests_before=500)["status"] == "ok"  # far above 200
+    w2 = World(tmp_path / "d")
+    st = _run(w2, tmp_path / "d", requests_before=200)  # the default mode: nothing is asked, Zenodo included
+    assert w2.http_calls == [] and w2.block_calls == [] and st["only"] is None and "zenodo_cap" not in st and len(st["missing"]) == 6
+    w3 = World(tmp_path / "n")
+    st3 = _run(w3, tmp_path / "n", zenodo_cap=3)  # the Zenodo limit belongs to --only zenodo: the default mode ignores it and makes all five Zenodo requests
+    assert len(w3.http_calls) == 5 and st3["status"] == "ok"
+
+
+def test_only_zenodo_cannot_be_combined_with_resume_and_only_knows_zenodo(tmp_path):
+    w = World(tmp_path)
+    with pytest.raises(ValueError, match="resume"):
+        _run(w, tmp_path, only="zenodo", resume=True)
+    with pytest.raises(ValueError, match="only"):
+        _run(w, tmp_path, only="vizier")
+    assert w.http_calls == [] and w.block_calls == []
+    with pytest.raises(SystemExit):
+        MC.main(["--config", str(tmp_path / "c.json"), "--out", str(tmp_path / "o"), "--only", "zenodo", "--resume"])
+
+
+def test_the_limited_get_allows_exactly_its_limit_and_counts_before_the_call():
+    calls = []
+
+    def get(*a, **k):
+        calls.append(a)
+        raise ConnectionError("down")
+
+    lg = MC.LimitedGet(get, 2)
+    for _ in range(2):
+        with pytest.raises(ConnectionError):
+            lg("u")
+    with pytest.raises(TQ.CapReached):
+        lg("u")
+    assert lg.n == 2 and len(calls) == 2
+
+
+def test_main_passes_only_zenodo_to_the_run_and_records_it_in_run_info(tmp_path, monkeypatch):
+    import throttle
+
+    monkeypatch.setattr(throttle, "install", lambda: None)
+    monkeypatch.setattr(throttle, "_log", lambda host, outcome, started: None)
+    real_run = MC.run
+    w = World(tmp_path / "z")
+    seen = {}
+
+    def run(cfg, out, work, **kw):
+        seen.update(only=kw.get("only"), resume=kw.get("resume"), requests_before=kw.get("requests_before"))
+        return real_run(cfg, out, work, get=w.get, block_fn=w.block_fn, sample_dirs=w.sample_dirs, expected=EXPECTED, sleep=lambda s: None, membership_fn=_no_membership, **{**kw, "counter": w.counter})
+
+    monkeypatch.setattr(MC, "run", run)
+    code = MC.main(["--config", str(_write_config(tmp_path / "cfg.json", w.config)), "--out", str(tmp_path / "o"), "--work", str(tmp_path / "k"), "--requests-before", "201", "--only", "zenodo", "--wait", "0"])
+    assert code == 0 and seen == {"only": "zenodo", "resume": False, "requests_before": 201} and w.block_calls == []
+    info = json.loads((tmp_path / "o" / "run_info.json").read_text())
+    assert info["status"] == "ok" and info["extra"]["only"] == "zenodo" and info["extra"]["zenodo_requests"] == 5 and info["extra"]["zenodo_cap"] == 5
+    assert not (tmp_path / "o" / "vizier_rows").exists()
