@@ -1,0 +1,544 @@
+{
+  "schema": 1,
+  "commit": "7083980d1086cbc28ee964378b2a77729f7f14ec",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T09:16:56Z",
+  "finished_utc": "2026-12-07T09:17:00Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/gaia_dr4/criteria_d2_split.csv",
+      "kind": "file",
+      "sha256": "365cc112ecaf72d3c4c4e711100fea188248e4eb6b09d3af3dc0cd18ebd86b64",
+      "size": 6288
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/collection_state.json",
+      "kind": "file",
+      "sha256": "c0b6a764726cd0af749ed742eccbcf06c6aa65431ebad515419d3e508d12f8b3",
+      "size": 5997
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-00.collection_state.json",
+      "kind": "file",
+      "sha256": "b2220aa5650ce1abb523e042a234999f23e762640efe6b39311ab2e0eabbfe5e",
+      "size": 5954
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-01.collection_state.json",
+      "kind": "file",
+      "sha256": "e1733d57cc3f59ed43171025486c98daec6f37dd1e38d0c667a330a5aaaa5f0d",
+      "size": 6005
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-02.collection_state.json",
+      "kind": "file",
+      "sha256": "f82e6ffdf46b99a5f18f156b7e7cf896707ea90590300b48c214fbcec01ff5fc",
+      "size": 6000
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-03.collection_state.json",
+      "kind": "file",
+      "sha256": "5819c7451f5cc87b8e5846ed41aa0c2046bf4f4797582e7e21c0252044bda845",
+      "size": 5993
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-04.collection_state.json",
+      "kind": "file",
+      "sha256": "016d07f7faa60b1a824990ad94fcfa3bdd3fa9afedcfb78c6069d485ff4931a8",
+      "size": 6006
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-05.collection_state.json",
+      "kind": "file",
+      "sha256": "123371dd4f168f3f0c52e4a38ff9c5405f6a1f9a47fa24b73cc21cc83042de92",
+      "size": 5994
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-06.collection_state.json",
+      "kind": "file",
+      "sha256": "ab64e97d8872768e678087b0de9db1a72864e6fa5afd137d6228740c23a65e82",
+      "size": 5998
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-07.collection_state.json",
+      "kind": "file",
+      "sha256": "e55c3861a9fbdb1f62f0bf157a04e726471a40b3b47ca7b4db6d70ceaea8368e",
+      "size": 6005
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-08.collection_state.json",
+      "kind": "file",
+      "sha256": "26f6d0b6e13a1efec072f0c0144d8ebad5c45a4bb9d3d6c782a1b079555188f6",
+      "size": 5904
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-09.collection_state.json",
+      "kind": "file",
+      "sha256": "99879b6096370f8034bb636fb045648cc145070155f1d46882db6aec33b2d6b2",
+      "size": 5993
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-10.collection_state.json",
+      "kind": "file",
+      "sha256": "35cd85d5f644a21e9f8ceab6148a23c1f9886384a7169f13077e6ea95b2e463b",
+      "size": 5981
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-11.collection_state.json",
+      "kind": "file",
+      "sha256": "c0b6a764726cd0af749ed742eccbcf06c6aa65431ebad515419d3e508d12f8b3",
+      "size": 5997
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/fix_dr4_values.py",
+    "sigma",
+    "--d2",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/sigma"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_DR4_CRITERIA 3.2 sigma_C*(G) and ADDENDUM 5d",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-00.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-01.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-02.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-03.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-04.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-05.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-06.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-07.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-08.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-09.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-10.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/d2-11.collection_state.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vals/d2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "0e718c57995471cf70725d72b8e6e6cdb28c4abf9b016dcae2d4119b60e2d7e9",
+      "commit": "ca830c2c5991fd359e3915c4977c8b3c8338f86e",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

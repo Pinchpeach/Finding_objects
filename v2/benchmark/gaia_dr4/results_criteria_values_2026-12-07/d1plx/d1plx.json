@@ -1,0 +1,230 @@
+{
+  "split_info": {
+    "n_train": 5305,
+    "n_train_without_evaluation_cones": 5305,
+    "n_d1": 8938,
+    "truth_quality_column": false,
+    "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+  },
+  "n_quasars": 1959,
+  "n_usable": 1955,
+  "weighted_mean": {
+    "all": {
+      "n": 1955,
+      "mean": 0.056742090451115515,
+      "error": 0.00311518334492473
+    },
+    "with_tentative_bias": {
+      "n": 1952,
+      "mean": 0.05702376342283638,
+      "error": 0.003117065085805206
+    },
+    "without_tentative_bias": {
+      "n": 3,
+      "mean": -0.17633941975234374,
+      "error": 0.0896658757392042
+    }
+  },
+  "unweighted_median": {
+    "all": {
+      "n": 1955,
+      "median": 0.0039111499279243025
+    },
+    "with_tentative_bias": {
+      "n": 1952,
+      "median": 0.004633508462020798
+    },
+    "without_tentative_bias": {
+      "n": 3,
+      "median": -0.3219981330364483
+    },
+    "by_g_bin": {
+      "<17": {
+        "all": {
+          "n": 12,
+          "median": 0.003353838804667497
+        },
+        "with_tentative_bias": {
+          "n": 12,
+          "median": 0.003353838804667497
+        },
+        "without_tentative_bias": {
+          "n": 0,
+          "median": NaN
+        }
+      },
+      "17-18": {
+        "all": {
+          "n": 118,
+          "median": -0.006484845387291299
+        },
+        "with_tentative_bias": {
+          "n": 118,
+          "median": -0.006484845387291299
+        },
+        "without_tentative_bias": {
+          "n": 0,
+          "median": NaN
+        }
+      },
+      "18-19": {
+        "all": {
+          "n": 742,
+          "median": 0.0032557374315168516
+        },
+        "with_tentative_bias": {
+          "n": 741,
+          "median": 0.003280500692169702
+        },
+        "without_tentative_bias": {
+          "n": 1,
+          "median": -0.0922343303532167
+        }
+      },
+      "19-20": {
+        "all": {
+          "n": 791,
+          "median": 0.0077960665373852
+        },
+        "with_tentative_bias": {
+          "n": 789,
+          "median": 0.008724674446187998
+        },
+        "without_tentative_bias": {
+          "n": 2,
+          "median": -0.4531707464149398
+        }
+      },
+      "20-21": {
+        "all": {
+          "n": 271,
+          "median": 0.04127786897429761
+        },
+        "with_tentative_bias": {
+          "n": 271,
+          "median": 0.04127786897429761
+        },
+        "without_tentative_bias": {
+          "n": 0,
+          "median": NaN
+        }
+      }
+    }
+  },
+  "bin_17_18": {
+    "n": 118,
+    "top_weights": [
+      {
+        "benchmark_id": "TRD009672",
+        "phot_g_mean_mag": 17.12239,
+        "parallax_error": 0.03692245,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": 0.0075504574350509016,
+        "weight_share": 0.027720310386413562,
+        "abs_corrected_parallax_over_error": 0.20449502768778619
+      },
+      {
+        "benchmark_id": "TRD009558",
+        "phot_g_mean_mag": 17.087229,
+        "parallax_error": 0.038170237,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": 0.003216076536864801,
+        "weight_share": 0.025937576674558552,
+        "abs_corrected_parallax_over_error": 0.0842561322546884
+      },
+      {
+        "benchmark_id": "TRD009515",
+        "phot_g_mean_mag": 17.208605,
+        "parallax_error": 0.04016953,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": -0.0381948627653027,
+        "weight_share": 0.023419930946041376,
+        "abs_corrected_parallax_over_error": 0.9508416644482197
+      },
+      {
+        "benchmark_id": "TRD009771",
+        "phot_g_mean_mag": 17.321524,
+        "parallax_error": 0.0410287,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": 0.0424596273240485,
+        "weight_share": 0.022449341054887162,
+        "abs_corrected_parallax_over_error": 1.0348762530630633
+      },
+      {
+        "benchmark_id": "TRD009768",
+        "phot_g_mean_mag": 17.162474,
+        "parallax_error": 0.04122521,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": -0.008856253949432194,
+        "weight_share": 0.022235830646153077,
+        "abs_corrected_parallax_over_error": 0.21482616945874125
+      },
+      {
+        "benchmark_id": "TRD009476",
+        "phot_g_mean_mag": 17.493832,
+        "parallax_error": 0.041843362,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": 0.0499168878326424,
+        "weight_share": 0.021583703561765984,
+        "abs_corrected_parallax_over_error": 1.1929463945235184
+      },
+      {
+        "benchmark_id": "TRD009480",
+        "phot_g_mean_mag": 17.497236,
+        "parallax_error": 0.04335045,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "STARBURST BROADLINE",
+        "corrected_parallax": -0.0537095009025652,
+        "weight_share": 0.02010906559736022,
+        "abs_corrected_parallax_over_error": 1.2389606313790331
+      },
+      {
+        "benchmark_id": "TRD009607",
+        "phot_g_mean_mag": 17.524174,
+        "parallax_error": 0.044873897,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": 0.0809666811415542,
+        "weight_share": 0.018766856680191672,
+        "abs_corrected_parallax_over_error": 1.8043157950278799
+      },
+      {
+        "benchmark_id": "TRD009877",
+        "phot_g_mean_mag": 17.5915,
+        "parallax_error": 0.04585568,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": 0.023412543305787598,
+        "weight_share": 0.017971852055152344,
+        "abs_corrected_parallax_over_error": 0.5105701912126829
+      },
+      {
+        "benchmark_id": "TRD009500",
+        "phot_g_mean_mag": 17.292845,
+        "parallax_error": 0.04655062,
+        "astrometry_origin": "all_source_astrometry",
+        "subclass": "BROADLINE",
+        "corrected_parallax": -0.0592799048236709,
+        "weight_share": 0.017439264779036616,
+        "abs_corrected_parallax_over_error": 1.2734503820501402
+      }
+    ],
+    "top_weight_share_sum": 0.21763373238156059,
+    "weighted_mean_all": {
+      "n": 118,
+      "mean": 0.15907875959460555,
+      "error": 0.006147372860320222
+    },
+    "weighted_mean_without_top": {
+      "n": 108,
+      "mean": 0.20197764409608052,
+      "error": 0.006949995075090277
+    }
+  }
+}

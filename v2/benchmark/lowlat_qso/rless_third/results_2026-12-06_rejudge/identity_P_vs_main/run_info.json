@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T06:55:37Z",
+  "finished_utc": "2026-12-06T06:57:43Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/P/var",
+      "kind": "directory",
+      "sha256": "e7b9d1cbf580894f98863f66e32b522cc75c7b3eee0a0d80e82eb51d0ccb7226",
+      "n_files": 240,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/M/var",
+      "kind": "directory",
+      "sha256": "e7b9d1cbf580894f98863f66e32b522cc75c7b3eee0a0d80e82eb51d0ccb7226",
+      "n_files": 240,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "rejudge_compare.py",
+    "identity",
+    "--a",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/P/var",
+    "--b",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/M/var",
+    "--variants",
+    "none",
+    "pzr_rc",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_identity_P_vs_main"
+  ],
+  "python": "3.13.18",
+  "note": "",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/P/var",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/M/var",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}

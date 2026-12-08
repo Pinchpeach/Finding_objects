@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "commit": "0ef66b668dce5ff22a448f1363131dcecd84a43d",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T08:56:39Z",
+  "finished_utc": "2026-12-01T08:56:46Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/display_colour/results_container/gaia_nonsat/per_star.csv",
+      "kind": "file",
+      "sha256": "82cfe93376f7bc93e5c7fd6dd4b4f9b564ce08589977c65d5c078c5696c44162",
+      "size": 8443
+    }
+  ],
+  "argv": [
+    "v2/benchmark/display_colour/nonsat_post_hoc.py",
+    "--per-star",
+    "v2/benchmark/display_colour/results_container/gaia_nonsat/per_star.csv",
+    "--out",
+    "v2/benchmark/display_colour/results_container/gaia_nonsat"
+  ],
+  "python": "3.13.18",
+  "note": "post hoc, descriptive: the non-saturated Gaia colour by BP-RP and G, and the 280 reference-table objects in the same bins; no verdict uses it",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/display_colour/results_container/gaia_nonsat/per_star.csv",
+      "run_info": "v2/benchmark/display_colour/results_container/gaia_nonsat/run_info.json",
+      "via": "folder of the file",
+      "sha256": "55809e88cc4c017616cac1bd56a9b24f34d1551d9aa05f3419b28f816d7da1f8",
+      "commit": "7f8cda609edcf7a47481328882a5eabd71abe56a",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/nonsat_cache"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "previous": [
+    {
+      "commit": "7f8cda609edcf7a47481328882a5eabd71abe56a",
+      "dirty": false,
+      "env": {
+        "V2_CACHE_DIR": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/nonsat_cache"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-12-01T08:52:14Z",
+      "finished_utc": "2026-12-01T08:55:25Z",
+      "status": "ok",
+      "note": "PREREG_GAIA_NONSAT: the Gaia colour of the non-saturated stars painted from Gaia, against the SDSS spectrum colour"
+    }
+  ],
+  "mixed": true
+}

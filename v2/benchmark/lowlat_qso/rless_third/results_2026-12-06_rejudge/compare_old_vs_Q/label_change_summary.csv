@@ -1,0 +1,16 @@
+variant,group,n_matched,n_changed,frac_changed
+none,all,213243,0,0.0
+none,r_observed,116433,0,0.0
+none,r_not_observed,96810,0,0.0
+ki_pzq,all,213243,0,0.0
+ki_pzq,r_observed,116433,0,0.0
+ki_pzq,r_not_observed,96810,0,0.0
+pzr_rc,all,213243,1032,0.004839549246634121
+pzr_rc,r_observed,116433,0,0.0
+pzr_rc,r_not_observed,96810,1032,0.010660055779361636
+hold,all,213243,0,0.0
+hold,r_observed,116433,0,0.0
+hold,r_not_observed,96810,0,0.0
+hold_ls,all,213243,0,0.0
+hold_ls,r_observed,116433,0,0.0
+hold_ls,r_not_observed,96810,0,0.0

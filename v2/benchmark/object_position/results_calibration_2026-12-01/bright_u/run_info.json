@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "commit": "15e79b6660ac84afdd3e79ee4290895f78da9d5d",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T09:04:48Z",
+  "finished_utc": "2026-12-01T09:05:16Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cal/members_manifest.csv",
+      "kind": "file",
+      "sha256": "288f41052e8276466006b479aeffdf97b4a52f4bcafb5f363f07efa9ea51412a",
+      "size": 13894
+    }
+  ],
+  "argv": [
+    "v2/benchmark/object_position/evaluate_position_rules.py",
+    "bright",
+    "--members",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cal",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/bright_u",
+    "--label",
+    "calibration, epoch metric"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_BEST_POSITION ADDENDUM 1: the bright side (Gaia taken out of the candidates), calibration, epoch metric",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cal/members_manifest.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/members_cal/run_info.json",
+      "via": "folder of the file",
+      "sha256": "5c6f6b3e4eeb61d2bc7bdb6fc1cbac280d43fe6b66a29f0e6460428dc14663c2",
+      "commit": "4fb625a7becbca3dea9cae5b629b045fbaa016ae",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "label": "calibration, epoch metric",
+    "bootstrap": 4000,
+    "seed": 20261201
+  }
+}

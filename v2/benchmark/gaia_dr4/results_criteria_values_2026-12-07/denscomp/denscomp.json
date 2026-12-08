@@ -1,0 +1,800 @@
+{
+  "controls_rule": "rho3 >= 1e5, is_gc False, largest rho3 (density values were seen before the names were fixed: post hoc)",
+  "regions": {
+    "sb_m82": {
+      "kind": "new_crossing",
+      "rho3": 5746.151674998346,
+      "rho4": 6058168.965191816,
+      "dr3_rows_stored": 768,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 1826,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 1810,
+          "n": 1826,
+          "share": 0.9912376779846659,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 7,
+          "n": 1826,
+          "share": 0.0038335158817086527,
+          "note": ""
+        },
+        "nss": {
+          "k": 9,
+          "n": 1826,
+          "share": 0.004928806133625411,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 1810,
+        "gaia_source_environment": 7,
+        "nss_two_body_orbit": 5,
+        "nss_acceleration_astro": 4
+      },
+      "g_band": {
+        "<17": {
+          "k": 88,
+          "n": 1826,
+          "share": 0.04819277108433735,
+          "note": ""
+        },
+        "17-18": {
+          "k": 39,
+          "n": 1826,
+          "share": 0.02135815991237678,
+          "note": ""
+        },
+        "18-19": {
+          "k": 81,
+          "n": 1826,
+          "share": 0.0443592552026287,
+          "note": ""
+        },
+        "19-20": {
+          "k": 168,
+          "n": 1826,
+          "share": 0.09200438116100766,
+          "note": ""
+        },
+        "20-21": {
+          "k": 421,
+          "n": 1826,
+          "share": 0.23055859802847756,
+          "note": ""
+        },
+        ">=21": {
+          "k": 1029,
+          "n": 1826,
+          "share": 0.5635268346111719,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 358,
+          "n": 1826,
+          "share": 0.19605695509309967,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 1826,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 1468,
+          "n": 1826,
+          "share": 0.8039430449069004,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    },
+    "sfr_onc": {
+      "kind": "new_crossing",
+      "rho3": 55547.71738715589,
+      "rho4": 3283930.286787768,
+      "dr3_rows_stored": 968,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 15731,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 15649,
+          "n": 15731,
+          "share": 0.9947873625325789,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 57,
+          "n": 15731,
+          "share": 0.003623418727353633,
+          "note": ""
+        },
+        "nss": {
+          "k": 25,
+          "n": 15731,
+          "share": 0.001589218740067383,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 15649,
+        "gaia_source_environment": 57,
+        "nss_acceleration_astro": 20,
+        "nss_two_body_orbit": 4,
+        "nss_vim_fl": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 398,
+          "n": 15731,
+          "share": 0.025300362341872735,
+          "note": ""
+        },
+        "17-18": {
+          "k": 171,
+          "n": 15731,
+          "share": 0.0108702561820609,
+          "note": ""
+        },
+        "18-19": {
+          "k": 248,
+          "n": 15731,
+          "share": 0.015765049901468438,
+          "note": ""
+        },
+        "19-20": {
+          "k": 1218,
+          "n": 15731,
+          "share": 0.0774267370160829,
+          "note": ""
+        },
+        "20-21": {
+          "k": 5938,
+          "n": 15731,
+          "share": 0.3774712351408048,
+          "note": ""
+        },
+        ">=21": {
+          "k": 7758,
+          "n": 15731,
+          "share": 0.49316635941771025,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 9717,
+          "n": 15731,
+          "share": 0.6176975398893904,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 15731,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 6014,
+          "n": 15731,
+          "share": 0.38230246011060964,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    },
+    "sfr_m8": {
+      "kind": "new_crossing",
+      "rho3": 80777.51323135803,
+      "rho4": 130323.23383034056,
+      "dr3_rows_stored": 1843,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 2695,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 2623,
+          "n": 2695,
+          "share": 0.9732838589981447,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 54,
+          "n": 2695,
+          "share": 0.020037105751391466,
+          "note": ""
+        },
+        "nss": {
+          "k": 18,
+          "n": 2695,
+          "share": 0.006679035250463822,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 2623,
+        "gaia_source_environment": 54,
+        "nss_acceleration_astro": 10,
+        "nss_two_body_orbit": 7,
+        "nss_vim_fl": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 221,
+          "n": 2695,
+          "share": 0.08200371057513915,
+          "note": ""
+        },
+        "17-18": {
+          "k": 175,
+          "n": 2695,
+          "share": 0.06493506493506493,
+          "note": ""
+        },
+        "18-19": {
+          "k": 307,
+          "n": 2695,
+          "share": 0.11391465677179963,
+          "note": ""
+        },
+        "19-20": {
+          "k": 479,
+          "n": 2695,
+          "share": 0.1777365491651206,
+          "note": ""
+        },
+        "20-21": {
+          "k": 878,
+          "n": 2695,
+          "share": 0.32578849721706865,
+          "note": ""
+        },
+        ">=21": {
+          "k": 635,
+          "n": 2695,
+          "share": 0.23562152133580705,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 939,
+          "n": 2695,
+          "share": 0.3484230055658627,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 2695,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 1756,
+          "n": 2695,
+          "share": 0.6515769944341373,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    },
+    "sb_ngc253": {
+      "kind": "new_crossing",
+      "rho3": 72880.87318563025,
+      "rho4": 114333.67193306386,
+      "dr3_rows_stored": 1505,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 1883,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 1848,
+          "n": 1883,
+          "share": 0.9814126394052045,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 29,
+          "n": 1883,
+          "share": 0.015400955921402018,
+          "note": ""
+        },
+        "nss": {
+          "k": 6,
+          "n": 1883,
+          "share": 0.003186404673393521,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 1848,
+        "gaia_source_environment": 29,
+        "nss_two_body_orbit": 5,
+        "nss_acceleration_astro": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 69,
+          "n": 1883,
+          "share": 0.03664365374402549,
+          "note": ""
+        },
+        "17-18": {
+          "k": 29,
+          "n": 1883,
+          "share": 0.015400955921402018,
+          "note": ""
+        },
+        "18-19": {
+          "k": 66,
+          "n": 1883,
+          "share": 0.03505045140732873,
+          "note": ""
+        },
+        "19-20": {
+          "k": 204,
+          "n": 1883,
+          "share": 0.10833775889537971,
+          "note": ""
+        },
+        "20-21": {
+          "k": 833,
+          "n": 1883,
+          "share": 0.4423791821561338,
+          "note": ""
+        },
+        ">=21": {
+          "k": 682,
+          "n": 1883,
+          "share": 0.3621879978757302,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 338,
+          "n": 1883,
+          "share": 0.17950079660116836,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 1883,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 1545,
+          "n": 1883,
+          "share": 0.8204992033988316,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    },
+    "smc_wing": {
+      "kind": "new_crossing",
+      "rho3": 92802.81376203393,
+      "rho4": 101477.60246429204,
+      "dr3_rows_stored": 2827,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 3102,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 3032,
+          "n": 3102,
+          "share": 0.9774339136041263,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 65,
+          "n": 3102,
+          "share": 0.020954223081882658,
+          "note": ""
+        },
+        "nss": {
+          "k": 5,
+          "n": 3102,
+          "share": 0.0016118633139909735,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 3032,
+        "gaia_source_environment": 65,
+        "nss_two_body_orbit": 3,
+        "nss_acceleration_astro": 2
+      },
+      "g_band": {
+        "<17": {
+          "k": 127,
+          "n": 3102,
+          "share": 0.04094132817537073,
+          "note": ""
+        },
+        "17-18": {
+          "k": 151,
+          "n": 3102,
+          "share": 0.0486782720825274,
+          "note": ""
+        },
+        "18-19": {
+          "k": 387,
+          "n": 3102,
+          "share": 0.12475822050290135,
+          "note": ""
+        },
+        "19-20": {
+          "k": 866,
+          "n": 3102,
+          "share": 0.2791747259832366,
+          "note": ""
+        },
+        "20-21": {
+          "k": 1253,
+          "n": 3102,
+          "share": 0.403932946486138,
+          "note": ""
+        },
+        ">=21": {
+          "k": 318,
+          "n": 3102,
+          "share": 0.10251450676982592,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 137,
+          "n": 3102,
+          "share": 0.04416505480335268,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 3102,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 2965,
+          "n": 3102,
+          "share": 0.9558349451966474,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    },
+    "lmc_bar": {
+      "kind": "control_dr3_also_above",
+      "rho3": 1334052.2787829395,
+      "rho4": 2927921.60715002,
+      "dr3_rows_stored": 41344,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 88614,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 44027,
+          "n": 88614,
+          "share": 0.4968402284063466,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 4560,
+          "n": 88614,
+          "share": 0.051459137382354934,
+          "note": ""
+        },
+        "nss": {
+          "k": 3,
+          "n": 88614,
+          "share": 3.385469564628614e-05,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 40024,
+          "n": 88614,
+          "share": 0.45166677951565215,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 88614,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 44027,
+        "crowded_field_source": 40024,
+        "gaia_source_environment": 4560,
+        "nss_acceleration_astro": 2,
+        "nss_two_body_orbit": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 1409,
+          "n": 88614,
+          "share": 0.015900422055205723,
+          "note": ""
+        },
+        "17-18": {
+          "k": 2788,
+          "n": 88614,
+          "share": 0.03146229715394858,
+          "note": ""
+        },
+        "18-19": {
+          "k": 11102,
+          "n": 88614,
+          "share": 0.12528494368835624,
+          "note": ""
+        },
+        "19-20": {
+          "k": 21878,
+          "n": 88614,
+          "share": 0.24689101044981607,
+          "note": ""
+        },
+        "20-21": {
+          "k": 46693,
+          "n": 88614,
+          "share": 0.5269257679373462,
+          "note": ""
+        },
+        ">=21": {
+          "k": 4744,
+          "n": 88614,
+          "share": 0.05353555871532715,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 88614,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 57603,
+          "n": 88614,
+          "share": 0.6500440111043402,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 88614,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 31011,
+          "n": 88614,
+          "share": 0.3499559888956598,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    },
+    "smc_bar": {
+      "kind": "control_dr3_also_above",
+      "rho3": 1083953.4266116184,
+      "rho4": 1393624.732194165,
+      "dr3_rows_stored": 33357,
+      "n_cones": 1,
+      "dropped": {},
+      "base_rows_unchecked": [],
+      "n_rows": 42334,
+      "origin_group": {
+        "all_source_astrometry": {
+          "k": 33562,
+          "n": 42334,
+          "share": 0.7927906647139416,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 2676,
+          "n": 42334,
+          "share": 0.06321160296688241,
+          "note": ""
+        },
+        "nss": {
+          "k": 2,
+          "n": 42334,
+          "share": 4.7243350498417346e-05,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 6094,
+          "n": 42334,
+          "share": 0.14395048896867765,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 42334,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "astrometry_origin_raw": {
+        "all_source_astrometry": 33562,
+        "crowded_field_source": 6094,
+        "gaia_source_environment": 2676,
+        "nss_acceleration_astro": 1,
+        "nss_two_body_orbit": 1
+      },
+      "g_band": {
+        "<17": {
+          "k": 859,
+          "n": 42334,
+          "share": 0.02029101903907025,
+          "note": ""
+        },
+        "17-18": {
+          "k": 1456,
+          "n": 42334,
+          "share": 0.03439315916284783,
+          "note": ""
+        },
+        "18-19": {
+          "k": 4330,
+          "n": 42334,
+          "share": 0.10228185382907355,
+          "note": ""
+        },
+        "19-20": {
+          "k": 11324,
+          "n": 42334,
+          "share": 0.267491850522039,
+          "note": ""
+        },
+        "20-21": {
+          "k": 19703,
+          "n": 42334,
+          "share": 0.4654178674351585,
+          "note": ""
+        },
+        ">=21": {
+          "k": 4662,
+          "n": 42334,
+          "share": 0.11012425001181084,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 42334,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "bp_rp": {
+        "missing": {
+          "k": 16745,
+          "n": 42334,
+          "share": 0.3955449520479992,
+          "note": ""
+        },
+        "exactly_zero": {
+          "k": 0,
+          "n": 42334,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 25589,
+          "n": 42334,
+          "share": 0.6044550479520008,
+          "note": ""
+        }
+      },
+      "astrometric_params_solved": "no column"
+    }
+  }
+}

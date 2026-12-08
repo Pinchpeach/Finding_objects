@@ -1,0 +1,78 @@
+{
+  "d4_input": {
+    "run": 47702620476,
+    "tarball_sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+    "expected_sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+    "sha256_matches": true,
+    "table_member": "gaia_dr4_crf4.csv.gz",
+    "rows_in_table": 84086,
+    "rows_in_state": 84086
+  },
+  "d4": {
+    "all_source_astrometry": {
+      "n_rows": 83902,
+      "n_g_lt_21": 83859,
+      "w_pmra": 1.0841610958363066,
+      "w_pmdec": 1.0970065908917137,
+      "mean_width": 1.0905838433640103
+    },
+    "gaia_source_environment": {
+      "n_rows": 184,
+      "n_g_lt_21": 184,
+      "note": "n<200"
+    },
+    "nss": {
+      "n_rows": 0,
+      "n_g_lt_21": 0,
+      "note": "n<200"
+    },
+    "crowded_field_source": {
+      "n_rows": 0,
+      "n_g_lt_21": 0,
+      "note": "n<200"
+    },
+    "other": {
+      "n_rows": 0,
+      "n_g_lt_21": 0,
+      "note": "n<200"
+    }
+  },
+  "d1_train_qso": {
+    "split_info": {
+      "n_train": 5305,
+      "n_train_without_evaluation_cones": 5305,
+      "n_d1": 8938,
+      "truth_quality_column": false,
+      "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+    },
+    "groups": {
+      "all_source_astrometry": {
+        "n_rows": 1956,
+        "n_g_lt_21": 1931,
+        "w_pmra": 1.0889586880465338,
+        "w_pmdec": 1.0773647680601557,
+        "mean_width": 1.0831617280533448
+      },
+      "gaia_source_environment": {
+        "n_rows": 3,
+        "n_g_lt_21": 3,
+        "note": "n<200"
+      },
+      "nss": {
+        "n_rows": 0,
+        "n_g_lt_21": 0,
+        "note": "n<200"
+      },
+      "crowded_field_source": {
+        "n_rows": 0,
+        "n_g_lt_21": 0,
+        "note": "n<200"
+      },
+      "other": {
+        "n_rows": 0,
+        "n_g_lt_21": 0,
+        "note": "n<200"
+      }
+    }
+  }
+}

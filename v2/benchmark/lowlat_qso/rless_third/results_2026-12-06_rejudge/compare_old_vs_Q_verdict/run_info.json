@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T07:48:36Z",
+  "finished_utc": "2026-12-06T07:48:37Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "rless_third/results",
+      "kind": "directory",
+      "sha256": "48fdd2d897f09499917d1d83af8c7d8f534d06cffcbe030d4d09dea261a24040",
+      "n_files": 8,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q",
+      "kind": "directory",
+      "sha256": "e11b0ba491f121f0c1e91ec9b3f73b73a6cc93b69bf599300a7a6de1739089f1",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "rejudge_compare.py",
+    "verdict",
+    "--old",
+    "rless_third/results",
+    "--new",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/compare_old_vs_Q_verdict"
+  ],
+  "python": "3.13.18",
+  "note": "",
+  "input_runs": [
+    {
+      "path": "rless_third/results",
+      "run_info": "rless_third/results/run_info.json",
+      "via": "directory",
+      "sha256": "dc26936f957d74be8f7cddf4cace6cf3d54212cf807b95d85c78ec52b9db9b04",
+      "commit": "207f8a6d282d9af88bacff9fc50762abfa9c6a20",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q/run_info.json",
+      "via": "directory",
+      "sha256": "f67401b4419d1bcf93f6ec5ee83d2d46b32b983dd0bbe4705d6328334f8f97e1",
+      "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_ASSOC_AMBIG": "none",
+        "V2_POSERR_UNITS": "legacy",
+        "V2_SPEC_Z": "legacy"
+      },
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

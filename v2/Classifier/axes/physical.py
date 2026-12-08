@@ -113,14 +113,15 @@ def hot_subdwarf_evidence(row):
     c, g, p, pe, ex = (
         _gaia(row, k) for k in ("bp_rp", "phot_g_mean_mag", "parallax", "parallax_error", "phot_bp_rp_excess_factor")
     )
-    if None in (c, g, p, pe, ex) or p <= 0 or pe <= 0 or p / pe <= HSD_MIN_PLX_SNR:
+    cstar_given = _gaia(row, "phot_bp_rp_excess_factor_corr")  # DR4 rows: C* itself (archive UDF); DR3 rows have no such column
+    if None in (c, g, p, pe) or (ex is None and cstar_given is None) or p <= 0 or pe <= 0 or p / pe <= HSD_MIN_PLX_SNR:
         return None
     if not HSD_BPRP[0] <= c <= HSD_BPRP[1]:
         return None
     gabs = g + 5 * math.log10(p) - 10  # parallax in mas
     if not HSD_GABS[0] <= gabs <= HSD_GABS[1]:
         return None
-    cstar = STAR.corrected_excess_factor(ex, c)  # Riello et al. 2021 C*
+    cstar = cstar_given if cstar_given is not None else STAR.corrected_excess_factor(ex, c)  # Riello et al. 2021 C* (DR3), or the archive's own DR4 value
     if abs(cstar) >= HSD_MAX_ABS_CSTAR:
         return None
     ms_edge = 17.7 * c**3 - 6.9 * c**2 + 7.35 * c + 1.95

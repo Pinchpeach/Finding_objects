@@ -1,0 +1,5 @@
+variant  runs  median_seconds  mean_seconds  median_ratio  mean_ratio  ratio_ci_low  ratio_ci_high
+   none    20        9.138288     10.179889           NaN         NaN           NaN            NaN
+ pzr_rc    20        9.010642     10.094094      0.990068     0.99667      0.951829        1.03581
+exit 0
+2026-12-06T07:58:47Z

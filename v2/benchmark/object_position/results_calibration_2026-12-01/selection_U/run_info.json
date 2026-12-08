@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "commit": "15e79b6660ac84afdd3e79ee4290895f78da9d5d",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T09:05:52Z",
+  "finished_utc": "2026-12-01T09:05:52Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/bright_u/bright_summary.csv",
+      "kind": "file",
+      "sha256": "90d2b11b90ec7a7b8f1311891a5266a0ff49c8ac43ea36d442f33b93fbe7aa9d",
+      "size": 757
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/faint/faint_summary.csv",
+      "kind": "file",
+      "sha256": "c15d9e4742dd4be26ec36e66838904c4f5c9d5831026d4b9f889732119361083",
+      "size": 529
+    }
+  ],
+  "argv": [
+    "v2/benchmark/object_position/evaluate_position_rules.py",
+    "select",
+    "--bright",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/bright_u",
+    "--faint",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/faint",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/selection_U",
+    "--metric",
+    "U"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_BEST_POSITION ADDENDUM 1 A1.3: the selection on the calibration (bright metric U)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/bright_u/bright_summary.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/bright_u/run_info.json",
+      "via": "folder of the file",
+      "sha256": "b93d8eccc6bb1151ad6d178f6996f7f517a150a98e8b242dd4b1fdde36c138ee",
+      "commit": "15e79b6660ac84afdd3e79ee4290895f78da9d5d",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/faint/faint_summary.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/posdata/calib_run/faint/run_info.json",
+      "via": "folder of the file",
+      "sha256": "c6821ac98ad76bfce6daf225a97167a4beb1566a0e44be9c76c411e4394d8d25",
+      "commit": "4fb625a7becbca3dea9cae5b629b045fbaa016ae",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "choice": {
+      "candidate": "D0",
+      "kind": "D",
+      "sigma_mu_mas_yr": 0.0,
+      "M_cal": 1.1581,
+      "F_cal": 1.2579,
+      "tie_set": [
+        "D0",
+        "D10",
+        "P10"
+      ]
+    },
+    "metric": "U"
+  }
+}

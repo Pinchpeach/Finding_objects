@@ -1,0 +1,2 @@
+host,requests,min_gap_s,gaps_below_3s
+data.sdss.org,59,3.0,0

@@ -1,0 +1,28 @@
+arm,group,cause,share_in_arm,n,n_matched_old,n_changed_old_to_Q_pzr_rc,share_changed_old_to_Q,n_differs_none_pzr_rc,share_differs_none_pzr_rc
+A_rless,r_not_observed,no_ls_row,0.17088585815716728,14898,14898,0,0.0,5,0.00033561551886159214
+A_rless,r_not_observed,nobs_r_zero,0.7853201959142474,68465,68465,1022,0.014927335134740378,39703,0.5799021397794494
+A_rless,r_not_observed,nobs_r_missing,0.0,0,0,0,,0,
+A_rless,r_not_observed,masked_ivar0,0.0,0,0,0,,0,
+A_rless,r_not_observed,other_ivar0,0.0,0,0,0,,0,
+A_rless,r_not_observed,(group total),0.9562060540714147,83363,83363,1022,0.012259635569737174,39708,0.47632642779170614
+A_rless,r_observed,low_sn,0.005253438249159794,458,458,0,0.0,0,0.0
+A_rless,r_observed,detected,0.038540507679425566,3360,3360,0,0.0,0,0.0
+A_rless,r_observed,(group total),0.043793945928585355,3818,3818,0,0.0,0,0.0
+B_control,r_not_observed,no_ls_row,0.10033951547651156,12649,12649,0,0.0,3,0.00023717289904340264
+B_control,r_not_observed,nobs_r_zero,0.006203296790468183,782,782,10,0.01278772378516624,488,0.6240409207161125
+B_control,r_not_observed,nobs_r_missing,0.0,0,0,0,,0,
+B_control,r_not_observed,masked_ivar0,0.0001269216734622646,16,16,0,0.0,3,0.1875
+B_control,r_not_observed,other_ivar0,0.0,0,0,0,,0,
+B_control,r_not_observed,(group total),0.106669733940442,13447,13447,10,0.0007436602959767978,494,0.03673681862125381
+B_control,r_observed,low_sn,0.05551236693055798,6998,6998,0,0.0,0,0.0
+B_control,r_observed,detected,0.8378178991290001,105617,105617,0,0.0,0,0.0
+B_control,r_observed,(group total),0.893330266059558,112615,112615,0,0.0,0,0.0
+ALL,r_not_observed,no_ls_row,0.12918126269092067,27547,27547,0,0.0,8,0.00029041274911968635
+ALL,r_not_observed,nobs_r_zero,0.32473281655200875,69247,69247,1032,0.01490317270062241,40191,0.5804005949716233
+ALL,r_not_observed,nobs_r_missing,0.0,0,0,0,,0,
+ALL,r_not_observed,masked_ivar0,7.50317712656453e-05,16,16,0,0.0,3,0.1875
+ALL,r_not_observed,other_ivar0,0.0,0,0,0,,0,
+ALL,r_not_observed,(group total),0.4539891110141951,96810,96810,1032,0.010660055779361636,40202,0.41526701787005477
+ALL,r_observed,low_sn,0.03496480540979071,7456,7456,0,0.0,0,0.0
+ALL,r_observed,detected,0.5110460835760142,108977,108977,0,0.0,0,0.0
+ALL,r_observed,(group total),0.546010888985805,116433,116433,0,0.0,0,0.0

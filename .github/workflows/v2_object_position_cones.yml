@@ -1,0 +1,138 @@
+name: v2 output-position study (new low-latitude confirmation cones, collect blind, store on validation-data)
+
+# Task "퍼" (2026-12-01): the output position of an object (V2_OBJECT_POSITION=best) is redesigned on the 169 calibration low-latitude cones and the 9 calibration COSMOS fields and
+# measured ONCE on a new confirmation sample: these 130 cones (benchmark/object_position/fields_lowlat_posconf.csv) and the 17 confirmation COSMOS fields (deep_cosmos2/ on validation-data).
+# The cones are drawn from the pool of Huo+2025 / Fu+2022 quasars that remains after the 169 + 140 cones of the low-latitude quasar study, by the rule of
+# benchmark/lowlat_qso/select_fields_lowlat.py (SHA-256 of the list locked below and in PREREG_BEST_POSITION_2026-12-01.md).  This workflow only COLLECTS: the raw catalogues of every cone
+# (blind list: no spectroscopic or literature collector, as for the 309 earlier cones), radius 3 arcmin, kept on validation-data as raw_archive/lowlat_posconf/<run id>/, never on main.
+# Nothing is measured here; the raw files are not opened before the rules of the study are pre-registered.
+#
+# Guard: the list must be the locked one.  The Gaia source of every cone (tap = ESA archive, vizier_fallback = VizieR copy) is recorded in collection_state.json; with require_gaia_tap
+# a cone whose Gaia rows are the VizieR copy's fails (the positions and proper motions of the copy are the same Gaia DR3 values; 24 other columns are missing).
+# Manual only.  Run it from the branch that holds this file; it commits to validation-data.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "space-separated cone names (default: all 130)"
+        default: ""
+      require_gaia_tap:
+        description: "fail a cone whose Gaia rows are the VizieR copy's (use when the ESA archive is back)"
+        type: boolean
+        default: false
+      note:
+        description: "free text for the commit message"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-object-position-cones
+  cancel-in-progress: false
+
+env:
+  # upper bounds of v2/constraints.txt for every pip install of this workflow (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  LOCK_SHA256: 76d989bfdf7111ecf8e5d70014b7b109aa25ba8c0cb63ab1f5be928054958e97
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas
+      - name: The cone list is the locked one
+        run: |
+          echo "$LOCK_SHA256  v2/benchmark/object_position/fields_lowlat_posconf.csv" | sha256sum -c - || { echo "the cone list differs from the locked one"; exit 1; }
+      - id: p
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python - <<'PY'
+          import json, os
+          import pandas as pd
+          names = list(pd.read_csv("v2/benchmark/object_position/fields_lowlat_posconf.csv").name)
+          only = os.environ.get("ONLY", "").split()
+          if only:
+              unknown = [n for n in only if n not in names]
+              assert not unknown, f"not in the list: {unknown}"
+              names = [n for n in names if n in only]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps(names) + "\n")
+          print(len(names), "cones")
+          PY
+
+  cone:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        name: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy requests astropy astroquery pyvo scipy
+      - name: Collect blind, raw catalogues only
+        env:
+          REQUIRE_TAP: ${{ github.event.inputs.require_gaia_tap }}
+        run: |
+          d=$((RANDOM % 90)); echo "start delay $d s"; sleep $d
+          flag=""; [ "$REQUIRE_TAP" = "true" ] && flag="--require-gaia-tap"
+          python -u v2/benchmark/object_position/collect_cones.py --list v2/benchmark/object_position/fields_lowlat_posconf.csv \
+            --names ${{ matrix.name }} --out /tmp/cones $flag
+      - name: Pack
+        run: |
+          mkdir -p out && tar -C /tmp/cones/${{ matrix.name }} -czf out/${{ matrix.name }}.tar.gz .
+          cp /tmp/cones/collection_state.json out/${{ matrix.name }}.collection_state.json
+          cp /tmp/cones/run_info.json out/${{ matrix.name }}.run_info.json
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cone-${{ matrix.name }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  store:
+    needs: cone
+    if: ${{ !cancelled() && needs.cone.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, fetch-depth: 1, path: data}
+      - uses: actions/download-artifact@v4
+        with: {pattern: cone-*, path: /tmp/cones, merge-multiple: true}
+      - name: Commit to validation-data
+        working-directory: data
+        run: |
+          d=raw_archive/lowlat_posconf/${{ github.run_id }}
+          mkdir -p $d && cp /tmp/cones/* $d/
+          cp ../code/v2/benchmark/object_position/fields_lowlat_posconf.csv $d/
+          (cd $d && sha256sum *.tar.gz fields_lowlat_posconf.csv > SHA256SUMS)
+          python3 - <<'PY' > $d/GAIA_SOURCE.txt
+          import collections, glob, json
+          c = collections.Counter()
+          for f in glob.glob("/tmp/cones/*.collection_state.json"):
+              for r in json.load(open(f)):
+                  c[r["gaia_source"]] += 1
+          print(dict(c))
+          PY
+          ls -la $d | head -20; cat $d/GAIA_SOURCE.txt
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add $d && git commit -qm "output-position study: raw catalogues of the new low-latitude confirmation cones ${{ github.run_id }} ${{ github.event.inputs.note }}"
+          bash ../code/.github/scripts/push_with_retry.sh validation-data

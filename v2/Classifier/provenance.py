@@ -48,6 +48,7 @@ CATALOG_PREFIXES = (
 )
 EXTERNAL_PREFIXES = (
     "GAIA_DR3_",  # Gaia DR3 vari classifier, SOS tables, ESP-UCD, candidate tables
+    "GAIA_DR4_",  # 3.0.0: Gaia DR4's own non-single-star solution (astrometry_origin nss_*), a catalogue fact published by the survey's classifier chain
     "ZTF_PERIODIC",
     "GZ_DESI",
     "GAIA_LPV_CSTAR",

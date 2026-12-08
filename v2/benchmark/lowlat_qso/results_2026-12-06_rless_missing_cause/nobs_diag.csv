@@ -1,0 +1,10 @@
+sample,band,n,nobs_pos_ivar_pos,nobs_pos_ivar_nonpos,nobs_zero_ivar_pos,nobs_zero_ivar_nonpos,nobs_nan_ivar_pos,nobs_nan_ivar_nonpos
+m3_control,g,240181,209132,11,159,1132,0,29747
+m3_control,i,240181,204090,21,422,5901,0,29747
+m3_control,z,240181,206898,25,238,3273,0,29747
+rless_third_A_rless,g,87181,65261,9,180,6833,0,14898
+rless_third_A_rless,i,87181,62005,5,69,10204,0,14898
+rless_third_A_rless,z,87181,68649,16,241,3377,0,14898
+rless_third_B_control,g,126062,110523,22,135,2733,0,12649
+rless_third_B_control,i,126062,108519,11,275,4608,0,12649
+rless_third_B_control,z,126062,109183,14,297,3919,0,12649

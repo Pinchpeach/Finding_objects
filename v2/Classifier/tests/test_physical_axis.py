@@ -121,6 +121,27 @@ def test_hot_subdwarf_gaia_cmd_culpan2022():
     assert m.hot_subdwarf_evidence(dict(sdo, gaia_dr3__phot_bp_rp_excess_factor=1.9)) is None
 
 
+def test_hot_subdwarf_reads_the_dr4_c_star_column_where_dr4_has_no_raw_excess_factor():
+    """PREREG ADDENDUM 2 path (a): a DR4 row has C* itself (``phot_bp_rp_excess_factor_corr``) and no raw excess factor; the DR3 route is unchanged."""
+    import importlib.util
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parents[1] / "axes" / "physical.py"
+    s = importlib.util.spec_from_file_location("phys_hsd_dr4_t", p)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    dr4 = {"primary_class": "STAR", "gaia_dr3__parallax_error": 0.05, "gaia_dr3__bp_rp": -0.35, "gaia_dr3__phot_g_mean_mag": 11.6, "gaia_dr3__parallax": 2.5}
+    assert m.hot_subdwarf_evidence(dr4) is None  # neither a raw excess factor nor a C*: no hot-subdwarf evidence (as before)
+    ok = m.hot_subdwarf_evidence(dict(dr4, gaia_dr3__phot_bp_rp_excess_factor_corr=0.02))
+    assert ok is not None and ok["cstar"] == 0.02  # the archive's value is used as it is
+    assert m.hot_subdwarf_evidence(dict(dr4, gaia_dr3__phot_bp_rp_excess_factor_corr=-0.9)) is None  # |C*| >= 0.6: blended
+    # DR3 rows have no such column: the Riello+2021 route gives exactly what it gave
+    dr3 = dict(dr4, gaia_dr3__phot_bp_rp_excess_factor=1.15)
+    assert m.hot_subdwarf_evidence(dr3) is not None and m.hot_subdwarf_evidence(dict(dr3, gaia_dr3__phot_bp_rp_excess_factor=1.9)) is None
+    both = m.hot_subdwarf_evidence(dict(dr3, gaia_dr3__phot_bp_rp_excess_factor_corr=0.02))
+    assert both["cstar"] == 0.02  # a row that carries the given C* uses it
+
+
 def test_galaxy_zoo_desi_morphology():
     import importlib.util
     from pathlib import Path

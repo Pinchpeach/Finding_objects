@@ -1,0 +1,156 @@
+{
+  "n_cones": 72,
+  "dropped": {},
+  "difference": {
+    "n_cones": 72,
+    "share_dr4": 0.09463255634421976,
+    "share_dr3": 0.08354386438586003,
+    "difference": 0.011088691958359723,
+    "ci_lo": -0.0022971301769927326,
+    "ci_hi": 0.027574659261212612,
+    "passes": false
+  },
+  "by_group": [
+    {
+      "group": "A",
+      "n_cones": 36,
+      "difference": 0.02481231245346159,
+      "share_dr4": 0.12741514360313316,
+      "share_dr3": 0.10260283114967157
+    },
+    {
+      "group": "B",
+      "n_cones": 36,
+      "difference": -0.003251435068465501,
+      "share_dr4": 0.05708896862636857,
+      "share_dr3": 0.06034040369483407
+    }
+  ],
+  "astrometry_origin_dr4": {
+    "report_only": true,
+    "note": "rows of each cone's DR4 base table per value of astrometry_origin (ADDENDUM 5f b); the per-cone table is astrometry_origin_dr4_d2.csv",
+    "n_cones": 72,
+    "n_rows": 381150,
+    "counts": {
+      "all_source_astrometry": 362543,
+      "gaia_source_environment": 17613,
+      "nss_acceleration_astro": 403,
+      "nss_multiple_orbits": 1,
+      "nss_two_body_orbit": 590
+    },
+    "n_cones_without_the_column": 0,
+    "by_split": {
+      "A": {
+        "n_cones": 36,
+        "n_rows": 230576,
+        "counts": {
+          "all_source_astrometry": 218282,
+          "gaia_source_environment": 11855,
+          "nss_acceleration_astro": 177,
+          "nss_multiple_orbits": 1,
+          "nss_two_body_orbit": 261
+        },
+        "n_cones_without_the_column": 0
+      },
+      "B": {
+        "n_cones": 36,
+        "n_rows": 150574,
+        "counts": {
+          "all_source_astrometry": 144261,
+          "gaia_source_environment": 5758,
+          "nss_acceleration_astro": 226,
+          "nss_two_body_orbit": 329
+        },
+        "n_cones_without_the_column": 0
+      }
+    }
+  },
+  "nss_positives": {
+    "n_positives_with_ruwe": 994,
+    "share_above": 0.0,
+    "insufficient": false
+  },
+  "extras_5d": {
+    "state_files": [
+      "collection_state.json",
+      "d2-00.collection_state.json",
+      "d2-01.collection_state.json",
+      "d2-02.collection_state.json",
+      "d2-03.collection_state.json",
+      "d2-04.collection_state.json",
+      "d2-05.collection_state.json",
+      "d2-06.collection_state.json",
+      "d2-07.collection_state.json",
+      "d2-08.collection_state.json",
+      "d2-09.collection_state.json",
+      "d2-10.collection_state.json",
+      "d2-11.collection_state.json"
+    ],
+    "removed_here": [],
+    "incomplete_extras": {
+      "cstar_udf": [
+        {
+          "name": "crit_l000_bm05",
+          "extra": "cstar_udf",
+          "split": "A",
+          "stratum": "bm05",
+          "reasons": [
+            "rows 50000 >= 50000",
+            "rows 50000 != DR4 base rows 90725"
+          ]
+        },
+        {
+          "name": "crit_l000_bp05",
+          "extra": "cstar_udf",
+          "split": "A",
+          "stratum": "bp05",
+          "reasons": [
+            "rows 50000 >= 50000",
+            "rows 50000 != DR4 base rows 51706"
+          ]
+        }
+      ],
+      "nss_two_body_orbit": [
+        {
+          "name": "crit_l000_bm05",
+          "extra": "nss_two_body_orbit",
+          "split": "A",
+          "stratum": "bm05",
+          "reasons": [
+            "ok=False (RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000)"
+          ]
+        },
+        {
+          "name": "crit_l000_bp05",
+          "extra": "nss_two_body_orbit",
+          "split": "A",
+          "stratum": "bp05",
+          "reasons": [
+            "ok=False (RuntimeError: all_source_astrometry cone: 50000 rows, possibly cut at the anonymous limit of 50000)"
+          ]
+        },
+        {
+          "name": "crit_l320_bm05",
+          "extra": "nss_two_body_orbit",
+          "split": "B",
+          "stratum": "bm05",
+          "reasons": [
+            "ok=False (TimeoutError: Gaia TAP exceeded 50 s)"
+          ]
+        }
+      ],
+      "b_rows": []
+    },
+    "not_requested": [
+      "b_rows"
+    ],
+    "base_rows_checked": {
+      "DR3": 72,
+      "DR4": 72
+    },
+    "base_rows_unchecked": {
+      "DR3": [],
+      "DR4": []
+    }
+  }
+}

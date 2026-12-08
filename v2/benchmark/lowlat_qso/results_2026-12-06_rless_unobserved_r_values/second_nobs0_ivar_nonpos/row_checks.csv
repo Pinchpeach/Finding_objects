@@ -1,0 +1,4 @@
+arm,n_rows,n_nobs_zero,n_nobs_nan,n_nobs_zero_ivar_positive,n_nobs_positive_ivar_not_positive,n_observed
+ALL,185864,69413,0,166,19,116432
+A_rless,72286,68507,0,42,0,3779
+B_control,113578,906,0,124,19,112653

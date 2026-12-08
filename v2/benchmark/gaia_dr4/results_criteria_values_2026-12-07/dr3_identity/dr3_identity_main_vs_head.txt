@@ -1,0 +1,20 @@
+DR3 identity, main (2.65.1) against the merge candidate -- 2026-12-07
+main  = 238cd94 (origin/main)        HEAD = 6cfa467 (this branch; code identical to e654457 + docs/results)
+Each commit was checked out into its own clean detached git worktree; the SAME relative --out paths were used in both (an absolute path would put a path string into the provenance fields and make the two runs look different).
+
+commands (cwd = the worktree; python -I -B):
+  python v2/benchmark/validate_catalog_truth.py --truth v2/benchmark/truth_data/ground_truth.csv --catalog-root v2/benchmark/catalog_features --out ready
+  python v2/benchmark/evaluate_rule_baseline.py --truth v2/benchmark/truth_data/ground_truth.csv --catalog-root v2/benchmark/catalog_features --manifest ready/benchmark_manifest.csv --out eval
+  python v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/dr3_identity/tag_digest.py <worktree>   (the script of THIS folder, run on both trees)
+
+results (identical in both trees):
+  ready/benchmark_manifest.csv                 sha256 472b2a1e808e238e91a0298edbf521cca72addfc09876e9e0d5e39a3ae3cb5e2
+  eval/rule_baseline_metrics.json              sha256 b528cb29c86723dba32d2edd4d4d5fe4b6593799d03c862d354dbc11691b9ce6
+  eval/rule_baseline_test_predictions.csv      sha256 a58cdc8d3894f9d6f06a6c6722d98b82d7e6a4773b70e5a482e60d4b4364f75b
+  diff -rq ready ready, diff -rq eval eval     no difference (every file of both folders)
+  star_tags digest (first 4,000 rows of each of the 14 stored DR3 feature files):
+    main : rows=30884 files=14 tagged_rows=151 CLOSE_COMPANION=0 sha256=a2a4b1e4333dd30c525da50067df3008e0c90e91b5506c2b188726c37738a4ee
+    HEAD : rows=30884 files=14 tagged_rows=151 CLOSE_COMPANION=0 sha256=a2a4b1e4333dd30c525da50067df3008e0c90e91b5506c2b188726c37738a4ee
+
+scope of this check: stored DR3 features only (no DR4 column in any row). It says the DR3 path is byte-identical; it says nothing about DR4 inputs.
+In the tag digest only 151 of the 30,884 rows get a tag (the stored files are per-catalogue tables, not merged objects), so this check covers the tag code thinly; the unit tests (test_subclass.py, test_gaia_dr4.py) cover it by construction.

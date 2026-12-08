@@ -55,8 +55,10 @@ def run(objects: Path, rules_path: Path, out: Path) -> Path:
     if gaia("parallax") and gaia("parallax_error"):
         plx, eplx = pd.to_numeric(df[gaia("parallax")], errors="coerce"), df[gaia("parallax_error")]
         derived["parallax_snr"] = safe_div(plx.abs(), eplx)
-        offset = GA.for_values(df[gaia("gaia_release")] if gaia("gaia_release") else None).parallax_offset_mas
-        derived["normalized_corrected_parallax"] = safe_div((plx + offset).abs(), eplx)
+        ga = GA.for_values(df[gaia("gaia_release")] if gaia("gaia_release") else None)
+        bias_col = gaia(ga.parallax_bias_column) if ga.parallax_bias_column else None  # DR4: the per-source bias (subtracted); DR3: the constant
+        shift = ga.parallax_shift(pd.to_numeric(df[bias_col], errors="coerce").to_numpy() if bias_col else None)
+        derived["normalized_corrected_parallax"] = safe_div((plx + shift).abs(), eplx)
     pm = [gaia(c) for c in ("pmra", "pmra_error", "pmdec", "pmdec_error")]
     if all(pm):
         a = safe_div(df[pm[0]], df[pm[1]])
@@ -217,10 +219,12 @@ def run(objects: Path, rules_path: Path, out: Path) -> Path:
         return catalogs.str.contains(name, regex=False)
 
     # Gaia: RUWE near unity indicates a good single-source astrometric fit;
-    # >1.4 is documented as potentially problematic. Penalize continuously above 1.4.
+    # >1.4 is documented as potentially problematic (DR3). Penalize continuously above the release's threshold:
+    # 1.4 for DR3, the calibrated DR4 value of gaia_assumptions (the same constant subclass.ruwe_binary_for reads).
     if gaia("ruwe"):
         ruwe = ncol("ruwe", "gaia_dr3")
-        g = np.minimum(1.0, 1.4 / ruwe.where(ruwe > 0))
+        ruwe_limit = GA.for_values(df[gaia("gaia_release")] if gaia("gaia_release") else None).ruwe_binary
+        g = np.minimum(1.0, ruwe_limit / ruwe.where(ruwe > 0))
         conf["catalog_confidence_gaia_astrometry"] = g.where(hascat("Gaia DR3"))
     dsc_cols = [
         "classprob_dsc_combmod_quasar",

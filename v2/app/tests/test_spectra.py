@@ -33,6 +33,18 @@ def test_refs_for_row_lists_every_survey_the_row_has_an_identifier_of_in_the_ord
     assert refs[3].p()["source_id"] == 4400000000000
 
 
+def test_a_gaia_dr4_row_is_not_offered_a_dr3_xp_spectrum_because_its_source_id_is_not_a_dr3_id():
+    """3.0.0: Gaia source_id values are independent between releases; the sampled-XP query reads the DR3 tables, so a DR4 id could return another star's spectrum."""
+    dr3 = _row(gaia_dr3__source_id=4400000000000, gaia_dr3__phot_g_mean_mag=14.2, gaia_dr3__gaia_release="DR3")
+    assert [r.service for r in spectra.refs_for_row(dr3)] == ["gaia_xp"]
+    assert [r.service for r in spectra.refs_for_row(_row(gaia_dr3__source_id=4400000000000, gaia_dr3__phot_g_mean_mag=14.2))] == ["gaia_xp"]  # no release column: DR3
+    assert spectra.refs_for_row(_row(gaia_dr3__source_id=4400000000000, gaia_dr3__phot_g_mean_mag=14.2, gaia_dr3__gaia_release="DR4")) == []
+    assert spectra.refs_for_row(_row(source_id=4400000000000, phot_g_mean_mag=14.2, gaia_release="dr4")) == []
+    # the other surveys of a DR4 row are still offered
+    row = _row(lamost_dr_catalog__ObsID=123456789, gaia_dr3__source_id=1, gaia_dr3__phot_g_mean_mag=12.0, gaia_dr3__gaia_release="DR4")
+    assert [r.service for r in spectra.refs_for_row(row)] == ["lamost"]
+
+
 def test_a_row_without_identifiers_or_a_faint_gaia_source_has_no_spectra():
     assert spectra.refs_for_row(_row(designation="x", ra=1.0)) == []
     # Gaia XP sampled spectra exist for G < 15 only

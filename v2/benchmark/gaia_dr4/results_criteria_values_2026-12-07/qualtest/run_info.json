@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "commit": "d26e7b6bc3456c60349b07e1ff2e6665db24f472",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T11:44:29Z",
+  "finished_utc": "2026-12-07T11:44:29Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/cstar5i/cstar5i.json",
+      "kind": "file",
+      "sha256": "5448ca53c8be1ecd70060798a15e4d9315d0d0fb20aab43dcf6466e0f39ac548",
+      "size": 160002
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/fix_dr4_reports.py",
+    "qualtest",
+    "--cstar5i",
+    "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/cstar5i/cstar5i.json",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/out5j/qualtest"
+  ],
+  "python": "3.13.18",
+  "note": "5j item 4 (a): the 5i qualification on the D1 test split from the stored cstar5i.json",
+  "input_runs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/cstar5i/cstar5i.json",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/gaia_dr4/results_criteria_values_2026-12-07/cstar5i/run_info.json",
+      "via": "folder of the file",
+      "sha256": "dce273944155240820d5271cec12e2ab8c835e82608254d05bde6c46ad596d28",
+      "commit": "5b0efa2ac5c9d92c7bd510e090f0d0e317acefd1",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

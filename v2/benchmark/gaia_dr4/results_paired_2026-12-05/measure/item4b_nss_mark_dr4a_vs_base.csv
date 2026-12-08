@@ -1,0 +1,13 @@
+kind,name,rows,n_a,n_b,gained,lost,new,changed,same,note
+tag,NSS_BINARY,0,0,47,47,0,0,0,0,
+tag,ASTROMETRIC_BINARY,0,70,133,97,34,0,0,0,
+column,subclass,47,0,0,0,0,0,42,5,
+column,subclass_code,47,0,0,0,0,0,14,33,
+column,subclass_status,47,0,0,0,0,0,0,47,
+column,subclass_provenance,47,0,0,0,0,0,0,47,
+column,subclass_rule,47,0,0,0,0,0,5,42,
+column,primary_class,47,0,0,0,0,0,0,47,
+column,physical_class,47,0,0,0,0,1,0,46,
+column,compact_class,47,0,0,0,0,0,0,47,
+column,variability_class,47,0,0,0,1,4,0,42,
+column,extragalactic_class,47,0,0,0,0,0,0,47,

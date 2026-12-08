@@ -110,6 +110,8 @@ class CatalogFields:
 # rule reading a new raw field must list it here.
 RAW_FIELDS = {
     "gaia_release",  # which Gaia release the row holds: selects its constants (gaia_assumptions.py)
+    "tentative_parallax_bias",  # DR4: the per-source parallax zero point (subtracted); absent in DR3 rows
+    "unreliable_astrometry",  # DR4: the astrometry-reliability flag; AST-GAL-001/002 are not evidence where it is not False (gaia_assumptions.ast_gal_requires_reliable_astrometry)
     "fidelity_v2",
     "parallax",
     "parallax_error",
@@ -151,6 +153,7 @@ RAW_FIELDS = {
     "RAJ2000",
     "DEJ2000",
     "phot_bp_rp_excess_factor",
+    "phot_bp_rp_excess_factor_corr",  # DR4: C* itself (archive UDF), see gaia_assumptions
     "bp_rp",
     "phot_g_mean_mag",
     # radio flux densities (RADIO-001; same columns as units.py)
@@ -189,10 +192,15 @@ def _rule_columns(columns):
 
 
 def cstar_sigma(src):
+    ga = GA.for_values([src.get("gaia_release")])  # the release's own coefficients (DR3: Riello+2021)
+    if ga.cstar_column:  # a release that delivers C* itself (DR4: the archive UDF); nothing is recomputed from a raw excess factor
+        cs, g = num(src, ga.cstar_column), num(src, "phot_g_mean_mag")
+        if cs is None or g is None or not ga.has_cstar:
+            return None
+        return abs(cs) / ga.cstar_scatter(g)
     c, x, g = num(src, "phot_bp_rp_excess_factor"), num(src, "bp_rp"), num(src, "phot_g_mean_mag")
     if None in (c, x, g):
         return None
-    ga = GA.for_values([src.get("gaia_release")])  # the release's own coefficients (DR3: Riello+2021)
     return abs(c - ga.cstar_correction(x)) / ga.cstar_scatter(g)
 
 
@@ -236,9 +244,8 @@ def emit(out, rule, cls, score, value=None, note="", reliability=1.0, associatio
     )
 
 
-# Gaia DR3 DSC-Combmod class prior (Delchambre et al. 2023, Table 2), coarse
-# classes: STAR family = star + binary + white dwarf.
-DSC_PRIOR = {"STAR": 0.988728 + 0.009887 + 0.000198, "GALAXY": 0.000198, "QSO": 0.000989}
+# The DSC-Combmod class prior is a property of the release (``gaia_assumptions.GaiaAssumptions.dsc_prior``: DR3 Delchambre et al. 2023 Table 2 with STAR family = star + binary
+# + white dwarf; DR4 documentation Table 16.11, three classes), read per row by the DSC-001 rule.
 DSC_FLOOR = 1e-6
 
 # Per-rule catalogue-quality column and association namespace (module
@@ -373,6 +380,20 @@ def _pm_sigma(src):
     return None
 
 
+_COLUMN_ABSENT = object()
+
+
+def _astrometry_gated_out(src):
+    """DR4 (evaluation session 2026-12-07, the pre-registered gate candidate 0 extended to the evidence): the Gaia STAR evidence of AST-GAL-001/002 is withheld from a
+    row whose ``unreliable_astrometry`` is not False -- True and null both close it (an unflagged-because-missing solution cannot make a source a star by itself).  DR3 rows, and a table
+    without the column (it cannot be gated: the same reading as Stage 5's ``decisive_gate`` and the measurement tool), are not touched.  The extragalactic AST-EXT rules are not gated."""
+    ga = GA.for_values([src.get("gaia_release")])
+    if not ga.ast_gal_requires_reliable_astrometry:
+        return False
+    flag = src.get("unreliable_astrometry", _COLUMN_ABSENT)
+    return flag is not _COLUMN_ABSENT and not GA.astrometry_flag_is_false(flag)
+
+
 def evaluate(rule, row, namespaced=frozenset()):
     rid = rule["rule_id"]
     out = []
@@ -409,7 +430,7 @@ def evaluate(rule, row, namespaced=frozenset()):
         p, e = num(src, "parallax"), num(src, "parallax_error")
         ga = GA.for_values([src.get("gaia_release")])
         if p is not None and e and 0 < e <= ga.ext_max_parallax_error_mas:
-            x = abs((p + ga.parallax_offset_mas) / e)
+            x = abs((p + ga.parallax_shift(num(src, "tentative_parallax_bias"))) / e)  # DR3: + 0.017; DR4: - tentative_parallax_bias (none where null)
             if x < float(rule["threshold"]):
                 hit("EXTRAGALACTIC", 1 - x / float(rule["threshold"]), x)
     elif rid == "AST-EXT-002":
@@ -423,7 +444,7 @@ def evaluate(rule, row, namespaced=frozenset()):
             )
     elif rid == "AST-GAL-001":
         p, e = num(src, "parallax"), num(src, "parallax_error")
-        if p is not None and e and e > 0:
+        if p is not None and e and e > 0 and not _astrometry_gated_out(src):
             # Only a positive parallax is evidence of distance: a significantly
             # negative one is noise or a spurious solution (e.g. a close
             # companion; El-Badry et al. 2021), and |plx|/sigma >= 10 used to
@@ -433,7 +454,7 @@ def evaluate(rule, row, namespaced=frozenset()):
             _tag_cstar(out, rid, src)
     elif rid == "AST-GAL-002":
         x = _pm_sigma(src)
-        if x is not None:
+        if x is not None and not _astrometry_gated_out(src):
             hit("STAR", x / (x + 5), x, "uncalibrated physical support")
             _tag_cstar(out, rid, src)
     elif rid.startswith("SPC-SDSS-"):
@@ -721,13 +742,14 @@ def evaluate(rule, row, namespaced=frozenset()):
         # divided out (their App. C) and the evidence is the prior-free
         # probability over STAR family / GALAXY / QSO (2.16.0).
         pv = {cls: num(src, col) for cls, col in DSC_MAP.items()}
+        dsc_prior = GA.for_values([src.get("gaia_release")]).dsc_prior_map()  # the prior of the release the posterior comes from (DR4 has no WD / binary column: those stay missing)
         # An all-zero stellar family is a valid (confidently extragalactic)
         # posterior, not a missing one; DSC_FLOOR handles the zero.  Before
         # 2.27.0 it suppressed the rule for 41 % of benchmark DSC rows.
         stellar = [v for cls, v in pv.items() if cls in {"STAR", "WD", "BINARY"} and v is not None]
         coarse = {"STAR": sum(stellar) if stellar else None, "GALAXY": pv.get("GALAXY"), "QSO": pv.get("QSO")}
         if all(v is not None for v in coarse.values()):
-            lr = {c: max(v, DSC_FLOOR) / DSC_PRIOR[c] for c, v in coarse.items()}
+            lr = {c: max(v, DSC_FLOOR) / dsc_prior[c] for c, v in coarse.items()}
             z = sum(lr.values())
             for cls in PRIMARY:
                 hit(

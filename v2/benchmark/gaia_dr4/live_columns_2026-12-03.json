@@ -1,0 +1,4606 @@
+{
+ "date": "2026-12-03",
+ "schema": "gaiadr4",
+ "source": "Gaia.load_table metadata (TAP_SCHEMA), no job",
+ "tables": {
+  "gaia_source": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "designation",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "winning_source_id_astro",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "winning_source_id_phot",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "random_index",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "astrometry_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "unreliable_astrometry",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "unreliable_g_photometry",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "ref_epoch",
+    "unit": "yr",
+    "dtype": "double"
+   },
+   {
+    "name": "ra",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "ra_error",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "dec",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "dec_error",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax",
+    "unit": "mas",
+    "dtype": "double"
+   },
+   {
+    "name": "parallax_error",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pm",
+    "unit": "mas.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pmra",
+    "unit": "mas.yr**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "pmra_error",
+    "unit": "mas.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pmdec",
+    "unit": "mas.yr**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "pmdec_error",
+    "unit": "mas.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pseudocolour",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pseudocolour_error",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_params",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "tentative_parallax_bias",
+    "unit": "mas",
+    "dtype": "double"
+   },
+   {
+    "name": "blended",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ra_dec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_parallax_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_pmra_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_parallax_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_pmra_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_pmra_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmra_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmra_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmdec_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_n_obs_al",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_n_obs_ac",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_n_good_obs_al",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_gof_al",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_chi2_al",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_excess_noise",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_primary_flag",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "rv_used_in_astrometry",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "nu_eff_used_in_astrometry",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_matched_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "visibility_periods_used",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_sigma5d_max",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "ipd_gof_harmonic_amplitude",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ipd_gof_harmonic_phase",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "ipd_frac_multi_peak",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ipd_frac_odd_win",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ipd_frac_high_gof",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ruwe",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "g_photometry_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "phot_g_n_obs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_g_mean_flux",
+    "unit": "'electron'.s**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_g_mean_flux_error",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_mean_flux_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "colour_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "phot_bp_n_obs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_bp_mean_flux",
+    "unit": "'electron'.s**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_bp_mean_flux_error",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_mean_flux_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_n_obs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_mean_flux",
+    "unit": "'electron'.s**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_rp_mean_flux_error",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_mean_flux_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_proc_flag",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "radial_velocity_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "radial_velocity",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "radial_velocity_error",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "rv_nb_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rv_expected_sig_to_noise",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "rv_renormalised_gof",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "rv_invalid_reason",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "rv_single_outlier_probability",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "has_systemic_rv",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "vbroad_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "vbroad",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "vbroad_error",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "vbroad_nb_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "vbroad_invalid_reason",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "grvs_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "grvs_mag_error",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "grvs_mag_nb_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "grvs_mag_invalid_reason",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rvs_spec_sig_to_noise",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "rv_assumed_sb2",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "fraction_double_lined",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "fraction_emission_lines",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "external_apparent_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "external_apparent_grvs_origin",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_variable_flag",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "phot_variable_score",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_variable_best_class",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classprob_dsc_combmod_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmod_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmod_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "distance_gspphot",
+    "unit": "pc",
+    "dtype": "float"
+   },
+   {
+    "name": "ap_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "teff",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "mh",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "extinction_origin",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "ag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebpminrp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "l",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "b",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "ecl_lon",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "ecl_lat",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "healpix_id",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "healpix29",
+    "unit": "",
+    "dtype": "long"
+   }
+  ],
+  "all_source_astrometry": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "designation",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "quality_flag",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "spurious_class",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "unreliable_astrometry",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "random_index_as",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "in_gaia_source",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "astro_pipeline",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ref_epoch",
+    "unit": "yr",
+    "dtype": "double"
+   },
+   {
+    "name": "ra",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "ra_error",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "dec",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "dec_error",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax",
+    "unit": "mas",
+    "dtype": "double"
+   },
+   {
+    "name": "parallax_error",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmra",
+    "unit": "mas.yr**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "pmra_error",
+    "unit": "mas.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pmdec",
+    "unit": "mas.yr**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "pmdec_error",
+    "unit": "mas.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pm",
+    "unit": "mas.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_dec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_parallax_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_pmra_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_parallax_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_pmra_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_pmra_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmra_pmdec_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_n_obs_al",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_n_obs_ac",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_n_good_obs_al",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_gof_al",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_chi2_al",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_parallax_factor_al",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_excess_noise",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_params",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "tentative_parallax_bias",
+    "unit": "mas",
+    "dtype": "double"
+   },
+   {
+    "name": "blended",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_primary_flag",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "rv_used_in_astrometry",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "nu_eff_used_in_astrometry",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pseudocolour",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "pseudocolour_error",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "ra_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "dec_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "parallax_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmra_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pmdec_pseudocolour_corr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "astrometric_matched_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "visibility_periods_used",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "astrometric_sigma5d_max",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "matched_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "matched_multi_peak_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "matched_semesters",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "which_matched_semesters",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "verified_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "blended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "matched_transits_sso",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ipd_gof_harmonic_amplitude",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "ipd_gof_harmonic_phase",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "ipd_frac_multi_peak",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ipd_frac_odd_win",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ipd_frac_high_gof",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "ruwe",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_strength_k1",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_strength_k2",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_strength_k3",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_strength_k4",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_mean_k1",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_mean_k2",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_mean_k3",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "scan_direction_mean_k4",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "duplicated_source",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "astrometric_duplicate_source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "l",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "b",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "ecl_lon",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "ecl_lat",
+    "unit": "deg",
+    "dtype": "double"
+   },
+   {
+    "name": "sea_env_flag",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "sea_num_detections",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "sea_num_components",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "sea_power_ratio",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "sea_power_fraction",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "sea_max_gap",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "sea_num_transits",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "num_components",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "consolidated_num_input_cpts",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "component_ids",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_ids_sharing_transits",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "healpix_id",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "raw_g_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "healpix29",
+    "unit": "",
+    "dtype": "long"
+   }
+  ],
+  "all_source_photometry": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "designation",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "random_index_as",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "in_gaia_source",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "raw_g_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_n_obs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_g_mean_flux",
+    "unit": "'electron'.s**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_g_mean_flux_error",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_mean_flux_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "unreliable_g",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "phot_bp_n_obs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_bp_mean_flux",
+    "unit": "'electron'.s**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_bp_mean_flux_error",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_mean_flux_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "unreliable_bp",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "phot_rp_n_obs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_mean_flux",
+    "unit": "'electron'.s**-1",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_rp_mean_flux_error",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_mean_flux_over_error",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_mean_mag",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "unreliable_rp",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "phot_proc_flag",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "bp_g",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "g_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "nu_eff",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "nu_eff_error",
+    "unit": "um**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "col_const_prob",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "num_noisy_ccd",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "colour_params",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "correlation_metric_r",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "correlation_metric_diag_dist",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_n_contaminated_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_bp_n_blended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_bp_n_deblended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_bp_n_reconstructed_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_n_contaminated_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_n_blended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_n_deblended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_n_reconstructed_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_g_n_outlier",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_g_n_cal",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_g_n_uncal",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_g_flux_standard_deviation",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_skewness",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_kurtosis",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_pc05",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_pc95",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_uwv",
+    "unit": "",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_g_flux_median",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_mad",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_min",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_max",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_first_quartile",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_flux_third_quartile",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_stetson_index",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_const_prob",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_abbe_value",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_harmonic_amplitude",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_harmonic_phase",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_g_proc_flags",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_bp_n_outlier",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_bp_n_cal",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_bp_n_uncal",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_bp_neg",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_bp_flux_standard_deviation",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_skewness",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_kurtosis",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_pc05",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_pc95",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_uwv",
+    "unit": "",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_bp_flux_median",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_mad",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_min",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_max",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_first_quartile",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_flux_third_quartile",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_stetson_index",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_const_prob",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_abbe_value",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_harmonic_amplitude",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_harmonic_phase",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_bp_proc_flags",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "phot_rp_n_outlier",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_rp_n_cal",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_rp_n_uncal",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_rp_neg",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "phot_rp_flux_standard_deviation",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_skewness",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_kurtosis",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_pc05",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_pc95",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_uwv",
+    "unit": "",
+    "dtype": "double"
+   },
+   {
+    "name": "phot_rp_flux_median",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_mad",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_min",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_max",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_first_quartile",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_flux_third_quartile",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_stetson_index",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_const_prob",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_abbe_value",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_harmonic_amplitude",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_harmonic_phase",
+    "unit": "deg",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_rp_proc_flags",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_integrated_spectrum",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "rp_integrated_spectrum",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   }
+  ],
+  "all_source_flags": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "designation",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "random_index_as",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "in_gaia_source",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "phot_variable_flag",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "phot_variable_score",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "phot_variable_best_class",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "in_qso_candidates",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_galaxy_candidates",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "lens_num_components",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "non_single_star",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "sea_env_flag",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "has_xp",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_all_source_rvs_rv",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_all_source_rvs_vbroad",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_rvs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "has_epoch_astrometry",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_epoch_image",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_epoch_photometry",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_epoch_rv",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_epoch_xp",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_epoch_rvs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "has_mcmc_gspphot",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_class",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_class_ir",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_xp",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_xp_supp",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_rvs",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_chem",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_emission",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_hot",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_rvs_epoch",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_ap_xp_epoch",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "has_residual_image",
+    "unit": "",
+    "dtype": "boolean"
+   }
+  ],
+  "ap_xp": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "teff_espucd",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_espucd_uncertainty",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_espucd",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "youthindex_espucd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "spectraltype_espels",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "flags_espels_spectraltype",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "spectraltype_espels_processmode",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "ew_espels_halpha",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "ew_espels_halpha_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_espels_halpha",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "ew_espels_halpha_model",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "ew_espels_halpha_probability",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspphot",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspphot_lower",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspphot_upper",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspphot",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspphot_lower",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspphot_upper",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspphot",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspphot_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspphot_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_gspphot",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_gspphot_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_gspphot_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "distance_gspphot",
+    "unit": "pc",
+    "dtype": "float"
+   },
+   {
+    "name": "distance_gspphot_lower",
+    "unit": "pc",
+    "dtype": "float"
+   },
+   {
+    "name": "distance_gspphot_upper",
+    "unit": "pc",
+    "dtype": "float"
+   },
+   {
+    "name": "azero_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "azero_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "azero_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ag_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ag_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ag_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abp_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abp_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abp_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "arp_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "arp_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "arp_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "av_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "av_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "av_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aj_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aj_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aj_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ah_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ah_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ah_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aks_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aks_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aks_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aw1_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aw1_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aw1_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aw2_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aw2_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "aw2_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebpminrp_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebpminrp_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebpminrp_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebminv_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebminv_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "ebminv_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_g_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_g_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_g_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_j_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_j_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_j_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_h_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_h_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_h_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_ks_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_ks_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_ks_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_w1_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_w1_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_w1_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_w2_gspphot",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_w2_gspphot_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "absmag_w2_gspphot_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_gspphot",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_gspphot_lower",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_gspphot_upper",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_gspphot",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_gspphot_lower",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_gspphot_upper",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "age_gspphot",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "age_gspphot_lower",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "age_gspphot_upper",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "logposterior_gspphot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "loglikelihood_gspphot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "logpost_spread_gspphot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mcmcaccept_gspphot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "libname_gspphot",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "radius_flame",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_flame_lower",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_flame_upper",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_lower",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_upper",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_flame",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_flame_lower",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_flame_upper",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "age_flame",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "age_flame_lower",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "age_flame_upper",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_flame",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "evolstage_flame",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "evolstage_flame_lower",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "evolstage_flame_upper",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "gravredshift_flame",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "gravredshift_flame_lower",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "gravredshift_flame_upper",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "bc_flame",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "bc_flame_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "bc_flame_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_flame_model",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_flame_model_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_flame_model_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_flame_model",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_flame_model_lower",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_flame_model_upper",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_flame_model",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_flame_model_lower",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_flame_model_upper",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_model",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_model_lower",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_model_upper",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "logposterior_flame",
+    "unit": "",
+    "dtype": "float"
+   }
+  ],
+  "ap_rvs": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "teff_gspspec_calib",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_lower_calib",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_upper_calib",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_calib",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_lower_calib",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_upper_calib",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_calib",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_lower_calib",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_upper_calib",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_calib",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_lower_calib",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_upper_calib",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_lower",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_upper",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_lower",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_upper",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_gspspec",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_gspspec_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_gspspec_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_gspspec",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "logchisq_gspspec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "contpolyfit0_gspspec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "contpolyfit1_gspspec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "contpolyfit2_gspspec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "contpolyfit3_gspspec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "contpolyfit4_gspspec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_flame_spec",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_flame_spec_lower",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "radius_flame_spec_upper",
+    "unit": "solRad",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_spec",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_spec_lower",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_spec_upper",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_flame_spec",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_flame_spec_lower",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "mass_flame_spec_upper",
+    "unit": "solMass",
+    "dtype": "float"
+   },
+   {
+    "name": "age_flame_spec",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "age_flame_spec_lower",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "age_flame_spec_upper",
+    "unit": "Gyr",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_flame_spec",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "evolstage_flame_spec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "evolstage_flame_spec_lower",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "evolstage_flame_spec_upper",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "gravredshift_flame_spec",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "gravredshift_flame_spec_lower",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "gravredshift_flame_spec_upper",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "bc_flame_spec",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "bc_flame_spec_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "bc_flame_spec_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_flame_model_spec",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_flame_model_spec_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_flame_model_spec_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_flame_model_spec",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_flame_model_spec_lower",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_flame_model_spec_upper",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_flame_model_spec",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_flame_model_spec_lower",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_flame_model_spec_upper",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_model_spec",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_model_spec_lower",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "lum_flame_model_spec_upper",
+    "unit": "solLum",
+    "dtype": "float"
+   },
+   {
+    "name": "logposterior_flame_spec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_ann",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_ann_lower",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_ann_upper",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_ann",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_ann_lower",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_ann_upper",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_ann",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_ann_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_ann_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_ann",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_ann_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_ann_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "logchisq_gspspec_ann",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_gspspec_ann",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "teff_gspspec_epoch_mean",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_gspspec_epoch_std",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_epoch_mean",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_gspspec_epoch_std",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_epoch_mean",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_epoch_std",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "mh_gspspec_epoch_ntransits",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "alphafe_gspspec_epoch_mean",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_epoch_std",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "alphafe_gspspec_epoch_ntransits",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "rv_gspspec_epoch_mean",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "rv_gspspec_epoch_std",
+    "unit": "km.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "logchisq_gspspec_epoch_mean",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "logchisq_gspspec_epoch_std",
+    "unit": "",
+    "dtype": "float"
+   }
+  ],
+  "ap_class": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "classprob_dsc_combmod_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmod_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmod_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_specmod_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_specmod_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_specmod_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_allosmod_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_allosmod_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_allosmod_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmodalpha_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmodalpha_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmodalpha_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_specmodsupp_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_specmodsupp_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_specmodsupp_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmodsupp_quasar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmodsupp_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_dsc_combmodsupp_star",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classlabel_dsc_joint",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "flags_dsc",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classlabel_oa",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "neuron_oa_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "neuron_oa_dist",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "neuron_oa_dist_percentile_rank",
+    "unit": "",
+    "dtype": "int"
+   },
+   {
+    "name": "flags_oa",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classlabel_uca",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "som_uca_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "neuron_uca_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "neuron_uca_dist",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "flags_uca",
+    "unit": "",
+    "dtype": "char"
+   }
+  ],
+  "ap_emission": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "classlabel_espels",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "flags_espels_classlabel",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classlabel_espels_mode",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classprob_espels_wcstar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_espels_wnstar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_espels_bestar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_espels_ttauristar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_espels_herbigstar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_espels_dmestar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "classprob_espels_pne",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_input",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "activityindex_t1_spec",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t1_spec_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t2_spec",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t2_spec_uncertainty",
+    "unit": "mm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t3_spec",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t3_spec_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t1_phot",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t1_phot_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t2_phot",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t2_phot_uncertainty",
+    "unit": "mm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t3_phot",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t3_phot_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t1_espcs",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t1_espcs_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t2_espcs",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t2_espcs_uncertainty",
+    "unit": "mm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t3_espcs",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityindex_t3_espcs_uncertainty",
+    "unit": "nm",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t1_spec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t1_spec_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t2_spec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t2_spec_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t3_spec",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t3_spec_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t1_phot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t1_phot_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t2_phot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t2_phot_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t3_phot",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t3_phot_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t1_espcs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t1_espcs_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t2_espcs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t2_espcs_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t3_espcs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "activityflux_t3_espcs_uncertainty",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_espcs",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_espcs_lower",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "teff_espcs_upper",
+    "unit": "K",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_espcs",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_espcs_lower",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "logg_espcs_upper",
+    "unit": "log(cm.s**-2)",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_espcs",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_espcs_lower",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "feh_espcs_upper",
+    "unit": "'dex'",
+    "dtype": "float"
+   },
+   {
+    "name": "azero_espcs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "azero_espcs_lower",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "azero_espcs_upper",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "accrfillfactor_espcs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "accrfillfactor_espcs_lower",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "accrfillfactor_espcs_upper",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "massaccrrate_espcs",
+    "unit": "solMass.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "massaccrrate_espcs_lower",
+    "unit": "solMass.yr**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "massaccrrate_espcs_upper",
+    "unit": "solMass.yr**-1",
+    "dtype": "float"
+   }
+  ],
+  "vari_summary": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "num_selected_g_fov",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "mean_obs_time_g_fov",
+    "unit": "d",
+    "dtype": "double"
+   },
+   {
+    "name": "time_duration_g_fov",
+    "unit": "d",
+    "dtype": "float"
+   },
+   {
+    "name": "min_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "max_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_flux_g_fov",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "median_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "median_flux_g_fov",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "range_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "trimmed_range_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_flux_g_fov",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_mag_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_flux_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_mag_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_flux_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mad_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abbe_mag_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "iqr_mag_g_fov",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_over_rms_err_mag_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "outlier_median_g_fov",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "num_selected_bp",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "mean_obs_time_bp",
+    "unit": "d",
+    "dtype": "double"
+   },
+   {
+    "name": "time_duration_bp",
+    "unit": "d",
+    "dtype": "float"
+   },
+   {
+    "name": "min_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "max_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_flux_bp",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "median_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "median_flux_bp",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "range_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "trimmed_range_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_flux_bp",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_mag_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_flux_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_mag_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_flux_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mad_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abbe_mag_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "iqr_mag_bp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_over_rms_err_mag_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "outlier_median_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "num_selected_rp",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "mean_obs_time_rp",
+    "unit": "d",
+    "dtype": "double"
+   },
+   {
+    "name": "time_duration_rp",
+    "unit": "d",
+    "dtype": "float"
+   },
+   {
+    "name": "min_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "max_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_flux_rp",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "median_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "median_flux_rp",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "range_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "trimmed_range_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_flux_rp",
+    "unit": "'electron'.s**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_mag_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_flux_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_mag_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_flux_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mad_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abbe_mag_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "iqr_mag_rp",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_over_rms_err_mag_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "outlier_median_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "num_selected_grvs",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "mean_obs_time_grvs",
+    "unit": "d",
+    "dtype": "double"
+   },
+   {
+    "name": "time_duration_grvs",
+    "unit": "d",
+    "dtype": "float"
+   },
+   {
+    "name": "min_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "max_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "median_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "range_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "trimmed_range_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_mag_grvs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_mag_grvs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mad_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abbe_mag_grvs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "iqr_mag_grvs",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_grvs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_over_rms_err_mag_grvs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "outlier_median_grvs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "num_selected_gccd",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "mean_obs_time_gccd",
+    "unit": "d",
+    "dtype": "double"
+   },
+   {
+    "name": "time_duration_gccd",
+    "unit": "d",
+    "dtype": "float"
+   },
+   {
+    "name": "min_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "max_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "mean_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "median_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "range_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "trimmed_range_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "skewness_mag_gccd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "kurtosis_mag_gccd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "mad_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "abbe_mag_gccd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "iqr_mag_gccd",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "std_dev_over_rms_err_mag_gccd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "outlier_median_gccd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_g_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_g_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "stetson_mag_bp_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pearson_mag_g_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pearson_mag_g_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "pearson_mag_bp_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "spearman_g_bp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "spearman_g_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "spearman_bp_rp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "in_vari_classifier_result",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_classifier_feature",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_gvd_classifier_feature",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_unsupervised",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_rrlyrae",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_cepheid",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_planetary_transit",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_short_timescale",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_long_period_variable",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_eclipsing_binary",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_rotation_modulation",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_flaring_star",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_pms_oscillator",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_agn",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_yso",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_microlensing",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "in_vari_compact_companion",
+    "unit": "",
+    "dtype": "boolean"
+   }
+  ],
+  "vari_classifier_result": [
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "classifier_name",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classifier_best_class_name",
+    "unit": "",
+    "dtype": "char"
+   },
+   {
+    "name": "classifier_best_class_prob",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "used_in_training",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "prob_acep",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_acv",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_acyg",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_agn",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_arrd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_bcep",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_be_gcas",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_blap",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_blazar",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_cep",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_cp",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_cv",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_dcep",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_dsct_sxphe",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_ea_eb",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_ecl",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_ell",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_ep",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_ew",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_galaxy",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_gdor",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_hb",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_l",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_lpv",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_m",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_microlensing",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_n",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_other",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rcb",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rrab",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rrc",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rrd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rs",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_rv",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_s",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_sdb",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_sdor",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_sn",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_solarlike",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_spb",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_sxari",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_syst",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_t2cep",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_wd",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_wr",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_yso",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "prob_zzlep",
+    "unit": "",
+    "dtype": "float"
+   }
+  ],
+  "xp_summary": [
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "solution_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "bp_n_relevant_bases",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_relative_shrinking",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "bp_n_measurements",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_n_rejected_measurements",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_standard_deviation",
+    "unit": "'electron'.s**-1.pixel**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "bp_chi_squared",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "bp_n_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_n_contaminated_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_n_blended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_n_deblended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "bp_n_reconstructed_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_n_relevant_bases",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_relative_shrinking",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "rp_n_measurements",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_n_rejected_measurements",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_standard_deviation",
+    "unit": "'electron'.s**-1.pixel**-1",
+    "dtype": "float"
+   },
+   {
+    "name": "rp_chi_squared",
+    "unit": "",
+    "dtype": "float"
+   },
+   {
+    "name": "rp_n_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_n_contaminated_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_n_blended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_n_deblended_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "rp_n_reconstructed_transits",
+    "unit": "",
+    "dtype": "short"
+   },
+   {
+    "name": "spec_proc_flag",
+    "unit": "",
+    "dtype": "short"
+   }
+  ],
+  "dr3_neighbourhood": [
+   {
+    "name": "source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "dr3_source_id",
+    "unit": "",
+    "dtype": "long"
+   },
+   {
+    "name": "angular_distance",
+    "unit": "mas",
+    "dtype": "float"
+   },
+   {
+    "name": "magnitude_difference",
+    "unit": "mag",
+    "dtype": "float"
+   },
+   {
+    "name": "proper_motion_propagation",
+    "unit": "",
+    "dtype": "boolean"
+   },
+   {
+    "name": "probable_match",
+    "unit": "",
+    "dtype": "boolean"
+   }
+  ]
+ }
+}

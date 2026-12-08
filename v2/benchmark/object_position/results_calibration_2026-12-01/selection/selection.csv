@@ -1,0 +1,7 @@
+candidate,kind,sigma_mu,M_cal,dM_vs_anchor_pp,F_cal,dF_vs_anchor_pp,bright_ok,faint_ok,eligible
+D0,D,0.0,1.118,0.0144,1.2579,-3.51,True,True,True
+D10,D,10.0,1.1245,0.0209,1.26,-3.5079,True,True,True
+D20,D,20.0,1.2159,0.1123,1.2642,-3.5037,False,True,False
+P0,P,0.0,1.1164,0.0128,1.2642,-3.5037,True,True,True
+P10,P,10.0,1.1533,0.0497,1.2558,-3.5121,True,True,True
+P20,P,20.0,1.2608,0.1572,1.26,-3.5079,False,True,False

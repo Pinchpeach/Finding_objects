@@ -1,0 +1,403 @@
+{
+  "base_rows_5d": {
+    "state_files": [
+      "collection_state.json",
+      "d3-00.collection_state.json",
+      "d3-01.collection_state.json",
+      "d3-02.collection_state.json",
+      "d3-03.collection_state.json",
+      "d3-04.collection_state.json",
+      "d3-05.collection_state.json",
+      "d3-06.collection_state.json",
+      "d3-07.collection_state.json",
+      "d3-08.collection_state.json",
+      "d3-09.collection_state.json"
+    ],
+    "base_rows_checked": {
+      "DR3": 200,
+      "DR4": 200
+    },
+    "base_rows_unchecked": {
+      "DR3": [],
+      "DR4": []
+    },
+    "note": "rows of each read DR3/DR4 base file vs the state record; a cone whose record has no row count is listed as unchecked, never assumed fine; no state file at all stops the run (ADDENDUM 5e supplements 3 and 4)"
+  },
+  "populations": {
+    "p130": {
+      "n": 130,
+      "R": 1.0609436661456284,
+      "ci_lo": 1.0492322044042675,
+      "ci_hi": 1.067395853455909,
+      "n_dropped": 0,
+      "value": 5300.0,
+      "rule": "the 95 % interval of R [1.0492, 1.0674] excludes 1.00: 5000 x 1.0609 rounded to 100",
+      "breakdown": {
+        "by_b": {
+          "30-45": {
+            "n": 35,
+            "R": 1.0630300664240633
+          },
+          "45-60": {
+            "n": 46,
+            "R": 1.0630340239594385
+          },
+          "60-90": {
+            "n": 49,
+            "R": 1.0545010642641166
+          }
+        },
+        "by_quartile": {
+          "Q1": {
+            "n": 33,
+            "R": 1.0482661878541875,
+            "rho3_range": [
+              2393.795302609293,
+              3145.5419524258114
+            ]
+          },
+          "Q2": {
+            "n": 32,
+            "R": 1.0652086872022892,
+            "rho3_range": [
+              3145.5419524258114,
+              4032.5183032082673
+            ]
+          },
+          "Q3": {
+            "n": 32,
+            "R": 1.0600942526735955,
+            "rho3_range": [
+              4032.5183032082673,
+              5745.768057838994
+            ]
+          },
+          "Q4": {
+            "n": 33,
+            "R": 1.0615075630051423,
+            "rho3_range": [
+              5745.768057838994,
+              1553450.6904568216
+            ]
+          }
+        },
+        "quartile_spread": 0.01694249934810177,
+        "density_dependent": false
+      }
+    },
+    "p104": {
+      "n": 104,
+      "R": 1.0580191573721403,
+      "ci_lo": 1.0442086057378916,
+      "ci_hi": 1.0709437924537046,
+      "n_dropped": 0,
+      "value": 5300.0,
+      "rule": "the 95 % interval of R [1.0442, 1.0709] excludes 1.00: 5000 x 1.0580 rounded to 100",
+      "breakdown": {
+        "by_b": {
+          "30-45": {
+            "n": 27,
+            "R": 1.0604725269578723
+          },
+          "45-60": {
+            "n": 37,
+            "R": 1.0633169494837835
+          },
+          "60-90": {
+            "n": 40,
+            "R": 1.0495703254341473
+          }
+        },
+        "by_quartile": {
+          "Q1": {
+            "n": 26,
+            "R": 1.0436367687673749,
+            "rho3_range": [
+              2454.8751394478513,
+              3223.3855934989783
+            ]
+          },
+          "Q2": {
+            "n": 26,
+            "R": 1.0609326385559514,
+            "rho3_range": [
+              3223.3855934989783,
+              4008.082793038934
+            ]
+          },
+          "Q3": {
+            "n": 26,
+            "R": 1.0600942526735955,
+            "rho3_range": [
+              4008.082793038934,
+              5593.894460253688
+            ]
+          },
+          "Q4": {
+            "n": 26,
+            "R": 1.065155585362211,
+            "rho3_range": [
+              5593.894460253688,
+              1553450.6904568216
+            ]
+          }
+        },
+        "quartile_spread": 0.02151881659483612,
+        "density_dependent": false
+      }
+    },
+    "p130_no_gc": {
+      "n": 123,
+      "R": 1.0574374069120975,
+      "ci_lo": 1.0444749678558083,
+      "ci_hi": 1.0649365825758113,
+      "n_dropped": 0,
+      "report_only": true,
+      "ci_contains_1": false
+    },
+    "p104_no_gc": {
+      "n": 99,
+      "R": 1.0573879502559402,
+      "ci_lo": 1.0420186853214597,
+      "ci_hi": 1.067100424920795,
+      "n_dropped": 0,
+      "report_only": true,
+      "ci_contains_1": false
+    }
+  },
+  "astrometry_origin_dr4": {
+    "report_only": true,
+    "note": "rows of each region's DR4 base table per value of astrometry_origin (ADDENDUM 5f b); the per-region table is astrometry_origin_dr4_d3.csv",
+    "n_cones": 200,
+    "n_rows": 1398523,
+    "counts": {
+      "all_source_astrometry": 812786,
+      "crowded_field_source": 531759,
+      "gaia_source_environment": 51429,
+      "nss_acceleration_astro": 1089,
+      "nss_multiple_orbits": 9,
+      "nss_two_body_orbit": 1448,
+      "nss_vim_fl": 3
+    },
+    "n_cones_without_the_column": 0
+  },
+  "control": {
+    "n": 200,
+    "median_ratio": 0.9989863961497435,
+    "caveat": false
+  },
+  "duplicates": {
+    "note": "N4 removes only the sources that have a partner closer than 120 mas; a crowded-field source without a partner stays in S2 (ADDENDUM 5e supplement 2)",
+    "populations": {
+      "p130": {
+        "n": 130,
+        "median_ratio": 1.0,
+        "duplicate_influence": false,
+        "n_regions": 130,
+        "n_with_pairs_count": 130,
+        "pairs_dr4_total": 992,
+        "pairs_dr4_median": 0.0,
+        "pairs_dr3_total": 0,
+        "report_only": true
+      },
+      "p104": {
+        "n": 104,
+        "median_ratio": 1.0,
+        "duplicate_influence": false,
+        "n_regions": 104,
+        "n_with_pairs_count": 104,
+        "pairs_dr4_total": 992,
+        "pairs_dr4_median": 0.0,
+        "pairs_dr3_total": 0,
+        "report_only": true
+      },
+      "p130_no_gc": {
+        "n": 123,
+        "median_ratio": 1.0,
+        "duplicate_influence": false,
+        "n_regions": 123,
+        "n_with_pairs_count": 123,
+        "pairs_dr4_total": 0,
+        "pairs_dr4_median": 0.0,
+        "pairs_dr3_total": 0,
+        "report_only": true
+      },
+      "p104_no_gc": {
+        "n": 99,
+        "median_ratio": 1.0,
+        "duplicate_influence": false,
+        "n_regions": 99,
+        "n_with_pairs_count": 99,
+        "pairs_dr4_total": 0,
+        "pairs_dr4_median": 0.0,
+        "pairs_dr3_total": 0,
+        "report_only": true
+      }
+    }
+  },
+  "gc_regions": [
+    {
+      "name": "gc_47tuc",
+      "b": -44.889629841543474,
+      "in_p130": true,
+      "in_p104": true,
+      "dup_pairs_dr4": 988,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0073014163025737,
+      "ratio": 5.767542719326102,
+      "q_p104": 0.9855769230769231,
+      "q_p130": 0.9884615384615385,
+      "dropped": null
+    },
+    {
+      "name": "gc_m13",
+      "b": 40.912795548185805,
+      "in_p130": true,
+      "in_p104": true,
+      "dup_pairs_dr4": 3,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0001642481064703,
+      "ratio": 1.5823400336527642,
+      "q_p104": 0.9567307692307693,
+      "q_p130": 0.9576923076923077,
+      "dropped": null
+    },
+    {
+      "name": "gc_m15",
+      "b": -27.312594441568418,
+      "in_p130": false,
+      "in_p104": false,
+      "dup_pairs_dr4": 0,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0,
+      "ratio": 1.49182322969044,
+      "q_p104": 0.9326923076923077,
+      "q_p130": 0.9384615384615385,
+      "dropped": null
+    },
+    {
+      "name": "gc_m2",
+      "b": -35.769972705877564,
+      "in_p130": true,
+      "in_p104": false,
+      "dup_pairs_dr4": 0,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0,
+      "ratio": 1.6349603022617312,
+      "q_p104": 0.9615384615384616,
+      "q_p130": 0.9653846153846154,
+      "dropped": null
+    },
+    {
+      "name": "gc_m3",
+      "b": 78.70723173365545,
+      "in_p130": true,
+      "in_p104": true,
+      "dup_pairs_dr4": 0,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0,
+      "ratio": 1.4821539835925133,
+      "q_p104": 0.9278846153846154,
+      "q_p130": 0.9346153846153846,
+      "dropped": null
+    },
+    {
+      "name": "gc_m4",
+      "b": 15.971844813081589,
+      "in_p130": false,
+      "in_p104": false,
+      "dup_pairs_dr4": 136,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0110472186069246,
+      "ratio": 1.215161100295655,
+      "q_p104": 0.9230769230769231,
+      "q_p130": 0.9307692307692308,
+      "dropped": null
+    },
+    {
+      "name": "gc_m5",
+      "b": 46.796672106385564,
+      "in_p130": true,
+      "in_p104": true,
+      "dup_pairs_dr4": 0,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0,
+      "ratio": 1.7288605139056872,
+      "q_p104": 0.9663461538461539,
+      "q_p130": 0.9730769230769231,
+      "dropped": null
+    },
+    {
+      "name": "gc_m92",
+      "b": 34.85876161988898,
+      "in_p130": true,
+      "in_p104": true,
+      "dup_pairs_dr4": 1,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0000378760926032,
+      "ratio": 1.54202169221782,
+      "q_p104": 0.9375,
+      "q_p130": 0.9423076923076923,
+      "dropped": null
+    },
+    {
+      "name": "gc_ngc288",
+      "b": -89.38096778580945,
+      "in_p130": true,
+      "in_p104": false,
+      "dup_pairs_dr4": 0,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0,
+      "ratio": 1.1479428872268802,
+      "q_p104": 0.9038461538461539,
+      "q_p130": 0.9038461538461539,
+      "dropped": null
+    },
+    {
+      "name": "gc_ngc6397",
+      "b": -11.959163870467274,
+      "in_p130": false,
+      "in_p104": false,
+      "dup_pairs_dr4": 1,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.000132769393797,
+      "ratio": 1.1604882632083777,
+      "q_p104": 0.9038461538461539,
+      "q_p130": 0.9076923076923077,
+      "dropped": null
+    },
+    {
+      "name": "gc_ngc6752",
+      "b": -25.628371214041678,
+      "in_p130": false,
+      "in_p104": false,
+      "dup_pairs_dr4": 1,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0,
+      "ratio": 1.336574165522191,
+      "q_p104": 0.9230769230769231,
+      "q_p130": 0.9307692307692308,
+      "dropped": null
+    },
+    {
+      "name": "gc_omegacen",
+      "b": 14.96780724401568,
+      "in_p130": false,
+      "in_p104": false,
+      "dup_pairs_dr4": 1972,
+      "dup_pairs_dr3": 0,
+      "dup_ratio": 1.0057761722186986,
+      "ratio": 14.594273832278406,
+      "q_p104": 0.9903846153846154,
+      "q_p130": 0.9923076923076923,
+      "dropped": null
+    }
+  ],
+  "gc_summary": {
+    "n_gc": 12,
+    "n_in_p130": 7,
+    "n_in_p104": 5,
+    "n_without_ratio": 0,
+    "median_q_p104_of_gc_in_p104": 0.9567307692307693
+  }
+}

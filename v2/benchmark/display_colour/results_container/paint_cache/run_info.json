@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "commit": "3146f406369c2eb9437b231f7e70d9a92adfe1b4",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-01T07:51:42Z",
+  "finished_utc": "2026-12-01T07:54:48Z",
+  "status": "ok",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/display_colour/paint_cache.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pc_run"
+  ],
+  "python": "3.13.18",
+  "note": "PREREG_PAINT_CACHE: compiled glyph cache against direct drawing: RGBA SHA-256 identity, alternating timings; the work-session container, not the user's PC",
+  "input_runs": [],
+  "extra": {
+    "pairs": 15,
+    "statistics": "statistics",
+    "rules": {
+      "r2_class": 0.65,
+      "r2_colour": 0.75,
+      "r3_small": 1.05,
+      "r3_5k_class": 0.75,
+      "r3_5k_eye": 0.8,
+      "r4_small": 1.25,
+      "r4_big": 1.0,
+      "r5": 0.75,
+      "r6": 512,
+      "heavy_in_view": 2000
+    }
+  }
+}

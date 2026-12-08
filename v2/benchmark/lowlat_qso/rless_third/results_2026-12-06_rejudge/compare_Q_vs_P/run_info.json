@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "commit": "2da1043b82a0768e10796d3fe146bc6cd19192f3",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-06T08:00:11Z",
+  "finished_utc": "2026-12-06T08:00:12Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q/objects_slim.csv.gz",
+      "kind": "file",
+      "sha256": "3bd29c84f33e00b159e3fd0916bf7ea5dfa8bd74ba44096318b0ddb03de0a837",
+      "size": 3205781
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_P/objects_slim.csv.gz",
+      "kind": "file",
+      "sha256": "4a970b61faa1c502dea32b9111d79404f9e6a78f9403e3727deeb1554de6145f",
+      "size": 3204655
+    }
+  ],
+  "argv": [
+    "rejudge_compare.py",
+    "labels",
+    "--old",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q/objects_slim.csv.gz",
+    "--new",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_P/objects_slim.csv.gz",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/compare_Q_vs_P"
+  ],
+  "python": "3.13.18",
+  "note": "",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q/objects_slim.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_Q/run_info.json",
+      "via": "folder of the file",
+      "sha256": "f67401b4419d1bcf93f6ec5ee83d2d46b32b983dd0bbe4705d6328334f8f97e1",
+      "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_ASSOC_AMBIG": "none",
+        "V2_POSERR_UNITS": "legacy",
+        "V2_SPEC_Z": "legacy"
+      },
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_P/objects_slim.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/rl3/results_P/run_info.json",
+      "via": "folder of the file",
+      "sha256": "038b1d02882a0f38567bbedc31f1a8d90ab5efacd2bd6fba7e0a981e848cc687",
+      "commit": "320c050402b834e18d52d50c0bf7d04c4fe8ab75",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "previous": [
+    {
+      "commit": "10aa29d35dbd9e50d028f78624ab39a489bfa787",
+      "dirty": false,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-12-06T07:59:33Z",
+      "finished_utc": "2026-12-06T07:59:34Z",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "mixed": true
+}
