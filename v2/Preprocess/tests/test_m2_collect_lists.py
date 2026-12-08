@@ -89,6 +89,10 @@ CONFIG = {
         "catglobe": {"table": "T/globe", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
     },
 }
+# author definition of CatNorth: p > 0.95 (strict) and f >= -4 (inclusive).  Row GID+0 passes; GID+1 sits on the f boundary and passes; GID+2 sits on the p boundary and fails; GID+100 has no f and fails.
+PQ = {GID + 2: 0.95, GID + 100: 0.97}
+LF = {GID + 1: -4.0, GID + 100: np.nan}
+CUT = {"p_col": "pq", "p_min": 0.95, "f_col": "lf", "f_min": -4.0}
 TABLE_TO_LIST = {"T/north": "catnorth", "T/north2": "catnorth", "T/south": "catsouth", "T/globe": "catglobe"}
 
 
@@ -141,9 +145,10 @@ class World:
         out = []
         for rid, lra, ldec in _catalog_rows(name):
             if (_separation(np.asarray(ra), np.asarray(dec), lra, ldec) <= radius).any():
-                out.append({"Source": rid, "Alt": rid, "RA_ICRS": lra, "DE_ICRS": ldec, "pQSO": 0.99 if rid != GID + 2 else np.nan})  # one empty value: it must read back the same from the cache
+                out.append({"Source": rid, "Alt": rid, "RA_ICRS": lra, "DE_ICRS": ldec, "pQSO": 0.99 if rid != GID + 2 else np.nan,  # one empty value: it must read back the same from the cache
+                            "pq": PQ.get(rid, 0.99), "lf": LF.get(rid, -3.0)})  # the two columns of the author definition (the config of the cut tests names them)
         if self.dup_row:
-            out += [{"Source": GID + 900, "Alt": GID + 900, "RA_ICRS": 200.0, "DE_ICRS": 50.0, "pQSO": 0.5}, {"Source": 5, "Alt": 5, "RA_ICRS": 201.0, "DE_ICRS": 51.0, "pQSO": 0.5}]
+            out += [{"Source": GID + 900, "Alt": GID + 900, "RA_ICRS": 200.0, "DE_ICRS": 50.0, "pQSO": 0.5, "pq": 0.99, "lf": -3.0}, {"Source": 5, "Alt": 5, "RA_ICRS": 201.0, "DE_ICRS": 51.0, "pQSO": 0.5, "pq": 0.99, "lf": -3.0}]
         return pd.DataFrame(out)
 
     # Zenodo
@@ -441,7 +446,7 @@ def test_vizier_rows_keep_every_column_and_the_ids_as_exact_text(tmp_path):
     w = World(tmp_path)
     _run(w, tmp_path)
     rows = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)
-    assert set(rows.columns) == {"Source", "Alt", "RA_ICRS", "DE_ICRS", "pQSO"}  # every column of the answer, none dropped
+    assert set(rows.columns) == {"Source", "Alt", "RA_ICRS", "DE_ICRS", "pQSO", "pq", "lf"}  # every column of the answer, none dropped
     assert rows["Source"].tolist() == sorted(rows["Source"].tolist(), key=lambda s: (len(s), s)) and str(GID + 0) in set(rows["Source"])
     assert rows["Source"].is_unique
     raw = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False)
@@ -453,6 +458,102 @@ def test_a_missing_value_is_empty_text_and_big_ids_stay_exact_whatever_the_panda
     out = MC.blank_text(df)
     assert out["id"].tolist() == ["4000000000000000001", "2"] and out["x"].tolist() == ["1.5", ""] and out["s"].tolist() == ["a", ""]
     assert not out.isna().any().any()  # no missing cell left: the cache file and the table in memory read the same
+
+
+# ---- CatNorth by its authors' definition ---------------------------------------------------------------------------------------------------------------------------------------
+def _cut_config(world, **edit):
+    cfg = json.loads(json.dumps(world.config))
+    cfg["vizier"]["catnorth"]["author_cut"] = {**CUT, **edit}
+    return cfg
+
+
+def test_author_cut_mask_follows_the_definition_cell_by_cell():
+    rows = pd.DataFrame({"pq": ["0.99", "0.95", "0.9500001", "", "abc", "0.99", "0.99", "0.99"], "lf": ["-3", "-3", "-3", "-3", "-3", "-4", "-4.0000001", ""]})
+    mask, info = MC.author_cut_mask(rows, CUT)
+    assert mask.tolist() == [True, False, True, False, False, True, False, False]  # p strictly above 0.95; f at -4 is in, below it is out; an empty or non-number cell is not a pass
+    assert info["rows"] == 8 and info["pass"] == 3 and info["fail"] == 5 and info["p_missing"] == 2 and info["f_missing"] == 1
+    assert info["pass_p_only"] == 5 and info["pass_f_only"] == 6 and info["p_min"] == 0.95 and info["f_min"] == -4.0
+
+
+def test_the_author_cut_is_accepted_only_for_catnorth_with_the_pre_registered_thresholds(tmp_path):
+    w = World(tmp_path)
+    assert MC.load_config(_write_config(tmp_path / "ok.json", _cut_config(w)))["vizier"]["catnorth"]["author_cut"] == CUT
+    bad = [(lambda c: c["vizier"]["catsouth"].update(author_cut=CUT), "only CatNorth"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(p_min=0.9), "p_min must be 0.95"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_min=-5), "f_min must be -4.0"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_min=True), "f_min must be"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].pop("f_col"), "exactly p_col"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(extra=1), "exactly p_col"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_col="pq"), "same column"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(p_col=""), "p_col must be a column name"),
+           (lambda c: c["vizier"]["catnorth"].update(author_cut=[1, 2]), "exactly p_col")]
+    for edit, needle in bad:
+        cfg = _cut_config(w)
+        edit(cfg)
+        with pytest.raises(ValueError, match=needle):
+            MC.load_config(_write_config(tmp_path / "bad.json", cfg))
+
+
+def test_with_the_cut_catnorth_is_the_authors_definition_and_the_all_rows_reading_stays_beside_it(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, membership=True, config=_cut_config(w))
+    assert st["status"] == "ok"
+    cut = st["lists"]["catnorth"]["author_cut"]
+    assert (cut["rows"], cut["pass"], cut["fail"], cut["p_missing"], cut["f_missing"], cut["pass_p_only"], cut["pass_f_only"]) == (4, 2, 2, 0, 1, 3, 3)
+    assert "author_cut" not in st["lists"]["catsouth"] and "author_cut" not in st["lists"]["catglobe"]
+    out = tmp_path / "out"
+    info = pd.read_csv(out / "lists_info.csv").set_index("list")
+    assert info.loc["catnorth", "rows"] == 4 and info.loc["catnorth", "rows_used"] == 2 and "author definition" in info.loc["catnorth", "source"] and info.loc["catsouth", "rows_used"] == info.loc["catsouth", "rows"]
+    assert (out / "vizier_rows" / "catnorth_rows.csv.gz").exists() and len(pd.read_csv(out / "vizier_rows" / "catnorth_rows.csv.gz")) == 4  # the file keeps every row
+    train, desi = out / "membership_sdss_train", out / "membership_desi_external"
+    cutm = pd.read_csv(train / "membership_catnorth@2.csv.gz", dtype=str).set_index("benchmark_id")
+    allm = pd.read_csv(train / "membership_catnorth_allrows@2.csv.gz", dtype=str).set_index("benchmark_id")
+    assert cutm.loc["SKY000000", "status"] == "member"
+    assert cutm.loc["SKY000001", "agreement"] == "id_only" and allm.loc["SKY000001", "agreement"] == "id_only"  # its row (3 arcsec away, on the f boundary) passes the cut: the id reading still finds it
+    assert cutm.loc["SKY000002", "status"] == "not_member" and cutm.loc["SKY000002", "agreement"] == "neither"  # the row 1.5 arcsec away is on the p boundary: in the table, not by the definition
+    assert allm.loc["SKY000002", "status"] == "member" and allm.loc["SKY000002", "agreement"] == "position_and_id"
+    assert pd.read_csv(desi / "membership_catnorth.csv.gz", dtype=str).set_index("benchmark_id").loc["DESI000000", "status"] == "not_member"  # its row has no f
+    assert pd.read_csv(desi / "membership_catnorth_allrows.csv.gz", dtype=str).set_index("benchmark_id").loc["DESI000000", "status"] == "member"
+    assert not list(out.rglob("membership_catsouth_allrows*")) and not list(out.rglob("membership_catglobe_allrows*"))
+
+
+def test_without_the_cut_there_is_no_all_rows_table_and_catnorth_keeps_every_row(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, membership=True)
+    assert "author_cut" not in st["lists"]["catnorth"] and not list((tmp_path / "out").rglob("*_allrows*"))
+    info = pd.read_csv(tmp_path / "out" / "lists_info.csv").set_index("list")
+    assert (info["rows"] == info["rows_used"]).all()
+
+
+def test_a_column_named_for_the_cut_that_the_answer_does_not_have_stops_the_run(tmp_path):
+    w = World(tmp_path)
+    with pytest.raises(ValueError, match="no column.*nope"):
+        _run(w, tmp_path, config=_cut_config(w, p_col="nope"))
+    assert len(w.block_calls) == 1  # it stops at the first answer: the other blocks are not asked on a config that cannot work
+
+
+def test_a_cut_on_a_resumed_run_checks_the_cached_rows_too(tmp_path):
+    w = World(tmp_path)
+    _run(w, tmp_path)  # a first run without the cut fills the cache
+    w2 = World(tmp_path / "w2")
+    with pytest.raises(ValueError, match="no column.*nope"):
+        _run(w2, tmp_path, config=_cut_config(w2, p_col="nope"), resume=True)
+    st = _run(w2, tmp_path, config=_cut_config(w2), resume=True)
+    assert st["lists"]["catnorth"]["author_cut"]["pass"] == 2  # the cached answer holds both columns
+
+
+def test_a_cut_with_no_rows_at_all_gives_empty_counts_and_does_not_fail(tmp_path):
+    w = World(tmp_path)
+    w.block_fn_real = w.block_fn
+
+    def empty(table, ra, dec, radius):
+        w.counter.n += 1
+        return pd.DataFrame()
+
+    st = MC.run(_cut_config(w), tmp_path / "out", tmp_path / "work", get=w.get, block_fn=empty, sample_dirs=w.sample_dirs, expected=EXPECTED, counter=w.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership)
+    cut = st["lists"]["catnorth"]["author_cut"]
+    assert st["status"] == "ok" and (cut["rows"], cut["pass"], cut["fail"]) == (0, 0, 0)
+    assert (cut["p_col"], cut["p_min"], cut["f_col"], cut["f_min"]) == ("pq", 0.95, "lf", -4.0)  # the record says which definition was applied even when no row came back
 
 
 # ---- the failure rule, the cap, the resume -----------------------------------------------------------------------------------------------------------------------------------
@@ -614,6 +715,19 @@ def test_a_zenodo_file_that_does_not_match_is_missing_not_adapted(tmp_path, kw, 
     assert st["status"] == "incomplete" and st["lists"][bad]["status"] == "missing" and needle in st["lists"][bad]["error"]
     assert not list((tmp_path / "out").rglob(f"membership_{bad}.csv.gz")) and not list((tmp_path / "out").rglob(f"membership_{bad}@*.csv.gz"))  # exact names: quaia_g20 is another list
     assert (tmp_path / "out" / "membership_sdss_train" / "membership_catnorth.csv.gz").exists()
+
+
+def test_the_md5_of_the_config_may_carry_the_prefix_the_test_queries_wrote(tmp_path):
+    """The test-query result tables write the checksum as ``md5:<hex>`` (the Zenodo record's own form); the config is made from them, so both forms must be accepted -- and a wrong one must still stop."""
+    w = World(tmp_path)
+    cfg = json.loads(json.dumps(w.config))
+    for spec in cfg["zenodo"].values():
+        spec["md5"] = "md5:" + spec["md5"]
+    st = _run(w, tmp_path, config=cfg)
+    assert st["status"] == "ok" and all(st["lists"][n]["status"] == "ok" for n in MC.ZENODO_LISTS)
+    cfg["zenodo"]["quaia"]["md5"] = "md5:" + "1" * 32
+    st = _run(World(tmp_path / "again"), tmp_path / "again2", config=cfg)
+    assert st["lists"]["quaia"]["status"] == "missing" and "md5" in st["lists"]["quaia"]["error"]
 
 
 def test_zenodo_down_leaves_the_vizier_half(tmp_path):

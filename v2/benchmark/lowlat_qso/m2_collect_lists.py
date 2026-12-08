@@ -14,6 +14,11 @@ What is queried (the approved scope relayed by the evaluation session; a differe
 (``quaia_G20.5.fits``, ``quaia_G20.0.fits``, ``Gaia_unWISE_AGNs.fits``) once each, with size and md5 checked against the record and the config.  The request cap (200, test queries included) is checked
 before every request: ``--requests-before`` is what the test queries and any earlier part of the collection already used.
 
+CatNorth by its authors' definition (ADDENDUM 1, the PREREG 3.2 exception rule, trigger widened to "row count unknown" because the VizieR row counts could not be read): when the config names the two
+columns (``vizier.catnorth.author_cut``), ``membership_catnorth`` is built from the rows with ``p_QSO_mean > 0.95`` AND ``log f_PM0 >= -4`` (a missing value does not satisfy it) and
+``membership_catnorth_allrows`` (the "row is in the table" reading, not scored) from all rows; ``collect_info.json`` carries how many rows each reading has.  The thresholds are the pre-registered ones;
+the config cannot change them.
+
 Failure rule (fixed before the run, as for the DR4 collections): a block that fails is asked ONE more time; when it fails again it is reported as missing and NOTHING replaces it; a list with a missing
 block is incomplete and gets no membership table; the files are written whatever happened and the exit code is 1 when anything is missing, so the job fails AFTER the files are kept.  A block that
 worked is kept in ``vizier_cache`` (the artifact of the run) and a resumed run (``--resume``) takes it over instead of asking again, if it was made for the same positions and the same config.
@@ -57,6 +62,7 @@ RADII_SCORED = (1.0, 0.5, 2.0)  # the list name carries "@0.5" / "@2" for the va
 VARIANT_TAG = {1.0: "", 0.5: "@0.5", 2.0: "@2"}
 MIN_QUERY_RADIUS_ARCSEC = 2.0  # the 2 arcsec sensitivity needs cones of at least this size
 CONFIG_SCHEMA = 1
+AUTHOR_CUT = {"p_min": 0.95, "f_min": -4.0}  # CatNorth as its authors define it: p_QSO_mean > 0.95 AND log f_PM0 >= -4 (PREREG 3.2, the exception rule; ADDENDUM 1 widens its trigger to "row count unknown")
 
 
 # --- config ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -90,6 +96,24 @@ def load_config(path: Path) -> dict:
                 size = block[name]["size"]
                 if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
                     problems.append(f"{group}.{name}.size must be a positive integer (bytes), got {size!r}")
+    if isinstance(cfg.get("vizier"), dict):
+        for name, spec in cfg["vizier"].items():
+            cut = spec.get("author_cut") if isinstance(spec, dict) else None
+            if cut is None:
+                continue
+            if name != "catnorth":
+                problems.append(f"vizier.{name}.author_cut: only CatNorth has an author definition to apply")
+            elif not isinstance(cut, dict) or set(cut) != {"p_col", "p_min", "f_col", "f_min"}:
+                problems.append("vizier.catnorth.author_cut must hold exactly p_col, p_min, f_col, f_min")
+            else:
+                for k in ("p_col", "f_col"):
+                    if not isinstance(cut[k], str) or not cut[k]:
+                        problems.append(f"vizier.catnorth.author_cut.{k} must be a column name")
+                if cut["p_col"] == cut["f_col"]:
+                    problems.append("vizier.catnorth.author_cut: p_col and f_col are the same column")
+                for k, want in (("p_min", AUTHOR_CUT["p_min"]), ("f_min", AUTHOR_CUT["f_min"])):
+                    if isinstance(cut[k], bool) or not isinstance(cut[k], (int, float)) or cut[k] != want:
+                        problems.append(f"vizier.catnorth.author_cut.{k} must be {want} (the pre-registered value), got {cut[k]!r}")
     if problems:
         raise ValueError("config " + str(path) + ": " + "; ".join(problems))
     return cfg
@@ -166,6 +190,21 @@ def blank_text(df: pd.DataFrame) -> pd.DataFrame:
     return df.astype(object).where(df.notna(), "").astype(str)
 
 
+def cut_columns(spec: dict) -> tuple:
+    """The two columns of the author definition when the config names them, else nothing."""
+    cut = spec.get("author_cut")
+    return (cut["p_col"], cut["f_col"]) if cut else ()
+
+
+def author_cut_mask(rows: pd.DataFrame, cut: dict) -> tuple[pd.Series, dict]:
+    """Rows that satisfy the authors' definition: p > p_min (strict) AND f >= f_min.  A cell that is empty or not a number does not satisfy it (the definition cannot be met by a missing value)."""
+    p = pd.to_numeric(rows[cut["p_col"]], errors="coerce")
+    f = pd.to_numeric(rows[cut["f_col"]], errors="coerce")
+    mask = (p > cut["p_min"]) & (f >= cut["f_min"])
+    return mask, {"rows": int(len(rows)), "pass": int(mask.sum()), "fail": int((~mask).sum()), "p_missing": int(p.isna().sum()), "f_missing": int(f.isna().sum()),
+                  "pass_p_only": int((p > cut["p_min"]).sum()), "pass_f_only": int((f >= cut["f_min"]).sum()), "p_col": cut["p_col"], "f_col": cut["f_col"], "p_min": cut["p_min"], "f_min": cut["f_min"]}
+
+
 def _cache_key(positions_sha: str, cfg: dict, name: str) -> str:
     v = cfg["vizier"][name]
     return hashlib.sha256(json.dumps([positions_sha, v["table"], v["id"], cfg["query_radius_arcsec"], cfg["batch_positions"]]).encode()).hexdigest()[:16]
@@ -212,7 +251,7 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
             missing.append(b)
         else:
             if len(got):
-                for col in (spec["id"], spec["ra"], spec["dec"]):
+                for col in (spec["id"], spec["ra"], spec["dec"], *cut_columns(spec)):
                     if col not in got.columns:
                         raise ValueError(f"{name}: the answer of block {b} has no column '{col}' (has {list(got.columns)[:12]}): the config does not match the table")
                 got = blank_text(got)
@@ -315,10 +354,26 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
             continue
         spec = cfg["vizier"][name]
         rows.to_csv(rows_dir / f"{name}_rows.csv.gz", index=False)
-        slim = work / f"slim_{name}.csv"
-        pd.DataFrame({"list_id": rows[spec["id"]].astype(str), "ra": pd.to_numeric(rows[spec["ra"]], errors="coerce"), "dec": pd.to_numeric(rows[spec["dec"]], errors="coerce")}).to_csv(slim, index=False, float_format="%.9f")
-        list_files[name], list_has_id[name] = slim, True
-        lists_info.append({"list": name, "source": f"VizieR {spec['table']}", "rows": len(rows), "bytes": (rows_dir / f"{name}_rows.csv.gz").stat().st_size, "sha256": sha256_file(rows_dir / f"{name}_rows.csv.gz"), "md5": ""})
+        def slim_of(frame, file):
+            pd.DataFrame({"list_id": frame[spec["id"]].astype(str), "ra": pd.to_numeric(frame[spec["ra"]], errors="coerce"), "dec": pd.to_numeric(frame[spec["dec"]], errors="coerce")}).to_csv(file, index=False, float_format="%.9f")
+            return file
+
+        used = rows
+        if spec.get("author_cut"):
+            miss = [c for c in cut_columns(spec) if c not in rows.columns] if len(rows) else []
+            if miss:
+                raise ValueError(f"{name}: the rows have no column(s) {miss} named for the author definition (they have {list(rows.columns)[:12]}): the config does not match the table")
+            if len(rows):
+                mask, cut_info = author_cut_mask(rows, spec["author_cut"])
+                used = rows[mask]
+            else:
+                cut_info = {"rows": 0, "pass": 0, "fail": 0, "p_missing": 0, "f_missing": 0, "pass_p_only": 0, "pass_f_only": 0, **spec["author_cut"]}
+            cut_info["all_rows_and_cut_differ_by"] = cut_info["rows"] - cut_info["pass"]
+            state["lists"][name]["author_cut"] = cut_info
+            list_files[name + "_allrows"], list_has_id[name + "_allrows"] = slim_of(rows, work / f"slim_{name}_allrows.csv"), True  # the "row is in the table" reading, kept beside it and not scored
+        list_files[name], list_has_id[name] = slim_of(used, work / f"slim_{name}.csv"), True
+        lists_info.append({"list": name, "source": f"VizieR {spec['table']}" + (" (author definition applied)" if spec.get("author_cut") else ""), "rows": len(rows), "rows_used": len(used), "bytes": (rows_dir / f"{name}_rows.csv.gz").stat().st_size,
+                           "sha256": sha256_file(rows_dir / f"{name}_rows.csv.gz"), "md5": ""})
 
     # Zenodo lists
     records = {}
@@ -350,7 +405,7 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
             continue
         state["lists"][name] = {"list": name, "status": "ok", **dl, "sha256": sha, "md5": md5, **sl}
         list_files[name], list_has_id[name] = slim, bool(spec["id"])
-        lists_info.append({"list": name, "source": f"Zenodo {spec['record']}/{spec['file']}", "rows": sl["rows"], "bytes": dl["bytes"], "sha256": sha, "md5": md5})
+        lists_info.append({"list": name, "source": f"Zenodo {spec['record']}/{spec['file']}", "rows": sl["rows"], "rows_used": sl["rows"], "bytes": dl["bytes"], "sha256": sha, "md5": md5})
     pd.DataFrame(lists_info).to_csv(out / "lists_info.csv", index=False)
 
     # membership tables (only for complete lists)
