@@ -1,1 +1,2 @@
 Temporary trigger (review branch only): run v2_m2_test_queries.yml once (PREREG_M2_SCORING section 10 step 3) on tree 4daa3d26a98ba5e12fc398d84892b7e8f75b1655 + this push trigger.
+Second and last run (evaluation-session decision 2026-12-08 11:54Z after run 48053024321 stopped on a tapvizier.cds.unistra.fr ConnectTimeout); same tool, only this file changed.
