@@ -99,7 +99,10 @@ def field_row(folder: Path, ls_frac: float, rless_frac: float) -> dict:
            "ls_frac": ls_frac, "rless_frac_of_ls": rless_frac, "n_gaia": n_gaia, "D_gaia": n_gaia / area,
            "n_qso_all": int(qso.sum()), "n_qso_rless_all": int((qso & rless).sum()),
            "n_qso_deep": int((qso & deep).sum()), "D_qso": float((qso & deep).sum()) / area, "n_qso_rless_deep": int((qso & rless & deep).sum()), "D_qso_rless": float((qso & rless & deep).sum()) / area,
-           "n_rless_deep": int((rless & deep).sum())}
+           "n_rless_deep": int((rless & deep).sum()),
+           # added after the first values were seen (post hoc): in some fields no r-less object has a z flux, so the depth limit cannot be applied to them
+           "n_rless": int(rless.sum()), "n_rless_z_defined": int((rless & z.notna().to_numpy()).sum()), "n_qso_rless_z_undefined": int((qso & rless & z.isna().to_numpy()).sum()),
+           "D_qso_all": float(qso.sum()) / area, "D_qso_rless_all": float((qso & rless).sum()) / area}
     row.update(type_counts(ltype[qso & deep], "qso_deep_type"))
     row.update(type_counts(ltype[qso & rless & deep], "qso_rless_deep_type"))
     row.update(type_counts(ltype[rless & deep], "rless_deep_type"))
@@ -136,6 +139,19 @@ def summary(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame([{"subset": name, **spearman(table[sel].reset_index(drop=True))} for name, sel in subsets])
 
 
+def posthoc_summary(table: pd.DataFrame) -> pd.DataFrame:
+    """POST HOC (not pre-registered; written after the first values showed that z_AB is undefined for every r-less object of 11 of the 19 fields, which sets their ``D_qso`` to 0 by construction): the
+    same rank correlation (with ``D_gaia``) over the fields where the depth limit can be applied (``n_rless_deep > 0``), and with the QSO density WITHOUT a depth limit (``D_qso_all``, ``D_qso_rless_all``;
+    the depth then differs between fields) over all fields and the two latitude halves."""
+    high = table["b_deg"].abs() >= 20.0
+    spec = [("z_AB defined (n_rless_deep > 0): D_qso", table["n_rless_deep"] > 0, "D_qso"),
+            ("all fields: D_qso_all (no depth limit)", pd.Series(True, index=table.index), "D_qso_all"),
+            ("all fields: D_qso_rless_all (no depth limit)", pd.Series(True, index=table.index), "D_qso_rless_all"),
+            ("|b| >= 20 deg: D_qso_all", high, "D_qso_all"),
+            ("|b| < 20 deg: D_qso_all", ~high, "D_qso_all")]
+    return pd.DataFrame([{"subset": name, "x": col, "status": "post hoc", **spearman(table[sel].reset_index(drop=True), x=col)} for name, sel, col in spec])
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--fields-root", type=Path, required=True, help="set-B field folders (field.json + objects_blind.csv.gz)")
@@ -155,6 +171,7 @@ def main(argv=None) -> int:
     table.to_csv(a.out / "rless_fields_default_arm.csv", index=False, float_format="%.6g")
     s = summary(table)
     s.to_csv(a.out / "spearman_dqso_dgaia.csv", index=False, float_format="%.6g")
+    posthoc_summary(table).to_csv(a.out / "spearman_posthoc.csv", index=False, float_format="%.6g")
     (a.out / "definitions.json").write_text(json.dumps({"fields": "rless_frac_of_ls > 0.5 in the set_b_ls_bands.csv given", "z_limit": Z_LIMIT, "z_bins": [[None if lo == -np.inf else lo, hi] for lo, hi in Z_BINS],
                                                            "match_arcsec": MATCH_ARCSEC, "min_fields_to_judge": MIN_FIELDS, "ls_frac_subset": MIN_LS_FRAC, "predictions_commit": "4d47a2d"}, indent=1) + "\n")
     print(s.to_string(index=False, float_format=lambda v: f"{v:.3g}"))

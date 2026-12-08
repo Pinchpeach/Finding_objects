@@ -190,6 +190,36 @@ def test_summary_subsets_follow_their_rules():
     assert bool(s.loc["|b| < 20 deg", "judgeable"]) is False and bool(s.loc["all fields", "judgeable"]) is True
 
 
+def test_a_field_without_any_z_flux_has_no_depth_and_is_counted_separately(tmp_path):
+    rows = [obj("QSO", z=None), obj("QSO", z=None), obj("STAR", z=None), obj("QSO", z=21.0, r=20.0), obj("QSO", z=None, r=20.0)]  # three r-less objects without z flux, two objects with r
+    row = F.field_row(make_field(tmp_path, "f", rows), 0.9, 1.0)
+    area = F.Q.cap_area_deg2(12.0)
+    assert (row["n_rless"], row["n_rless_z_defined"], row["n_rless_deep"], row["n_qso_rless_z_undefined"]) == (3, 0, 0, 2)
+    assert row["D_qso_rless"] == 0.0 and row["D_qso_rless_all"] == pytest.approx(2 / area)  # the depth limit says 0, the same objects without a limit are 2
+    assert row["D_qso_all"] == pytest.approx(4 / area) and row["D_qso"] == pytest.approx(1 / area)  # D_qso_all counts the QSO with r as well; D_qso only the one that is below the limit
+    assert row["n_qso_rless_z_undefined"] == 2  # the QSO with r and without z is not r-less: not counted
+
+
+def test_the_z_defined_flag_counts_a_non_positive_flux_as_undefined(tmp_path):
+    rows = [obj("QSO", z=21.0), obj("QSO", z=None)]
+    rows[1][f"{LS}flux_z"] = 0.0  # a flux of exactly 0 has no magnitude
+    row = F.field_row(make_field(tmp_path, "f", rows), 1.0, 1.0)
+    assert (row["n_rless"], row["n_rless_z_defined"], row["n_qso_rless_z_undefined"]) == (2, 1, 1)
+
+
+def test_posthoc_summary_subsets_and_the_post_hoc_label():
+    n = 12
+    t = pd.DataFrame({"D_gaia": np.arange(n, 0, -1, dtype=float), "D_qso": np.arange(n, dtype=float), "D_qso_all": np.arange(n, dtype=float) * 2, "D_qso_rless_all": np.arange(n, 0, -1, dtype=float) * 3,
+                      "n_rless_deep": [0] * 4 + [5] * 8, "b_deg": [30.0] * 5 + [10.0] * 3 + [-20.0, 19.99, -25.0, 5.0]})
+    s = F.posthoc_summary(t).set_index("subset")
+    assert set(s["status"]) == {"post hoc"}
+    assert s.loc["z_AB defined (n_rless_deep > 0): D_qso", "n_fields"] == 8 and s.loc["all fields: D_qso_all (no depth limit)", "n_fields"] == 12
+    assert s.loc["|b| >= 20 deg: D_qso_all", "n_fields"] == 7 and s.loc["|b| < 20 deg: D_qso_all", "n_fields"] == 5  # |b| = 20 counts as high latitude, 19.99 does not
+    assert s.loc["all fields: D_qso_all (no depth limit)", "rho"] == pytest.approx(-1.0) and s.loc["all fields: D_qso_rless_all (no depth limit)", "rho"] == pytest.approx(1.0)  # each row uses its own column
+    assert s.loc["z_AB defined (n_rless_deep > 0): D_qso", "x"] == "D_qso" and s.loc["all fields: D_qso_rless_all (no depth limit)", "x"] == "D_qso_rless_all"
+    assert bool(s.loc["|b| < 20 deg: D_qso_all", "judgeable"]) is False and bool(s.loc["z_AB defined (n_rless_deep > 0): D_qso", "judgeable"]) is True
+
+
 def test_main_selects_the_fields_without_r_and_writes_the_tables_and_run_info(tmp_path):
     root = tmp_path / "b"
     for name in ("fa", "fb", "fc", "fd"):
@@ -200,5 +230,5 @@ def test_main_selects_the_fields_without_r_and_writes_the_tables_and_run_info(tm
     assert F.main(["--fields-root", str(root), "--ls-bands", str(tmp_path / "bands.csv"), "--out", str(out)]) == 0
     t = pd.read_csv(out / "rless_fields_default_arm.csv")
     assert list(t["field"]) == ["fa", "fb"]
-    assert (out / "spearman_dqso_dgaia.csv").exists() and (out / "definitions.json").exists()
+    assert (out / "spearman_dqso_dgaia.csv").exists() and (out / "definitions.json").exists() and (out / "spearman_posthoc.csv").exists()
     assert json.loads((out / "run_info.json").read_text())["status"] == "ok"
