@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "commit": "1cd863f7a5132d0da82938dfecce365f5fa91a46",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T20:27:23Z",
+  "finished_utc": "2026-12-08T20:27:24Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "benchmark/lowlat_qso/our_side_wise_counts.py",
+    "--truth",
+    "benchmark/sdss_sky/truth.csv",
+    "--manifest",
+    "benchmark/sdss_sky/manifest.csv",
+    "--catalog-root",
+    "benchmark/sdss_sky/catalog_features",
+    "--out",
+    "benchmark/lowlat_qso/results_2026-12-08_ourside/wise_counts"
+  ],
+  "python": "3.13.18",
+  "note": "LS forced W1/W2 counts (OURSIDE_SPEC_2026-12-08.md, addendum 1); no label table opened",
+  "input_runs": [
+    {
+      "path": "benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}
