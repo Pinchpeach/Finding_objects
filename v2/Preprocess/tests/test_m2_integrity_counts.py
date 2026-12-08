@@ -145,8 +145,35 @@ def test_the_other_sample_is_counted_by_itself(tmp_path):
 def test_the_north_link_table_counts_catglobe_rows_by_link_and_by_catnorth_row(tmp_path):
     t = IC.north_link_table(make_collect(tmp_path)).set_index(["north_link", "catnorth_row"])["catglobe_rows"]
     assert t[("link_present", "in_catnorth_rows")] == 1 and t[("link_present", "not_in_catnorth_rows")] == 1  # row 1; row 4 (CatNorth lacks it)
-    assert t[("link_empty", "in_catnorth_rows")] == 1 and t[("link_empty", "not_in_catnorth_rows")] == 2  # row 3 (CatNorth has it, CatGlobe does not link it); rows 2 and 5
+    assert t[("link_absent", "in_catnorth_rows")] == 1 and t[("link_absent", "not_in_catnorth_rows")] == 2  # row 3 (CatNorth has it, CatGlobe does not link it); rows 2 and 5
     assert t[("no_id", "")] == 1 and t.sum() == 6  # every row is in one cell; the CatGlobe row without an id is not 'in CatNorth' even though CatNorth has a row without one too
+
+
+def _write_globe(collect, north, ids=("1", "2", "3", "4", "5", "")):
+    pd.DataFrame({"GaiaDR3": list(ids), "North": north, "South": [""] * len(ids)}).to_csv(collect / "vizier_rows" / "catglobe_rows.csv.gz", index=False)
+
+
+def test_a_north_link_of_zero_is_an_absent_link_not_a_present_one(tmp_path):
+    collect = make_collect(tmp_path)
+    _write_globe(collect, ["1", "0", "0", "7", "", ""])  # rows 2 and 3 carry 0: int16 columns can write a missing link as 0
+    t = IC.north_link_table(collect).set_index(["north_link", "catnorth_row"])["catglobe_rows"]
+    assert t[("link_present", "in_catnorth_rows")] == 1 and t[("link_present", "not_in_catnorth_rows")] == 1  # rows 1 and 4, as before
+    assert t[("link_absent", "in_catnorth_rows")] == 1 and t[("link_absent", "not_in_catnorth_rows")] == 2  # row 3; rows 2 and 5: the zeros did not become links
+    assert t.sum() == 6
+
+
+def test_the_north_values_summary_counts_empty_zero_and_other_values(tmp_path):
+    collect = make_collect(tmp_path)
+    _write_globe(collect, ["12", "0", " 0 ", "12", "7", ""])
+    v = IC.north_value_summary(collect).iloc[0]
+    assert v["column"] == "North" and v["rows"] == 6 and v["empty"] == 1 and v["zero_text"] == 2 and v["other_values"] == 3 and v["distinct_other_values"] == 2  # 12, 12, 7: two different ones; " 0 " is a zero
+
+
+def test_rows_without_an_id_may_repeat_the_empty_id(tmp_path):
+    collect = make_collect(tmp_path)
+    _write_globe(collect, ["1", "", "", "7", "", "", ""], ids=("1", "2", "3", "4", "5", "", ""))  # two rows without an id (they differ in position in the table; the integrity tool does not read positions)
+    t = IC.north_link_table(collect).set_index(["north_link", "catnorth_row"])["catglobe_rows"]
+    assert t[("no_id", "")] == 2 and t.sum() == 7
 
 
 def test_the_north_link_table_needs_the_link_column_in_the_config_and_unique_rows(tmp_path):
@@ -188,7 +215,9 @@ def test_main_writes_the_table_and_run_info(tmp_path):
     assert IC.main(["--collect", str(collect), "--gaia", f"sdss_train={tmp_path / 'gaia_sdss.csv.gz'}", f"desi_external={tmp_path / 'gaia_desi.csv.gz'}", "--out", str(out)]) == 0
     t = pd.read_csv(out / "m2_integrity_counts.csv")
     assert set(t["sample"]) == {"sdss_train", "desi_external"} and len(t) == 24 and (out / "run_info.json").exists()
+    values = pd.read_csv(out / "m2_integrity_north_values.csv", keep_default_na=False)
+    assert values.iloc[0]["rows"] == 6 and values.iloc[0]["empty"] == 4 and values.iloc[0]["other_values"] == 2  # the fixture's North column: "1", "", "", "7", "", ""
     link = pd.read_csv(out / "m2_integrity_north_link.csv", keep_default_na=False)
-    assert link["catglobe_rows"].sum() == 6 and set(link["north_link"]) == {"link_present", "link_empty", "no_id"}
+    assert link["catglobe_rows"].sum() == 6 and set(link["north_link"]) == {"link_present", "link_absent", "no_id"}
     with pytest.raises(SystemExit):
         IC.main(["--collect", str(collect), "--gaia", f"sdss_train={tmp_path / 'gaia_sdss.csv.gz'}", "--out", str(tmp_path / "res2")])

@@ -20,8 +20,9 @@ The readings (``north_reading`` x ``globe_reading``; every count is made under e
 
 Without the author definition in the config only the first reading exists.  The counts are about the objects of the sample at 1 arcsec.
 
-Count 3 (``m2_integrity_north_link.csv``, rows of the TABLES, not objects): the CatGlobe rows inside the cones as a 2 x 2 table, ``North`` link present or empty x the row's ``GaiaDR3`` is the ``Gaia`` of a CatNorth row inside the
-cones (``vizier_rows/``); how many CatGlobe rows have no id is listed too.  A CatGlobe row that links to CatNorth and is not in the CatNorth table (or the reverse) is what a CatNorth table with missing rows would show.
+Count 3 (``m2_integrity_north_link.csv``, rows of the TABLES, not objects): the CatGlobe rows inside the cones as a 2 x 2 table, ``North`` link present or absent x the row's ``GaiaDR3`` is the ``Gaia`` of a CatNorth row inside the
+cones (``vizier_rows/``); how many CatGlobe rows have no id is listed too.  ``North`` is an int16 column: "present" means NOT empty and NOT 0 (a missing link may be written as 0; VizieR links are row numbers from 1), and
+``m2_integrity_north_values.csv`` gives what the column holds (empty, "0", other values, how many different ones).  A CatGlobe row that links to CatNorth and is not in the CatNorth table (or the reverse) is what a CatNorth table with missing rows would show.
 
 What it reads: the membership tables of the collection (1 arcsec), the rows of the VizieR tables, the positions that were queried and the Gaia DR3 ``phot_g_mean_mag`` of the sample.  It does NOT read a truth
 file, a split table, a label or a prediction: the counts are about the lists only.  An object without a Gaia match has no G and is not counted at G < 21 (their number is in the table).
@@ -101,24 +102,37 @@ def counts_for(sample: str, collect: Path, gaia_file: Path, positions: pd.DataFr
 
 
 def north_link_table(collect: Path) -> pd.DataFrame:
-    """Count 3: the CatGlobe rows inside the cones, ``North`` link present or empty x the row's id is the id of a CatNorth row inside the cones.  Table rows, one per ``GaiaDR3``."""
+    """Count 3: the CatGlobe rows inside the cones, ``North`` link present (not empty and not 0) or absent (empty or 0) x the row's id is the id of a CatNorth row inside the cones.  Table rows, one per ``GaiaDR3``."""
     info = json.loads((collect / "collect_info.json").read_text())["config"]["vizier"]
     link, gid, nid = info["catglobe"].get("north_link_col"), info["catglobe"]["id"], info["catnorth"]["id"]
     if not link:
         raise ValueError("the config of the collection names no north_link_col for catglobe: count 3 cannot be made")
     globe = pd.read_csv(collect / "vizier_rows" / "catglobe_rows.csv.gz", dtype=str, keep_default_na=False, usecols=[gid, link])
-    north_ids = set(pd.read_csv(collect / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False, usecols=[nid])[nid])
-    if globe[gid].duplicated().any():
-        raise ValueError("vizier_rows/catglobe_rows.csv.gz: a repeated id")
     has_id = globe[gid].str.strip() != ""
-    has_link = globe[link].str.strip() != ""
+    north_ids = set(pd.read_csv(collect / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False, usecols=[nid])[nid])
+    if globe.loc[has_id, gid].duplicated().any():  # rows without an id may repeat the empty id (they are told apart by their position)
+        raise ValueError("vizier_rows/catglobe_rows.csv.gz: a repeated id")
+    value = globe[link].str.strip()
+    has_link = (value != "") & (value != "0")  # North is an int16: a link that is "not there" may come as 0 as well as empty (VizieR links are row numbers, which start at 1)
     in_north = globe[gid].isin(north_ids)  # a blank id is counted in no_id only: every count below needs has_id
     out = []
-    for lk, lname in ((True, "link_present"), (False, "link_empty")):
+    for lk, lname in ((True, "link_present"), (False, "link_absent")):
         for inn, nname in ((True, "in_catnorth_rows"), (False, "not_in_catnorth_rows")):
             out.append({"north_link": lname, "catnorth_row": nname, "catglobe_rows": int((has_id & (has_link == lk) & (in_north == inn)).sum())})
     out.append({"north_link": "no_id", "catnorth_row": "", "catglobe_rows": int((~has_id).sum())})
     return pd.DataFrame(out)
+
+
+def north_value_summary(collect: Path) -> pd.DataFrame:
+    """The values of the ``North`` column of the CatGlobe rows: how many are empty, how many are the text "0", how many are other values and how many different other values there are, so that the reading of
+    "link present" (not empty and not 0) can be checked against what the column holds."""
+    info = json.loads((collect / "collect_info.json").read_text())["config"]["vizier"]
+    link = info["catglobe"].get("north_link_col")
+    if not link:
+        raise ValueError("the config of the collection names no north_link_col for catglobe: the summary cannot be made")
+    value = pd.read_csv(collect / "vizier_rows" / "catglobe_rows.csv.gz", dtype=str, keep_default_na=False, usecols=[link])[link].str.strip()
+    other = value[(value != "") & (value != "0")]
+    return pd.DataFrame([{"column": link, "rows": int(len(value)), "empty": int((value == "").sum()), "zero_text": int((value == "0").sum()), "other_values": int(len(other)), "distinct_other_values": int(other.nunique())}])
 
 
 def main(argv=None) -> int:
@@ -142,9 +156,12 @@ def main(argv=None) -> int:
     table.to_csv(a.out / "m2_integrity_counts.csv", index=False)
     link = north_link_table(a.collect)
     link.to_csv(a.out / "m2_integrity_north_link.csv", index=False)
+    values = north_value_summary(a.collect)
+    values.to_csv(a.out / "m2_integrity_north_values.csv", index=False)
     (a.out / "m2_integrity_counts.json").write_text(json.dumps({"g_max": G_MAX, "bands": [b for b, _ in BANDS], "readings": [list(r) for r in READINGS], "note": __doc__.split("\n\n")[1] if "\n\n" in __doc__ else ""}, indent=1) + "\n")
     print(table.to_string(index=False))
     print(link.to_string(index=False))
+    print(values.to_string(index=False))
     RI.write(a.out, inputs=[a.collect / "positions_queried.csv.gz", a.collect / "collect_info.json", *[Path(v) for v in gaia.values()]], t0=t0, status="ok", note="M2 table-integrity counts (descriptive; no truth, no label)", extra={"g_max": G_MAX})
     return 0
 

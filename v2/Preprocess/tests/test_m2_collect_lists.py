@@ -677,6 +677,41 @@ def test_a_row_without_an_id_stays_a_row_with_a_position_and_is_counted(tmp_path
     assert st["status"] == "ok" and st["lists"]["catnorth"]["rows_without_id"] >= 1 and st["lists"]["catsouth"]["rows_without_id"] == 0
 
 
+def _blank_id_rows(extra_rows):
+    """An answer edit that adds rows without an id (and with the given positions) to every CatNorth block."""
+    def edit(name, frame):
+        if name != "catnorth" or not len(frame):
+            return frame
+        frame = frame.copy()
+        frame["Gaia"] = frame["Gaia"].astype(object)
+        add = []
+        for ra, dec in extra_rows:
+            row = frame.iloc[[-1]].copy()
+            row["Gaia"], row["RA_ICRS"], row["DE_ICRS"] = None, ra, dec
+            add.append(row)
+        return pd.concat([frame, *add], ignore_index=True)
+
+    return edit
+
+
+def test_rows_without_an_id_are_one_row_only_when_their_position_is_the_same(tmp_path):
+    w = World(tmp_path, answer_edit=_blank_id_rows([(200.5, 50.5), (201.5, 51.5), (200.5, 50.5)]))  # the third repeats the first: one row inside the cones of several blocks
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "ok" and st["lists"]["catnorth"]["rows_without_id"] == 2  # not 1: two rows without an id are not one row because both have the empty id
+    rows = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False)
+    assert (rows["Gaia"] == "").sum() == 2 and sorted(rows.loc[rows["Gaia"] == "", "RA_ICRS"]) == ["200.5", "201.5"]
+    assert rows["Gaia"][rows["Gaia"] != ""].is_unique
+
+
+def test_the_order_of_the_rows_without_an_id_does_not_depend_on_the_order_they_came_in(tmp_path):
+    a = _run(World(tmp_path / "a", answer_edit=_blank_id_rows([(200.5, 50.5), (201.5, 51.5)])), tmp_path / "ra", membership=True)
+    b = _run(World(tmp_path / "b", answer_edit=_blank_id_rows([(201.5, 51.5), (200.5, 50.5)])), tmp_path / "rb", membership=True)
+    assert a["status"] == b["status"] == "ok"
+    ra = pd.read_csv(tmp_path / "ra" / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False)
+    rb = pd.read_csv(tmp_path / "rb" / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False)
+    assert ra.equals(rb)
+
+
 def test_the_link_column_to_catnorth_must_be_in_the_catglobe_answer(tmp_path):
     w = World(tmp_path, answer_edit=lambda name, frame: frame.drop(columns=["North"]) if name == "catglobe" and len(frame) else frame)
     with pytest.raises(ValueError, match=r"no column\(s\) \['North'\]"):

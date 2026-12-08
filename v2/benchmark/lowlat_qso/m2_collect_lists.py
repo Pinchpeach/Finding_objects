@@ -218,6 +218,15 @@ def blank_text(df: pd.DataFrame) -> pd.DataFrame:
     return df.astype(object).where(df.notna(), "").astype(str)
 
 
+def dedupe_rows(rows: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    """A row inside the cones of two objects (or two blocks) is one list row.  A row WITH an id is the same row when the id is the same; rows without an id are not one row because they share the empty id:
+    they are the same row only when their (RA, Dec) text is the same, so that ``rows_without_id`` counts the rows the table has."""
+    has_id = rows[spec["id"]].astype(str).str.strip() != ""
+    with_id = rows[has_id].drop_duplicates(subset=[spec["id"]], keep="first")
+    without_id = rows[~has_id].drop_duplicates(subset=[spec["ra"], spec["dec"]], keep="first")
+    return pd.concat([with_id, without_id], ignore_index=True)
+
+
 def cut_blocks(spec: dict) -> list[dict]:
     """The cut blocks of a list's config (CatNorth: ``author_cut``; CatGlobe: ``catnorth_cut_reading``), if any."""
     return [spec[k] for k in CUT_READINGS.values() if spec.get(k)]
@@ -344,8 +353,8 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
     if missing:
         return None, info
     rows = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=[spec["id"], spec["ra"], spec["dec"]])
-    rows = rows.drop_duplicates(subset=[spec["id"]], keep="first")  # a row inside the cones of two objects is one list row
-    rows = rows.assign(_len=rows[spec["id"]].astype(str).str.len()).sort_values(["_len", spec["id"]], kind="stable").drop(columns="_len").reset_index(drop=True)  # numeric order of the ids, as text
+    rows = dedupe_rows(rows, spec)
+    rows = rows.assign(_len=rows[spec["id"]].astype(str).str.len()).sort_values(["_len", spec["id"], spec["ra"], spec["dec"]], kind="stable").drop(columns="_len").reset_index(drop=True)  # numeric order of the ids, as text
     info["rows"] = int(len(rows))
     return rows, info
 
