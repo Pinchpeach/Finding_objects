@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "commit": "363694329e4868abd5c5111796817acf1bfb0c06",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T12:29:35Z",
+  "finished_utc": "2026-12-08T12:30:29Z",
+  "status": "stop",
+  "inputs": [],
+  "argv": [
+    "v2/benchmark/lowlat_qso/m2_test_queries.py",
+    "--out",
+    "/tmp/m2_testq",
+    "--request-cap",
+    "200",
+    "--via",
+    "cone"
+  ],
+  "python": "3.11.18",
+  "note": "M2 test queries: column names, row counts and file sizes of the published quasar lists (PREREG_M2_SCORING section 10 step 3); no list value kept",
+  "input_runs": [],
+  "extra": {
+    "request_cap": 200,
+    "requests": 10,
+    "stop_reasons": [
+      "catnorth: Gaia source_id column (J/ApJS/271/54/table4): candidates []",
+      "catsouth: Gaia source_id column (J/ApJS/279/54/table3): candidates []",
+      "catglobe: Gaia source_id column (J/ApJS/279/54/table4): candidates []"
+    ],
+    "via": "cone",
+    "unverified": [
+      "catnorth: row count of the table (paper 1545514) is not obtainable without TAP",
+      "catsouth: row count of the table (paper none: recorded only) is not obtainable without TAP",
+      "catglobe: row count of the table (paper 1889813) is not obtainable without TAP"
+    ]
+  }
+}
