@@ -1,0 +1,280 @@
+{
+  "split_info": {
+    "n_train": 5305,
+    "n_train_without_evaluation_cones": 5305,
+    "n_d1": 8938,
+    "truth_quality_column": false,
+    "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+  },
+  "n_train_qso": 1959,
+  "n_matched_both": 1953,
+  "threshold_mas": 0.3,
+  "by_dr4_g_bin": {
+    "<17": {
+      "n_objects": 12,
+      "dr3": {
+        "k": 0,
+        "n": 12,
+        "share": null,
+        "note": "n<30"
+      },
+      "dr4": {
+        "k": 0,
+        "n": 12,
+        "share": null,
+        "note": "n<30"
+      },
+      "pairs_both_finite": {
+        "n": 12,
+        "both_above": 0,
+        "dr3_only": 0,
+        "dr4_only": 0,
+        "neither": 12
+      }
+    },
+    "17-18": {
+      "n_objects": 118,
+      "dr3": {
+        "k": 0,
+        "n": 118,
+        "share": 0.0,
+        "note": ""
+      },
+      "dr4": {
+        "k": 0,
+        "n": 118,
+        "share": 0.0,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 118,
+        "both_above": 0,
+        "dr3_only": 0,
+        "dr4_only": 0,
+        "neither": 118
+      }
+    },
+    "18-19": {
+      "n_objects": 742,
+      "dr3": {
+        "k": 38,
+        "n": 742,
+        "share": 0.05121293800539083,
+        "note": ""
+      },
+      "dr4": {
+        "k": 2,
+        "n": 742,
+        "share": 0.0026954177897574125,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 742,
+        "both_above": 2,
+        "dr3_only": 36,
+        "dr4_only": 0,
+        "neither": 704
+      }
+    },
+    "19-20": {
+      "n_objects": 791,
+      "dr3": {
+        "k": 510,
+        "n": 786,
+        "share": 0.648854961832061,
+        "note": ""
+      },
+      "dr4": {
+        "k": 117,
+        "n": 791,
+        "share": 0.14791403286978508,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 786,
+        "both_above": 112,
+        "dr3_only": 398,
+        "dr4_only": 0,
+        "neither": 276
+      }
+    },
+    "20-21": {
+      "n_objects": 269,
+      "dr3": {
+        "k": 212,
+        "n": 212,
+        "share": 1.0,
+        "note": ""
+      },
+      "dr4": {
+        "k": 246,
+        "n": 268,
+        "share": 0.917910447761194,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 212,
+        "both_above": 190,
+        "dr3_only": 22,
+        "dr4_only": 0,
+        "neither": 0
+      }
+    },
+    "all": {
+      "n_objects": 1953,
+      "dr3": {
+        "k": 760,
+        "n": 1870,
+        "share": 0.40641711229946526,
+        "note": ""
+      },
+      "dr4": {
+        "k": 384,
+        "n": 1950,
+        "share": 0.19692307692307692,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 1870,
+        "both_above": 304,
+        "dr3_only": 456,
+        "dr4_only": 0,
+        "neither": 1110
+      }
+    }
+  },
+  "by_dr4_origin_group": {
+    "all_source_astrometry": {
+      "n_objects": 1950,
+      "dr3": {
+        "k": 758,
+        "n": 1867,
+        "share": 0.4059989287627209,
+        "note": ""
+      },
+      "dr4": {
+        "k": 384,
+        "n": 1947,
+        "share": 0.19722650231124808,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 1867,
+        "both_above": 304,
+        "dr3_only": 454,
+        "dr4_only": 0,
+        "neither": 1109
+      }
+    },
+    "gaia_source_environment": {
+      "n_objects": 3,
+      "dr3": {
+        "k": 2,
+        "n": 3,
+        "share": null,
+        "note": "n<30"
+      },
+      "dr4": {
+        "k": 0,
+        "n": 3,
+        "share": null,
+        "note": "n<30"
+      },
+      "pairs_both_finite": {
+        "n": 3,
+        "both_above": 0,
+        "dr3_only": 2,
+        "dr4_only": 0,
+        "neither": 1
+      }
+    },
+    "nss": {
+      "n_objects": 0,
+      "dr3": {
+        "k": 0,
+        "n": 0,
+        "share": null,
+        "note": "n<30"
+      },
+      "dr4": {
+        "k": 0,
+        "n": 0,
+        "share": null,
+        "note": "n<30"
+      },
+      "pairs_both_finite": {
+        "n": 0,
+        "both_above": 0,
+        "dr3_only": 0,
+        "dr4_only": 0,
+        "neither": 0
+      }
+    },
+    "crowded_field_source": {
+      "n_objects": 0,
+      "dr3": {
+        "k": 0,
+        "n": 0,
+        "share": null,
+        "note": "n<30"
+      },
+      "dr4": {
+        "k": 0,
+        "n": 0,
+        "share": null,
+        "note": "n<30"
+      },
+      "pairs_both_finite": {
+        "n": 0,
+        "both_above": 0,
+        "dr3_only": 0,
+        "dr4_only": 0,
+        "neither": 0
+      }
+    },
+    "other": {
+      "n_objects": 0,
+      "dr3": {
+        "k": 0,
+        "n": 0,
+        "share": null,
+        "note": "n<30"
+      },
+      "dr4": {
+        "k": 0,
+        "n": 0,
+        "share": null,
+        "note": "n<30"
+      },
+      "pairs_both_finite": {
+        "n": 0,
+        "both_above": 0,
+        "dr3_only": 0,
+        "dr4_only": 0,
+        "neither": 0
+      }
+    },
+    "all": {
+      "n_objects": 1953,
+      "dr3": {
+        "k": 760,
+        "n": 1870,
+        "share": 0.40641711229946526,
+        "note": ""
+      },
+      "dr4": {
+        "k": 384,
+        "n": 1950,
+        "share": 0.19692307692307692,
+        "note": ""
+      },
+      "pairs_both_finite": {
+        "n": 1870,
+        "both_above": 304,
+        "dr3_only": 456,
+        "dr4_only": 0,
+        "neither": 1110
+      }
+    }
+  }
+}

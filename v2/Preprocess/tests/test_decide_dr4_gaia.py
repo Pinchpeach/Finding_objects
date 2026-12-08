@@ -309,3 +309,32 @@ def test_the_scatter_command_reads_the_dr4_file_and_the_probe_file_and_writes_th
     res = json.loads((out / "cstar_scatter.json").read_text())
     assert res["accepted"] is True and res["regions"]["dropped"] == {"nofile": "missing dr4+cstar_udf"} and res["regions"]["used"] == names
     assert (out / "cstar_scatter_bins.csv").exists() and (out / "run_info.json").exists()
+
+
+# --- ADDENDUM 5g: a filter that keeps nothing keeps nothing -------------------------------------------------------------------------------------------------------------------
+def test_bright_returns_no_row_when_the_filter_keeps_none_and_the_counts_agree_with_the_masks():
+    """pandas aligned the full-length ``ruwe`` series on the index of an EMPTY filtered frame and gave rows back; 0 rows must stay 0 rows."""
+    df = _frame([np.nan, np.nan, np.nan, np.nan], g=[15.0, 16.0, 17.0, 17.5], ids=[10, 11, 12, 13])  # all four are 2-parameter solutions
+    out = D.bright(df)
+    assert len(out) == 0 and list(out.columns) == list(df.columns) and out["ruwe"].dtype.kind == "f"
+    c = D.bright_counts(df)
+    assert c == {"n_rows": 4, "n_g_le_max": 4, "n_kept": 0} and len(out) == c["n_kept"]
+    faint = _frame([1.0, 1.1], g=[19.0, 20.0])  # nothing is bright
+    assert len(D.bright(faint)) == 0 and D.bright_counts(faint) == {"n_rows": 2, "n_g_le_max": 0, "n_kept": 0}
+
+
+def test_bright_keeps_the_numeric_ruwe_of_the_rows_it_keeps_and_nothing_else():
+    df = _frame(["1.5", "x", 2.0, np.nan, 3.0], g=[15.0, 15.0, 19.0, 15.0, 17.0], ids=[1, 2, 3, 4, 5])
+    out = D.bright(df)
+    assert out["source_id"].tolist() == [1, 5] and out["ruwe"].tolist() == [1.5, 3.0]  # text parsed; the text 'x' and the null have no RUWE; G 19 is too faint
+    assert D.bright_counts(df) == {"n_rows": 5, "n_g_le_max": 4, "n_kept": 2}
+    assert df["ruwe"].tolist()[0] == "1.5"  # the caller's frame is not changed
+
+
+def test_the_candidate_table_carries_the_rows_in_and_the_rows_the_masks_keep_beside_the_rows_the_filter_returned():
+    dr4 = _frame([np.nan, np.nan, 2.0], g=[15.0, 16.0, 17.0], ids=[1, 2, 3])
+    dr3 = _frame([np.nan, np.nan], g=[15.0, 16.0], ids=[7, 8])  # an empty DR3 side: the share is undefined, not a share of two invented rows
+    t = D.ruwe_candidates(dr3, dr4, nss_ids=[1]).set_index("candidate")
+    assert t["n_dr3_rows_in"].eq(2).all() and t["n_dr4_rows_in"].eq(3).all()
+    assert t["n_dr3"].eq(0).all() and t["n_dr3_kept_by_mask"].eq(0).all() and t["n_dr4"].eq(1).all() and t["n_dr4_kept_by_mask"].eq(1).all()
+    assert np.isnan(t.loc["a", "dr3_share"])

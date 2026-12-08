@@ -1,0 +1,983 @@
+{
+  "definitions": "ADDENDUM 5g supplement item 5; D2 and D3 are not sky-uniform samples: do not divide a share of Q1 (6.8 %, 21.6 %) by G",
+  "d2": {
+    "n_cones": 72,
+    "dropped": {},
+    "n_rows": 381150,
+    "base_rows_unchecked": [],
+    "fill": {
+      "columns_present": {
+        "astrometric_gof_al": true,
+        "ruwe": true,
+        "bp_rp": true,
+        "phot_bp_mean_mag": true,
+        "phot_rp_mean_mag": true,
+        "astrometric_excess_noise": false,
+        "ipd_frac_multi_peak": false,
+        "colour_origin": false
+      },
+      "by_origin": {
+        "all_source_astrometry": {
+          "n": 362543,
+          "astrometric_gof_al": {
+            "k": 362543,
+            "n": 362543,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 326634,
+            "n": 362543,
+            "share": 0.9009524387451971,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 289148,
+            "n": 362543,
+            "share": 0.7975550486425058,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 297241,
+            "n": 362543,
+            "share": 0.8198779179297352,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 307584,
+            "n": 362543,
+            "share": 0.8484069475896652,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "gaia_source_environment": {
+          "n": 17613,
+          "astrometric_gof_al": {
+            "k": 0,
+            "n": 17613,
+            "share": 0.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 17613,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 14058,
+            "n": 17613,
+            "share": 0.7981604496678589,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 14063,
+            "n": 17613,
+            "share": 0.7984443308919548,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 14069,
+            "n": 17613,
+            "share": 0.7987849883608699,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_acceleration_astro": {
+          "n": 403,
+          "astrometric_gof_al": {
+            "k": 403,
+            "n": 403,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 403,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 402,
+            "n": 403,
+            "share": 0.9975186104218362,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 402,
+            "n": 403,
+            "share": 0.9975186104218362,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 402,
+            "n": 403,
+            "share": 0.9975186104218362,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_multiple_orbits": {
+          "n": 1,
+          "astrometric_gof_al": {
+            "k": 0,
+            "n": 1,
+            "share": null,
+            "note": "n<30"
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 1,
+            "share": null,
+            "note": "n<30"
+          },
+          "bp_rp": {
+            "k": 1,
+            "n": 1,
+            "share": null,
+            "note": "n<30"
+          },
+          "phot_bp_mean_mag": {
+            "k": 1,
+            "n": 1,
+            "share": null,
+            "note": "n<30"
+          },
+          "phot_rp_mean_mag": {
+            "k": 1,
+            "n": 1,
+            "share": null,
+            "note": "n<30"
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_two_body_orbit": {
+          "n": 590,
+          "astrometric_gof_al": {
+            "k": 590,
+            "n": 590,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 590,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 590,
+            "n": 590,
+            "share": 1.0,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 590,
+            "n": 590,
+            "share": 1.0,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 590,
+            "n": 590,
+            "share": 1.0,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        }
+      }
+    },
+    "colour_missing_by_origin_and_g": {
+      "all_source_astrometry": {
+        "<17": {
+          "k": 235,
+          "n": 23798,
+          "share": 0.009874779393226321,
+          "note": ""
+        },
+        "17-18": {
+          "k": 411,
+          "n": 22858,
+          "share": 0.017980575728410185,
+          "note": ""
+        },
+        "18-19": {
+          "k": 1586,
+          "n": 42494,
+          "share": 0.03732291617640138,
+          "note": ""
+        },
+        "19-20": {
+          "k": 15520,
+          "n": 99867,
+          "share": 0.15540669089889553,
+          "note": ""
+        },
+        "20-21": {
+          "k": 47779,
+          "n": 149163,
+          "share": 0.3203140188920845,
+          "note": ""
+        },
+        ">=21": {
+          "k": 7864,
+          "n": 24363,
+          "share": 0.32278455034273285,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "gaia_source_environment": {
+        "<17": {
+          "k": 35,
+          "n": 1834,
+          "share": 0.019083969465648856,
+          "note": ""
+        },
+        "17-18": {
+          "k": 40,
+          "n": 2385,
+          "share": 0.016771488469601678,
+          "note": ""
+        },
+        "18-19": {
+          "k": 124,
+          "n": 4039,
+          "share": 0.030700668482297598,
+          "note": ""
+        },
+        "19-20": {
+          "k": 430,
+          "n": 5146,
+          "share": 0.08356004663816556,
+          "note": ""
+        },
+        "20-21": {
+          "k": 1175,
+          "n": 2457,
+          "share": 0.47822547822547823,
+          "note": ""
+        },
+        ">=21": {
+          "k": 1751,
+          "n": 1752,
+          "share": 0.9994292237442922,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_acceleration_astro": {
+        "<17": {
+          "k": 0,
+          "n": 377,
+          "share": 0.0,
+          "note": ""
+        },
+        "17-18": {
+          "k": 1,
+          "n": 26,
+          "share": null,
+          "note": "n<30"
+        },
+        "18-19": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_multiple_orbits": {
+        "<17": {
+          "k": 0,
+          "n": 1,
+          "share": null,
+          "note": "n<30"
+        },
+        "17-18": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "18-19": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_two_body_orbit": {
+        "<17": {
+          "k": 0,
+          "n": 578,
+          "share": 0.0,
+          "note": ""
+        },
+        "17-18": {
+          "k": 0,
+          "n": 8,
+          "share": null,
+          "note": "n<30"
+        },
+        "18-19": {
+          "k": 0,
+          "n": 4,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      }
+    }
+  },
+  "d3": {
+    "n_cones": 200,
+    "dropped": {},
+    "n_rows": 1398523,
+    "base_rows_unchecked": [],
+    "fill": {
+      "columns_present": {
+        "astrometric_gof_al": true,
+        "ruwe": true,
+        "bp_rp": true,
+        "phot_bp_mean_mag": true,
+        "phot_rp_mean_mag": true,
+        "astrometric_excess_noise": false,
+        "ipd_frac_multi_peak": false,
+        "colour_origin": false
+      },
+      "by_origin": {
+        "all_source_astrometry": {
+          "n": 812786,
+          "astrometric_gof_al": {
+            "k": 812786,
+            "n": 812786,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 734859,
+            "n": 812786,
+            "share": 0.9041235946485299,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 607390,
+            "n": 812786,
+            "share": 0.7472938756327003,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 639429,
+            "n": 812786,
+            "share": 0.7867126156208399,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 633909,
+            "n": 812786,
+            "share": 0.7799211600593514,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "crowded_field_source": {
+          "n": 531759,
+          "astrometric_gof_al": {
+            "k": 531759,
+            "n": 531759,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 531759,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 24790,
+            "n": 531759,
+            "share": 0.04661886305638457,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 32468,
+            "n": 531759,
+            "share": 0.061057734800915454,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 30126,
+            "n": 531759,
+            "share": 0.05665348400309163,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "gaia_source_environment": {
+          "n": 51429,
+          "astrometric_gof_al": {
+            "k": 0,
+            "n": 51429,
+            "share": 0.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 51429,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 41548,
+            "n": 51429,
+            "share": 0.8078710455190651,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 41567,
+            "n": 51429,
+            "share": 0.8082404868848315,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 41618,
+            "n": 51429,
+            "share": 0.8092321452876782,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_acceleration_astro": {
+          "n": 1089,
+          "astrometric_gof_al": {
+            "k": 1089,
+            "n": 1089,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 1089,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 1086,
+            "n": 1089,
+            "share": 0.9972451790633609,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 1088,
+            "n": 1089,
+            "share": 0.9990817263544536,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 1086,
+            "n": 1089,
+            "share": 0.9972451790633609,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_multiple_orbits": {
+          "n": 9,
+          "astrometric_gof_al": {
+            "k": 0,
+            "n": 9,
+            "share": null,
+            "note": "n<30"
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 9,
+            "share": null,
+            "note": "n<30"
+          },
+          "bp_rp": {
+            "k": 9,
+            "n": 9,
+            "share": null,
+            "note": "n<30"
+          },
+          "phot_bp_mean_mag": {
+            "k": 9,
+            "n": 9,
+            "share": null,
+            "note": "n<30"
+          },
+          "phot_rp_mean_mag": {
+            "k": 9,
+            "n": 9,
+            "share": null,
+            "note": "n<30"
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_two_body_orbit": {
+          "n": 1448,
+          "astrometric_gof_al": {
+            "k": 1448,
+            "n": 1448,
+            "share": 1.0,
+            "note": ""
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 1448,
+            "share": 0.0,
+            "note": ""
+          },
+          "bp_rp": {
+            "k": 1448,
+            "n": 1448,
+            "share": 1.0,
+            "note": ""
+          },
+          "phot_bp_mean_mag": {
+            "k": 1448,
+            "n": 1448,
+            "share": 1.0,
+            "note": ""
+          },
+          "phot_rp_mean_mag": {
+            "k": 1448,
+            "n": 1448,
+            "share": 1.0,
+            "note": ""
+          },
+          "bp_rp_exactly_zero": 0
+        },
+        "nss_vim_fl": {
+          "n": 3,
+          "astrometric_gof_al": {
+            "k": 3,
+            "n": 3,
+            "share": null,
+            "note": "n<30"
+          },
+          "ruwe": {
+            "k": 0,
+            "n": 3,
+            "share": null,
+            "note": "n<30"
+          },
+          "bp_rp": {
+            "k": 3,
+            "n": 3,
+            "share": null,
+            "note": "n<30"
+          },
+          "phot_bp_mean_mag": {
+            "k": 3,
+            "n": 3,
+            "share": null,
+            "note": "n<30"
+          },
+          "phot_rp_mean_mag": {
+            "k": 3,
+            "n": 3,
+            "share": null,
+            "note": "n<30"
+          },
+          "bp_rp_exactly_zero": 0
+        }
+      }
+    },
+    "colour_missing_by_origin_and_g": {
+      "all_source_astrometry": {
+        "<17": {
+          "k": 5204,
+          "n": 74093,
+          "share": 0.07023605468802721,
+          "note": ""
+        },
+        "17-18": {
+          "k": 12094,
+          "n": 85340,
+          "share": 0.1417154909772674,
+          "note": ""
+        },
+        "18-19": {
+          "k": 29647,
+          "n": 145576,
+          "share": 0.20365307468264,
+          "note": ""
+        },
+        "19-20": {
+          "k": 52317,
+          "n": 203691,
+          "share": 0.25684492687453053,
+          "note": ""
+        },
+        "20-21": {
+          "k": 87204,
+          "n": 250728,
+          "share": 0.3478031970900737,
+          "note": ""
+        },
+        ">=21": {
+          "k": 18930,
+          "n": 53358,
+          "share": 0.3547734172945013,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "crowded_field_source": {
+        "<17": {
+          "k": 5549,
+          "n": 9371,
+          "share": 0.5921459822857753,
+          "note": ""
+        },
+        "17-18": {
+          "k": 25853,
+          "n": 35426,
+          "share": 0.7297747417151245,
+          "note": ""
+        },
+        "18-19": {
+          "k": 88984,
+          "n": 96191,
+          "share": 0.9250761505754177,
+          "note": ""
+        },
+        "19-20": {
+          "k": 163269,
+          "n": 165305,
+          "share": 0.9876833731587066,
+          "note": ""
+        },
+        "20-21": {
+          "k": 205118,
+          "n": 206648,
+          "share": 0.9925961054546862,
+          "note": ""
+        },
+        ">=21": {
+          "k": 18196,
+          "n": 18818,
+          "share": 0.9669465405462855,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "gaia_source_environment": {
+        "<17": {
+          "k": 273,
+          "n": 11491,
+          "share": 0.023757723435732313,
+          "note": ""
+        },
+        "17-18": {
+          "k": 1049,
+          "n": 10088,
+          "share": 0.10398493259318002,
+          "note": ""
+        },
+        "18-19": {
+          "k": 2179,
+          "n": 12601,
+          "share": 0.1729227839060392,
+          "note": ""
+        },
+        "19-20": {
+          "k": 1772,
+          "n": 10762,
+          "share": 0.16465341014681287,
+          "note": ""
+        },
+        "20-21": {
+          "k": 1778,
+          "n": 3657,
+          "share": 0.4861908668307356,
+          "note": ""
+        },
+        ">=21": {
+          "k": 2830,
+          "n": 2830,
+          "share": 1.0,
+          "note": ""
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_acceleration_astro": {
+        "<17": {
+          "k": 3,
+          "n": 1026,
+          "share": 0.0029239766081871343,
+          "note": ""
+        },
+        "17-18": {
+          "k": 0,
+          "n": 62,
+          "share": 0.0,
+          "note": ""
+        },
+        "18-19": {
+          "k": 0,
+          "n": 1,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_multiple_orbits": {
+        "<17": {
+          "k": 0,
+          "n": 9,
+          "share": null,
+          "note": "n<30"
+        },
+        "17-18": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "18-19": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_two_body_orbit": {
+        "<17": {
+          "k": 0,
+          "n": 1408,
+          "share": 0.0,
+          "note": ""
+        },
+        "17-18": {
+          "k": 0,
+          "n": 32,
+          "share": 0.0,
+          "note": ""
+        },
+        "18-19": {
+          "k": 0,
+          "n": 7,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 1,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "nss_vim_fl": {
+        "<17": {
+          "k": 0,
+          "n": 3,
+          "share": null,
+          "note": "n<30"
+        },
+        "17-18": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "18-19": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "19-20": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "20-21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        ">=21": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        },
+        "G none": {
+          "k": 0,
+          "n": 0,
+          "share": null,
+          "note": "n<30"
+        }
+      }
+    }
+  }
+}

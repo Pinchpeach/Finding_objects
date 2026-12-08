@@ -1,0 +1,2390 @@
+{
+  "reading": "R8: true and null close the gate; false opens it",
+  "d1": {
+    "n_rows": 8938,
+    "all_rows": {
+      "all": {
+        "n": 8938,
+        "true": 1962,
+        "false": 6554,
+        "null": 422,
+        "share_true": 0.21951219512195122,
+        "share_false": 0.7332736630118595,
+        "share_null": 0.0472141418661893
+      },
+      "by_origin": {
+        "all_source_astrometry": {
+          "all_g": {
+            "n": 8859,
+            "true": 1960,
+            "false": 6554,
+            "null": 345,
+            "share_true": 0.22124393272378373,
+            "share_false": 0.7398126199345298,
+            "share_null": 0.03894344734168642
+          },
+          "<17": {
+            "n": 943,
+            "true": 3,
+            "false": 940,
+            "null": 0,
+            "share_true": 0.003181336161187699,
+            "share_false": 0.9968186638388123,
+            "share_null": 0.0
+          },
+          "17-18": {
+            "n": 1388,
+            "true": 2,
+            "false": 1386,
+            "null": 0,
+            "share_true": 0.001440922190201729,
+            "share_false": 0.9985590778097982,
+            "share_null": 0.0
+          },
+          "18-19": {
+            "n": 1932,
+            "true": 9,
+            "false": 1923,
+            "null": 0,
+            "share_true": 0.004658385093167702,
+            "share_false": 0.9953416149068323,
+            "share_null": 0.0
+          },
+          "19-20": {
+            "n": 2038,
+            "true": 217,
+            "false": 1817,
+            "null": 4,
+            "share_true": 0.10647693817468105,
+            "share_false": 0.8915603532875368,
+            "share_null": 0.001962708537782139
+          },
+          "20-21": {
+            "n": 1723,
+            "true": 1189,
+            "false": 488,
+            "null": 46,
+            "share_true": 0.690075449796866,
+            "share_false": 0.2832269297736506,
+            "share_null": 0.026697620429483458
+          },
+          ">=21": {
+            "n": 835,
+            "true": 540,
+            "false": 0,
+            "null": 295,
+            "share_true": 0.6467065868263473,
+            "share_false": 0.0,
+            "share_null": 0.3532934131736527
+          },
+          "G none": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          }
+        },
+        "gaia_source_environment": {
+          "all_g": {
+            "n": 54,
+            "true": 2,
+            "false": 0,
+            "null": 52,
+            "share_true": 0.037037037037037035,
+            "share_false": 0.0,
+            "share_null": 0.9629629629629629
+          },
+          "<17": {
+            "n": 1,
+            "true": 0,
+            "false": 0,
+            "null": 1,
+            "note": "n<30"
+          },
+          "17-18": {
+            "n": 25,
+            "true": 1,
+            "false": 0,
+            "null": 24,
+            "note": "n<30"
+          },
+          "18-19": {
+            "n": 14,
+            "true": 0,
+            "false": 0,
+            "null": 14,
+            "note": "n<30"
+          },
+          "19-20": {
+            "n": 13,
+            "true": 1,
+            "false": 0,
+            "null": 12,
+            "note": "n<30"
+          },
+          "20-21": {
+            "n": 1,
+            "true": 0,
+            "false": 0,
+            "null": 1,
+            "note": "n<30"
+          },
+          ">=21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "G none": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          }
+        },
+        "nss": {
+          "all_g": {
+            "n": 25,
+            "true": 0,
+            "false": 0,
+            "null": 25,
+            "note": "n<30"
+          },
+          "<17": {
+            "n": 20,
+            "true": 0,
+            "false": 0,
+            "null": 20,
+            "note": "n<30"
+          },
+          "17-18": {
+            "n": 5,
+            "true": 0,
+            "false": 0,
+            "null": 5,
+            "note": "n<30"
+          },
+          "18-19": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "19-20": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "20-21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          ">=21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "G none": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          }
+        },
+        "crowded_field_source": {
+          "all_g": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "<17": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "17-18": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "18-19": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "19-20": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "20-21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          ">=21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "G none": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          }
+        },
+        "other": {
+          "all_g": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "<17": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "17-18": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "18-19": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "19-20": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "20-21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          ">=21": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          },
+          "G none": {
+            "n": 0,
+            "true": 0,
+            "false": 0,
+            "null": 0,
+            "note": "n<30"
+          }
+        }
+      }
+    },
+    "train_split_info": {
+      "n_train": 5305,
+      "n_train_without_evaluation_cones": 5305,
+      "n_d1": 8938,
+      "truth_quality_column": false,
+      "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+    },
+    "train_by_truth_class": {
+      "STAR": {
+        "all": {
+          "n": 1978,
+          "true": 24,
+          "false": 1913,
+          "null": 41,
+          "share_true": 0.012133468149646108,
+          "share_false": 0.9671385237613751,
+          "share_null": 0.020728008088978768
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "all_g": {
+              "n": 1938,
+              "true": 23,
+              "false": 1913,
+              "null": 2,
+              "share_true": 0.011867905056759546,
+              "share_false": 0.9871001031991744,
+              "share_null": 0.0010319917440660474
+            },
+            "<17": {
+              "n": 561,
+              "true": 1,
+              "false": 560,
+              "null": 0,
+              "share_true": 0.0017825311942959,
+              "share_false": 0.9982174688057041,
+              "share_null": 0.0
+            },
+            "17-18": {
+              "n": 676,
+              "true": 1,
+              "false": 675,
+              "null": 0,
+              "share_true": 0.0014792899408284023,
+              "share_false": 0.9985207100591716,
+              "share_null": 0.0
+            },
+            "18-19": {
+              "n": 406,
+              "true": 3,
+              "false": 403,
+              "null": 0,
+              "share_true": 0.007389162561576354,
+              "share_false": 0.9926108374384236,
+              "share_null": 0.0
+            },
+            "19-20": {
+              "n": 210,
+              "true": 1,
+              "false": 209,
+              "null": 0,
+              "share_true": 0.004761904761904762,
+              "share_false": 0.9952380952380953,
+              "share_null": 0.0
+            },
+            "20-21": {
+              "n": 79,
+              "true": 13,
+              "false": 66,
+              "null": 0,
+              "share_true": 0.16455696202531644,
+              "share_false": 0.8354430379746836,
+              "share_null": 0.0
+            },
+            ">=21": {
+              "n": 6,
+              "true": 4,
+              "false": 0,
+              "null": 2,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "gaia_source_environment": {
+            "all_g": {
+              "n": 25,
+              "true": 1,
+              "false": 0,
+              "null": 24,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 1,
+              "true": 0,
+              "false": 0,
+              "null": 1,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 14,
+              "true": 0,
+              "false": 0,
+              "null": 14,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 6,
+              "true": 0,
+              "false": 0,
+              "null": 6,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 3,
+              "true": 1,
+              "false": 0,
+              "null": 2,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 1,
+              "true": 0,
+              "false": 0,
+              "null": 1,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "nss": {
+            "all_g": {
+              "n": 15,
+              "true": 0,
+              "false": 0,
+              "null": 15,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 11,
+              "true": 0,
+              "false": 0,
+              "null": 11,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 4,
+              "true": 0,
+              "false": 0,
+              "null": 4,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          }
+        }
+      },
+      "QSO": {
+        "all": {
+          "n": 1959,
+          "true": 80,
+          "false": 1872,
+          "null": 7,
+          "share_true": 0.0408371618172537,
+          "share_false": 0.9555895865237366,
+          "share_null": 0.0035732516590096988
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "all_g": {
+              "n": 1956,
+              "true": 80,
+              "false": 1872,
+              "null": 4,
+              "share_true": 0.0408997955010225,
+              "share_false": 0.9570552147239264,
+              "share_null": 0.002044989775051125
+            },
+            "<17": {
+              "n": 12,
+              "true": 0,
+              "false": 12,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 118,
+              "true": 0,
+              "false": 118,
+              "null": 0,
+              "share_true": 0.0,
+              "share_false": 1.0,
+              "share_null": 0.0
+            },
+            "18-19": {
+              "n": 741,
+              "true": 0,
+              "false": 741,
+              "null": 0,
+              "share_true": 0.0,
+              "share_false": 1.0,
+              "share_null": 0.0
+            },
+            "19-20": {
+              "n": 789,
+              "true": 2,
+              "false": 787,
+              "null": 0,
+              "share_true": 0.0025348542458808617,
+              "share_false": 0.9974651457541192,
+              "share_null": 0.0
+            },
+            "20-21": {
+              "n": 272,
+              "true": 57,
+              "false": 214,
+              "null": 1,
+              "share_true": 0.20955882352941177,
+              "share_false": 0.7867647058823529,
+              "share_null": 0.003676470588235294
+            },
+            ">=21": {
+              "n": 24,
+              "true": 21,
+              "false": 0,
+              "null": 3,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "gaia_source_environment": {
+            "all_g": {
+              "n": 3,
+              "true": 0,
+              "false": 0,
+              "null": 3,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 1,
+              "true": 0,
+              "false": 0,
+              "null": 1,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 2,
+              "true": 0,
+              "false": 0,
+              "null": 2,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "nss": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          }
+        }
+      },
+      "GALAXY": {
+        "all": {
+          "n": 1368,
+          "true": 1075,
+          "false": 110,
+          "null": 183,
+          "share_true": 0.7858187134502924,
+          "share_false": 0.0804093567251462,
+          "share_null": 0.1337719298245614
+        },
+        "by_origin": {
+          "all_source_astrometry": {
+            "all_g": {
+              "n": 1367,
+              "true": 1075,
+              "false": 110,
+              "null": 182,
+              "share_true": 0.7863935625457206,
+              "share_false": 0.08046817849305048,
+              "share_null": 0.13313825896122897
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 1,
+              "true": 0,
+              "false": 1,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 15,
+              "true": 3,
+              "false": 12,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 210,
+              "true": 128,
+              "false": 78,
+              "null": 4,
+              "share_true": 0.6095238095238096,
+              "share_false": 0.37142857142857144,
+              "share_null": 0.01904761904761905
+            },
+            "20-21": {
+              "n": 670,
+              "true": 632,
+              "false": 19,
+              "null": 19,
+              "share_true": 0.9432835820895522,
+              "share_false": 0.028358208955223882,
+              "share_null": 0.028358208955223882
+            },
+            ">=21": {
+              "n": 471,
+              "true": 312,
+              "false": 0,
+              "null": 159,
+              "share_true": 0.6624203821656051,
+              "share_false": 0.0,
+              "share_null": 0.3375796178343949
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "gaia_source_environment": {
+            "all_g": {
+              "n": 1,
+              "true": 0,
+              "false": 0,
+              "null": 1,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 1,
+              "true": 0,
+              "false": 0,
+              "null": 1,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "nss": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "crowded_field_source": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          },
+          "other": {
+            "all_g": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "<17": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "17-18": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "18-19": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "19-20": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "20-21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            ">=21": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            },
+            "G none": {
+              "n": 0,
+              "true": 0,
+              "false": 0,
+              "null": 0,
+              "note": "n<30"
+            }
+          }
+        }
+      }
+    }
+  },
+  "d2": {
+    "n_cones": 72,
+    "dropped": {},
+    "base_rows_unchecked": [],
+    "n_rows": 381150,
+    "all": {
+      "n": 381150,
+      "true": 113183,
+      "false": 216987,
+      "null": 50980,
+      "share_true": 0.29695133149678604,
+      "share_false": 0.5692955529319166,
+      "share_null": 0.13375311557129738
+    },
+    "by_origin": {
+      "all_source_astrometry": {
+        "all_g": {
+          "n": 362543,
+          "true": 109647,
+          "false": 216987,
+          "null": 35909,
+          "share_true": 0.3024386072824465,
+          "share_false": 0.5985138314627506,
+          "share_null": 0.09904756125480288
+        },
+        "<17": {
+          "n": 23798,
+          "true": 199,
+          "false": 23589,
+          "null": 10,
+          "share_true": 0.008362047230859737,
+          "share_false": 0.9912177493907051,
+          "share_null": 0.0004202033784351626
+        },
+        "17-18": {
+          "n": 22858,
+          "true": 511,
+          "false": 22334,
+          "null": 13,
+          "share_true": 0.022355411672062297,
+          "share_false": 0.9770758596552629,
+          "share_null": 0.0005687286726747747
+        },
+        "18-19": {
+          "n": 42494,
+          "true": 2355,
+          "false": 40049,
+          "null": 90,
+          "share_true": 0.055419588647809104,
+          "share_false": 0.9424624652892173,
+          "share_null": 0.0021179460629735963
+        },
+        "19-20": {
+          "n": 99867,
+          "true": 27655,
+          "false": 70982,
+          "null": 1230,
+          "share_true": 0.27691830134078327,
+          "share_false": 0.7107653178727708,
+          "share_null": 0.012316380786445973
+        },
+        "20-21": {
+          "n": 149163,
+          "true": 68617,
+          "false": 59877,
+          "null": 20669,
+          "share_true": 0.46001354223232305,
+          "share_false": 0.4014199231712958,
+          "share_null": 0.13856653459638113
+        },
+        ">=21": {
+          "n": 24363,
+          "true": 10310,
+          "false": 156,
+          "null": 13897,
+          "share_true": 0.42318269507039363,
+          "share_false": 0.006403152321142716,
+          "share_null": 0.5704141526084636
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "gaia_source_environment": {
+        "all_g": {
+          "n": 17613,
+          "true": 3536,
+          "false": 0,
+          "null": 14077,
+          "share_true": 0.20076080168057683,
+          "share_false": 0.0,
+          "share_null": 0.7992391983194231
+        },
+        "<17": {
+          "n": 1834,
+          "true": 34,
+          "false": 0,
+          "null": 1800,
+          "share_true": 0.018538713195201745,
+          "share_false": 0.0,
+          "share_null": 0.9814612868047983
+        },
+        "17-18": {
+          "n": 2385,
+          "true": 40,
+          "false": 0,
+          "null": 2345,
+          "share_true": 0.016771488469601678,
+          "share_false": 0.0,
+          "share_null": 0.9832285115303984
+        },
+        "18-19": {
+          "n": 4039,
+          "true": 124,
+          "false": 0,
+          "null": 3915,
+          "share_true": 0.030700668482297598,
+          "share_false": 0.0,
+          "share_null": 0.9692993315177024
+        },
+        "19-20": {
+          "n": 5146,
+          "true": 424,
+          "false": 0,
+          "null": 4722,
+          "share_true": 0.08239409249902838,
+          "share_false": 0.0,
+          "share_null": 0.9176059075009716
+        },
+        "20-21": {
+          "n": 2457,
+          "true": 1163,
+          "false": 0,
+          "null": 1294,
+          "share_true": 0.47334147334147336,
+          "share_false": 0.0,
+          "share_null": 0.5266585266585266
+        },
+        ">=21": {
+          "n": 1752,
+          "true": 1751,
+          "false": 0,
+          "null": 1,
+          "share_true": 0.9994292237442922,
+          "share_false": 0.0,
+          "share_null": 0.0005707762557077625
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "all_g": {
+          "n": 994,
+          "true": 0,
+          "false": 0,
+          "null": 994,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "<17": {
+          "n": 956,
+          "true": 0,
+          "false": 0,
+          "null": 956,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "17-18": {
+          "n": 34,
+          "true": 0,
+          "false": 0,
+          "null": 34,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "18-19": {
+          "n": 4,
+          "true": 0,
+          "false": 0,
+          "null": 4,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "crowded_field_source": {
+        "all_g": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "18-19": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "other": {
+        "all_g": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "18-19": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      }
+    }
+  },
+  "d3": {
+    "n_cones": 200,
+    "dropped": {},
+    "base_rows_unchecked": [],
+    "n_rows": 1398523,
+    "all": {
+      "n": 1398523,
+      "true": 270417,
+      "false": 474219,
+      "null": 653887,
+      "share_true": 0.19335899373839402,
+      "share_false": 0.3390855924428844,
+      "share_null": 0.4675554138187216
+    },
+    "by_origin": {
+      "all_source_astrometry": {
+        "all_g": {
+          "n": 812786,
+          "true": 260640,
+          "false": 474219,
+          "null": 77927,
+          "share_true": 0.3206748147728922,
+          "share_false": 0.5834487798756376,
+          "share_null": 0.09587640535147013
+        },
+        "<17": {
+          "n": 74093,
+          "true": 11029,
+          "false": 62328,
+          "null": 736,
+          "share_true": 0.1488534679389416,
+          "share_false": 0.8412130700605995,
+          "share_null": 0.009933462000458883
+        },
+        "17-18": {
+          "n": 85340,
+          "true": 24024,
+          "false": 58634,
+          "null": 2682,
+          "share_true": 0.2815092570892899,
+          "share_false": 0.6870635106632295,
+          "share_null": 0.03142723224748067
+        },
+        "18-19": {
+          "n": 145576,
+          "true": 41397,
+          "false": 98078,
+          "null": 6101,
+          "share_true": 0.28436692861460683,
+          "share_false": 0.6737236907182502,
+          "share_null": 0.041909380667142934
+        },
+        "19-20": {
+          "n": 203691,
+          "true": 50728,
+          "false": 142867,
+          "null": 10096,
+          "share_true": 0.24904389491926496,
+          "share_false": 0.7013908321918985,
+          "share_null": 0.04956527288883652
+        },
+        "20-21": {
+          "n": 250728,
+          "true": 113994,
+          "false": 111947,
+          "null": 24787,
+          "share_true": 0.45465205322102037,
+          "share_false": 0.44648782744647586,
+          "share_null": 0.09886011933250374
+        },
+        ">=21": {
+          "n": 53358,
+          "true": 19468,
+          "false": 365,
+          "null": 33525,
+          "share_true": 0.3648562539825331,
+          "share_false": 0.006840586228869148,
+          "share_null": 0.6283031597885977
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "gaia_source_environment": {
+        "all_g": {
+          "n": 51429,
+          "true": 9777,
+          "false": 0,
+          "null": 41652,
+          "share_true": 0.19010674911042408,
+          "share_false": 0.0,
+          "share_null": 0.8098932508895759
+        },
+        "<17": {
+          "n": 11491,
+          "true": 266,
+          "false": 0,
+          "null": 11225,
+          "share_true": 0.023148551039944305,
+          "share_false": 0.0,
+          "share_null": 0.9768514489600557
+        },
+        "17-18": {
+          "n": 10088,
+          "true": 1036,
+          "false": 0,
+          "null": 9052,
+          "share_true": 0.10269627279936558,
+          "share_false": 0.0,
+          "share_null": 0.8973037272006344
+        },
+        "18-19": {
+          "n": 12601,
+          "true": 2165,
+          "false": 0,
+          "null": 10436,
+          "share_true": 0.17181176097135148,
+          "share_false": 0.0,
+          "share_null": 0.8281882390286485
+        },
+        "19-20": {
+          "n": 10762,
+          "true": 1726,
+          "false": 0,
+          "null": 9036,
+          "share_true": 0.1603791116892771,
+          "share_false": 0.0,
+          "share_null": 0.8396208883107229
+        },
+        "20-21": {
+          "n": 3657,
+          "true": 1754,
+          "false": 0,
+          "null": 1903,
+          "share_true": 0.47962811047306536,
+          "share_false": 0.0,
+          "share_null": 0.5203718895269347
+        },
+        ">=21": {
+          "n": 2830,
+          "true": 2830,
+          "false": 0,
+          "null": 0,
+          "share_true": 1.0,
+          "share_false": 0.0,
+          "share_null": 0.0
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "all_g": {
+          "n": 2549,
+          "true": 0,
+          "false": 0,
+          "null": 2549,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "<17": {
+          "n": 2446,
+          "true": 0,
+          "false": 0,
+          "null": 2446,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "17-18": {
+          "n": 94,
+          "true": 0,
+          "false": 0,
+          "null": 94,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "18-19": {
+          "n": 8,
+          "true": 0,
+          "false": 0,
+          "null": 8,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 1,
+          "true": 0,
+          "false": 0,
+          "null": 1,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "crowded_field_source": {
+        "all_g": {
+          "n": 531759,
+          "true": 0,
+          "false": 0,
+          "null": 531759,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "<17": {
+          "n": 9371,
+          "true": 0,
+          "false": 0,
+          "null": 9371,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "17-18": {
+          "n": 35426,
+          "true": 0,
+          "false": 0,
+          "null": 35426,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "18-19": {
+          "n": 96191,
+          "true": 0,
+          "false": 0,
+          "null": 96191,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "19-20": {
+          "n": 165305,
+          "true": 0,
+          "false": 0,
+          "null": 165305,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "20-21": {
+          "n": 206648,
+          "true": 0,
+          "false": 0,
+          "null": 206648,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        ">=21": {
+          "n": 18818,
+          "true": 0,
+          "false": 0,
+          "null": 18818,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "other": {
+        "all_g": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "18-19": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      }
+    }
+  },
+  "d4": {
+    "d4_input": {
+      "run": 47702620476,
+      "tarball_sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+      "expected_sha256": "33ee75a81dfc5514da4de8ac6c12ff5fbc8a903788b153c0086653aac5036bff",
+      "sha256_matches": true,
+      "table_member": "gaia_dr4_crf4.csv.gz",
+      "rows_in_table": 84086,
+      "rows_in_state": 84086
+    },
+    "n_rows": 84086,
+    "all": {
+      "n": 84086,
+      "true": 6363,
+      "false": 77539,
+      "null": 184,
+      "share_true": 0.07567252574744904,
+      "share_false": 0.9221392383987822,
+      "share_null": 0.0021882358537687607
+    },
+    "by_origin": {
+      "all_source_astrometry": {
+        "all_g": {
+          "n": 83902,
+          "true": 6363,
+          "false": 77539,
+          "null": 0,
+          "share_true": 0.07583847822459536,
+          "share_false": 0.9241615217754047,
+          "share_null": 0.0
+        },
+        "<17": {
+          "n": 4039,
+          "true": 5,
+          "false": 4034,
+          "null": 0,
+          "share_true": 0.0012379301807378064,
+          "share_false": 0.9987620698192622,
+          "share_null": 0.0
+        },
+        "17-18": {
+          "n": 19823,
+          "true": 33,
+          "false": 19790,
+          "null": 0,
+          "share_true": 0.001664732886041467,
+          "share_false": 0.9983352671139585,
+          "share_null": 0.0
+        },
+        "18-19": {
+          "n": 19949,
+          "true": 57,
+          "false": 19892,
+          "null": 0,
+          "share_true": 0.0028572860795027318,
+          "share_false": 0.9971427139204972,
+          "share_null": 0.0
+        },
+        "19-20": {
+          "n": 19971,
+          "true": 228,
+          "false": 19743,
+          "null": 0,
+          "share_true": 0.011416554003304791,
+          "share_false": 0.9885834459966952,
+          "share_null": 0.0
+        },
+        "20-21": {
+          "n": 20077,
+          "true": 6001,
+          "false": 14076,
+          "null": 0,
+          "share_true": 0.2988992379339543,
+          "share_false": 0.7011007620660458,
+          "share_null": 0.0
+        },
+        ">=21": {
+          "n": 43,
+          "true": 39,
+          "false": 4,
+          "null": 0,
+          "share_true": 0.9069767441860465,
+          "share_false": 0.09302325581395349,
+          "share_null": 0.0
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "gaia_source_environment": {
+        "all_g": {
+          "n": 184,
+          "true": 0,
+          "false": 0,
+          "null": 184,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "<17": {
+          "n": 7,
+          "true": 0,
+          "false": 0,
+          "null": 7,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 60,
+          "true": 0,
+          "false": 0,
+          "null": 60,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "18-19": {
+          "n": 66,
+          "true": 0,
+          "false": 0,
+          "null": 66,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "19-20": {
+          "n": 44,
+          "true": 0,
+          "false": 0,
+          "null": 44,
+          "share_true": 0.0,
+          "share_false": 0.0,
+          "share_null": 1.0
+        },
+        "20-21": {
+          "n": 7,
+          "true": 0,
+          "false": 0,
+          "null": 7,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "nss": {
+        "all_g": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "18-19": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "crowded_field_source": {
+        "all_g": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "18-19": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      },
+      "other": {
+        "all_g": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "17-18": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "18-19": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "19-20": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "20-21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        ">=21": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "note": "n<30"
+        }
+      }
+    },
+    "environment_quasars": {
+      "n_env_quasars": 184,
+      "flag": {
+        "true": 0,
+        "false": 0,
+        "null": 184
+      },
+      "share_closing_gate": 1.0,
+      "parent_like_columns": [],
+      "pm_width_by_parent_column": "no column",
+      "final_class_offline": {
+        "feasible": false,
+        "reason": "the D4 table holds Gaia columns only (no truth class, no other-wavelength evidence), so s5.run has no evidence to classify: not computable offline",
+        "d4_columns": [
+          "catalog",
+          "catalog_object_id",
+          "object_name",
+          "source_id",
+          "designation",
+          "ra",
+          "dec",
+          "ra_error",
+          "dec_error",
+          "parallax",
+          "parallax_error",
+          "pmra",
+          "pmra_error",
+          "pmdec",
+          "pmdec_error",
+          "pmra_pmdec_corr",
+          "ruwe",
+          "phot_g_mean_flux",
+          "phot_g_mean_flux_error",
+          "phot_g_mean_mag",
+          "phot_bp_mean_flux",
+          "phot_bp_mean_flux_error",
+          "phot_bp_mean_mag",
+          "phot_rp_mean_flux",
+          "phot_rp_mean_flux_error",
+          "phot_rp_mean_mag",
+          "bp_rp",
+          "radial_velocity",
+          "radial_velocity_error",
+          "rv_nb_transits",
+          "tentative_parallax_bias",
+          "astrometry_origin",
+          "unreliable_astrometry",
+          "astrometric_gof_al",
+          "unreliable_g_photometry",
+          "ref_epoch",
+          "random_index",
+          "in_crf4",
+          "source_category",
+          "in_crf3",
+          "in_dr3_astrometric_selection",
+          "found_in_catalogue",
+          "stratum",
+          "phot_g_mean_mag_archive",
+          "query_radius_arcmin",
+          "gaia_release",
+          "entity_kind",
+          "psf_fwhm_arcsec",
+          "gaia_mag_system",
+          "bp_g",
+          "g_rp",
+          "phot_bp_rp_excess_factor",
+          "classprob_dsc_combmod_whitedwarf",
+          "classprob_dsc_combmod_binarystar",
+          "gspspec_calibrated",
+          "gspspec_teff_ok",
+          "gspspec_logg_ok",
+          "gspspec_mh_ok"
+        ]
+      }
+    }
+  },
+  "predictions": {
+    "P-s2-1_env_quasars_true_share_lt_50pct": {
+      "n": 184,
+      "flag": {
+        "true": 0,
+        "false": 0,
+        "null": 184
+      },
+      "right": true
+    }
+  }
+}

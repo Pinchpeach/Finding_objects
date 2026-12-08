@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "commit": "608524c3230be5880c360fa1571da4d769494c66",
+  "branch": "m2-offline-local",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-07T14:53:06Z",
+  "finished_utc": "2026-12-07T14:53:07Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "../sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "../sdss_sky/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+      "size": 2961544
+    },
+    {
+      "path": "m2_coverage_v1.json",
+      "kind": "file",
+      "sha256": "c4884204d3e3789d2fbb7e5cbbdb1b921dbee4f90a2fbb9527fcbf85cc373e14",
+      "size": 171
+    }
+  ],
+  "argv": [
+    "score_m2.py",
+    "--counts-only",
+    "--manifest",
+    "../sdss_sky/manifest.csv",
+    "--truth",
+    "../sdss_sky/truth.csv",
+    "--gaia",
+    "../sdss_sky/catalog_features/gaia_dr3_trd.csv.gz",
+    "--coverage",
+    "m2_coverage_v1.json",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/counts_8_4"
+  ],
+  "python": "3.13.18",
+  "note": "score_m2 --counts-only: spectroscopic class counts per Gaia G x |b| x coverage cell (truth labels, G and |b| only)",
+  "input_runs": []
+}

@@ -111,6 +111,7 @@ class CatalogFields:
 RAW_FIELDS = {
     "gaia_release",  # which Gaia release the row holds: selects its constants (gaia_assumptions.py)
     "tentative_parallax_bias",  # DR4: the per-source parallax zero point (subtracted); absent in DR3 rows
+    "unreliable_astrometry",  # DR4: the astrometry-reliability flag; AST-GAL-001/002 are not evidence where it is not False (gaia_assumptions.ast_gal_requires_reliable_astrometry)
     "fidelity_v2",
     "parallax",
     "parallax_error",
@@ -379,6 +380,20 @@ def _pm_sigma(src):
     return None
 
 
+_COLUMN_ABSENT = object()
+
+
+def _astrometry_gated_out(src):
+    """DR4 (evaluation session 2026-12-07, the pre-registered gate candidate 0 extended to the evidence): the Gaia STAR evidence of AST-GAL-001/002 is withheld from a
+    row whose ``unreliable_astrometry`` is not False -- True and null both close it (an unflagged-because-missing solution cannot make a source a star by itself).  DR3 rows, and a table
+    without the column (it cannot be gated: the same reading as Stage 5's ``decisive_gate`` and the measurement tool), are not touched.  The extragalactic AST-EXT rules are not gated."""
+    ga = GA.for_values([src.get("gaia_release")])
+    if not ga.ast_gal_requires_reliable_astrometry:
+        return False
+    flag = src.get("unreliable_astrometry", _COLUMN_ABSENT)
+    return flag is not _COLUMN_ABSENT and not GA.astrometry_flag_is_false(flag)
+
+
 def evaluate(rule, row, namespaced=frozenset()):
     rid = rule["rule_id"]
     out = []
@@ -429,7 +444,7 @@ def evaluate(rule, row, namespaced=frozenset()):
             )
     elif rid == "AST-GAL-001":
         p, e = num(src, "parallax"), num(src, "parallax_error")
-        if p is not None and e and e > 0:
+        if p is not None and e and e > 0 and not _astrometry_gated_out(src):
             # Only a positive parallax is evidence of distance: a significantly
             # negative one is noise or a spurious solution (e.g. a close
             # companion; El-Badry et al. 2021), and |plx|/sigma >= 10 used to
@@ -439,7 +454,7 @@ def evaluate(rule, row, namespaced=frozenset()):
             _tag_cstar(out, rid, src)
     elif rid == "AST-GAL-002":
         x = _pm_sigma(src)
-        if x is not None:
+        if x is not None and not _astrometry_gated_out(src):
             hit("STAR", x / (x + 5), x, "uncalibrated physical support")
             _tag_cstar(out, rid, src)
     elif rid.startswith("SPC-SDSS-"):

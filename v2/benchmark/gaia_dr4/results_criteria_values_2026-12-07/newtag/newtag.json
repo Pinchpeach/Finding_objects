@@ -1,0 +1,3016 @@
+{
+  "radius_0.5": {
+    "all": {
+      "n_dr3_g_le_18": 51853,
+      "n_flagged_dr3": 4332,
+      "n_new_tag_sources": 4110,
+      "a_recovery": {
+        "without_new_tag": {
+          "k": 1969,
+          "n": 4332,
+          "share": 0.45452446906740535,
+          "note": "",
+          "wilson95": [
+            0.43974369910802696,
+            0.4693858196401844
+          ]
+        },
+        "with_new_tag": {
+          "k": 3799,
+          "n": 4332,
+          "share": 0.8769621421975993,
+          "note": "",
+          "wilson95": [
+            0.8668451087914527,
+            0.8864112154936771
+          ]
+        },
+        "kinds_among_flagged": {
+          "ruwe_tag_only": {
+            "k": 1805,
+            "n": 4332,
+            "share": 0.4166666666666667,
+            "note": ""
+          },
+          "nss_only": {
+            "k": 164,
+            "n": 4332,
+            "share": 0.03785780240073869,
+            "note": ""
+          },
+          "env_only": {
+            "k": 1830,
+            "n": 4332,
+            "share": 0.4224376731301939,
+            "note": ""
+          },
+          "env_and_ruwe_tag": {
+            "k": 0,
+            "n": 4332,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_tag": {
+            "k": 491,
+            "n": 4332,
+            "share": 0.11334256694367498,
+            "note": ""
+          },
+          "no_match": {
+            "k": 42,
+            "n": 4332,
+            "share": 0.009695290858725761,
+            "note": ""
+          }
+        }
+      },
+      "b_new_tag_sources": {
+        "dr3_ruwe_le_1p4": {
+          "k": 2280,
+          "n": 4110,
+          "share": 0.5547445255474452,
+          "note": "",
+          "wilson95": [
+            0.5395061982534053,
+            0.5698806131971195
+          ]
+        },
+        "dr3_ruwe_gt_1p4": {
+          "k": 1830,
+          "n": 4110,
+          "share": 0.44525547445255476,
+          "note": "",
+          "wilson95": [
+            0.43011938680288053,
+            0.4604938017465947
+          ]
+        },
+        "kinds_among_unflagged": {
+          "ruwe_tag_only": {
+            "k": 2192,
+            "n": 47521,
+            "share": 0.04612697544243598,
+            "note": ""
+          },
+          "nss_only": {
+            "k": 826,
+            "n": 47521,
+            "share": 0.01738178910376465,
+            "note": ""
+          },
+          "env_only": {
+            "k": 2280,
+            "n": 47521,
+            "share": 0.04797878832516151,
+            "note": ""
+          },
+          "env_and_ruwe_tag": {
+            "k": 0,
+            "n": 47521,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_tag": {
+            "k": 42212,
+            "n": 47521,
+            "share": 0.8882809705182971,
+            "note": ""
+          },
+          "no_match": {
+            "k": 11,
+            "n": 47521,
+            "share": 0.00023147661034069147,
+            "note": ""
+          }
+        }
+      },
+      "c_overall": {
+        "dr3_flag_share_all": {
+          "k": 4332,
+          "n": 51853,
+          "share": 0.08354386438586003,
+          "note": "",
+          "wilson95": [
+            0.08119297320378292,
+            0.08595645616812096
+          ]
+        },
+        "dr3_flag_share_matched": {
+          "k": 4290,
+          "n": 51800,
+          "share": 0.08281853281853283,
+          "note": "",
+          "wilson95": [
+            0.08047593475783028,
+            0.08522300217708066
+          ]
+        },
+        "dr4_old_tag_share_all": {
+          "k": 4987,
+          "n": 51853,
+          "share": 0.09617572753746167,
+          "note": "",
+          "wilson95": [
+            0.09366788541348131,
+            0.09874339877151864
+          ]
+        },
+        "dr4_old_tag_share_matched": {
+          "k": 4987,
+          "n": 51800,
+          "share": 0.09627413127413127,
+          "note": "",
+          "wilson95": [
+            0.09376385436913624,
+            0.09884428390572687
+          ]
+        },
+        "dr4_new_tag_share_all": {
+          "k": 9097,
+          "n": 51853,
+          "share": 0.1754382581528552,
+          "note": "",
+          "wilson95": [
+            0.17218866408384906,
+            0.17873593808866975
+          ]
+        },
+        "dr4_new_tag_share_matched": {
+          "k": 9097,
+          "n": 51800,
+          "share": 0.1756177606177606,
+          "note": "",
+          "wilson95": [
+            0.17236518527475767,
+            0.17891844440211915
+          ]
+        },
+        "cross_dr3_flag_by_dr4_kind": {
+          "dr3_flagged": {
+            "ruwe_tag_only": 1805,
+            "nss_only": 164,
+            "env_only": 1830,
+            "env_and_ruwe_tag": 0,
+            "no_tag": 491,
+            "no_match": 42
+          },
+          "dr3_not_flagged": {
+            "ruwe_tag_only": 2192,
+            "nss_only": 826,
+            "env_only": 2280,
+            "env_and_ruwe_tag": 0,
+            "no_tag": 42212,
+            "no_match": 11
+          }
+        }
+      },
+      "check_environment_ruwe": {
+        "environment_sources": 4110,
+        "with_finite_dr4_ruwe": 0,
+        "with_dr4_ruwe_above_limit": 0
+      }
+    },
+    "by_split": {
+      "A": {
+        "n_dr3_g_le_18": 28469,
+        "n_flagged_dr3": 2921,
+        "n_new_tag_sources": 3131,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 1279,
+            "n": 2921,
+            "share": 0.437863745292708,
+            "note": "",
+            "wilson95": [
+              0.4199652713574445,
+              0.45592543755679465
+            ]
+          },
+          "with_new_tag": {
+            "k": 2539,
+            "n": 2921,
+            "share": 0.8692228688805204,
+            "note": "",
+            "wilson95": [
+              0.8565095202343568,
+              0.8809663499364034
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 1192,
+              "n": 2921,
+              "share": 0.4080794248545019,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 87,
+              "n": 2921,
+              "share": 0.029784320438206092,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1260,
+              "n": 2921,
+              "share": 0.43135912358781237,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 2921,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 345,
+              "n": 2921,
+              "share": 0.11811023622047244,
+              "note": ""
+            },
+            "no_match": {
+              "k": 37,
+              "n": 2921,
+              "share": 0.01266689489900719,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 1871,
+            "n": 3131,
+            "share": 0.5975726604918556,
+            "note": "",
+            "wilson95": [
+              0.580286270919377,
+              0.6146199174841802
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 1260,
+            "n": 3131,
+            "share": 0.40242733950814435,
+            "note": "",
+            "wilson95": [
+              0.38538008251581973,
+              0.41971372908062304
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 1710,
+              "n": 25548,
+              "share": 0.06693283231564115,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 350,
+              "n": 25548,
+              "share": 0.013699702520745264,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1871,
+              "n": 25548,
+              "share": 0.07323469547518396,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 25548,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 21607,
+              "n": 25548,
+              "share": 0.8457413496164083,
+              "note": ""
+            },
+            "no_match": {
+              "k": 10,
+              "n": 25548,
+              "share": 0.00039142007202129324,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 2921,
+            "n": 28469,
+            "share": 0.10260283114967157,
+            "note": "",
+            "wilson95": [
+              0.09913148046217883,
+              0.10618141278465416
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 2884,
+            "n": 28422,
+            "share": 0.10147069171768348,
+            "note": "",
+            "wilson95": [
+              0.09801396800571441,
+              0.10503512966938561
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 3339,
+            "n": 28469,
+            "share": 0.11728546840422917,
+            "note": "",
+            "wilson95": [
+              0.11359938629710956,
+              0.121074819595927
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 3339,
+            "n": 28422,
+            "share": 0.11747941735275491,
+            "note": "",
+            "wilson95": [
+              0.11378762556551854,
+              0.12127459655187244
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 6470,
+            "n": 28469,
+            "share": 0.22726474410762584,
+            "note": "",
+            "wilson95": [
+              0.22243381045306446,
+              0.23216927078749192
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 6470,
+            "n": 28422,
+            "share": 0.22764056012947717,
+            "note": "",
+            "wilson95": [
+              0.2228027736722582,
+              0.23255195971724907
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 1192,
+              "nss_only": 87,
+              "env_only": 1260,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 345,
+              "no_match": 37
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 1710,
+              "nss_only": 350,
+              "env_only": 1871,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 21607,
+              "no_match": 10
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 3131,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "B": {
+        "n_dr3_g_le_18": 23384,
+        "n_flagged_dr3": 1411,
+        "n_new_tag_sources": 979,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 690,
+            "n": 1411,
+            "share": 0.4890148830616584,
+            "note": "",
+            "wilson95": [
+              0.46299759231289483,
+              0.5150918255470318
+            ]
+          },
+          "with_new_tag": {
+            "k": 1260,
+            "n": 1411,
+            "share": 0.892983699503898,
+            "note": "",
+            "wilson95": [
+              0.8757734280636875,
+              0.908059978173134
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 613,
+              "n": 1411,
+              "share": 0.4344436569808646,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 77,
+              "n": 1411,
+              "share": 0.05457122608079376,
+              "note": ""
+            },
+            "env_only": {
+              "k": 570,
+              "n": 1411,
+              "share": 0.40396881644223953,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 1411,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 146,
+              "n": 1411,
+              "share": 0.1034727143869596,
+              "note": ""
+            },
+            "no_match": {
+              "k": 5,
+              "n": 1411,
+              "share": 0.003543586109142452,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 409,
+            "n": 979,
+            "share": 0.4177732379979571,
+            "note": "",
+            "wilson95": [
+              0.38725945365689707,
+              0.448929792792621
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 570,
+            "n": 979,
+            "share": 0.5822267620020429,
+            "note": "",
+            "wilson95": [
+              0.551070207207379,
+              0.6127405463431028
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 482,
+              "n": 21973,
+              "share": 0.021936012378828564,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 476,
+              "n": 21973,
+              "share": 0.02166294998407136,
+              "note": ""
+            },
+            "env_only": {
+              "k": 409,
+              "n": 21973,
+              "share": 0.018613753242615938,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 21973,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 20605,
+              "n": 21973,
+              "share": 0.937741773995358,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 21973,
+              "share": 4.5510399126200334e-05,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 1411,
+            "n": 23384,
+            "share": 0.06034040369483407,
+            "note": "",
+            "wilson95": [
+              0.05736005959658102,
+              0.06346517619311222
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 1406,
+            "n": 23378,
+            "share": 0.06014201385918385,
+            "note": "",
+            "wilson95": [
+              0.05716602683515149,
+              0.06326253153280947
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 1648,
+            "n": 23384,
+            "share": 0.07047553882996921,
+            "note": "",
+            "wilson95": [
+              0.06726511227044528,
+              0.07382706439249402
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 1648,
+            "n": 23378,
+            "share": 0.07049362648644024,
+            "note": "",
+            "wilson95": [
+              0.06728240504032909,
+              0.07384597719955188
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 2627,
+            "n": 23384,
+            "share": 0.11234177215189874,
+            "note": "",
+            "wilson95": [
+              0.10835781989613123,
+              0.11645307033182024
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 2627,
+            "n": 23378,
+            "share": 0.1123706048421593,
+            "note": "",
+            "wilson95": [
+              0.10838569125715733,
+              0.11648288755549097
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 613,
+              "nss_only": 77,
+              "env_only": 570,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 146,
+              "no_match": 5
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 482,
+              "nss_only": 476,
+              "env_only": 409,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 20605,
+              "no_match": 1
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 979,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      }
+    },
+    "by_layer": {
+      "|b|=11": {
+        "n_dr3_g_le_18": 15169,
+        "n_flagged_dr3": 940,
+        "n_new_tag_sources": 599,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 525,
+            "n": 940,
+            "share": 0.5585106382978723,
+            "note": "",
+            "wilson95": [
+              0.5265923881148216,
+              0.5899526088917513
+            ]
+          },
+          "with_new_tag": {
+            "k": 857,
+            "n": 940,
+            "share": 0.9117021276595745,
+            "note": "",
+            "wilson95": [
+              0.8918481960950093,
+              0.9282047828421487
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 472,
+              "n": 940,
+              "share": 0.502127659574468,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 53,
+              "n": 940,
+              "share": 0.05638297872340425,
+              "note": ""
+            },
+            "env_only": {
+              "k": 332,
+              "n": 940,
+              "share": 0.35319148936170214,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 940,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 80,
+              "n": 940,
+              "share": 0.0851063829787234,
+              "note": ""
+            },
+            "no_match": {
+              "k": 3,
+              "n": 940,
+              "share": 0.0031914893617021275,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 267,
+            "n": 599,
+            "share": 0.44574290484140233,
+            "note": "",
+            "wilson95": [
+              0.40640963045644635,
+              0.4857676592067071
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 332,
+            "n": 599,
+            "share": 0.5542570951585977,
+            "note": "",
+            "wilson95": [
+              0.5142323407932928,
+              0.5935903695435537
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 315,
+              "n": 14229,
+              "share": 0.022137887413029727,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 281,
+              "n": 14229,
+              "share": 0.019748401152575725,
+              "note": ""
+            },
+            "env_only": {
+              "k": 267,
+              "n": 14229,
+              "share": 0.01876449504532996,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 14229,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 13365,
+              "n": 14229,
+              "share": 0.9392789373814042,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 14229,
+              "share": 7.027900766041184e-05,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 940,
+            "n": 15169,
+            "share": 0.06196848836442745,
+            "note": "",
+            "wilson95": [
+              0.05824151972887543,
+              0.06591725857158623
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 937,
+            "n": 15165,
+            "share": 0.061787009561490275,
+            "note": "",
+            "wilson95": [
+              0.0580648578488707,
+              0.0657311132522596
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 1121,
+            "n": 15169,
+            "share": 0.07390071857076934,
+            "note": "",
+            "wilson95": [
+              0.06984457135138765,
+              0.07817262535943094
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 1121,
+            "n": 15165,
+            "share": 0.07392021101219914,
+            "note": "",
+            "wilson95": [
+              0.06986303304995974,
+              0.07819319556639019
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 1720,
+            "n": 15169,
+            "share": 0.11338914892214384,
+            "note": "",
+            "wilson95": [
+              0.10844101498983669,
+              0.11853304706796411
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 1720,
+            "n": 15165,
+            "share": 0.11341905703923508,
+            "note": "",
+            "wilson95": [
+              0.10846969579596133,
+              0.11856421897047856
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 472,
+              "nss_only": 53,
+              "env_only": 332,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 80,
+              "no_match": 3
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 315,
+              "nss_only": 281,
+              "env_only": 267,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 13365,
+              "no_match": 1
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 599,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "|b|=25": {
+        "n_dr3_g_le_18": 3695,
+        "n_flagged_dr3": 211,
+        "n_new_tag_sources": 76,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 140,
+            "n": 211,
+            "share": 0.6635071090047393,
+            "note": "",
+            "wilson95": [
+              0.5973329940552234,
+              0.7238340672712582
+            ]
+          },
+          "with_new_tag": {
+            "k": 194,
+            "n": 211,
+            "share": 0.919431279620853,
+            "note": "",
+            "wilson95": [
+              0.8747728116989815,
+              0.9490905195298194
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 107,
+              "n": 211,
+              "share": 0.5071090047393365,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 33,
+              "n": 211,
+              "share": 0.15639810426540285,
+              "note": ""
+            },
+            "env_only": {
+              "k": 54,
+              "n": 211,
+              "share": 0.2559241706161137,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 211,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 17,
+              "n": 211,
+              "share": 0.08056872037914692,
+              "note": ""
+            },
+            "no_match": {
+              "k": 0,
+              "n": 211,
+              "share": 0.0,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 22,
+            "n": 76,
+            "share": 0.2894736842105263,
+            "note": "",
+            "wilson95": [
+              0.19961016764984998,
+              0.39959555268179014
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 54,
+            "n": 76,
+            "share": 0.7105263157894737,
+            "note": "",
+            "wilson95": [
+              0.6004044473182097,
+              0.8003898323501499
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 71,
+              "n": 3484,
+              "share": 0.020378874856486796,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 125,
+              "n": 3484,
+              "share": 0.035878300803673935,
+              "note": ""
+            },
+            "env_only": {
+              "k": 22,
+              "n": 3484,
+              "share": 0.006314580941446613,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 3484,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 3265,
+              "n": 3484,
+              "share": 0.9371412169919633,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 3484,
+              "share": 0.0002870264064293915,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 211,
+            "n": 3695,
+            "share": 0.0571041948579161,
+            "note": "",
+            "wilson95": [
+              0.050072109454158055,
+              0.06505622562460213
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 211,
+            "n": 3694,
+            "share": 0.05711965349214943,
+            "note": "",
+            "wilson95": [
+              0.05008571149365389,
+              0.06507375751455106
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 336,
+            "n": 3695,
+            "share": 0.09093369418132612,
+            "note": "",
+            "wilson95": [
+              0.08208315821688762,
+              0.10063390776022572
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 336,
+            "n": 3694,
+            "share": 0.09095831077422847,
+            "note": "",
+            "wilson95": [
+              0.08210548102903485,
+              0.10066099676521799
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 412,
+            "n": 3695,
+            "share": 0.1115020297699594,
+            "note": "",
+            "wilson95": [
+              0.1017540556042245,
+              0.1220569587590876
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 412,
+            "n": 3694,
+            "share": 0.11153221440173254,
+            "note": "",
+            "wilson95": [
+              0.10178174478617556,
+              0.12208979434999441
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 107,
+              "nss_only": 33,
+              "env_only": 54,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 17,
+              "no_match": 0
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 71,
+              "nss_only": 125,
+              "env_only": 22,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 3265,
+              "no_match": 1
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 76,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "|b|=45": {
+        "n_dr3_g_le_18": 1371,
+        "n_flagged_dr3": 100,
+        "n_new_tag_sources": 35,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 65,
+            "n": 100,
+            "share": 0.65,
+            "note": "",
+            "wilson95": [
+              0.5525444321839044,
+              0.7363575181853967
+            ]
+          },
+          "with_new_tag": {
+            "k": 91,
+            "n": 100,
+            "share": 0.91,
+            "note": "",
+            "wilson95": [
+              0.8377378707781101,
+              0.9519274602313131
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 50,
+              "n": 100,
+              "share": 0.5,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 15,
+              "n": 100,
+              "share": 0.15,
+              "note": ""
+            },
+            "env_only": {
+              "k": 26,
+              "n": 100,
+              "share": 0.26,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 100,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 8,
+              "n": 100,
+              "share": 0.08,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 100,
+              "share": 0.01,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 9,
+            "n": 35,
+            "share": 0.2571428571428571,
+            "note": "",
+            "wilson95": [
+              0.14163027001090167,
+              0.42069306980097376
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 26,
+            "n": 35,
+            "share": 0.7428571428571429,
+            "note": "",
+            "wilson95": [
+              0.5793069301990262,
+              0.8583697299890983
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 29,
+              "n": 1271,
+              "share": 0.022816679779701022,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 47,
+              "n": 1271,
+              "share": 0.03697875688434304,
+              "note": ""
+            },
+            "env_only": {
+              "k": 9,
+              "n": 1271,
+              "share": 0.007081038552321007,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 1271,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 1186,
+              "n": 1271,
+              "share": 0.9331235247836349,
+              "note": ""
+            },
+            "no_match": {
+              "k": 0,
+              "n": 1271,
+              "share": 0.0,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 100,
+            "n": 1371,
+            "share": 0.07293946024799416,
+            "note": "",
+            "wilson95": [
+              0.060335626630264726,
+              0.08792980249576782
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 99,
+            "n": 1370,
+            "share": 0.07226277372262774,
+            "note": "",
+            "wilson95": [
+              0.05971519452202989,
+              0.08720238288581256
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 141,
+            "n": 1371,
+            "share": 0.10284463894967177,
+            "note": "",
+            "wilson95": [
+              0.08785969778409095,
+              0.12004897200092138
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 141,
+            "n": 1370,
+            "share": 0.10291970802919707,
+            "note": "",
+            "wilson95": [
+              0.08792431841299778,
+              0.12013568518745665
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 176,
+            "n": 1371,
+            "share": 0.12837345003646974,
+            "note": "",
+            "wilson95": [
+              0.11169962834018204,
+              0.14712400298298384
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 176,
+            "n": 1370,
+            "share": 0.12846715328467154,
+            "note": "",
+            "wilson95": [
+              0.11178187979419751,
+              0.14723014563343356
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 50,
+              "nss_only": 15,
+              "env_only": 26,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 8,
+              "no_match": 1
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 29,
+              "nss_only": 47,
+              "env_only": 9,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 1186,
+              "no_match": 0
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 35,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "|b|=5": {
+        "n_dr3_g_le_18": 31618,
+        "n_flagged_dr3": 3081,
+        "n_new_tag_sources": 3400,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 1239,
+            "n": 3081,
+            "share": 0.4021421616358325,
+            "note": "",
+            "wilson95": [
+              0.38496063055796775,
+              0.41956741147026816
+            ]
+          },
+          "with_new_tag": {
+            "k": 2657,
+            "n": 3081,
+            "share": 0.8623823433950016,
+            "note": "",
+            "wilson95": [
+              0.8497659237327577,
+              0.8740962357215527
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 1176,
+              "n": 3081,
+              "share": 0.38169425511197663,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 63,
+              "n": 3081,
+              "share": 0.02044790652385589,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1418,
+              "n": 3081,
+              "share": 0.4602401817591691,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 3081,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 386,
+              "n": 3081,
+              "share": 0.12528399870172022,
+              "note": ""
+            },
+            "no_match": {
+              "k": 38,
+              "n": 3081,
+              "share": 0.012333657903278157,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 1982,
+            "n": 3400,
+            "share": 0.5829411764705882,
+            "note": "",
+            "wilson95": [
+              0.5662829552266464,
+              0.599412188572843
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 1418,
+            "n": 3400,
+            "share": 0.41705882352941176,
+            "note": "",
+            "wilson95": [
+              0.40058781142715705,
+              0.4337170447733535
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 1777,
+              "n": 28537,
+              "share": 0.06227003539264814,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 373,
+              "n": 28537,
+              "share": 0.013070750254056138,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1982,
+              "n": 28537,
+              "share": 0.06945369169849669,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 28537,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 24396,
+              "n": 28537,
+              "share": 0.8548901426218594,
+              "note": ""
+            },
+            "no_match": {
+              "k": 9,
+              "n": 28537,
+              "share": 0.00031538003293969235,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 3081,
+            "n": 31618,
+            "share": 0.09744449364286166,
+            "note": "",
+            "wilson95": [
+              0.09422436790878817,
+              0.10076242521959115
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 3043,
+            "n": 31571,
+            "share": 0.09638592379082069,
+            "note": "",
+            "wilson95": [
+              0.09317947196593238,
+              0.09969058462047556
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 3389,
+            "n": 31618,
+            "share": 0.10718578025175533,
+            "note": "",
+            "wilson95": [
+              0.10382356414837375,
+              0.11064343543164441
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 3389,
+            "n": 31571,
+            "share": 0.10734534857939249,
+            "note": "",
+            "wilson95": [
+              0.10397841340454478,
+              0.11080782606756873
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 6789,
+            "n": 31618,
+            "share": 0.21471946359668542,
+            "note": "",
+            "wilson95": [
+              0.21022811125007537,
+              0.2192801283805014
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 6789,
+            "n": 31571,
+            "share": 0.2150391181780748,
+            "note": "",
+            "wilson95": [
+              0.21054196391547123,
+              0.21960561027166778
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 1176,
+              "nss_only": 63,
+              "env_only": 1418,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 386,
+              "no_match": 38
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 1777,
+              "nss_only": 373,
+              "env_only": 1982,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 24396,
+              "no_match": 9
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 3400,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      }
+    }
+  },
+  "radius_1": {
+    "all": {
+      "n_dr3_g_le_18": 51853,
+      "n_flagged_dr3": 4332,
+      "n_new_tag_sources": 4110,
+      "a_recovery": {
+        "without_new_tag": {
+          "k": 1974,
+          "n": 4332,
+          "share": 0.4556786703601108,
+          "note": "",
+          "wilson95": [
+            0.44089378305141524,
+            0.47054209308897355
+          ]
+        },
+        "with_new_tag": {
+          "k": 3804,
+          "n": 4332,
+          "share": 0.8781163434903048,
+          "note": "",
+          "wilson95": [
+            0.8680377954743982,
+            0.8875248862029091
+          ]
+        },
+        "kinds_among_flagged": {
+          "ruwe_tag_only": {
+            "k": 1810,
+            "n": 4332,
+            "share": 0.4178208679593721,
+            "note": ""
+          },
+          "nss_only": {
+            "k": 164,
+            "n": 4332,
+            "share": 0.03785780240073869,
+            "note": ""
+          },
+          "env_only": {
+            "k": 1830,
+            "n": 4332,
+            "share": 0.4224376731301939,
+            "note": ""
+          },
+          "env_and_ruwe_tag": {
+            "k": 0,
+            "n": 4332,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_tag": {
+            "k": 491,
+            "n": 4332,
+            "share": 0.11334256694367498,
+            "note": ""
+          },
+          "no_match": {
+            "k": 37,
+            "n": 4332,
+            "share": 0.008541089566020314,
+            "note": ""
+          }
+        }
+      },
+      "b_new_tag_sources": {
+        "dr3_ruwe_le_1p4": {
+          "k": 2280,
+          "n": 4110,
+          "share": 0.5547445255474452,
+          "note": "",
+          "wilson95": [
+            0.5395061982534053,
+            0.5698806131971195
+          ]
+        },
+        "dr3_ruwe_gt_1p4": {
+          "k": 1830,
+          "n": 4110,
+          "share": 0.44525547445255476,
+          "note": "",
+          "wilson95": [
+            0.43011938680288053,
+            0.4604938017465947
+          ]
+        },
+        "kinds_among_unflagged": {
+          "ruwe_tag_only": {
+            "k": 2192,
+            "n": 47521,
+            "share": 0.04612697544243598,
+            "note": ""
+          },
+          "nss_only": {
+            "k": 826,
+            "n": 47521,
+            "share": 0.01738178910376465,
+            "note": ""
+          },
+          "env_only": {
+            "k": 2280,
+            "n": 47521,
+            "share": 0.04797878832516151,
+            "note": ""
+          },
+          "env_and_ruwe_tag": {
+            "k": 0,
+            "n": 47521,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_tag": {
+            "k": 42213,
+            "n": 47521,
+            "share": 0.88830201384651,
+            "note": ""
+          },
+          "no_match": {
+            "k": 10,
+            "n": 47521,
+            "share": 0.00021043328212790136,
+            "note": ""
+          }
+        }
+      },
+      "c_overall": {
+        "dr3_flag_share_all": {
+          "k": 4332,
+          "n": 51853,
+          "share": 0.08354386438586003,
+          "note": "",
+          "wilson95": [
+            0.08119297320378292,
+            0.08595645616812096
+          ]
+        },
+        "dr3_flag_share_matched": {
+          "k": 4295,
+          "n": 51806,
+          "share": 0.08290545496660619,
+          "note": "",
+          "wilson95": [
+            0.08056185197366976,
+            0.08531090920244326
+          ]
+        },
+        "dr4_old_tag_share_all": {
+          "k": 4992,
+          "n": 51853,
+          "share": 0.09627215397373344,
+          "note": "",
+          "wilson95": [
+            0.09376316852585341,
+            0.09884095424550605
+          ]
+        },
+        "dr4_old_tag_share_matched": {
+          "k": 4992,
+          "n": 51806,
+          "share": 0.09635949503918464,
+          "note": "",
+          "wilson95": [
+            0.09384834982939216,
+            0.09893049638283011
+          ]
+        },
+        "dr4_new_tag_share_all": {
+          "k": 9102,
+          "n": 51853,
+          "share": 0.17553468458912697,
+          "note": "",
+          "wilson95": [
+            0.17228437541592234,
+            0.17883306534295595
+          ]
+        },
+        "dr4_new_tag_share_matched": {
+          "k": 9102,
+          "n": 51806,
+          "share": 0.17569393506543643,
+          "note": "",
+          "wilson95": [
+            0.17244098201397012,
+            0.17899497969094819
+          ]
+        },
+        "cross_dr3_flag_by_dr4_kind": {
+          "dr3_flagged": {
+            "ruwe_tag_only": 1810,
+            "nss_only": 164,
+            "env_only": 1830,
+            "env_and_ruwe_tag": 0,
+            "no_tag": 491,
+            "no_match": 37
+          },
+          "dr3_not_flagged": {
+            "ruwe_tag_only": 2192,
+            "nss_only": 826,
+            "env_only": 2280,
+            "env_and_ruwe_tag": 0,
+            "no_tag": 42213,
+            "no_match": 10
+          }
+        }
+      },
+      "check_environment_ruwe": {
+        "environment_sources": 4110,
+        "with_finite_dr4_ruwe": 0,
+        "with_dr4_ruwe_above_limit": 0
+      }
+    },
+    "by_split": {
+      "A": {
+        "n_dr3_g_le_18": 28469,
+        "n_flagged_dr3": 2921,
+        "n_new_tag_sources": 3131,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 1284,
+            "n": 2921,
+            "share": 0.43957548784662787,
+            "note": "",
+            "wilson95": [
+              0.42166711506462284,
+              0.4576425825847612
+            ]
+          },
+          "with_new_tag": {
+            "k": 2544,
+            "n": 2921,
+            "share": 0.8709346114344403,
+            "note": "",
+            "wilson95": [
+              0.8582871538259796,
+              0.8826077050799256
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 1197,
+              "n": 2921,
+              "share": 0.40979116740842175,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 87,
+              "n": 2921,
+              "share": 0.029784320438206092,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1260,
+              "n": 2921,
+              "share": 0.43135912358781237,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 2921,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 345,
+              "n": 2921,
+              "share": 0.11811023622047244,
+              "note": ""
+            },
+            "no_match": {
+              "k": 32,
+              "n": 2921,
+              "share": 0.010955152345087298,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 1871,
+            "n": 3131,
+            "share": 0.5975726604918556,
+            "note": "",
+            "wilson95": [
+              0.580286270919377,
+              0.6146199174841802
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 1260,
+            "n": 3131,
+            "share": 0.40242733950814435,
+            "note": "",
+            "wilson95": [
+              0.38538008251581973,
+              0.41971372908062304
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 1710,
+              "n": 25548,
+              "share": 0.06693283231564115,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 350,
+              "n": 25548,
+              "share": 0.013699702520745264,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1871,
+              "n": 25548,
+              "share": 0.07323469547518396,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 25548,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 21608,
+              "n": 25548,
+              "share": 0.8457804916236105,
+              "note": ""
+            },
+            "no_match": {
+              "k": 9,
+              "n": 25548,
+              "share": 0.0003522780648191639,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 2921,
+            "n": 28469,
+            "share": 0.10260283114967157,
+            "note": "",
+            "wilson95": [
+              0.09913148046217883,
+              0.10618141278465416
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 2889,
+            "n": 28428,
+            "share": 0.10162515829463908,
+            "note": "",
+            "wilson95": [
+              0.09816640497341261,
+              0.10519156138423999
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 3344,
+            "n": 28469,
+            "share": 0.11746109803646071,
+            "note": "",
+            "wilson95": [
+              0.11377256767555911,
+              0.12125285009123583
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 3344,
+            "n": 28428,
+            "share": 0.11763050513578162,
+            "note": "",
+            "wilson95": [
+              0.11393699224461447,
+              0.12142734279359159
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 6475,
+            "n": 28469,
+            "share": 0.2274403737398574,
+            "note": "",
+            "wilson95": [
+              0.222608089544561,
+              0.23234620356975386
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 6475,
+            "n": 28428,
+            "share": 0.2277683973547207,
+            "note": "",
+            "wilson95": [
+              0.22293013555382588,
+              0.23268022220704596
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 1197,
+              "nss_only": 87,
+              "env_only": 1260,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 345,
+              "no_match": 32
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 1710,
+              "nss_only": 350,
+              "env_only": 1871,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 21608,
+              "no_match": 9
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 3131,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "B": {
+        "n_dr3_g_le_18": 23384,
+        "n_flagged_dr3": 1411,
+        "n_new_tag_sources": 979,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 690,
+            "n": 1411,
+            "share": 0.4890148830616584,
+            "note": "",
+            "wilson95": [
+              0.46299759231289483,
+              0.5150918255470318
+            ]
+          },
+          "with_new_tag": {
+            "k": 1260,
+            "n": 1411,
+            "share": 0.892983699503898,
+            "note": "",
+            "wilson95": [
+              0.8757734280636875,
+              0.908059978173134
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 613,
+              "n": 1411,
+              "share": 0.4344436569808646,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 77,
+              "n": 1411,
+              "share": 0.05457122608079376,
+              "note": ""
+            },
+            "env_only": {
+              "k": 570,
+              "n": 1411,
+              "share": 0.40396881644223953,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 1411,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 146,
+              "n": 1411,
+              "share": 0.1034727143869596,
+              "note": ""
+            },
+            "no_match": {
+              "k": 5,
+              "n": 1411,
+              "share": 0.003543586109142452,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 409,
+            "n": 979,
+            "share": 0.4177732379979571,
+            "note": "",
+            "wilson95": [
+              0.38725945365689707,
+              0.448929792792621
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 570,
+            "n": 979,
+            "share": 0.5822267620020429,
+            "note": "",
+            "wilson95": [
+              0.551070207207379,
+              0.6127405463431028
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 482,
+              "n": 21973,
+              "share": 0.021936012378828564,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 476,
+              "n": 21973,
+              "share": 0.02166294998407136,
+              "note": ""
+            },
+            "env_only": {
+              "k": 409,
+              "n": 21973,
+              "share": 0.018613753242615938,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 21973,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 20605,
+              "n": 21973,
+              "share": 0.937741773995358,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 21973,
+              "share": 4.5510399126200334e-05,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 1411,
+            "n": 23384,
+            "share": 0.06034040369483407,
+            "note": "",
+            "wilson95": [
+              0.05736005959658102,
+              0.06346517619311222
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 1406,
+            "n": 23378,
+            "share": 0.06014201385918385,
+            "note": "",
+            "wilson95": [
+              0.05716602683515149,
+              0.06326253153280947
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 1648,
+            "n": 23384,
+            "share": 0.07047553882996921,
+            "note": "",
+            "wilson95": [
+              0.06726511227044528,
+              0.07382706439249402
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 1648,
+            "n": 23378,
+            "share": 0.07049362648644024,
+            "note": "",
+            "wilson95": [
+              0.06728240504032909,
+              0.07384597719955188
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 2627,
+            "n": 23384,
+            "share": 0.11234177215189874,
+            "note": "",
+            "wilson95": [
+              0.10835781989613123,
+              0.11645307033182024
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 2627,
+            "n": 23378,
+            "share": 0.1123706048421593,
+            "note": "",
+            "wilson95": [
+              0.10838569125715733,
+              0.11648288755549097
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 613,
+              "nss_only": 77,
+              "env_only": 570,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 146,
+              "no_match": 5
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 482,
+              "nss_only": 476,
+              "env_only": 409,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 20605,
+              "no_match": 1
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 979,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      }
+    },
+    "by_layer": {
+      "|b|=11": {
+        "n_dr3_g_le_18": 15169,
+        "n_flagged_dr3": 940,
+        "n_new_tag_sources": 599,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 525,
+            "n": 940,
+            "share": 0.5585106382978723,
+            "note": "",
+            "wilson95": [
+              0.5265923881148216,
+              0.5899526088917513
+            ]
+          },
+          "with_new_tag": {
+            "k": 857,
+            "n": 940,
+            "share": 0.9117021276595745,
+            "note": "",
+            "wilson95": [
+              0.8918481960950093,
+              0.9282047828421487
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 472,
+              "n": 940,
+              "share": 0.502127659574468,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 53,
+              "n": 940,
+              "share": 0.05638297872340425,
+              "note": ""
+            },
+            "env_only": {
+              "k": 332,
+              "n": 940,
+              "share": 0.35319148936170214,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 940,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 80,
+              "n": 940,
+              "share": 0.0851063829787234,
+              "note": ""
+            },
+            "no_match": {
+              "k": 3,
+              "n": 940,
+              "share": 0.0031914893617021275,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 267,
+            "n": 599,
+            "share": 0.44574290484140233,
+            "note": "",
+            "wilson95": [
+              0.40640963045644635,
+              0.4857676592067071
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 332,
+            "n": 599,
+            "share": 0.5542570951585977,
+            "note": "",
+            "wilson95": [
+              0.5142323407932928,
+              0.5935903695435537
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 315,
+              "n": 14229,
+              "share": 0.022137887413029727,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 281,
+              "n": 14229,
+              "share": 0.019748401152575725,
+              "note": ""
+            },
+            "env_only": {
+              "k": 267,
+              "n": 14229,
+              "share": 0.01876449504532996,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 14229,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 13365,
+              "n": 14229,
+              "share": 0.9392789373814042,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 14229,
+              "share": 7.027900766041184e-05,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 940,
+            "n": 15169,
+            "share": 0.06196848836442745,
+            "note": "",
+            "wilson95": [
+              0.05824151972887543,
+              0.06591725857158623
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 937,
+            "n": 15165,
+            "share": 0.061787009561490275,
+            "note": "",
+            "wilson95": [
+              0.0580648578488707,
+              0.0657311132522596
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 1121,
+            "n": 15169,
+            "share": 0.07390071857076934,
+            "note": "",
+            "wilson95": [
+              0.06984457135138765,
+              0.07817262535943094
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 1121,
+            "n": 15165,
+            "share": 0.07392021101219914,
+            "note": "",
+            "wilson95": [
+              0.06986303304995974,
+              0.07819319556639019
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 1720,
+            "n": 15169,
+            "share": 0.11338914892214384,
+            "note": "",
+            "wilson95": [
+              0.10844101498983669,
+              0.11853304706796411
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 1720,
+            "n": 15165,
+            "share": 0.11341905703923508,
+            "note": "",
+            "wilson95": [
+              0.10846969579596133,
+              0.11856421897047856
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 472,
+              "nss_only": 53,
+              "env_only": 332,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 80,
+              "no_match": 3
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 315,
+              "nss_only": 281,
+              "env_only": 267,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 13365,
+              "no_match": 1
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 599,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "|b|=25": {
+        "n_dr3_g_le_18": 3695,
+        "n_flagged_dr3": 211,
+        "n_new_tag_sources": 76,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 140,
+            "n": 211,
+            "share": 0.6635071090047393,
+            "note": "",
+            "wilson95": [
+              0.5973329940552234,
+              0.7238340672712582
+            ]
+          },
+          "with_new_tag": {
+            "k": 194,
+            "n": 211,
+            "share": 0.919431279620853,
+            "note": "",
+            "wilson95": [
+              0.8747728116989815,
+              0.9490905195298194
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 107,
+              "n": 211,
+              "share": 0.5071090047393365,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 33,
+              "n": 211,
+              "share": 0.15639810426540285,
+              "note": ""
+            },
+            "env_only": {
+              "k": 54,
+              "n": 211,
+              "share": 0.2559241706161137,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 211,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 17,
+              "n": 211,
+              "share": 0.08056872037914692,
+              "note": ""
+            },
+            "no_match": {
+              "k": 0,
+              "n": 211,
+              "share": 0.0,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 22,
+            "n": 76,
+            "share": 0.2894736842105263,
+            "note": "",
+            "wilson95": [
+              0.19961016764984998,
+              0.39959555268179014
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 54,
+            "n": 76,
+            "share": 0.7105263157894737,
+            "note": "",
+            "wilson95": [
+              0.6004044473182097,
+              0.8003898323501499
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 71,
+              "n": 3484,
+              "share": 0.020378874856486796,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 125,
+              "n": 3484,
+              "share": 0.035878300803673935,
+              "note": ""
+            },
+            "env_only": {
+              "k": 22,
+              "n": 3484,
+              "share": 0.006314580941446613,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 3484,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 3265,
+              "n": 3484,
+              "share": 0.9371412169919633,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 3484,
+              "share": 0.0002870264064293915,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 211,
+            "n": 3695,
+            "share": 0.0571041948579161,
+            "note": "",
+            "wilson95": [
+              0.050072109454158055,
+              0.06505622562460213
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 211,
+            "n": 3694,
+            "share": 0.05711965349214943,
+            "note": "",
+            "wilson95": [
+              0.05008571149365389,
+              0.06507375751455106
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 336,
+            "n": 3695,
+            "share": 0.09093369418132612,
+            "note": "",
+            "wilson95": [
+              0.08208315821688762,
+              0.10063390776022572
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 336,
+            "n": 3694,
+            "share": 0.09095831077422847,
+            "note": "",
+            "wilson95": [
+              0.08210548102903485,
+              0.10066099676521799
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 412,
+            "n": 3695,
+            "share": 0.1115020297699594,
+            "note": "",
+            "wilson95": [
+              0.1017540556042245,
+              0.1220569587590876
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 412,
+            "n": 3694,
+            "share": 0.11153221440173254,
+            "note": "",
+            "wilson95": [
+              0.10178174478617556,
+              0.12208979434999441
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 107,
+              "nss_only": 33,
+              "env_only": 54,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 17,
+              "no_match": 0
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 71,
+              "nss_only": 125,
+              "env_only": 22,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 3265,
+              "no_match": 1
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 76,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "|b|=45": {
+        "n_dr3_g_le_18": 1371,
+        "n_flagged_dr3": 100,
+        "n_new_tag_sources": 35,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 65,
+            "n": 100,
+            "share": 0.65,
+            "note": "",
+            "wilson95": [
+              0.5525444321839044,
+              0.7363575181853967
+            ]
+          },
+          "with_new_tag": {
+            "k": 91,
+            "n": 100,
+            "share": 0.91,
+            "note": "",
+            "wilson95": [
+              0.8377378707781101,
+              0.9519274602313131
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 50,
+              "n": 100,
+              "share": 0.5,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 15,
+              "n": 100,
+              "share": 0.15,
+              "note": ""
+            },
+            "env_only": {
+              "k": 26,
+              "n": 100,
+              "share": 0.26,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 100,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 8,
+              "n": 100,
+              "share": 0.08,
+              "note": ""
+            },
+            "no_match": {
+              "k": 1,
+              "n": 100,
+              "share": 0.01,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 9,
+            "n": 35,
+            "share": 0.2571428571428571,
+            "note": "",
+            "wilson95": [
+              0.14163027001090167,
+              0.42069306980097376
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 26,
+            "n": 35,
+            "share": 0.7428571428571429,
+            "note": "",
+            "wilson95": [
+              0.5793069301990262,
+              0.8583697299890983
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 29,
+              "n": 1271,
+              "share": 0.022816679779701022,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 47,
+              "n": 1271,
+              "share": 0.03697875688434304,
+              "note": ""
+            },
+            "env_only": {
+              "k": 9,
+              "n": 1271,
+              "share": 0.007081038552321007,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 1271,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 1186,
+              "n": 1271,
+              "share": 0.9331235247836349,
+              "note": ""
+            },
+            "no_match": {
+              "k": 0,
+              "n": 1271,
+              "share": 0.0,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 100,
+            "n": 1371,
+            "share": 0.07293946024799416,
+            "note": "",
+            "wilson95": [
+              0.060335626630264726,
+              0.08792980249576782
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 99,
+            "n": 1370,
+            "share": 0.07226277372262774,
+            "note": "",
+            "wilson95": [
+              0.05971519452202989,
+              0.08720238288581256
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 141,
+            "n": 1371,
+            "share": 0.10284463894967177,
+            "note": "",
+            "wilson95": [
+              0.08785969778409095,
+              0.12004897200092138
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 141,
+            "n": 1370,
+            "share": 0.10291970802919707,
+            "note": "",
+            "wilson95": [
+              0.08792431841299778,
+              0.12013568518745665
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 176,
+            "n": 1371,
+            "share": 0.12837345003646974,
+            "note": "",
+            "wilson95": [
+              0.11169962834018204,
+              0.14712400298298384
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 176,
+            "n": 1370,
+            "share": 0.12846715328467154,
+            "note": "",
+            "wilson95": [
+              0.11178187979419751,
+              0.14723014563343356
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 50,
+              "nss_only": 15,
+              "env_only": 26,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 8,
+              "no_match": 1
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 29,
+              "nss_only": 47,
+              "env_only": 9,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 1186,
+              "no_match": 0
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 35,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      },
+      "|b|=5": {
+        "n_dr3_g_le_18": 31618,
+        "n_flagged_dr3": 3081,
+        "n_new_tag_sources": 3400,
+        "a_recovery": {
+          "without_new_tag": {
+            "k": 1244,
+            "n": 3081,
+            "share": 0.4037650113599481,
+            "note": "",
+            "wilson95": [
+              0.3865701430360352,
+              0.42119955667000775
+            ]
+          },
+          "with_new_tag": {
+            "k": 2662,
+            "n": 3081,
+            "share": 0.8640051931191172,
+            "note": "",
+            "wilson95": [
+              0.8514471614590182,
+              0.8756566556730991
+            ]
+          },
+          "kinds_among_flagged": {
+            "ruwe_tag_only": {
+              "k": 1181,
+              "n": 3081,
+              "share": 0.38331710483609216,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 63,
+              "n": 3081,
+              "share": 0.02044790652385589,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1418,
+              "n": 3081,
+              "share": 0.4602401817591691,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 3081,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 386,
+              "n": 3081,
+              "share": 0.12528399870172022,
+              "note": ""
+            },
+            "no_match": {
+              "k": 33,
+              "n": 3081,
+              "share": 0.010710808179162609,
+              "note": ""
+            }
+          }
+        },
+        "b_new_tag_sources": {
+          "dr3_ruwe_le_1p4": {
+            "k": 1982,
+            "n": 3400,
+            "share": 0.5829411764705882,
+            "note": "",
+            "wilson95": [
+              0.5662829552266464,
+              0.599412188572843
+            ]
+          },
+          "dr3_ruwe_gt_1p4": {
+            "k": 1418,
+            "n": 3400,
+            "share": 0.41705882352941176,
+            "note": "",
+            "wilson95": [
+              0.40058781142715705,
+              0.4337170447733535
+            ]
+          },
+          "kinds_among_unflagged": {
+            "ruwe_tag_only": {
+              "k": 1777,
+              "n": 28537,
+              "share": 0.06227003539264814,
+              "note": ""
+            },
+            "nss_only": {
+              "k": 373,
+              "n": 28537,
+              "share": 0.013070750254056138,
+              "note": ""
+            },
+            "env_only": {
+              "k": 1982,
+              "n": 28537,
+              "share": 0.06945369169849669,
+              "note": ""
+            },
+            "env_and_ruwe_tag": {
+              "k": 0,
+              "n": 28537,
+              "share": 0.0,
+              "note": ""
+            },
+            "no_tag": {
+              "k": 24397,
+              "n": 28537,
+              "share": 0.8549251848477415,
+              "note": ""
+            },
+            "no_match": {
+              "k": 8,
+              "n": 28537,
+              "share": 0.0002803378070575043,
+              "note": ""
+            }
+          }
+        },
+        "c_overall": {
+          "dr3_flag_share_all": {
+            "k": 3081,
+            "n": 31618,
+            "share": 0.09744449364286166,
+            "note": "",
+            "wilson95": [
+              0.09422436790878817,
+              0.10076242521959115
+            ]
+          },
+          "dr3_flag_share_matched": {
+            "k": 3048,
+            "n": 31577,
+            "share": 0.09652595243373341,
+            "note": "",
+            "wilson95": [
+              0.0933176730062437,
+              0.09983238814153718
+            ]
+          },
+          "dr4_old_tag_share_all": {
+            "k": 3394,
+            "n": 31618,
+            "share": 0.10734391802138023,
+            "note": "",
+            "wilson95": [
+              0.10397947111702985,
+              0.11080376558070973
+            ]
+          },
+          "dr4_old_tag_share_matched": {
+            "k": 3394,
+            "n": 31577,
+            "share": 0.10748329480317953,
+            "note": "",
+            "wilson95": [
+              0.10411472968680856,
+              0.11094735052167388
+            ]
+          },
+          "dr4_new_tag_share_all": {
+            "k": 6794,
+            "n": 31618,
+            "share": 0.21487760136631032,
+            "note": "",
+            "wilson95": [
+              0.2103850195725574,
+              0.21943945717574076
+            ]
+          },
+          "dr4_new_tag_share_matched": {
+            "k": 6794,
+            "n": 31577,
+            "share": 0.2151566013237483,
+            "note": "",
+            "wilson95": [
+              0.21065895843770138,
+              0.21972354028634522
+            ]
+          },
+          "cross_dr3_flag_by_dr4_kind": {
+            "dr3_flagged": {
+              "ruwe_tag_only": 1181,
+              "nss_only": 63,
+              "env_only": 1418,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 386,
+              "no_match": 33
+            },
+            "dr3_not_flagged": {
+              "ruwe_tag_only": 1777,
+              "nss_only": 373,
+              "env_only": 1982,
+              "env_and_ruwe_tag": 0,
+              "no_tag": 24397,
+              "no_match": 8
+            }
+          }
+        },
+        "check_environment_ruwe": {
+          "environment_sources": 3400,
+          "with_finite_dr4_ruwe": 0,
+          "with_dr4_ruwe_above_limit": 0
+        }
+      }
+    }
+  },
+  "n_cones": 72,
+  "dropped": {},
+  "base_rows_unchecked": {
+    "DR3": [],
+    "DR4": []
+  },
+  "identity_with_stored_ruwefate": "checked at every radius: recovery without the new tag and the DR3 sample size equal the stored ruwefate.json values",
+  "predictions": {
+    "P-5k-1_with_new_tag_is_3799_of_4332": {
+      "cell": {
+        "k": 3799,
+        "n": 4332,
+        "share": 0.8769621421975993,
+        "note": "",
+        "wilson95": [
+          0.8668451087914527,
+          0.8864112154936771
+        ]
+      },
+      "expected": [
+        3799,
+        4332
+      ],
+      "right": true
+    },
+    "P-5k-2_new_tag_sources_unflagged_share_at_least_half": {
+      "cell": {
+        "k": 2280,
+        "n": 4110,
+        "share": 0.5547445255474452,
+        "note": "",
+        "wilson95": [
+          0.5395061982534053,
+          0.5698806131971195
+        ]
+      },
+      "right": true
+    },
+    "P-5k-3_dr4_share_with_new_tag_at_least_1p5_times_dr3": {
+      "dr3": {
+        "k": 4290,
+        "n": 51800,
+        "share": 0.08281853281853283,
+        "note": "",
+        "wilson95": [
+          0.08047593475783028,
+          0.08522300217708066
+        ]
+      },
+      "dr4_with_new_tag": {
+        "k": 9097,
+        "n": 51800,
+        "share": 0.1756177606177606,
+        "note": "",
+        "wilson95": [
+          0.17236518527475767,
+          0.17891844440211915
+        ]
+      },
+      "right": true
+    }
+  }
+}

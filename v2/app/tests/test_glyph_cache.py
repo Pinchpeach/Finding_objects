@@ -15,6 +15,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
+@pytest.fixture(autouse=True)
+def _needs_pyside6():
+    """Every test here draws with Qt.  Where PySide6 is not installed (a cloud container, the CLAUDE.md test command run without the app's dependencies) they are skipped one by one,
+    as ``test_app.py`` does with ``pytest.importorskip`` in each test, instead of failing with ModuleNotFoundError and burying a real failure among nine known ones."""
+    pytest.importorskip("PySide6")
+
+
 def _qapp():
     from PySide6.QtWidgets import QApplication
 

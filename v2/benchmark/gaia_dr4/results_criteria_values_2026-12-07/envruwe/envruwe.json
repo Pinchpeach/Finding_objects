@@ -1,0 +1,2448 @@
+{
+  "n_cones": 72,
+  "dropped": {},
+  "base_rows_unchecked": {
+    "DR3": [],
+    "DR4": []
+  },
+  "radius_0.5": {
+    "radius_arcsec": 0.5,
+    "all": {
+      "env": {
+        "n_sources": 4219,
+        "n_matched": 4212,
+        "n_unmatched": 7,
+        "ruwe_exceed": {
+          "k": 1762,
+          "n": 3982,
+          "share": 0.44249121044701156,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 230,
+        "n_dr3_sources_claimed_twice": 221,
+        "pm_bearing_matched": 4212,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 4212,
+          "share": 0.00023741690408357076,
+          "note": ""
+        }
+      },
+      "ctrl": {
+        "n_sources": 46656,
+        "n_matched": 46570,
+        "n_unmatched": 86,
+        "ruwe_exceed": {
+          "k": 2375,
+          "n": 46075,
+          "share": 0.05154639175257732,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 495,
+        "n_dr3_sources_claimed_twice": 7657,
+        "pm_bearing_matched": 46556,
+        "pm_offset_gt_0p25": {
+          "k": 7,
+          "n": 46556,
+          "share": 0.00015035655984191082,
+          "note": ""
+        }
+      },
+      "nss": {
+        "n_sources": 990,
+        "n_matched": 990,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 164,
+          "n": 990,
+          "share": 0.16565656565656567,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 0,
+        "n_dr3_sources_claimed_twice": 80,
+        "pm_bearing_matched": 509,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 509,
+          "share": 0.0019646365422396855,
+          "note": ""
+        }
+      },
+      "standardised": {
+        "by_g_bin": {
+          "<14": {
+            "env": {
+              "k": 33,
+              "n": 37,
+              "share": 0.8918918918918919,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 174,
+              "n": 2098,
+              "share": 0.08293612964728313,
+              "note": ""
+            }
+          },
+          "14-16": {
+            "env": {
+              "k": 227,
+              "n": 354,
+              "share": 0.6412429378531074,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 541,
+              "n": 8819,
+              "share": 0.06134482367615376,
+              "note": ""
+            }
+          },
+          "16-17": {
+            "env": {
+              "k": 580,
+              "n": 1336,
+              "share": 0.4341317365269461,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 629,
+              "n": 12634,
+              "share": 0.04978629096089916,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "env": {
+              "k": 922,
+              "n": 2255,
+              "share": 0.4088691796008869,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 1031,
+              "n": 22524,
+              "share": 0.045773397265139404,
+              "note": ""
+            }
+          }
+        },
+        "bins_used": [
+          "<14",
+          "14-16",
+          "16-17",
+          "17-18"
+        ],
+        "bins_left_out": [],
+        "n_env_in_used_bins": 3982,
+        "env_share": 0.44249121044701156,
+        "control_share_standardised": 0.04884937215845268,
+        "ratio": 9.058278354360484,
+        "note": ""
+      }
+    },
+    "by_split": {
+      "A": {
+        "env": {
+          "n_sources": 3154,
+          "n_matched": 3147,
+          "n_unmatched": 7,
+          "ruwe_exceed": {
+            "k": 1203,
+            "n": 3026,
+            "share": 0.3975545274289491,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 121,
+          "n_dr3_sources_claimed_twice": 79,
+          "pm_bearing_matched": 3147,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 3147,
+            "share": 0.00031776294884016526,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 24909,
+          "n_matched": 24856,
+          "n_unmatched": 53,
+          "ruwe_exceed": {
+            "k": 1546,
+            "n": 24497,
+            "share": 0.0631097685430869,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 359,
+          "n_dr3_sources_claimed_twice": 3712,
+          "pm_bearing_matched": 24846,
+          "pm_offset_gt_0p25": {
+            "k": 2,
+            "n": 24846,
+            "share": 8.049585446349512e-05,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 437,
+          "n_matched": 437,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 87,
+            "n": 437,
+            "share": 0.19908466819221968,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 19,
+          "pm_bearing_matched": 224,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 224,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 13,
+                "n": 17,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 83,
+                "n": 1048,
+                "share": 0.07919847328244274,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 135,
+                "n": 244,
+                "share": 0.5532786885245902,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 306,
+                "n": 4641,
+                "share": 0.06593406593406594,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 415,
+                "n": 1063,
+                "share": 0.39040451552210725,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 410,
+                "n": 7032,
+                "share": 0.058304891922639365,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 640,
+                "n": 1702,
+                "share": 0.37602820211515864,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 747,
+                "n": 11776,
+                "share": 0.06343410326086957,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 3026,
+          "env_share": 0.3975545274289491,
+          "control_share_standardised": 0.06192241572950405,
+          "ratio": 6.420203778314919,
+          "note": ""
+        }
+      },
+      "B": {
+        "env": {
+          "n_sources": 1065,
+          "n_matched": 1065,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 559,
+            "n": 956,
+            "share": 0.5847280334728033,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 109,
+          "n_dr3_sources_claimed_twice": 49,
+          "pm_bearing_matched": 1065,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 1065,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 21747,
+          "n_matched": 21714,
+          "n_unmatched": 33,
+          "ruwe_exceed": {
+            "k": 829,
+            "n": 21578,
+            "share": 0.038418759847993325,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 136,
+          "n_dr3_sources_claimed_twice": 4813,
+          "pm_bearing_matched": 21710,
+          "pm_offset_gt_0p25": {
+            "k": 5,
+            "n": 21710,
+            "share": 0.00023030861354214648,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 553,
+          "n_matched": 553,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 77,
+            "n": 553,
+            "share": 0.13924050632911392,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 19,
+          "pm_bearing_matched": 285,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 285,
+            "share": 0.0035087719298245615,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 20,
+                "n": 20,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 91,
+                "n": 1050,
+                "share": 0.08666666666666667,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 92,
+                "n": 110,
+                "share": 0.8363636363636363,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 235,
+                "n": 4178,
+                "share": 0.056247008137865005,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 165,
+                "n": 273,
+                "share": 0.6043956043956044,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 219,
+                "n": 5602,
+                "share": 0.039093181006783294,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 282,
+                "n": 553,
+                "share": 0.5099457504520796,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 284,
+                "n": 10748,
+                "share": 0.026423520655005583,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 956,
+          "env_share": 0.5847280334728033,
+          "control_share_standardised": 0.034733420047665706,
+          "ratio": 16.834738205174258,
+          "note": ""
+        }
+      }
+    },
+    "by_layer": {
+      "|b|=11": {
+        "env": {
+          "n_sources": 664,
+          "n_matched": 663,
+          "n_unmatched": 1,
+          "ruwe_exceed": {
+            "k": 329,
+            "n": 587,
+            "share": 0.5604770017035775,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 76,
+          "n_dr3_sources_claimed_twice": 29,
+          "pm_bearing_matched": 663,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 663,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 14220,
+          "n_matched": 14195,
+          "n_unmatched": 25,
+          "ruwe_exceed": {
+            "k": 603,
+            "n": 14084,
+            "share": 0.042814541323487644,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 111,
+          "n_dr3_sources_claimed_twice": 3202,
+          "pm_bearing_matched": 14194,
+          "pm_offset_gt_0p25": {
+            "k": 3,
+            "n": 14194,
+            "share": 0.00021135691137100183,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 334,
+          "n_matched": 334,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 53,
+            "n": 334,
+            "share": 0.15868263473053892,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 9,
+          "pm_bearing_matched": 174,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 174,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 8,
+                "n": 8,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 47,
+                "n": 686,
+                "share": 0.06851311953352769,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 63,
+                "n": 74,
+                "share": 0.8513513513513513,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 166,
+                "n": 2682,
+                "share": 0.061894108873974646,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 99,
+                "n": 166,
+                "share": 0.5963855421686747,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 151,
+                "n": 3737,
+                "share": 0.04040674337704041,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 159,
+                "n": 339,
+                "share": 0.4690265486725664,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 239,
+                "n": 6979,
+                "share": 0.034245593924631036,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 587,
+          "env_share": 0.5604770017035775,
+          "control_share_standardised": 0.0399404510289284,
+          "ratio": 14.032816036494694,
+          "note": ""
+        }
+      },
+      "|b|=25": {
+        "env": {
+          "n_sources": 84,
+          "n_matched": 84,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 52,
+            "n": 73,
+            "share": 0.7123287671232876,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 11,
+          "n_dr3_sources_claimed_twice": 7,
+          "pm_bearing_matched": 84,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 84,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 3459,
+          "n_matched": 3452,
+          "n_unmatched": 7,
+          "ruwe_exceed": {
+            "k": 138,
+            "n": 3434,
+            "share": 0.0401863715783343,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 18,
+          "n_dr3_sources_claimed_twice": 832,
+          "pm_bearing_matched": 3450,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 3450,
+            "share": 0.0002898550724637681,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 158,
+          "n_matched": 158,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 33,
+            "n": 158,
+            "share": 0.2088607594936709,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 8,
+          "pm_bearing_matched": 78,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 78,
+            "share": 0.01282051282051282,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 5,
+                "n": 7,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 29,
+                "n": 222,
+                "share": 0.13063063063063063,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 13,
+                "n": 15,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 48,
+                "n": 776,
+                "share": 0.061855670103092786,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 11,
+                "n": 16,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 27,
+                "n": 938,
+                "share": 0.028784648187633263,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 23,
+                "n": 35,
+                "share": 0.6571428571428571,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 34,
+                "n": 1498,
+                "share": 0.022696929238985315,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 73,
+          "env_share": 0.7123287671232876,
+          "control_share_standardised": 0.042427347401745544,
+          "ratio": 16.789377859950328,
+          "note": ""
+        }
+      },
+      "|b|=45": {
+        "env": {
+          "n_sources": 39,
+          "n_matched": 39,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 27,
+            "n": 36,
+            "share": 0.75,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 3,
+          "n_dr3_sources_claimed_twice": 2,
+          "pm_bearing_matched": 39,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 39,
+            "share": 0.02564102564102564,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 1267,
+          "n_matched": 1262,
+          "n_unmatched": 5,
+          "ruwe_exceed": {
+            "k": 61,
+            "n": 1257,
+            "share": 0.04852824184566428,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 5,
+          "n_dr3_sources_claimed_twice": 306,
+          "pm_bearing_matched": 1262,
+          "pm_offset_gt_0p25": {
+            "k": 2,
+            "n": 1262,
+            "share": 0.001584786053882726,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 62,
+          "n_matched": 62,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 15,
+            "n": 62,
+            "share": 0.24193548387096775,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 3,
+          "pm_bearing_matched": 32,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 32,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 8,
+                "n": 8,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 16,
+                "n": 133,
+                "share": 0.12030075187969924,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 5,
+                "n": 5,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 22,
+                "n": 343,
+                "share": 0.0641399416909621,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 10,
+                "n": 14,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 10,
+                "n": 314,
+                "share": 0.03184713375796178,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 4,
+                "n": 9,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 13,
+                "n": 467,
+                "share": 0.027837259100642397,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 36,
+          "env_share": 0.75,
+          "control_share_standardised": 0.054986136889156975,
+          "ratio": 13.639801637854227,
+          "note": ""
+        }
+      },
+      "|b|=5": {
+        "env": {
+          "n_sources": 3432,
+          "n_matched": 3426,
+          "n_unmatched": 6,
+          "ruwe_exceed": {
+            "k": 1354,
+            "n": 3286,
+            "share": 0.4120511259890444,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 140,
+          "n_dr3_sources_claimed_twice": 108,
+          "pm_bearing_matched": 3426,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 3426,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 27710,
+          "n_matched": 27661,
+          "n_unmatched": 49,
+          "ruwe_exceed": {
+            "k": 1573,
+            "n": 27300,
+            "share": 0.05761904761904762,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 361,
+          "n_dr3_sources_claimed_twice": 5321,
+          "pm_bearing_matched": 27650,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 27650,
+            "share": 3.616636528028933e-05,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 436,
+          "n_matched": 436,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 63,
+            "n": 436,
+            "share": 0.1444954128440367,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 5,
+          "pm_bearing_matched": 225,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 225,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 12,
+                "n": 14,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 82,
+                "n": 1057,
+                "share": 0.07757805108798486,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 146,
+                "n": 260,
+                "share": 0.5615384615384615,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 305,
+                "n": 5018,
+                "share": 0.06078118772419291,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 460,
+                "n": 1140,
+                "share": 0.40350877192982454,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 441,
+                "n": 7645,
+                "share": 0.05768476128188359,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 736,
+                "n": 1872,
+                "share": 0.39316239316239315,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 745,
+                "n": 13580,
+                "share": 0.054860088365243004,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 3286,
+          "env_share": 0.4120511259890444,
+          "control_share_standardised": 0.056405330129216114,
+          "ratio": 7.305180645961958,
+          "note": ""
+        }
+      }
+    },
+    "high_latitude_25_45": {
+      "env": {
+        "n_sources": 123,
+        "n_matched": 123,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 79,
+          "n": 109,
+          "share": 0.7247706422018348,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 14,
+        "n_dr3_sources_claimed_twice": 11,
+        "pm_bearing_matched": 123,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 123,
+          "share": 0.008130081300813009,
+          "note": ""
+        }
+      },
+      "ctrl": {
+        "n_sources": 4726,
+        "n_matched": 4714,
+        "n_unmatched": 12,
+        "ruwe_exceed": {
+          "k": 199,
+          "n": 4691,
+          "share": 0.042421658494990404,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 23,
+        "n_dr3_sources_claimed_twice": 843,
+        "pm_bearing_matched": 4712,
+        "pm_offset_gt_0p25": {
+          "k": 3,
+          "n": 4712,
+          "share": 0.0006366723259762309,
+          "note": ""
+        }
+      },
+      "nss": {
+        "n_sources": 220,
+        "n_matched": 220,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 48,
+          "n": 220,
+          "share": 0.21818181818181817,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 0,
+        "n_dr3_sources_claimed_twice": 16,
+        "pm_bearing_matched": 110,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 110,
+          "share": 0.00909090909090909,
+          "note": ""
+        }
+      },
+      "standardised": {
+        "by_g_bin": {
+          "<14": {
+            "env": {
+              "k": 13,
+              "n": 15,
+              "share": null,
+              "note": "n<30"
+            },
+            "ctrl": {
+              "k": 45,
+              "n": 355,
+              "share": 0.1267605633802817,
+              "note": ""
+            }
+          },
+          "14-16": {
+            "env": {
+              "k": 18,
+              "n": 20,
+              "share": null,
+              "note": "n<30"
+            },
+            "ctrl": {
+              "k": 70,
+              "n": 1119,
+              "share": 0.06255585344057193,
+              "note": ""
+            }
+          },
+          "16-17": {
+            "env": {
+              "k": 21,
+              "n": 30,
+              "share": 0.7,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 37,
+              "n": 1252,
+              "share": 0.029552715654952075,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "env": {
+              "k": 27,
+              "n": 44,
+              "share": 0.6136363636363636,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 47,
+              "n": 1965,
+              "share": 0.02391857506361323,
+              "note": ""
+            }
+          }
+        },
+        "bins_used": [
+          "<14",
+          "14-16",
+          "16-17",
+          "17-18"
+        ],
+        "bins_left_out": [],
+        "n_env_in_used_bins": 109,
+        "env_share": 0.7247706422018348,
+        "control_share_standardised": 0.04671123203635971,
+        "ratio": 15.51598214403076,
+        "note": ""
+      }
+    },
+    "low_latitude_5_11": {
+      "env": {
+        "n_sources": 4096,
+        "n_matched": 4089,
+        "n_unmatched": 7,
+        "ruwe_exceed": {
+          "k": 1683,
+          "n": 3873,
+          "share": 0.4345468628969791,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 216,
+        "n_dr3_sources_claimed_twice": 196,
+        "pm_bearing_matched": 4089,
+        "pm_offset_gt_0p25": {
+          "k": 0,
+          "n": 4089,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "ctrl": {
+        "n_sources": 41930,
+        "n_matched": 41856,
+        "n_unmatched": 74,
+        "ruwe_exceed": {
+          "k": 2176,
+          "n": 41384,
+          "share": 0.05258070751981442,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 472,
+        "n_dr3_sources_claimed_twice": 7653,
+        "pm_bearing_matched": 41844,
+        "pm_offset_gt_0p25": {
+          "k": 4,
+          "n": 41844,
+          "share": 9.559315553006405e-05,
+          "note": ""
+        }
+      },
+      "nss": {
+        "n_sources": 770,
+        "n_matched": 770,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 116,
+          "n": 770,
+          "share": 0.15064935064935064,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 0,
+        "n_dr3_sources_claimed_twice": 30,
+        "pm_bearing_matched": 399,
+        "pm_offset_gt_0p25": {
+          "k": 0,
+          "n": 399,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "standardised": {
+        "by_g_bin": {
+          "<14": {
+            "env": {
+              "k": 20,
+              "n": 22,
+              "share": null,
+              "note": "n<30"
+            },
+            "ctrl": {
+              "k": 129,
+              "n": 1743,
+              "share": 0.07401032702237521,
+              "note": ""
+            }
+          },
+          "14-16": {
+            "env": {
+              "k": 209,
+              "n": 334,
+              "share": 0.625748502994012,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 471,
+              "n": 7700,
+              "share": 0.06116883116883117,
+              "note": ""
+            }
+          },
+          "16-17": {
+            "env": {
+              "k": 559,
+              "n": 1306,
+              "share": 0.4280245022970903,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 592,
+              "n": 11382,
+              "share": 0.05201194869091548,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "env": {
+              "k": 895,
+              "n": 2211,
+              "share": 0.40479421076436,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 984,
+              "n": 20559,
+              "share": 0.04786225010944112,
+              "note": ""
+            }
+          }
+        },
+        "bins_used": [
+          "<14",
+          "14-16",
+          "16-17",
+          "17-18"
+        ],
+        "bins_left_out": [],
+        "n_env_in_used_bins": 3873,
+        "env_share": 0.4345468628969791,
+        "control_share_standardised": 0.05055761858693307,
+        "ratio": 8.595081711568005,
+        "note": ""
+      }
+    },
+    "predictions": {
+      "P-env1_ratio_ge_2": true,
+      "P-env2_high_gt_low": true,
+      "ratio_all": 9.058278354360484,
+      "ratio_high": 15.51598214403076,
+      "ratio_low": 8.595081711568005
+    }
+  },
+  "radius_1": {
+    "radius_arcsec": 1.0,
+    "all": {
+      "env": {
+        "n_sources": 4219,
+        "n_matched": 4217,
+        "n_unmatched": 2,
+        "ruwe_exceed": {
+          "k": 1764,
+          "n": 3984,
+          "share": 0.4427710843373494,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 233,
+        "n_dr3_sources_claimed_twice": 223,
+        "pm_bearing_matched": 4217,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 4217,
+          "share": 0.00023713540431586437,
+          "note": ""
+        }
+      },
+      "ctrl": {
+        "n_sources": 46656,
+        "n_matched": 46648,
+        "n_unmatched": 8,
+        "ruwe_exceed": {
+          "k": 2435,
+          "n": 46148,
+          "share": 0.052765016902140936,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 500,
+        "n_dr3_sources_claimed_twice": 7678,
+        "pm_bearing_matched": 46629,
+        "pm_offset_gt_0p25": {
+          "k": 7,
+          "n": 46629,
+          "share": 0.00015012116922944949,
+          "note": ""
+        }
+      },
+      "nss": {
+        "n_sources": 990,
+        "n_matched": 990,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 164,
+          "n": 990,
+          "share": 0.16565656565656567,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 0,
+        "n_dr3_sources_claimed_twice": 80,
+        "pm_bearing_matched": 509,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 509,
+          "share": 0.0019646365422396855,
+          "note": ""
+        }
+      },
+      "standardised": {
+        "by_g_bin": {
+          "<14": {
+            "env": {
+              "k": 33,
+              "n": 37,
+              "share": 0.8918918918918919,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 176,
+              "n": 2101,
+              "share": 0.08376963350785341,
+              "note": ""
+            }
+          },
+          "14-16": {
+            "env": {
+              "k": 227,
+              "n": 354,
+              "share": 0.6412429378531074,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 552,
+              "n": 8834,
+              "share": 0.062485850124518905,
+              "note": ""
+            }
+          },
+          "16-17": {
+            "env": {
+              "k": 580,
+              "n": 1336,
+              "share": 0.4341317365269461,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 647,
+              "n": 12655,
+              "share": 0.051126037139470566,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "env": {
+              "k": 924,
+              "n": 2257,
+              "share": 0.409392999556934,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 1060,
+              "n": 22558,
+              "share": 0.04698998138132813,
+              "note": ""
+            }
+          }
+        },
+        "bins_used": [
+          "<14",
+          "14-16",
+          "16-17",
+          "17-18"
+        ],
+        "bins_left_out": [],
+        "n_env_in_used_bins": 3984,
+        "env_share": 0.4427710843373494,
+        "control_share_standardised": 0.05009544201301721,
+        "ratio": 8.838550306079666,
+        "note": ""
+      }
+    },
+    "by_split": {
+      "A": {
+        "env": {
+          "n_sources": 3154,
+          "n_matched": 3152,
+          "n_unmatched": 2,
+          "ruwe_exceed": {
+            "k": 1205,
+            "n": 3028,
+            "share": 0.3979524438573316,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 124,
+          "n_dr3_sources_claimed_twice": 81,
+          "pm_bearing_matched": 3152,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 3152,
+            "share": 0.00031725888324873094,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 24909,
+          "n_matched": 24903,
+          "n_unmatched": 6,
+          "ruwe_exceed": {
+            "k": 1581,
+            "n": 24542,
+            "share": 0.06442017765463287,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 361,
+          "n_dr3_sources_claimed_twice": 3729,
+          "pm_bearing_matched": 24891,
+          "pm_offset_gt_0p25": {
+            "k": 2,
+            "n": 24891,
+            "share": 8.035032742758427e-05,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 437,
+          "n_matched": 437,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 87,
+            "n": 437,
+            "share": 0.19908466819221968,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 19,
+          "pm_bearing_matched": 224,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 224,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 13,
+                "n": 17,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 83,
+                "n": 1049,
+                "share": 0.07912297426120114,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 135,
+                "n": 244,
+                "share": 0.5532786885245902,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 314,
+                "n": 4653,
+                "share": 0.06748334407908876,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 415,
+                "n": 1063,
+                "share": 0.39040451552210725,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 423,
+                "n": 7047,
+                "share": 0.06002554278416347,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 642,
+                "n": 1704,
+                "share": 0.3767605633802817,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 761,
+                "n": 11793,
+                "share": 0.0645298058170101,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 3028,
+          "env_share": 0.3979524438573316,
+          "control_share_standardised": 0.06326848335848384,
+          "ratio": 6.289900164075437,
+          "note": ""
+        }
+      },
+      "B": {
+        "env": {
+          "n_sources": 1065,
+          "n_matched": 1065,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 559,
+            "n": 956,
+            "share": 0.5847280334728033,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 109,
+          "n_dr3_sources_claimed_twice": 49,
+          "pm_bearing_matched": 1065,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 1065,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 21747,
+          "n_matched": 21745,
+          "n_unmatched": 2,
+          "ruwe_exceed": {
+            "k": 854,
+            "n": 21606,
+            "share": 0.03952605757659909,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 139,
+          "n_dr3_sources_claimed_twice": 4821,
+          "pm_bearing_matched": 21738,
+          "pm_offset_gt_0p25": {
+            "k": 5,
+            "n": 21738,
+            "share": 0.00023001196062195234,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 553,
+          "n_matched": 553,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 77,
+            "n": 553,
+            "share": 0.13924050632911392,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 19,
+          "pm_bearing_matched": 285,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 285,
+            "share": 0.0035087719298245615,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 20,
+                "n": 20,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 93,
+                "n": 1052,
+                "share": 0.08840304182509506,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 92,
+                "n": 110,
+                "share": 0.8363636363636363,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 238,
+                "n": 4181,
+                "share": 0.05692418081798613,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 165,
+                "n": 273,
+                "share": 0.6043956043956044,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 224,
+                "n": 5608,
+                "share": 0.039942938659058486,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 282,
+                "n": 553,
+                "share": 0.5099457504520796,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 299,
+                "n": 10765,
+                "share": 0.02777519739897817,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 956,
+          "env_share": 0.5847280334728033,
+          "control_share_standardised": 0.035872204123471,
+          "ratio": 16.300309606295386,
+          "note": ""
+        }
+      }
+    },
+    "by_layer": {
+      "|b|=11": {
+        "env": {
+          "n_sources": 664,
+          "n_matched": 663,
+          "n_unmatched": 1,
+          "ruwe_exceed": {
+            "k": 329,
+            "n": 587,
+            "share": 0.5604770017035775,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 76,
+          "n_dr3_sources_claimed_twice": 29,
+          "pm_bearing_matched": 663,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 663,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 14220,
+          "n_matched": 14218,
+          "n_unmatched": 2,
+          "ruwe_exceed": {
+            "k": 621,
+            "n": 14105,
+            "share": 0.04402694080113435,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 113,
+          "n_dr3_sources_claimed_twice": 3207,
+          "pm_bearing_matched": 14216,
+          "pm_offset_gt_0p25": {
+            "k": 3,
+            "n": 14216,
+            "share": 0.00021102982554867754,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 334,
+          "n_matched": 334,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 53,
+            "n": 334,
+            "share": 0.15868263473053892,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 9,
+          "pm_bearing_matched": 174,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 174,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 8,
+                "n": 8,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 48,
+                "n": 687,
+                "share": 0.06986899563318777,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 63,
+                "n": 74,
+                "share": 0.8513513513513513,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 168,
+                "n": 2684,
+                "share": 0.06259314456035768,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 99,
+                "n": 166,
+                "share": 0.5963855421686747,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 158,
+                "n": 3746,
+                "share": 0.04217832354511479,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 159,
+                "n": 339,
+                "share": 0.4690265486725664,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 247,
+                "n": 6988,
+                "share": 0.035346307956496854,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 587,
+          "env_share": 0.5604770017035775,
+          "control_share_standardised": 0.04118372192210129,
+          "ratio": 13.609187697112846,
+          "note": ""
+        }
+      },
+      "|b|=25": {
+        "env": {
+          "n_sources": 84,
+          "n_matched": 84,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 52,
+            "n": 73,
+            "share": 0.7123287671232876,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 11,
+          "n_dr3_sources_claimed_twice": 7,
+          "pm_bearing_matched": 84,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 84,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 3459,
+          "n_matched": 3457,
+          "n_unmatched": 2,
+          "ruwe_exceed": {
+            "k": 139,
+            "n": 3438,
+            "share": 0.040430482838859805,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 19,
+          "n_dr3_sources_claimed_twice": 833,
+          "pm_bearing_matched": 3455,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 3455,
+            "share": 0.0002894356005788712,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 158,
+          "n_matched": 158,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 33,
+            "n": 158,
+            "share": 0.2088607594936709,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 8,
+          "pm_bearing_matched": 78,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 78,
+            "share": 0.01282051282051282,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 5,
+                "n": 7,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 30,
+                "n": 223,
+                "share": 0.13452914798206278,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 13,
+                "n": 15,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 48,
+                "n": 778,
+                "share": 0.061696658097686374,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 11,
+                "n": 16,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 27,
+                "n": 938,
+                "share": 0.028784648187633263,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 23,
+                "n": 35,
+                "share": 0.6571428571428571,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 34,
+                "n": 1499,
+                "share": 0.02268178785857238,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 73,
+          "env_share": 0.7123287671232876,
+          "control_share_standardised": 0.04276124456701234,
+          "ratio": 16.65827957853232,
+          "note": ""
+        }
+      },
+      "|b|=45": {
+        "env": {
+          "n_sources": 39,
+          "n_matched": 39,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 27,
+            "n": 36,
+            "share": 0.75,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 3,
+          "n_dr3_sources_claimed_twice": 2,
+          "pm_bearing_matched": 39,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 39,
+            "share": 0.02564102564102564,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 1267,
+          "n_matched": 1265,
+          "n_unmatched": 2,
+          "ruwe_exceed": {
+            "k": 63,
+            "n": 1260,
+            "share": 0.05,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 5,
+          "n_dr3_sources_claimed_twice": 306,
+          "pm_bearing_matched": 1264,
+          "pm_offset_gt_0p25": {
+            "k": 2,
+            "n": 1264,
+            "share": 0.0015822784810126582,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 62,
+          "n_matched": 62,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 15,
+            "n": 62,
+            "share": 0.24193548387096775,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 3,
+          "pm_bearing_matched": 32,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 32,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 8,
+                "n": 8,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 16,
+                "n": 133,
+                "share": 0.12030075187969924,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 5,
+                "n": 5,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 23,
+                "n": 344,
+                "share": 0.06686046511627906,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 10,
+                "n": 14,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 10,
+                "n": 314,
+                "share": 0.03184713375796178,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 4,
+                "n": 9,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 14,
+                "n": 469,
+                "share": 0.029850746268656716,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 36,
+          "env_share": 0.75,
+          "control_share_standardised": 0.05586735915689901,
+          "ratio": 13.4246545982903,
+          "note": ""
+        }
+      },
+      "|b|=5": {
+        "env": {
+          "n_sources": 3432,
+          "n_matched": 3431,
+          "n_unmatched": 1,
+          "ruwe_exceed": {
+            "k": 1356,
+            "n": 3288,
+            "share": 0.4124087591240876,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 143,
+          "n_dr3_sources_claimed_twice": 110,
+          "pm_bearing_matched": 3431,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 3431,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "ctrl": {
+          "n_sources": 27710,
+          "n_matched": 27708,
+          "n_unmatched": 2,
+          "ruwe_exceed": {
+            "k": 1612,
+            "n": 27345,
+            "share": 0.05895044797952094,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 363,
+          "n_dr3_sources_claimed_twice": 5342,
+          "pm_bearing_matched": 27694,
+          "pm_offset_gt_0p25": {
+            "k": 1,
+            "n": 27694,
+            "share": 3.610890445583881e-05,
+            "note": ""
+          }
+        },
+        "nss": {
+          "n_sources": 436,
+          "n_matched": 436,
+          "n_unmatched": 0,
+          "ruwe_exceed": {
+            "k": 63,
+            "n": 436,
+            "share": 0.1444954128440367,
+            "note": ""
+          },
+          "n_matched_without_ruwe": 0,
+          "n_dr3_sources_claimed_twice": 5,
+          "pm_bearing_matched": 225,
+          "pm_offset_gt_0p25": {
+            "k": 0,
+            "n": 225,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "standardised": {
+          "by_g_bin": {
+            "<14": {
+              "env": {
+                "k": 12,
+                "n": 14,
+                "share": null,
+                "note": "n<30"
+              },
+              "ctrl": {
+                "k": 82,
+                "n": 1058,
+                "share": 0.07750472589792061,
+                "note": ""
+              }
+            },
+            "14-16": {
+              "env": {
+                "k": 146,
+                "n": 260,
+                "share": 0.5615384615384615,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 313,
+                "n": 5028,
+                "share": 0.06225139220365951,
+                "note": ""
+              }
+            },
+            "16-17": {
+              "env": {
+                "k": 460,
+                "n": 1140,
+                "share": 0.40350877192982454,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 452,
+                "n": 7657,
+                "share": 0.05903095207000131,
+                "note": ""
+              }
+            },
+            "17-18": {
+              "env": {
+                "k": 738,
+                "n": 1874,
+                "share": 0.39381003201707576,
+                "note": ""
+              },
+              "ctrl": {
+                "k": 765,
+                "n": 13602,
+                "share": 0.05624172915747684,
+                "note": ""
+              }
+            }
+          },
+          "bins_used": [
+            "<14",
+            "14-16",
+            "16-17",
+            "17-18"
+          ],
+          "bins_left_out": [],
+          "n_env_in_used_bins": 3288,
+          "env_share": 0.4124087591240876,
+          "control_share_standardised": 0.057774548034195704,
+          "ratio": 7.13824293147201,
+          "note": ""
+        }
+      }
+    },
+    "high_latitude_25_45": {
+      "env": {
+        "n_sources": 123,
+        "n_matched": 123,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 79,
+          "n": 109,
+          "share": 0.7247706422018348,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 14,
+        "n_dr3_sources_claimed_twice": 11,
+        "pm_bearing_matched": 123,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 123,
+          "share": 0.008130081300813009,
+          "note": ""
+        }
+      },
+      "ctrl": {
+        "n_sources": 4726,
+        "n_matched": 4722,
+        "n_unmatched": 4,
+        "ruwe_exceed": {
+          "k": 202,
+          "n": 4698,
+          "share": 0.04299702000851426,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 24,
+        "n_dr3_sources_claimed_twice": 844,
+        "pm_bearing_matched": 4719,
+        "pm_offset_gt_0p25": {
+          "k": 3,
+          "n": 4719,
+          "share": 0.0006357279084551812,
+          "note": ""
+        }
+      },
+      "nss": {
+        "n_sources": 220,
+        "n_matched": 220,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 48,
+          "n": 220,
+          "share": 0.21818181818181817,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 0,
+        "n_dr3_sources_claimed_twice": 16,
+        "pm_bearing_matched": 110,
+        "pm_offset_gt_0p25": {
+          "k": 1,
+          "n": 110,
+          "share": 0.00909090909090909,
+          "note": ""
+        }
+      },
+      "standardised": {
+        "by_g_bin": {
+          "<14": {
+            "env": {
+              "k": 13,
+              "n": 15,
+              "share": null,
+              "note": "n<30"
+            },
+            "ctrl": {
+              "k": 46,
+              "n": 356,
+              "share": 0.12921348314606743,
+              "note": ""
+            }
+          },
+          "14-16": {
+            "env": {
+              "k": 18,
+              "n": 20,
+              "share": null,
+              "note": "n<30"
+            },
+            "ctrl": {
+              "k": 71,
+              "n": 1122,
+              "share": 0.06327985739750445,
+              "note": ""
+            }
+          },
+          "16-17": {
+            "env": {
+              "k": 21,
+              "n": 30,
+              "share": 0.7,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 37,
+              "n": 1252,
+              "share": 0.029552715654952075,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "env": {
+              "k": 27,
+              "n": 44,
+              "share": 0.6136363636363636,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 48,
+              "n": 1968,
+              "share": 0.024390243902439025,
+              "note": ""
+            }
+          }
+        },
+        "bins_used": [
+          "<14",
+          "14-16",
+          "16-17",
+          "17-18"
+        ],
+        "bins_left_out": [],
+        "n_env_in_used_bins": 109,
+        "env_share": 0.7247706422018348,
+        "control_share_standardised": 0.04737203299538514,
+        "ratio": 15.299546934632088,
+        "note": ""
+      }
+    },
+    "low_latitude_5_11": {
+      "env": {
+        "n_sources": 4096,
+        "n_matched": 4094,
+        "n_unmatched": 2,
+        "ruwe_exceed": {
+          "k": 1685,
+          "n": 3875,
+          "share": 0.43483870967741933,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 219,
+        "n_dr3_sources_claimed_twice": 198,
+        "pm_bearing_matched": 4094,
+        "pm_offset_gt_0p25": {
+          "k": 0,
+          "n": 4094,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "ctrl": {
+        "n_sources": 41930,
+        "n_matched": 41926,
+        "n_unmatched": 4,
+        "ruwe_exceed": {
+          "k": 2233,
+          "n": 41450,
+          "share": 0.05387213510253317,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 476,
+        "n_dr3_sources_claimed_twice": 7674,
+        "pm_bearing_matched": 41910,
+        "pm_offset_gt_0p25": {
+          "k": 4,
+          "n": 41910,
+          "share": 9.54426151276545e-05,
+          "note": ""
+        }
+      },
+      "nss": {
+        "n_sources": 770,
+        "n_matched": 770,
+        "n_unmatched": 0,
+        "ruwe_exceed": {
+          "k": 116,
+          "n": 770,
+          "share": 0.15064935064935064,
+          "note": ""
+        },
+        "n_matched_without_ruwe": 0,
+        "n_dr3_sources_claimed_twice": 30,
+        "pm_bearing_matched": 399,
+        "pm_offset_gt_0p25": {
+          "k": 0,
+          "n": 399,
+          "share": 0.0,
+          "note": ""
+        }
+      },
+      "standardised": {
+        "by_g_bin": {
+          "<14": {
+            "env": {
+              "k": 20,
+              "n": 22,
+              "share": null,
+              "note": "n<30"
+            },
+            "ctrl": {
+              "k": 130,
+              "n": 1745,
+              "share": 0.07449856733524356,
+              "note": ""
+            }
+          },
+          "14-16": {
+            "env": {
+              "k": 209,
+              "n": 334,
+              "share": 0.625748502994012,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 481,
+              "n": 7712,
+              "share": 0.06237033195020747,
+              "note": ""
+            }
+          },
+          "16-17": {
+            "env": {
+              "k": 559,
+              "n": 1306,
+              "share": 0.4280245022970903,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 610,
+              "n": 11403,
+              "share": 0.053494694378672276,
+              "note": ""
+            }
+          },
+          "17-18": {
+            "env": {
+              "k": 897,
+              "n": 2213,
+              "share": 0.4053321283325802,
+              "note": ""
+            },
+            "ctrl": {
+              "k": 1012,
+              "n": 20590,
+              "share": 0.049150072850898494,
+              "note": ""
+            }
+          }
+        },
+        "bins_used": [
+          "<14",
+          "14-16",
+          "16-17",
+          "17-18"
+        ],
+        "bins_left_out": [],
+        "n_env_in_used_bins": 3875,
+        "env_share": 0.43483870967741933,
+        "control_share_standardised": 0.05189776553040748,
+        "ratio": 8.378755910457118,
+        "note": ""
+      }
+    },
+    "predictions": {
+      "P-env1_ratio_ge_2": true,
+      "P-env2_high_gt_low": true,
+      "ratio_all": 8.838550306079666,
+      "ratio_high": 15.299546934632088,
+      "ratio_low": 8.378755910457118
+    }
+  }
+}

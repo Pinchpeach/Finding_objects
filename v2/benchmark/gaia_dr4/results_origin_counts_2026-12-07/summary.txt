@@ -1,0 +1,24 @@
+## Q1: random_index < 2,000,000 (all-sky random sample): 28 groups, sum n = 2000000
+                               n  share_of_sample_%  colour_origin_empty  empty_share_within_origin_%
+astrometry_origin                                                                                    
+all_source_astrometry    1901279              95.06               129020                          6.8
+gaia_source_environment    81293               4.06                17579                         21.6
+crowded_field_source       10260               0.51                 9229                         90.0
+nss_two_body_orbit          4087               0.20                    0                          0.0
+nss_acceleration_astro      3059               0.15                    1                          0.0
+nss_multiple_orbits           21               0.00                    0                          0.0
+nss_vim_fl                     1               0.00                    0                          0.0
+colour_origin empty, all origins: 155829 = 7.79 % of the sample
+g_photometry_origin: all_source_photometry 1970720 (98.54 %), gaia_source_environment 17573 (0.88 %), crowded_field_source 7062 (0.35 %), all_source_astrometry 3156 (0.16 %), vari_eclipsing_binary 1259 (0.06 %), vari_rrlyrae 215 (0.01 %), vari_cepheid 15 (0.00 %)
+
+## Q2: gc_omegacen cone (6 arcmin): 21 groups, sum n = 405191
+                              n  share_of_sample_%  colour_origin_empty  empty_share_within_origin_%
+astrometry_origin                                                                                   
+crowded_field_source     362846              89.55               339199                         93.5
+all_source_astrometry     35046               8.65                 7115                         20.3
+gaia_source_environment    7297               1.80                 1776                         24.3
+nss_acceleration_astro        1               0.00                    0                          0.0
+nss_two_body_orbit            1               0.00                    0                          0.0
+colour_origin empty, all origins: 348090 = 85.91 % of the sample
+g_photometry_origin: crowded_field_source 308096 (76.04 %), all_source_photometry 95200 (23.50 %), gaia_source_environment 1776 (0.44 %), vari_rrlyrae 63 (0.02 %), all_source_astrometry 51 (0.01 %), vari_cepheid 3 (0.00 %), vari_eclipsing_binary 2 (0.00 %)
+

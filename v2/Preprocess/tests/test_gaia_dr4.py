@@ -200,9 +200,10 @@ def test_the_dr4_entry_changes_what_the_documentation_changes_and_names_what_it_
     assert a.has_cstar is False and d.has_cstar is True
     assert a.cstar_column == "phot_bp_rp_excess_factor_corr" and d.cstar_column is None  # DR4 delivers C* itself; DR3 has the raw route
     assert a.cstar_scatter_coeffs is None and d.cstar_scatter_coeffs == (0.0059898, 8.817481e-12, 7.618399)  # the DR4 refit was rejected by its rule (ADDENDUM 2b): C* stays off
-    assert (a.ext_max_parallax_error_mas, a.crf_error_scale, a.density_reference_deg2) == (0.3, 1.1, 5000.0)  # carried over
+    assert (a.ext_max_parallax_error_mas, a.crf_error_scale, a.density_reference_deg2) == (0.3, 1.1, 5300.0)  # 0.3 carried over; 1.10 and 5,300 measured 2026-12-07 (PREREG_DR4_CRITERIA 3.4, 3.1)
+    assert d.density_reference_deg2 == 5000.0 and d.crf_error_scale == 1.1  # DR3 untouched
     assert a.ruwe_binary == 1.158488 and d.ruwe_binary == 1.4  # DR4: candidate (b) chosen on the 36 ruwe_cal cones; DR3 keeps its number
-    assert set(a.unvalidated) == {"parallax_offset_mas", "ext_max_parallax_error_mas", "crf_error_scale", "density_reference_deg2"}  # the RUWE threshold is calibrated, no longer carried over
+    assert set(a.unvalidated) == {"ext_max_parallax_error_mas"}  # the others were measured on the DR4 criteria samples (2026-12-07); the RUWE threshold is calibrated, and its validation failed
     assert d.unvalidated == ()  # DR3's numbers are the validated ones
     with pytest.raises(LookupError):
         a.cstar_correction(1.0)

@@ -1,0 +1,42 @@
+{
+  "split_info": {
+    "n_train": 5305,
+    "n_train_without_evaluation_cones": 5305,
+    "n_d1": 8938,
+    "truth_quality_column": false,
+    "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+  },
+  "n_qso_g17_18": 118,
+  "n_ratio_gt_3": 1,
+  "n_abs_ratio_gt_3": 1,
+  "rows": [
+    {
+      "benchmark_id": "TRD006849",
+      "phot_g_mean_mag": 17.114017,
+      "parallax_error": 0.056200586,
+      "corrected_parallax": 13.610592871727711,
+      "ratio": 242.17884261434057,
+      "astrometry_origin": "all_source_astrometry",
+      "unreliable_astrometry": false,
+      "ruwe": 0.9946519,
+      "tentative_parallax_bias": -0.0530733465763156,
+      "subclass": NaN
+    }
+  ],
+  "origin_group": {
+    "ratio_gt_3": {
+      "all_source_astrometry": 1
+    },
+    "all_g17_18": {
+      "all_source_astrometry": 118
+    }
+  },
+  "unreliable_astrometry": {
+    "ratio_gt_3": {
+      "false": 1
+    },
+    "all_g17_18": {
+      "false": 118
+    }
+  }
+}

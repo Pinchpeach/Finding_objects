@@ -1,0 +1,2089 @@
+{
+  "radius_0.5": {
+    "all": {
+      "n_dr3_g_le_18": 51853,
+      "n_flagged_dr3": 4332,
+      "n_claimed_twice": 0,
+      "pm_bearing_matches": 51316,
+      "pm_offset_gt_0p25": 9,
+      "a_flagged_by_dr4_origin": {
+        "all_source_astrometry": {
+          "k": 2296,
+          "n": 4332,
+          "share": 0.5300092336103417,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 1830,
+          "n": 4332,
+          "share": 0.4224376731301939,
+          "note": ""
+        },
+        "nss": {
+          "k": 164,
+          "n": 4332,
+          "share": 0.03785780240073869,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 4332,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 4332,
+          "share": 0.0,
+          "note": ""
+        },
+        "no_match": {
+          "k": 42,
+          "n": 4332,
+          "share": 0.009695290858725761,
+          "note": ""
+        }
+      },
+      "b_flagged_by_dr4_state": {
+        "NSS_BINARY": {
+          "k": 164,
+          "n": 4332,
+          "share": 0.03785780240073869,
+          "note": ""
+        },
+        "ASTROMETRIC_BINARY": {
+          "k": 1805,
+          "n": 4332,
+          "share": 0.4166666666666667,
+          "note": ""
+        },
+        "none": {
+          "k": 489,
+          "n": 4332,
+          "share": 0.1128808864265928,
+          "note": ""
+        },
+        "none_ruwe_missing": {
+          "k": 1832,
+          "n": 4332,
+          "share": 0.4228993536472761,
+          "note": ""
+        },
+        "no_match": {
+          "k": 42,
+          "n": 4332,
+          "share": 0.009695290858725761,
+          "note": ""
+        }
+      },
+      "b_recovery_any_tag": {
+        "k": 1969,
+        "n": 4332,
+        "share": 0.45452446906740535,
+        "note": ""
+      },
+      "c_unflagged_by_dr4_state": {
+        "NSS_BINARY": {
+          "k": 826,
+          "n": 47521,
+          "share": 0.01738178910376465,
+          "note": ""
+        },
+        "ASTROMETRIC_BINARY": {
+          "k": 2192,
+          "n": 47521,
+          "share": 0.04612697544243598,
+          "note": ""
+        },
+        "none": {
+          "k": 42211,
+          "n": 47521,
+          "share": 0.8882599271900844,
+          "note": ""
+        },
+        "none_ruwe_missing": {
+          "k": 2281,
+          "n": 47521,
+          "share": 0.0479998316533743,
+          "note": ""
+        },
+        "no_match": {
+          "k": 11,
+          "n": 47521,
+          "share": 0.00023147661034069147,
+          "note": ""
+        }
+      },
+      "c_unflagged_new_tag": {
+        "k": 3018,
+        "n": 47521,
+        "share": 0.06350876454620062,
+        "note": ""
+      },
+      "d_overall": {
+        "dr3_flag_share_all": {
+          "k": 4332,
+          "n": 51853,
+          "share": 0.08354386438586003,
+          "note": ""
+        },
+        "dr4_tag_share_all": {
+          "k": 4987,
+          "n": 51853,
+          "share": 0.09617572753746167,
+          "note": ""
+        },
+        "dr3_flag_share_matched": {
+          "k": 4290,
+          "n": 51800,
+          "share": 0.08281853281853283,
+          "note": ""
+        },
+        "dr4_tag_share_matched": {
+          "k": 4987,
+          "n": 51800,
+          "share": 0.09627413127413127,
+          "note": ""
+        }
+      }
+    },
+    "by_split": {
+      "A": {
+        "n_dr3_g_le_18": 28469,
+        "n_flagged_dr3": 2921,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 28208,
+        "pm_offset_gt_0p25": 3,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 1537,
+            "n": 2921,
+            "share": 0.5261896610749743,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 1260,
+            "n": 2921,
+            "share": 0.43135912358781237,
+            "note": ""
+          },
+          "nss": {
+            "k": 87,
+            "n": 2921,
+            "share": 0.029784320438206092,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 2921,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 2921,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 37,
+            "n": 2921,
+            "share": 0.01266689489900719,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 87,
+            "n": 2921,
+            "share": 0.029784320438206092,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1192,
+            "n": 2921,
+            "share": 0.4080794248545019,
+            "note": ""
+          },
+          "none": {
+            "k": 344,
+            "n": 2921,
+            "share": 0.11776788770968846,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1261,
+            "n": 2921,
+            "share": 0.4317014720985964,
+            "note": ""
+          },
+          "no_match": {
+            "k": 37,
+            "n": 2921,
+            "share": 0.01266689489900719,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 1279,
+          "n": 2921,
+          "share": 0.437863745292708,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 350,
+            "n": 25548,
+            "share": 0.013699702520745264,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1710,
+            "n": 25548,
+            "share": 0.06693283231564115,
+            "note": ""
+          },
+          "none": {
+            "k": 21607,
+            "n": 25548,
+            "share": 0.8457413496164083,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1871,
+            "n": 25548,
+            "share": 0.07323469547518396,
+            "note": ""
+          },
+          "no_match": {
+            "k": 10,
+            "n": 25548,
+            "share": 0.00039142007202129324,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 2060,
+          "n": 25548,
+          "share": 0.08063253483638641,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 2921,
+            "n": 28469,
+            "share": 0.10260283114967157,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 3339,
+            "n": 28469,
+            "share": 0.11728546840422917,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 2884,
+            "n": 28422,
+            "share": 0.10147069171768348,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 3339,
+            "n": 28422,
+            "share": 0.11747941735275491,
+            "note": ""
+          }
+        }
+      },
+      "B": {
+        "n_dr3_g_le_18": 23384,
+        "n_flagged_dr3": 1411,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 23108,
+        "pm_offset_gt_0p25": 6,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 759,
+            "n": 1411,
+            "share": 0.5379163713678242,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 570,
+            "n": 1411,
+            "share": 0.40396881644223953,
+            "note": ""
+          },
+          "nss": {
+            "k": 77,
+            "n": 1411,
+            "share": 0.05457122608079376,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 1411,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 1411,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 5,
+            "n": 1411,
+            "share": 0.003543586109142452,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 77,
+            "n": 1411,
+            "share": 0.05457122608079376,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 613,
+            "n": 1411,
+            "share": 0.4344436569808646,
+            "note": ""
+          },
+          "none": {
+            "k": 145,
+            "n": 1411,
+            "share": 0.10276399716513111,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 571,
+            "n": 1411,
+            "share": 0.40467753366406806,
+            "note": ""
+          },
+          "no_match": {
+            "k": 5,
+            "n": 1411,
+            "share": 0.003543586109142452,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 690,
+          "n": 1411,
+          "share": 0.4890148830616584,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 476,
+            "n": 21973,
+            "share": 0.02166294998407136,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 482,
+            "n": 21973,
+            "share": 0.021936012378828564,
+            "note": ""
+          },
+          "none": {
+            "k": 20604,
+            "n": 21973,
+            "share": 0.9376962635962317,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 410,
+            "n": 21973,
+            "share": 0.018659263641742137,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 21973,
+            "share": 4.5510399126200334e-05,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 958,
+          "n": 21973,
+          "share": 0.04359896236289992,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 1411,
+            "n": 23384,
+            "share": 0.06034040369483407,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 1648,
+            "n": 23384,
+            "share": 0.07047553882996921,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 1406,
+            "n": 23378,
+            "share": 0.06014201385918385,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 1648,
+            "n": 23378,
+            "share": 0.07049362648644024,
+            "note": ""
+          }
+        }
+      }
+    },
+    "by_layer": {
+      "|b|=11": {
+        "n_dr3_g_le_18": 15169,
+        "n_flagged_dr3": 940,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 15005,
+        "pm_offset_gt_0p25": 3,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 552,
+            "n": 940,
+            "share": 0.5872340425531914,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 332,
+            "n": 940,
+            "share": 0.35319148936170214,
+            "note": ""
+          },
+          "nss": {
+            "k": 53,
+            "n": 940,
+            "share": 0.05638297872340425,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 940,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 940,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 3,
+            "n": 940,
+            "share": 0.0031914893617021275,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 53,
+            "n": 940,
+            "share": 0.05638297872340425,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 472,
+            "n": 940,
+            "share": 0.502127659574468,
+            "note": ""
+          },
+          "none": {
+            "k": 80,
+            "n": 940,
+            "share": 0.0851063829787234,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 332,
+            "n": 940,
+            "share": 0.35319148936170214,
+            "note": ""
+          },
+          "no_match": {
+            "k": 3,
+            "n": 940,
+            "share": 0.0031914893617021275,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 525,
+          "n": 940,
+          "share": 0.5585106382978723,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 281,
+            "n": 14229,
+            "share": 0.019748401152575725,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 315,
+            "n": 14229,
+            "share": 0.022137887413029727,
+            "note": ""
+          },
+          "none": {
+            "k": 13365,
+            "n": 14229,
+            "share": 0.9392789373814042,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 267,
+            "n": 14229,
+            "share": 0.01876449504532996,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 14229,
+            "share": 7.027900766041184e-05,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 596,
+          "n": 14229,
+          "share": 0.04188628856560545,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 940,
+            "n": 15169,
+            "share": 0.06196848836442745,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 1121,
+            "n": 15169,
+            "share": 0.07390071857076934,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 937,
+            "n": 15165,
+            "share": 0.061787009561490275,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 1121,
+            "n": 15165,
+            "share": 0.07392021101219914,
+            "note": ""
+          }
+        }
+      },
+      "|b|=25": {
+        "n_dr3_g_le_18": 3695,
+        "n_flagged_dr3": 211,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 3613,
+        "pm_offset_gt_0p25": 2,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 124,
+            "n": 211,
+            "share": 0.5876777251184834,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 54,
+            "n": 211,
+            "share": 0.2559241706161137,
+            "note": ""
+          },
+          "nss": {
+            "k": 33,
+            "n": 211,
+            "share": 0.15639810426540285,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 33,
+            "n": 211,
+            "share": 0.15639810426540285,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 107,
+            "n": 211,
+            "share": 0.5071090047393365,
+            "note": ""
+          },
+          "none": {
+            "k": 16,
+            "n": 211,
+            "share": 0.07582938388625593,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 55,
+            "n": 211,
+            "share": 0.26066350710900477,
+            "note": ""
+          },
+          "no_match": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 140,
+          "n": 211,
+          "share": 0.6635071090047393,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 125,
+            "n": 3484,
+            "share": 0.035878300803673935,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 71,
+            "n": 3484,
+            "share": 0.020378874856486796,
+            "note": ""
+          },
+          "none": {
+            "k": 3265,
+            "n": 3484,
+            "share": 0.9371412169919633,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 22,
+            "n": 3484,
+            "share": 0.006314580941446613,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 3484,
+            "share": 0.0002870264064293915,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 196,
+          "n": 3484,
+          "share": 0.05625717566016074,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 211,
+            "n": 3695,
+            "share": 0.0571041948579161,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 336,
+            "n": 3695,
+            "share": 0.09093369418132612,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 211,
+            "n": 3694,
+            "share": 0.05711965349214943,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 336,
+            "n": 3694,
+            "share": 0.09095831077422847,
+            "note": ""
+          }
+        }
+      },
+      "|b|=45": {
+        "n_dr3_g_le_18": 1371,
+        "n_flagged_dr3": 100,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 1340,
+        "pm_offset_gt_0p25": 3,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 58,
+            "n": 100,
+            "share": 0.58,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 26,
+            "n": 100,
+            "share": 0.26,
+            "note": ""
+          },
+          "nss": {
+            "k": 15,
+            "n": 100,
+            "share": 0.15,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 100,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 100,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 100,
+            "share": 0.01,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 15,
+            "n": 100,
+            "share": 0.15,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 50,
+            "n": 100,
+            "share": 0.5,
+            "note": ""
+          },
+          "none": {
+            "k": 8,
+            "n": 100,
+            "share": 0.08,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 26,
+            "n": 100,
+            "share": 0.26,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 100,
+            "share": 0.01,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 65,
+          "n": 100,
+          "share": 0.65,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 47,
+            "n": 1271,
+            "share": 0.03697875688434304,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 29,
+            "n": 1271,
+            "share": 0.022816679779701022,
+            "note": ""
+          },
+          "none": {
+            "k": 1186,
+            "n": 1271,
+            "share": 0.9331235247836349,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 9,
+            "n": 1271,
+            "share": 0.007081038552321007,
+            "note": ""
+          },
+          "no_match": {
+            "k": 0,
+            "n": 1271,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 76,
+          "n": 1271,
+          "share": 0.05979543666404406,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 100,
+            "n": 1371,
+            "share": 0.07293946024799416,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 141,
+            "n": 1371,
+            "share": 0.10284463894967177,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 99,
+            "n": 1370,
+            "share": 0.07226277372262774,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 141,
+            "n": 1370,
+            "share": 0.10291970802919707,
+            "note": ""
+          }
+        }
+      },
+      "|b|=5": {
+        "n_dr3_g_le_18": 31618,
+        "n_flagged_dr3": 3081,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 31358,
+        "pm_offset_gt_0p25": 1,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 1562,
+            "n": 3081,
+            "share": 0.5069782538136969,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 1418,
+            "n": 3081,
+            "share": 0.4602401817591691,
+            "note": ""
+          },
+          "nss": {
+            "k": 63,
+            "n": 3081,
+            "share": 0.02044790652385589,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 3081,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 3081,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 38,
+            "n": 3081,
+            "share": 0.012333657903278157,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 63,
+            "n": 3081,
+            "share": 0.02044790652385589,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1176,
+            "n": 3081,
+            "share": 0.38169425511197663,
+            "note": ""
+          },
+          "none": {
+            "k": 385,
+            "n": 3081,
+            "share": 0.12495942875689711,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1419,
+            "n": 3081,
+            "share": 0.4605647517039922,
+            "note": ""
+          },
+          "no_match": {
+            "k": 38,
+            "n": 3081,
+            "share": 0.012333657903278157,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 1239,
+          "n": 3081,
+          "share": 0.4021421616358325,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 373,
+            "n": 28537,
+            "share": 0.013070750254056138,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1777,
+            "n": 28537,
+            "share": 0.06227003539264814,
+            "note": ""
+          },
+          "none": {
+            "k": 24395,
+            "n": 28537,
+            "share": 0.8548551003959771,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1983,
+            "n": 28537,
+            "share": 0.06948873392437888,
+            "note": ""
+          },
+          "no_match": {
+            "k": 9,
+            "n": 28537,
+            "share": 0.00031538003293969235,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 2150,
+          "n": 28537,
+          "share": 0.07534078564670428,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 3081,
+            "n": 31618,
+            "share": 0.09744449364286166,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 3389,
+            "n": 31618,
+            "share": 0.10718578025175533,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 3043,
+            "n": 31571,
+            "share": 0.09638592379082069,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 3389,
+            "n": 31571,
+            "share": 0.10734534857939249,
+            "note": ""
+          }
+        }
+      }
+    }
+  },
+  "radius_1": {
+    "all": {
+      "n_dr3_g_le_18": 51853,
+      "n_flagged_dr3": 4332,
+      "n_claimed_twice": 0,
+      "pm_bearing_matches": 51322,
+      "pm_offset_gt_0p25": 9,
+      "a_flagged_by_dr4_origin": {
+        "all_source_astrometry": {
+          "k": 2301,
+          "n": 4332,
+          "share": 0.5311634349030471,
+          "note": ""
+        },
+        "gaia_source_environment": {
+          "k": 1830,
+          "n": 4332,
+          "share": 0.4224376731301939,
+          "note": ""
+        },
+        "nss": {
+          "k": 164,
+          "n": 4332,
+          "share": 0.03785780240073869,
+          "note": ""
+        },
+        "crowded_field_source": {
+          "k": 0,
+          "n": 4332,
+          "share": 0.0,
+          "note": ""
+        },
+        "other": {
+          "k": 0,
+          "n": 4332,
+          "share": 0.0,
+          "note": ""
+        },
+        "no_match": {
+          "k": 37,
+          "n": 4332,
+          "share": 0.008541089566020314,
+          "note": ""
+        }
+      },
+      "b_flagged_by_dr4_state": {
+        "NSS_BINARY": {
+          "k": 164,
+          "n": 4332,
+          "share": 0.03785780240073869,
+          "note": ""
+        },
+        "ASTROMETRIC_BINARY": {
+          "k": 1810,
+          "n": 4332,
+          "share": 0.4178208679593721,
+          "note": ""
+        },
+        "none": {
+          "k": 489,
+          "n": 4332,
+          "share": 0.1128808864265928,
+          "note": ""
+        },
+        "none_ruwe_missing": {
+          "k": 1832,
+          "n": 4332,
+          "share": 0.4228993536472761,
+          "note": ""
+        },
+        "no_match": {
+          "k": 37,
+          "n": 4332,
+          "share": 0.008541089566020314,
+          "note": ""
+        }
+      },
+      "b_recovery_any_tag": {
+        "k": 1974,
+        "n": 4332,
+        "share": 0.4556786703601108,
+        "note": ""
+      },
+      "c_unflagged_by_dr4_state": {
+        "NSS_BINARY": {
+          "k": 826,
+          "n": 47521,
+          "share": 0.01738178910376465,
+          "note": ""
+        },
+        "ASTROMETRIC_BINARY": {
+          "k": 2192,
+          "n": 47521,
+          "share": 0.04612697544243598,
+          "note": ""
+        },
+        "none": {
+          "k": 42212,
+          "n": 47521,
+          "share": 0.8882809705182971,
+          "note": ""
+        },
+        "none_ruwe_missing": {
+          "k": 2281,
+          "n": 47521,
+          "share": 0.0479998316533743,
+          "note": ""
+        },
+        "no_match": {
+          "k": 10,
+          "n": 47521,
+          "share": 0.00021043328212790136,
+          "note": ""
+        }
+      },
+      "c_unflagged_new_tag": {
+        "k": 3018,
+        "n": 47521,
+        "share": 0.06350876454620062,
+        "note": ""
+      },
+      "d_overall": {
+        "dr3_flag_share_all": {
+          "k": 4332,
+          "n": 51853,
+          "share": 0.08354386438586003,
+          "note": ""
+        },
+        "dr4_tag_share_all": {
+          "k": 4992,
+          "n": 51853,
+          "share": 0.09627215397373344,
+          "note": ""
+        },
+        "dr3_flag_share_matched": {
+          "k": 4295,
+          "n": 51806,
+          "share": 0.08290545496660619,
+          "note": ""
+        },
+        "dr4_tag_share_matched": {
+          "k": 4992,
+          "n": 51806,
+          "share": 0.09635949503918464,
+          "note": ""
+        }
+      }
+    },
+    "by_split": {
+      "A": {
+        "n_dr3_g_le_18": 28469,
+        "n_flagged_dr3": 2921,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 28214,
+        "pm_offset_gt_0p25": 3,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 1542,
+            "n": 2921,
+            "share": 0.5279014036288943,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 1260,
+            "n": 2921,
+            "share": 0.43135912358781237,
+            "note": ""
+          },
+          "nss": {
+            "k": 87,
+            "n": 2921,
+            "share": 0.029784320438206092,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 2921,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 2921,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 32,
+            "n": 2921,
+            "share": 0.010955152345087298,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 87,
+            "n": 2921,
+            "share": 0.029784320438206092,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1197,
+            "n": 2921,
+            "share": 0.40979116740842175,
+            "note": ""
+          },
+          "none": {
+            "k": 344,
+            "n": 2921,
+            "share": 0.11776788770968846,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1261,
+            "n": 2921,
+            "share": 0.4317014720985964,
+            "note": ""
+          },
+          "no_match": {
+            "k": 32,
+            "n": 2921,
+            "share": 0.010955152345087298,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 1284,
+          "n": 2921,
+          "share": 0.43957548784662787,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 350,
+            "n": 25548,
+            "share": 0.013699702520745264,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1710,
+            "n": 25548,
+            "share": 0.06693283231564115,
+            "note": ""
+          },
+          "none": {
+            "k": 21608,
+            "n": 25548,
+            "share": 0.8457804916236105,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1871,
+            "n": 25548,
+            "share": 0.07323469547518396,
+            "note": ""
+          },
+          "no_match": {
+            "k": 9,
+            "n": 25548,
+            "share": 0.0003522780648191639,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 2060,
+          "n": 25548,
+          "share": 0.08063253483638641,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 2921,
+            "n": 28469,
+            "share": 0.10260283114967157,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 3344,
+            "n": 28469,
+            "share": 0.11746109803646071,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 2889,
+            "n": 28428,
+            "share": 0.10162515829463908,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 3344,
+            "n": 28428,
+            "share": 0.11763050513578162,
+            "note": ""
+          }
+        }
+      },
+      "B": {
+        "n_dr3_g_le_18": 23384,
+        "n_flagged_dr3": 1411,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 23108,
+        "pm_offset_gt_0p25": 6,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 759,
+            "n": 1411,
+            "share": 0.5379163713678242,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 570,
+            "n": 1411,
+            "share": 0.40396881644223953,
+            "note": ""
+          },
+          "nss": {
+            "k": 77,
+            "n": 1411,
+            "share": 0.05457122608079376,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 1411,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 1411,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 5,
+            "n": 1411,
+            "share": 0.003543586109142452,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 77,
+            "n": 1411,
+            "share": 0.05457122608079376,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 613,
+            "n": 1411,
+            "share": 0.4344436569808646,
+            "note": ""
+          },
+          "none": {
+            "k": 145,
+            "n": 1411,
+            "share": 0.10276399716513111,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 571,
+            "n": 1411,
+            "share": 0.40467753366406806,
+            "note": ""
+          },
+          "no_match": {
+            "k": 5,
+            "n": 1411,
+            "share": 0.003543586109142452,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 690,
+          "n": 1411,
+          "share": 0.4890148830616584,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 476,
+            "n": 21973,
+            "share": 0.02166294998407136,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 482,
+            "n": 21973,
+            "share": 0.021936012378828564,
+            "note": ""
+          },
+          "none": {
+            "k": 20604,
+            "n": 21973,
+            "share": 0.9376962635962317,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 410,
+            "n": 21973,
+            "share": 0.018659263641742137,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 21973,
+            "share": 4.5510399126200334e-05,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 958,
+          "n": 21973,
+          "share": 0.04359896236289992,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 1411,
+            "n": 23384,
+            "share": 0.06034040369483407,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 1648,
+            "n": 23384,
+            "share": 0.07047553882996921,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 1406,
+            "n": 23378,
+            "share": 0.06014201385918385,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 1648,
+            "n": 23378,
+            "share": 0.07049362648644024,
+            "note": ""
+          }
+        }
+      }
+    },
+    "by_layer": {
+      "|b|=11": {
+        "n_dr3_g_le_18": 15169,
+        "n_flagged_dr3": 940,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 15005,
+        "pm_offset_gt_0p25": 3,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 552,
+            "n": 940,
+            "share": 0.5872340425531914,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 332,
+            "n": 940,
+            "share": 0.35319148936170214,
+            "note": ""
+          },
+          "nss": {
+            "k": 53,
+            "n": 940,
+            "share": 0.05638297872340425,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 940,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 940,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 3,
+            "n": 940,
+            "share": 0.0031914893617021275,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 53,
+            "n": 940,
+            "share": 0.05638297872340425,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 472,
+            "n": 940,
+            "share": 0.502127659574468,
+            "note": ""
+          },
+          "none": {
+            "k": 80,
+            "n": 940,
+            "share": 0.0851063829787234,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 332,
+            "n": 940,
+            "share": 0.35319148936170214,
+            "note": ""
+          },
+          "no_match": {
+            "k": 3,
+            "n": 940,
+            "share": 0.0031914893617021275,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 525,
+          "n": 940,
+          "share": 0.5585106382978723,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 281,
+            "n": 14229,
+            "share": 0.019748401152575725,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 315,
+            "n": 14229,
+            "share": 0.022137887413029727,
+            "note": ""
+          },
+          "none": {
+            "k": 13365,
+            "n": 14229,
+            "share": 0.9392789373814042,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 267,
+            "n": 14229,
+            "share": 0.01876449504532996,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 14229,
+            "share": 7.027900766041184e-05,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 596,
+          "n": 14229,
+          "share": 0.04188628856560545,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 940,
+            "n": 15169,
+            "share": 0.06196848836442745,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 1121,
+            "n": 15169,
+            "share": 0.07390071857076934,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 937,
+            "n": 15165,
+            "share": 0.061787009561490275,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 1121,
+            "n": 15165,
+            "share": 0.07392021101219914,
+            "note": ""
+          }
+        }
+      },
+      "|b|=25": {
+        "n_dr3_g_le_18": 3695,
+        "n_flagged_dr3": 211,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 3613,
+        "pm_offset_gt_0p25": 2,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 124,
+            "n": 211,
+            "share": 0.5876777251184834,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 54,
+            "n": 211,
+            "share": 0.2559241706161137,
+            "note": ""
+          },
+          "nss": {
+            "k": 33,
+            "n": 211,
+            "share": 0.15639810426540285,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 33,
+            "n": 211,
+            "share": 0.15639810426540285,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 107,
+            "n": 211,
+            "share": 0.5071090047393365,
+            "note": ""
+          },
+          "none": {
+            "k": 16,
+            "n": 211,
+            "share": 0.07582938388625593,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 55,
+            "n": 211,
+            "share": 0.26066350710900477,
+            "note": ""
+          },
+          "no_match": {
+            "k": 0,
+            "n": 211,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 140,
+          "n": 211,
+          "share": 0.6635071090047393,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 125,
+            "n": 3484,
+            "share": 0.035878300803673935,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 71,
+            "n": 3484,
+            "share": 0.020378874856486796,
+            "note": ""
+          },
+          "none": {
+            "k": 3265,
+            "n": 3484,
+            "share": 0.9371412169919633,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 22,
+            "n": 3484,
+            "share": 0.006314580941446613,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 3484,
+            "share": 0.0002870264064293915,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 196,
+          "n": 3484,
+          "share": 0.05625717566016074,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 211,
+            "n": 3695,
+            "share": 0.0571041948579161,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 336,
+            "n": 3695,
+            "share": 0.09093369418132612,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 211,
+            "n": 3694,
+            "share": 0.05711965349214943,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 336,
+            "n": 3694,
+            "share": 0.09095831077422847,
+            "note": ""
+          }
+        }
+      },
+      "|b|=45": {
+        "n_dr3_g_le_18": 1371,
+        "n_flagged_dr3": 100,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 1340,
+        "pm_offset_gt_0p25": 3,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 58,
+            "n": 100,
+            "share": 0.58,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 26,
+            "n": 100,
+            "share": 0.26,
+            "note": ""
+          },
+          "nss": {
+            "k": 15,
+            "n": 100,
+            "share": 0.15,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 100,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 100,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 100,
+            "share": 0.01,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 15,
+            "n": 100,
+            "share": 0.15,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 50,
+            "n": 100,
+            "share": 0.5,
+            "note": ""
+          },
+          "none": {
+            "k": 8,
+            "n": 100,
+            "share": 0.08,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 26,
+            "n": 100,
+            "share": 0.26,
+            "note": ""
+          },
+          "no_match": {
+            "k": 1,
+            "n": 100,
+            "share": 0.01,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 65,
+          "n": 100,
+          "share": 0.65,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 47,
+            "n": 1271,
+            "share": 0.03697875688434304,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 29,
+            "n": 1271,
+            "share": 0.022816679779701022,
+            "note": ""
+          },
+          "none": {
+            "k": 1186,
+            "n": 1271,
+            "share": 0.9331235247836349,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 9,
+            "n": 1271,
+            "share": 0.007081038552321007,
+            "note": ""
+          },
+          "no_match": {
+            "k": 0,
+            "n": 1271,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 76,
+          "n": 1271,
+          "share": 0.05979543666404406,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 100,
+            "n": 1371,
+            "share": 0.07293946024799416,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 141,
+            "n": 1371,
+            "share": 0.10284463894967177,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 99,
+            "n": 1370,
+            "share": 0.07226277372262774,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 141,
+            "n": 1370,
+            "share": 0.10291970802919707,
+            "note": ""
+          }
+        }
+      },
+      "|b|=5": {
+        "n_dr3_g_le_18": 31618,
+        "n_flagged_dr3": 3081,
+        "n_claimed_twice": 0,
+        "pm_bearing_matches": 31364,
+        "pm_offset_gt_0p25": 1,
+        "a_flagged_by_dr4_origin": {
+          "all_source_astrometry": {
+            "k": 1567,
+            "n": 3081,
+            "share": 0.5086011035378124,
+            "note": ""
+          },
+          "gaia_source_environment": {
+            "k": 1418,
+            "n": 3081,
+            "share": 0.4602401817591691,
+            "note": ""
+          },
+          "nss": {
+            "k": 63,
+            "n": 3081,
+            "share": 0.02044790652385589,
+            "note": ""
+          },
+          "crowded_field_source": {
+            "k": 0,
+            "n": 3081,
+            "share": 0.0,
+            "note": ""
+          },
+          "other": {
+            "k": 0,
+            "n": 3081,
+            "share": 0.0,
+            "note": ""
+          },
+          "no_match": {
+            "k": 33,
+            "n": 3081,
+            "share": 0.010710808179162609,
+            "note": ""
+          }
+        },
+        "b_flagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 63,
+            "n": 3081,
+            "share": 0.02044790652385589,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1181,
+            "n": 3081,
+            "share": 0.38331710483609216,
+            "note": ""
+          },
+          "none": {
+            "k": 385,
+            "n": 3081,
+            "share": 0.12495942875689711,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1419,
+            "n": 3081,
+            "share": 0.4605647517039922,
+            "note": ""
+          },
+          "no_match": {
+            "k": 33,
+            "n": 3081,
+            "share": 0.010710808179162609,
+            "note": ""
+          }
+        },
+        "b_recovery_any_tag": {
+          "k": 1244,
+          "n": 3081,
+          "share": 0.4037650113599481,
+          "note": ""
+        },
+        "c_unflagged_by_dr4_state": {
+          "NSS_BINARY": {
+            "k": 373,
+            "n": 28537,
+            "share": 0.013070750254056138,
+            "note": ""
+          },
+          "ASTROMETRIC_BINARY": {
+            "k": 1777,
+            "n": 28537,
+            "share": 0.06227003539264814,
+            "note": ""
+          },
+          "none": {
+            "k": 24396,
+            "n": 28537,
+            "share": 0.8548901426218594,
+            "note": ""
+          },
+          "none_ruwe_missing": {
+            "k": 1983,
+            "n": 28537,
+            "share": 0.06948873392437888,
+            "note": ""
+          },
+          "no_match": {
+            "k": 8,
+            "n": 28537,
+            "share": 0.0002803378070575043,
+            "note": ""
+          }
+        },
+        "c_unflagged_new_tag": {
+          "k": 2150,
+          "n": 28537,
+          "share": 0.07534078564670428,
+          "note": ""
+        },
+        "d_overall": {
+          "dr3_flag_share_all": {
+            "k": 3081,
+            "n": 31618,
+            "share": 0.09744449364286166,
+            "note": ""
+          },
+          "dr4_tag_share_all": {
+            "k": 3394,
+            "n": 31618,
+            "share": 0.10734391802138023,
+            "note": ""
+          },
+          "dr3_flag_share_matched": {
+            "k": 3048,
+            "n": 31577,
+            "share": 0.09652595243373341,
+            "note": ""
+          },
+          "dr4_tag_share_matched": {
+            "k": 3394,
+            "n": 31577,
+            "share": 0.10748329480317953,
+            "note": ""
+          }
+        }
+      }
+    }
+  },
+  "n_cones": 72,
+  "dropped": {},
+  "base_rows_unchecked": {
+    "DR3": [],
+    "DR4": []
+  },
+  "predictions": {
+    "P-s2-2_no_tag_share_30_to_60pct": {
+      "recovery": {
+        "k": 1969,
+        "n": 4332,
+        "share": 0.45452446906740535,
+        "note": ""
+      },
+      "right": true
+    }
+  }
+}

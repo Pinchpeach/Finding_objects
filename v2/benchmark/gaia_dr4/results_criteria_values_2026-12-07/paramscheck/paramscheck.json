@@ -1,0 +1,172 @@
+{
+  "source": "D1 DR4 SELECT * table (matched_all_columns.csv.gz), every row",
+  "n_rows": 8938,
+  "column_used": "astrometric_params",
+  "match_rule": "a cell (rows with the same raw astrometry_origin) with >= 30 rows matches when NO row breaks: proxy 2-param needs real 3, proxy 5/6-param needs real 31 or 95, mixed never; other codes (2079, 2015, null) are counted as themselves and break the match",
+  "overall": {
+    "n_rows": 8938,
+    "actual_values": [
+      "3",
+      "31",
+      "95",
+      "2015",
+      "2079"
+    ],
+    "crosstab": {
+      "5/6-param": {
+        "3": 0,
+        "31": 54,
+        "95": 8514,
+        "2015": 0,
+        "2079": 13
+      },
+      "2-param": {
+        "3": 345,
+        "31": 0,
+        "95": 0,
+        "2015": 12,
+        "2079": 0
+      },
+      "mixed": {
+        "3": 0,
+        "31": 0,
+        "95": 0,
+        "2015": 0,
+        "2079": 0
+      }
+    },
+    "wrong_rows": 25,
+    "wrong_rows_proxy_2param": 12,
+    "wrong_rows_proxy_5_6param": 13,
+    "wrong_rows_proxy_mixed": 0,
+    "judged": true,
+    "match": false
+  },
+  "by_origin": {
+    "all_source_astrometry": {
+      "n_rows": 8859,
+      "actual_values": [
+        "3",
+        "95"
+      ],
+      "crosstab": {
+        "5/6-param": {
+          "3": 0,
+          "95": 8514
+        },
+        "2-param": {
+          "3": 345,
+          "95": 0
+        },
+        "mixed": {
+          "3": 0,
+          "95": 0
+        }
+      },
+      "wrong_rows": 0,
+      "wrong_rows_proxy_2param": 0,
+      "wrong_rows_proxy_5_6param": 0,
+      "wrong_rows_proxy_mixed": 0,
+      "judged": true,
+      "match": true
+    },
+    "gaia_source_environment": {
+      "n_rows": 54,
+      "actual_values": [
+        "31"
+      ],
+      "crosstab": {
+        "5/6-param": {
+          "31": 54
+        },
+        "2-param": {
+          "31": 0
+        },
+        "mixed": {
+          "31": 0
+        }
+      },
+      "wrong_rows": 0,
+      "wrong_rows_proxy_2param": 0,
+      "wrong_rows_proxy_5_6param": 0,
+      "wrong_rows_proxy_mixed": 0,
+      "judged": true,
+      "match": true
+    },
+    "nss_acceleration_astro": {
+      "n_rows": 12,
+      "actual_values": [
+        "2015"
+      ],
+      "crosstab": {
+        "5/6-param": {
+          "2015": 0
+        },
+        "2-param": {
+          "2015": 12
+        },
+        "mixed": {
+          "2015": 0
+        }
+      },
+      "wrong_rows": 12,
+      "wrong_rows_proxy_2param": 12,
+      "wrong_rows_proxy_5_6param": 0,
+      "wrong_rows_proxy_mixed": 0,
+      "judged": false,
+      "match": null
+    },
+    "nss_two_body_orbit": {
+      "n_rows": 13,
+      "actual_values": [
+        "2079"
+      ],
+      "crosstab": {
+        "5/6-param": {
+          "2079": 13
+        },
+        "2-param": {
+          "2079": 0
+        },
+        "mixed": {
+          "2079": 0
+        }
+      },
+      "wrong_rows": 13,
+      "wrong_rows_proxy_2param": 0,
+      "wrong_rows_proxy_5_6param": 13,
+      "wrong_rows_proxy_mixed": 0,
+      "judged": false,
+      "match": null
+    }
+  },
+  "predictions": {
+    "P-5l-1_ordinary_origin_cell_matches": {
+      "cell": {
+        "n_rows": 8859,
+        "wrong_rows": 0,
+        "judged": true,
+        "match": true
+      },
+      "right": true
+    },
+    "P-5l-2_environment_origin_cell_matches": {
+      "cell": {
+        "n_rows": 54,
+        "wrong_rows": 0,
+        "judged": true,
+        "match": true
+      },
+      "right": true
+    },
+    "P-5l-3_nss_cells_not_judged_and_the_proxy_2param_rows_that_are_not_3_are_exactly_12_in_nss_acceleration": {
+      "n_proxy_2param_real_not_3_overall": 12,
+      "in_nss_acceleration": 12,
+      "nss_cells_judged": {
+        "nss_acceleration_astro": false,
+        "nss_two_body_orbit": false
+      },
+      "right": true
+    }
+  }
+}

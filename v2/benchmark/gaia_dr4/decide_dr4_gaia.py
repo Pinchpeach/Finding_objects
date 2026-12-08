@@ -98,10 +98,26 @@ def _truthy(s: pd.Series) -> pd.Series:
 
 
 def bright(df: pd.DataFrame, g_max: float = G_MAX) -> pd.DataFrame:
-    """G <= g_max sources that have a RUWE (2-parameter solutions have none; they are in no denominator and in no candidate)."""
+    """G <= g_max sources that have a RUWE (2-parameter solutions have none; they are in no denominator and in no candidate).
+
+    The numeric ``ruwe`` is written back with the same mask as the rows.  (Until 2026-12-07 this was ``.assign(ruwe=r)`` with the FULL-length series: pandas aligns it on the index, so a filter
+    that kept no row at all gave rows back, one per index label of ``r``: the NSS-origin check of the DR4 values counted 994 'positives with a RUWE' where there are none.  A non-empty
+    filter was never affected, because the labels of the kept rows are a subset of those of ``r``.  ADDENDUM 5g of PREREG_DR4_CRITERIA_2026-12-06.md.)"""
     g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce")
     r = pd.to_numeric(df["ruwe"], errors="coerce")
-    return df[(g <= g_max) & np.isfinite(r)].copy().assign(ruwe=r)
+    keep = (g <= g_max) & np.isfinite(r)
+    out = df[keep].copy()
+    out["ruwe"] = r[keep]
+    return out
+
+
+def bright_counts(df: pd.DataFrame, g_max: float = G_MAX) -> dict:
+    """Rows before and after the ``bright`` filter, counted from the masks (not from the frame it returns), so that the number written beside a result can be compared with ``len(bright(df))``.
+
+    ``n_rows`` = rows in, ``n_g_le_max`` = rows with G <= g_max, ``n_kept`` = rows with G <= g_max and a finite RUWE (= what ``bright`` must return)."""
+    g = pd.to_numeric(df["phot_g_mean_mag"], errors="coerce")
+    r = pd.to_numeric(df["ruwe"], errors="coerce")
+    return {"n_rows": int(len(df)), "n_g_le_max": int((g <= g_max).sum()), "n_kept": int(((g <= g_max) & np.isfinite(r)).sum())}
 
 
 def flag_c(df: pd.DataFrame) -> pd.Series:
@@ -130,6 +146,7 @@ def ruwe_candidates(dr3: pd.DataFrame, dr4: pd.DataFrame, nss_ids) -> pd.DataFra
     ``n_positives`` / ``recall`` are the positives that have a RUWE (the selection basis); ``n_positives_all`` / ``recall_all`` and ``share_all`` (flagged / all G <= 18 sources of the file, null RUWE
     included) are information, and so are ``n_positives_null_ruwe`` and ``null_ruwe_fraction``, which the CLI prints before anything is chosen."""
     d3, d4, a4 = bright(dr3), bright(dr4), g18(dr4)
+    c3, c4 = bright_counts(dr3), bright_counts(dr4)  # the rows in and the rows the masks keep, written beside the rows the filter returned (n_dr3, n_dr4)
     n3 = len(d3)
     share3 = float((d3["ruwe"] > RUWE_DR3).mean()) if n3 else float("nan")
     keep = {int(x) for x in nss_ids}
@@ -151,6 +168,7 @@ def ruwe_candidates(dr3: pd.DataFrame, dr4: pd.DataFrame, nss_ids) -> pd.DataFra
         available = k != "d" or "astrometry_origin" in dr4  # (d) cannot be judged without its column; it is never invented
         rows.append({
             "candidate": k, "threshold": thr[k], "n_dr4": len(d4), "n_flagged": n_flag, "share": share, "dr3_share": share3, "n_dr3": n3,
+            "n_dr3_rows_in": c3["n_rows"], "n_dr4_rows_in": c4["n_rows"], "n_dr3_kept_by_mask": c3["n_kept"], "n_dr4_kept_by_mask": c4["n_kept"],
             "n_positives": n_pos, "n_positives_flagged": k_pos, "recall": (k_pos / n_pos) if n_pos else float("nan"), "recall_lo68": lo, "recall_hi68": hi,
             "n_positives_all": n_pos_all, "n_positives_null_ruwe": n_null, "null_ruwe_fraction": (n_null / n_pos_all) if n_pos_all else float("nan"),
             "recall_all": (k_pos_all / n_pos_all) if n_pos_all else float("nan"), "share_all": (int(fa.sum()) / len(a4)) if len(a4) else float("nan"),

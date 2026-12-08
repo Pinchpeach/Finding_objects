@@ -1,0 +1,510 @@
+{
+  "split_info": {
+    "n_train": 5305,
+    "n_train_without_evaluation_cones": 5305,
+    "n_d1": 8938,
+    "truth_quality_column": false,
+    "truth_quality_note": "no truth_quality column: the truth set is built from SDSS ZWARNING = 0 and sciencePrimary only (ZWARNING_0_SCIENCEPRIMARY), so the spectral quality of 3.4 holds by construction"
+  },
+  "n_train_rows": 5305,
+  "evidence_sigma": 5.0,
+  "classes": {
+    "STAR": {
+      "all": {
+        "n": 1978,
+        "true": 24,
+        "false": 1913,
+        "null": 41,
+        "not_false": {
+          "k": 65,
+          "n": 1978,
+          "share": 0.03286147623862487,
+          "note": ""
+        }
+      },
+      "pmra_finite": {
+        "n": 1971,
+        "true": 24,
+        "false": 1913,
+        "null": 34,
+        "not_false": {
+          "k": 58,
+          "n": 1971,
+          "share": 0.029426686960933535,
+          "note": ""
+        }
+      },
+      "with_evidence": {
+        "n": 1967,
+        "true": 21,
+        "false": 1912,
+        "null": 34,
+        "not_false": {
+          "k": 55,
+          "n": 1967,
+          "share": 0.027961362480935434,
+          "note": ""
+        }
+      },
+      "by_origin": {
+        "all_source_astrometry": {
+          "n": 1938,
+          "true": 23,
+          "false": 1913,
+          "null": 2,
+          "not_false": {
+            "k": 25,
+            "n": 1938,
+            "share": 0.012899896800825593,
+            "note": ""
+          }
+        },
+        "gaia_source_environment": {
+          "n": 25,
+          "true": 1,
+          "false": 0,
+          "null": 24,
+          "not_false": {
+            "k": 25,
+            "n": 25,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "other": {
+          "n": 15,
+          "true": 0,
+          "false": 0,
+          "null": 15,
+          "not_false": {
+            "k": 15,
+            "n": 15,
+            "share": null,
+            "note": "n<30"
+          }
+        }
+      },
+      "by_g": {
+        "<17": {
+          "n": 573,
+          "true": 1,
+          "false": 560,
+          "null": 12,
+          "not_false": {
+            "k": 13,
+            "n": 573,
+            "share": 0.02268760907504363,
+            "note": ""
+          }
+        },
+        "17-18": {
+          "n": 694,
+          "true": 1,
+          "false": 675,
+          "null": 18,
+          "not_false": {
+            "k": 19,
+            "n": 694,
+            "share": 0.027377521613832854,
+            "note": ""
+          }
+        },
+        "18-19": {
+          "n": 412,
+          "true": 3,
+          "false": 403,
+          "null": 6,
+          "not_false": {
+            "k": 9,
+            "n": 412,
+            "share": 0.021844660194174758,
+            "note": ""
+          }
+        },
+        "19-20": {
+          "n": 213,
+          "true": 2,
+          "false": 209,
+          "null": 2,
+          "not_false": {
+            "k": 4,
+            "n": 213,
+            "share": 0.018779342723004695,
+            "note": ""
+          }
+        },
+        "20-21": {
+          "n": 80,
+          "true": 13,
+          "false": 66,
+          "null": 1,
+          "not_false": {
+            "k": 14,
+            "n": 80,
+            "share": 0.175,
+            "note": ""
+          }
+        },
+        ">=21": {
+          "n": 6,
+          "true": 4,
+          "false": 0,
+          "null": 2,
+          "not_false": {
+            "k": 6,
+            "n": 6,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 0,
+            "share": null,
+            "note": "n<30"
+          }
+        }
+      }
+    },
+    "QSO": {
+      "all": {
+        "n": 1959,
+        "true": 80,
+        "false": 1872,
+        "null": 7,
+        "not_false": {
+          "k": 87,
+          "n": 1959,
+          "share": 0.0444104134762634,
+          "note": ""
+        }
+      },
+      "pmra_finite": {
+        "n": 1955,
+        "true": 80,
+        "false": 1872,
+        "null": 3,
+        "not_false": {
+          "k": 83,
+          "n": 1955,
+          "share": 0.04245524296675192,
+          "note": ""
+        }
+      },
+      "with_evidence": {
+        "n": 15,
+        "true": 2,
+        "false": 13,
+        "null": 0,
+        "not_false": {
+          "k": 2,
+          "n": 15,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "by_origin": {
+        "all_source_astrometry": {
+          "n": 1956,
+          "true": 80,
+          "false": 1872,
+          "null": 4,
+          "not_false": {
+            "k": 84,
+            "n": 1956,
+            "share": 0.04294478527607362,
+            "note": ""
+          }
+        },
+        "gaia_source_environment": {
+          "n": 3,
+          "true": 0,
+          "false": 0,
+          "null": 3,
+          "not_false": {
+            "k": 3,
+            "n": 3,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "other": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 0,
+            "share": null,
+            "note": "n<30"
+          }
+        }
+      },
+      "by_g": {
+        "<17": {
+          "n": 12,
+          "true": 0,
+          "false": 12,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 12,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "17-18": {
+          "n": 118,
+          "true": 0,
+          "false": 118,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 118,
+            "share": 0.0,
+            "note": ""
+          }
+        },
+        "18-19": {
+          "n": 742,
+          "true": 0,
+          "false": 741,
+          "null": 1,
+          "not_false": {
+            "k": 1,
+            "n": 742,
+            "share": 0.0013477088948787063,
+            "note": ""
+          }
+        },
+        "19-20": {
+          "n": 791,
+          "true": 2,
+          "false": 787,
+          "null": 2,
+          "not_false": {
+            "k": 4,
+            "n": 791,
+            "share": 0.0050568900126422255,
+            "note": ""
+          }
+        },
+        "20-21": {
+          "n": 272,
+          "true": 57,
+          "false": 214,
+          "null": 1,
+          "not_false": {
+            "k": 58,
+            "n": 272,
+            "share": 0.21323529411764705,
+            "note": ""
+          }
+        },
+        ">=21": {
+          "n": 24,
+          "true": 21,
+          "false": 0,
+          "null": 3,
+          "not_false": {
+            "k": 24,
+            "n": 24,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 0,
+            "share": null,
+            "note": "n<30"
+          }
+        }
+      }
+    },
+    "GALAXY": {
+      "all": {
+        "n": 1368,
+        "true": 1075,
+        "false": 110,
+        "null": 183,
+        "not_false": {
+          "k": 1258,
+          "n": 1368,
+          "share": 0.9195906432748538,
+          "note": ""
+        }
+      },
+      "pmra_finite": {
+        "n": 1186,
+        "true": 1075,
+        "false": 110,
+        "null": 1,
+        "not_false": {
+          "k": 1076,
+          "n": 1186,
+          "share": 0.9072512647554806,
+          "note": ""
+        }
+      },
+      "with_evidence": {
+        "n": 23,
+        "true": 22,
+        "false": 0,
+        "null": 1,
+        "not_false": {
+          "k": 23,
+          "n": 23,
+          "share": null,
+          "note": "n<30"
+        }
+      },
+      "by_origin": {
+        "all_source_astrometry": {
+          "n": 1367,
+          "true": 1075,
+          "false": 110,
+          "null": 182,
+          "not_false": {
+            "k": 1257,
+            "n": 1367,
+            "share": 0.9195318215069496,
+            "note": ""
+          }
+        },
+        "gaia_source_environment": {
+          "n": 1,
+          "true": 0,
+          "false": 0,
+          "null": 1,
+          "not_false": {
+            "k": 1,
+            "n": 1,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "other": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 0,
+            "share": null,
+            "note": "n<30"
+          }
+        }
+      },
+      "by_g": {
+        "<17": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 0,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "17-18": {
+          "n": 2,
+          "true": 0,
+          "false": 1,
+          "null": 1,
+          "not_false": {
+            "k": 1,
+            "n": 2,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "18-19": {
+          "n": 15,
+          "true": 3,
+          "false": 12,
+          "null": 0,
+          "not_false": {
+            "k": 3,
+            "n": 15,
+            "share": null,
+            "note": "n<30"
+          }
+        },
+        "19-20": {
+          "n": 210,
+          "true": 128,
+          "false": 78,
+          "null": 4,
+          "not_false": {
+            "k": 132,
+            "n": 210,
+            "share": 0.6285714285714286,
+            "note": ""
+          }
+        },
+        "20-21": {
+          "n": 670,
+          "true": 632,
+          "false": 19,
+          "null": 19,
+          "not_false": {
+            "k": 651,
+            "n": 670,
+            "share": 0.9716417910447761,
+            "note": ""
+          }
+        },
+        ">=21": {
+          "n": 471,
+          "true": 312,
+          "false": 0,
+          "null": 159,
+          "not_false": {
+            "k": 471,
+            "n": 471,
+            "share": 1.0,
+            "note": ""
+          }
+        },
+        "G none": {
+          "n": 0,
+          "true": 0,
+          "false": 0,
+          "null": 0,
+          "not_false": {
+            "k": 0,
+            "n": 0,
+            "share": null,
+            "note": "n<30"
+          }
+        }
+      }
+    }
+  },
+  "predictions": {
+    "P-5j-2_star_pmra_finite_not_false_share_lt_10pct": {
+      "cell": {
+        "k": 58,
+        "n": 1971,
+        "share": 0.029426686960933535,
+        "note": ""
+      },
+      "right": true
+    }
+  }
+}

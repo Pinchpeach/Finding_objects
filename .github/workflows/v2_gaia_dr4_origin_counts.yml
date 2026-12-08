@@ -8,9 +8,6 @@ name: v2 Gaia DR4 origin-column counts (Q1 sky sample, Q2 omega Cen cone)
 # Same concurrency group as v2_gaia_dr4_criteria.yml: the ESA archive allows 5 concurrent jobs per user and answers HTTP 429 on busy days, so the two workflows do not run together.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths: ["v2/benchmark/gaia_dr4/RUN_DR4_ORIGIN_COUNTS"]
 
 permissions:
   contents: read
