@@ -22,6 +22,8 @@ Definitions (all of them are choices of this tool, none comes from a paper; the 
   Legacy-Surveys density is given only where ``ls_r_fraction`` (the share of the field's top-level objects that have a finite ``std_mag__ls_r``) is at least ``--min-ls-coverage`` (0.6; the fractions of
   the 200 fields of set B are 0 for 60 fields, 0.01 / 0.13 / 0.53 / 0.59 for four, and 0.61 or more for the rest: 0.6 sits in that gap and is a design choice).  The fraction is also written for every field
   so that another threshold can be applied afterwards.
+* **r-less** = a top-level object that has a finite Legacy Surveys g, i or z but no r (``std_mag__ls_g/i/z`` finite, ``std_mag__ls_r`` not): the pattern of the DR10 sky without the r band.  ``ls_rless_fraction`` is its share
+  of the field's top-level objects and ``n_qso_ls_rless`` the number of our QSO among them; both are written for every field and change no density.
 * **high latitude** = |b| >= 20 deg of the field centre (the same cut as the M2 main bins); |b| >= 30 deg is given too.
 
 The summary rows (one per subset x cumulative cut): the number of fields, the POOLED density (sum of counts / sum of areas) with an exact (Garwood) 68.27 % Poisson interval of the pooled count, and the
@@ -46,7 +48,8 @@ R_CUTS = (21.0, 22.0, 23.0)
 MIN_LS_COVERAGE = 0.6
 HIGHLAT = (20.0, 30.0)
 OBJECTS_FILE = "objects_blind.csv.gz"
-WANT = {"parent_object_id", "primary_class", "gaia_dr3__phot_g_mean_mag", "std_mag__ls_r"}
+LS_OTHER = ("std_mag__ls_g", "std_mag__ls_i", "std_mag__ls_z")
+WANT = {"parent_object_id", "primary_class", "gaia_dr3__phot_g_mean_mag", "std_mag__ls_r", *LS_OTHER}
 COVERAGE = 0.6826894921370859  # the 1 sigma probability of a normal distribution
 
 
@@ -94,11 +97,15 @@ def field_row(folder: Path, min_ls_coverage: float = MIN_LS_COVERAGE, objects_fi
     qg = pd.to_numeric(qso["gaia_dr3__phot_g_mean_mag"], errors="coerce")
     qr = pd.to_numeric(qso["std_mag__ls_r"], errors="coerce")
     ls_frac = float(r.notna().mean()) if len(top) else 0.0
+    # "r-less": a Legacy Surveys row with g, i or z but no r (the DR10 sky where the r band is missing); an object with no Legacy Surveys row at all is not counted here
+    other = pd.concat([pd.to_numeric(top[c], errors="coerce") for c in LS_OTHER], axis=1).notna().any(axis=1)
+    rless = other & r.isna()
     has_g = bool(g.notna().any())
     ls_covered = ls_frac >= min_ls_coverage
     row = {"field": folder.name, "ra": fj["ra"], "dec": fj["dec"], "b_deg": galactic_b(fj["ra"], fj["dec"]), "radius_arcmin": fj["radius_arcmin"], "area_deg2": area,
            "n_top_objects": int(len(top)), "n_component_rows": int(len(t) - len(top)), "n_qso": int(len(qso)), "n_qso_density": len(qso) / area,
-           "gaia_mag_objects": int(g.notna().sum()), "has_gaia_mag": has_g, "ls_r_fraction": ls_frac, "ls_covered": ls_covered, "n_qso_without_gaia_g": int(qg.isna().sum()), "n_qso_without_ls_r": int(qr.isna().sum())}
+           "gaia_mag_objects": int(g.notna().sum()), "has_gaia_mag": has_g, "ls_r_fraction": ls_frac, "ls_covered": ls_covered, "n_qso_without_gaia_g": int(qg.isna().sum()), "n_qso_without_ls_r": int(qr.isna().sum()),
+           "ls_rless_fraction": float(rless.mean()) if len(top) else 0.0, "n_qso_ls_rless": int(rless[qso.index].sum())}
     for x in G_CUTS:
         n = int((qg < x).sum())
         row[f"n_G_lt_{x:g}"], row[f"dens_G_lt_{x:g}"] = (n, n / area) if has_g else (None, None)

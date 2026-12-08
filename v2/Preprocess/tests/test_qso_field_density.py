@@ -104,6 +104,23 @@ def test_a_field_without_legacy_surveys_rows_has_zero_coverage(tmp_path):
     assert row["ls_r_fraction"] == 0.0 and row["dens_r_lt_22"] is None
 
 
+def test_rless_counts_objects_with_g_i_or_z_but_no_r_and_not_objects_without_any_ls_row(tmp_path):
+    def row(cls, r, g=np.nan, i=np.nan, z=np.nan):
+        d = obj(cls, 21.5, r)
+        d.update({"std_mag__ls_g": g, "std_mag__ls_i": i, "std_mag__ls_z": z})
+        return d
+
+    rows = [row("QSO", np.nan, g=21.0), row("QSO", np.nan, z=20.0), row("QSO", np.nan),  # two r-less QSO and one QSO without any Legacy Surveys row
+            row("QSO", 21.0, g=21.5, i=21.0), row("STAR", np.nan, i=19.0), row("STAR", 18.0, g=18.5)]
+    t = Q.field_row(make_field(tmp_path, "rl", rows))
+    assert t["n_qso"] == 4 and t["n_qso_ls_rless"] == 2
+    assert t["ls_rless_fraction"] == pytest.approx(3 / 6)  # the two QSO and the star with an i magnitude
+    assert t["ls_r_fraction"] == pytest.approx(2 / 6)
+    # a table without the g/i/z columns gives zero, not an error
+    t2 = Q.field_row(make_field(tmp_path, "nocols", [obj("QSO", 19.0, 20.0)]))
+    assert t2["n_qso_ls_rless"] == 0 and t2["ls_rless_fraction"] == 0.0
+
+
 def test_galactic_latitude_of_a_known_position():
     # the north galactic pole (RA 192.85948, Dec +27.12825) has b = +90
     assert Q.galactic_b(192.85948, 27.12825) == pytest.approx(90.0, abs=1e-3)
