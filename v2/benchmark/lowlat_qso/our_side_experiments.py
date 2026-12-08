@@ -37,7 +37,8 @@ R_COARSE = ((-np.inf, 21.0, "<21"), (21.0, 22.0, "21-22"), (22.0, 23.0, "22-23")
 Z_FINE = ((-np.inf, 1.0, "<1"), (1.0, 2.2, "1-2.2"), (2.2, 3.5, "2.2-3.5"), (3.5, np.inf, ">=3.5"))
 Z_COARSE = ((-np.inf, 1.0, "<1"), (1.0, 2.2, "1-2.2"), (2.2, np.inf, ">=2.2"))
 AXES = {"r_fine": ("r", R_FINE), "r_coarse": ("r", R_COARSE), "z_fine": ("z", Z_FINE), "z_coarse": ("z", Z_COARSE)}
-SCOPES = ("all", "g_none")
+SCOPES = ("all", "highb", "g_none", "g_none_highb")  # highb = |b| >= LOWB_DEG of score_m2 (the stratum the research session counts: "598/147/1,296"); the low-|b| rest is the difference
+E4_SCOPES = ("g_none_highb", "g_none")
 BIN_ORDER = {axis: [lab for _, _, lab in bins] + ["none"] for axis, (_, bins) in AXES.items()}  # every bin is listed, also an empty one: nothing disappears from a table
 R_REASONS = ("measured", "no_ls_row", "nobs_r_0", "flux_r_missing", "flux_r_nonpositive")
 
@@ -99,6 +100,11 @@ def w1_w2(allwise: pd.DataFrame | None, ids: pd.Series) -> pd.DataFrame:
     return out.merge(d[["benchmark_id", "w1w2"]], on="benchmark_id", how="left")
 
 
+def is_highb(gal_b: pd.Series) -> pd.Series:
+    """|b| >= ``score_m2.LOWB_DEG``: the rule of ``score_m2.strata`` (``lowb`` is ``|b| < 20``, ``highb`` is its complement, so a missing latitude counts as high)."""
+    return ~(pd.to_numeric(gal_b, errors="coerce").abs() < SM.LOWB_DEG)
+
+
 def build(manifest: pd.DataFrame, truth: pd.DataFrame, root: Path) -> pd.DataFrame:
     """One row per train object: truth class, Gaia G (``g_bin``), z, LS r with its bins, LS type, W1-W2 and the number of feature tables that hold the object."""
     gaia = pd.read_csv(root / "gaia_dr3_trd.csv.gz", usecols=["benchmark_id", "phot_g_mean_mag", "PQSO", "PGal", "PSS", "QSO", "pmra", "pmdec"], dtype={"benchmark_id": str}, low_memory=False)
@@ -118,11 +124,20 @@ def build(manifest: pd.DataFrame, truth: pd.DataFrame, root: Path) -> pd.DataFra
     for axis, (col, bins) in AXES.items():
         frame[axis] = bin_of(frame[col], bins)
     frame["g_none"] = frame["g_bin"] == "none"
+    frame["highb"] = is_highb(frame["gal_b"])
     return frame
 
 
 def scope_mask(frame: pd.DataFrame, scope: str) -> pd.Series:
-    return frame["g_none"] if scope == "g_none" else pd.Series(True, index=frame.index)
+    if scope == "all":
+        return pd.Series(True, index=frame.index)
+    if scope == "highb":
+        return frame["highb"]
+    if scope == "g_none":
+        return frame["g_none"]
+    if scope == "g_none_highb":
+        return frame["g_none"] & frame["highb"]
+    raise ValueError(f"unknown scope {scope!r}")
 
 
 def counts_table(frame: pd.DataFrame) -> pd.DataFrame:
@@ -192,22 +207,23 @@ def confusion_table(frame: pd.DataFrame, label: str, col: str) -> pd.DataFrame:
 
 
 def missed_features(frame: pd.DataFrame, col: str) -> pd.DataFrame:
-    """E4, descriptive: the quasars of the G-none cell that we labelled QSO ("found") and the ones we did not ("missed"), by LS r bin, LS type, number of feature tables, abstention and W1-W2."""
-    q = frame[frame["g_none"] & (frame["truth_class"] == "QSO")].copy()
-    q["group"] = np.where(q[col] == "QSO", "found", "missed")
-    q["abstained"] = (q[col].fillna("UNKNOWN") == "UNKNOWN")
+    """E4, descriptive: the quasars of the G-none cell (high |b| and all |b|) that we labelled QSO ("found") and the ones we did not ("missed"), by LS r bin, LS type, number of feature tables, abstention and W1-W2."""
     rows = []
-    for grp, g in q.groupby("group"):
-        base = dict(group=grp, n=len(g))
-        for feature, series in (("r_fine", g["r_fine"]), ("r_reason", g["r_reason"]), ("ls_type", g["ls_type"].replace("", "none")), ("n_surveys", g["n_surveys"].astype(str)), ("abstained", g["abstained"].astype(str)),
-                                ("our_label", g[col].fillna("UNKNOWN").astype(str)), ("z_fine", g["z_fine"])):
-            for v, n in series.value_counts().sort_index().items():
-                rows.append(dict(**base, feature=feature, value=str(v), count=int(n), stat=""))
-        w = g["w1w2"].dropna()
-        rows.append(dict(**base, feature="w1w2", value="present", count=int(len(w)), stat=""))
-        if len(w):
-            for p in (10, 50, 90):
-                rows.append(dict(**base, feature="w1w2", value=f"p{p}", count=int(len(w)), stat=f"{np.percentile(w, p):.3f}"))
+    for scope in E4_SCOPES:
+        q = frame[scope_mask(frame, scope) & (frame["truth_class"] == "QSO")].copy()
+        q["group"] = np.where(q[col] == "QSO", "found", "missed")
+        q["abstained"] = (q[col].fillna("UNKNOWN") == "UNKNOWN")
+        for grp, g in q.groupby("group"):
+            base = dict(scope=scope, group=grp, n=len(g))
+            for feature, series in (("r_fine", g["r_fine"]), ("r_reason", g["r_reason"]), ("ls_type", g["ls_type"].replace("", "none")), ("n_surveys", g["n_surveys"].astype(str)), ("abstained", g["abstained"].astype(str)),
+                                    ("our_label", g[col].fillna("UNKNOWN").astype(str)), ("z_fine", g["z_fine"])):
+                for v, n in series.value_counts().sort_index().items():
+                    rows.append(dict(**base, feature=feature, value=str(v), count=int(n), stat=""))
+            w = g["w1w2"].dropna()
+            rows.append(dict(**base, feature="w1w2", value="present", count=int(len(w)), stat=""))
+            if len(w):
+                for p in (10, 50, 90):
+                    rows.append(dict(**base, feature="w1w2", value=f"p{p}", count=int(len(w)), stat=f"{np.percentile(w, p):.3f}"))
     return pd.DataFrame(rows)
 
 
@@ -246,7 +262,8 @@ def main(argv=None) -> int:
     manifest = pd.read_csv(a.manifest, dtype={"benchmark_id": str})
     truth = pd.read_csv(a.truth, usecols=["benchmark_id", "truth_class", "gal_b", "dec", "z"], dtype={"benchmark_id": str})
     frame = build(manifest, truth, a.catalog_root)
-    info = dict(n_train=int(len(frame)), n_by_class=frame["truth_class"].value_counts().to_dict(), n_g_none_by_class=frame[frame["g_none"]]["truth_class"].value_counts().to_dict(), min_cell=SM.MIN_CELL, counts_only=bool(a.counts_only))
+    info = dict(n_train=int(len(frame)), n_by_class=frame["truth_class"].value_counts().to_dict(), n_g_none_by_class=frame[frame["g_none"]]["truth_class"].value_counts().to_dict(),
+                n_g_none_highb_by_class=frame[frame["g_none"] & frame["highb"]]["truth_class"].value_counts().to_dict(), n_highb_by_class=frame[frame["highb"]]["truth_class"].value_counts().to_dict(), min_cell=SM.MIN_CELL, counts_only=bool(a.counts_only))
     counts_table(frame).to_csv(a.out / "counts_truth_bins.csv", index=False)
     r_none_reasons(frame).to_csv(a.out / "counts_r_none_reasons.csv", index=False)
     inputs = [a.truth, a.manifest, a.catalog_root]
