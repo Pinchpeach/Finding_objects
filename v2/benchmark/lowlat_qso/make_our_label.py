@@ -2,10 +2,12 @@
 """Our label for the M2 comparison (offline): the production pipeline's prediction for the TRAIN objects of the sky benchmark, as it is.
 
 Why this file exists (PREREG_M2_SCORING_2026-12-07.md section 3, decision P):
-    "our QSO label" of M2 is what the pipeline as released gives (``V2_COARSE_MODEL=fusion``, ``MIN_CONFIDENCE`` 0.50, default switches) on the 5,848 ``train``
+    "our QSO label" of M2 is what the pipeline as released gives (``V2_COARSE_MODEL=fusion``, default switches; the abstention threshold is the ``min_confidence`` of the model file ``fusion_weights.json``, which the pipeline reads before its constant ``MIN_CONFIDENCE`` 0.50, and is recorded) on the 5,848 ``train``
     objects of ``benchmark/sdss_sky``.  No model is refitted (no fold refit, ``cv_folds`` is not used), nothing is read from the ``test`` split.  This tool is only a
     wrapper: it takes the train rows out of the truth / catalog tables, writes them to a work directory, starts ``evaluate_rule_baseline.py --split all`` on them with the
     model chosen, and keeps the label columns.  The class decision itself is the unchanged ``05_likelihood_vectors.py`` code.
+    Auxiliary (never a decision): for the ``fusion`` run, ``fusion_argmax_class`` = the argmax of the stage-5 ``fuse_many`` probabilities (``p_*_training_prior``), i.e. the fusion stage
+    alone, before any sky prior, veto, abstention or conflict gate (PREREG section 3.1).
 
 Guards (each one is a test in ``test_make_our_label.py``):
     * the split guard: ``cv_folds.reject_split_ids(..., allowed=("train",))`` on the truth ids AND on the ids of every catalog table after the cut; an id of another
@@ -51,6 +53,11 @@ import run_info as RI  # noqa: E402
 
 MODELS = ("fusion", "gbm")  # V2_COARSE_MODEL values the pipeline knows; the first one given is the label of the comparison
 LABEL_COLUMNS = {"primary_class": "class", "classification_status": "status", "primary_confidence": "confidence", "primary_margin": "margin"}
+# Fusion stage only (auxiliary, never a decision): the ``fuse_many`` probabilities of stage 5 before any sky prior, veto, abstention or conflict gate (``p_*_training_prior``, 05_likelihood_vectors.py);
+# the class order is the stage-5 ``CLASSES``; a tie goes to the earlier class, so it is never QSO.
+FUSION_PROBABILITIES = ("p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior")
+FUSION_CLASSES = ("STAR", "GALAXY", "QSO")
+FUSION_ARGMAX = "fusion_argmax_class"
 DENSITY_COLUMNS = ("ra", "dec", "gaia_dr3__phot_g_mean_mag", "gaia_dr3__gaia_release")
 
 
@@ -189,6 +196,20 @@ def density_check(truth_sub: pd.DataFrame, cat_root: Path, work: Path) -> dict:
     return {**present, **density_summary(qo.local_density(cols), qo.rho_ref(cols)), **would_be}
 
 
+def fusion_argmax(res: pd.DataFrame) -> pd.Series:
+    """The class with the largest fusion-stage probability (``FUSION_PROBABILITIES``); no abstention.  Missing (NaN) where any of the three is NaN (rows the pipeline keeps from the literature only)."""
+    p = res[list(FUSION_PROBABILITIES)].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    best = np.array(FUSION_CLASSES, dtype=object)[np.argmax(p, axis=1)]  # NaN rows are masked on the next line, whatever argmax picks there
+    return pd.Series(np.where(np.isnan(p).any(axis=1), None, best), index=res.index, dtype=object)
+
+
+def model_min_confidence(pre: Path = PRE):
+    """``min_confidence`` of the stage-5 model file, the abstention threshold the pipeline reads BEFORE its constant ``MIN_CONFIDENCE`` (05_likelihood_vectors.py ``run``); ``None`` when the file does
+    not have it.  The file is the one the pipeline reads: ``V2_FUSION_WEIGHTS`` when set, else ``fusion_weights.json`` next to the stage."""
+    path = Path(os.environ.get("V2_FUSION_WEIGHTS") or pre / "fusion_weights.json")
+    return json.loads(path.read_text()).get("min_confidence")
+
+
 def run_model(model: str, truth_path: Path, cat_root: Path, manifest_path: Path, out: Path, log_dir: Path) -> pd.DataFrame:
     """``evaluate_rule_baseline.py --split all`` with ``V2_COARSE_MODEL=model`` on the cut tables.  Its console output (it prints a confusion matrix) goes to a log file."""
     env = {**os.environ, "V2_COARSE_MODEL": model}
@@ -198,7 +219,7 @@ def run_model(model: str, truth_path: Path, cat_root: Path, manifest_path: Path,
     (log_dir / f"evaluate_rule_baseline_{model}.log").write_text(r.stdout + "\n--- stderr ---\n" + r.stderr)
     if r.returncode:
         raise RuntimeError(f"evaluate_rule_baseline.py ({model}) exited with {r.returncode}; see {log_dir}")
-    cols = ["benchmark_id", *LABEL_COLUMNS, "prior_gaia_density"]
+    cols = ["benchmark_id", *LABEL_COLUMNS, "prior_gaia_density", *FUSION_PROBABILITIES]
     return pd.read_csv(out / "rule_baseline_test_predictions.csv", usecols=lambda c: c in cols, dtype={"benchmark_id": str})
 
 
@@ -238,11 +259,15 @@ def main() -> int:
         sub.to_csv(truth_p, index=False)
         manifest[manifest["benchmark_id"].isin(ids)].to_csv(man_p, index=False)
         before = hash_tree(PRE)
+        info["fusion_weights_min_confidence"] = model_min_confidence()
         label = None
         for m in a.models:
             res = run_model(m, truth_p, cats, man_p, work / f"eval_{m}", a.out)
             check_prediction_ids(res["benchmark_id"], ids)
             part = res.rename(columns={k: f"{m}_{v}" for k, v in LABEL_COLUMNS.items()})
+            if m == "fusion":  # the gbm model replaces these columns with its own probabilities: its argmax is not the fusion stage
+                part[FUSION_ARGMAX] = fusion_argmax(res)
+            part = part.drop(columns=list(FUSION_PROBABILITIES))
             if m != a.models[0]:
                 part = part.drop(columns=["prior_gaia_density"])
             label = part if label is None else label.merge(part, on="benchmark_id", how="outer", validate="one_to_one")
@@ -252,7 +277,7 @@ def main() -> int:
         (a.out / "make_our_label_info.json").write_text(json.dumps(info, indent=2) + "\n")
         RI.write_args(a, inputs, t0=t0, env={"V2_COARSE_MODEL": a.models[0]},
                       note="make_our_label: production-pipeline label of the train objects (no refit, no test row); models run: " + ",".join(a.models),
-                      extra={"prereg_commit": lock, "models_run": a.models})
+                      extra={"prereg_commit": lock, "models_run": a.models, "fusion_weights_min_confidence": info["fusion_weights_min_confidence"]})
         print(f"our_label.csv: {len(label)} rows, models {a.models}")
         return 0
     finally:

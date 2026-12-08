@@ -211,7 +211,8 @@ def test_run_model_command_environment_log_and_columns(tmp_path, monkeypatch):
         out = Path(cmd[cmd.index("--out") + 1])
         out.mkdir(parents=True, exist_ok=True)
         pd.DataFrame({"benchmark_id": ["A", "B"], "truth_class": ["QSO", "STAR"], "primary_class": ["QSO", "UNKNOWN"], "classification_status": "ok", "primary_confidence": 0.8,
-                      "primary_margin": 0.3, "prior_gaia_density": [1.0, 2.0], "p_qso": [0.9, 0.1]}).to_csv(out / "rule_baseline_test_predictions.csv", index=False)
+                      "primary_margin": 0.3, "prior_gaia_density": [1.0, 2.0], "p_star_training_prior": [0.1, 0.8], "p_galaxy_training_prior": [0.2, 0.1], "p_qso_training_prior": [0.7, 0.1],
+                      "p_qso": [0.9, 0.1]}).to_csv(out / "rule_baseline_test_predictions.csv", index=False)
         return R()
 
     monkeypatch.setattr(M.subprocess, "run", fake_run)
@@ -223,8 +224,9 @@ def test_run_model_command_environment_log_and_columns(tmp_path, monkeypatch):
     assert cmd[cmd.index("--catalog-root") + 1] == str(tmp_path / "cat") and cmd[cmd.index("--manifest") + 1] == str(tmp_path / "m.csv")
     assert cmd[1] == "-B" and cmd[2].endswith("evaluate_rule_baseline.py")
     assert seen["env"]["V2_COARSE_MODEL"] == "gbm" and seen["capture"] is True and seen["text"] is True
-    assert "truth_class" not in got.columns and "p_qso" not in got.columns  # only the label columns and the density column are read
-    assert list(got.columns) == ["benchmark_id", "primary_class", "classification_status", "primary_confidence", "primary_margin", "prior_gaia_density"]
+    assert "truth_class" not in got.columns and "p_qso" not in got.columns  # only the label columns, the density column and the three fusion probabilities are read
+    assert list(got.columns) == ["benchmark_id", "primary_class", "classification_status", "primary_confidence", "primary_margin", "prior_gaia_density",
+                                 "p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior"]
     assert "confusion matrix text" in (logs / "evaluate_rule_baseline_gbm.log").read_text()
     R.returncode = 3
     with pytest.raises(RuntimeError, match="exited with 3"):
@@ -250,6 +252,13 @@ def _run_main(tmp_path, monkeypatch, *extra):
     return M.main()
 
 
+def _fusion_p(model):
+    """Stage-5 fusion probabilities of the three rows of the stub (A, B, E): the fusion model's argmax is QSO, GALAXY, STAR; the gbm model's would be QSO, QSO, QSO."""
+    if model == "fusion":
+        return {"p_star_training_prior": [0.1, 0.2, 0.6], "p_galaxy_training_prior": [0.2, 0.5, 0.3], "p_qso_training_prior": [0.7, 0.3, 0.1]}
+    return {"p_star_training_prior": [0.0, 0.0, 0.0], "p_galaxy_training_prior": [0.0, 0.0, 0.0], "p_qso_training_prior": [1.0, 1.0, 1.0]}
+
+
 def test_main_writes_the_label_of_train_rows_only(tmp_path, monkeypatch):
     _setup_sample(tmp_path)
     seen = {}
@@ -260,7 +269,7 @@ def test_main_writes_the_label_of_train_rows_only(tmp_path, monkeypatch):
         ids = seen[model][0]
         cls = ["QSO", "STAR", "UNKNOWN"] if model == "fusion" else ["STAR", "QSO", "QSO"]
         return pd.DataFrame({"benchmark_id": ids, "primary_class": cls, "classification_status": "ok", "primary_confidence": 0.9, "primary_margin": 0.5,
-                             "prior_gaia_density": [10.0, 20.0, 30.0]})
+                             "prior_gaia_density": [10.0, 20.0, 30.0], **_fusion_p(model)})
 
     monkeypatch.setattr(M, "run_model", stub)
     monkeypatch.setattr(M, "require_lock", lambda c: "f" * 40)
@@ -273,6 +282,11 @@ def test_main_writes_the_label_of_train_rows_only(tmp_path, monkeypatch):
     assert list(out["fusion_class"]) == ["QSO", "STAR", "UNKNOWN"] and list(out["gbm_class"]) == ["STAR", "QSO", "QSO"]
     assert "gbm_status" in out and list(out["prior_gaia_density"]) == [10.0, 20.0, 30.0]
     assert "truth_class" not in out.columns
+    want = json.loads((M.PRE / "fusion_weights.json").read_text())["min_confidence"]  # the abstention threshold the pipeline reads first, recorded where the value is read
+    assert json.loads((tmp_path / "res" / "make_our_label_info.json").read_text())["fusion_weights_min_confidence"] == want
+    assert json.loads((tmp_path / "res" / "run_info.json").read_text())["extra"]["fusion_weights_min_confidence"] == want
+    assert list(out["fusion_argmax_class"]) == ["QSO", "GALAXY", "STAR"]  # the fusion stage only, from the fusion run (the gbm run would say QSO, QSO, QSO)
+    assert not [c for c in out.columns if "training_prior" in c]  # the probabilities themselves are not kept
     info = json.loads((tmp_path / "res" / "make_our_label_info.json").read_text())
     assert info["train_rows"] == 3 and info["prereg_commit"] == "f" * 40 and info["models"] == ["fusion", "gbm"]
     assert (tmp_path / "res" / "run_info.json").exists()
@@ -284,7 +298,8 @@ def test_main_stops_when_the_pipeline_lost_or_added_a_row_or_changed_a_file(tmp_
     monkeypatch.setattr(M, "require_lock", lambda c: "f" * 40)
 
     def lost(model, truth_path, cat_root, manifest_path, out, log_dir):
-        return pd.DataFrame({"benchmark_id": ["A", "B"], "primary_class": "QSO", "classification_status": "ok", "primary_confidence": 1.0, "primary_margin": 1.0, "prior_gaia_density": 1.0})
+        return pd.DataFrame({"benchmark_id": ["A", "B"], "primary_class": "QSO", "classification_status": "ok", "primary_confidence": 1.0, "primary_margin": 1.0, "prior_gaia_density": 1.0,
+                             "p_star_training_prior": 0.2, "p_galaxy_training_prior": 0.3, "p_qso_training_prior": 0.5})
 
     monkeypatch.setattr(M, "run_model", lost)
     with pytest.raises(ValueError, match="differ"):
@@ -292,7 +307,8 @@ def test_main_stops_when_the_pipeline_lost_or_added_a_row_or_changed_a_file(tmp_
     assert not (tmp_path / "res" / "our_label.csv").exists()
 
     def full(model, truth_path, cat_root, manifest_path, out, log_dir):
-        return pd.DataFrame({"benchmark_id": ["A", "B", "E"], "primary_class": "QSO", "classification_status": "ok", "primary_confidence": 1.0, "primary_margin": 1.0, "prior_gaia_density": 1.0})
+        return pd.DataFrame({"benchmark_id": ["A", "B", "E"], "primary_class": "QSO", "classification_status": "ok", "primary_confidence": 1.0, "primary_margin": 1.0, "prior_gaia_density": 1.0,
+                             "p_star_training_prior": 0.2, "p_galaxy_training_prior": 0.3, "p_qso_training_prior": 0.5})
 
     monkeypatch.setattr(M, "run_model", full)
     calls = iter([{"f": "1"}, {"f": "2"}])
@@ -330,3 +346,55 @@ def test_a_label_run_with_an_unlocked_checkout_is_refused(tmp_path, monkeypatch)
     monkeypatch.setattr(M, "run_model", lambda *a, **k: pytest.fail("no model may run without the lock"))
     with pytest.raises(RuntimeError, match="not a commit"):
         _run_main(tmp_path, monkeypatch, "--prereg-commit", "0" * 40)
+
+
+# --- the fusion-stage auxiliary class ------------------------------------------------------------------------------------------------------------------------
+def _p(star, galaxy, qso):
+    return pd.DataFrame({"p_star_training_prior": star, "p_galaxy_training_prior": galaxy, "p_qso_training_prior": qso})
+
+
+def test_fusion_argmax_takes_the_largest_probability_and_never_abstains():
+    got = M.fusion_argmax(_p([0.6, 0.2, 0.1], [0.3, 0.7, 0.2], [0.1, 0.1, 0.7]))
+    assert list(got) == ["STAR", "GALAXY", "QSO"]
+    assert list(M.fusion_argmax(_p([0.34, 0.34], [0.33, 0.33], [0.33, 0.33]))) == ["STAR", "STAR"]  # a weak winner is still the winner: no abstention, no threshold
+
+
+def test_fusion_argmax_ties_go_to_the_earlier_class_never_to_qso():
+    assert list(M.fusion_argmax(_p([0.5, 0.3, 1 / 3], [0.5, 0.3, 1 / 3], [0.0, 0.4, 1 / 3]))) == ["STAR", "QSO", "STAR"]
+    assert list(M.fusion_argmax(_p([0.2, 0.0], [0.4, 0.5], [0.4, 0.5]))) == ["GALAXY", "GALAXY"]
+
+
+def test_fusion_argmax_is_missing_where_a_probability_is_missing_and_keeps_the_index():
+    res = _p([0.1, np.nan, 0.1, "x"], [0.1, 0.5, np.nan, 0.5], [0.8, 0.5, 0.5, 0.5])
+    res.index = [10, 11, 12, 13]
+    got = M.fusion_argmax(res)
+    assert list(got.index) == [10, 11, 12, 13]
+    assert got[10] == "QSO" and got[11] is None and got[12] is None and got[13] is None  # NaN or text: no class (counted by the scorer as not QSO and reported as missing)
+
+
+def test_main_without_the_fusion_model_writes_no_fusion_argmax(tmp_path, monkeypatch):
+    _setup_sample(tmp_path)
+
+    def stub(model, truth_path, cat_root, manifest_path, out, log_dir):
+        ids = pd.read_csv(truth_path)["benchmark_id"].tolist()
+        return pd.DataFrame({"benchmark_id": ids, "primary_class": "STAR", "classification_status": "ok", "primary_confidence": 0.9, "primary_margin": 0.5, "prior_gaia_density": 1.0, **_fusion_p(model)})
+
+    monkeypatch.setattr(M, "run_model", stub)
+    monkeypatch.setattr(M, "require_lock", lambda c: "f" * 40)
+    monkeypatch.setattr(M, "hash_tree", lambda root: {"x": "1"})
+    assert _run_main(tmp_path, monkeypatch, "--prereg-commit", "abc", "--models", "gbm") == 0
+    out = pd.read_csv(tmp_path / "res" / "our_label.csv")
+    assert "fusion_argmax_class" not in out.columns and "gbm_class" in out.columns  # the gbm model's p_*_training_prior are its own probabilities: its argmax is not the fusion stage
+
+
+def test_model_min_confidence_reads_the_model_file_the_pipeline_reads(tmp_path, monkeypatch):
+    (tmp_path / "fusion_weights.json").write_text(json.dumps({"min_confidence": 0.62, "other": 1}))
+    monkeypatch.delenv("V2_FUSION_WEIGHTS", raising=False)
+    assert M.model_min_confidence(tmp_path) == 0.62
+    (tmp_path / "other.json").write_text(json.dumps({"min_confidence": 0.7}))
+    monkeypatch.setenv("V2_FUSION_WEIGHTS", str(tmp_path / "other.json"))  # the pipeline's MODEL_PATH follows this variable
+    assert M.model_min_confidence(tmp_path) == 0.7
+    (tmp_path / "other.json").write_text(json.dumps({"x": 1}))
+    assert M.model_min_confidence(tmp_path) is None  # not in the file: the pipeline falls back to its constant, which this does not report
+    monkeypatch.delenv("V2_FUSION_WEIGHTS")
+    assert M.model_min_confidence() == json.loads((M.PRE / "fusion_weights.json").read_text())["min_confidence"] == 0.5

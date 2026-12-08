@@ -270,7 +270,7 @@ def test_our_flags_counts_missing_as_not_qso():
 
 
 # ---------------------------------------------------------------- the command
-def _run(tmp, manifest, truth, gaia, our, tables, coverage, extra=()):
+def _run(tmp, manifest, truth, gaia, our, tables, coverage, extra=(), our_cols=("fusion=fusion_class", "gbm=gbm_class")):
     d = Path(tmp)
     manifest.to_csv(d / "manifest.csv", index=False)
     truth.to_csv(d / "truth.csv", index=False)
@@ -282,7 +282,7 @@ def _run(tmp, manifest, truth, gaia, our, tables, coverage, extra=()):
         t.to_csv(d / f"m_{name}.csv.gz", index=False)
         args += ["--membership", f"{name}={d / f'm_{name}.csv.gz'}"]
     return subprocess.run([sys.executable, "-B", str(TOOL), "--manifest", str(d / "manifest.csv"), "--truth", str(d / "truth.csv"), "--gaia", str(d / "gaia.csv.gz"), "--our-label", str(d / "our.csv"),
-                           "--our-cols", "fusion=fusion_class", "gbm=gbm_class", "--coverage", str(d / "coverage.json"), "--out", str(d / "out"), *args, *extra], capture_output=True, text=True)
+                           "--our-cols", *our_cols, "--coverage", str(d / "coverage.json"), "--out", str(d / "out"), *args, *extra], capture_output=True, text=True)
 
 
 def test_command_end_to_end(tmp_path):
@@ -480,3 +480,21 @@ def test_min_cell_boundary():
         p = S.paired_table(f, "our_x", "lst", member, {})
         q = p[(p.class_group == "QSO") & (p.g_stratum == "all") & (p.b_stratum == "all")].iloc[0]
         assert bool(q.small_cell) is small and bool(np.isnan(q["diff"])) is small and bool(np.isnan(q.mcnemar_p)) is small
+
+
+def test_command_scores_the_fusion_stage_label_as_a_third_comparator(tmp_path):
+    """make_our_label.py writes ``fusion_argmax_class`` (fusion stage only, auxiliary); the scorer takes it as the comparator ``our_fusion_argmax`` with the same cells, a missing class counts as not QSO."""
+    manifest, truth, gaia, our = _world()
+    our = our.assign(fusion_argmax_class=our["fusion_class"].replace("UNKNOWN", "STAR"))
+    our.loc[our.index[[2, 7]], "fusion_argmax_class"] = np.nan
+    f = S.build_frame(manifest, truth, gaia)
+    tables = {"quaia": _membership(f["benchmark_id"], np.random.default_rng(5))}
+    p = _run(tmp_path, manifest, truth, gaia, our, tables, {"quaia": {"g_max": 20.5}}, our_cols=("fusion=fusion_class", "gbm=gbm_class", "fusion_argmax=fusion_argmax_class"))
+    assert p.returncode == 0, p.stderr
+    out = tmp_path / "out"
+    rates, paired, abstain = pd.read_csv(out / "m2_rates.csv"), pd.read_csv(out / "m2_paired.csv"), pd.read_csv(out / "m2_abstain.csv")
+    assert {"our_fusion", "our_gbm", "our_fusion_argmax"} <= set(rates["comparator"]) and "our_fusion_argmax" in set(paired["a"]) and "our_fusion_argmax" in set(abstain["label"])
+    info = json.loads((out / "m2_info.json").read_text())
+    assert info["our_fusion_argmax_missing"] == 2 and info["our_fusion_missing"] == 0
+    whole = abstain[(abstain["label"] == "our_fusion_argmax") & (abstain["g_stratum"] == "all") & (abstain["b_stratum"] == "all")]  # the strata overlap: the whole sample is the one that adds up
+    assert whole[whole["state"] == "missing"]["n"].sum() == 2 and whole[whole["state"] == "unknown"]["n"].sum() == 0  # no abstention in the fusion-stage label

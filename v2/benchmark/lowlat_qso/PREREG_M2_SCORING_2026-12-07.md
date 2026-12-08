@@ -16,8 +16,9 @@
 * **위치 사전의 "위치가 있었다면" 행 수**(truth의 `ra`·`dec`만 읽음; 라벨·예측 안 읽음): 위도 사전 < 1인 행 309, 마젤란 사전 < 1인 행 0; 같은 `c1b_density/` 폴더 → §3.1 ⑤.
 * **정답 클래스 수**(진짜 분광 라벨, Gaia G, |b|만): `results_2026-12-07_m2_prelock/class_counts/` → §8.4.
 * **단계 4 표의 열 목록과 Gaia 밀도 계산**(`ra`·`dec`·G 열만 읽음, 클래스·라벨 열은 읽지 않음, 정답과 붙이지 않음): `results_2026-12-07_m2_prelock/c1b_density/` → §3.1 ⑤.
+* **소광 공변량의 개수**(§2): `sdss_sky/truth.csv`의 `gal_b`와 `catalog_features/desi_legacy_trd.csv.gz`의 `mw_transmission_r`만 읽어 train |b| ≥ 20°에서 해당 행을 셌다(클래스·라벨 열은 읽지 않음; 합계 5,539 / 5,398 / 53).
 * **열지 않은 것(✔)**: 목록의 천체 값 전부, 우리 라벨(예측)과 정답의 대조, `scores.csv`의 천체별 값(없다), OOF 예측(만들지 않음).
-* 오프라인 도구는 합성 자료로만 시험했다: `list_membership.py`(시험 13, 돌연변이 17/17 검출), `score_m2.py`(시험 31, 비동치 돌연변이 48/48 검출; 결과가 수학적으로 같은 변형은 동치라 뺐다), `make_our_label.py`(시험 15, 돌연변이 41/41 검출; 중복 id를 앞 단계가 이미 거부해 `validate=`가 발동할 수 없는 변형 하나는 동치라 뺐다).
+* 오프라인 도구는 합성 자료로만 시험했다: `list_membership.py`(시험 13, 돌연변이 17/17 검출), `score_m2.py`(시험 32, 비동치 돌연변이 48/48 검출; 결과가 수학적으로 같은 변형은 동치라 뺐다), `make_our_label.py`(시험 21, 돌연변이 57/57 검출; 중복 id를 앞 단계가 이미 거부해 `validate=`가 발동할 수 없는 변형 하나는 동치라 뺐다).
 
 ## 1. 표본 (연 + 작)
 | 표본 | 채점 | 개수 | 이유 |
@@ -46,11 +47,17 @@
   `G < g_max`는 **아래쪽 닫힘이 아니라 위쪽 제외**이고 G가 결측이면 안이 아니다(코드 `coverage_mask`; 경계 시험으로 고정). PS1·CatWISE·unWISE 검출이나 Gaia 후보표 소속 같은 **입력 요구는 영역이 아니라 그 기준의 일부**이므로 그것이 없어 빠진 퀘이사는 그 목록의 놓침으로 센다.
 * **분모 둘(연 + 작)**: (a) 그 목록의 "안" 천체에서만, (b) 그 층의 **모든** 천체에서(밖 = 놓침). 판정(§6)은 (a)로 한다. (b)는 "사용자가 임의의 하늘에서 얻는 것"을 보여 주는 표다. 영역이 없는 목록(CatSouth)은 (b)만 낸다.
 * Quaia·Shu는 소광이 큰 하늘에서 밀도가 떨어진다고 원문이 적는다(✗ 원문 확인은 조사 세션 문서에 의존). 그래서 주 비교를 |b| ≥ 20°로 한정한다(§6).
+* **소광(A_V > 0.5)별 서술 표는 내지 않는다**(연 초안 §4의 선택 항목; 잠금 전에 "내지 않음"으로 정함). 이유: ① |b| ≥ 20°인 train 5,539개 가운데 Legacy `mw_transmission_r`가 있는 5,398개(97.5 %)에서 A_V > 0.5에 해당하는 것은 **53개**다(`A_r = −2.5 log10(mw_transmission_r) > 0.395`; 환산 `A_r/E(B−V) = 2.165`, `A_V/E(B−V) = 2.742`는 Schlafly & Finkbeiner 2011의 값을 기억으로 쓴 것이라 ✗원문 미확인). 53개를 클래스 3개 × G 구간 6개로 나누면 거의 모든 칸이 30 미만일 것이라(✗추정; 클래스별로는 열지 않았다) 개수만 남고 비율이 없다. ② 목록 쪽 A_V > 0.5의 지도와 정의가 이 표의 `mw_transmission_r`와 같다는 근거가 없다(Quaia 원문 ✗미확인). 결과 보고서의 한계에 "소광별 층화를 하지 않았다"를 적는다. 이 확인은 `gal_b`와 `mw_transmission_r` 두 열만 읽었고 클래스·라벨·목록 값은 열지 않았다(§0.1).
 
 ## 3. 비교하는 판정
 
 ### 3.1 우리 라벨: 생산 모형의 예측 그대로(P) (작; 연이 동의)
-**"우리 QSO" = 기본 파이프라인(`V2_COARSE_MODEL=fusion`, `MIN_CONFIDENCE` 0.50, 기본 스위치)이 `sdss_sky` train 5,848개에 낸 `primary_class`가 QSO인 것.** 기권(`UNKNOWN`)은 QSO가 아니다. 기권 수와 라벨이 없는 천체 수는 칸별로 따로 적는다(`m2_abstain.csv`). 보조(판정에 쓰지 않음): gbm(`V2_COARSE_MODEL=gbm`).
+**"우리 QSO" = 기본 파이프라인(`V2_COARSE_MODEL=fusion`, 기본값·기본 스위치 그대로)이 `sdss_sky` train 5,848개에 낸 `primary_class`가 QSO인 것.** 기권 문턱은 코드가 **모형 파일 `Preprocess/fusion_weights.json`의 `min_confidence`를 먼저 읽고, 파일에 없을 때만 상수 `MIN_CONFIDENCE`(0.50)를 쓴다**(`05_likelihood_vectors.py:610`, ✔코드). 현재 모형 파일의 값은 0.5다(✔측정: 파일을 읽음). 그 유효값은 도구가 `run_info.json`의 `extra`(`fusion_weights_min_confidence`)와 `make_our_label_info.json`에 적고, 모형 파일의 SHA-256은 `pipeline_files_sha256`에 있다. 기권(`UNKNOWN`)은 QSO가 아니다. 기권 수와 라벨이 없는 천체 수는 칸별로 따로 적는다(`m2_abstain.csv`).
+
+**보조 라벨(판정에 쓰지 않음; 잠금 전에 정의)** — 둘 다 `score_m2.py`에서 비교 대상(`our_fusion_argmax`, `our_gbm`)이 되어 `m2_rates`·`m2_paired`·`m2_abstain`에 기본 라벨과 같은 칸으로 나온다.
+* **융합 단계만**(`fusion_argmax_class`; 연 §3.1): 5단계 `fuse_many` 확률(`p_*_training_prior` 열: 하늘 사전·거부·기권·충돌 문턱 **전**)의 argmax. 기권 없음, 동률은 앞선 클래스(STAR, GALAXY, QSO 순)가 가져가므로 QSO가 되지 않는다. 문헌 전용 행은 확률이 NaN이라 클래스가 없고(도구가 `missing`으로 세어 QSO가 아닌 것으로 친다) 이 벤치마크 경로에는 NED·SIMBAD 증거가 없어 0개일 것으로 본다(✗추정; 개수는 `m2_info.json`의 `our_fusion_argmax_missing`). 경로를 고치지 않고 `evaluate_rule_baseline.py`가 이미 내는 열에서 만든다(✔코드: 예측 표는 `p_star*`로 시작하는 열을 남기고, `05_likelihood_vectors.py`가 `p_*_training_prior`를 쓴다).
+* **읽는 법(중요)**: 기본 라벨과 이 보조 라벨의 완전도·거짓 양성률 차이는 **`fuse_many` 뒤의 모든 단계의 효과**다: c1a_half(어두운 QSO 확률 절반 사전), DESI WISE 컷·X선 별쪽 컷의 거부, 저위도 QSO 한도, 기권(최고 확률 < `min_confidence` 또는 여유 < `min_margin`), 충돌 기권. **그중 c1a_half만의 크기가 아니다.** 이 표는 "P2가 틀릴 때 융합 자체가 뒤지는가(보조 라벨도 뒤진다) / 그 뒤 단계 때문인가(보조 라벨은 앞서는데 기본 라벨이 뒤진다)"를 가르는 데만 쓴다. c1a_half 하나만 떼는 것은 하지 않는다(단계 5를 고쳐 다시 돌려야 하고, 그것은 이 측정이 아니다).
+* gbm(`V2_COARSE_MODEL=gbm`): 기존 보조. gbm 모형의 `p_*_training_prior`는 gbm 자신의 확률이라 융합 단계가 아니므로, 융합 단계만의 보조 라벨은 `fusion` 실행에서만 만든다.
 
 **P(생산 예측)를 쓰는 이유와 근거**
 * **표본이 생산 모형의 적합·교정·선택 어디에도 쓰이지 않았다(✔코드·✔원문)**: `fusion_weights.json`의 출처 표본은 `ground_truth`·`desi_external`·`desi_fusion`(train 13,772행)이고 `sdss_sky`는 없다. `build_sdss_sky_truth.py`는 학습 천체의 1.5″ 안에 있는 천체를 제거한다(규칙 4). 2.51.3은 이 표본을 "처음 보는 9,999"로 적었고, 평가 워크플로(`build-sdss-sky-benchmark.yml`)가 생산 fusion·gbm을 `--split all`로 돌린다.
@@ -115,8 +122,8 @@
 ## 5. 도구와 출력 (작)
 `benchmark/lowlat_qso/` (정의 → 코드 → 값; 값은 잠금 뒤에만):
 * `list_membership.py`: 목록 → 소속 표(위치 대조 + id 읽기).
-* `make_our_label.py`: 우리 라벨 표(§3.1). `--density-only`는 잠금 전에 돌렸다(위 §0.1).
-* `score_m2.py`: 표(`m2_rates`, `m2_paired`, `m2_tests`, `m2_agreement`, `m2_abstain`, `m2_missed_inputs`, `m2_class_counts`, `m2_info.json`, `run_info.json`). 목록의 열·영역·우리 라벨의 출처는 **입력으로만** 받는다(기본값 없음; 영역 JSON `m2_coverage_v1.json`, 검정 JSON `m2_tests_v1.json`). `--counts-only`는 정답 클래스 수만 낸다. `m2_tests.csv`는 **숫자만** 낸다(차이, 구간, 정확 McNemar p, Holm p, 같은 칸의 STAR·GALAXY 거짓 양성 차이). 판정 규칙(§6)은 도구가 아니라 판정하는 세션이 적용한다.
+* `make_our_label.py`: 우리 라벨 표(§3.1): 열 `fusion_class`·`fusion_status`·`fusion_confidence`·`fusion_margin`, `gbm_*`, 보조 `fusion_argmax_class`(융합 단계만, `fusion` 실행에서만). `make_our_label_info.json`과 `run_info.json`에 모형 파일의 `min_confidence`(`fusion_weights_min_confidence`)와 `Preprocess/` 파일 SHA-256을 적는다. `--density-only`는 잠금 전에 돌렸다(위 §0.1).
+* `score_m2.py`: 표(`m2_rates`, `m2_paired`, `m2_tests`, `m2_agreement`, `m2_abstain`, `m2_missed_inputs`, `m2_class_counts`, `m2_info.json`, `run_info.json`). 채점 명령의 우리 라벨 인수는 `--our-cols fusion=fusion_class gbm=gbm_class fusion_argmax=fusion_argmax_class`(비교 대상 이름 `our_fusion`, `our_gbm`, `our_fusion_argmax`; 앞의 하나만 판정(§6)에 쓰고 나머지는 보조). 목록의 열·영역·우리 라벨의 출처는 **입력으로만** 받는다(기본값 없음; 영역 JSON `m2_coverage_v1.json`, 검정 JSON `m2_tests_v1.json`). `--counts-only`는 정답 클래스 수만 낸다. `m2_tests.csv`는 **숫자만** 낸다(차이, 구간, 정확 McNemar p, Holm p, 같은 칸의 STAR·GALAXY 거짓 양성 차이). 판정 규칙(§6)은 도구가 아니라 판정하는 세션이 적용한다.
 * 영역 JSON의 키: `dec_min`, `dec_gt`(엄격), `dec_max`, `abs_b_min`, `g_max`(위쪽 제외, G가 있어야 함), `needs_gaia`. 알 수 없는 키는 오류.
 * 모든 `--out` 도구가 `run_info.json`(커밋, dirty 여부, `V2_*`, 코드가 실제로 읽은 값, 입력 SHA-256)을 남긴다.
 * 도구는 지금 로컬 가지(`m2-offline-local`)에서 시험했고, 병합 뒤 main 위 새 가지에 같은 내용으로 올린다. 값을 만든 커밋 해시는 각 `run_info.json`에 기록된다.
@@ -136,7 +143,7 @@
 * **T1과 T3은 같은 천체 칸이라 독립이 아니다**(Quaia G < 20.5가 20–20.5를 덮는다). 규칙은 그대로 두고, "적어도 둘"이 T1·T3만으로 채워질 수 있다는 점을 결과에 적는다.
 
 **예측**(PROGRAM §9.2의 P1–P4를 잴 수 있게 적은 것; 틀리면 그대로 "틀림"이고, 예측을 고쳐 쓰지 않는다)
-* **P1** G < 20(두 구간 합침)에서 우리와 CatNorth, 우리와 Quaia의 완전도 차이는 각각 절댓값 3 %p 이하. 칸: `<20`, highb, 분모 (a). 점 추정으로 판정, 두 목록 모두 맞아야 성립.
+* **P1** G < 20(두 구간 합침)에서 우리와 CatNorth, 우리와 **Quaia 주 목록**(`quaia_G20.5.fits`; G < 20.5판이며 `quaia_G20.0.fits`가 아니다)의 완전도 차이는 각각 절댓값 3 %p 이하. 칸: `<20`, highb, 분모 (a). 점 추정으로 판정, 두 목록 모두 맞아야 성립.
 * **P2** T1·T2·T3 모두에서 우리 완전도가 더 높다(차이 > 0, 점 추정). 연이 정했고 Quaia는 20.5–21을 주 검정에 넣지 않는다(G < 20.5에서 끝난다). 연이 적었듯 c1a_half 때문에 처음 쓸 때보다 맞을 가능성이 낮아졌고 **P2는 고치지 않는다**.
 * **P3** G 20–21(|b| ≥ 20°, CatNorth 영역 안)에서 **우리 STAR 거짓 양성률 > CatNorth**. **방향만** 말한다: 점 추정의 부호로 맞음/틀림을 적고, 짝 구간(정확 조건부 구간)을 함께 적는다. **크기 문턱은 없다**(칸: STAR 283 / GALAXY 244).
 * **P4** "Gaia 없음" 칸(|b| ≥ 20°)에서 우리 완전도는 **50 % 이상**. (PROGRAM §9.2의 "r > 21 재현율 71.6 %와 비슷한 수준"은 다른 표본·조건의 값이라 값을 보기 전에 이렇게 고쳐 적었다(연 §10.1 2).) **작의 보조 조작화(판정 아님)**: 71.6 % ± 10 %p 안인가. 칸: QSO 598.
