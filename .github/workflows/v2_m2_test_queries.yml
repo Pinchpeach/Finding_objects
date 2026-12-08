@@ -3,15 +3,21 @@ name: v2 M2 test queries (column names, row counts, file sizes of the published 
 # M2 (PREREG_M2_SCORING_2026-12-07.md section 10 step 3; PLAN_M2_PUBLISHED_QSO_LISTS_2026-12-06.md sections 7 and 10).  TEST QUERIES ONLY: column names, row counts, file sizes.  No list value is kept, printed or committed;
 # nothing is matched, classified or scored here.  About 20 requests (Zenodo records and the first 256 kB of three files; VizieR TAP_SCHEMA, COUNT(*) per table, one cone per table), counted against the cap of 200 of the approved scope.
 # The tool (v2/benchmark/lowlat_qso/m2_test_queries.py) applies the pre-registered stop conditions itself (row count more than 1 % from the paper value, a missing file / table / column, a header cut short, the three files above
-# 1.5 GB, a failed step) and exits with 2 on a stop condition and 1 on a failed step; the files are written and committed in every case, and the job fails AFTER they are kept.  Nothing replaces a failed step.
+# 1.5 GB, a failed step) and exits with 2 on a stop condition, 1 on a failed step (and 3 when the cone route could not check something); the files are written and committed in every case, and the job fails AFTER they are kept.  Nothing replaces a failed step.
 # The results (test_queries.json, columns.csv, row_counts.csv, file_sizes.csv, run_info.json: names, counts and sizes only) are committed to the branch the workflow runs on, in v2/benchmark/lowlat_qso/m2_test_queries_<run id>/
 # by .github/scripts/push_with_retry.sh, and printed between "=== <file> ===" markers in the job log.  Manual only (workflow_dispatch), from the branch that holds this file.  Run it ONCE; a second run is a new decision.
+# Route of the VizieR part (input `via`, default tap).  `cone` is the TAP-free NEW VERSION of 2026-12-08 (run 48053024321 of the TAP route failed with ConnectTimeout on tapvizier.cds.unistra.fr): the columns,
+# units and descriptions come from the answers of the cones, the row counts of the VizieR tables are NOT obtained and are reported as unverified (job result: the tool exits with 3).  It runs only by a separate decision of the
+# evaluation session, never as an automatic replacement of a failed TAP step.  A push-triggered run (no inputs) takes `cone` when the file v2/benchmark/lowlat_qso/RUN_M2_TEST_QUERIES_CONE exists in the commit.
 on:
   workflow_dispatch:
     inputs:
       note:
         description: "free text for the commit message"
         default: ""
+      via:
+        description: "route of the VizieR part: tap (pre-registered) or cone (TAP-free new version, needs its own decision)"
+        default: "tap"
   push:
     branches: [claude/code-review-7ox8zn]
     paths: ["v2/benchmark/lowlat_qso/RUN_M2_TEST_QUERIES"]
@@ -38,10 +44,16 @@ jobs:
       - run: pip install pandas numpy requests astropy astroquery scipy
       - name: Test queries
         id: tq
+        env:
+          VIA_INPUT: ${{ github.event.inputs.via }}
         run: |
           set +e
-          python -u v2/benchmark/lowlat_qso/m2_test_queries.py --out /tmp/m2_testq --request-cap 200
+          via="${VIA_INPUT:-tap}"
+          if [ -z "$VIA_INPUT" ] && [ -f v2/benchmark/lowlat_qso/RUN_M2_TEST_QUERIES_CONE ]; then via=cone; fi
+          echo "route: $via"
+          python -u v2/benchmark/lowlat_qso/m2_test_queries.py --out /tmp/m2_testq --request-cap 200 --via "$via"
           echo "code=$?" >> "$GITHUB_OUTPUT"
+          echo "via=$via" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,6 +66,7 @@ jobs:
           NOTE: ${{ github.event.inputs.note }}
           RUN_ID: ${{ github.run_id }}
           CODE: ${{ steps.tq.outputs.code }}
+          VIA: ${{ steps.tq.outputs.via }}
           BRANCH: ${{ github.ref_name }}
         run: |
           d="v2/benchmark/lowlat_qso/m2_test_queries_$RUN_ID"
@@ -63,7 +76,7 @@ jobs:
             git config user.name github-actions[bot]
             git config user.email 41898282+github-actions[bot]@users.noreply.github.com
             git add "$d"
-            git commit -qm "M2 test queries: column names, row counts and file sizes of the published quasar lists (run $RUN_ID, tool exit code $CODE) $NOTE"
+            git commit -qm "M2 test queries: column names, row counts and file sizes of the published quasar lists (run $RUN_ID, route $VIA, tool exit code $CODE) $NOTE"
             bash .github/scripts/push_with_retry.sh "$BRANCH"
           else
             echo "no test_queries.json: the tool did not get as far as writing it"
