@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "commit": "4b486977eafd18a0aa7caa8e951ed01db615859f",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T16:02:33Z",
+  "finished_utc": "2026-12-08T16:02:34Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pc_work/sample_sdss_train_partial.csv",
+      "kind": "file",
+      "sha256": "c30fb509817f1f235bbaf1bfdd7cc25c435e8d4c50f139e1a1b31d5cef52ccd6",
+      "size": 66328
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pc_work/slim_catglobe_partial_catnorthcut.csv",
+      "kind": "file",
+      "sha256": "e5944fb41f43b4e632a638001cf8b484f444fc87f96f6482e9aa84280040982a",
+      "size": 26042
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/lowlat_qso/list_membership.py",
+    "--sample",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pc_work/sample_sdss_train_partial.csv",
+    "--sample-cols",
+    "ra",
+    "dec",
+    "--key",
+    "benchmark_id",
+    "--list",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pc_work/slim_catglobe_partial_catnorthcut.csv",
+    "--list-format",
+    "csv",
+    "--list-cols",
+    "ra",
+    "dec",
+    "--list-name",
+    "catglobe_partial_catnorthcut",
+    "--radius-arcsec",
+    "1.0",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/partial/membership_sdss_train",
+    "--sample-id-col",
+    "gaia_source_id",
+    "--list-id-col",
+    "list_id",
+    "--manifest",
+    "/home/user/Finding_objects/v2/benchmark/sdss_sky/manifest.csv",
+    "--allowed-splits",
+    "train"
+  ],
+  "python": "3.13.18",
+  "note": "list_membership: position (and id) membership of the sample in a published quasar list; membership = the list file has a row within the radius",
+  "input_runs": []
+}

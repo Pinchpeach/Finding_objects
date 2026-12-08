@@ -1,0 +1,39 @@
+{
+ "g_max": 21.0,
+ "bands": [
+  "dec>30",
+  "0<dec<=30",
+  "-30<dec<=0",
+  "dec<=-30"
+ ],
+ "readings": [
+  [
+   "table_rows",
+   "table_rows"
+  ],
+  [
+   "author_definition",
+   "table_rows"
+  ],
+  [
+   "author_definition",
+   "catnorth_definition"
+  ]
+ ],
+ "note": "    python m2_integrity_counts.py --collect DIR_OF_m2_collect_lists --gaia sdss_train=sdss_sky/catalog_features/gaia_dr3_trd.csv.gz desi_external=desi_external/catalog_features/gaia_dr3_trd.csv.gz --out DIR",
+ "partial": true,
+ "coverage": "partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795",
+ "per_sample": {
+  "sdss_train": {
+   "covered": 1205,
+   "total": 5848,
+   "with_gaia_source_id": 1115
+  },
+  "desi_external": {
+   "covered": 4795,
+   "total": 4795,
+   "with_gaia_source_id": 1746
+  }
+ },
+ "finished_blocks": 24
+}
