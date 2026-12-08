@@ -974,6 +974,18 @@ def test_the_md5_of_the_config_may_carry_the_prefix_the_test_queries_wrote(tmp_p
     assert st["lists"]["quaia"]["status"] == "missing" and "md5" in st["lists"]["quaia"]["error"]
 
 
+def test_a_zenodo_download_of_another_size_is_refused_even_when_its_md5_is_the_one_of_the_config(tmp_path):
+    """Size and md5 are two checks.  Here the stream stops 10 bytes early and the md5 of the config is that of the short stream, so only the size can tell: the list is missing, with the byte count in the error.  (Found by the
+    mutation pass: with the size comparison removed every other test still passed, because a short stream has another md5 as well.)"""
+    w = World(tmp_path, truncated=("quaia",))
+    short = w.files[F_Q][1][:-10]
+    cfg = json.loads(json.dumps(w.config))
+    cfg["zenodo"]["quaia"]["md5"] = hashlib.md5(short).hexdigest()  # noqa: S324
+    st = _run(w, tmp_path, config=cfg)["lists"]["quaia"]
+    assert st["status"] == "missing" and st["error"].startswith("DownloadMismatch: ") and f"downloaded {len(short)} bytes" in st["error"] and f"expected {len(short) + 10} bytes" in st["error"]
+    assert not (tmp_path / "work" / F_Q).exists()  # no partial file is left either
+
+
 def test_zenodo_down_leaves_the_vizier_half(tmp_path):
     w = World(tmp_path, zenodo_down=True)
     st = _run(w, tmp_path, membership=True)

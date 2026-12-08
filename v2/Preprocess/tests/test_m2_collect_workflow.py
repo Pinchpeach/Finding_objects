@@ -39,6 +39,24 @@ def test_the_inputs_exist_and_the_collect_step_passes_them_on():
     assert '--only $ONLY --zenodo-limit $ZLIMIT' in collect["run"] and '--request-cap $CAP' in collect["run"]
 
 
+def test_every_input_reaches_the_parameters_step_under_its_own_name():
+    """The tests below hand the step its ``IN_*`` variables directly, so the line that fills them from the dispatch inputs is checked here: each one is the input of the same meaning, and the input exists.  (Found by the
+    mutation pass: with ``IN_ZLIMIT`` or ``IN_CAP`` set to an empty text every behaviour test still passed.)"""
+    inputs = yaml.safe_load(WORKFLOW.read_text())[True]["workflow_dispatch"]["inputs"]
+    env = next(s for s in _steps() if s.get("id") == "par")["env"]
+    want = {"IN_BEFORE": "requests_used_before", "IN_RESUME": "resume_run", "IN_ONLY": "only", "IN_ZLIMIT": "zenodo_limit", "IN_CAP": "request_cap"}
+    assert {k: v for k, v in env.items() if k.startswith("IN_")} == {k: "${{ github.event.inputs." + name + " }}" for k, name in want.items()}
+    assert set(want.values()) <= set(inputs)
+    assert set(inputs) - set(want.values()) == {"note"}  # every other input is read by another step, none is forgotten here
+
+
+@pytest.mark.parametrize("cap", ["0", "251", "-1", "abc"])
+def test_a_request_cap_outside_one_to_250_is_refused_with_that_reason(tmp_path, cap):
+    """Only the exit status is not enough for ``0``: the later check ``requests_used_before >= cap`` would stop it as well, with a message about a used-up cap that is not the reason."""
+    code, out, text = _par(tmp_path, 0, cap=cap)
+    assert code == 1 and out == {} and "request_cap" in text and "already used" not in text
+
+
 @pytest.mark.parametrize("limit", [5, 6, 7, 8])
 def test_only_zenodo_takes_a_limit_from_five_to_eight(tmp_path, limit):
     code, out, _ = _par(tmp_path, 201, only="zenodo", zlimit=limit)
