@@ -1,0 +1,26 @@
+{
+ "fields": "rless_frac_of_ls > 0.5 in the set_b_ls_bands.csv given",
+ "z_limit": 22.7,
+ "z_bins": [
+  [
+   null,
+   20.0
+  ],
+  [
+   20.0,
+   21.0
+  ],
+  [
+   21.0,
+   21.5
+  ],
+  [
+   21.5,
+   22.7
+  ]
+ ],
+ "match_arcsec": 1.0,
+ "min_fields_to_judge": 8,
+ "ls_frac_subset": 0.6,
+ "predictions_commit": "4d47a2d"
+}
