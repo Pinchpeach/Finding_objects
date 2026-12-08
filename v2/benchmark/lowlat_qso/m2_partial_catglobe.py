@@ -16,8 +16,8 @@ What it does, in this order, and what it refuses
 * the rows of the blocks are put together the way ``m2_collect_lists.collect_vizier_list`` does it (``dedupe_rows`` by id, the same order), checked with the collector's checks, and written.  The CatNorth
   rows of the SAME blocks are written too (the North-link count compares the CatGlobe rows with the CatNorth rows of the same cones, not of all 43 blocks).
 * the locked tool ``list_membership.py`` makes the tables (``catglobe_partial`` and ``catglobe_partial_catnorthcut``, both at 1 arcsec only: the partial table is descriptive and is never scored), for
-  the positions of the finished blocks only.  The names carry ``partial`` on purpose: ``score_m2.py`` looks for ``membership_catglobe*`` by its exact name in the collection directory and a table of
-  24 of 43 blocks must not be mistaken for the table of the whole list.
+  the positions of the finished blocks only.  The names carry ``partial`` on purpose, so that a table of 24 of 43 blocks is never mistaken for the table of the whole list.  ``score_m2.py`` reads only the tables it is given as
+  ``--membership NAME=PATH`` and its ``list_flags`` refuses a table that does not hold exactly the train objects; the partial tables are not given to it.
 
 Nothing here reads a label, a class, a prediction or a score.  Written: ``membership_<sample>/``, ``vizier_rows_partial/``, ``positions_partial.csv.gz``, ``partial_info.json``, ``lists_info_partial.csv``,
 ``run_info.json``.
