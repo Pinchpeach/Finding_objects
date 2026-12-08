@@ -1,0 +1,623 @@
+{
+ "started_utc": "2026-12-08T11:47:16Z",
+ "request_cap": 200,
+ "zenodo": {
+  "records": {
+   "quaia": {
+    "record": "10403370",
+    "title": "Quaia: The Gaia-unWISE Quasar Catalog",
+    "version": "1.0.0",
+    "doi": "10.5281/zenodo.10403370",
+    "files": [
+     {
+      "name": "quaia_G20.0.fits",
+      "size": 99786240,
+      "checksum": "md5:72531bc67bde1b08a69d5aeae03fb26e",
+      "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.0.fits/content"
+     },
+     {
+      "name": "quaia_G20.5.fits",
+      "size": 171020160,
+      "checksum": "md5:98659ac4bd8a09da2c4ce653690d53df",
+      "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.5.fits/content"
+     },
+     {
+      "name": "selection_function_template_maps.zip",
+      "size": 879199,
+      "checksum": "md5:5a887fcdbcb2bb3f2bc4b9de58cd9c67",
+      "url": "https://zenodo.org/api/records/10403370/files/selection_function_template_maps.zip/content"
+     },
+     {
+      "name": "selection_function_NSIDE64_G20.0.fits",
+      "size": 400320,
+      "checksum": "md5:9bec5ff5d2bda8f283fd99d6db6621df",
+      "url": "https://zenodo.org/api/records/10403370/files/selection_function_NSIDE64_G20.0.fits/content"
+     },
+     {
+      "name": "selection_function_NSIDE64_G20.5.fits",
+      "size": 400320,
+      "checksum": "md5:0aec3460d2e1152afe700d77554341d3",
+      "url": "https://zenodo.org/api/records/10403370/files/selection_function_NSIDE64_G20.5.fits/content"
+     },
+     {
+      "name": "random_G20.0_10x.fits",
+      "size": 151269120,
+      "checksum": "md5:e89dc31635d4688c8f3861dfb8a7e546",
+      "url": "https://zenodo.org/api/records/10403370/files/random_G20.0_10x.fits/content"
+     },
+     {
+      "name": "random_G20.5_10x.fits",
+      "size": 259122240,
+      "checksum": "md5:45e5d5e76b2349899a504b49a5a7f13b",
+      "url": "https://zenodo.org/api/records/10403370/files/random_G20.5_10x.fits/content"
+     }
+    ]
+   },
+   "shu": {
+    "record": "6837642",
+    "title": "Catalogues of active galactic nuclei from Gaia and unWISE data",
+    "version": null,
+    "doi": "10.1093/mnras/stz2487",
+    "files": [
+     {
+      "name": "Gaia_unWISE_AGNs.fits",
+      "size": 716443200,
+      "checksum": "md5:ce373f31c0400f7b916392c0345ea438",
+      "url": "https://zenodo.org/api/records/6837642/files/Gaia_unWISE_AGNs.fits/content"
+     }
+    ]
+   }
+  },
+  "files": {
+   "quaia_G20.5": {
+    "name": "quaia_G20.5.fits",
+    "present": true,
+    "size": 171020160,
+    "checksum": "md5:98659ac4bd8a09da2c4ce653690d53df",
+    "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.5.fits/content",
+    "status_code": 206,
+    "content_range": "bytes 0-262143/171020160",
+    "content_length": "262144",
+    "bytes_read": 262144,
+    "header_status": "ok",
+    "summary": {
+     "rows": 1295502,
+     "columns": [
+      {
+       "name": "source_id",
+       "form": "K",
+       "unit": ""
+      },
+      {
+       "name": "unwise_objid",
+       "form": "16A",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia_err",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "ra",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "dec",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "l",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "b",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "phot_g_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_bp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_rp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w1_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w2_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "pm",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      }
+     ],
+     "extname": ""
+    },
+    "size_from_range": 171020160
+   },
+   "quaia_G20.0": {
+    "name": "quaia_G20.0.fits",
+    "present": true,
+    "size": 99786240,
+    "checksum": "md5:72531bc67bde1b08a69d5aeae03fb26e",
+    "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.0.fits/content",
+    "status_code": 206,
+    "content_range": "bytes 0-262143/99786240",
+    "content_length": "262144",
+    "bytes_read": 262144,
+    "header_status": "ok",
+    "summary": {
+     "rows": 755850,
+     "columns": [
+      {
+       "name": "source_id",
+       "form": "K",
+       "unit": ""
+      },
+      {
+       "name": "unwise_objid",
+       "form": "16A",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia_err",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "ra",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "dec",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "l",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "b",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "phot_g_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_bp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_rp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w1_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w2_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "pm",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      }
+     ],
+     "extname": ""
+    },
+    "size_from_range": 99786240
+   },
+   "shu_c75": {
+    "name": "Gaia_unWISE_AGNs.fits",
+    "present": true,
+    "size": 716443200,
+    "checksum": "md5:ce373f31c0400f7b916392c0345ea438",
+    "url": "https://zenodo.org/api/records/6837642/files/Gaia_unWISE_AGNs.fits/content",
+    "status_code": 206,
+    "content_range": "bytes 0-262143/716443200",
+    "content_length": "262144",
+    "bytes_read": 262144,
+    "header_status": "ok",
+    "summary": {
+     "rows": 2734464,
+     "columns": [
+      {
+       "name": "RA",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "DEC",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "Gaia_sourceid",
+       "form": "K",
+       "unit": ""
+      },
+      {
+       "name": "unwise_objid",
+       "form": "16A",
+       "unit": ""
+      },
+      {
+       "name": "PLX",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PLX_ERR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMRA",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMRA_ERR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMDEC",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMDEC_ERR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PLXSIG",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMSIG",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "EBV",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "N_OBS",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "G",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "RP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "W1",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "W2",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BP_G",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BP_RP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "G_RP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "G_W1",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "GW_SEP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "W1_W2",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "G_VAR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BPRP_EF",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "AEN",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "GOF",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "CNT1",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT2",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT4",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT8",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT16",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT32",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "PHOT_Z",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PROB_RF",
+       "form": "D",
+       "unit": ""
+      }
+     ],
+     "extname": ""
+    },
+    "size_from_range": 716443200
+   }
+  }
+ },
+ "vizier": {
+  "counts": {},
+  "columns": {},
+  "cone": {}
+ },
+ "errors": {
+  "vizier TAP_SCHEMA": "ConnectTimeout: HTTPSConnectionPool(host='tapvizier.cds.unistra.fr', port=443): Max retries exceeded with url: /TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+table_name+FROM+TAP_SCHEMA.tables+WHERE+table_name+LIKE+%27J%2FApJS%2F271%2F54%25%27+OR+table_name+LIKE+%27J%2FApJS%2F279%2F54%25%27 (Caused by ConnectTimeoutError(<HTTPSConnection(host='tapvizier.cds.unistra.fr', port=",
+  "vizier QSO flag description": "ConnectTimeout: HTTPSConnectionPool(host='tapvizier.cds.unistra.fr', port=443): Max retries exceeded with url: /TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+table_name%2C+column_name%2C+datatype%2C+unit%2C+ucd%2C+description+FROM+TAP_SCHEMA.columns+WHERE+table_name+%3D+%27I%2F355%2Fgaiadr3%27+AND+column_name+%3D+%27QSO%27 (Caused by ConnectTimeoutError(<HTTPSConnection(host"
+ },
+ "requests": 7,
+ "checks": [
+  {
+   "name": "quaia_G20.5: file in the Zenodo record",
+   "ok": true,
+   "detail": "171020160 bytes"
+  },
+  {
+   "name": "quaia_G20.5: rows within 1 % of the paper value",
+   "ok": true,
+   "detail": "1295502 rows, paper 1295502, difference +0.0000%"
+  },
+  {
+   "name": "quaia_G20.5: position columns",
+   "ok": true,
+   "detail": "RA ['ra'], Dec ['dec']"
+  },
+  {
+   "name": "quaia_G20.5: Gaia source_id column",
+   "ok": true,
+   "detail": "candidates ['source_id']"
+  },
+  {
+   "name": "quaia_G20.5: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "quaia_G20.0: file in the Zenodo record",
+   "ok": true,
+   "detail": "99786240 bytes"
+  },
+  {
+   "name": "quaia_G20.0: rows within 1 % of the paper value",
+   "ok": true,
+   "detail": "755850 rows, paper 755850, difference +0.0000%"
+  },
+  {
+   "name": "quaia_G20.0: position columns",
+   "ok": true,
+   "detail": "RA ['ra'], Dec ['dec']"
+  },
+  {
+   "name": "quaia_G20.0: Gaia source_id column",
+   "ok": true,
+   "detail": "candidates ['source_id']"
+  },
+  {
+   "name": "quaia_G20.0: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "shu_c75: file in the Zenodo record",
+   "ok": true,
+   "detail": "716443200 bytes"
+  },
+  {
+   "name": "shu_c75: rows within 1 % of the paper value",
+   "ok": true,
+   "detail": "2734464 rows, paper 2734464, difference +0.0000%"
+  },
+  {
+   "name": "shu_c75: position columns",
+   "ok": true,
+   "detail": "RA ['RA'], Dec ['DEC']"
+  },
+  {
+   "name": "shu_c75: id column (not used for the verdict; DR2 id)",
+   "ok": true,
+   "detail": "candidates ['Gaia_sourceid']"
+  },
+  {
+   "name": "shu_c75: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "the three files together are at most 1.5 GB",
+   "ok": true,
+   "detail": "987249600 bytes (0.987 GB); limit 1500000000"
+  },
+  {
+   "name": "catnorth: table in VizieR",
+   "ok": false,
+   "detail": "no table named J/ApJS/271/54"
+  },
+  {
+   "name": "catsouth: table in VizieR",
+   "ok": false,
+   "detail": "no table named J/ApJS/279/54/table3"
+  },
+  {
+   "name": "catglobe: table in VizieR",
+   "ok": false,
+   "detail": "no table named J/ApJS/279/54/table4"
+  },
+  {
+   "name": "step vizier TAP_SCHEMA completed",
+   "ok": false,
+   "detail": "ConnectTimeout: HTTPSConnectionPool(host='tapvizier.cds.unistra.fr', port=443): Max retries exceeded with url: /TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+table_name+FROM+TAP_SCHEMA.tables+WHERE+table_name+LIKE+%27J%2FApJS%2F271%2F54%25%27+OR+table_name+LIKE+%27J%2FApJS%2F279%2F54%25%27 (Caused by ConnectTimeoutError(<HTTPSConnection(host='tapvizier.cds.unistra.fr', port="
+  },
+  {
+   "name": "step vizier QSO flag description completed",
+   "ok": false,
+   "detail": "ConnectTimeout: HTTPSConnectionPool(host='tapvizier.cds.unistra.fr', port=443): Max retries exceeded with url: /TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+table_name%2C+column_name%2C+datatype%2C+unit%2C+ucd%2C+description+FROM+TAP_SCHEMA.columns+WHERE+table_name+%3D+%27I%2F355%2Fgaiadr3%27+AND+column_name+%3D+%27QSO%27 (Caused by ConnectTimeoutError(<HTTPSConnection(host"
+  }
+ ],
+ "stop_reasons": [
+  "catnorth: table in VizieR: no table named J/ApJS/271/54",
+  "catsouth: table in VizieR: no table named J/ApJS/279/54/table3",
+  "catglobe: table in VizieR: no table named J/ApJS/279/54/table4",
+  "step vizier TAP_SCHEMA completed: ConnectTimeout: HTTPSConnectionPool(host='tapvizier.cds.unistra.fr', port=443): Max retries exceeded with url: /TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+table_name+FROM+TAP_SCHEMA.tables+WHERE+table_name+LIKE+%27J%2FApJS%2F271%2F54%25%27+OR+table_name+LIKE+%27J%2FApJS%2F279%2F54%25%27 (Caused by ConnectTimeoutError(<HTTPSConnection(host='tapvizier.cds.unistra.fr', port=",
+  "step vizier QSO flag description completed: ConnectTimeout: HTTPSConnectionPool(host='tapvizier.cds.unistra.fr', port=443): Max retries exceeded with url: /TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+table_name%2C+column_name%2C+datatype%2C+unit%2C+ucd%2C+description+FROM+TAP_SCHEMA.columns+WHERE+table_name+%3D+%27I%2F355%2Fgaiadr3%27+AND+column_name+%3D+%27QSO%27 (Caused by ConnectTimeoutError(<HTTPSConnection(host"
+ ],
+ "stop": true,
+ "status": "failed",
+ "finished_utc": "2026-12-08T11:52:19Z"
+}

@@ -232,6 +232,14 @@ def test_size_limit_is_decimal_gigabytes_and_inclusive():
     assert st["stop"] is True and any("1.5 GB" in r for r in st["stop_reasons"])
 
 
+def test_the_id_pattern_knows_the_names_the_vizier_tables_use():
+    """The cone-route run of 2026-12-08 stopped because the tool did not know ``Gaia`` (CatNorth) and ``GaiaDR3`` (CatSouth, CatGlobe): the names are in columns.csv of run 48060050102."""
+    for name in ("Gaia", "GaiaDR3", "gaiadr3", "source_id", "Source", "Gaia_sourceid", "gaia_dr3_source_id", "GaiaID", "gaia_id", "SOURCE_ID"):
+        assert TQ.candidates([name], TQ.ID_PATTERN) == [name], name
+    for name in ("GaiaFlag", "Gmag", "recno", "PS1", "unwise_objid", "Gaia_DR2", "gaia_g", "sourceidx"):
+        assert TQ.candidates([name], TQ.ID_PATTERN) == [], name
+
+
 def test_missing_id_column_stops_for_lists_read_by_id_but_not_for_shu():
     st, _ = _collect(FakeArchive(columns=("ra", "dec", "redshift_quaia")))
     assert st["stop"] is True and any("Gaia source_id column" in r and "quaia" in r for r in st["stop_reasons"])

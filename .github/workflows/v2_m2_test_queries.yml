@@ -18,9 +18,6 @@ on:
       via:
         description: "route of the VizieR part: tap (pre-registered) or cone (TAP-free new version, needs its own decision)"
         default: "tap"
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths: ["v2/benchmark/lowlat_qso/RUN_M2_TEST_QUERIES"]
 
 permissions:
   contents: write
