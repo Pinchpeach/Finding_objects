@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "commit": "1b9aaf3aa306f44cb7f10c7bae17e888892298db",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T14:26:57Z",
+  "finished_utc": "2026-12-08T14:27:20Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7b_rless_baseline/rless_fields_default_arm.csv",
+      "kind": "file",
+      "sha256": "918ec1c7a01da4d7c72e82de14232444e261fe49e6132330262035cbf20b248e",
+      "size": 4686
+    }
+  ],
+  "argv": [
+    "benchmark/e7c_prior_bins.py",
+    "bootstrap",
+    "--table",
+    "benchmark/independent_fields_b_scores/e7b_rless_baseline/rless_fields_default_arm.csv",
+    "--out",
+    "benchmark/independent_fields_b_scores/e7c_prior_bins/bootstrap"
+  ],
+  "python": "3.13.18",
+  "note": "E7c: field-level bootstrap interval of the E7b Spearman rho (Q7d, exploration)",
+  "input_runs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7b_rless_baseline/rless_fields_default_arm.csv",
+      "run_info": "benchmark/independent_fields_b_scores/e7b_rless_baseline/run_info.json",
+      "via": "folder of the file",
+      "sha256": "ff4ce75ba7e8973a210bfd45c645cb3d3d8ee908086bc054d56206d638c77018",
+      "commit": "2edf311926a1f900ab4d0b1e1f4ab844a40edb0c",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": true
+    }
+  ],
+  "extra": {
+    "n_boot": 10000,
+    "seed": 20261208
+  }
+}
