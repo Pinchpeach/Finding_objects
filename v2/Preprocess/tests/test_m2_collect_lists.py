@@ -114,7 +114,9 @@ def _fits_bytes(rows, id_name="source_id", int_id=True):
 class World:
     """The fake services and the request counter they feed (what ``throttle._log`` does for a real request)."""
 
-    def __init__(self, tmp: Path, *, fail_blocks=None, bad_md5=(), wrong_size=(), float_id=(), shu_no_id=True, zenodo_down=False, dup_row=False, truncated=(), answer_edit=None):
+    def __init__(self, tmp: Path, *, fail_blocks=None, bad_md5=(), wrong_size=(), float_id=(), shu_no_id=True, zenodo_down=False, dup_row=False, truncated=(), answer_edit=None, zfaults=None, block_requests=1):
+        self.zfaults = {k: list(v) for k, v in (zfaults or {}).items()}  # "rec:<record id>" / "file:<file name>" -> the faults of its next requests, in order: an exception to raise, an HTTP status (int), "short" (the stream ends early without an error), "cut" (it breaks in the middle)
+        self.block_requests = block_requests  # what one VizieR block counts for the throttle layer (every mirror attempt is a request)
         self.answer_edit = answer_edit  # a function (list name, answer frame) -> frame: a service that answers with something unexpected
         self.dup_row = dup_row  # every VizieR answer also holds the rows 5 and GID+900 (a row inside the cones of several blocks)
         self.counter = TQ.RequestCounter()
@@ -135,7 +137,7 @@ class World:
 
     # VizieR block
     def block_fn(self, table, ra, dec, radius):
-        self.counter.n += 1
+        self.counter.n += self.block_requests
         name = TABLE_TO_LIST[table]
         self.block_calls.append((name, [(float(a), float(d)) for a, d in zip(ra, dec)], radius))
         plan = self.fail_blocks.get(name)
@@ -168,27 +170,46 @@ class World:
         self.http_calls.append(url)
         if self.zenodo_down:
             raise ConnectionError("zenodo down")
-        if "/api/records/" in url and "/files/" not in url:
+        is_record = "/api/records/" in url and "/files/" not in url
+        key = "rec:" + url.rsplit("/", 1)[1] if is_record else "file:" + url.split("/files/")[1].split("/")[0]
+        fault = self.zfaults[key].pop(0) if self.zfaults.get(key) else None
+        if isinstance(fault, BaseException):
+            raise fault
+        if isinstance(fault, int):
+            return _Resp(status=fault)
+        if is_record:
             rid = url.rsplit("/", 1)[1]
             names = ["quaia_G20.5.fits", "quaia_G20.0.fits"] if rid == "10403370" else ["Gaia_unWISE_AGNs.fits"]
             files = [{"key": n, "size": len(self.files[n][1]), "checksum": "md5:" + hashlib.md5(self.files[n][1]).hexdigest(), "links": {"self": f"https://zenodo.org/api/records/{rid}/files/{n}/content"}} for n in names]  # noqa: S324
             return _Resp(js={"files": files, "metadata": {"title": "t", "version": "v1"}, "doi": "d"})
         name = url.split("/files/")[1].split("/")[0]
         body = self.files[name][1]
-        return _Resp(body=body[:-10] if self.files[name][0] in self.truncated else body)  # a download that stops early: the record still says the full size
+        if fault == "cut":
+            return _Resp(body=body, cut_after=len(body) // 2)
+        if fault == "long":
+            return _Resp(body=body + b"x" * 100)  # a stream that gives more than the record and the config say
+        return _Resp(body=body[:-10] if fault == "short" or self.files[name][0] in self.truncated else body)  # a download that stops early: the record still says the full size
 
 
 class _Resp:
-    def __init__(self, body=b"", js=None, status=200):
-        self.body, self._js, self.status_code, self.headers = body, js, status, {}
+    def __init__(self, body=b"", js=None, status=200, cut_after=None):
+        self.body, self._js, self.status_code, self.headers, self.cut_after = body, js, status, {}, cut_after
 
     def raise_for_status(self):
-        pass
+        if self.status_code >= 400:
+            import requests
+
+            raise requests.exceptions.HTTPError(f"{self.status_code} Error", response=self)
 
     def json(self):
         return self._js
 
     def iter_content(self, chunk_size=1):
+        if self.cut_after is not None:  # the connection breaks in the middle of the file: the first part arrives, then the error
+            import requests
+
+            yield self.body[: self.cut_after]
+            raise requests.exceptions.ChunkedEncodingError("connection broken")
         for i in range(0, len(self.body), chunk_size):
             yield self.body[i : i + chunk_size]
 
@@ -217,6 +238,7 @@ def _run(world, tmp, membership=False, **kw):
     """Most tests are about the requests and the blocks, not the membership tables: they skip the (half-second) membership calls; the ones that read a table pass membership=True."""
     cfg = kw.pop("config", world.config)
     kw.setdefault("membership_fn", inprocess_membership if membership else _no_membership)
+    kw.setdefault("block_margin", 0)  # the tests of the request cap count exact requests; the margin has tests of its own
     kw.setdefault("sleep", lambda s: None)
     kw.setdefault("wait", 0.0)
     return MC.run(cfg, tmp / "out", tmp / "work", get=world.get, block_fn=world.block_fn, sample_dirs=world.sample_dirs, expected=EXPECTED, counter=world.counter, **kw)
@@ -1050,15 +1072,25 @@ def test_the_scope_constants_match_the_pre_registration():
 
 
 # ---- --only zenodo (ADDENDUM 2: the VizieR cap is used up, the Zenodo lists are still to be fetched) -----------------------------------------------------------------------------
+ZEN_R1, ZEN_R2 = "10403370", "6837642"  # the two records: Quaia (two files) and Shu (one file); a clean run asks record 1, its two files, record 2, its file = five requests
+F_Q, F_G, F_S = "quaia_G20.5.fits", "quaia_G20.0.fits", "Gaia_unWISE_AGNs.fits"
+
+
+def _zrun(w, tmp, limit, **kw):
+    return _run(w, tmp, only="zenodo", zenodo_limit=limit, **kw)
+
+
 def test_only_zenodo_fetches_the_three_lists_with_no_vizier_request_and_makes_their_membership_tables(tmp_path):
     w = World(tmp_path)
     (tmp_path / "out" / "vizier_cache" / "catnorth").mkdir(parents=True)
     (tmp_path / "out" / "vizier_cache" / "catnorth" / "0000.json").write_text("this is not json")  # a cache that must not be read
-    st = _run(w, tmp_path, membership=True, only="zenodo", requests_before=201)  # 201 > 200: the VizieR cap is used up and does not matter here
+    st = _zrun(w, tmp_path, 5, membership=True, requests_before=201)  # 201 > 200: the VizieR cap is used up and does not matter here
     out = tmp_path / "out"
     assert st["status"] == "ok" and st["only"] == "zenodo" and st["missing"] == [] and list(st["lists"]) == list(MC.ZENODO_LISTS)
-    assert w.block_calls == [] and st["requests_before"] == 201 and st["requests_total"] == 201 + st["requests"]  # requests_before is recorded and only what the counter saw is added (in this fake world the counter also sees the five Zenodo calls, as the throttle layer would for a service that goes through it)
-    assert len(w.http_calls) == 5 == st["zenodo_requests"] and st["zenodo_cap"] == 5  # two records and three files
+    assert w.block_calls == [] and st["requests_before"] == 201 and st["vizier_requests"] == 0 and st["request_cap_override"] is None
+    assert len(w.http_calls) == 5 == st["zenodo_requests"] and st["zenodo_limit"] == 5 and st["requests_cumulative"] == 201 + 5  # two records and three files; the world's counter also sees them, as the throttle layer would for a service that goes through it
+    assert st["zenodo_retry_budget"] == 0 and st["zenodo_retries_used"] == 0 and [i["item"] for i in st["zenodo_items"]] == [f"record {ZEN_R1}", f"file {F_Q}", f"file {F_G}", f"record {ZEN_R2}", f"file {F_S}"]
+    assert all(len(i["attempts"]) == 1 and i["attempts"][0]["error"] is None for i in st["zenodo_items"])
     assert not (out / "vizier_rows").exists() and (out / "vizier_cache" / "catnorth" / "0000.json").read_text() == "this is not json"  # no VizieR rows are written and the cache was not touched
     d = out / "membership_sdss_train"
     assert sorted(p.name for p in d.glob("membership_*.csv.gz")) == sorted(f"membership_{n}{t}.csv.gz" for n in MC.ZENODO_LISTS for t in ("", "@0.5", "@2"))
@@ -1069,42 +1101,128 @@ def test_only_zenodo_fetches_the_three_lists_with_no_vizier_request_and_makes_th
     assert j["only"] == "zenodo" and j["zenodo_requests"] == 5 and j["positions_sha256"] == st["positions_sha256"] == MC.sha256_frame(MC.build_samples(w.sample_dirs, EXPECTED)[0])  # the same positions as the VizieR collection
 
 
-def test_only_zenodo_stops_before_the_request_after_its_own_limit(tmp_path):
-    w = World(tmp_path)
-    st = _run(w, tmp_path, only="zenodo", zenodo_cap=4)  # quaia: record, file; quaia_g20: file; shu_c75: its record is the 4th request, its file would be the 5th
-    assert len(w.http_calls) == 4 == st["zenodo_requests"] and st["status"] == "incomplete"
-    assert st["lists"]["quaia"]["status"] == "ok" and st["lists"]["quaia_g20"]["status"] == "ok"
-    assert st["lists"]["shu_c75"]["status"] == "missing" and "Zenodo request limit 4" in st["lists"]["shu_c75"]["error"]
-    assert w.block_calls == []
+@pytest.mark.parametrize("limit", [5, 6, 7, 8])
+def test_only_zenodo_persistent_failures_use_exactly_the_limit_and_the_retries_are_limit_minus_five(tmp_path, limit):
+    """Every file stream stops early for ever (md5 mismatch): each file is tried once, then the budget (limit - 5 retries) is used in the order of the items, one retry per item."""
+    w = World(tmp_path, zfaults={f"file:{f}": ["short"] * 5 for f in (F_Q, F_G, F_S)})
+    st = _zrun(w, tmp_path, limit)
+    assert st["status"] == "incomplete" and len(st["missing"]) == 3 and w.block_calls == []
+    assert len(w.http_calls) == st["zenodo_requests"] == limit  # never more, and a failing run uses the whole limit
+    assert st["zenodo_retries_used"] == limit - 5 == st["zenodo_retry_budget"]
+    tries = {i["item"]: len(i["attempts"]) for i in st["zenodo_items"]}
+    assert tries == {f"record {ZEN_R1}": 1, f"file {F_Q}": 2 if limit >= 6 else 1, f"file {F_G}": 2 if limit >= 7 else 1, f"record {ZEN_R2}": 1, f"file {F_S}": 2 if limit >= 8 else 1}  # the earliest items take the retries first, one each
+    assert all("md5" in st["lists"][n]["error"] and "downloaded" in st["lists"][n]["error"] for n in MC.ZENODO_LISTS)
+    assert not list((tmp_path / "work").glob("*.fits"))  # the partial file of a failed try is removed
+
+
+def test_only_zenodo_with_the_smallest_limit_never_retries_so_the_five_requests_are_always_available(tmp_path):
+    w = World(tmp_path, zfaults={f"rec:{ZEN_R1}": [503]})
+    st = _zrun(w, tmp_path, 5)
+    assert st["lists"]["quaia"]["status"] == st["lists"]["quaia_g20"]["status"] == "missing" and st["lists"]["shu_c75"]["status"] == "ok"
+    assert len(w.http_calls) == 3 == st["zenodo_requests"]  # record 1 once (no retry), record 2, its file: the second list of record 1 does not ask again
+    assert st["zenodo_retries_used"] == 0 and "503" in st["lists"]["quaia"]["error"] and st["lists"]["quaia"]["error"] == st["lists"]["quaia_g20"]["error"]
+    assert [i["item"] for i in st["zenodo_items"]] == [f"record {ZEN_R1}", f"record {ZEN_R2}", f"file {F_S}"]
+
+
+def test_only_zenodo_a_transient_record_failure_is_retried_once_when_the_limit_allows_and_the_run_is_complete(tmp_path):
+    w = World(tmp_path, zfaults={f"rec:{ZEN_R1}": [503]})
+    st = _zrun(w, tmp_path, 8)
+    assert st["status"] == "ok" and len(w.http_calls) == st["zenodo_requests"] == 6 and st["zenodo_retries_used"] == 1 and st["zenodo_retry_budget"] == 3
+    first = st["zenodo_items"][0]
+    assert first["item"] == f"record {ZEN_R1}" and [a["error"] is None for a in first["attempts"]] == [False, True] and first["attempts"][0]["retried"] is True and "503" in first["attempts"][0]["error"]
+
+
+def test_only_zenodo_a_record_failed_twice_is_asked_once_for_the_second_list_too(tmp_path):
+    w = World(tmp_path, zfaults={f"rec:{ZEN_R1}": [ConnectionError("down")] * 5})
+    st = _zrun(w, tmp_path, 8)
+    assert len([u for u in w.http_calls if u.endswith(ZEN_R1)]) == 2  # the try and its one retry, not four requests for two lists
+    assert st["lists"]["quaia"]["status"] == st["lists"]["quaia_g20"]["status"] == "missing" and st["lists"]["shu_c75"]["status"] == "ok" and st["zenodo_retries_used"] == 1
+
+
+@pytest.mark.parametrize("code,retried", [(500, True), (502, True), (503, True), (429, True), (400, False), (403, False), (404, False)])
+def test_only_zenodo_retries_a_5xx_or_429_but_not_another_4xx(tmp_path, code, retried):
+    w = World(tmp_path, zfaults={f"file:{F_G}": [code]})
+    st = _zrun(w, tmp_path, 8)
+    assert (st["lists"]["quaia_g20"]["status"] == "ok") is retried and len(w.http_calls) == (6 if retried else 5) and st["zenodo_retries_used"] == (1 if retried else 0)
+
+
+@pytest.mark.parametrize("fault,name", [(ConnectionError("reset"), "ConnectionError"), (TimeoutError("slow"), "TimeoutError"), ("cut", "ChunkedEncodingError"), ("short", "DownloadMismatch")])
+def test_only_zenodo_retries_a_connection_failure_a_cut_stream_and_a_short_download(tmp_path, fault, name):
+    w = World(tmp_path, zfaults={f"file:{F_Q}": [fault]})
+    st = _zrun(w, tmp_path, 6)
+    assert st["status"] == "ok" and len(w.http_calls) == 6 == st["zenodo_requests"]
+    item = next(i for i in st["zenodo_items"] if i["item"] == f"file {F_Q}")
+    assert item["attempts"][0]["error"].startswith(name) and item["attempts"][1]["error"] is None
+    assert not list((tmp_path / "work").glob("*.fits"))
+    assert st["lists"]["quaia"]["md5"] == hashlib.md5(w.files[F_Q][1]).hexdigest()  # noqa: S324 - the retried file is the complete one
+
+
+def test_only_zenodo_a_cut_stream_leaves_no_partial_file_after_the_last_try(tmp_path):
+    w = World(tmp_path, zfaults={f"file:{F_Q}": ["cut"] * 3})
+    st = _zrun(w, tmp_path, 8)
+    assert st["lists"]["quaia"]["status"] == "missing" and "ChunkedEncodingError" in st["lists"]["quaia"]["error"] and not (tmp_path / "work" / F_Q).exists()
+
+
+def test_only_zenodo_a_file_that_changed_is_not_retried_and_asks_for_no_download(tmp_path):
+    w = World(tmp_path, wrong_size=["quaia"])
+    st = _zrun(w, tmp_path, 8)
+    assert "changed since the test queries" in st["lists"]["quaia"]["error"] and st["lists"]["quaia"]["error"].startswith("FileChanged")
+    assert not any(F_Q in u for u in w.http_calls) and len(w.http_calls) == 4 and st["zenodo_retries_used"] == 0  # record 1, file G20.0, record 2, file Shu
+
+
+def test_only_zenodo_a_bad_md5_is_a_download_mismatch_retried_once_and_then_missing(tmp_path):
+    w = World(tmp_path, bad_md5=["shu_c75"])
+    st = _zrun(w, tmp_path, 6)
+    assert st["lists"]["shu_c75"]["status"] == "missing" and "md5" in st["lists"]["shu_c75"]["error"] and len(w.http_calls) == 6 and st["zenodo_retries_used"] == 1
 
 
 def test_only_zenodo_counts_a_request_that_failed(tmp_path):
     w = World(tmp_path, zenodo_down=True)
-    st = _run(w, tmp_path, only="zenodo")
-    assert st["status"] == "incomplete" and len(st["missing"]) == 3 and len(w.http_calls) == 3 == st["zenodo_requests"]  # each list asked its record once and failed
+    st = _zrun(w, tmp_path, 5)
+    assert st["status"] == "incomplete" and len(st["missing"]) == 3 and len(w.http_calls) == 2 == st["zenodo_requests"]  # each record asked once and failed, the second list of record 1 did not ask again
     assert w.block_calls == []
 
 
 def test_only_zenodo_is_not_stopped_by_the_vizier_cap_but_the_default_still_is(tmp_path):
     w = World(tmp_path / "z")
-    assert _run(w, tmp_path / "z", only="zenodo", requests_before=500)["status"] == "ok"  # far above 200
+    assert _zrun(w, tmp_path / "z", 5, requests_before=500)["status"] == "ok"  # far above 200
     w2 = World(tmp_path / "d")
     st = _run(w2, tmp_path / "d", requests_before=200)  # the default mode: nothing is asked, Zenodo included
-    assert w2.http_calls == [] and w2.block_calls == [] and st["only"] is None and "zenodo_cap" not in st and len(st["missing"]) == 6
-    w3 = World(tmp_path / "n")
-    st3 = _run(w3, tmp_path / "n", zenodo_cap=3)  # the Zenodo limit belongs to --only zenodo: the default mode ignores it and makes all five Zenodo requests
-    assert len(w3.http_calls) == 5 and st3["status"] == "ok"
+    assert w2.http_calls == [] and w2.block_calls == [] and st["only"] is None and "zenodo_limit" not in st and len(st["missing"]) == 6
+
+
+def test_the_default_mode_tries_each_zenodo_request_once(tmp_path):
+    w = World(tmp_path, zfaults={f"file:{F_G}": [503]})
+    st = _run(w, tmp_path)
+    assert st["lists"]["quaia_g20"]["status"] == "missing" and len(w.http_calls) == 5 and "zenodo_retries_used" not in st
+    assert st["lists"]["quaia_g20"]["error"].startswith("HTTPError") and "503" in st["lists"]["quaia_g20"]["error"]  # the failure itself, not a failure of the retry machinery
+
+
+@pytest.mark.parametrize("bad", [None, 0, 4, 9, 100, True, 6.0, "6"])
+def test_only_zenodo_needs_a_limit_from_five_to_eight_that_nobody_defaults(tmp_path, bad):
+    w = World(tmp_path)
+    with pytest.raises(ValueError, match="zenodo-limit"):
+        _zrun(w, tmp_path, bad)
+    assert w.http_calls == [] and w.block_calls == [] and not (tmp_path / "out").exists()  # refused before anything is written
+
+
+def test_the_zenodo_limit_belongs_to_only_zenodo_and_the_request_cap_does_not(tmp_path):
+    w = World(tmp_path)
+    for kw, needle in (({"zenodo_limit": 5}, "zenodo-limit"), ({"only": "zenodo", "zenodo_limit": 5, "request_cap": 200}, "VizieR cap")):
+        with pytest.raises(ValueError, match=needle):
+            _run(w, tmp_path, **kw)
+    assert w.http_calls == [] and w.block_calls == []
 
 
 def test_only_zenodo_cannot_be_combined_with_resume_and_only_knows_zenodo(tmp_path):
     w = World(tmp_path)
     with pytest.raises(ValueError, match="resume"):
-        _run(w, tmp_path, only="zenodo", resume=True)
+        _zrun(w, tmp_path, 5, resume=True)
     with pytest.raises(ValueError, match="only"):
         _run(w, tmp_path, only="vizier")
     assert w.http_calls == [] and w.block_calls == []
     with pytest.raises(SystemExit):
-        MC.main(["--config", str(tmp_path / "c.json"), "--out", str(tmp_path / "o"), "--only", "zenodo", "--resume"])
+        MC.main(["--config", str(tmp_path / "c.json"), "--out", str(tmp_path / "o"), "--only", "zenodo", "--zenodo-limit", "5", "--resume"])
 
 
 def test_the_limited_get_allows_exactly_its_limit_and_counts_before_the_call():
@@ -1123,22 +1241,218 @@ def test_the_limited_get_allows_exactly_its_limit_and_counts_before_the_call():
     assert lg.n == 2 and len(calls) == 2
 
 
-def test_main_passes_only_zenodo_to_the_run_and_records_it_in_run_info(tmp_path, monkeypatch):
+# ---- the byte limit of the Zenodo downloads (evaluation session, preparation item (a)) ----------------------------------------------------------------------------------------------------------
+def test_the_byte_limit_stops_a_download_that_cannot_fit_before_any_request_is_made_for_it(tmp_path):
+    w = World(tmp_path)
+    s = len(w.files[F_Q][1])
+    assert s == len(w.files[F_G][1]) == len(w.files[F_S][1])  # the three synthetic files are the same size (FITS blocks), which keeps the arithmetic below plain
+    st = _zrun(w, tmp_path, 5, zenodo_byte_limit=2 * s + 5)  # two files fit, the third does not
+    assert st["lists"]["quaia"]["status"] == st["lists"]["quaia_g20"]["status"] == "ok" and st["lists"]["shu_c75"]["status"] == "missing"
+    assert st["lists"]["shu_c75"]["error"].startswith("ByteLimitReached") and len(w.http_calls) == 4 == st["zenodo_requests"]  # record 1, two files, record 2: no request for the third file
+    assert st["zenodo_bytes_received"] == 2 * s and st["zenodo_byte_limit"] == 2 * s + 5
+
+
+def test_the_byte_limit_allows_a_download_that_brings_the_total_exactly_to_the_limit_and_refuses_one_byte_more(tmp_path):
+    w = World(tmp_path / "exact")
+    s = len(w.files[F_Q][1])
+    st = _zrun(w, tmp_path / "exact", 5, zenodo_byte_limit=3 * s)  # the third file ends exactly at the limit: allowed (the limit is passed only by more bytes than it)
+    assert [st["lists"][n]["status"] for n in ("quaia", "quaia_g20", "shu_c75")] == ["ok"] * 3 and st["zenodo_bytes_received"] == 3 * s == st["zenodo_byte_limit"] and st["zenodo_requests"] == 5
+    w = World(tmp_path / "less")
+    st = _zrun(w, tmp_path / "less", 5, zenodo_byte_limit=3 * s - 1)  # one byte less: the third file is not started, and no request is made for it
+    assert st["lists"]["shu_c75"]["status"] == "missing" and st["lists"]["shu_c75"]["error"].startswith("ByteLimitReached") and st["zenodo_requests"] == 4 == len(w.http_calls)
+    assert st["zenodo_bytes_received"] == 2 * s
+
+
+def test_the_byte_limit_counts_the_bytes_of_the_tries_that_failed_and_a_retry_that_cannot_fit_is_refused(tmp_path):
+    w = World(tmp_path, zfaults={f"file:{F_Q}": ["short"] * 3})
+    s = len(w.files[F_Q][1])
+    st = _zrun(w, tmp_path, 8, zenodo_byte_limit=2 * s - 11)  # the first try received s - 10 bytes; another file of s bytes would pass the limit
+    q = st["lists"]["quaia"]
+    assert q["status"] == "missing" and q["error"].startswith("ByteLimitReached") and "the limit of" in q["error"]
+    assert st["zenodo_bytes_received"] == s - 10  # what the failed try received is counted, and nothing more was received
+    assert not any(F_Q in u for u in w.http_calls[2:])  # record 1, then ONE request for the file; no second request, no request for the other files either
+    item = next(i for i in st["zenodo_items"] if i["item"] == f"file {F_Q}")
+    assert [a["error"] is None for a in item["attempts"]] == [False, False] and item["attempts"][0]["error"].startswith("DownloadMismatch")
+
+
+def test_a_stream_longer_than_the_config_says_is_cut_and_is_a_download_mismatch_that_is_retried_once(tmp_path):
+    w = World(tmp_path, zfaults={f"file:{F_Q}": ["long", "long", "long"]})
+    st = _zrun(w, tmp_path, 6)
+    q = st["lists"]["quaia"]
+    assert q["status"] == "missing" and q["error"].startswith("DownloadMismatch") and "more than the" in q["error"] and st["zenodo_retries_used"] == 1
+    assert len([u for u in w.http_calls if F_Q in u]) == 2 and not list((tmp_path / "work").glob("*.fits"))
+
+
+def test_download_cuts_the_stream_at_the_byte_limit_and_at_the_expected_size(tmp_path):
+    class Stream:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def iter_content(self, chunk_size=1):
+            for i in range(0, 100, chunk_size):
+                yield b"x" * min(chunk_size, 100 - i)
+
+        def close(self):
+            pass
+
+    budget = MC.ByteBudget(25)
+    with pytest.raises(MC.ByteLimitReached):
+        MC.download(lambda *a, **k: Stream(), "u", tmp_path / "a", chunk=10, budget=budget)
+    assert budget.used == 30  # the chunk that passed the limit is counted, and the stream is not read any further
+    with pytest.raises(MC.DownloadMismatch, match="more than the 50 bytes"):
+        MC.download(lambda *a, **k: Stream(), "u", tmp_path / "b", chunk=10, expected=50)
+    assert MC.download(lambda *a, **k: Stream(), "u", tmp_path / "c", chunk=10, budget=MC.ByteBudget(100), expected=100)["bytes"] == 100  # exactly the size: fine, exactly the limit: fine
+
+
+def test_the_byte_limit_is_not_retried_and_the_real_files_fit_in_it_once():
+    assert not MC.retryable(MC.ByteLimitReached("x"))
+    cfg = json.loads((V2 / "benchmark" / "lowlat_qso" / "m2_list_columns_v1.json").read_text())
+    total = sum(int(v["size"]) for v in cfg["zenodo"].values())
+    assert MC.ZENODO_BYTE_LIMIT == 1_500_000_000 and 0.9e9 < total < MC.ZENODO_BYTE_LIMIT  # the three files (0.987 GB) fit once; a whole second round of them does not
+
+
+# ---- the retry rule on its own ---------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_retryable_is_true_only_for_failures_that_can_go_away():
+    import http.client
+
+    import requests
+
+    def http_error(code):
+        return requests.exceptions.HTTPError("x", response=_Resp(status=code))
+
+    yes = [MC.DownloadMismatch("m"), http_error(500), http_error(503), http_error(429), ConnectionError(), TimeoutError(), requests.exceptions.ConnectionError(), requests.exceptions.Timeout(),
+           requests.exceptions.ChunkedEncodingError(), http.client.IncompleteRead(b"")]
+    no = [MC.FileChanged("c"), http_error(400), http_error(404), http_error(403), TQ.CapReached("c"), ValueError("not a table"), KeyError("k"), requests.exceptions.HTTPError("no response")]
+    assert all(MC.retryable(e) for e in yes) and not any(MC.retryable(e) for e in no)
+
+
+def test_run_item_tries_twice_at_most_records_every_try_and_cleans_up_after_each_failure():
+    cleaned, items = [], []
+    outcomes = iter([ConnectionError("a"), ConnectionError("b"), "never"])
+
+    def fn():
+        o = next(outcomes)
+        if isinstance(o, Exception):
+            raise o
+        return o
+
+    budget = MC.RetryBudget(8)
+    with pytest.raises(ConnectionError, match="b"):
+        MC.run_item(items, "x", fn, budget, cleanup=lambda: cleaned.append(1))
+    assert len(cleaned) == 2 and [a["attempt"] for a in items[0]["attempts"]] == [1, 2] and budget.left == 2  # two tries, two clean-ups, one retry taken from the budget of three
+    items2 = []
+    assert MC.run_item(items2, "y", lambda: 7, None) == 7 and items2[0]["attempts"] == [{"attempt": 1, "error": None}]
+    items3 = []
+    with pytest.raises(ConnectionError):
+        MC.run_item(items3, "z", lambda: (_ for _ in ()).throw(ConnectionError("c")), None)  # no budget object (the full collection): one try
+    assert len(items3[0]["attempts"]) == 1
+
+
+def test_the_retry_budget_is_the_limit_minus_the_five_items():
+    assert [MC.RetryBudget(n).total for n in (5, 6, 7, 8)] == [0, 1, 2, 3] and MC.ZENODO_ITEMS == 5 and (MC.ZENODO_LIMIT_MIN, MC.ZENODO_LIMIT_MAX) == (5, 8)
+
+
+# ---- the request cap given to a run and the block margin -----------------------------------------------------------------------------------------------------------------------------------
+def test_a_request_cap_given_to_the_run_replaces_the_config_cap_and_is_recorded_beside_the_untouched_config(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, request_cap=7)  # the config says 200
+    assert w.counter.n == 7 and st["cap"] == 7 and st["cap_config"] == 200 and st["request_cap_override"] == 7 and st["config"]["request_cap"] == 200
+    assert st["lists"]["catnorth"]["blocks_ok"] == 5 and st["lists"]["catsouth"]["blocks_ok"] == 2
+
+
+@pytest.mark.parametrize("bad", [0, -1, 251, 1000, True, 12.5, "100"])
+def test_the_request_cap_of_a_run_is_a_whole_number_from_one_to_250(tmp_path, bad):
+    w = World(tmp_path)
+    with pytest.raises(ValueError, match="request-cap"):
+        _run(w, tmp_path, request_cap=bad)
+    assert w.counter.n == 0 and not (tmp_path / "out").exists()
+
+
+def test_a_cap_above_the_config_lets_a_run_go_on_where_the_config_cap_stopped_it_and_the_cache_takes_over(tmp_path):
+    w1 = World(tmp_path / "a")
+    st1 = _run(w1, tmp_path / "a", request_cap=7)  # 7 requests: 5 catnorth blocks and 2 catsouth blocks
+    assert st1["status"] == "incomplete" and w1.counter.n == 7
+    w2 = World(tmp_path / "b")
+    st2 = MC.run(w2.config, tmp_path / "a" / "out", tmp_path / "w2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0,
+                 membership_fn=_no_membership, resume=True, requests_before=7, request_cap=250, block_margin=0)  # the cache key does not contain the cap: the seven finished blocks are taken over
+    assert [c[0] for c in w2.block_calls].count("catnorth") == 0 and [c[0] for c in w2.block_calls].count("catsouth") == 3 and st2["status"] == "ok" and st2["cap"] == 250 and st2["requests_before"] == 7
+
+
+def test_a_block_is_not_started_when_fewer_requests_are_left_than_the_margin(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, request_cap=12, block_margin=6)  # a block starts only while requests_used + 6 < 12, i.e. while at most 5 are used: five catnorth blocks (0-4 used), catsouth block 0 (5 used), then 6 are used: no more
+    assert st["lists"]["catnorth"]["blocks_ok"] == 5 and st["lists"]["catsouth"]["blocks_ok"] == 1 and st["lists"]["catsouth"]["missing_blocks"] == [1, 2, 3, 4] and st["lists"]["catglobe"]["missing_blocks"] == [0, 1, 2, 3, 4]
+    assert len(w.block_calls) == 6  # six blocks were asked, none after that
+    not_started = [r for name in ("catsouth", "catglobe") for r in st["lists"][name]["block_records"] if r["status"] == "missing"]
+    assert len(not_started) == 9 and all(r["requests"] == 0 and r["attempts"][0]["error"].startswith("block not started") and "cap 12" in r["attempts"][0]["error"] for r in not_started)
+    assert [r["requests"] for r in st["lists"]["catnorth"]["block_records"]] == [1] * 5 and st["block_margin"] == 6 and st["cap"] == 12
+
+
+def test_the_margin_keeps_a_block_that_counts_several_requests_inside_the_cap_and_without_it_the_cap_is_passed(tmp_path):
+    cap = 20
+    w0 = World(tmp_path / "no", block_requests=3)  # every block counts three requests (mirror attempts)
+    _run(w0, tmp_path / "no", request_cap=cap, block_margin=0)
+    assert w0.counter.n > cap  # the check before an attempt cannot stop the mirrors inside a block: 18 requests used, the next block starts and counts 3
+    w1 = World(tmp_path / "yes", block_requests=3)
+    st = _run(w1, tmp_path / "yes", request_cap=cap, block_margin=6)
+    assert w1.counter.n <= cap and st["lists"]["catnorth"]["block_records"][0]["requests"] == 3  # the per-block count is recorded: it is what the margin has to cover
+
+
+def test_the_default_margin_is_six_and_the_default_run_uses_it(tmp_path):
+    import inspect
+
+    assert MC.BLOCK_START_MARGIN == 6 and inspect.signature(MC.run).parameters["block_margin"].default == 6 and inspect.signature(MC.collect_vizier_list).parameters["margin"].default == 0  # the helper itself has none: the run passes it
+
+
+# ---- main ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def _main_world(tmp_path, monkeypatch):
     import throttle
 
     monkeypatch.setattr(throttle, "install", lambda: None)
     monkeypatch.setattr(throttle, "_log", lambda host, outcome, started: None)
     real_run = MC.run
-    w = World(tmp_path / "z")
+    w = World(tmp_path / "w")
     seen = {}
 
     def run(cfg, out, work, **kw):
-        seen.update(only=kw.get("only"), resume=kw.get("resume"), requests_before=kw.get("requests_before"))
-        return real_run(cfg, out, work, get=w.get, block_fn=w.block_fn, sample_dirs=w.sample_dirs, expected=EXPECTED, sleep=lambda s: None, membership_fn=_no_membership, **{**kw, "counter": w.counter})
+        seen.update({k: kw.get(k) for k in ("only", "resume", "requests_before", "zenodo_limit", "request_cap")})
+        return real_run(cfg, out, work, get=w.get, block_fn=w.block_fn, sample_dirs=w.sample_dirs, expected=EXPECTED, sleep=lambda s: None, membership_fn=_no_membership, **{**kw, "counter": w.counter, "block_margin": 0})
 
     monkeypatch.setattr(MC, "run", run)
-    code = MC.main(["--config", str(_write_config(tmp_path / "cfg.json", w.config)), "--out", str(tmp_path / "o"), "--work", str(tmp_path / "k"), "--requests-before", "201", "--only", "zenodo", "--wait", "0"])
-    assert code == 0 and seen == {"only": "zenodo", "resume": False, "requests_before": 201} and w.block_calls == []
+    return w, seen
+
+
+def test_main_passes_only_zenodo_and_its_limit_to_the_run_and_records_them_in_run_info(tmp_path, monkeypatch):
+    w, seen = _main_world(tmp_path, monkeypatch)
+    code = MC.main(["--config", str(_write_config(tmp_path / "cfg.json", w.config)), "--out", str(tmp_path / "o"), "--work", str(tmp_path / "k"), "--requests-before", "201", "--only", "zenodo", "--zenodo-limit", "7", "--wait", "0"])
+    assert code == 0 and seen == {"only": "zenodo", "resume": False, "requests_before": 201, "zenodo_limit": 7, "request_cap": None} and w.block_calls == []
     info = json.loads((tmp_path / "o" / "run_info.json").read_text())
-    assert info["status"] == "ok" and info["extra"]["only"] == "zenodo" and info["extra"]["zenodo_requests"] == 5 and info["extra"]["zenodo_cap"] == 5
+    ex = info["extra"]
+    assert info["status"] == "ok" and ex["only"] == "zenodo" and ex["zenodo_requests"] == 5 and ex["zenodo_limit"] == 7 and ex["zenodo_retries_used"] == 0 and ex["zenodo_retry_budget"] == 2 and ex["requests_cumulative"] == 206
+    assert ex["zenodo_bytes_received"] == sum(len(w.files[f][1]) for f in (F_Q, F_G, F_S)) and ex["zenodo_byte_limit"] == 1_500_000_000
     assert not (tmp_path / "o" / "vizier_rows").exists()
+
+
+def test_main_passes_the_request_cap_and_records_it_beside_the_config_cap(tmp_path, monkeypatch):
+    w, seen = _main_world(tmp_path, monkeypatch)
+    code = MC.main(["--config", str(_write_config(tmp_path / "cfg.json", w.config)), "--out", str(tmp_path / "o"), "--work", str(tmp_path / "k"), "--requests-before", "0", "--request-cap", "9", "--wait", "0"])
+    assert code == 1 and seen["request_cap"] == 9 and seen["zenodo_limit"] is None  # the cap of 9 is too small for the whole collection: incomplete
+    ex = json.loads((tmp_path / "o" / "run_info.json").read_text())["extra"]
+    assert ex["cap"] == 9 and ex["cap_config"] == 200 and ex["request_cap_override"] == 9 and "zenodo_limit" not in ex
+    assert json.loads((tmp_path / "o" / "collect_info.json").read_text())["config"]["request_cap"] == 200
+
+
+@pytest.mark.parametrize("argv", [
+    ["--only", "zenodo"],  # no limit
+    ["--only", "zenodo", "--zenodo-limit", "4"], ["--only", "zenodo", "--zenodo-limit", "9"],
+    ["--zenodo-limit", "5"],  # a limit without --only zenodo
+    ["--only", "zenodo", "--zenodo-limit", "5", "--request-cap", "100"],
+    ["--request-cap", "0"], ["--request-cap", "251"],
+    ["--only", "zenodo", "--zenodo-limit", "5", "--resume"],
+])
+def test_main_refuses_a_wrong_combination_of_limits_before_it_reads_or_asks_anything(tmp_path, argv):
+    with pytest.raises(SystemExit):
+        MC.main(["--config", str(tmp_path / "no_such.json"), "--out", str(tmp_path / "o"), *argv])  # a config that does not exist: the refusal comes first
+    assert not (tmp_path / "o").exists()
