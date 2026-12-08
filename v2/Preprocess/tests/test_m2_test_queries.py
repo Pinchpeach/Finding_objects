@@ -454,3 +454,177 @@ def test_main_exit_codes_and_run_info(tmp_path, monkeypatch):
     assert code == 2 and json.loads((out / "run_info.json").read_text())["status"] == "stop"
     code, out = run(FakeArchive(fail=("zenodo",)))
     assert code == 1 and json.loads((out / "run_info.json").read_text())["status"] == "failed"
+
+
+# ---- the TAP-free route (--via cone; a new version, 2026-12-08) -----------------------------------------------------------------------------------------------------------------------
+class NoTap(FakeArchive):
+    """The Zenodo half answers as usual; any request to the TAP host is a test failure (the cone route must never touch it)."""
+
+    def __call__(self, url, **kw):
+        assert "tapvizier" not in url and url != TQ.TAP_URL, f"the cone route asked TAP: {url}"
+        return super().__call__(url, **kw)
+
+
+def _meta(name, unit="", description=""):
+    return {"name": name, "dtype": "float64", "unit": unit, "description": description}
+
+
+CONE_COLUMNS = [_meta("Source", "", "Gaia DR3 source identifier"), _meta("RA_ICRS", "deg", "Right ascension (ICRS)"), _meta("DE_ICRS", "deg", "Declination (ICRS)"), _meta("_q", "", "query index")]
+
+
+def _cone_route(tables=None, rows=12, has_q=True):
+    """A fake ``cone`` for the cone route: the answered tables of a target (the catalogue J/ApJS/271/54 answers its table1)."""
+    tables = tables if tables is not None else {"J/ApJS/271/54": {"J/ApJS/271/54/table1": CONE_COLUMNS}, "J/ApJS/279/54/table3": {"J/ApJS/279/54/table3": CONE_COLUMNS}, "J/ApJS/279/54/table4": {"J/ApJS/279/54/table4": CONE_COLUMNS}}
+
+    def cone(target, **kw):
+        answered = tables.get(target, {})
+        return {"table": target, "answered_tables": len(answered), "rows": rows if answered else 0, "columns": CONE_COLUMNS if answered else None, "has_q": has_q if answered else None, "tables": answered}
+
+    return cone
+
+
+def _qso_fake():
+    return {"catalogue": "I/355/gaiadr3", "column": "QSO", "route": "cone", "rows": [{"table_name": "I/355/gaiadr3", "column_name": "QSO", "datatype": "int16", "unit": "", "ucd": "", "description": "Source in the QSO candidates table"}]}
+
+
+def _collect_cone(archive=None, cone=None, qso=_qso_fake, **kw):
+    archive = archive or NoTap()
+    counter = TQ.RequestCounter()
+    return TQ.collect(get=archive, counter=counter, cone=cone or _cone_route(), via="cone", qso=qso, **kw), counter, archive
+
+
+def test_the_cone_route_never_asks_tap_and_says_what_it_could_not_check():
+    st, _, archive = _collect_cone()
+    assert not any("tapvizier" in str(c) for c in archive.calls)
+    assert st["via"] == "cone" and st["vizier"]["route"] == "cone" and st["errors"] == {}
+    assert st["vizier"]["counts"] == {} and sorted(st["vizier"]["columns"]) == ["J/ApJS/271/54/table1", "J/ApJS/279/54/table3", "J/ApJS/279/54/table4"]
+    assert st["stop"] is False and st["status"] == "unverified"  # nothing stopped, but the row counts were not got
+    assert len(st["unverified"]) == 3 and all("not obtainable without TAP" in u for u in st["unverified"])
+    assert sorted(u.split(":")[0] for u in st["unverified"]) == ["catglobe", "catnorth", "catsouth"]
+    assert any("catnorth" in u and "(paper 1545514)" in u for u in st["unverified"]) and any("catsouth" in u and "recorded only" in u for u in st["unverified"])
+    assert st["vizier"]["qso_flag"]["rows"][0]["description"] == "Source in the QSO candidates table"
+    c = st["vizier"]["columns"]["J/ApJS/271/54/table1"][1]
+    assert c["column_name"] == "RA_ICRS" and c["unit"] == "deg" and c["description"] == "Right ascension (ICRS)"
+
+
+def test_the_tap_route_is_unchanged_and_has_nothing_unverified():
+    st, _ = _collect(FakeArchive())
+    assert st["via"] == "tap" and st["vizier"]["route"] == "tap" and st["unverified"] == [] and st["status"] == "ok"
+
+
+def test_the_cone_route_has_the_same_zenodo_checks_and_stops_on_them():
+    st, _, _ = _collect_cone(NoTap(quaia205=QUAIA205 * 2))
+    assert st["status"] == "stop" and any("quaia_G20.5: rows within 1 %" in r for r in st["stop_reasons"])
+
+
+def test_a_table_that_no_test_cone_answered_cannot_be_shown_to_exist_and_stops():
+    only_north = {"J/ApJS/271/54": {"J/ApJS/271/54/table1": CONE_COLUMNS}, "J/ApJS/279/54/table4": {"J/ApJS/279/54/table4": CONE_COLUMNS}}
+    st, _, _ = _collect_cone(cone=_cone_route(tables=only_north))
+    assert st["status"] == "stop" and any(r.startswith("catsouth: table in VizieR") and "not verified" in r for r in st["stop_reasons"])
+
+
+def test_the_cone_route_checks_the_columns_of_every_answered_table_of_a_target():
+    two = {"J/ApJS/271/54": {"J/ApJS/271/54/table1": CONE_COLUMNS, "J/ApJS/271/54/table2": [_meta("RA_ICRS"), _meta("DE_ICRS")]},  # table2 has no Gaia id column
+           "J/ApJS/279/54/table3": {"J/ApJS/279/54/table3": CONE_COLUMNS}, "J/ApJS/279/54/table4": {"J/ApJS/279/54/table4": CONE_COLUMNS}}
+    st, _, _ = _collect_cone(cone=_cone_route(tables=two))
+    assert st["status"] == "stop" and any("Gaia source_id column (J/ApJS/271/54/table2)" in r for r in st["stop_reasons"])
+    assert not any("(J/ApJS/271/54/table1)" in r for r in st["stop_reasons"])
+
+
+def test_the_cone_route_still_stops_on_a_missing_tag_and_a_failed_step_is_not_replaced():
+    st, _, _ = _collect_cone(cone=_cone_route(has_q=False))
+    assert st["status"] == "stop" and any("cone test" in r for r in st["stop_reasons"])
+
+    def boom(target, **kw):
+        raise ConnectionError("mirror down")
+
+    st, _, _ = _collect_cone(cone=boom)
+    assert st["status"] == "failed" and set(st["errors"]) == {f"vizier cone {t}" for t, _ in TQ.VIZIER_LISTS.values()}  # nothing replaces a failed cone
+    st, _, _ = _collect_cone(qso=lambda: (_ for _ in ()).throw(ConnectionError("no")))
+    assert st["status"] == "failed" and "vizier QSO flag description" in st["errors"]
+
+
+def test_the_cone_route_counts_against_the_cap_before_each_request():
+    st, _, _ = _collect_cone(cone=_cone_route(), cap=0)
+    assert st["status"] == "failed" and all("CapReached" in e for e in st["errors"].values())  # the cap of 0 stops every step, Zenodo and cones alike
+    assert {f"vizier cone {t}" for t, _ in TQ.VIZIER_LISTS.values()} | {"vizier QSO flag description"} <= set(st["errors"])  # the cone and QSO steps are among the refused ones
+
+
+def test_the_cone_route_output_names_its_route_and_keeps_units_and_descriptions(tmp_path, capsys):
+    st, _, _ = _collect_cone()
+    TQ.write_outputs(tmp_path, st)
+    out = capsys.readouterr().out
+    assert "UNVERIFIED (cone route)" in out and "route cone" in out and "status unverified" in out
+    cols = pd.read_csv(tmp_path / "columns.csv", keep_default_na=False)
+    v = cols[cols["source"] == "vizier_cone_route"]
+    assert set(v["list_or_table"]) == {"J/ApJS/271/54/table1", "J/ApJS/279/54/table3", "J/ApJS/279/54/table4"} and "vizier_cone_answer" not in set(cols["source"]) and "vizier" not in set(cols["source"])
+    assert v[(v["list_or_table"] == "J/ApJS/279/54/table3") & (v["column"] == "DE_ICRS")]["description"].iloc[0] == "Declination (ICRS)"
+    assert json.loads((tmp_path / "test_queries.json").read_text())["via"] == "cone"
+    assert pd.read_csv(tmp_path / "row_counts.csv").set_index("list_or_table").index.tolist() == ["quaia_G20.5", "quaia_G20.0", "shu_c75"]  # no VizieR count exists
+
+
+def test_via_must_be_a_known_route():
+    with pytest.raises(ValueError, match="via must be"):
+        TQ.collect(get=FakeArchive(), counter=TQ.RequestCounter(), cone=_cone, via="mirror")
+
+
+def test_cone_test_records_units_and_descriptions_of_every_answered_table_and_no_value():
+    from astropy.table import Column, Table
+    from astroquery.utils import TableList
+
+    class FakeVizier:
+        def query_region(self, coords, radius, catalog):
+            a = Table({"Source": Column(np.array([4_000_000_000_000_000_001], dtype="i8"), description="Gaia source id"), "_q": [1], "RA_ICRS": Column([150.123456], unit="deg", description="Right ascension")})
+            b = Table({"DE_ICRS": Column([-45.5], unit="deg", description="Declination"), "_q": [1]})
+            return TableList({"J/X/1/table1": a, "J/X/1/table2": b})
+
+    c = TQ.cone_test("J/X/1", vizier=FakeVizier())
+    assert set(c["tables"]) == {"J/X/1/table1", "J/X/1/table2"}
+    ra = next(x for x in c["tables"]["J/X/1/table1"] if x["name"] == "RA_ICRS")
+    assert ra == {"name": "RA_ICRS", "dtype": "float64", "unit": "deg", "description": "Right ascension"}
+    assert next(x for x in c["tables"]["J/X/1/table1"] if x["name"] == "Source")["description"] == "Gaia source id"
+    text = json.dumps(c)
+    assert "4000000000000000001" not in text and "150.123456" not in text and "-45.5" not in text
+
+
+def test_qso_flag_cone_keeps_the_description_and_drops_the_values():
+    from astropy.table import Column, Table
+    from astroquery.utils import TableList
+
+    class FakeVizier:
+        def query_region(self, coords, radius, catalog):
+            assert catalog == "I/355/gaiadr3" and radius.to("deg").value == pytest.approx(TQ.CONE_RADIUS_DEG)
+            assert (coords.ra.deg, coords.dec.deg) == pytest.approx(TQ.CONE_POSITIONS[0]) and TQ.CONE_POSITIONS[0] == (180.0, 30.0)  # the fixed northern position: high latitude, rows for sure
+            return TableList({"I/355/gaiadr3": Table({"QSO": Column(np.array([1, 0, 0], dtype="i2"), description="Flag indicating the availability of additional information in the QSO candidates table")})})
+
+    q = TQ.qso_flag_cone(vizier=FakeVizier())
+    assert q["route"] == "cone" and q["rows"] == [{"table_name": "I/355/gaiadr3", "column_name": "QSO", "datatype": "int16", "unit": "", "ucd": "", "description": "Flag indicating the availability of additional information in the QSO candidates table"}]
+
+    class Without:
+        def query_region(self, *a, **k):
+            return TableList({"I/355/gaiadr3": Table({"other": [1]})})
+
+    assert TQ.qso_flag_cone(vizier=Without())["rows"] == []  # no QSO column in the answer: reported as empty, not invented
+
+
+def test_main_via_cone_exit_code_3_and_run_info(tmp_path, monkeypatch):
+    import throttle
+
+    monkeypatch.setattr(throttle, "install", lambda: None)
+    monkeypatch.setattr(throttle, "_log", lambda host, outcome, started: None)
+    real = TQ.collect
+    seen = {}
+
+    def fake(**kw):
+        seen.update(via=kw.get("via"))
+        return real(get=NoTap(), cone=_cone_route(), qso=_qso_fake, **kw)
+
+    monkeypatch.setattr(TQ, "collect", fake)
+    assert TQ.main(["--out", str(tmp_path / "o"), "--via", "cone"]) == 3 and seen["via"] == "cone"
+    info = json.loads((tmp_path / "o" / "run_info.json").read_text())
+    assert info["status"] == "unverified" and info["extra"]["via"] == "cone" and len(info["extra"]["unverified"]) == 3
+    with pytest.raises(SystemExit):
+        TQ.main(["--out", str(tmp_path / "o2"), "--via", "mirror"])
+    # the default route is TAP
+    monkeypatch.setattr(TQ, "collect", lambda **kw: real(get=FakeArchive(), cone=_cone, **kw))
+    assert TQ.main(["--out", str(tmp_path / "o3")]) == 0 and json.loads((tmp_path / "o3" / "run_info.json").read_text())["extra"]["via"] == "tap"

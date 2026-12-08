@@ -2,7 +2,7 @@
 """M2 test queries (PREREG_M2_SCORING_2026-12-07.md section 10 step 3; PLAN_M2_PUBLISHED_QSO_LISTS_2026-12-06.md sections 7 and 10): column names, row counts and file sizes of the
 published quasar lists, BEFORE the main collection.  No object value is kept or printed.
 
-    python m2_test_queries.py --out DIR [--request-cap 200] [--header-bytes 262144]
+    python m2_test_queries.py --out DIR [--request-cap 200] [--header-bytes 262144] [--via tap|cone]
 
 What it asks (about 20 requests, counted through ``Get_data/throttle._log``; the cap of 200 of the approved scope includes them):
 
@@ -18,9 +18,16 @@ What it asks (about 20 requests, counted through ``Get_data/throttle._log``; the
 What it decides (PLAN section 10; the stop conditions are the pre-registered ones, nothing is adapted): ``stop`` is true when a row count is more than 1 % from the paper value
 (CatNorth 1,545,514; CatGlobe 1,889,813; Quaia 1,295,502 and 755,850; Shu 2,734,464; CatSouth is only recorded), when a file or table is missing, when a list that is read by identifier
 shows no candidate for the Gaia ``source_id`` column, when no right-ascension / declination candidate exists, when a header was not fully read, or when the three files together are
-larger than 1.5 GB.  The tool still writes everything it got and exits with 2 on a stop condition and 1 when a step failed (nothing is substituted for a failed step).  Column
+larger than 1.5 GB.  The tool still writes everything it got and exits with 2 on a stop condition, 1 when a step failed (nothing is substituted for a failed step) and 3 when nothing stopped
+but something could not be checked (``unverified``, the cone route only).  Column
 candidates are found by NAME PATTERNS only to decide the stop; the names the collection uses are the ones written into ADDENDUM 1 after a person has read ``columns.csv``.  An epoch
 column is reported when one exists; a list without one is judged by hand against the paper (Gaia DR3 positions are at epoch 2016.0).
+
+``--via cone`` (new version, 2026-12-08; run only by a separate decision, never as an automatic replacement of a failed TAP step, PREREG section 10): the VizieR part without TAP.  Tables, columns, units and
+descriptions are read from the FIELDs of the answers of the same multi-position cones the main collection sends (astroquery asks ``-out.meta=huD``), the ``QSO`` description from a small cone on
+``I/355/gaiadr3`` (its few rows are dropped unread).  The row counts of the VizieR tables cannot be got this way -- no TAP-free way is documented in anything read for this version (the CDS
+documentation pages were unreachable on 2026-12-08) -- so the 1 % rule is NOT applied to them and ``unverified`` says so; a table whose cones returned no row cannot be shown to exist and is a stop.
+The result carries ``via`` and the columns of this route are labelled ``vizier_cone_route`` in ``columns.csv``.
 
 Output (``DIR``): ``test_queries.json`` (everything), ``columns.csv`` (list, table or file, column, format or datatype, unit, ucd, description), ``row_counts.csv``,
 ``file_sizes.csv``, ``run_info.json``.  The three small tables are also printed between ``=== <file> ===`` markers so that a job log carries them.
@@ -269,7 +276,30 @@ def cone_test(table: str, positions=CONE_POSITIONS, radius_deg=CONE_RADIUS_DEG, 
     if not len(res):
         return {"table": table, "answered_tables": 0, "rows": 0, "columns": None, "has_q": None}
     t = res[0]
-    return {"table": table, "answered_tables": len(res), "rows": int(len(t)), "columns": [{"name": c, "dtype": str(t[c].dtype)} for c in t.colnames], "has_q": "_q" in t.colnames}
+    return {"table": table, "answered_tables": len(res), "rows": int(len(t)), "columns": [{"name": c, "dtype": str(t[c].dtype)} for c in t.colnames], "has_q": "_q" in t.colnames,
+            "tables": {name: [_column_meta(tb[c]) for c in tb.colnames] for name, tb in zip(res.keys(), res.values())}}  # TableList: keys() and values(), no items()
+
+
+def _column_meta(col) -> dict:
+    """Name, dtype, unit and description of a column of an answer (the FIELD of the VOTable: astroquery asks for ``-out.meta=huD``); never a value."""
+    return {"name": col.name, "dtype": str(col.dtype), "unit": str(col.unit or ""), "description": str(getattr(col, "description", "") or "")}
+
+
+def qso_flag_cone(vizier=None, position=CONE_POSITIONS[0], radius_deg=CONE_RADIUS_DEG) -> dict:
+    """The description of the Gaia DR3 ``QSO`` column from the FIELD of a small data answer (the cone route has no TAP_SCHEMA).  The few rows that come back are dropped unread."""
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+
+    cat, col = QSO_FLAG_CATALOGUE
+    if vizier is None:
+        from astroquery.vizier import Vizier
+
+        vizier = Vizier(columns=[col], row_limit=5)
+        vizier.TIMEOUT = 300
+    res = vizier.query_region(SkyCoord(position[0] * u.deg, position[1] * u.deg), radius=radius_deg * u.deg, catalog=cat)
+    found = [(name, tb[col]) for name, tb in zip(res.keys(), res.values()) if col in tb.colnames]
+    rows = [{"table_name": name, "column_name": col, "datatype": str(c.dtype), "unit": str(c.unit or ""), "ucd": "", "description": str(getattr(c, "description", "") or "")} for name, c in found]
+    return {"catalogue": cat, "column": col, "rows": rows, "route": "cone"}
 
 
 # --- the decision (pure) ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -316,22 +346,28 @@ def evaluate(state: dict) -> tuple[list[dict], list[str]]:
 
     v = state.get("vizier", {})
     counts, cols = v.get("counts", {}), v.get("columns", {})
+    cone_route = v.get("route") == "cone"  # the TAP-free route: tables are known from the answers of the test cones, there is no row count
     for lname, (target, paper) in VIZIER_LISTS.items():
-        tables = [t for t in counts if t == target or t.startswith(target + "/")]
+        tables = [t for t in (cols if cone_route else counts) if t == target or t.startswith(target + "/")]
         if not tables:
-            add(f"{lname}: table in VizieR", False, f"no table named {target}")
+            add(f"{lname}: table in VizieR", False, f"no table named {target}" + (" among the answers of the test cones (not verified)" if cone_route else ""))
             continue
-        if paper is None:
+        if cone_route:
+            add(f"{lname}: table answered in the test cones (row count not obtainable without TAP)", True, tables)
+            judged = tables  # no count to choose by: every table of the target is judged
+        elif paper is None:
             add(f"{lname}: table in VizieR (row count recorded only)", True, {t: counts[t] for t in tables})
-            best = tables[0]
+            judged = [tables[0]]
         else:
             best = min(tables, key=lambda t: abs(rel_diff(counts[t], paper)))
             d = rel_diff(counts[best], paper)
             add(f"{lname}: rows within 1 % of the paper value", abs(d) <= ROW_TOLERANCE, f"{best}: {counts[best]} rows, paper {paper}, difference {d:+.4%}; all tables {{{', '.join(f'{t}: {counts[t]}' for t in tables)}}}")
-        names = [c["column_name"] for c in cols.get(best, [])]
-        add(f"{lname}: position columns ({best})", bool(candidates(names, RA_PATTERN)) and bool(candidates(names, DEC_PATTERN)), f"RA {candidates(names, RA_PATTERN)}, Dec {candidates(names, DEC_PATTERN)}")
-        add(f"{lname}: Gaia source_id column ({best})", bool(candidates(names, ID_PATTERN)), f"candidates {candidates(names, ID_PATTERN)}")
-        add(f"{lname}: epoch column (reported; none = judged by hand against the paper)", True, f"candidates {candidates(names, EPOCH_PATTERN)}")
+            judged = [best]
+        for best in judged:
+            names = [c["column_name"] for c in cols.get(best, [])]
+            add(f"{lname}: position columns ({best})", bool(candidates(names, RA_PATTERN)) and bool(candidates(names, DEC_PATTERN)), f"RA {candidates(names, RA_PATTERN)}, Dec {candidates(names, DEC_PATTERN)}")
+            add(f"{lname}: Gaia source_id column ({best})", bool(candidates(names, ID_PATTERN)), f"candidates {candidates(names, ID_PATTERN)}")
+            add(f"{lname}: epoch column (reported; none = judged by hand against the paper)", True, f"candidates {candidates(names, EPOCH_PATTERN)}")
     for t, c in v.get("cone", {}).items():
         if c.get("rows"):  # an answer with rows must carry the tag the collection reads rows by
             add(f"cone test {t}: multi-target tag _q returned", c.get("has_q") is True, f"rows {c['rows']}, _q {c.get('has_q')}")
@@ -342,10 +378,27 @@ def evaluate(state: dict) -> tuple[list[dict], list[str]]:
     return checks, [c["name"] + ": " + str(c["detail"]) for c in checks if not c["ok"]]
 
 
+def unverified_of(state: dict) -> list[str]:
+    """What a route could not check.  The TAP route checks everything; the cone route has no row count of the VizieR tables (the 1 % rule of PLAN section 10 cannot be applied)."""
+    if state.get("vizier", {}).get("route") != "cone":
+        return []
+    return [f"{lname}: row count of the table (paper {paper if paper is not None else 'none: recorded only'}) is not obtainable without TAP" for lname, (_, paper) in VIZIER_LISTS.items()]
+
+
 # --- the run --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def collect(get=http_get, cone=cone_test, counter: RequestCounter | None = None, cap: int = REQUEST_CAP, header_bytes: int = HEADER_BYTES, sleep=time.sleep) -> dict:
-    """All test queries; a failed step is recorded under ``errors`` and nothing replaces it."""
-    state: dict = {"started_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "request_cap": cap, "zenodo": {"records": {}, "files": {}}, "vizier": {"counts": {}, "columns": {}, "cone": {}}, "errors": {}}
+VIA_ROUTES = ("tap", "cone")
+
+
+def collect(get=http_get, cone=cone_test, counter: RequestCounter | None = None, cap: int = REQUEST_CAP, header_bytes: int = HEADER_BYTES, sleep=time.sleep, via: str = "tap", qso=qso_flag_cone) -> dict:
+    """All test queries; a failed step is recorded under ``errors`` and nothing replaces it.
+
+    ``via`` is the route of the VizieR part and is recorded in the result.  "tap" (the pre-registered one): TAP_SCHEMA, COUNT(*), one cone per table, the QSO column description.  "cone" (a new version, a
+    separate decision; it is never taken by itself when TAP fails): no TAP at all -- the columns, units and descriptions come from the FIELDs of the answers of the same multi-position cones the main collection
+    sends, the QSO description from a small cone on I/355, and the row counts are NOT obtained (reported as unverified)."""
+    if via not in VIA_ROUTES:
+        raise ValueError(f"via must be one of {VIA_ROUTES}, got {via!r}")
+    state: dict = {"started_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "request_cap": cap, "via": via, "zenodo": {"records": {}, "files": {}},
+                   "vizier": {"route": via, "counts": {}, "columns": {}, "cone": {}}, "errors": {}}
 
     def step(name, fn):
         try:
@@ -372,6 +425,25 @@ def collect(get=http_get, cone=cone_test, counter: RequestCounter | None = None,
             state["zenodo"]["files"][name] = zenodo_file_info(get, rec, fname, header_bytes)
 
         step(f"zenodo file {fname}", _file)
+
+    if via == "cone":
+        for lname, (target, _) in VIZIER_LISTS.items():
+            def _cone_list(target=target):
+                check_cap(counter, cap)
+                c = cone(target)
+                state["vizier"]["cone"][target] = c
+                for tname, cs in (c.get("tables") or {}).items():
+                    state["vizier"]["columns"][tname] = [{"table_name": tname, "column_name": x["name"], "datatype": x["dtype"], "unit": x.get("unit", ""), "ucd": "", "description": x.get("description", "")} for x in cs]
+
+            step(f"vizier cone {target}", _cone_list)
+        state["vizier"]["tables"] = sorted(state["vizier"]["columns"])
+
+        def _qso_cone():
+            check_cap(counter, cap)
+            state["vizier"]["qso_flag"] = qso()
+
+        step("vizier QSO flag description", _qso_cone)
+        return _finish(state, counter)
 
     tables_df = columns_df = None
 
@@ -408,10 +480,15 @@ def collect(get=http_get, cone=cone_test, counter: RequestCounter | None = None,
         state["vizier"]["qso_flag"] = tap_qso_flag(get)
 
     step("vizier QSO flag description", _qso)
+    return _finish(state, counter)
+
+
+def _finish(state: dict, counter) -> dict:
     state["requests"] = counter.n if counter is not None else None
     state["checks"], state["stop_reasons"] = evaluate(state)
     state["stop"] = bool(state["stop_reasons"])
-    state["status"] = "failed" if state["errors"] else ("stop" if state["stop"] else "ok")
+    state["unverified"] = unverified_of(state)
+    state["status"] = "failed" if state["errors"] else "stop" if state["stop"] else "unverified" if state["unverified"] else "ok"
     state["finished_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return state
 
@@ -421,10 +498,11 @@ def tables_of(state: dict) -> dict[str, pd.DataFrame]:
     for lname, info in state["zenodo"].get("files", {}).items():
         for c in (info.get("summary") or {}).get("columns", []):
             col_rows.append({"source": "zenodo", "list_or_table": lname, "column": c["name"], "format": c["form"], "unit": c["unit"], "ucd": "", "description": ""})
+    cone_route = state["vizier"].get("route") == "cone"
     for t, cs in state["vizier"].get("columns", {}).items():
         for c in cs:
-            col_rows.append({"source": "vizier", "list_or_table": t, "column": c["column_name"], "format": c.get("datatype", ""), "unit": c.get("unit", ""), "ucd": c.get("ucd", ""), "description": c.get("description", "")})
-    for t, c in state["vizier"].get("cone", {}).items():
+            col_rows.append({"source": "vizier_cone_route" if cone_route else "vizier", "list_or_table": t, "column": c["column_name"], "format": c.get("datatype", ""), "unit": c.get("unit", ""), "ucd": c.get("ucd", ""), "description": c.get("description", "")})
+    for t, c in ({} if cone_route else state["vizier"].get("cone", {})).items():  # in the cone route the answers ARE the column source (rows above)
         for cc in c.get("columns") or []:
             col_rows.append({"source": "vizier_cone_answer", "list_or_table": t, "column": cc["name"], "format": cc["dtype"], "unit": "", "ucd": "", "description": ""})
     count_rows = [{"list_or_table": t, "rows": n, "paper_rows": next((p for (tg, p) in VIZIER_LISTS.values() if t == tg or t.startswith(tg + "/")), None)} for t, n in state["vizier"].get("counts", {}).items()]
@@ -443,7 +521,10 @@ def write_outputs(out: Path, state: dict) -> None:
     print("=== checks ===")
     for c in state["checks"]:
         print(f"{'OK  ' if c['ok'] else 'STOP'} {c['name']}: {c['detail']}")
-    print(f"=== end ===\nrequests {state['requests']} (cap {state['request_cap']}), status {state['status']}", flush=True)
+    print("=== end ===")
+    for u in state.get("unverified", []):
+        print(f"UNVERIFIED ({state['via']} route) {u}")
+    print(f"route {state['via']}, requests {state['requests']} (cap {state['request_cap']}), status {state['status']}", flush=True)
 
 
 def main(argv=None) -> int:
@@ -451,6 +532,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--request-cap", type=int, default=REQUEST_CAP)
     ap.add_argument("--header-bytes", type=int, default=HEADER_BYTES)
+    ap.add_argument("--via", choices=VIA_ROUTES, default="tap", help="route of the VizieR part: tap (pre-registered) or cone (no TAP, no row counts; a new version that needs its own decision)")
     a = ap.parse_args(argv)
     import run_info as RI
 
@@ -459,11 +541,11 @@ def main(argv=None) -> int:
 
     throttle.install()  # 3-5 s before every archive request, mirror failover for VizieR
     counter = RequestCounter().install()
-    state = collect(counter=counter, cap=a.request_cap, header_bytes=a.header_bytes)
+    state = collect(counter=counter, cap=a.request_cap, header_bytes=a.header_bytes, via=a.via)
     write_outputs(a.out, state)
     RI.write(a.out, inputs=[], t0=t0, note="M2 test queries: column names, row counts and file sizes of the published quasar lists (PREREG_M2_SCORING section 10 step 3); no list value kept",
-             status="ok" if state["status"] == "ok" else state["status"], extra={"request_cap": a.request_cap, "requests": state["requests"], "stop_reasons": state["stop_reasons"]})
-    return 0 if state["status"] == "ok" else 1 if state["errors"] else 2
+             status=state["status"], extra={"request_cap": a.request_cap, "requests": state["requests"], "stop_reasons": state["stop_reasons"], "via": a.via, "unverified": state["unverified"]})
+    return {"ok": 0, "failed": 1, "stop": 2, "unverified": 3}[state["status"]]
 
 
 if __name__ == "__main__":
