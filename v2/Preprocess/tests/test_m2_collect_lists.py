@@ -84,15 +84,16 @@ CONFIG = {
     "batch_positions": 3,
     "request_cap": 200,
     "vizier": {
-        "catnorth": {"table": "T/north", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
-        "catsouth": {"table": "T/south", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
-        "catglobe": {"table": "T/globe", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
+        "catnorth": {"table": "T/north", "id": "Gaia", "ra": "RA_ICRS", "dec": "DE_ICRS"},  # the id names of the real tables: CatNorth "Gaia", CatSouth and CatGlobe "GaiaDR3"
+        "catsouth": {"table": "T/south", "id": "GaiaDR3", "ra": "RA_ICRS", "dec": "DE_ICRS"},
+        "catglobe": {"table": "T/globe", "id": "GaiaDR3", "ra": "RA_ICRS", "dec": "DE_ICRS", "north_link_col": "North"},
     },
 }
 # author definition of CatNorth: p > 0.95 (strict) and f >= -4 (inclusive).  Row GID+0 passes; GID+1 sits on the f boundary and passes; GID+2 sits on the p boundary and fails; GID+100 has no f and fails.
 PQ = {GID + 2: 0.95, GID + 100: 0.97}
 LF = {GID + 1: -4.0, GID + 100: np.nan}
-CUT = {"p_col": "pq", "p_min": 0.95, "f_col": "lf", "f_min": -4.0}
+CUT = {"p_col": "pQSO", "p_op": ">", "p_min": 0.95, "f_col": "logfpm0", "f_op": ">=", "f_min": -4.0}
+ID_COL = {"catnorth": "Gaia", "catsouth": "GaiaDR3", "catglobe": "GaiaDR3"}
 TABLE_TO_LIST = {"T/north": "catnorth", "T/north2": "catnorth", "T/south": "catsouth", "T/globe": "catglobe"}
 
 
@@ -113,7 +114,8 @@ def _fits_bytes(rows, id_name="source_id", int_id=True):
 class World:
     """The fake services and the request counter they feed (what ``throttle._log`` does for a real request)."""
 
-    def __init__(self, tmp: Path, *, fail_blocks=None, bad_md5=(), wrong_size=(), float_id=(), shu_no_id=True, zenodo_down=False, dup_row=False, truncated=()):
+    def __init__(self, tmp: Path, *, fail_blocks=None, bad_md5=(), wrong_size=(), float_id=(), shu_no_id=True, zenodo_down=False, dup_row=False, truncated=(), answer_edit=None):
+        self.answer_edit = answer_edit  # a function (list name, answer frame) -> frame: a service that answers with something unexpected
         self.dup_row = dup_row  # every VizieR answer also holds the rows 5 and GID+900 (a row inside the cones of several blocks)
         self.counter = TQ.RequestCounter()
         self.block_calls, self.http_calls = [], []
@@ -145,11 +147,20 @@ class World:
         out = []
         for rid, lra, ldec in _catalog_rows(name):
             if (_separation(np.asarray(ra), np.asarray(dec), lra, ldec) <= radius).any():
-                out.append({"Source": rid, "Alt": rid, "RA_ICRS": lra, "DE_ICRS": ldec, "pQSO": 0.99 if rid != GID + 2 else np.nan,  # one empty value: it must read back the same from the cache
-                            "pq": PQ.get(rid, 0.99), "lf": LF.get(rid, -3.0)})  # the two columns of the author definition (the config of the cut tests names them)
+                out.append(self._row(name, rid, lra, ldec, gmag=20.5 if rid != GID + 2 else np.nan,  # one empty value: it must read back the same from the cache
+                                     pqso=PQ.get(rid, 0.99), logf=LF.get(rid, -3.0)))  # the two columns of the author definition (the cut tests name them)
         if self.dup_row:
-            out += [{"Source": GID + 900, "Alt": GID + 900, "RA_ICRS": 200.0, "DE_ICRS": 50.0, "pQSO": 0.5, "pq": 0.99, "lf": -3.0}, {"Source": 5, "Alt": 5, "RA_ICRS": 201.0, "DE_ICRS": 51.0, "pQSO": 0.5, "pq": 0.99, "lf": -3.0}]
+            out += [self._row(name, GID + 900, 200.0, 50.0, gmag=20.0, pqso=0.5, logf=-3.0), self._row(name, 5, 201.0, 51.0, gmag=20.0, pqso=0.5, logf=-3.0)]
+        if self.answer_edit is not None:
+            return self.answer_edit(name, pd.DataFrame(out))
         return pd.DataFrame(out)
+
+    @staticmethod
+    def _row(name, rid, lra, ldec, gmag, pqso, logf):
+        row = {ID_COL[name]: rid, "Alt": rid, "RA_ICRS": lra, "DE_ICRS": ldec, "Gmag": gmag, "pQSO": pqso, "logfpm0": logf}
+        if name == "catglobe":  # the link to CatNorth: a value for the rows that CatNorth also has (here: the ids GID+0 and GID+1), empty for the others
+            row.update(North=1 if rid in (GID + 0, GID + 1) else np.nan, South=np.nan)
+        return row
 
     # Zenodo
     def get(self, url, *, params=None, headers=None, stream=False, timeout=120):
@@ -446,11 +457,13 @@ def test_vizier_rows_keep_every_column_and_the_ids_as_exact_text(tmp_path):
     w = World(tmp_path)
     _run(w, tmp_path)
     rows = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)
-    assert set(rows.columns) == {"Source", "Alt", "RA_ICRS", "DE_ICRS", "pQSO", "pq", "lf"}  # every column of the answer, none dropped
-    assert rows["Source"].tolist() == sorted(rows["Source"].tolist(), key=lambda s: (len(s), s)) and str(GID + 0) in set(rows["Source"])
-    assert rows["Source"].is_unique
+    assert set(rows.columns) == {"Gaia", "Alt", "RA_ICRS", "DE_ICRS", "Gmag", "pQSO", "logfpm0"}  # every column of the answer, none dropped
+    assert rows["Gaia"].tolist() == sorted(rows["Gaia"].tolist(), key=lambda s: (len(s), s)) and str(GID + 0) in set(rows["Gaia"])
+    assert rows["Gaia"].is_unique
+    globe = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catglobe_rows.csv.gz", dtype=str, keep_default_na=False)
+    assert {"GaiaDR3", "North", "South"} <= set(globe.columns)
     raw = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False)
-    assert not (raw == "nan").any().any() and (raw["pQSO"] == "").sum() == 1  # an empty value is empty text, not the word "nan" (the cache gives the same on a resume)
+    assert not (raw == "nan").any().any() and (raw["Gmag"] == "").sum() == 1  # an empty value is empty text, not the word "nan" (the cache gives the same on a resume)
 
 
 def test_a_missing_value_is_empty_text_and_big_ids_stay_exact_whatever_the_pandas_version():
@@ -468,25 +481,36 @@ def _cut_config(world, **edit):
 
 
 def test_author_cut_mask_follows_the_definition_cell_by_cell():
-    rows = pd.DataFrame({"pq": ["0.99", "0.95", "0.9500001", "", "abc", "0.99", "0.99", "0.99"], "lf": ["-3", "-3", "-3", "-3", "-3", "-4", "-4.0000001", ""]})
+    rows = pd.DataFrame({"pQSO": ["0.99", "0.95", "0.9500001", "", "abc", "0.99", "0.99", "0.99", "0.99", "0.99", "0.99"], "logfpm0": ["-3", "-3", "-3", "-3", "-3", "-4", "-4.0000001", "", "99", "-4.0001", "100"]})
     mask, info = MC.author_cut_mask(rows, CUT)
-    assert mask.tolist() == [True, False, True, False, False, True, False, False]  # p strictly above 0.95; f at -4 is in, below it is out; an empty or non-number cell is not a pass
-    assert info["rows"] == 8 and info["pass"] == 3 and info["fail"] == 5 and info["p_missing"] == 2 and info["f_missing"] == 1
-    assert info["pass_p_only"] == 5 and info["pass_f_only"] == 6 and info["p_min"] == 0.95 and info["f_min"] == -4.0
+    # p strictly above 0.95 (0.95 is out, 0.9500001 is in); f at -4 is in, below it is out (-4.0001, -4.0000001); 99 is in and so is a value above 99 (no upper bound; only f == 99 is counted as such);
+    # an empty or non-number cell is not a pass
+    assert mask.tolist() == [True, False, True, False, False, True, False, False, True, False, True]
+    assert info["rows"] == 11 and info["pass"] == 5 and info["fail"] == 6 and info["p_missing"] == 2 and info["f_missing"] == 1
+    assert info["pass_p_only"] == 8 and info["pass_f_only"] == 8 and info["p_min"] == 0.95 and info["f_min"] == -4.0 and info["p_op"] == ">" and info["f_op"] == ">="
+    assert (info["p_le_min"], info["p_eq_min"], info["f_lt_min"], info["f_eq_min"], info["f_eq_99"]) == (1, 1, 2, 1, 1)  # what the cut removed, in the numbers ADDENDUM 1 fixed
 
 
-def test_the_author_cut_is_accepted_only_for_catnorth_with_the_pre_registered_thresholds(tmp_path):
+def test_the_author_cut_is_accepted_only_for_catnorth_with_the_pre_registered_thresholds_and_operators(tmp_path):
     w = World(tmp_path)
     assert MC.load_config(_write_config(tmp_path / "ok.json", _cut_config(w)))["vizier"]["catnorth"]["author_cut"] == CUT
-    bad = [(lambda c: c["vizier"]["catsouth"].update(author_cut=CUT), "only CatNorth"),
+    bad = [(lambda c: c["vizier"]["catsouth"].update(author_cut=CUT), "only catnorth has it"),
            (lambda c: c["vizier"]["catnorth"]["author_cut"].update(p_min=0.9), "p_min must be 0.95"),
            (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_min=-5), "f_min must be -4.0"),
            (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_min=True), "f_min must be"),
-           (lambda c: c["vizier"]["catnorth"]["author_cut"].pop("f_col"), "exactly p_col"),
-           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(extra=1), "exactly p_col"),
-           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_col="pq"), "same column"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(p_op=">="), "p_op must be '>'"),  # the strict operator is part of the definition
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_op=">"), "f_op must be '>='"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_op="\u2265"), "f_op must be '>='"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].pop("p_op"), "must hold exactly"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].pop("f_col"), "must hold exactly"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(extra=1), "must hold exactly"),
+           (lambda c: c["vizier"]["catnorth"]["author_cut"].update(f_col="pQSO"), "same column"),
            (lambda c: c["vizier"]["catnorth"]["author_cut"].update(p_col=""), "p_col must be a column name"),
-           (lambda c: c["vizier"]["catnorth"].update(author_cut=[1, 2]), "exactly p_col")]
+           (lambda c: c["vizier"]["catnorth"].update(author_cut=[1, 2]), "must hold exactly"),
+           (lambda c: c["vizier"]["catnorth"].update(catnorth_cut_reading=CUT), "only catglobe has it"),
+           (lambda c: c["vizier"]["catsouth"].update(north_link_col="North"), "only CatGlobe has the link"),
+           (lambda c: c["vizier"]["catglobe"].update(north_link_col=""), "must be a column name"),
+           (lambda c: c["vizier"]["catglobe"].update(catnorth_cut_reading={**CUT, "f_min": -3}), "catnorth_cut_reading.f_min must be -4.0")]
     for edit, needle in bad:
         cfg = _cut_config(w)
         edit(cfg)
@@ -500,6 +524,7 @@ def test_with_the_cut_catnorth_is_the_authors_definition_and_the_all_rows_readin
     assert st["status"] == "ok"
     cut = st["lists"]["catnorth"]["author_cut"]
     assert (cut["rows"], cut["pass"], cut["fail"], cut["p_missing"], cut["f_missing"], cut["pass_p_only"], cut["pass_f_only"]) == (4, 2, 2, 0, 1, 3, 3)
+    assert (cut["p_le_min"], cut["p_eq_min"], cut["f_lt_min"], cut["f_eq_min"], cut["f_eq_99"]) == (1, 1, 0, 1, 0)  # GID+2 sits on p = 0.95; GID+1 on f = -4; GID+100 has no f
     assert "author_cut" not in st["lists"]["catsouth"] and "author_cut" not in st["lists"]["catglobe"]
     out = tmp_path / "out"
     info = pd.read_csv(out / "lists_info.csv").set_index("list")
@@ -553,7 +578,169 @@ def test_a_cut_with_no_rows_at_all_gives_empty_counts_and_does_not_fail(tmp_path
     st = MC.run(_cut_config(w), tmp_path / "out", tmp_path / "work", get=w.get, block_fn=empty, sample_dirs=w.sample_dirs, expected=EXPECTED, counter=w.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership)
     cut = st["lists"]["catnorth"]["author_cut"]
     assert st["status"] == "ok" and (cut["rows"], cut["pass"], cut["fail"]) == (0, 0, 0)
-    assert (cut["p_col"], cut["p_min"], cut["f_col"], cut["f_min"]) == ("pq", 0.95, "lf", -4.0)  # the record says which definition was applied even when no row came back
+    assert (cut["p_col"], cut["p_min"], cut["f_col"], cut["f_min"]) == ("pQSO", 0.95, "logfpm0", -4.0)  # the record says which definition was applied even when no row came back
+
+
+# ---- what an answer may not be: an inexact id, an RA/Dec that is not a number, a missing link column -------------------------------------------------------------------------------
+def _as_float_id(which):
+    def edit(name, frame):
+        if name == which and len(frame):
+            frame[ID_COL[name]] = frame[ID_COL[name]].astype(float)  # the plain form of a multi-target request did this in 2.62.20: a 19-digit id comes back as 2.6794765122394435e+18
+        return frame
+
+    return edit
+
+
+@pytest.mark.parametrize("which", ["catnorth", "catsouth", "catglobe"])
+def test_an_id_column_that_came_as_float_fails_the_block_whatever_the_name_of_the_column(tmp_path, which):
+    w = World(tmp_path, answer_edit=_as_float_id(which))
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "incomplete" and st["missing"] and st["missing"][0].startswith(which)  # that list is incomplete, nothing replaces it
+    recs = [r for r in st["lists"][which]["block_records"] if r["status"] == "missing"]
+    assert recs and all(len(r["attempts"]) == 2 and all(a["error"] and ID_COL[which] in a["error"] and "lost digits" in a["error"] for a in r["attempts"]) for r in recs)  # asked once more, then missing
+    out = tmp_path / "out"
+    assert not (out / "vizier_rows" / f"{which}_rows.csv.gz").exists() and not list(out.rglob(f"membership_{which}*"))
+    for other in set(ID_COL) - {which}:  # the other lists are complete
+        assert (out / "vizier_rows" / f"{other}_rows.csv.gz").exists()
+    assert not list((out / "vizier_cache" / which).glob("*.json")) or all(json.loads(m.read_text())["rows"] == 0 for m in (out / "vizier_cache" / which).glob("*.json"))  # an answer that was refused is not cached
+
+
+def test_an_id_that_is_float_text_in_a_cached_block_stops_a_resumed_run(tmp_path):
+    w = World(tmp_path)
+    _run(w, tmp_path)
+    cache = next(p for p in sorted((tmp_path / "out" / "vizier_cache" / "catnorth").glob("*.csv.gz")))
+    t = pd.read_csv(cache, dtype=str, keep_default_na=False)
+    t.loc[0, "Gaia"] = "4e+18"  # what a float written as text looks like
+    t.to_csv(cache, index=False)
+    w2 = World(tmp_path / "w2")
+    with pytest.raises(ValueError, match="Gaia.*not plain integers"):
+        _run(w2, tmp_path, resume=True)
+
+
+def test_an_ra_that_is_not_a_number_in_a_cached_block_stops_a_resumed_run(tmp_path):
+    w = World(tmp_path)
+    _run(w, tmp_path)
+    cache = next(p for p in sorted((tmp_path / "out" / "vizier_cache" / "catnorth").glob("*.csv.gz")))
+    t = pd.read_csv(cache, dtype=str, keep_default_na=False)
+    t.loc[0, "RA_ICRS"] = "12:30:00"
+    t.to_csv(cache, index=False)
+    w2 = World(tmp_path / "w2")
+    with pytest.raises(ValueError, match="RA_ICRS.*neither empty nor a number"):
+        _run(w2, tmp_path, resume=True)
+
+
+def _bad_position(which, column, value, row=0):
+    def edit(name, frame):
+        if name == which and len(frame):
+            frame[column] = frame[column].astype(object)
+            frame.loc[frame.index[row], column] = value
+        return frame
+
+    return edit
+
+
+@pytest.mark.parametrize("column,value", [("RA_ICRS", "12:30:00"), ("DE_ICRS", "n/a"), ("RA_ICRS", "1,5")])
+def test_an_ra_or_dec_that_is_not_a_number_fails_the_block_instead_of_becoming_a_silent_nan(tmp_path, column, value):
+    w = World(tmp_path, answer_edit=_bad_position("catsouth", column, value))
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "incomplete" and any(m.startswith("catsouth") for m in st["missing"])
+    errs = [a["error"] for r in st["lists"]["catsouth"]["block_records"] for a in r["attempts"] if a["error"]]
+    assert errs and all(column in e and "neither empty nor a number" in e for e in errs)
+    assert not (tmp_path / "out" / "vizier_rows" / "catsouth_rows.csv.gz").exists()
+
+
+def test_an_empty_ra_or_dec_is_a_row_without_position_not_an_error(tmp_path):
+    w = World(tmp_path, answer_edit=_bad_position("catsouth", "DE_ICRS", np.nan))
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "ok"
+    rows = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catsouth_rows.csv.gz", dtype=str, keep_default_na=False)
+    assert (rows["DE_ICRS"] == "").sum() == 1  # kept as a row; it has no position and can match nobody
+
+
+def test_check_list_ids_refuses_float_text_and_counts_the_rows_without_an_id():
+    spec = {"id": "Gaia"}
+    assert MC.check_list_ids(pd.DataFrame({"Gaia": ["4000000000000000001", "", "7", "-3"]}), spec, "t") == 1
+    for bad in ("2.6794765122394435e+18", "456082951227074560.0", "12a", "nan", "1 2"):
+        with pytest.raises(MC.int_keys.InexactKeyError, match="not plain integers"):
+            MC.check_list_ids(pd.DataFrame({"Gaia": ["5", bad]}), spec, "t")
+
+
+def test_a_row_without_an_id_stays_a_row_with_a_position_and_is_counted(tmp_path):
+    def edit(name, frame):
+        if name == "catnorth" and len(frame):
+            frame["Gaia"] = frame["Gaia"].astype(object)
+            frame.loc[frame.index[-1], "Gaia"] = None  # a row with a position and no id
+        return frame
+
+    w = World(tmp_path, answer_edit=edit)
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "ok" and st["lists"]["catnorth"]["rows_without_id"] >= 1 and st["lists"]["catsouth"]["rows_without_id"] == 0
+
+
+def test_the_link_column_to_catnorth_must_be_in_the_catglobe_answer(tmp_path):
+    w = World(tmp_path, answer_edit=lambda name, frame: frame.drop(columns=["North"]) if name == "catglobe" and len(frame) else frame)
+    with pytest.raises(ValueError, match=r"no column\(s\) \['North'\]"):
+        _run(w, tmp_path)
+
+
+def test_the_catnorth_definition_read_on_the_catglobe_columns_is_a_separate_description_made_at_one_arcsecond(tmp_path):
+    w = World(tmp_path)
+    cfg = _cut_config(w)
+    cfg["vizier"]["catglobe"]["catnorth_cut_reading"] = dict(CUT)
+    st = _run(w, tmp_path, membership=True, config=cfg)
+    assert st["status"] == "ok"
+    rd = st["lists"]["catglobe"]["catnorth_cut_reading"]
+    assert (rd["rows"], rd["pass"], rd["fail"], rd["f_missing"], rd["f_eq_min"], rd["p_eq_min"]) == (4, 2, 2, 1, 1, 1) and "author_cut" not in st["lists"]["catglobe"]
+    out = tmp_path / "out"
+    train, desi = out / "membership_sdss_train", out / "membership_desi_external"
+    assert (train / "membership_catglobe_catnorthcut.csv.gz").exists() and (desi / "membership_catglobe_catnorthcut.csv.gz").exists()
+    assert not list(out.rglob("membership_catglobe_catnorthcut@*"))  # one arcsec only: a description, not a scored list
+    assert (train / "membership_catglobe@0.5.csv.gz").exists() and (train / "membership_catglobe@2.csv.gz").exists()  # CatGlobe itself ("row present") has its variants
+    reading = pd.read_csv(train / "membership_catglobe_catnorthcut.csv.gz", dtype=str).set_index("benchmark_id")["status"]
+    assert reading["SKY000000"] == "member"  # its row passes the definition on the CatGlobe columns
+    presence = pd.read_csv(desi / "membership_catglobe.csv.gz", dtype=str).set_index("benchmark_id")["status"]
+    cutread = pd.read_csv(desi / "membership_catglobe_catnorthcut.csv.gz", dtype=str).set_index("benchmark_id")["status"]
+    assert presence["DESI000000"] == "member" and cutread["DESI000000"] == "not_member"  # the row has no f: present, but not by the definition
+    assert not (out / "membership_sdss_train" / "membership_catsouth_catnorthcut.csv.gz").exists()
+
+
+def test_the_cut_comes_first_a_nearer_row_that_failed_it_does_not_hide_a_row_that_passed(tmp_path):
+    """Object 3 has two rows of CatNorth inside 1 arcsec: the nearer one (0.2 arcsec) fails the cut, the farther one (0.8 arcsec) passes."""
+    pos = _sky_positions()[3]
+
+    def edit(name, frame):
+        if name != "catnorth":
+            return frame
+        near = World._row(name, GID + 501, *_offset(*pos, 0.2), gmag=20.0, pqso=0.5, logf=-3.0)
+        far = World._row(name, GID + 502, *_offset(*pos, 0.8), gmag=20.0, pqso=0.99, logf=-3.0)
+        return pd.concat([frame, pd.DataFrame([near, far])], ignore_index=True)
+
+    w = World(tmp_path, answer_edit=edit)
+    st = _run(w, tmp_path, membership=True, config=_cut_config(w))
+    assert st["status"] == "ok"
+    train = tmp_path / "out" / "membership_sdss_train"
+    cutm = pd.read_csv(train / "membership_catnorth.csv.gz", dtype=str).set_index("benchmark_id")
+    allm = pd.read_csv(train / "membership_catnorth_allrows.csv.gz", dtype=str).set_index("benchmark_id")
+    assert cutm.loc["SKY000003", "status"] == "member" and float(cutm.loc["SKY000003", "sep_arcsec"]) == pytest.approx(0.8, abs=1e-3) and int(cutm.loc["SKY000003", "n_within"]) == 1  # the row that passed, 0.8 arcsec away, is the only one the list has
+    assert allm.loc["SKY000003", "status"] == "member" and float(allm.loc["SKY000003", "sep_arcsec"]) == pytest.approx(0.2, abs=1e-3) and int(allm.loc["SKY000003", "n_within"]) == 2  # the table-rows reading finds the nearer row, both are inside
+
+
+def test_the_committed_config_of_addendum_1_loads_and_holds_the_values_the_addendum_names():
+    """``m2_list_columns_v1.json`` is what the collection is run with: a typo in it must fail here, not on the runner."""
+    cfg = MC.load_config(Path(MC.HERE) / "m2_list_columns_v1.json")
+    v, z = cfg["vizier"], cfg["zenodo"]
+    assert (cfg["query_radius_arcsec"], cfg["batch_positions"], cfg["request_cap"]) == (5.0, 250, 200)
+    assert (v["catnorth"]["table"], v["catnorth"]["id"]) == ("J/ApJS/271/54/table4", "Gaia")
+    assert (v["catsouth"]["table"], v["catsouth"]["id"]) == ("J/ApJS/279/54/table3", "GaiaDR3")
+    assert (v["catglobe"]["table"], v["catglobe"]["id"], v["catglobe"]["north_link_col"]) == ("J/ApJS/279/54/table4", "GaiaDR3", "North")
+    assert all(v[n]["ra"] == "RA_ICRS" and v[n]["dec"] == "DE_ICRS" for n in v)
+    pre = {"p_col": "pQSO", "p_op": ">", "p_min": 0.95, "f_col": "logfpm0", "f_op": ">=", "f_min": -4}
+    assert v["catnorth"]["author_cut"] == pre and v["catglobe"]["catnorth_cut_reading"] == pre and "author_cut" not in v["catsouth"]  # the operators are written out as text
+    assert (z["quaia"]["record"], z["quaia"]["file"], z["quaia"]["id"], z["quaia"]["size"]) == ("10403370", "quaia_G20.5.fits", "source_id", 171020160)
+    assert (z["quaia_g20"]["file"], z["quaia_g20"]["size"]) == ("quaia_G20.0.fits", 99786240)
+    assert (z["shu_c75"]["record"], z["shu_c75"]["id"], z["shu_c75"]["ra"], z["shu_c75"]["dec"], z["shu_c75"]["size"]) == ("6837642", None, "RA", "DEC", 716443200)  # DR2 ids are not compared with DR3
+    assert sum(z[n]["size"] for n in z) == 987_249_600 < 1_500_000_000  # the total the ADDENDUM states, under the 1.5 GB limit
+    assert [z[n]["md5"] for n in ("quaia", "quaia_g20", "shu_c75")] == ["98659ac4bd8a09da2c4ce653690d53df", "72531bc67bde1b08a69d5aeae03fb26e", "ce373f31c0400f7b916392c0345ea438"]
 
 
 # ---- the failure rule, the cap, the resume -----------------------------------------------------------------------------------------------------------------------------------
@@ -623,7 +810,7 @@ def test_every_part_of_the_question_is_part_of_the_cache_key(tmp_path, what):
 def test_a_row_in_several_blocks_is_one_row_and_the_ids_are_in_numeric_order(tmp_path):
     w = World(tmp_path, dup_row=True)
     _run(w, tmp_path)
-    ids = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)["Source"].tolist()
+    ids = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)["Gaia"].tolist()
     assert ids == ["5"] + [str(GID + k) for k in (0, 1, 2, 100, 900)]  # five blocks all returned rows 5 and GID+900: one row each; numeric order of the text ids (short first)
 
 
@@ -785,7 +972,7 @@ def test_a_block_whose_answer_lacks_the_configured_columns_stops_the_run(tmp_pat
     w = World(tmp_path)
     cfg = json.loads(json.dumps(w.config))
     cfg["vizier"]["catnorth"]["ra"] = "RAJ2000"  # the config does not match the table
-    with pytest.raises(ValueError, match="no column 'RAJ2000'"):
+    with pytest.raises(ValueError, match=r"no column\(s\) \['RAJ2000'\]"):
         _run(w, tmp_path, config=cfg)
 
 

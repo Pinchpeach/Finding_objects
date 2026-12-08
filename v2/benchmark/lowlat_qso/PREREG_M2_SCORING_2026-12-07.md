@@ -227,3 +227,82 @@
 5. `make_our_label.py --prereg-commit L` → 우리 라벨 표(fusion, gbm 보조).
 6. `score_m2.py`로 채점 **한 번**. 연구 방향 세션이 §6으로 평가한다.
 7. 결과 보고서(`WORK_REPORT`)에 한계 1–14와 §3.1의 경로 차이를 그대로 옮긴다.
+
+## ADDENDUM 1 (2026-12-08; 시험 질의 3회차(run 48060050102)의 열 이름·파일 크기·STOP을 본 뒤, **본 수집 전**에 커밋; 목록의 천체 값은 한 줄도 열지 않았다)
+이 ADDENDUM은 §8.2("열 이름·행 수")와 §3.3의 `QSO` 열을 채우고, §3.2의 CatNorth 예외를 발동하며(발동 조건을 아래 §A3에서 넓힌다), 본 수집의 기계 판독 설정 `m2_list_columns_v1.json`(같은 커밋)을 고정한다. §0–§10의 판정 규칙·검정·문턱·구간·예측은 바꾸지 않는다. 아래 "평가 세션 확인"은 평가 세션이 전한 것으로 인용하며 이 세션이 직접 본 것이 아니다.
+
+### A1. 잠금 커밋과 시험 질의 경과
+* **잠금 커밋 L = `fda5135fc7360aeb52cc9f396f4fa0b17efa32fa`** (이 문서 §0이 "ADDENDUM 1에 적는다"고 한 해시). L 이후 이 ADDENDUM 전까지 PREREG 본문·계획 문서·`m2_coverage_v1.json`·`m2_tests_v1.json`·`list_membership.py`·`score_m2.py`·`make_our_label.py`는 바뀌지 않았다(✔`git diff L HEAD -- <그 파일들>`이 빈 출력; L 이후 바뀐 것은 시험 질의·본 수집·무결성 점검 도구와 그 시험, 워크플로 둘, 시험 질의 결과 폴더 셋뿐이다).
+* 시험 질의 3회(검토 세션이 실행; 결과 폴더는 `m2_test_queries_<run>/`, 이 가지에 옮긴 커밋 7b04ba3·ceed57e·9e54ef8):
+
+| run | 경로 | 요청 | 결과 |
+|---|---|---|---|
+| 48053024321 | VizieR TAP | 7 | VizieR TAP(`tapvizier.cds.unistra.fr`) 시간 초과, 종료 코드 1 |
+| 48057974425 | VizieR TAP | 7 | 같은 이유, 종료 코드 1 |
+| 48060050102 | **원뿔(cone)** | 10 | 열 이름은 읽었고 행 수는 **미확인**, 종료 코드 2(STOP) |
+
+* **VizieR 세 표의 행 수는 읽지 못했다(✗미확인).** TAP이 두 번 시간 초과였고 원뿔 경로는 표 전체의 행 수를 줄 수 없다. 원인은 이 세션이 확인하지 못했다(✗미확인). **1 % 규칙(§3.2, 계획 §7)은 Zenodo 세 파일에만 적용했고 통과**했다: Quaia G20.5 1,295,502행(논문 1,295,502; 차이 +0.0000 %), Quaia G20.0 755,850행(755,850), Shu C75 2,734,464행(2,734,464) (`row_counts.csv`). CatNorth 1,545,514·CatGlobe 1,889,813은 표 행 수와 비교하지 못했다.
+* **3회차 STOP 3줄의 원인**은 시험 도구의 열 이름 후보 패턴(`ID_PATTERN`)이 VizieR 열 `Gaia`(CatNorth)·`GaiaDR3`(CatSouth·CatGlobe)를 후보로 못 잡은 것이다. 열은 있다(아래 A2). 패턴은 사람이 `columns.csv`를 읽을 때의 힌트일 뿐이라 고쳐 두었고(5a0f0c8) **4회차는 하지 않는다**(평가 세션 결정 2026-12-08). 열 이름은 사람이 `columns.csv`를 읽어 아래에 적는다.
+* **Zenodo**: 파일 크기·md5는 레코드 메타데이터(`file_sizes.csv`, HTTP 206 범위 요청). 세 파일 합계 **987,249,600 B(0.987 GB) ≤ 1.5 GB**라 §10 단계 4의 멈춤 조건에 걸리지 않는다. 본 수집은 그 크기·md5와 다르면 그 목록을 "없음"으로 두고 대체하지 않는다.
+
+### A2. 열 이름 (✔측정: 3회차 `columns.csv`를 사람이 읽음; `m2_list_columns_v1.json`이 같은 값)
+| 목록 | 표·파일 | id(Gaia DR3 source_id) | RA / Dec | G | 컷·링크 열 |
+|---|---|---|---|---|---|
+| catnorth | VizieR `J/ApJS/271/54/table4` | `Gaia`(int64) | `RA_ICRS` / `DE_ICRS` (Ep 2016.0) | `Gmag` | `pQSO`(설명 "Mean probability of object being a quasar", 범위 [0.3/1]), `logfpm0`([-4/99]) |
+| catsouth | VizieR `J/ApJS/279/54/table3` | `GaiaDR3`(int64) | `RA_ICRS` / `DE_ICRS` (Ep 2016.0; Dec 범위 [-90/29]) | `Gmag` | `pQSO`, `logfpm0`([-4/2.8]) |
+| catglobe | VizieR `J/ApJS/279/54/table4` | `GaiaDR3`(int64) | `RA_ICRS` / `DE_ICRS` (Ep 2016.0) | `Gmag` | `pQSO`, `logfpm0`([-4/99]), 링크 `North`·`South`(int16, "Display data from the CatNorth … if any") |
+| quaia | Zenodo 10403370 v1.0.0 `quaia_G20.5.fits` | `source_id` | `ra` / `dec` | `phot_g_mean_mag` | — |
+| quaia_g20 | 같은 레코드 `quaia_G20.0.fits` | `source_id` | `ra` / `dec` | `phot_g_mean_mag` | — |
+| shu_c75 | Zenodo 6837642 `Gaia_unWISE_AGNs.fits` | **쓰지 않음**(`Gaia_sourceid`는 DR2) | `RA` / `DEC` | `G` | — |
+* **주의**: CatNorth(`J/ApJS/271/54`)와 CatGlobe(`J/ApJS/279/54`)의 표 이름이 둘 다 `table4`지만 서로 다른 목록이다. 표 이름은 카탈로그 이름과 함께만 쓴다.
+* Zenodo 파일에는 에포크 열이 없다(후보 `[]`). **에포크는 논문으로 판단한다(✗판정은 사람)**: Quaia = Gaia DR3 위치(2016.0), Shu C75 = Gaia **DR2**(J2015.5), VizieR 세 표 = 열 설명 "at Ep=2016.0"(✔측정). 우리 위치는 SDSS 분광 위치라 에포크가 다르고(§3.4 고유운동 한계) 이 ADDENDUM이 그것을 바꾸지 않는다.
+* **`QSO` 열(§3.3 `gaia_qsocand`)의 뜻(✔측정, `test_queries.json`의 `qso_flag`; VizieR `I/355/gaiadr3`)**: uint8, "[0/1] Flag indicating the availability of additional information in the QSO candidates table (in_qso_candidates)". 즉 `QSO = 1`은 "Gaia DR3 퀘이사 후보표(`qso_candidates`)에 행이 있음"이며 퀘이사로 판정됐다는 뜻이 아니다. 보조 목록(`gaia_qsocand`)의 이름과 §3.3의 서술("Gaia DR3 퀘이사 후보 표시")은 이 뜻 그대로다.
+
+### A3. CatNorth를 저자의 정의로 읽는다 (§3.2 예외의 발동; 값을 열기 전)
+* **발동 조건을 넓힌다.** §3.2는 "행 수가 논문 값과 1 % 넘게 다르면"을 조건으로 했다. VizieR 행 수를 알 수 없게 되었으므로(A1) 조건을 **"행 수를 알 수 없을 때"**로 넓힌다. 이 결정은 CatNorth의 어떤 천체 값도 열기 전인 **2026-12-08**에 평가 세션 결정(결정 (b)와 CatNorth 안전장치)으로 정했다(평가 세션이 전한 것). 컷은 `p_QSO_mean`과 `log f_PM0` 열이 표에 있는 것(A2)을 확인한 뒤에 적용한다는 §3.2의 조건도 충족한다.
+* **직접 이유(✔측정)**: VizieR 열 설명의 범위가 `pQSO` [0.3/1], `logfpm0` [-4/99]다. 표에 `pQSO ≤ 0.95`인 행이 들어 있을 수 있고(범위가 0.3부터라는 것은 ✔측정, 그런 행이 실제로 있다는 것은 ✗추정) 그러면 "표에 행이 있음"은 저자의 최종 목록(1,545,514행)보다 넓다.
+* **저자의 정의(원문 ✔원문; 평가 세션이 arXiv:2310.12704 v3 PDF를 직접 확인한 것을 전한 것이며, 이 세션이 직접 본 것이 아니다)**: 초록 "Using a probability threshold of pQSO_mean > 0.95 … we retrieved 1,545,514 reliable quasar candidates"; §4 "pQSO_mean > 0.95 are kept as reliable quasar candidates"; §5 "We choose a log(fPM0) ≥ −4 cut"; §8 같은 두 조건으로 1,545,514; §7.1 "1,545,514 sources at G < 21, and 1,148,821 sources at G < 20.5". 연산자는 p에 `>`, log f에 `≥`이다.
+* **규칙(기계 판독 형태는 `m2_list_columns_v1.json`의 `vizier.catnorth.author_cut`)**:
+  `{"column": "pQSO", "op": ">", "value": 0.95}` 그리고 `{"column": "logfpm0", "op": ">=", "value": -4}`
+  1. 소속 = `pQSO > 0.95`(엄격) **그리고** `logfpm0 >= -4`(등호 포함). 설정은 문턱·연산자를 다른 값으로 바꿀 수 없고 바꾸면 도구가 거부한다.
+  2. 값이 비었거나 숫자가 아니면 소속이 아니다. 그 수를 `collect_info.json`에 낸다(`p_missing`, `f_missing`).
+  3. **컷을 먼저 적용해 목록(저자 정의를 통과한 행)을 만들고, 그 목록에서** 1″ 최근접을 찾는다. 0.5″·2″ 변형과 `source_id` 둘째 읽기도 같은 순서다(더 가까운 행이 컷을 못 넘었다고 통과한 행이 가려지지 않게). 시험으로 고정했다.
+  4. `logfpm0 == 99`는 CatNorth 안에 실제로 있는 표식 값이다(§7.2 HCT 표본 정의의 "log_fpm0 < 99"로 보아; 평가 세션 확인). 문자 그대로 규칙(≥ −4)을 따라 **소속으로 남긴다**.
+  5. 목록 이름은 `catnorth` 그대로이고 **뜻은 위 규칙(저자 정의)**이다. "표에 행이 있음" 읽기는 `catnorth_allrows`로 따로 만들며 **채점하지 않고 Holm 가족에 넣지 않으며 `score_m2.py`에 넘기지 않는다**(서술 도구만 읽는다).
+  6. **분모 (a)는 바뀌지 않는다**: (a)는 `m2_coverage_v1.json`의 영역 규칙(δ > −30°, G < 21)으로 정해지는 우리 QSO 수이고 목록 소속 수와 무관하다. 컷이 바꾸는 것은 CatNorth 쪽 "QSO라고 함"(분자)과 불일치 짝뿐이다.
+* **경계값 시험(고정)**: pQSO 0.95 → 비소속, 0.9500001 → 소속; logfpm0 −4 → 소속, −4.0001·−4.0000001 → 비소속; 99 → 소속; 빈 값·`abc` → 비소속(`test_m2_collect_lists.py`).
+* **컷이 무엇을 걸렀는지(서술; Holm 밖; 판정에 쓰지 않음)**: 수집 때 `collect_info.json`의 `author_cut`에 원뿔 안 CatNorth 행 전체 기준으로 `p_le_min`(pQSO ≤ 0.95), `p_eq_min`(정확히 0.95), `f_lt_min`(< −4), `f_eq_min`(정확히 −4), `f_eq_99`(= 99), 빈 값 수, 컷 통과·실패 수를 낸다. 채점 단계에서 **점수 표본(sdss train)에 1″로 붙은 행 각각**에 같은 다섯 가지를 센다.
+
+### A4. 채점 단계에서 더 내는 서술 표 (Holm 밖; 새 코드는 우리 라벨을 고정한 뒤에 써도 된다)
+1. **점수 표본의 CatNorth 소속 수를 컷 전(`catnorth_allrows`)과 컷 후(`catnorth`)로**, 1″ 기준, 전체·주 칸별(T1·T2·T3의 등급 × 위도 칸)·정답 클래스별로 낸다. 컷이 실제로 무엇을 걸렀는지에 대한 답이다.
+2. **민감도(서술)**: 점수 표본의 CatNorth 소속 중 `logfpm0 == −4.0` 정확히인 개체가 있으면, 그 개체를 비소속으로 바꾼 T1·T2 점추정을 따로 낸다(−4가 하한으로 잘린 값일 가능성 때문이다).
+3. 이 표들은 판정(§6)에도 한계 문구에도 새 규칙을 만들지 않는다.
+
+### A5. 표 무결성 점검 (서술, 수만; 판정이 아님)
+VizieR 행 수를 읽지 못해 "표가 저자가 말한 목록인가"는 미확인이다. 그래서 표본 천체의 소속만으로 다음을 센다(도구 `m2_integrity_counts.py`; 정답·분할·라벨·예측을 읽지 않는다; 1″; Gaia G가 있는 천체만 G < 21에서 센다, G가 없는 천체 수를 함께 적는다). CatGlobe가 CatNorth를 포함한다는 것(저자들이 북쪽 목록과 남쪽 목록을 합쳐 만든다는 것)이 전제다.
+* **읽기 세 가지**(북쪽 읽기 × 남쪽 읽기): (i) 표 행 존재 × 표 행 존재, (ii) CatNorth 저자 정의 × CatGlobe 행 존재(채점되는 두 목록 그대로), (iii) CatNorth 저자 정의 × **같은 두 조건(`pQSO > 0.95` 그리고 `logfpm0 >= -4`)을 CatGlobe 열에 적용한 읽기**(`catglobe_catnorthcut`; "CatNorth 정의를 CatGlobe 열에 적용한 서술 읽기"이며 설정의 "CatNorth만 저자 정의가 있다"는 검사는 그대로, 채점하지 않고 1″만 만든다). CatGlobe도 `pQSO`가 [0.3/1]이라 존재 읽기만으로는 CatGlobe의 느슨함과 CatNorth 표의 누락을 구분할 수 없기 때문이다.
+* **(1) G < 21에서 "CatNorth에만 있고 CatGlobe에는 없음"(`north_only`)**: 읽기 (ii)(최종 목록)에서는 **0이어야 한다**. 읽기 (i)(표가 상위 집합이면 0보다 크다)와의 차이가 컷이 걸러낸 천체 수다.
+* **(2) "CatGlobe에만"(`globe_only`)**을 적위 띠 넷으로: `dec > 30°`, `0° < dec ≤ 30°`, `−30° < dec ≤ 0°`, `dec ≤ −30°`. 세 읽기 모두 센다. **띠를 나눈 이유(✔측정, 열 설명 원문)**: CatSouth 표의 `DE_ICRS` 설명 범위가 **[-90/29]**라 CatSouth가 +29°까지 간다. 그래서 `0° < dec ≤ 30°`의 "CatGlobe에만"은 CatSouth의 기여일 수 있다. **"CatNorth 표가 CatGlobe의 부분 집합"이라는 해석(그러면 CatNorth 완전도가 낮게 나오는 것은 우리에게 유리하고 T1·T2에 그 단서를 단다)은 `dec > 30°` 띠에서만** 한다. 다른 띠의 "CatGlobe에만"은 CatSouth의 기여로 읽는다. CatSouth의 남쪽 경계(논문)는 ✗미확인이다.
+* **(3) North 링크 2×2**(표 행 단위, 표본 천체 아님; 추가 요청 없음): 원뿔 안 CatGlobe 행(`vizier_rows/catglobe_rows`)의 `North` 값 있음/없음 × 그 `GaiaDR3`가 CatNorth 행(`vizier_rows/catnorth_rows`의 `Gaia`)에 있음/없음, 그리고 id가 없는 행 수. 링크가 있는데 CatNorth 행이 없으면(또는 반대) CatNorth 표에 행이 빠졌을 수 있다는 신호다. CatNorth 쪽은 원뿔 안 행만 보므로 같은 위치의 행은 같은 원뿔에 있다는 가정(✗추정; 두 표 모두 Gaia 위치)이 들어간다.
+* 이 점검은 **서술**이다. 어느 값이어도 §6의 판정을 바꾸지 않고, 비정상이면 결과 보고서에 그대로 적고 한계에 올린다.
+
+### A6. CatSouth·CatGlobe의 소속과 DSC
+* CatSouth·CatGlobe의 소속 = **표에 행이 있음**(§3.2 그대로). 컷을 걸지 않는다. 둘은 T1–T3에 들어 있지 않고 서술 표(§4)에서만 쓴다.
+* Gaia DSC 두 정의와 `gaia_qsocand`(`QSO` = 1)는 §3.3 그대로다. `QSO` 열의 뜻은 A2.
+
+### A7. 질의 반경 5″ (✗설계 선택; 평가 세션 동의)
+* 각 표본 위치에서 **반경 5″**의 원뿔로 VizieR 표의 행을 모은다(`query_radius_arcsec` = 5.0; 도구는 2″ 미만이면 거부한다). 5″는 이 설계의 선택이다(문헌 값이 아니다). 같은 위치를 1″·0.5″·2″로 대조하는 데 모자라지 않고(≥ 2″면 충분), `source_id` 둘째 읽기를 위해 넓게 잡았다.
+* 평가 세션이 함께 적으라고 한 세 가지: ① **주 대조 1″와 0.5″/2″ 민감도는 질의 반경과 무관**하다(반경 ≥ 2″). ② **`id_only`(source_id 둘째 읽기)는 VizieR 세 목록에서는 5″ 안(약 300 mas/yr × 16 yr)까지만 잡힌다.** Zenodo의 Quaia 두 파일은 파일 전체를 읽으므로 반경 제한이 없고, Shu C75는 DR2 id라 위치 대조만 한다. 이 **비대칭**은 §3.4의 "STAR에서 주 대조와 `source_id` 대조가 엇갈린 수"와 함께 결과에 적는다. ③ 시험 질의가 쓴 요청 수와 본 수집에 남은 예산은 A8.
+
+### A8. 요청 예산 (§10 단계 4의 범위 안; 넘으면 멈추고 평가 세션에 알린다)
+* 시험 질의 3회 요청 **24건**(7 + 7 + 10; 도구가 센 값) + 평가 세션의 문서 확인 7건(cdsarc ReadMe 5건과 VizieR 카탈로그 페이지 2건, 모두 404; 평가 세션이 전한 것) = **누적 31건**. 요청 상한 200에서 **남은 예산 169건**이고 본 수집의 `requests_used_before`는 31이다.
+* 본 수집 예상: 10,643 위치를 250개씩(`batch_positions` = 250) 묶어 표당 43요청 × 3표 = **129건**, Zenodo 레코드 2건 + 내려받기 3건 = 5건, 합 **134건**; 재시도(블록당 1회) 여유 35건이다. 상한을 넘기 전에 다음 요청을 하지 않고 멈춘다.
+* 질의 위치는 train 5,848 + `desi_external` 4,795 = 10,643개뿐이다(도구가 개수가 다르면 멈추고, test·calibration 분할의 id가 섞이면 거부한다).
+* **실패 규칙(본 수집 전에 고정)**: 한 블록이 실패하면 한 번 더 묻고, 또 실패하면 "없음"으로 보고하고 **대체하지 않는다**. 목록에 빠진 블록이 있으면 그 목록은 불완전이라 소속 표를 만들지 않으며 도구는 종료 코드 1로 끝난다(파일은 모두 남긴다). Gaia `source_id`가 float으로 온 블록, 숫자가 아닌 RA/Dec가 있는 블록도 같은 규칙으로 실패한다(조용히 NaN으로 바꾸지 않는다).
+* `--resume`은 VizieR 블록만 이어받고 Zenodo는 다시 받는다(그 요청 5건은 예산에 다시 센다).
+
+### A9. 이 ADDENDUM이 새로 적은 한계 (결과 보고서에 한계 15–18로 옮긴다)
+* **15. VizieR 세 표가 저자의 목록과 같은지는 확인되지 않았다.** 행 수를 읽지 못했다(A1). CatNorth는 저자 정의로 읽어 상위 집합 문제를 줄였지만 CatSouth·CatGlobe는 "행이 있음"이라 같은 문제가 남을 수 있다. 무결성 점검(A5)이 이를 서술로 보여 줄 뿐이다.
+* **16. CatNorth 정의의 원문 확인은 평가 세션이 PDF에서 직접 읽은 것을 전해 받은 것이다.** 이 세션은 논문을 직접 열지 않았다. `logfpm0 == 99`를 소속으로 남긴 것은 문자 그대로의 규칙이며 99가 무엇인지(표식 값)는 §7.2에 대한 간접 근거뿐이다.
+* **17. 질의 반경 5″의 비대칭**(A7 ②). VizieR 세 목록의 `id_only`와 Quaia의 `id_only`는 같은 조건이 아니다.
+* **18. 에포크**(A2). Quaia(DR3 2016.0)·Shu(DR2 J2015.5)·VizieR 세 표(2016.0)는 서로 다르고 우리 위치(SDSS 분광)와도 다르다. Zenodo 파일에는 에포크 열이 없어 논문으로만 판단했다.
