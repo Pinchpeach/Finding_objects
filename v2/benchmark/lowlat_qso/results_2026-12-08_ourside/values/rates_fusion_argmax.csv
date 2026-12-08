@@ -1,0 +1,193 @@
+label,scope,truth_class,axis,bin,n,k,n_QSO,n_STAR,n_GALAXY,n_UNKNOWN,rate,ci_lo,ci_hi,status
+fusion_argmax,all,QSO,all,all,1929,1796,1796,75,58,0,0.931052358735096,0.918817465177369,0.9419559143313643,ok
+fusion_argmax,all,QSO,r_fine,<19,230,224,224,1,5,0,0.9739130434782609,0.9440873346587851,0.9903676763149126,ok
+fusion_argmax,all,QSO,r_fine,19-20,438,424,424,2,12,0,0.9680365296803652,0.9469518415138355,0.9824172817364634,ok
+fusion_argmax,all,QSO,r_fine,20-21,645,604,604,21,20,0,0.9364341085271318,0.914750833713224,0.954001489328313,ok
+fusion_argmax,all,QSO,r_fine,21-22,492,438,438,43,11,0,0.8902439024390244,0.8592262159545194,0.9164653432066877,ok
+fusion_argmax,all,QSO,r_fine,22-23,91,85,85,2,4,0,0.9340659340659341,0.8619964598299243,0.9754208561471901,ok
+fusion_argmax,all,QSO,r_fine,>=23,6,3,3,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,all,QSO,r_fine,none,27,18,18,6,3,0,,,,not judgeable (n < 30)
+fusion_argmax,all,QSO,r_coarse,<21,1313,1252,1252,24,37,0,0.9535415079969536,0.9407193153093459,0.9642795650672108,ok
+fusion_argmax,all,QSO,r_coarse,21-22,492,438,438,43,11,0,0.8902439024390244,0.8592262159545194,0.9164653432066877,ok
+fusion_argmax,all,QSO,r_coarse,22-23,91,85,85,2,4,0,0.9340659340659341,0.8619964598299243,0.9754208561471901,ok
+fusion_argmax,all,QSO,r_coarse,>=23,6,3,3,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,all,QSO,r_coarse,none,27,18,18,6,3,0,,,,not judgeable (n < 30)
+fusion_argmax,all,QSO,z_fine,<1,433,379,379,4,50,0,0.8752886836027713,0.8404288016876693,0.9049077692309787,ok
+fusion_argmax,all,QSO,z_fine,1-2.2,879,858,858,16,5,0,0.9761092150170648,0.9637113289958028,0.9851518061714326,ok
+fusion_argmax,all,QSO,z_fine,2.2-3.5,581,534,534,46,1,0,0.919104991394148,0.8938774937192356,0.9399580233490311,ok
+fusion_argmax,all,QSO,z_fine,>=3.5,36,25,25,9,2,0,0.6944444444444444,0.5189293699999202,0.8365260153715064,ok
+fusion_argmax,all,QSO,z_fine,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,all,QSO,z_coarse,<1,433,379,379,4,50,0,0.8752886836027713,0.8404288016876693,0.9049077692309787,ok
+fusion_argmax,all,QSO,z_coarse,1-2.2,879,858,858,16,5,0,0.9761092150170648,0.9637113289958028,0.9851518061714326,ok
+fusion_argmax,all,QSO,z_coarse,>=2.2,617,559,559,55,3,0,0.9059967585089141,0.8801746953347769,0.9278451837001699,ok
+fusion_argmax,all,QSO,z_coarse,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,all,STAR,all,all,1989,10,10,1969,10,0,0.005027652086475616,0.0024135080447072028,0.009226534392710593,ok
+fusion_argmax,all,STAR,r_fine,<19,928,0,0,927,1,0,0.0,0.0,0.0039671954240148005,ok
+fusion_argmax,all,STAR,r_fine,19-20,263,1,1,262,0,0,0.0038022813688212928,9.626079623027143e-05,0.021001744301156228,ok
+fusion_argmax,all,STAR,r_fine,20-21,249,4,4,241,4,0,0.01606425702811245,0.004393869767372393,0.040617817521352136,ok
+fusion_argmax,all,STAR,r_fine,21-22,161,3,3,157,1,0,0.018633540372670808,0.003859292618903819,0.053487354259741375,ok
+fusion_argmax,all,STAR,r_fine,22-23,28,0,0,28,0,0,,,,not judgeable (n < 30)
+fusion_argmax,all,STAR,r_fine,>=23,4,0,0,4,0,0,,,,not judgeable (n < 30)
+fusion_argmax,all,STAR,r_fine,none,356,2,2,350,4,0,0.0056179775280898875,0.0006810887341492358,0.02014569224003376,ok
+fusion_argmax,all,STAR,r_coarse,<21,1440,5,5,1430,5,0,0.003472222222222222,0.00112835276917596,0.008084261025053281,ok
+fusion_argmax,all,STAR,r_coarse,21-22,161,3,3,157,1,0,0.018633540372670808,0.003859292618903819,0.053487354259741375,ok
+fusion_argmax,all,STAR,r_coarse,22-23,28,0,0,28,0,0,,,,not judgeable (n < 30)
+fusion_argmax,all,STAR,r_coarse,>=23,4,0,0,4,0,0,,,,not judgeable (n < 30)
+fusion_argmax,all,STAR,r_coarse,none,356,2,2,350,4,0,0.0056179775280898875,0.0006810887341492358,0.02014569224003376,ok
+fusion_argmax,all,GALAXY,all,all,1930,19,19,18,1893,0,0.009844559585492229,0.0059371795542337985,0.015330979705119303,ok
+fusion_argmax,all,GALAXY,r_fine,<19,777,10,10,0,767,0,0.01287001287001287,0.006188456658137341,0.023540701820639855,ok
+fusion_argmax,all,GALAXY,r_fine,19-20,299,0,0,2,297,0,0.0,0.0,0.012261595907535044,ok
+fusion_argmax,all,GALAXY,r_fine,20-21,527,0,0,3,524,0,0.0,0.0,0.006975329922504842,ok
+fusion_argmax,all,GALAXY,r_fine,21-22,183,5,5,5,173,0,0.0273224043715847,0.008929776550287228,0.06260658412885839,ok
+fusion_argmax,all,GALAXY,r_fine,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,all,GALAXY,r_fine,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,all,GALAXY,r_fine,none,86,2,2,6,78,0,0.023255813953488372,0.002828900509723313,0.08149444952261245,ok
+fusion_argmax,all,GALAXY,r_coarse,<21,1603,10,10,5,1588,0,0.006238303181534623,0.002995442008411825,0.01144244653953144,ok
+fusion_argmax,all,GALAXY,r_coarse,21-22,183,5,5,5,173,0,0.0273224043715847,0.008929776550287228,0.06260658412885839,ok
+fusion_argmax,all,GALAXY,r_coarse,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,all,GALAXY,r_coarse,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,all,GALAXY,r_coarse,none,86,2,2,6,78,0,0.023255813953488372,0.002828900509723313,0.08149444952261245,ok
+fusion_argmax,highb,QSO,all,all,1904,1776,1776,72,56,0,0.9327731092436975,0.9205812004031004,0.9436101135730269,ok
+fusion_argmax,highb,QSO,r_fine,<19,228,222,222,1,5,0,0.9736842105263158,0.9436045174690739,0.9902826555489639,ok
+fusion_argmax,highb,QSO,r_fine,19-20,437,423,423,2,12,0,0.9679633867276888,0.9468317830962695,0.9823767958488219,ok
+fusion_argmax,highb,QSO,r_fine,20-21,639,598,598,21,20,0,0.9358372456964006,0.9139597862716217,0.9535658688437884,ok
+fusion_argmax,highb,QSO,r_fine,21-22,487,433,433,43,11,0,0.8891170431211499,0.8578065826063797,0.9155960173730415,ok
+fusion_argmax,highb,QSO,r_fine,22-23,90,84,84,2,4,0,0.9333333333333333,0.8605243005152033,0.9751433337209651,ok
+fusion_argmax,highb,QSO,r_fine,>=23,5,2,2,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,QSO,r_fine,none,18,14,14,3,1,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,QSO,r_coarse,<21,1304,1243,1243,24,37,0,0.9532208588957055,0.9403129494478967,0.9640317335990665,ok
+fusion_argmax,highb,QSO,r_coarse,21-22,487,433,433,43,11,0,0.8891170431211499,0.8578065826063797,0.9155960173730415,ok
+fusion_argmax,highb,QSO,r_coarse,22-23,90,84,84,2,4,0,0.9333333333333333,0.8605243005152033,0.9751433337209651,ok
+fusion_argmax,highb,QSO,r_coarse,>=23,5,2,2,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,QSO,r_coarse,none,18,14,14,3,1,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,QSO,z_fine,<1,426,375,375,3,48,0,0.8802816901408451,0.8456102672318315,0.9095493593817093,ok
+fusion_argmax,highb,QSO,z_fine,1-2.2,871,850,850,16,5,0,0.9758897818599311,0.9633801669130931,0.9850148720036542,ok
+fusion_argmax,highb,QSO,z_fine,2.2-3.5,572,526,526,45,1,0,0.9195804195804196,0.8941871290319451,0.9405233728495895,ok
+fusion_argmax,highb,QSO,z_fine,>=3.5,35,25,25,8,2,0,0.7142857142857143,0.5369553554455799,0.8536452547209407,ok
+fusion_argmax,highb,QSO,z_fine,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,QSO,z_coarse,<1,426,375,375,3,48,0,0.8802816901408451,0.8456102672318315,0.9095493593817093,ok
+fusion_argmax,highb,QSO,z_coarse,1-2.2,871,850,850,16,5,0,0.9758897818599311,0.9633801669130931,0.9850148720036542,ok
+fusion_argmax,highb,QSO,z_coarse,>=2.2,607,551,551,53,3,0,0.9077429983525536,0.8818692775016619,0.9295575192697575,ok
+fusion_argmax,highb,QSO,z_coarse,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,STAR,all,all,1720,10,10,1700,10,0,0.005813953488372093,0.0027914323605973067,0.010665996371342757,ok
+fusion_argmax,highb,STAR,r_fine,<19,883,0,0,882,1,0,0.0,0.0,0.004168952116949097,ok
+fusion_argmax,highb,STAR,r_fine,19-20,251,1,1,250,0,0,0.00398406374501992,0.00010086267391203024,0.021996681671793715,ok
+fusion_argmax,highb,STAR,r_fine,20-21,248,4,4,240,4,0,0.016129032258064516,0.004411655864830664,0.040779531796571004,ok
+fusion_argmax,highb,STAR,r_fine,21-22,158,3,3,154,1,0,0.0189873417721519,0.003932894137629492,0.05448436121195296,ok
+fusion_argmax,highb,STAR,r_fine,22-23,28,0,0,28,0,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,STAR,r_fine,>=23,4,0,0,4,0,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,STAR,r_fine,none,148,2,2,142,4,0,0.013513513513513514,0.001640759480117065,0.04796136565664599,ok
+fusion_argmax,highb,STAR,r_coarse,<21,1382,5,5,1372,5,0,0.00361794500723589,0.0011757484635475529,0.008422723439642983,ok
+fusion_argmax,highb,STAR,r_coarse,21-22,158,3,3,154,1,0,0.0189873417721519,0.003932894137629492,0.05448436121195296,ok
+fusion_argmax,highb,STAR,r_coarse,22-23,28,0,0,28,0,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,STAR,r_coarse,>=23,4,0,0,4,0,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,STAR,r_coarse,none,148,2,2,142,4,0,0.013513513513513514,0.001640759480117065,0.04796136565664599,ok
+fusion_argmax,highb,GALAXY,all,all,1915,19,19,17,1879,0,0.009921671018276762,0.005983765000364063,0.015450729887010092,ok
+fusion_argmax,highb,GALAXY,r_fine,<19,773,10,10,0,763,0,0.0129366106080207,0.0062205674833771185,0.02366185271859786,ok
+fusion_argmax,highb,GALAXY,r_fine,19-20,295,0,0,2,293,0,0.0,0.0,0.012426817523320432,ok
+fusion_argmax,highb,GALAXY,r_fine,20-21,526,0,0,3,523,0,0.0,0.0,0.006988544559950535,ok
+fusion_argmax,highb,GALAXY,r_fine,21-22,182,5,5,5,172,0,0.027472527472527472,0.008979166887736081,0.06294423448331153,ok
+fusion_argmax,highb,GALAXY,r_fine,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,highb,GALAXY,r_fine,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,GALAXY,r_fine,none,81,2,2,5,74,0,0.024691358024691357,0.0030043515157327527,0.08636286794588804,ok
+fusion_argmax,highb,GALAXY,r_coarse,<21,1594,10,10,5,1579,0,0.006273525721455458,0.0030123771816825827,0.011506882198820888,ok
+fusion_argmax,highb,GALAXY,r_coarse,21-22,182,5,5,5,172,0,0.027472527472527472,0.008979166887736081,0.06294423448331153,ok
+fusion_argmax,highb,GALAXY,r_coarse,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,highb,GALAXY,r_coarse,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,highb,GALAXY,r_coarse,none,81,2,2,5,74,0,0.024691358024691357,0.0030043515157327527,0.08636286794588804,ok
+fusion_argmax,g_none,QSO,all,all,609,516,516,41,52,0,0.8472906403940886,0.8162251000020001,0.8749395687139587,ok
+fusion_argmax,g_none,QSO,r_fine,<19,3,0,0,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,r_fine,19-20,12,2,2,0,10,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,r_fine,20-21,68,46,46,3,19,0,0.6764705882352942,0.552074756074853,0.7849326152616146,ok
+fusion_argmax,g_none,QSO,r_fine,21-22,423,377,377,35,11,0,0.8912529550827423,0.8576190382606071,0.9192760829451322,ok
+fusion_argmax,g_none,QSO,r_fine,22-23,91,85,85,2,4,0,0.9340659340659341,0.8619964598299243,0.9754208561471901,ok
+fusion_argmax,g_none,QSO,r_fine,>=23,6,3,3,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,r_fine,none,6,3,3,1,2,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,r_coarse,<21,83,48,48,3,32,0,0.5783132530120482,0.4648926916268229,0.6859786990049467,ok
+fusion_argmax,g_none,QSO,r_coarse,21-22,423,377,377,35,11,0,0.8912529550827423,0.8576190382606071,0.9192760829451322,ok
+fusion_argmax,g_none,QSO,r_coarse,22-23,91,85,85,2,4,0,0.9340659340659341,0.8619964598299243,0.9754208561471901,ok
+fusion_argmax,g_none,QSO,r_coarse,>=23,6,3,3,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,r_coarse,none,6,3,3,1,2,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,z_fine,<1,114,68,68,2,44,0,0.5964912280701754,0.5005168208284273,0.6873254818440027,ok
+fusion_argmax,g_none,QSO,z_fine,1-2.2,279,261,261,13,5,0,0.9354838709677419,0.8999512936950029,0.9613187957870775,ok
+fusion_argmax,g_none,QSO,z_fine,2.2-3.5,204,181,181,22,1,0,0.8872549019607843,0.8356410791789621,0.9271721405665387,ok
+fusion_argmax,g_none,QSO,z_fine,>=3.5,12,6,6,4,2,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,z_fine,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,QSO,z_coarse,<1,114,68,68,2,44,0,0.5964912280701754,0.5005168208284273,0.6873254818440027,ok
+fusion_argmax,g_none,QSO,z_coarse,1-2.2,279,261,261,13,5,0,0.9354838709677419,0.8999512936950029,0.9613187957870775,ok
+fusion_argmax,g_none,QSO,z_coarse,>=2.2,216,187,187,26,3,0,0.8657407407407407,0.8129037810863652,0.9082064774504747,ok
+fusion_argmax,g_none,QSO,z_coarse,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,all,all,150,4,4,137,9,0,0.02666666666666667,0.007312546398008252,0.06686787667748939,ok
+fusion_argmax,g_none,STAR,r_fine,<19,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_fine,19-20,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_fine,20-21,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_fine,21-22,100,2,2,97,1,0,0.02,0.0024313368239425423,0.07038393247107011,ok
+fusion_argmax,g_none,STAR,r_fine,22-23,22,0,0,22,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_fine,>=23,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_fine,none,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_coarse,<21,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_coarse,21-22,100,2,2,97,1,0,0.02,0.0024313368239425423,0.07038393247107011,ok
+fusion_argmax,g_none,STAR,r_coarse,22-23,22,0,0,22,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_coarse,>=23,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,STAR,r_coarse,none,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,GALAXY,all,all,1305,9,9,15,1281,0,0.006896551724137931,0.00315824935126201,0.013051269396393719,ok
+fusion_argmax,g_none,GALAXY,r_fine,<19,236,1,1,0,235,0,0.00423728813559322,0.00010727309322127876,0.023381256893269697,ok
+fusion_argmax,g_none,GALAXY,r_fine,19-20,282,0,0,2,280,0,0.0,0.0,0.012995946646552813,ok
+fusion_argmax,g_none,GALAXY,r_fine,20-21,522,0,0,1,521,0,0.0,0.0,0.0070419076287241466,ok
+fusion_argmax,g_none,GALAXY,r_fine,21-22,183,5,5,5,173,0,0.0273224043715847,0.008929776550287228,0.06260658412885839,ok
+fusion_argmax,g_none,GALAXY,r_fine,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,g_none,GALAXY,r_fine,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,GALAXY,r_fine,none,24,1,1,5,18,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,GALAXY,r_coarse,<21,1040,1,1,3,1036,0,0.0009615384615384616,2.4343749824853562e-05,0.005345589288844246,ok
+fusion_argmax,g_none,GALAXY,r_coarse,21-22,183,5,5,5,173,0,0.0273224043715847,0.008929776550287228,0.06260658412885839,ok
+fusion_argmax,g_none,GALAXY,r_coarse,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,g_none,GALAXY,r_coarse,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none,GALAXY,r_coarse,none,24,1,1,5,18,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,all,all,598,507,507,41,50,0,0.8478260869565217,0.8164914184266323,0.8756747761553756,ok
+fusion_argmax,g_none_highb,QSO,r_fine,<19,3,0,0,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,r_fine,19-20,12,2,2,0,10,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,r_fine,20-21,68,46,46,3,19,0,0.6764705882352942,0.552074756074853,0.7849326152616146,ok
+fusion_argmax,g_none_highb,QSO,r_fine,21-22,418,372,372,35,11,0,0.8899521531100478,0.855948779351808,0.9182965361441724,ok
+fusion_argmax,g_none_highb,QSO,r_fine,22-23,90,84,84,2,4,0,0.9333333333333333,0.8605243005152033,0.9751433337209651,ok
+fusion_argmax,g_none_highb,QSO,r_fine,>=23,5,2,2,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,r_fine,none,2,1,1,1,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,r_coarse,<21,83,48,48,3,32,0,0.5783132530120482,0.4648926916268229,0.6859786990049467,ok
+fusion_argmax,g_none_highb,QSO,r_coarse,21-22,418,372,372,35,11,0,0.8899521531100478,0.855948779351808,0.9182965361441724,ok
+fusion_argmax,g_none_highb,QSO,r_coarse,22-23,90,84,84,2,4,0,0.9333333333333333,0.8605243005152033,0.9751433337209651,ok
+fusion_argmax,g_none_highb,QSO,r_coarse,>=23,5,2,2,0,3,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,r_coarse,none,2,1,1,1,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,z_fine,<1,111,67,67,2,42,0,0.6036036036036037,0.5063440006199628,0.6951917152186371,ok
+fusion_argmax,g_none_highb,QSO,z_fine,1-2.2,274,256,256,13,5,0,0.9343065693430657,0.8981612758731056,0.9606044535939176,ok
+fusion_argmax,g_none_highb,QSO,z_fine,2.2-3.5,201,178,178,22,1,0,0.8855721393034826,0.8332615850332797,0.9260636603533494,ok
+fusion_argmax,g_none_highb,QSO,z_fine,>=3.5,12,6,6,4,2,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,z_fine,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,QSO,z_coarse,<1,111,67,67,2,42,0,0.6036036036036037,0.5063440006199628,0.6951917152186371,ok
+fusion_argmax,g_none_highb,QSO,z_coarse,1-2.2,274,256,256,13,5,0,0.9343065693430657,0.8981612758731056,0.9606044535939176,ok
+fusion_argmax,g_none_highb,QSO,z_coarse,>=2.2,213,184,184,26,3,0,0.863849765258216,0.8103515893705727,0.9068853425044656,ok
+fusion_argmax,g_none_highb,QSO,z_coarse,none,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,all,all,147,4,4,134,9,0,0.027210884353741496,0.00746276725818193,0.06820341212238298,ok
+fusion_argmax,g_none_highb,STAR,r_fine,<19,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_fine,19-20,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_fine,20-21,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_fine,21-22,97,2,2,94,1,0,0.020618556701030927,0.002506829763817272,0.07250214992639115,ok
+fusion_argmax,g_none_highb,STAR,r_fine,22-23,22,0,0,22,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_fine,>=23,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_fine,none,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_coarse,<21,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_coarse,21-22,97,2,2,94,1,0,0.020618556701030927,0.002506829763817272,0.07250214992639115,ok
+fusion_argmax,g_none_highb,STAR,r_coarse,22-23,22,0,0,22,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_coarse,>=23,0,0,0,0,0,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,STAR,r_coarse,none,14,1,1,9,4,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,GALAXY,all,all,1296,9,9,15,1272,0,0.006944444444444444,0.0031802146439634383,0.013141619907231316,ok
+fusion_argmax,g_none_highb,GALAXY,r_fine,<19,235,1,1,0,234,0,0.00425531914893617,0.00010772954987988808,0.023479785224255804,ok
+fusion_argmax,g_none_highb,GALAXY,r_fine,19-20,278,0,0,2,276,0,0.0,0.0,0.013181700835561914,ok
+fusion_argmax,g_none_highb,GALAXY,r_fine,20-21,521,0,0,1,520,0,0.0,0.0,0.007055375973066881,ok
+fusion_argmax,g_none_highb,GALAXY,r_fine,21-22,182,5,5,5,172,0,0.027472527472527472,0.008979166887736081,0.06294423448331153,ok
+fusion_argmax,g_none_highb,GALAXY,r_fine,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,g_none_highb,GALAXY,r_fine,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,GALAXY,r_fine,none,22,1,1,5,16,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,GALAXY,r_coarse,<21,1034,1,1,3,1030,0,0.0009671179883945841,2.4485007765630986e-05,0.005376539632578302,ok
+fusion_argmax,g_none_highb,GALAXY,r_coarse,21-22,182,5,5,5,172,0,0.027472527472527472,0.008979166887736081,0.06294423448331153,ok
+fusion_argmax,g_none_highb,GALAXY,r_coarse,22-23,54,0,0,1,53,0,0.0,0.0,0.06603151424442182,ok
+fusion_argmax,g_none_highb,GALAXY,r_coarse,>=23,4,2,2,1,1,0,,,,not judgeable (n < 30)
+fusion_argmax,g_none_highb,GALAXY,r_coarse,none,22,1,1,5,16,0,,,,not judgeable (n < 30)
