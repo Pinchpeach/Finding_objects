@@ -179,25 +179,27 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
     den = 1 + z * z / n
     mid = (p + z * z / (2 * n)) / den
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
-    return mid - half, mid + half
+    return max(0.0, mid - half), min(1.0, mid + half)  # the clamp removes rounding noise such as -1e-17 at k = 0
 
 
-def ratio_row(counts_row: pd.Series, folder: Path, fj: dict | None) -> dict:
+def ratio_row(counts_row: pd.Series, folder: Path, fj: dict | None, tag: str = "z227") -> dict:
+    """One row of the ratio table.  ``tag`` is the denominator: ``z227`` (pre-registered; r-less with z_AB < 22.7) or ``allrless`` (information only; all r-less top-level objects).  The column names carry the tag."""
     d = read_field(folder, labels=True)
     deep = np.isfinite(d["z"]) & (d["z"] < F.Z_LIMIT)
     rl = d["rless"].to_numpy()
-    sel = rl & deep
-    row = {"field": counts_row["field"], "group": counts_row["group"], "kind": counts_row["kind"], "n_top": len(d), "ls_frac": counts_row["ls_frac"], "n_rless_z227": int(sel.sum()),
-           "n_qso_of_rless_z227": int((sel & d["qso"].to_numpy()).sum()), "end_bins_ok_z227": bool(counts_row["end_bins_ok_z227"])}
-    row["rless_share_of_top"] = row["n_rless_z227"] / row["n_top"] if row["n_top"] else float("nan")
-    row["qso_share_of_rless_z227"] = row["n_qso_of_rless_z227"] / row["n_rless_z227"] if row["n_rless_z227"] else float("nan")
+    sel = rl & deep if tag == "z227" else rl
+    ok = f"end_bins_ok_{tag}"
+    row = {"field": counts_row["field"], "group": counts_row["group"], "kind": counts_row["kind"], "n_top": len(d), "ls_frac": counts_row["ls_frac"], f"n_rless_{tag}": int(sel.sum()),
+           f"n_qso_of_rless_{tag}": int((sel & d["qso"].to_numpy()).sum()), ok: bool(counts_row[ok])}
+    row["rless_share_of_top"] = row[f"n_rless_{tag}"] / row["n_top"] if row["n_top"] else float("nan")
+    row[f"qso_share_of_rless_{tag}"] = row[f"n_qso_of_rless_{tag}"] / row[f"n_rless_{tag}"] if row[f"n_rless_{tag}"] else float("nan")
     for b in BINS:
         m = sel & (d["bin"].to_numpy() == b)
         k, n = int((m & d["qso"].to_numpy()).sum()), int(m.sum())
         lo, hi = wilson(k, n)
         row.update({f"n_{b}": n, f"n_qso_{b}": k, f"frac_{b}": k / n if n else float("nan"), f"frac_{b}_lo95": lo, f"frac_{b}_hi95": hi})
-    row["hi_above_lo"] = bool(row["frac_ge0.9"] > row["frac_lt0.5"]) if row["end_bins_ok_z227"] else None
-    if fj is not None and row["end_bins_ok_z227"]:  # auxiliary (6.4.1 item 4): the 1' border band against the inside, only for fields that pass the end-bin rule
+    row["hi_above_lo"] = bool(row["frac_ge0.9"] > row["frac_lt0.5"]) if row[ok] else None
+    if fj is not None and row[ok]:  # auxiliary (6.4.1 item 4): the 1' border band against the inside, only for fields that pass the end-bin rule
         from numpy import cos, radians, sin
 
         ra0, dec0, rad = math.radians(fj["ra"]), math.radians(fj["dec"]), float(fj["radius_arcmin"])
@@ -233,7 +235,7 @@ def cmd_ratios(a) -> int:
         raise SystemExit(f"{a.counts} has SHA-256 {sha256_file(a.counts)}, not {a.counts_sha256}: the counts list that was committed first must not change")
     t0 = RI.start()
     counts = pd.read_csv(a.counts)
-    rows, inputs = [], [a.counts]
+    rows, rows_all, inputs = [], [], [a.counts]
     for r in counts.itertuples(index=False):
         root = a.set_a_root if r.group == "setA" else a.fields_root
         if root is None:
@@ -242,10 +244,12 @@ def cmd_ratios(a) -> int:
         fjp = folder / "field.json"
         fj = json.loads(fjp.read_text()) if fjp.exists() else None
         rows.append(ratio_row(pd.Series(r._asdict()), folder, fj))
+        rows_all.append(ratio_row(pd.Series(r._asdict()), folder, fj, tag="allrless"))
         inputs.append(folder / OBJECTS_FILE)
     table = pd.DataFrame(rows)
     a.out.mkdir(parents=True, exist_ok=True)
     table.to_csv(a.out / "prior_bin_ratios.csv", index=False, float_format="%.6g")
+    pd.DataFrame(rows_all).to_csv(a.out / "prior_bin_ratios_allrless_information_only.csv", index=False, float_format="%.6g")  # no judgement is drawn from this table
     j = judgement(table)
     (a.out / "judgement.json").write_text(json.dumps(j, indent=1) + "\n")
     print(json.dumps(j, indent=1))

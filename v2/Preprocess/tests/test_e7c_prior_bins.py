@@ -313,3 +313,49 @@ def test_a_resample_in_which_only_one_of_the_two_columns_is_constant_has_no_rho(
     y = np.arange(5.0)
     r = P.bootstrap_rho(x, y, b=500, seed=2)
     assert r["n_undefined"] > 0 and np.isfinite(r["boot_lo95"]) and np.isfinite(r["boot_hi95"]) and np.isfinite(r["boot_median"])
+
+
+def _no_z_fixture(tmp_path):
+    """10 + 10 r-less objects with z flux (hi / lo prior) and 25 + 25 without z flux; 3 of the no-z objects in the high bin and 5 in the low bin are QSO."""
+    rows = scene(10, 0, 10)
+    for k in range(25):
+        rows.append(row(10.0 + 0.002 * k, 30.0, rless=True, z=None, cls="QSO" if k < 3 else "STAR"))
+        rows.append(row(10.0 + 0.00001 * k, -5.0 + 0.00001, rless=True, z=None, cls="QSO" if k < 5 else "STAR"))
+    return make_field(tmp_path, "f", rows)
+
+
+def test_the_information_table_counts_r_less_objects_without_z_flux_and_the_registered_one_does_not(tmp_path):
+    folder = _no_z_fixture(tmp_path)
+    c = pd.Series(P.count_row("f", "grid", "full", folder, 0.9, 1.0))
+    assert not c["end_bins_ok_z227"] and c["end_bins_ok_allrless"]  # 10 per end bin with z, 35 without a depth cut
+    reg, info = P.ratio_row(c, folder, None), P.ratio_row(c, folder, None, tag="allrless")
+    assert (reg["n_ge0.9"], reg["n_lt0.5"], reg["n_rless_z227"]) == (10, 10, 20) and reg["hi_above_lo"] is None
+    assert reg["n_qso_of_rless_z227"] == 0  # the eight QSO have no z flux: they are in the information table only
+    assert (info["n_ge0.9"], info["n_qso_ge0.9"], info["n_lt0.5"], info["n_qso_lt0.5"], info["n_rless_allrless"], info["n_qso_of_rless_allrless"]) == (35, 3, 35, 5, 70, 8)
+    assert info["frac_ge0.9"] == pytest.approx(3 / 35) and info["frac_lt0.5"] == pytest.approx(5 / 35) and info["hi_above_lo"] is False
+    assert info["qso_share_of_rless_allrless"] == pytest.approx(8 / 70) and "n_rless_z227" not in info and "end_bins_ok_z227" not in info
+
+
+def test_ratio_stage_writes_the_registered_table_and_the_information_table_and_judges_only_the_registered_one(tmp_path):
+    root = tmp_path / "b"
+    root.mkdir()
+    _no_z_fixture(root)
+    cpath = tmp_path / "counts.csv"
+    pd.DataFrame([P.count_row("f", "grid", "full", root / "f", 0.9, 1.0)]).to_csv(cpath, index=False)
+    assert P.main(["ratios", "--fields-root", str(root), "--counts", str(cpath), "--counts-sha256", hashlib.sha256(cpath.read_bytes()).hexdigest(), "--out", str(tmp_path / "o")]) == 0
+    reg = pd.read_csv(tmp_path / "o" / "prior_bin_ratios.csv")
+    info = pd.read_csv(tmp_path / "o" / "prior_bin_ratios_allrless_information_only.csv")
+    assert "n_rless_z227" in reg.columns and "n_rless_allrless" in info.columns and info.loc[0, "n_ge0.9"] == 35 and reg.loc[0, "n_ge0.9"] == 10
+    j = json.loads((tmp_path / "o" / "judgement.json").read_text())
+    assert j["n_eligible_grid_fields"] == 0 and j["judgement"] == "not made"  # the field passes only the information rule
+
+
+def test_wilson_interval_stays_inside_zero_and_one_at_the_ends():
+    # n = 7 and 9 give -2.8e-17 for k = 0, and n = 20 and 32 give 1.0000000000000002 for k = n, before the clamp
+    for n in (7, 9, 14):
+        assert P.wilson(0, n)[0] == 0.0
+    for n in (20, 32, 38):
+        assert P.wilson(n, n)[1] == 1.0
+    lo, hi = P.wilson(0, 30)
+    assert 0.0 < hi < 0.2
+    assert P.wilson(1, 30)[0] > 0.0 and P.wilson(29, 30)[1] < 1.0
