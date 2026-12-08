@@ -88,8 +88,9 @@ def exact_mcnemar(b: int, c: int) -> float:
 
 
 def newcombe_paired(both: int, a_only: int, b_only: int, neither: int, z: float = Z95) -> tuple[float, float, float]:
-    """Difference p_a - p_b of two paired proportions and its Newcombe (1998) score interval with the correlation correction (the formula is quoted from memory: the pre-registration
-    lists the original as not yet checked; ``test_score_m2.py`` checks its coverage by simulation, which does not depend on the quotation)."""
+    """Difference p_a - p_b of two paired proportions and its Newcombe (1998) score interval with the correlation correction (Newcombe RG 1998, Statist. Med. 17, 2635-2650, method 10; checked against the original by the
+    evaluation session on 2026-12-08, except the pairing of lower / upper limits, which was read from the structure of the formulas because the text extraction lost the
+    subscripts; ``test_score_m2.py`` also checks its coverage by simulation)."""
     n = both + a_only + b_only + neither
     if n == 0:
         return float("nan"), float("nan"), float("nan")
