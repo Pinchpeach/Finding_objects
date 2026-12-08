@@ -1,6 +1,6 @@
 # E7 값 없는 확인 (연구 방향 세션 요청, 2026-12-08)
 
-만든 도구: `v2/benchmark/e7_value_free_checks.py` (시험 24개: `Preprocess/tests/test_e7_value_free_checks.py`). 이 폴더의 표는 모두 그 도구의 출력이고, `run_info.json`에 커밋(96b54a7, dirty=false)과 입력 해시가 있다.
+만든 도구: `v2/benchmark/e7_value_free_checks.py` (시험 24개: `Preprocess/tests/test_e7_value_free_checks.py`; 변이 시험: 만든 변이 21개 중 하나는 대상 문자열이 없어 무효, 유효 20개 중 처음에 18개가 시험에 걸렸고 2개는 시험 두 개를 더해 걸렸다 — 커밋 96b54a7 메시지의 "23개 중 21개"는 틀린 숫자다). 이 폴더의 표는 모두 그 도구의 출력이고, `run_info.json`에 커밋(96b54a7, dirty=false)과 입력 해시가 있다.
 재현: 세트 A·B의 원자료는 `origin/validation-data` 가지에만 있다(`v2/benchmark/independent_fields/README.md`). 필요한 파일(`objects_blind.csv.gz`, 세트 B는 `objects_blind_evidence.csv.gz`도)을 영역 폴더별로 내려받아
 `python v2/benchmark/e7_value_free_checks.py --set-a A_DIR --set-b B_DIR --sdss-sky v2/benchmark/sdss_sky --out v2/benchmark/independent_fields_b_scores/e7_value_free_checks`.
 
