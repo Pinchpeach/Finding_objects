@@ -1,0 +1,120 @@
+name: v2 M2 main collection (published quasar lists matched to the benchmark objects)
+
+# M2 (PREREG_M2_SCORING_2026-12-07.md section 10 steps 4-5; PLAN_M2_PUBLISHED_QSO_LISTS_2026-12-06.md section 10).  The MAIN collection: the three VizieR tables (CatNorth, CatSouth, CatGlobe) are queried by cone for the
+# 10,643 approved positions (sdss_sky TRAIN split 5,848 + desi_external 4,795; set B and the calibration/test splits are never sent), the three Zenodo files (Quaia G20.5 and G20.0, Shu C75) are downloaded once
+# each, their size and md5 are checked against the Zenodo record, and the membership tables (1 arcsec nearest position + Gaia source_id reading; 0.5 and 2 arcsec variants for the scored sample only) are written with the
+# locked tool v2/benchmark/lowlat_qso/list_membership.py.  The original FITS files are NOT kept (their SHA-256 and md5 are in collect_info.json); the VizieR rows and the membership tables are committed.
+#
+# The request cap of the approved scope is 200 INCLUDING the test queries: give the number the test queries used as `requests_used_before`.  The tool checks the cap before every request and stops asking when it is reached;
+# a block that fails twice, a failed Zenodo file or a reached cap leaves that LIST incomplete (nothing replaces it) and the job fails AFTER the files are kept.  An incomplete run can be completed with `resume_run` (the run id
+# of the earlier run: its artifact holds the finished VizieR blocks; the Zenodo files are downloaded again, about five requests) -- the requests of the earlier run are then part of `requests_used_before`.
+#
+# Refuses to run without v2/benchmark/lowlat_qso/m2_list_columns_v1.json, the machine-readable companion of ADDENDUM 1 of the pre-registration (written after the test queries, committed BEFORE this run).
+# Manual only (workflow_dispatch), from the branch that holds this file.  Results go to v2/benchmark/lowlat_qso/m2_collect_<run id>/ by .github/scripts/push_with_retry.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      requests_used_before:
+        description: "requests already used against the cap of 200 (the test queries, plus the earlier run when resuming)"
+        required: true
+      resume_run:
+        description: "run id of an earlier run of this workflow whose finished VizieR blocks are taken over (empty: a new collection)"
+        default: ""
+      note:
+        description: "free text for the commit message"
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: v2-m2-lists
+  cancel-in-progress: false
+
+env:
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Inputs and the configuration of ADDENDUM 1
+        env:
+          BEFORE: ${{ github.event.inputs.requests_used_before }}
+        run: |
+          case "$BEFORE" in ''|*[!0-9]*) echo "requests_used_before must be a whole number, got '$BEFORE'"; exit 1;; esac
+          if [ "$BEFORE" -ge 200 ]; then echo "requests_used_before=$BEFORE: the cap of 200 is already used"; exit 1; fi
+          test -f v2/benchmark/lowlat_qso/m2_list_columns_v1.json || { echo "v2/benchmark/lowlat_qso/m2_list_columns_v1.json is not in this commit: ADDENDUM 1 comes first"; exit 1; }
+          git log -1 --format='code commit %H'
+      - run: pip install pandas numpy requests astropy astroquery scipy
+      - name: Finished blocks of the earlier run
+        if: ${{ github.event.inputs.resume_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: m2-collect
+          path: /tmp/m2_out
+          run-id: ${{ github.event.inputs.resume_run }}
+          github-token: ${{ github.token }}
+      - name: Collect
+        id: col
+        env:
+          BEFORE: ${{ github.event.inputs.requests_used_before }}
+          RESUME: ${{ github.event.inputs.resume_run }}
+        run: |
+          set +e
+          flags=""
+          if [ -n "$RESUME" ]; then flags="--resume"; fi
+          python -u v2/benchmark/lowlat_qso/m2_collect_lists.py --config v2/benchmark/lowlat_qso/m2_list_columns_v1.json --out /tmp/m2_out --work /tmp/m2_work --requests-before "$BEFORE" $flags
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m2-collect
+          path: /tmp/m2_out
+          if-no-files-found: warn
+      - name: Summary in the log
+        if: always()
+        run: |
+          for f in lists_info.csv collect_info.json; do
+            if [ -f "/tmp/m2_out/$f" ]; then echo "=== $f ==="; cat "/tmp/m2_out/$f"; fi
+          done
+          ls -la /tmp/m2_out /tmp/m2_out/membership_sdss_train 2>/dev/null | head -60
+      - name: Commit the membership tables and the VizieR rows
+        if: always()
+        env:
+          NOTE: ${{ github.event.inputs.note }}
+          RUN_ID: ${{ github.run_id }}
+          CODE: ${{ steps.col.outputs.code }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          d="v2/benchmark/lowlat_qso/m2_collect_$RUN_ID"
+          if [ -f /tmp/m2_out/collect_info.json ]; then
+            mkdir -p "$d"
+            for x in membership_sdss_train membership_desi_external vizier_rows; do
+              if [ -d "/tmp/m2_out/$x" ]; then cp -r "/tmp/m2_out/$x" "$d"/; fi
+            done
+            for x in lists_info.csv collect_info.json run_info.json positions_queried.csv.gz; do
+              if [ -f "/tmp/m2_out/$x" ]; then cp "/tmp/m2_out/$x" "$d"/; fi
+            done
+            git config user.name github-actions[bot]
+            git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+            git add "$d"
+            git commit -qm "M2 main collection: membership tables and VizieR rows of the published quasar lists (run $RUN_ID, tool exit code $CODE) $NOTE"
+            bash .github/scripts/push_with_retry.sh "$BRANCH"
+          else
+            echo "no collect_info.json: the tool did not get as far as writing it"
+          fi
+      - name: Fail after the files are kept when a list is incomplete or a step failed
+        if: always()
+        env:
+          CODE: ${{ steps.col.outputs.code }}
+        run: |
+          code="$CODE"
+          if [ -z "$code" ]; then echo "the tool did not finish"; exit 1; fi
+          exit "$code"

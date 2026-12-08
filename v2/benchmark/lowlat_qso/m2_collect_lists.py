@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""M2 main collection (PREREG_M2_SCORING_2026-12-07.md section 10 steps 4-5; PLAN_M2_PUBLISHED_QSO_LISTS_2026-12-06.md section 10): the published quasar lists, matched to the benchmark objects.
+
+    python m2_collect_lists.py --config m2_list_columns_v1.json --out DIR [--work DIR] [--requests-before N]
+
+Nothing is decided here.  The tool asks the services for the three VizieR tables and the three Zenodo files, builds the membership tables with ``list_membership.py`` (position within 1 arcsec, the
+0.5 and 2 arcsec variants for the scored sample, the Gaia ``source_id`` second reading) and writes what it did.  It does NOT run before the test queries of ``m2_test_queries.py`` are in ADDENDUM 1:
+the column names, the query radius and the file checksums it needs come from the machine-readable companion of ADDENDUM 1 (``--config``), and a config that is missing or incomplete stops the run
+(no default for any of them).
+
+What is queried (the approved scope relayed by the evaluation session; a different number of positions stops the run): the positions of the 5,848 TRAIN objects of ``sdss_sky`` and of the 4,795
+``desi_external`` objects = 10,643 positions, the test and calibration positions are never sent (``cv_folds.reject_split_ids``), the three VizieR tables (CatNorth, CatSouth, CatGlobe) in blocks of
+``batch_positions`` positions (a multi-target request: about 43 requests per table for 250), each position with the cone radius of the config; the three Zenodo files
+(``quaia_G20.5.fits``, ``quaia_G20.0.fits``, ``Gaia_unWISE_AGNs.fits``) once each, with size and md5 checked against the record and the config.  The request cap (200, test queries included) is checked
+before every request: ``--requests-before`` is what the test queries and any earlier part of the collection already used.
+
+Failure rule (fixed before the run, as for the DR4 collections): a block that fails is asked ONE more time; when it fails again it is reported as missing and NOTHING replaces it; a list with a missing
+block is incomplete and gets no membership table; the files are written whatever happened and the exit code is 1 when anything is missing, so the job fails AFTER the files are kept.  A block that
+worked is kept in ``vizier_cache`` (the artifact of the run) and a resumed run (``--resume``) takes it over instead of asking again, if it was made for the same positions and the same config.
+
+Exact keys: Gaia ``source_id`` is read and kept as TEXT; a column that arrives as float (a 19-digit key does not survive float64) fails the block (``int_keys``).
+
+Output (``DIR``): ``positions_queried.csv.gz``; ``vizier_rows/<list>_rows.csv.gz`` (the table rows inside the cones: every column, ids as text, one row per ``source_id``); ``lists_info.csv`` (per list: source, rows,
+bytes, SHA-256, md5); ``membership_sdss_train/`` and ``membership_desi_external/`` (``membership_<name>[@r].csv.gz``, counts, info of ``list_membership.py``); ``collect_info.json`` (requests, seconds,
+blocks, failures, the config); ``run_info.json``.  The 2.7 million-row slim copies of the Zenodo lists stay in ``--work`` (not committed).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+V2 = HERE.parents[1]
+sys.path.insert(0, str(V2 / "Get_data"))
+sys.path.insert(0, str(V2 / "benchmark"))
+sys.path.insert(0, str(HERE))
+import cv_folds  # noqa: E402
+import int_keys  # noqa: E402
+import m2_test_queries as TQ  # noqa: E402
+
+LIST_MEMBERSHIP = HERE / "list_membership.py"
+SAMPLE_DIRS = {"sdss_train": V2 / "benchmark" / "sdss_sky", "desi_external": V2 / "benchmark" / "desi_external"}
+EXPECTED_POSITIONS = {"sdss_train": 5848, "desi_external": 4795}  # the approved scope: 10,643 positions in all
+VIZIER_LISTS = ("catnorth", "catsouth", "catglobe")
+ZENODO_LISTS = ("quaia", "quaia_g20", "shu_c75")
+RADII_SCORED = (1.0, 0.5, 2.0)  # the list name carries "@0.5" / "@2" for the variants (PREREG 3.4)
+VARIANT_TAG = {1.0: "", 0.5: "@0.5", 2.0: "@2"}
+MIN_QUERY_RADIUS_ARCSEC = 2.0  # the 2 arcsec sensitivity needs cones of at least this size
+CONFIG_SCHEMA = 1
+
+
+# --- config ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def load_config(path: Path) -> dict:
+    """The machine-readable companion of ADDENDUM 1.  Every key is required; nothing has a default."""
+    cfg = json.loads(Path(path).read_text())
+    problems = []
+    if cfg.get("schema") != CONFIG_SCHEMA:
+        problems.append(f"schema must be {CONFIG_SCHEMA}")
+    for key in ("query_radius_arcsec", "batch_positions", "request_cap"):
+        if not isinstance(cfg.get(key), (int, float)) or isinstance(cfg.get(key), bool):
+            problems.append(f"{key} is missing or not a number")
+    if isinstance(cfg.get("query_radius_arcsec"), (int, float)) and cfg["query_radius_arcsec"] < MIN_QUERY_RADIUS_ARCSEC:
+        problems.append(f"query_radius_arcsec {cfg['query_radius_arcsec']} is below {MIN_QUERY_RADIUS_ARCSEC} (the 2 arcsec variant needs it)")
+    if isinstance(cfg.get("batch_positions"), (int, float)) and not 1 <= cfg["batch_positions"] <= 500:
+        problems.append("batch_positions must be between 1 and 500")
+    if isinstance(cfg.get("request_cap"), (int, float)) and cfg["request_cap"] > TQ.REQUEST_CAP:
+        problems.append(f"request_cap {cfg['request_cap']} is above the approved cap {TQ.REQUEST_CAP}")
+    for group, names, need in (("vizier", VIZIER_LISTS, ("table", "id", "ra", "dec")), ("zenodo", ZENODO_LISTS, ("record", "file", "ra", "dec", "size", "md5", "id"))):
+        block = cfg.get(group)
+        if not isinstance(block, dict) or set(block) != set(names):
+            problems.append(f"{group} must hold exactly {list(names)}")
+            continue
+        for name in names:
+            for k in need:
+                if k not in block[name] or (k != "id" and block[name][k] in (None, "")):
+                    problems.append(f"{group}.{name}.{k} is missing")
+            if group == "vizier" and not block[name].get("id"):
+                problems.append(f"{group}.{name}.id is missing (the VizieR lists are read by Gaia source_id too)")
+            if group == "zenodo" and "size" in block[name]:
+                size = block[name]["size"]
+                if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
+                    problems.append(f"{group}.{name}.size must be a positive integer (bytes), got {size!r}")
+    if problems:
+        raise ValueError("config " + str(path) + ": " + "; ".join(problems))
+    return cfg
+
+
+# --- the positions ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def build_samples(sample_dirs=None, expected=None):
+    """(positions to query, one sample table per scored/unscored sample).  The TRAIN split of sdss_sky and all of desi_external; any other count stops the run.
+
+    A sample table has benchmark_id, ra, dec, gaia_source_id (text; blank when the object has no Gaia match in its feature file)."""
+    dirs = sample_dirs or SAMPLE_DIRS
+    expected = expected or EXPECTED_POSITIONS
+    samples = {}
+    for name, d in dirs.items():
+        d = Path(d)
+        truth = pd.read_csv(d / "truth.csv", usecols=["benchmark_id", "ra", "dec"], dtype={"benchmark_id": str})
+        if name == "sdss_train":
+            manifest = pd.read_csv(d / "manifest.csv", dtype={"benchmark_id": str})
+            train = manifest.loc[manifest["split"].astype(str) == "train", "benchmark_id"]
+            truth = truth[truth["benchmark_id"].isin(set(train))]
+            cv_folds.reject_split_ids(truth["benchmark_id"].astype(str), manifest, allowed=("train",))  # nothing of another split goes out
+        truth = truth.sort_values("benchmark_id", kind="stable").reset_index(drop=True)
+        if len(truth) != expected[name] or truth["benchmark_id"].duplicated().any():
+            raise ValueError(f"{name}: {len(truth)} positions (expected {expected[name]}; duplicates {int(truth['benchmark_id'].duplicated().sum())}): the approved scope is {sum(expected.values())} positions")
+        gaia = d / "catalog_features" / "gaia_dr3_trd.csv.gz"
+        ids = pd.Series(pd.NA, index=truth.index, dtype="string")
+        if gaia.exists():
+            g = pd.read_csv(gaia, usecols=["benchmark_id", "source_id"], dtype={"benchmark_id": str, "source_id": str})
+            if g["benchmark_id"].duplicated().any():
+                raise ValueError(f"{gaia}: duplicate benchmark_id")
+            int_keys.check(g, f"{gaia}")
+            ids = truth["benchmark_id"].map(g.set_index("benchmark_id")["source_id"]).astype("string")
+        truth["gaia_source_id"] = ids
+        samples[name] = truth
+    positions = pd.concat([s.assign(sample=n)[["benchmark_id", "ra", "dec", "sample"]] for n, s in samples.items()], ignore_index=True)
+    if positions["benchmark_id"].duplicated().any():
+        raise ValueError("a benchmark_id is in both samples")
+    positions = positions.sort_values("benchmark_id", kind="stable").reset_index(drop=True)
+    return positions, samples
+
+
+def sha256_frame(df: pd.DataFrame) -> str:
+    return hashlib.sha256(df.to_csv(index=False, float_format="%.9f", lineterminator="\n").encode()).hexdigest()
+
+
+def sha256_file(path: Path, md5=False):
+    h, m = hashlib.sha256(), hashlib.md5()  # noqa: S324 - the Zenodo record carries md5
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+            m.update(chunk)
+    return (h.hexdigest(), m.hexdigest()) if md5 else h.hexdigest()
+
+
+# --- VizieR ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def vizier_block(table: str, ra, dec, radius_arcsec: float) -> pd.DataFrame:
+    """ONE multi-target request: all rows of ``table`` within the radius of any of the positions (every column).  The ids are checked to be exact."""
+    from astroquery.vizier import Vizier
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+
+    v = Vizier(columns=["**"], row_limit=-1)
+    v.TIMEOUT = 300
+    res = v.query_region(SkyCoord(np.asarray(ra, float) * u.deg, np.asarray(dec, float) * u.deg), radius=radius_arcsec * u.arcsec, catalog=table)
+    if not len(res):
+        return pd.DataFrame()
+    df = res[0].to_pandas()
+    return int_keys.check(df, f"VizieR {table}")
+
+
+def _cache_key(positions_sha: str, cfg: dict, name: str) -> str:
+    v = cfg["vizier"][name]
+    return hashlib.sha256(json.dumps([positions_sha, v["table"], v["id"], cfg["query_radius_arcsec"], cfg["batch_positions"]]).encode()).hexdigest()[:16]
+
+
+def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, counter, requests_before, block_fn=vizier_block, sleep=time.sleep, wait=30.0, resume=False):
+    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record)."""
+    spec, radius, bsz, cap = cfg["vizier"][name], float(cfg["query_radius_arcsec"]), int(cfg["batch_positions"]), int(cfg["request_cap"])
+    d = cache_dir / name
+    d.mkdir(parents=True, exist_ok=True)
+    key = _cache_key(positions_sha, cfg, name)
+    blocks, parts, missing = [], [], []
+    n_blocks = -(-len(positions) // bsz)
+    for b in range(n_blocks):
+        meta_path, rows_path = d / f"{b:04d}.json", d / f"{b:04d}.csv.gz"
+        chunk = positions.iloc[b * bsz : (b + 1) * bsz]
+        rec = {"block": b, "positions": int(len(chunk))}
+        if resume and meta_path.exists():
+            old = json.loads(meta_path.read_text())
+            if old.get("key") == key and old.get("status") == "ok":
+                rec.update(status="ok", rows=old["rows"], attempts=old.get("attempts", []), reused=True)
+                if old["rows"]:
+                    parts.append(pd.read_csv(rows_path, dtype=str, keep_default_na=False))
+                blocks.append(rec)
+                continue
+        rec["attempts"] = []
+        got = None
+        for attempt in (1, 2):
+            if requests_before + counter.n >= cap:
+                rec["attempts"].append({"attempt": attempt, "error": f"request cap {cap} reached ({requests_before + counter.n} requests used): nothing more is asked"})
+                break
+            t0 = time.monotonic()
+            try:
+                got = block_fn(spec["table"], chunk["ra"].to_numpy(), chunk["dec"].to_numpy(), radius)
+                rec["attempts"].append({"attempt": attempt, "seconds": round(time.monotonic() - t0, 1), "error": None})
+                break
+            except Exception as exc:  # noqa: BLE001 - reported; nothing replaces the block
+                rec["attempts"].append({"attempt": attempt, "seconds": round(time.monotonic() - t0, 1), "error": f"{type(exc).__name__}: {exc}"[:300]})
+                print(f"[m2_collect] {name} block {b} attempt {attempt} failed: {rec['attempts'][-1]['error']}", flush=True)
+                if attempt == 1 and requests_before + counter.n < cap:
+                    sleep(wait)
+        if got is None:
+            rec["status"] = "missing"
+            missing.append(b)
+        else:
+            if len(got):
+                for col in (spec["id"], spec["ra"], spec["dec"]):
+                    if col not in got.columns:
+                        raise ValueError(f"{name}: the answer of block {b} has no column '{col}' (has {list(got.columns)[:12]}): the config does not match the table")
+                got = got.astype(object).where(got.notna(), "")  # ids as text, nothing through float
+                got.to_csv(rows_path, index=False)
+                parts.append(got.astype(str))
+            meta_path.write_text(json.dumps({"key": key, "status": "ok", "rows": int(len(got)), "attempts": rec["attempts"]}))
+            rec.update(status="ok", rows=int(len(got)))
+        blocks.append(rec)
+        print(f"[m2_collect] {name} block {b + 1}/{n_blocks} {rec['status']} (requests so far {requests_before + counter.n})", flush=True)
+    info = {"list": name, "table": spec["table"], "blocks": n_blocks, "blocks_ok": sum(r["status"] == "ok" for r in blocks), "missing_blocks": missing, "block_records": blocks}
+    if missing:
+        return None, info
+    rows = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=[spec["id"], spec["ra"], spec["dec"]])
+    rows = rows.drop_duplicates(subset=[spec["id"]], keep="first")  # a row inside the cones of two objects is one list row
+    rows = rows.assign(_len=rows[spec["id"]].astype(str).str.len()).sort_values(["_len", spec["id"]], kind="stable").drop(columns="_len").reset_index(drop=True)  # numeric order of the ids, as text
+    info["rows"] = int(len(rows))
+    return rows, info
+
+
+# --- Zenodo ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def download(get, url: str, dest: Path, chunk=1 << 20) -> dict:
+    t0 = time.monotonic()
+    r = get(url, stream=True, timeout=600)
+    try:
+        r.raise_for_status()
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with open(dest, "wb") as f:
+            for part in r.iter_content(chunk_size=chunk):
+                f.write(part)
+    finally:
+        r.close()
+    return {"seconds": round(time.monotonic() - t0, 1), "bytes": dest.stat().st_size}
+
+
+def slim_fits(path: Path, id_col: str | None, ra_col: str, dec_col: str, out: Path) -> dict:
+    """The id (as exact text), RA and Dec of the first BINTABLE, as a small CSV for ``list_membership.py``."""
+    from astropy.io import fits
+
+    with fits.open(path, memmap=True) as hdul:
+        table = next((h for h in hdul if h.header.get("XTENSION", "").strip().upper() == "BINTABLE"), None)
+        if table is None:
+            raise ValueError(f"{path.name}: no BINTABLE")
+        names = table.columns.names
+        need = [c for c in (id_col, ra_col, dec_col) if c]
+        missing = [c for c in need if c not in names]
+        if missing:
+            raise ValueError(f"{path.name}: no column(s) {missing}; it has {names}")
+        data = table.data
+        out_df = {"ra": np.array(data[ra_col], dtype=float), "dec": np.array(data[dec_col], dtype=float)}  # copies: nothing refers to the memory map after the file is closed
+        if id_col:
+            arr = np.asarray(data[id_col])
+            if arr.dtype.kind not in "iu":
+                raise ValueError(f"{path.name}: id column '{id_col}' is {arr.dtype}, not an integer: a 19-digit id does not survive float64")
+            out_df = {"list_id": arr.astype(np.int64).astype(str), **out_df}
+        n = len(out_df["ra"])
+        pd.DataFrame(out_df).to_csv(out, index=False, float_format="%.9f")
+    return {"rows": int(n), "columns": names}
+
+
+# --- membership ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def membership_argv(sample_csv: Path, manifest: Path | None, list_csv: Path, name: str, has_id: bool, radius: float, out: Path) -> list[str]:
+    """The command line of ``list_membership.py`` (the locked tool; its code is not touched).  A sample with a split goes through the manifest and only 'train'."""
+    argv = ["--sample", str(sample_csv), "--sample-cols", "ra", "dec", "--key", "benchmark_id", "--list", str(list_csv), "--list-format", "csv",
+            "--list-cols", "ra", "dec", "--list-name", name, "--radius-arcsec", str(radius), "--out", str(out)]
+    if has_id:
+        argv += ["--sample-id-col", "gaia_source_id", "--list-id-col", "list_id"]
+    return argv + (["--manifest", str(manifest), "--allowed-splits", "train"] if manifest is not None else ["--sample-has-no-split"])
+
+
+def run_membership(sample_csv: Path, sample_name: str, manifest: Path | None, list_csv: Path, name: str, has_id: bool, radius: float, out: Path) -> None:
+    """One call of the tool as its own process (the way it is run by hand); ``run`` can be given another function with the same signature (the tests run it in-process)."""
+    subprocess.run([sys.executable, "-B", str(LIST_MEMBERSHIP), *membership_argv(sample_csv, manifest, list_csv, name, has_id, radius, out)], check=True, stdout=subprocess.DEVNULL)
+
+
+# --- the run --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: bool = False, get=TQ.http_get, block_fn=vizier_block, sample_dirs=None, expected=None, counter=None,
+        sleep=time.sleep, wait: float = 30.0, membership_fn=None) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    work.mkdir(parents=True, exist_ok=True)
+    counter = counter or TQ.RequestCounter()
+    started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    positions, samples = build_samples(sample_dirs, expected)
+    positions_sha = sha256_frame(positions)
+    positions.to_csv(out / "positions_queried.csv.gz", index=False, float_format="%.9f")
+    state: dict = {"started_utc": started, "config": cfg, "requests_before": requests_before, "positions": int(len(positions)), "positions_sha256": positions_sha, "lists": {}, "missing": []}
+    sample_csv = {}
+    for name, s in samples.items():
+        sample_csv[name] = work / f"sample_{name}.csv"
+        s.to_csv(sample_csv[name], index=False, float_format="%.9f")
+    list_files, list_has_id, lists_info = {}, {}, []
+
+    # VizieR lists
+    rows_dir = out / "vizier_rows"
+    rows_dir.mkdir(exist_ok=True)
+    for name in VIZIER_LISTS:
+        rows, info = collect_vizier_list(name, cfg, positions, positions_sha, out / "vizier_cache", counter, requests_before, block_fn=block_fn, sleep=sleep, wait=wait, resume=resume)
+        state["lists"][name] = info
+        if rows is None:
+            state["missing"].append(f"{name}: blocks {info['missing_blocks']}")
+            continue
+        spec = cfg["vizier"][name]
+        rows.to_csv(rows_dir / f"{name}_rows.csv.gz", index=False)
+        slim = work / f"slim_{name}.csv"
+        pd.DataFrame({"list_id": rows[spec["id"]].astype(str), "ra": pd.to_numeric(rows[spec["ra"]], errors="coerce"), "dec": pd.to_numeric(rows[spec["dec"]], errors="coerce")}).to_csv(slim, index=False, float_format="%.9f")
+        list_files[name], list_has_id[name] = slim, True
+        lists_info.append({"list": name, "source": f"VizieR {spec['table']}", "rows": len(rows), "bytes": (rows_dir / f"{name}_rows.csv.gz").stat().st_size, "sha256": sha256_file(rows_dir / f"{name}_rows.csv.gz"), "md5": ""})
+
+    # Zenodo lists
+    records = {}
+    for name in ZENODO_LISTS:
+        spec = cfg["zenodo"][name]
+        try:
+            if spec["record"] not in records:
+                if requests_before + counter.n >= int(cfg["request_cap"]):
+                    raise TQ.CapReached(f"request cap {cfg['request_cap']} reached")
+                records[spec["record"]] = TQ.zenodo_record(get, spec["record"])
+            f = next((x for x in records[spec["record"]]["files"] if x["name"] == spec["file"]), None)
+            if f is None:
+                raise ValueError(f"file {spec['file']} is not in record {spec['record']}")
+            if f["size"] != int(spec["size"]):
+                raise ValueError(f"the record says {f['size']} bytes, the config {spec['size']}: the file changed since the test queries")
+            if requests_before + counter.n >= int(cfg["request_cap"]):
+                raise TQ.CapReached(f"request cap {cfg['request_cap']} reached")
+            dest = work / spec["file"]
+            dl = download(get, f["url"], dest)
+            sha, md5 = sha256_file(dest, md5=True)
+            if dl["bytes"] != int(spec["size"]) or md5 != str(spec["md5"]).replace("md5:", ""):
+                raise ValueError(f"downloaded {dl['bytes']} bytes, md5 {md5}; expected {spec['size']} bytes, md5 {spec['md5']}")
+            slim = work / f"slim_{name}.csv"
+            sl = slim_fits(dest, spec["id"], spec["ra"], spec["dec"], slim)
+            dest.unlink()  # the original is not kept (700 MB); its SHA-256 and md5 are
+        except Exception as exc:  # noqa: BLE001 - reported; nothing replaces the list
+            state["lists"][name] = {"list": name, "status": "missing", "error": f"{type(exc).__name__}: {exc}"[:400]}
+            state["missing"].append(f"{name}: {state['lists'][name]['error']}")
+            continue
+        state["lists"][name] = {"list": name, "status": "ok", **dl, "sha256": sha, "md5": md5, **sl}
+        list_files[name], list_has_id[name] = slim, bool(spec["id"])
+        lists_info.append({"list": name, "source": f"Zenodo {spec['record']}/{spec['file']}", "rows": sl["rows"], "bytes": dl["bytes"], "sha256": sha, "md5": md5})
+    pd.DataFrame(lists_info).to_csv(out / "lists_info.csv", index=False)
+
+    # membership tables (only for complete lists)
+    for name, slim in list_files.items():
+        for sname, sdir in (("sdss_train", out / "membership_sdss_train"), ("desi_external", out / "membership_desi_external")):
+            manifest = (sample_dirs or SAMPLE_DIRS)[sname] / "manifest.csv" if sname == "sdss_train" else None
+            use_id = list_has_id[name] and samples[sname]["gaia_source_id"].notna().any()
+            for radius in RADII_SCORED if sname == "sdss_train" else (1.0,):
+                (membership_fn or run_membership)(sample_csv[sname], sname, manifest, slim, name + VARIANT_TAG[radius], use_id, radius, sdir)
+    state["requests"] = counter.n
+    state["requests_total"] = requests_before + counter.n
+    state["cap"] = int(cfg["request_cap"])
+    state["status"] = "ok" if not state["missing"] else "incomplete"
+    state["finished_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (out / "collect_info.json").write_text(json.dumps(state, indent=1, ensure_ascii=False, default=str) + "\n")
+    return state
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--config", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--work", type=Path, default=Path("/tmp/m2_work"))
+    ap.add_argument("--requests-before", type=int, default=0, help="requests already used (the test queries and any earlier part of the collection); counted against the cap")
+    ap.add_argument("--resume", action="store_true", help="take over the blocks of an earlier run found in OUT/vizier_cache (same positions and config)")
+    ap.add_argument("--wait", type=float, default=30.0)
+    a = ap.parse_args(argv)
+    import run_info as RI
+
+    t0 = RI.start()
+    cfg = load_config(a.config)
+    import throttle
+
+    throttle.install()
+    counter = TQ.RequestCounter().install()
+    state = run(cfg, a.out, a.work, requests_before=a.requests_before, resume=a.resume, counter=counter, wait=a.wait)
+    print(json.dumps({k: state[k] for k in ("status", "requests", "requests_total", "cap", "missing", "positions")}, indent=1), flush=True)
+    RI.write(a.out, inputs=[a.config, V2 / "benchmark" / "sdss_sky" / "truth.csv", V2 / "benchmark" / "sdss_sky" / "manifest.csv", V2 / "benchmark" / "desi_external" / "truth.csv"], t0=t0, status=state["status"],
+             note="M2 main collection: the published quasar lists matched to the benchmark objects (PREREG_M2_SCORING section 10 steps 4-5)", extra={"requests": state["requests"], "requests_total": state["requests_total"], "cap": state["cap"],
+             "positions_sha256": state["positions_sha256"], "missing": state["missing"]})
+    return 0 if state["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

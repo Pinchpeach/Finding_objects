@@ -1,0 +1,704 @@
+"""M2 main collection (benchmark/lowlat_qso/m2_collect_lists.py): the config (no defaults), the positions that may be sent (train + desi_external only, the exact approved count), blocks of positions,
+the request cap, the one-more-time failure rule, the resume, exact 19-digit ids, the Zenodo checks (size, md5, integer id column), and the membership tables built with the real
+``list_membership.py``.  Synthetic lists and fake HTTP only: no archive was asked."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+V2 = Path(__file__).resolve().parents[2]
+for sub in ("benchmark/lowlat_qso", "benchmark", "Get_data"):
+    sys.path.insert(0, str(V2 / sub))
+import m2_collect_lists as MC  # noqa: E402
+import m2_test_queries as TQ  # noqa: E402
+
+ARC = 1.0 / 3600.0
+GID = 4_000_000_000_000_000_000  # a 19-digit Gaia-like id: it must stay exact
+EXPECTED = {"sdss_train": 8, "desi_external": 6}
+
+
+# ---- synthetic samples --------------------------------------------------------------------------------------------------------------------------------------------------------------
+def _sky_positions():
+    return [(10.0 + 3 * i, 20.0 + i) for i in range(12)]
+
+
+def make_sample_dirs(tmp: Path):
+    """sdss_sky-like: 12 objects (8 train, 2 calibration, 2 test); desi_external-like: 6 objects.  Object k has Gaia id GID + k."""
+    sdss, desi = tmp / "sdss_sky", tmp / "desi_external"
+    (sdss / "catalog_features").mkdir(parents=True)
+    (desi / "catalog_features").mkdir(parents=True)
+    pos = _sky_positions()
+    truth = pd.DataFrame({"benchmark_id": [f"SKY{i:06d}" for i in range(12)], "ra": [p[0] for p in pos], "dec": [p[1] for p in pos]})
+    truth.to_csv(sdss / "truth.csv", index=False)
+    split = ["train"] * 8 + ["calibration"] * 2 + ["test"] * 2
+    pd.DataFrame({"benchmark_id": truth["benchmark_id"], "split": split}).to_csv(sdss / "manifest.csv", index=False)
+    # Gaia features: objects 0..9 have a Gaia match, 10 and 11 do not (they are test objects)
+    pd.DataFrame({"benchmark_id": truth["benchmark_id"][:10], "source_id": [str(GID + k) for k in range(10)]}).to_csv(sdss / "catalog_features" / "gaia_dr3_trd.csv.gz", index=False)
+    dpos = [(100.0 + 3 * i, -20.0 - i) for i in range(6)]
+    dt = pd.DataFrame({"benchmark_id": [f"DESI{i:06d}" for i in range(6)], "ra": [p[0] for p in dpos], "dec": [p[1] for p in dpos]})
+    dt.to_csv(desi / "truth.csv", index=False)
+    pd.DataFrame({"benchmark_id": dt["benchmark_id"][:4], "source_id": [str(GID + 100 + k) for k in range(4)]}).to_csv(desi / "catalog_features" / "gaia_dr3_trd.csv.gz", index=False)
+    return {"sdss_train": sdss, "desi_external": desi}
+
+
+def _offset(ra, dec, d_arcsec):
+    return ra + d_arcsec * ARC / np.cos(np.radians(dec)), dec
+
+
+# the list rows: (id, ra, dec).  Object 0 sits 0.2" from a catnorth row with its own id; object 1 is 3" from a row that carries its id (id_only at 1" and 2");
+# object 2 is 1.5" from a row (member only in the 2" variant); object 3 has no row; desi object 0 has a row at 0.4".
+def _catalog_rows(name: str):
+    pos, dpos = _sky_positions(), [(100.0 + 3 * i, -20.0 - i) for i in range(6)]
+    rows = []
+    if name in ("catnorth", "catglobe", "quaia", "quaia_g20"):
+        rows.append((GID + 0, *_offset(*pos[0], 0.2)))
+        rows.append((GID + 1, *_offset(*pos[1], 3.0)))
+        rows.append((GID + 2, *_offset(*pos[2], 1.5)))
+        rows.append((GID + 100, *_offset(*dpos[0], 0.4)))
+        rows.append((GID + 900, 200.0, 50.0))  # a row far from every object
+    if name == "catsouth":
+        rows.append((GID + 5, *_offset(*pos[5], 0.1)))
+    if name == "shu_c75":
+        rows.append((77, *_offset(*pos[0], 0.3)))
+        rows.append((78, *_offset(*pos[4], 5.5)))
+    return rows
+
+
+def _separation(ra1, dec1, ra2, dec2):
+    import list_membership as LM
+
+    return LM.separation_arcsec(ra1, dec1, ra2, dec2)
+
+
+CONFIG = {
+    "schema": 1,
+    "query_radius_arcsec": 5.0,
+    "batch_positions": 3,
+    "request_cap": 200,
+    "vizier": {
+        "catnorth": {"table": "T/north", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
+        "catsouth": {"table": "T/south", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
+        "catglobe": {"table": "T/globe", "id": "Source", "ra": "RA_ICRS", "dec": "DE_ICRS"},
+    },
+}
+TABLE_TO_LIST = {"T/north": "catnorth", "T/north2": "catnorth", "T/south": "catsouth", "T/globe": "catglobe"}
+
+
+def _fits_bytes(rows, id_name="source_id", int_id=True):
+    from astropy.io import fits
+
+    cols = []
+    if id_name:
+        arr = np.array([r[0] for r in rows], dtype="i8") if int_id else np.array([float(r[0]) for r in rows])
+        cols.append(fits.Column(name=id_name, format="K" if int_id else "D", array=arr))
+    cols += [fits.Column(name="ra", format="D", array=np.array([r[1] for r in rows])), fits.Column(name="dec", format="D", array=np.array([r[2] for r in rows])),
+             fits.Column(name="p", format="D", array=np.zeros(len(rows)))]
+    buf = io.BytesIO()
+    fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU.from_columns(cols)]).writeto(buf)
+    return buf.getvalue()
+
+
+class World:
+    """The fake services and the request counter they feed (what ``throttle._log`` does for a real request)."""
+
+    def __init__(self, tmp: Path, *, fail_blocks=None, bad_md5=(), wrong_size=(), float_id=(), shu_no_id=True, zenodo_down=False, dup_row=False, truncated=()):
+        self.dup_row = dup_row  # every VizieR answer also holds the rows 5 and GID+900 (a row inside the cones of several blocks)
+        self.counter = TQ.RequestCounter()
+        self.block_calls, self.http_calls = [], []
+        self.fail_blocks = dict(fail_blocks or {})  # (list, block index) -> number of attempts that fail
+        self.attempts = {}
+        self.zenodo_down = zenodo_down
+        self.files = {"quaia_G20.5.fits": ("quaia", _fits_bytes(_catalog_rows("quaia"), int_id="quaia" not in float_id)), "quaia_G20.0.fits": ("quaia_g20", _fits_bytes(_catalog_rows("quaia_g20"))),
+                      "Gaia_unWISE_AGNs.fits": ("shu_c75", _fits_bytes(_catalog_rows("shu_c75"), id_name=None if shu_no_id else "source_id"))}
+        self.bad_md5, self.wrong_size, self.truncated = set(bad_md5), set(wrong_size), set(truncated)
+        self.sample_dirs = make_sample_dirs(tmp)
+        zen = {}
+        for fname, (lst, data) in self.files.items():
+            rec = "10403370" if lst.startswith("quaia") else "6837642"
+            zen[lst] = {"record": rec, "file": fname, "id": None if lst == "shu_c75" and shu_no_id else "source_id", "ra": "ra", "dec": "dec", "size": len(data) + (1 if lst in self.wrong_size else 0),
+                        "md5": ("0" * 32 if lst in self.bad_md5 else hashlib.md5(data).hexdigest())}  # noqa: S324
+        self.config = {**CONFIG, "zenodo": zen}
+
+    # VizieR block
+    def block_fn(self, table, ra, dec, radius):
+        self.counter.n += 1
+        name = TABLE_TO_LIST[table]
+        self.block_calls.append((name, [(float(a), float(d)) for a, d in zip(ra, dec)], radius))
+        plan = self.fail_blocks.get(name)
+        if plan is not None and plan[0](ra, dec):
+            k = (name, float(ra[0]))
+            if self.attempts.get(k, 0) < plan[1]:
+                self.attempts[k] = self.attempts.get(k, 0) + 1
+                raise ConnectionError("simulated outage")
+        out = []
+        for rid, lra, ldec in _catalog_rows(name):
+            if (_separation(np.asarray(ra), np.asarray(dec), lra, ldec) <= radius).any():
+                out.append({"Source": rid, "Alt": rid, "RA_ICRS": lra, "DE_ICRS": ldec, "pQSO": 0.99 if rid != GID + 2 else np.nan})  # one empty value: it must read back the same from the cache
+        if self.dup_row:
+            out += [{"Source": GID + 900, "Alt": GID + 900, "RA_ICRS": 200.0, "DE_ICRS": 50.0, "pQSO": 0.5}, {"Source": 5, "Alt": 5, "RA_ICRS": 201.0, "DE_ICRS": 51.0, "pQSO": 0.5}]
+        return pd.DataFrame(out)
+
+    # Zenodo
+    def get(self, url, *, params=None, headers=None, stream=False, timeout=120):
+        self.counter.n += 1
+        self.http_calls.append(url)
+        if self.zenodo_down:
+            raise ConnectionError("zenodo down")
+        if "/api/records/" in url and "/files/" not in url:
+            rid = url.rsplit("/", 1)[1]
+            names = ["quaia_G20.5.fits", "quaia_G20.0.fits"] if rid == "10403370" else ["Gaia_unWISE_AGNs.fits"]
+            files = [{"key": n, "size": len(self.files[n][1]), "checksum": "md5:" + hashlib.md5(self.files[n][1]).hexdigest(), "links": {"self": f"https://zenodo.org/api/records/{rid}/files/{n}/content"}} for n in names]  # noqa: S324
+            return _Resp(js={"files": files, "metadata": {"title": "t", "version": "v1"}, "doi": "d"})
+        name = url.split("/files/")[1].split("/")[0]
+        body = self.files[name][1]
+        return _Resp(body=body[:-10] if self.files[name][0] in self.truncated else body)  # a download that stops early: the record still says the full size
+
+
+class _Resp:
+    def __init__(self, body=b"", js=None, status=200):
+        self.body, self._js, self.status_code, self.headers = body, js, status, {}
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self._js
+
+    def iter_content(self, chunk_size=1):
+        for i in range(0, len(self.body), chunk_size):
+            yield self.body[i : i + chunk_size]
+
+    def close(self):
+        pass
+
+
+def inprocess_membership(sample_csv, sample_name, manifest, list_csv, name, has_id, radius, out):
+    """The same command line as ``MC.run_membership``, run in this process: a process per call costs seconds (pandas, scipy) and there are about fifteen calls per run."""
+    import list_membership as LM
+
+    old = sys.argv
+    sys.argv = ["list_membership.py", *MC.membership_argv(sample_csv, manifest, list_csv, name, has_id, radius, out)]
+    try:
+        code = LM.main()
+    finally:
+        sys.argv = old
+    assert code == 0, f"list_membership returned {code}"
+
+
+def _no_membership(*args):
+    return None
+
+
+def _run(world, tmp, membership=False, **kw):
+    """Most tests are about the requests and the blocks, not the membership tables: they skip the (half-second) membership calls; the ones that read a table pass membership=True."""
+    cfg = kw.pop("config", world.config)
+    kw.setdefault("membership_fn", inprocess_membership if membership else _no_membership)
+    kw.setdefault("sleep", lambda s: None)
+    kw.setdefault("wait", 0.0)
+    return MC.run(cfg, tmp / "out", tmp / "work", get=world.get, block_fn=world.block_fn, sample_dirs=world.sample_dirs, expected=EXPECTED, counter=world.counter, **kw)
+
+
+# ---- config -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def _write_config(path, cfg):
+    path.write_text(json.dumps(cfg))
+    return path
+
+
+def test_config_accepts_a_complete_config(tmp_path):
+    w = World(tmp_path)
+    cfg = MC.load_config(_write_config(tmp_path / "c.json", w.config))
+    assert cfg["query_radius_arcsec"] == 5.0 and set(cfg["vizier"]) == set(MC.VIZIER_LISTS) and set(cfg["zenodo"]) == set(MC.ZENODO_LISTS)
+
+
+@pytest.mark.parametrize("edit,needle", [
+    (lambda c: c.pop("query_radius_arcsec"), "query_radius_arcsec"),
+    (lambda c: c.update(query_radius_arcsec=1.5), "below"),
+    (lambda c: c.update(request_cap=201), "above the approved cap"),
+    (lambda c: c.update(batch_positions=501), "batch_positions"),
+    (lambda c: c.update(batch_positions=True), "batch_positions"),
+    (lambda c: c.update(schema=2), "schema"),
+    (lambda c: c["vizier"].pop("catsouth"), "vizier must hold exactly"),
+    (lambda c: c["vizier"].update(extra={}), "vizier must hold exactly"),
+    (lambda c: c["vizier"]["catnorth"].update(id=None), "id is missing"),
+    (lambda c: c["vizier"]["catnorth"].pop("ra"), "catnorth.ra"),
+    (lambda c: c["zenodo"]["quaia"].pop("md5"), "quaia.md5"),
+    (lambda c: c["zenodo"]["quaia"].update(size=0), "quaia.size"),
+    (lambda c: c["zenodo"]["shu_c75"].pop("id"), "shu_c75.id"),
+])
+def test_config_has_no_defaults_and_refuses_what_is_outside_the_scope(tmp_path, edit, needle):
+    cfg = json.loads(json.dumps(World(tmp_path).config))
+    edit(cfg)
+    with pytest.raises(ValueError, match=needle):
+        MC.load_config(_write_config(tmp_path / "c.json", cfg))
+
+
+# ---- positions ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("edit", [lambda c: c.update(query_radius_arcsec=2.0), lambda c: c.update(batch_positions=1), lambda c: c.update(batch_positions=500), lambda c: c.update(request_cap=1)])
+def test_config_accepts_the_boundary_values(tmp_path, edit):
+    cfg = json.loads(json.dumps(World(tmp_path).config))
+    edit(cfg)
+    MC.load_config(_write_config(tmp_path / "c.json", cfg))
+
+
+@pytest.mark.parametrize("edit,needle", [
+    (lambda c: c.update(batch_positions=0), "batch_positions"),
+    (lambda c: c["zenodo"]["quaia"].update(size=1.5e9), "quaia.size"),
+    (lambda c: c["zenodo"]["quaia"].update(size="700"), "quaia.size"),
+    (lambda c: c["zenodo"]["quaia"].update(size=True), "quaia.size"),
+    (lambda c: c["zenodo"]["quaia"].update(size=-5), "quaia.size"),
+    (lambda c: c.update(query_radius_arcsec="5"), "query_radius_arcsec"),
+    (lambda c: c.update(request_cap=None), "request_cap"),
+])
+def test_config_refuses_wrong_types_and_empty_ranges(tmp_path, edit, needle):
+    cfg = json.loads(json.dumps(World(tmp_path).config))
+    edit(cfg)
+    with pytest.raises(ValueError, match=needle):
+        MC.load_config(_write_config(tmp_path / "c.json", cfg))
+
+
+def test_only_train_and_desi_external_positions_are_ever_built(tmp_path):
+    dirs = make_sample_dirs(tmp_path)
+    positions, samples = MC.build_samples(dirs, EXPECTED)
+    assert len(positions) == 14 and set(positions["sample"]) == {"sdss_train", "desi_external"}
+    assert not positions["benchmark_id"].isin(["SKY000008", "SKY000009", "SKY000010", "SKY000011"]).any()  # calibration and test
+    assert positions["benchmark_id"].is_monotonic_increasing and not positions["benchmark_id"].duplicated().any()
+    train = samples["sdss_train"]
+    assert train["gaia_source_id"].tolist() == [str(GID + k) for k in range(8)]  # exact text, in id order
+    assert samples["desi_external"]["gaia_source_id"].notna().sum() == 4
+
+
+def test_a_blank_gaia_id_stays_blank_and_the_others_stay_exact(tmp_path):
+    w = World(tmp_path)
+    g = w.sample_dirs["sdss_train"] / "catalog_features" / "gaia_dr3_trd.csv.gz"
+    df = pd.read_csv(g, dtype=str)
+    df.loc[df["benchmark_id"] == "SKY000007", "source_id"] = np.nan  # a train object without a Gaia match: the column is blank in the feature file
+    df.to_csv(g, index=False)
+    _, samples = MC.build_samples(w.sample_dirs, EXPECTED)
+    s = samples["sdss_train"].set_index("benchmark_id")["gaia_source_id"]
+    assert pd.isna(s["SKY000007"]) and s["SKY000003"] == str(GID + 3) and s["SKY000000"] == str(GID)
+
+
+def test_a_gaia_id_that_went_through_float_stops_the_run(tmp_path):
+    w = World(tmp_path)
+    g = w.sample_dirs["sdss_train"] / "catalog_features" / "gaia_dr3_trd.csv.gz"
+    df = pd.read_csv(g, dtype=str)
+    df.loc[df["benchmark_id"] == "SKY000002", "source_id"] = "4.000000000000000e+18"  # an id written from a float: its low digits are gone
+    df.to_csv(g, index=False)
+    with pytest.raises(ValueError, match="source_id"):
+        MC.build_samples(w.sample_dirs, EXPECTED)
+
+
+def test_a_repeated_benchmark_id_in_the_truth_file_stops_even_when_the_count_is_right(tmp_path):
+    w = World(tmp_path)
+    f = w.sample_dirs["sdss_train"] / "truth.csv"
+    df = pd.read_csv(f)
+    df.loc[df["benchmark_id"] == "SKY000003", "benchmark_id"] = "SKY000002"  # train objects stay 8: SKY000003 is relabelled, SKY000002 now appears twice
+    df.to_csv(f, index=False)
+    m = w.sample_dirs["sdss_train"] / "manifest.csv"
+    mf = pd.read_csv(m)
+    mf.loc[mf["benchmark_id"] == "SKY000003", "benchmark_id"] = "SKY000002"
+    mf.to_csv(m, index=False)
+    with pytest.raises(ValueError, match="duplicates 1|duplicate"):
+        MC.build_samples(w.sample_dirs, EXPECTED)
+
+
+def test_the_order_of_the_rows_in_the_truth_file_does_not_change_the_positions(tmp_path):
+    w = World(tmp_path)
+    a, sa = MC.build_samples(w.sample_dirs, EXPECTED)
+    f = w.sample_dirs["sdss_train"] / "truth.csv"
+    pd.read_csv(f).sample(frac=1.0, random_state=3).to_csv(f, index=False)
+    b, sb = MC.build_samples(w.sample_dirs, EXPECTED)
+    pd.testing.assert_frame_equal(a, b)
+    assert a["benchmark_id"].tolist() == sorted(a["benchmark_id"])
+    pd.testing.assert_frame_equal(sa["sdss_train"], sb["sdss_train"])  # the per-sample table (membership reads it) is in id order too
+    assert sb["sdss_train"]["benchmark_id"].tolist() == sorted(sb["sdss_train"]["benchmark_id"])
+
+
+def test_an_id_in_both_samples_stops(tmp_path):
+    w = World(tmp_path)
+    f = w.sample_dirs["desi_external"] / "truth.csv"
+    df = pd.read_csv(f)
+    df.loc[0, "benchmark_id"] = "SKY000000"  # a desi_external object that carries a train id: the counts are still right
+    df.to_csv(f, index=False)
+    with pytest.raises(ValueError, match="both samples"):
+        MC.build_samples(w.sample_dirs, EXPECTED)
+
+
+def test_without_a_gaia_feature_file_the_id_reading_is_off_and_the_position_reading_goes_on(tmp_path):
+    w = World(tmp_path)
+    (w.sample_dirs["sdss_train"] / "catalog_features" / "gaia_dr3_trd.csv.gz").unlink()
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "ok"
+    m = pd.read_csv(tmp_path / "out" / "membership_sdss_train" / "membership_catnorth.csv.gz", dtype=str).set_index("benchmark_id")
+    assert m.loc["SKY000000", "status"] == "member" and m.loc["SKY000001", "status"] == "not_member"  # object 1 was a member only through its id: with no id it is not
+
+
+def test_a_different_number_of_positions_stops(tmp_path):
+    dirs = make_sample_dirs(tmp_path)
+    with pytest.raises(ValueError, match="approved scope"):
+        MC.build_samples(dirs, {"sdss_train": 9, "desi_external": 6})
+    with pytest.raises(ValueError, match="approved scope"):
+        MC.build_samples(dirs, {"sdss_train": 8, "desi_external": 5})
+    assert MC.EXPECTED_POSITIONS == {"sdss_train": 5848, "desi_external": 4795} and sum(MC.EXPECTED_POSITIONS.values()) == 10_643
+
+
+def test_the_real_samples_have_the_approved_counts():
+    """Reads the committed tables (positions only): the scope the evaluation session relayed is 5,848 train + 4,795 desi_external."""
+    positions, samples = MC.build_samples()
+    assert len(positions) == 10_643 and len(samples["sdss_train"]) == 5848 and len(samples["desi_external"]) == 4795
+    manifest = pd.read_csv(V2 / "benchmark" / "sdss_sky" / "manifest.csv", dtype=str)
+    train = set(manifest.loc[manifest["split"] == "train", "benchmark_id"])
+    assert set(samples["sdss_train"]["benchmark_id"]) == train
+    other = set(manifest.loc[manifest["split"] != "train", "benchmark_id"])
+    assert not other & set(positions["benchmark_id"])  # not one test or calibration object is sent
+
+
+# ---- the whole run ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_end_to_end_membership_blocks_and_requests(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "ok" and st["missing"] == []
+    assert not list((tmp_path / "work").glob("*.fits")) and not list((tmp_path / "out").rglob("*.fits"))  # the original files are not kept (their SHA-256 and md5 are)
+    out = tmp_path / "out"
+    # blocks: 14 positions in blocks of 3 = 5 blocks per VizieR table, in sorted benchmark_id order, each position sent exactly once per table
+    for name in MC.VIZIER_LISTS:
+        calls = [c for c in w.block_calls if c[0] == name]
+        assert len(calls) == 5 and [len(c[1]) for c in calls] == [3, 3, 3, 3, 2] and all(c[2] == 5.0 for c in calls)
+        sent = [p for c in calls for p in c[1]]
+        assert len(sent) == len(set(sent)) == 14
+    sent_all = {p for c in w.block_calls for p in c[1]}
+    assert not sent_all & {_sky_positions()[k] for k in (8, 9, 10, 11)}  # calibration / test positions never leave
+    # requests: 15 blocks + 2 records + 3 files, all counted, none above the cap
+    assert st["requests"] == 15 + 2 + 3 == w.counter.n and st["requests_total"] == st["requests"] and st["cap"] == 200
+    # membership of the scored sample at 1", 0.5", 2"
+    d = out / "membership_sdss_train"
+    m1 = pd.read_csv(d / "membership_catnorth.csv.gz", dtype=str).set_index("benchmark_id")
+    assert m1.loc["SKY000000", "status"] == "member" and m1.loc["SKY000000", "agreement"] == "position_and_id"
+    assert m1.loc["SKY000001", "status"] == "not_member" and m1.loc["SKY000001", "agreement"] == "id_only"  # 3" away, own id in the list
+    assert m1.loc["SKY000002", "status"] == "not_member"  # 1.5" is outside 1"
+    m2 = pd.read_csv(d / "membership_catnorth@2.csv.gz", dtype=str).set_index("benchmark_id")
+    assert m2.loc["SKY000002", "status"] == "member" and m2.loc["SKY000001", "status"] == "not_member"
+    m05 = pd.read_csv(d / "membership_catnorth@0.5.csv.gz", dtype=str).set_index("benchmark_id")
+    assert m05.loc["SKY000000", "status"] == "member" and m05.loc["SKY000002", "status"] == "not_member"
+    assert len(m1) == 8 and m1.loc["SKY000003", "status"] == "not_member" and m1.loc["SKY000003", "agreement"] == "neither"
+    assert pd.read_csv(d / "membership_catsouth.csv.gz", dtype=str).set_index("benchmark_id").loc["SKY000005", "status"] == "member"
+    # Shu (DR2 id, positions only): no id reading
+    shu = pd.read_csv(d / "membership_shu_c75.csv.gz", dtype=str)
+    assert "agreement" not in shu.columns and shu.set_index("benchmark_id").loc["SKY000000", "status"] == "member"
+    assert shu.set_index("benchmark_id").loc["SKY000004", "status"] == "not_member"  # 5.5" is outside every radius
+    # the unscored sample: 1" only, the 6 desi objects
+    dd = out / "membership_desi_external"
+    assert sorted(p.name for p in dd.glob("membership_*.csv.gz")) == sorted(f"membership_{n}.csv.gz" for n in (*MC.VIZIER_LISTS, *MC.ZENODO_LISTS))
+    md = pd.read_csv(dd / "membership_catnorth.csv.gz", dtype=str).set_index("benchmark_id")
+    assert len(md) == 6 and md.loc["DESI000000", "status"] == "member"
+    # every scored variant exists for every list
+    names = sorted(p.name for p in d.glob("membership_*.csv.gz"))
+    assert names == sorted(f"membership_{n}{t}.csv.gz" for n in (*MC.VIZIER_LISTS, *MC.ZENODO_LISTS) for t in ("", "@0.5", "@2"))
+    # lists_info: rows, bytes, hashes
+    info = pd.read_csv(out / "lists_info.csv", dtype={"md5": str}).set_index("list")
+    assert set(info.index) == set(MC.VIZIER_LISTS) | set(MC.ZENODO_LISTS)
+    assert info.loc["quaia", "rows"] == 5 and info.loc["quaia", "md5"] == hashlib.md5(w.files["quaia_G20.5.fits"][1]).hexdigest()  # noqa: S324
+    assert info.loc["catnorth", "rows"] == 4  # the row far from every object is not in the cones
+    # the original Zenodo files are not kept, only the slim copies in --work
+    assert not list((tmp_path / "work").glob("*.fits")) and (tmp_path / "work" / "slim_shu_c75.csv").exists()
+    assert not list(out.rglob("*.fits")) and not list(out.rglob("slim_*"))
+    # the positions that were queried are written, sorted, with the sample name
+    q = pd.read_csv(out / "positions_queried.csv.gz")
+    assert len(q) == 14 and set(q["sample"]) == {"sdss_train", "desi_external"} and st["positions_sha256"] == MC.sha256_frame(MC.build_samples(w.sample_dirs, EXPECTED)[0])
+    assert json.loads((out / "collect_info.json").read_text())["status"] == "ok"
+
+
+def test_the_membership_tool_runs_as_its_own_process_with_the_same_command_line(tmp_path):
+    """The default of ``run`` is a separate process of the locked tool.  One list, one radius: the process route gives the same table as the in-process route."""
+    w = World(tmp_path)
+    samples, _ = MC.build_samples(w.sample_dirs, EXPECTED)
+    sample = samples[samples["sample"] == "sdss_train"][["benchmark_id", "ra", "dec"]].reset_index(drop=True)
+    sample["gaia_source_id"] = pd.NA
+    sample_csv = tmp_path / "sample.csv"
+    sample.to_csv(sample_csv, index=False)
+    lst = tmp_path / "list.csv"
+    pd.DataFrame({"list_id": ["1"], "ra": [float(sample["ra"][0])], "dec": [float(sample["dec"][0])]}).to_csv(lst, index=False)
+    manifest = w.sample_dirs["sdss_train"] / "manifest.csv"
+    MC.run_membership(sample_csv, "sdss_train", manifest, lst, "x", False, 1.0, tmp_path / "proc")
+    inprocess_membership(sample_csv, "sdss_train", manifest, lst, "x", False, 1.0, tmp_path / "inproc")
+    a = pd.read_csv(tmp_path / "proc" / "membership_x.csv.gz", dtype=str)
+    b = pd.read_csv(tmp_path / "inproc" / "membership_x.csv.gz", dtype=str)
+    assert a.equals(b) and a["status"].tolist() == ["member"] + ["not_member"] * 7 and a["benchmark_id"].tolist() == sample["benchmark_id"].tolist()
+    argv = MC.membership_argv(sample_csv, manifest, lst, "x", True, 0.5, tmp_path / "o")
+    assert argv[argv.index("--allowed-splits") + 1] == "train" and "--sample-has-no-split" not in argv and argv[argv.index("--radius-arcsec") + 1] == "0.5"
+    assert "--sample-has-no-split" in MC.membership_argv(sample_csv, None, lst, "x", False, 1.0, tmp_path / "o") and "--sample-id-col" not in MC.membership_argv(sample_csv, None, lst, "x", False, 1.0, tmp_path / "o")
+
+
+def test_vizier_rows_keep_every_column_and_the_ids_as_exact_text(tmp_path):
+    w = World(tmp_path)
+    _run(w, tmp_path)
+    rows = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)
+    assert set(rows.columns) == {"Source", "Alt", "RA_ICRS", "DE_ICRS", "pQSO"}  # every column of the answer, none dropped
+    assert rows["Source"].tolist() == sorted(rows["Source"].tolist(), key=lambda s: (len(s), s)) and str(GID + 0) in set(rows["Source"])
+    assert rows["Source"].is_unique
+
+
+# ---- the failure rule, the cap, the resume -----------------------------------------------------------------------------------------------------------------------------------
+def _fail_block_with(first_ra, times):
+    return (lambda ra, dec: abs(float(ra[0]) - first_ra) < 1e-9, times)
+
+
+def test_a_block_that_fails_once_is_asked_one_more_time(tmp_path):
+    w = World(tmp_path, fail_blocks={"catsouth": _fail_block_with(_sky_positions()[0][0], 1)})  # attempt 1 of the block that starts at SKY000000's position fails
+    st = _run(w, tmp_path)
+    assert st["status"] == "ok"
+    blk = st["lists"]["catsouth"]["block_records"][2]  # sorted ids: 6 DESI objects first, so block 2 starts at SKY000000
+    assert [a["error"] is None for a in blk["attempts"]] == [False, True] and "simulated outage" in blk["attempts"][0]["error"]
+    assert st["requests"] == 15 + 1 + 5  # one extra attempt
+
+
+def test_a_block_that_fails_twice_is_missing_and_nothing_replaces_it(tmp_path):
+    w = World(tmp_path, fail_blocks={"catsouth": _fail_block_with(_sky_positions()[0][0], 2)})
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "incomplete" and any(m.startswith("catsouth: blocks [2]") for m in st["missing"])
+    assert st["lists"]["catsouth"]["missing_blocks"] == [2] and st["lists"]["catsouth"]["blocks_ok"] == 4
+    out = tmp_path / "out"
+    assert not (out / "vizier_rows" / "catsouth_rows.csv.gz").exists() and not list(out.rglob("membership_catsouth*"))  # an incomplete list gets no membership
+    assert (out / "membership_sdss_train" / "membership_catnorth.csv.gz").exists() and (out / "membership_sdss_train" / "membership_quaia.csv.gz").exists()  # the others go on
+    assert "catsouth" not in set(pd.read_csv(out / "lists_info.csv")["list"])
+
+
+def test_the_wait_comes_between_the_two_attempts_and_nowhere_else(tmp_path):
+    first = _sky_positions()[0][0]
+    slept = []
+    w = World(tmp_path / "a", fail_blocks={"catsouth": _fail_block_with(first, 1), "catglobe": _fail_block_with(first, 2)})
+    _run(w, tmp_path / "a", sleep=slept.append, wait=7.0)
+    assert slept == [7.0, 7.0]  # once after the first failed attempt of each of the two blocks; none after a second failure, none after a success
+    slept2 = []
+    w2 = World(tmp_path / "b", fail_blocks={"catnorth": (lambda ra, dec: True, 99)})
+    cfg = json.loads(json.dumps(w2.config))
+    cfg["request_cap"] = 1  # the first failed attempt uses the last request: nothing more is asked and nothing is waited for
+    st = _run(w2, tmp_path / "b", config=cfg, sleep=slept2.append, wait=7.0)
+    assert slept2 == [] and w2.counter.n == 1 and st["status"] == "incomplete"
+
+
+@pytest.mark.parametrize("what", ["radius", "batch", "table", "id", "positions"])
+def test_every_part_of_the_question_is_part_of_the_cache_key(tmp_path, what):
+    w1 = World(tmp_path / "a")
+    _run(w1, tmp_path / "a")
+    cfg = json.loads(json.dumps(w1.config))
+    w2 = World(tmp_path / "b")
+    n_blocks = 5
+    if what == "radius":
+        cfg["query_radius_arcsec"] = 6.0
+    elif what == "batch":
+        cfg["batch_positions"] = 4
+        n_blocks = 4
+    elif what == "table":
+        cfg["vizier"]["catnorth"]["table"] = "T/north2"
+    elif what == "id":
+        cfg["vizier"]["catnorth"]["id"] = "Alt"
+    else:
+        truth = pd.read_csv(w2.sample_dirs["sdss_train"] / "truth.csv")
+        truth.loc[truth["benchmark_id"] == "SKY000003", "ra"] += 0.5  # another position, same count
+        truth.to_csv(w2.sample_dirs["sdss_train"] / "truth.csv", index=False)
+    # same output folder as the first run: its cached blocks are there
+    MC.run(cfg, tmp_path / "a" / "out", tmp_path / "w2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True)
+    assert len([c for c in w2.block_calls if c[0] == "catnorth"]) == n_blocks  # nothing of the old answers was taken over for this list
+
+
+def test_a_row_in_several_blocks_is_one_row_and_the_ids_are_in_numeric_order(tmp_path):
+    w = World(tmp_path, dup_row=True)
+    _run(w, tmp_path)
+    ids = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)["Source"].tolist()
+    assert ids == ["5"] + [str(GID + k) for k in (0, 1, 2, 100, 900)]  # five blocks all returned rows 5 and GID+900: one row each; numeric order of the text ids (short first)
+
+
+def test_the_request_cap_stops_before_the_next_request(tmp_path):
+    w = World(tmp_path)
+    cfg = json.loads(json.dumps(w.config))
+    cfg["request_cap"] = 7
+    st = _run(w, tmp_path, membership=True, config=cfg)
+    assert st["status"] == "incomplete" and w.counter.n == 7  # exactly the cap, never one more
+    assert st["lists"]["catnorth"]["blocks_ok"] == 5  # five blocks of catnorth use five requests, two of catsouth the other two
+    assert st["lists"]["catsouth"]["blocks_ok"] == 2 and st["lists"]["catsouth"]["missing_blocks"] == [2, 3, 4]
+    assert any("request cap" in (a.get("error") or "") for rec in st["lists"]["catsouth"]["block_records"] for a in rec["attempts"])
+    assert any(m.startswith("quaia") for m in st["missing"]) and not list((tmp_path / "out").rglob("membership_quaia.csv.gz"))
+    assert (tmp_path / "out" / "membership_sdss_train" / "membership_catnorth.csv.gz").exists() and not list((tmp_path / "out").rglob("membership_catsouth*"))
+
+
+def test_a_second_run_without_resume_asks_everything_again(tmp_path):
+    w = World(tmp_path / "a")
+    _run(w, tmp_path / "a")
+    w2 = World(tmp_path / "b")
+    MC.run(w.config, tmp_path / "a" / "out", tmp_path / "w2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership)
+    assert len(w2.block_calls) == 15  # the cache is read only when asked for
+
+
+def test_the_cap_can_be_reached_inside_the_zenodo_part(tmp_path):
+    w = World(tmp_path)
+    cfg = json.loads(json.dumps(w.config))
+    cfg["request_cap"] = 16  # 15 VizieR blocks, then the Quaia record is the 16th request: the file downloads would be the 17th
+    st = _run(w, tmp_path, config=cfg)
+    assert w.counter.n == 16 and st["status"] == "incomplete"
+    assert all("request cap" in st["lists"][n]["error"] for n in MC.ZENODO_LISTS) and not list((tmp_path / "work").glob("*.fits"))
+
+
+def test_requests_used_before_count_against_the_cap(tmp_path):
+    w = World(tmp_path)
+    cfg = json.loads(json.dumps(w.config))
+    cfg["request_cap"] = 30
+    st = _run(w, tmp_path, config=cfg, requests_before=26)  # the test queries used 26: four requests are left
+    assert w.counter.n == 4 and st["requests_total"] == 30 and st["status"] == "incomplete"
+
+
+def test_nothing_is_asked_when_the_cap_is_already_used(tmp_path):
+    w = World(tmp_path)
+    st = _run(w, tmp_path, requests_before=200)
+    assert w.counter.n == 0 and w.block_calls == [] and w.http_calls == [] and st["status"] == "incomplete" and len(st["missing"]) == 6
+
+
+def test_a_resumed_run_takes_over_finished_blocks_and_asks_only_the_missing_one(tmp_path):
+    w1 = World(tmp_path / "a", fail_blocks={"catsouth": _fail_block_with(_sky_positions()[0][0], 2)})
+    cfg = w1.config
+    st1 = MC.run(cfg, tmp_path / "out", tmp_path / "work1", get=w1.get, block_fn=w1.block_fn, sample_dirs=w1.sample_dirs, expected=EXPECTED, counter=w1.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership)
+    assert st1["status"] == "incomplete"
+    w2 = World(tmp_path / "b")
+    st2 = MC.run(cfg, tmp_path / "out", tmp_path / "work2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=inprocess_membership, resume=True)
+    assert st2["status"] == "ok"
+    assert [c[0] for c in w2.block_calls] == ["catsouth"] and len(w2.block_calls[0][1]) == 3  # only the missing block was asked again
+    recs = st2["lists"]["catnorth"]["block_records"]
+    assert all(r.get("reused") for r in recs)
+    assert (tmp_path / "out" / "membership_sdss_train" / "membership_catsouth.csv.gz").exists()
+
+
+def test_a_resume_with_other_positions_or_config_does_not_take_blocks_over(tmp_path):
+    w = World(tmp_path / "a")
+    MC.run(w.config, tmp_path / "out", tmp_path / "w1", get=w.get, block_fn=w.block_fn, sample_dirs=w.sample_dirs, expected=EXPECTED, counter=w.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership)
+    cfg2 = json.loads(json.dumps(w.config))
+    cfg2["query_radius_arcsec"] = 6.0  # another radius: the cached answers are not the answers to this question
+    w2 = World(tmp_path / "b")
+    MC.run(cfg2, tmp_path / "out", tmp_path / "w2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True)
+    assert len([c for c in w2.block_calls]) == 15 and all(c[2] == 6.0 for c in w2.block_calls)
+
+
+def test_a_cached_block_with_rows_and_one_without_both_come_back(tmp_path):
+    w = World(tmp_path / "a")
+    st = MC.run(w.config, tmp_path / "out", tmp_path / "w1", get=w.get, block_fn=w.block_fn, sample_dirs=w.sample_dirs, expected=EXPECTED, counter=w.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership)
+    rows_before = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str)
+    w2 = World(tmp_path / "b")
+    MC.run(w.config, tmp_path / "out", tmp_path / "w2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True)
+    assert w2.block_calls == []  # everything was cached
+    pd.testing.assert_frame_equal(rows_before, pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str))
+    assert st["status"] == "ok"
+
+
+# ---- Zenodo -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("kw,needle", [({"bad_md5": ("quaia_g20",)}, "md5"), ({"wrong_size": ("shu_c75",)}, "changed since the test queries"), ({"float_id": ("quaia",)}, "not an integer"), ({"truncated": ("quaia",)}, "downloaded")])
+def test_a_zenodo_file_that_does_not_match_is_missing_not_adapted(tmp_path, kw, needle):
+    w = World(tmp_path, **kw)
+    st = _run(w, tmp_path, membership=True)
+    bad = {"bad_md5": "quaia_g20", "wrong_size": "shu_c75", "float_id": "quaia", "truncated": "quaia"}[next(iter(kw))]
+    assert st["status"] == "incomplete" and st["lists"][bad]["status"] == "missing" and needle in st["lists"][bad]["error"]
+    assert not list((tmp_path / "out").rglob(f"membership_{bad}.csv.gz")) and not list((tmp_path / "out").rglob(f"membership_{bad}@*.csv.gz"))  # exact names: quaia_g20 is another list
+    assert (tmp_path / "out" / "membership_sdss_train" / "membership_catnorth.csv.gz").exists()
+
+
+def test_zenodo_down_leaves_the_vizier_half(tmp_path):
+    w = World(tmp_path, zenodo_down=True)
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "incomplete" and {m.split(":")[0] for m in st["missing"]} == set(MC.ZENODO_LISTS)
+    assert (tmp_path / "out" / "membership_sdss_train" / "membership_catglobe@2.csv.gz").exists()
+
+
+def test_a_list_with_an_id_column_uses_the_id_reading_and_shu_without_one_does_not(tmp_path):
+    w = World(tmp_path, shu_no_id=False)  # Shu with a (DR2) id column in the config: then the id reading is made for it too
+    st = _run(w, tmp_path, membership=True)
+    assert st["status"] == "ok"
+    shu = pd.read_csv(tmp_path / "out" / "membership_sdss_train" / "membership_shu_c75.csv.gz", dtype=str)
+    assert "agreement" in shu.columns
+
+
+# ---- exact keys from VizieR ----------------------------------------------------------------------------------------------------------------------------------------------------------
+def _fake_vizier(monkeypatch, table):
+    import astroquery.vizier as av
+    from astroquery.utils import TableList
+
+    class FakeVizier:
+        def __init__(self, **kw):
+            pass
+
+        def query_region(self, coords, radius, catalog):
+            return TableList({catalog: table}) if table is not None else TableList({})
+
+    monkeypatch.setattr(av, "Vizier", FakeVizier)
+
+
+def test_vizier_block_keeps_19_digit_ids_exact(monkeypatch):
+    from astropy.table import Table
+
+    _fake_vizier(monkeypatch, Table({"Source": np.array([GID + 7], dtype="i8"), "RA_ICRS": [1.0], "DE_ICRS": [2.0]}))
+    df = MC.vizier_block("T/x", [1.0, 2.0], [2.0, 3.0], 5.0)
+    assert df["Source"].iloc[0] == GID + 7 and str(df["Source"].iloc[0]) == str(GID + 7)
+
+
+def test_vizier_block_refuses_ids_that_went_through_float(monkeypatch):
+    from astropy.table import Table
+
+    _fake_vizier(monkeypatch, Table({"Source": np.array([float(GID + 7)]), "RA_ICRS": [1.0], "DE_ICRS": [2.0]}))
+    with pytest.raises(ValueError, match="lost digits|float"):
+        MC.vizier_block("T/x", [1.0], [2.0], 5.0)
+
+
+def test_vizier_block_empty_answer(monkeypatch):
+    _fake_vizier(monkeypatch, None)
+    assert len(MC.vizier_block("T/x", [1.0], [2.0], 5.0)) == 0
+
+
+def test_a_block_whose_answer_lacks_the_configured_columns_stops_the_run(tmp_path):
+    w = World(tmp_path)
+    cfg = json.loads(json.dumps(w.config))
+    cfg["vizier"]["catnorth"]["ra"] = "RAJ2000"  # the config does not match the table
+    with pytest.raises(ValueError, match="no column 'RAJ2000'"):
+        _run(w, tmp_path, config=cfg)
+
+
+# ---- the command ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_main_exit_codes_and_run_info(tmp_path, monkeypatch):
+    import throttle
+
+    monkeypatch.setattr(throttle, "install", lambda: None)
+    monkeypatch.setattr(throttle, "_log", lambda host, outcome, started: None)
+    real_run = MC.run
+
+    def patched(world):
+        def run(cfg, out, work, **kw):
+            return real_run(cfg, out, work, get=world.get, block_fn=world.block_fn, sample_dirs=world.sample_dirs, expected=EXPECTED, sleep=lambda s: None, membership_fn=_no_membership, **{**kw, "counter": world.counter})
+
+        return run
+
+    w = World(tmp_path / "ok")
+    cfg_path = _write_config(tmp_path / "cfg.json", w.config)
+    monkeypatch.setattr(MC, "run", patched(w))
+    assert MC.main(["--config", str(cfg_path), "--out", str(tmp_path / "o1"), "--work", str(tmp_path / "k1"), "--requests-before", "0", "--wait", "0"]) == 0
+    info = json.loads((tmp_path / "o1" / "run_info.json").read_text())
+    assert info["status"] == "ok" and info["extra"]["requests_total"] == 20 and info["extra"]["cap"] == 200 and info["extra"]["missing"] == []
+    w2 = World(tmp_path / "bad", zenodo_down=True)
+    monkeypatch.setattr(MC, "run", patched(w2))
+    assert MC.main(["--config", str(_write_config(tmp_path / "cfg2.json", w2.config)), "--out", str(tmp_path / "o2"), "--work", str(tmp_path / "k2"), "--wait", "0"]) == 1
+    assert json.loads((tmp_path / "o2" / "run_info.json").read_text())["status"] == "incomplete"
+    bad = json.loads(json.dumps(w.config))
+    bad["query_radius_arcsec"] = 1.0
+    with pytest.raises(ValueError, match="below"):
+        MC.main(["--config", str(_write_config(tmp_path / "cfg3.json", bad)), "--out", str(tmp_path / "o3")])
+
+
+def test_the_scope_constants_match_the_pre_registration():
+    prereg = (V2 / "benchmark" / "lowlat_qso" / "PREREG_M2_SCORING_2026-12-07.md").read_text()
+    assert "10,643" in prereg and "5,848" in prereg and "4,795" in prereg and "200건" in prereg
+    assert MC.MIN_QUERY_RADIUS_ARCSEC == 2.0 and MC.RADII_SCORED == (1.0, 0.5, 2.0) and MC.VARIANT_TAG == {1.0: "", 0.5: "@0.5", 2.0: "@2"}
+    assert set(MC.VIZIER_LISTS) | set(MC.ZENODO_LISTS) == {"catnorth", "catsouth", "catglobe", "quaia", "quaia_g20", "shu_c75"}
+    assert MC.CONFIG_SCHEMA == 1 and TQ.REQUEST_CAP == 200
