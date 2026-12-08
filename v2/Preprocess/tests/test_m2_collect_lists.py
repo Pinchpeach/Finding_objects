@@ -444,6 +444,15 @@ def test_vizier_rows_keep_every_column_and_the_ids_as_exact_text(tmp_path):
     assert set(rows.columns) == {"Source", "Alt", "RA_ICRS", "DE_ICRS", "pQSO"}  # every column of the answer, none dropped
     assert rows["Source"].tolist() == sorted(rows["Source"].tolist(), key=lambda s: (len(s), s)) and str(GID + 0) in set(rows["Source"])
     assert rows["Source"].is_unique
+    raw = pd.read_csv(tmp_path / "out" / "vizier_rows" / "catnorth_rows.csv.gz", dtype=str, keep_default_na=False)
+    assert not (raw == "nan").any().any() and (raw["pQSO"] == "").sum() == 1  # an empty value is empty text, not the word "nan" (the cache gives the same on a resume)
+
+
+def test_a_missing_value_is_empty_text_and_big_ids_stay_exact_whatever_the_pandas_version():
+    df = pd.DataFrame({"id": np.array([4_000_000_000_000_000_001, 2], dtype=np.int64), "x": [1.5, np.nan], "s": ["a", None]})
+    out = MC.blank_text(df)
+    assert out["id"].tolist() == ["4000000000000000001", "2"] and out["x"].tolist() == ["1.5", ""] and out["s"].tolist() == ["a", ""]
+    assert not out.isna().any().any()  # no missing cell left: the cache file and the table in memory read the same
 
 
 # ---- the failure rule, the cap, the resume -----------------------------------------------------------------------------------------------------------------------------------

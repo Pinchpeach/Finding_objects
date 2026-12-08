@@ -160,6 +160,12 @@ def vizier_block(table: str, ra, dec, radius_arcsec: float) -> pd.DataFrame:
     return int_keys.check(df, f"VizieR {table}")
 
 
+def blank_text(df: pd.DataFrame) -> pd.DataFrame:
+    """Every cell as text: ids exactly as they are (nothing goes through float) and a missing value is the empty text.  Written out explicitly because ``astype(str)`` turns NaN into
+    the word "nan" in pandas 2 and leaves it missing in pandas 3 -- the cache file and the in-memory table must read the same either way."""
+    return df.astype(object).where(df.notna(), "").astype(str)
+
+
 def _cache_key(positions_sha: str, cfg: dict, name: str) -> str:
     v = cfg["vizier"][name]
     return hashlib.sha256(json.dumps([positions_sha, v["table"], v["id"], cfg["query_radius_arcsec"], cfg["batch_positions"]]).encode()).hexdigest()[:16]
@@ -209,9 +215,9 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
                 for col in (spec["id"], spec["ra"], spec["dec"]):
                     if col not in got.columns:
                         raise ValueError(f"{name}: the answer of block {b} has no column '{col}' (has {list(got.columns)[:12]}): the config does not match the table")
-                got = got.astype(object).where(got.notna(), "")  # ids as text, nothing through float
+                got = blank_text(got)
                 got.to_csv(rows_path, index=False)
-                parts.append(got.astype(str))
+                parts.append(got)
             meta_path.write_text(json.dumps({"key": key, "status": "ok", "rows": int(len(got)), "attempts": rec["attempts"]}))
             rec.update(status="ok", rows=int(len(got)))
         blocks.append(rec)
