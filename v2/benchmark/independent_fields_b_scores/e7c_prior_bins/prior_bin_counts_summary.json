@@ -1,0 +1,11 @@
+{
+ "n_grid_fields": 14,
+ "n_grid_eligible_z227": 2,
+ "n_grid_eligible_allrless_information_only": 5,
+ "min_eligible_fields": 6,
+ "judgement_possible": false,
+ "eligible_grid_fields_z227": [
+  "bsgp_337m36",
+  "bsgp_342m34"
+ ]
+}
