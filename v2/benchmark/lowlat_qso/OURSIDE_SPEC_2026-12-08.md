@@ -21,7 +21,7 @@
 * **E3(우리 부분)**: 같은 표를 Gaia 유무와 무관한 범위에 대해 낸다: 주 범위 `highb`(연구방향 세션의 "고위도 분광 QSO 1,904개"와 같은 집합), 보조 `all`(5,848개 전부).
 * **E2**: 세 라벨의 E3·E4 표. 보고서 §4.2의 네 단계 끄기(c1a_half 등)는 스위치로 새 라벨을 만들어야 하므로 **이번에 하지 않는다**(하지 못함으로 적는다).
 
-## 파일 (`results_2026-12-08_ourside/`)
+## 파일 (`results_2026-12-08_ourside/`; 라벨 없는 개수표는 `counts/`에, 값은 `values/`에 둔다 — 개수표의 커밋·`run_info.json`이 값보다 앞서 남도록)
 * `counts_truth_bins.csv`: **라벨 없이** 정답 클래스 × 범위(전체/G 없음) × 축(r 세밀·굵은, z 세밀·굵은) × 칸 → n. `counts_r_none_reasons.csv`. (개수표; 값 전에 먼저 커밋한다.)
 * 값 단계: `rates_<label>.csv`(열: label, scope, truth_class, axis, bin, n, k, n_QSO, n_STAR, n_GALAXY, n_UNKNOWN, rate, ci_lo, ci_hi, status), `e4_confusion_<label>.csv`, `e4_missed_features_<label>.csv`(열 `scope`: g_none_highb·g_none), `ourside_info.json`, `README.md`, `run_info.json`.
 

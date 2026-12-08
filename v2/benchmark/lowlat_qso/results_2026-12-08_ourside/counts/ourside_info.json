@@ -1,0 +1,25 @@
+{
+ "counts_only": true,
+ "min_cell": 30,
+ "n_by_class": {
+  "GALAXY": 1930,
+  "QSO": 1929,
+  "STAR": 1989
+ },
+ "n_g_none_by_class": {
+  "GALAXY": 1305,
+  "QSO": 609,
+  "STAR": 150
+ },
+ "n_g_none_highb_by_class": {
+  "GALAXY": 1296,
+  "QSO": 598,
+  "STAR": 147
+ },
+ "n_highb_by_class": {
+  "GALAXY": 1915,
+  "QSO": 1904,
+  "STAR": 1720
+ },
+ "n_train": 5848
+}
