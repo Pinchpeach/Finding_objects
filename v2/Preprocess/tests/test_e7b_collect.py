@@ -1020,6 +1020,12 @@ def test_the_log_supplement_keeps_the_first_200_lines_of_500_characters_and_coun
     ("[x] ok: heap_qso", True), ("[x] ok: P_QSO", False), ("[x] ok: QSOs found", False), ("[x] ok: STARTUP", False), ("[x] ok: GALAXIES", False), ("[x] ok: xQSO", True), ("[x] ok: ASTAR", True),
     ("[x] ok: GALAXY_ZOO", False),
     ("ValueError", True), ("a.b.c.ValueError: x", True), ("xyz.Nothing: x", False), ("[x] ok: x", True), ("[x]ok: x", False), ("[x] busy: x", False),
+    # a class named by a code in a package called "exceptions" (the evaluation session's E19 case, 2026-12-10 18:19Z)
+    ("astropy.io.votable.exceptions.E19: File does not appear to be a VOTABLE", True), ("astropy.io.votable.exceptions.W42: x", True), ("astropy.io.votable.exceptions.E19", True),
+    ("astropy.io.votable.exceptions.VOWarning: x", True), ("votable.exceptions.E02: x", True),
+    ("exceptions.E19: x", False), ("see astropy.io.votable.exceptions.E19: x", False), ("astropy.io.votable.exceptions.E19 extra words", False), ("astropy.io.votable.Exceptions.E19: x", False),
+    ("a.exceptions.b.E19: x", False), ("astropy.io.votable.exceptions.: x", False), ("astropy.io.votable.exceptions.E19: class QSO", False), ("astropy.io.votable.exceptions.E19: primary class", False),
+    ("  astropy.io.votable.exceptions.E19: x", False),
 ])
 def test_the_log_filter_rule(tmp_path, line, kept):
     log = tmp_path / "l.log"

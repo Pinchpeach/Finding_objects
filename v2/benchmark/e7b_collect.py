@@ -83,8 +83,10 @@ LOG_LINE_LIMIT, LOG_LINE_CHARS = 200, 500
 LOG_RESULT_LINE = re.compile(r"^\[[A-Za-z0-9_]+\] (?:ok|empty|error|timeout|outside_footprint):")
 LOG_PRELOAD_LINE = re.compile(r"^\[preload\] ")
 # The last line of a traceback is one dotted name with an optional ": message" (``requests.exceptions.ReadTimeout: ...``, ``http.client.RemoteDisconnected: ...``, ``socket.gaierror: ...``); the name must hold one of the words below
-# (any case), which the usual causes of a collector failure do: Error, Exception, Timeout, SystemExit, ...Failure, ...Refused, ...Reset, ...Abort, RemoteDisconnected, IncompleteRead.
-LOG_EXCEPTION_LINE = re.compile(r"^(?:\w+\.)*\w*(?i:error|exception|timeout|exit|failure|refused|reset|abort|disconnected|incomplete)\w*(?::.*)?$")
+# (any case), which the usual causes of a collector failure do: Error, Exception, Timeout, SystemExit, ...Failure, ...Refused, ...Reset, ...Abort, RemoteDisconnected, IncompleteRead.  Second form (evaluation session,
+# 2026-12-10 18:19Z): a dotted path through a package called ``exceptions`` whose class has a code for a name and so none of those words (``astropy.io.votable.exceptions.E19: File does not appear to be a VOTABLE``,
+# the last line of a VizieR answer that is not a table); the ``exceptions.`` in the path is what makes it an exception line.  Lower case only, as the module is spelled.
+LOG_EXCEPTION_LINE = re.compile(r"^(?:(?:\w+\.)*\w*(?i:error|exception|timeout|exit|failure|refused|reset|abort|disconnected|incomplete)\w*|(?:\w+\.)+exceptions\.\w+)(?::.*)?$")
 # A line that names a classification or a class is dropped even when it matches the rules above (the second guard against a class-count line getting in).  The class names are matched as the start of a
 # word (QSO, QSOs, STARS, STARTUP, GALAXY, GALAXIES): a mention of a class is the thing to keep out, so the rule errs towards dropping a line.
 LOG_DENIED = re.compile(r"(?i:primary[ _]?class|classification|\bp_(?:qso|star|galaxy)|prior_|lsgbm|class counts?)|\b(?:QSO|GALAX|STAR)")
