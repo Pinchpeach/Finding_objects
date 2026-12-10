@@ -7,7 +7,11 @@
 | `bsgp_354m25` | A | `independent_truth_field.py truth` → `pipeline.py`(`V2_SKIP_COLLECTORS=ned`) → `pipeline.py --raw-dir`(분광·문헌 원자료를 뺀 블라인드 재분류) | 158 | `expected_effective/collect_A.json` |
 | `bsgp_354m25` | B | `pipeline.py` 한 번(`V2_SKIP_COLLECTORS=blind`) | 105 | `expected_effective/collect_B.json` |
 
+`pipeline.py` 호출은 모두 실행기 `benchmark/e7b_run_pipeline.py`를 거친다. **실행기는 계산 장치이며 잠금 규칙은 그대로다**: 값·수집 내용·라벨은 바꾸지 않고, 요청 계수기를 먼저 설치하고 `pipeline.py`의 `os._exit` 앞에서 그 요약 줄을 쓰기만 한다(성공한 호출에 줄이 없던 것, `--raw-dir` 재분류에 계수기가 없던 것을 고친다; 이유와 구조는 같은 폴더의 `README.md`). 코드 동일성 경로(C\*) 밖인 `v2/benchmark/`에 있다.
+
 방식 A와 B는 **서로 다른 작업**(다른 러너, 빈 캐시)이다. 각 호출의 `V2_HTTP_CAP`은 `영역 상한 − (앞 호출들이 보낸 요청 수)`이고 1 미만이면 다음 호출을 돌리지 않는다. 각 호출 직전에 코드 동일성 검사기가 그 호출의 상한을 담은 기대값 파일로 먼저 돈다(틀리면 그 작업은 거기서 멈춘다).
+
+워크플로의 작업은 체크아웃을 둘 만든다: `code/`(실행을 지시한 커밋, 전체 이력)와 `data/`(`validation-data`: `field.json`·앞 파 보고서·새 산출물). 산출물은 `data/`에서 커밋하고 가지 이름 `validation-data`로 push한다. `main`에서는 실행하지 않는다.
 
 ## 시작 조건 (§A3)
 

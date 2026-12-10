@@ -7,7 +7,11 @@ name: v2 E7b stage-4 collection (one wave per run)
 # * Method A (only the G2 field, wave 0) and method B are DIFFERENT JOBS: a new runner and an empty cache each.  A field is one job; the cap of a field is one cap for all its calls.
 # * The first collection step of every job is the code-identity check (benchmark/e7b_code_identity.py against C*): a non-zero exit stops the job there.  pip install comes before it because the
 #   checker records the SHA-256 of `pip freeze`.  The driver (benchmark/e7b_collect.py) runs the same check again before every call, with the cap of that call.
-# * Run it from the validation-data branch (never main): the stage-4 tables of the new collection are kept there only.  The stored field.json files are on that branch too.
+# * TWO CHECKOUTS (evaluation session review of f23f6b08, 2026-12-10).  `code/` is the commit this run was dispatched on (full history: C* must be its ancestor; it holds the driver, the runner, the planner, the wave files and the
+#   expected-values files).  `data/` is the validation-data branch: the stored field.json files, the reports of the earlier waves and the new stage-4 tables live there ONLY, and every output is committed and pushed there (the push
+#   target is the literal branch name, never the branch the run was dispatched on).  validation-data has neither C* in its history nor the tools, and the code branches have no field.json: neither alone can run a wave.
+#   The two folders are side by side, so the identity check's `git status` of `code/` is not touched by anything written to `data/`.  Do not dispatch from main (the refusal below is kept: nothing of the collection goes to main).
+# * The runner (benchmark/e7b_run_pipeline.py) is a computing device and the lock's rules are unchanged: it only installs the request counter before pipeline.py starts and writes its summary line before pipeline.py's os._exit.
 # * The driver prints request counts and states only.  The pipelines' own output (it contains class counts) goes to files on the runner that are NOT uploaded.
 on:
   workflow_dispatch:
@@ -28,7 +32,7 @@ concurrency:
 
 env:
   # the stored labels were made with unpinned packages; every pip install of this workflow takes the upper bounds of v2/constraints.txt (v2/DEPENDENCIES.md)
-  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+  PIP_CONSTRAINT: ${{ github.workspace }}/code/v2/constraints.txt
   CSTAR: d6de991dd12038608a70f648a085b163a998b7c3
 
 jobs:
@@ -44,8 +48,11 @@ jobs:
     steps:
       - name: Not on main
         run: |
-          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::run this workflow from the validation-data branch, not main"; exit 1; fi
+          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::do not run this workflow from main: dispatch it on the reviewed code branch (the outputs go to validation-data)"; exit 1; fi
       - uses: actions/checkout@v4
+        with: {path: code}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, path: data}
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - name: Plan the wave (fails when the wave may not start)
@@ -53,14 +60,15 @@ jobs:
         env:
           WAVE: ${{ github.event.inputs.wave }}
         run: |
-          python -u v2/benchmark/e7b_wave_plan.py --wave "$WAVE" --github-output "$GITHUB_OUTPUT" | tee "$RUNNER_TEMP/plan.json"
+          python -u code/v2/benchmark/e7b_wave_plan.py --wave "$WAVE" --github-output "$GITHUB_OUTPUT" --data-root data \
+            --fields-root data/v2/benchmark/independent_fields_b --out-root data/v2/benchmark/e7b_stage4_collect | tee "$RUNNER_TEMP/plan.json"
           { echo "### E7b wave $WAVE"; echo '```json'; cat "$RUNNER_TEMP/plan.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   collect_a:
     needs: plan
     if: ${{ needs.plan.outputs.has_a == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 330   # three calls of at most 100 minutes each, plus set-up: the driver's own time-out always comes first
+    timeout-minutes: 360   # three calls of at most 100 minutes, the offline label table (20), and set-up; 360 is the most a hosted runner allows: the driver's own time-outs always come first
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -68,9 +76,11 @@ jobs:
     steps:
       - name: Not on main
         run: |
-          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::run this workflow from the validation-data branch, not main"; exit 1; fi
+          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::do not run this workflow from main: dispatch it on the reviewed code branch (the outputs go to validation-data)"; exit 1; fi
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}   # the identity check needs the history (C* must be an ancestor of HEAD)
+        with: {path: code, fetch-depth: 0}   # the identity check needs the history (C* must be an ancestor of HEAD)
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, path: data}   # field.json, the earlier reports, the new outputs
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install pandas numpy scipy requests astropy astroquery pyvo
@@ -79,7 +89,7 @@ jobs:
         env:
           V2_HTTP_CAP: ${{ matrix.cap }}
           EXPECTED: ${{ matrix.expected }}
-        run: python v2/benchmark/e7b_code_identity.py --cstar "$CSTAR" --expect-effective "$EXPECTED" --out-json "$RUNNER_TEMP/code_identity_job.json"
+        run: python code/v2/benchmark/e7b_code_identity.py --cstar "$CSTAR" --expect-effective "code/$EXPECTED" --out-json "$RUNNER_TEMP/code_identity_job.json"
       - name: Collect, method A (truth cone, pipeline, blind re-run; one cap for all)
         id: driver
         continue-on-error: true
@@ -91,10 +101,19 @@ jobs:
           OUT: ${{ matrix.out }}
           KEEP: ${{ github.event.inputs.keep }}
         run: |
-          python -u v2/benchmark/e7b_collect.py --method A --field "$FIELD" --field-json "$FIELD_JSON" --cap "$CAP" --cstar "$CSTAR" --expected "$EXPECTED" \
-            --scratch "$RUNNER_TEMP/e7b" --out "$OUT" --call-timeout-minutes 100 ${KEEP:+--keep "$KEEP"}
-      - name: Commit the products (or incomplete.json with the requests sent)
+          python -u code/v2/benchmark/e7b_collect.py --method A --field "$FIELD" --field-json "data/$FIELD_JSON" --cap "$CAP" --cstar "$CSTAR" --expected "code/$EXPECTED" \
+            --scratch "$RUNNER_TEMP/e7b" --out "data/$OUT" --call-timeout-minutes 100 --compact-timeout-minutes 20 ${KEEP:+--keep "$KEEP"}
+      - name: Say that the identity check failed and no request was sent
+        if: ${{ always() && steps.identity.outcome == 'failure' }}
+        env:
+          WAVE: ${{ needs.plan.outputs.wave }}
+          FIELD: ${{ matrix.field }}
+        run: |
+          { echo "### E7b wave $WAVE, $FIELD (method A): code identity FAILED, 0 requests sent"; echo "The collection did not start. The job's code is not C* (see the failed step above)."; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::code identity failed; the driver did not start and no request was sent"
+      - name: Commit the products (or incomplete.json with the requests sent) to validation-data
         if: ${{ always() && steps.driver.outcome != 'skipped' }}
+        working-directory: data   # the data checkout: this commit and its push are validation-data's, whatever branch the run was dispatched on
         env:
           OUT: ${{ matrix.out }}
           WAVE: ${{ needs.plan.outputs.wave }}
@@ -106,7 +125,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "$OUT"
           git commit -m "E7b wave $WAVE: $FIELD method A (stage-4 collection)" || exit 0
-          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"
+          bash "$GITHUB_WORKSPACE/code/.github/scripts/push_with_retry.sh" validation-data
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.driver.outcome != 'skipped' }}
         with:
@@ -135,9 +154,11 @@ jobs:
     steps:
       - name: Not on main
         run: |
-          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::run this workflow from the validation-data branch, not main"; exit 1; fi
+          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::do not run this workflow from main: dispatch it on the reviewed code branch (the outputs go to validation-data)"; exit 1; fi
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
+        with: {path: code, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, path: data}
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install pandas numpy scipy requests astropy astroquery pyvo
@@ -146,7 +167,7 @@ jobs:
         env:
           V2_HTTP_CAP: ${{ matrix.cap }}
           EXPECTED: ${{ matrix.expected }}
-        run: python v2/benchmark/e7b_code_identity.py --cstar "$CSTAR" --expect-effective "$EXPECTED" --out-json "$RUNNER_TEMP/code_identity_job.json"
+        run: python code/v2/benchmark/e7b_code_identity.py --cstar "$CSTAR" --expect-effective "code/$EXPECTED" --out-json "$RUNNER_TEMP/code_identity_job.json"
       - name: Collect, method B (one pipeline call, blind collectors skipped)
         id: driver
         continue-on-error: true
@@ -158,10 +179,19 @@ jobs:
           OUT: ${{ matrix.out }}
           KEEP: ${{ github.event.inputs.keep }}
         run: |
-          python -u v2/benchmark/e7b_collect.py --method B --field "$FIELD" --field-json "$FIELD_JSON" --cap "$CAP" --cstar "$CSTAR" --expected "$EXPECTED" \
-            --scratch "$RUNNER_TEMP/e7b" --out "$OUT" --call-timeout-minutes 100 ${KEEP:+--keep "$KEEP"}
-      - name: Commit the products (or incomplete.json with the requests sent)
+          python -u code/v2/benchmark/e7b_collect.py --method B --field "$FIELD" --field-json "data/$FIELD_JSON" --cap "$CAP" --cstar "$CSTAR" --expected "code/$EXPECTED" \
+            --scratch "$RUNNER_TEMP/e7b" --out "data/$OUT" --call-timeout-minutes 100 --compact-timeout-minutes 20 ${KEEP:+--keep "$KEEP"}
+      - name: Say that the identity check failed and no request was sent
+        if: ${{ always() && steps.identity.outcome == 'failure' }}
+        env:
+          WAVE: ${{ needs.plan.outputs.wave }}
+          FIELD: ${{ matrix.field }}
+        run: |
+          { echo "### E7b wave $WAVE, $FIELD (method B): code identity FAILED, 0 requests sent"; echo "The collection did not start. The job's code is not C* (see the failed step above)."; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::code identity failed; the driver did not start and no request was sent"
+      - name: Commit the products (or incomplete.json with the requests sent) to validation-data
         if: ${{ always() && steps.driver.outcome != 'skipped' }}
+        working-directory: data   # the data checkout: this commit and its push are validation-data's, whatever branch the run was dispatched on
         env:
           OUT: ${{ matrix.out }}
           WAVE: ${{ needs.plan.outputs.wave }}
@@ -173,7 +203,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "$OUT"
           git commit -m "E7b wave $WAVE: $FIELD method B (stage-4 collection)" || exit 0
-          bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"
+          bash "$GITHUB_WORKSPACE/code/.github/scripts/push_with_retry.sh" validation-data
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.driver.outcome != 'skipped' }}
         with:

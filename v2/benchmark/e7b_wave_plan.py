@@ -13,6 +13,9 @@ What it enforces (all of it from the lock, nothing new):
   ``sum of its caps <= 1,400 - measured``.  An earlier run without a report stops the planning (the requests it may have sent cannot be counted); a field that has a report in this wave already is not planned again.
 * **Wave 1 needs wave 0 complete** (method A and B both ``complete``); every later wave needs the earlier wave's runs to have reports.  The tool starts one wave per call and never chains.
 * The expected-values file of every entry exists and names the entry's cap, and the stored ``field.json`` of the field exists.
+* **Code and data are two checkouts** (evaluation session review of f23f6b08): the code (this tool, the wave files, the expected-values files, the driver) is the working commit; the stored ``field.json`` files, the
+  reports of the earlier waves and the new outputs are on the ``validation-data`` branch.  ``--fields-root`` and ``--out-root`` point into the data checkout, ``--data-root`` is that checkout's top folder:
+  the ``field_json`` and ``out`` paths of the matrix are relative to it, the ``expected`` path is relative to the code checkout (the folder above ``v2/``).
 
 The output is JSON on stdout and, with ``--github-output``, ``name=value`` lines for a workflow (``has_a``, ``has_b``, ``matrix_a``, ``matrix_b`` ...).  Exit 0 the wave may start, 1 it may not (the reasons are on stderr).
 Only the standard library is used, so the planning job needs no ``pip install``.
@@ -183,7 +186,7 @@ def measure(caps_dir: Path, out_root: Path, upto: int) -> dict:
     return {"measured": total, "max_b": max_b, "runs": per_run}
 
 
-def plan_wave(wave: int, caps_dir: Path, out_root: Path, fields_root: Path, expected_dir: Path) -> dict:
+def plan_wave(wave: int, caps_dir: Path, out_root: Path, fields_root: Path, expected_dir: Path, data_root: Path = REPO) -> dict:
     plan = load_plan(caps_dir, wave)
     check_membership(plan, wave)
     seen = measure(caps_dir, out_root, wave)
@@ -224,13 +227,14 @@ def plan_wave(wave: int, caps_dir: Path, out_root: Path, fields_root: Path, expe
         field_json = fields_root / e["field"] / "field.json"
         if not field_json.is_file():
             raise PlanError(f"{field_json} does not exist (run from the validation-data branch)")
-        out["entries"].append({"field": e["field"], "method": e["method"], "cap": e["cap"], "expected": _rel(expected), "field_json": _rel(field_json), "out": _rel(d)})
+        out["entries"].append({"field": e["field"], "method": e["method"], "cap": e["cap"], "expected": _rel(expected), "field_json": _rel(field_json, data_root), "out": _rel(d, data_root)})
     return out
 
 
-def _rel(p: Path) -> str:
+def _rel(p: Path, root: Path = REPO) -> str:
+    """``p`` relative to ``root`` (the code checkout by default, the data checkout for the files that live on ``validation-data``); the absolute path when it is not below it."""
     try:
-        return p.resolve().relative_to(REPO).as_posix()
+        return p.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
         return p.as_posix()
 
@@ -247,13 +251,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--wave", type=int, required=True)
     ap.add_argument("--caps-dir", type=Path, default=STAGE4 / "wave_caps")
-    ap.add_argument("--out-root", type=Path, default=HERE / "e7b_stage4_collect")
-    ap.add_argument("--fields-root", type=Path, default=HERE / "independent_fields_b")
+    ap.add_argument("--out-root", type=Path, default=HERE / "e7b_stage4_collect", help="where the outputs of every wave are (validation-data)")
+    ap.add_argument("--fields-root", type=Path, default=HERE / "independent_fields_b", help="the stored field.json files (validation-data)")
+    ap.add_argument("--data-root", type=Path, default=REPO, help="top folder of the data checkout (validation-data): the matrix paths of field.json and of the output folder are relative to it")
     ap.add_argument("--expected-dir", type=Path, default=STAGE4 / "expected_effective")
     ap.add_argument("--github-output", type=Path, default=None)
     a = ap.parse_args(argv)
     try:
-        plan = plan_wave(a.wave, a.caps_dir, a.out_root, a.fields_root, a.expected_dir)
+        plan = plan_wave(a.wave, a.caps_dir, a.out_root, a.fields_root, a.expected_dir, a.data_root)
     except PlanError as exc:
         print(f"[wave {a.wave}] NOT STARTED: {exc}", file=sys.stderr)
         return 1

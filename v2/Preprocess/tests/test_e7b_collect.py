@@ -29,65 +29,131 @@ V2 = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(V2 / "benchmark"))
 import e7b_collect as E  # noqa: E402
 
-FAKE = r'''
+COMMON = r'''
 import gzip, json, os, sys, time
 from pathlib import Path
 
-argv = sys.argv[1:]
+GET_DATA = os.environ["FAKE_GET_DATA"]
 state_path = Path(os.environ["FAKE_STATE"])
-state = json.loads(state_path.read_text())
-env = {k: v for k, v in os.environ.items() if k.startswith("V2_") or k == "XDG_CACHE_HOME"}
-if argv[:1] == ["compact"]:
-    state["log"].append({"kind": "compact", "argv": argv, "env": env})
+LOGGED = ("XDG_CACHE_HOME", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy", "NO_PROXY", "no_proxy")
+
+
+def start(kind, argv, raw_dir=None, compact=False):
+    # the next behaviour of the plan (one counter for the truth, collection and re-run calls); write down what the call saw
+    state = json.loads(state_path.read_text())
+    if compact:
+        beh = state.get("compact", {})
+    else:
+        i = state["i"]
+        state["i"] += 1
+        beh = state["plan"][i] if i < len(state["plan"]) else {}
+    env = {k: v for k, v in os.environ.items() if k.startswith("V2_") or k in LOGGED}
+    rawlist = sorted(os.listdir(raw_dir)) if raw_dir else None
+    state["log"].append({"kind": kind, "argv": argv, "env": env, "raw_files": rawlist, "cwd": os.getcwd(), "pid": os.getpid()})
     state_path.write_text(json.dumps(state))
-    if state.get("compact_exit"):
-        sys.exit(state["compact_exit"])
-    if state.get("compact_skip"):
+    print("QSO: 123 objects, STAR: 456")  # a class count the driver must never print
+    return beh
+
+
+def act(beh, throttle):
+    # What the call does with the network.  The requests go through the REAL counter (throttle._count), so the cap, the exit 87 at the cap and the summary line are the real ones.
+    cap = int(os.environ.get("V2_HTTP_CAP", "0") or 0)
+    if beh.get("sleep"):
+        time.sleep(beh["sleep"])
+    for _ in range(beh.get("sent", 0)):
+        throttle._count("https://vizier/query")
+    if beh.get("overreport"):
+        throttle._cap_state["sent"] = cap + 5
+    if beh.get("force_stopped"):
+        throttle._cap_state["stopped"] = True
+
+
+def finish_work(beh, argv, kind):
+    if kind == "truth":
+        out = Path(argv[4]); out.mkdir(parents=True, exist_ok=True); (out / "t.csv").write_text("a\n1\n")
+    elif beh.get("write_work", True) and not beh.get("exit"):
+        w = Path(argv[argv.index("--work") + 1]); w.mkdir(parents=True, exist_ok=True)
+        for n in ("evidence.csv", "features.csv", "classified_objects.csv", "integrated_objects.csv"):
+            (w / n).write_text("object_id,x\n1,2\n")
+        if kind == "collect":
+            raw = w / "raw" / "tag"; raw.mkdir(parents=True)
+            if beh.get("second_raw"):
+                (w / "raw" / "tag2").mkdir()
+            for n in beh.get("raw_files", ["gaia_tag.csv", "lamost_spectroscopy_tag.csv", "ned_tag.csv", "simbad_tag.csv", "desi_legacy_surveys_tag.csv", "search.json"]):
+                (raw / n).write_text("a\n1\n")
+            if beh.get("summary", True):
+                rows = beh.get("statuses", {"gaia": "ok", "ned": "empty", "bzcat": "outside_footprint"})
+                (raw / "collection_summary_tag.csv").write_text("collector,status\n" + "".join(f"{k},{v}\n" for k, v in rows.items()))
+    if beh.get("no_evidence"):
+        (Path(argv[argv.index("--work") + 1]) / "evidence.csv").unlink()
+
+
+def leave(beh):
+    # the endings without the exit hook: a line of ANOTHER process (the only line written by hand), or a hard exit (kill, os._exit)
+    if beh.get("foreign_line"):
+        with open(os.environ["V2_HTTP_CAP_FILE"], "a") as fh:
+            fh.write(json.dumps({"pid": os.getpid() + 12345, "cap": 1, "sent": 3, "stopped": False, "by_host": {"vizier": 3}}) + "\n")
+        os._exit(0)
+    if beh.get("bypass") is not None:
+        os._exit(beh["bypass"])
+'''
+
+# stands in for v2/pipeline.py: it is started by the REAL runner (benchmark/e7b_run_pipeline.py), which has installed the real throttle; its tail is the real file's (exit_now is os._exit)
+FAKE_PIPELINE = COMMON + r'''
+def main():
+    sys.path.insert(0, GET_DATA)
+    import throttle
+    argv = sys.argv[1:]
+    kind = "blind" if "--raw-dir" in argv else "collect"
+    beh = start(kind, argv, argv[argv.index("--raw-dir") + 1] if kind == "blind" else None)
+    act(beh, throttle)
+    finish_work(beh, argv, kind)
+    leave(beh)
+    if beh.get("exit"):
+        sys.exit(beh["exit"])
+
+
+def exit_now(code=0):
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if json.loads(state_path.read_text()).get("torn"):  # a torn last line of a killed process, behind the line the runner just wrote
+        with open(os.environ["V2_HTTP_CAP_FILE"], "a") as fh:
+            fh.write('{"pid": 1, "sen')
+    os._exit(code)
+
+
+if __name__ == "__main__":
+    main()
+    exit_now(0)
+'''
+
+# stands in for .github/scripts/independent_truth_field.py: installs the real throttle at import like the real tool and ends normally (the exit hook writes the line)
+FAKE_TOOL = COMMON + r'''
+sys.path.insert(0, GET_DATA)
+import throttle
+throttle.install()
+argv = sys.argv[1:]
+if argv[:1] == ["compact"]:
+    beh = start("compact", argv, compact=True)
+    act(beh, throttle)
+    leave(beh)
+    if beh.get("exit"):
+        sys.exit(beh["exit"])
+    if beh.get("skip"):
         sys.exit(0)
     out = Path(argv[5]); out.mkdir(parents=True, exist_ok=True)
     with gzip.open(out / "objects_blind.csv.gz", "wt") as fh:
         fh.write("object_id,primary_class\n1,STAR\n")
     (out / "objects_blind_coverage.json").write_text("{}")
+    if beh.get("bypass_after") is not None:  # the table is made, the process ends without the exit hook
+        os._exit(beh["bypass_after"])
     sys.exit(0)
-i = state["i"]
-state["i"] += 1
-beh = state["plan"][i] if i < len(state["plan"]) else {}
-kind = "truth" if argv[:1] == ["truth"] else ("blind" if "--raw-dir" in argv else "collect")
-rawlist = sorted(os.listdir(argv[argv.index("--raw-dir") + 1])) if kind == "blind" else None
-state["log"].append({"kind": kind, "argv": argv, "env": env, "raw_files": rawlist, "cwd": os.getcwd()})
-state_path.write_text(json.dumps(state))
-print("QSO: 123 objects, STAR: 456")  # a class count the driver must never print
-cap = int(os.environ.get("V2_HTTP_CAP", "0") or 0)
-sent, code, stopped = beh.get("sent", 0), beh.get("exit", 0), beh.get("force_stopped", False)
-if cap and sent > cap:
-    sent, stopped, code = cap, True, 87
-if beh.get("overreport"):
-    sent = cap + 5
-if beh.get("sleep"):
-    time.sleep(beh["sleep"])
-if cap and beh.get("line", True):
-    with open(os.environ["V2_HTTP_CAP_FILE"], "a") as fh:
-        fh.write(json.dumps({"pid": os.getpid() + beh.get("pid_offset", 0), "cap": cap, "sent": sent, "stopped": stopped, "by_host": {"vizier": sent}}) + "\n")
-        if beh.get("torn"):
-            fh.write('{"pid": 1, "sen')
-if kind == "truth":
-    out = Path(argv[4]); out.mkdir(parents=True, exist_ok=True); (out / "t.csv").write_text("a\n1\n")
-elif beh.get("write_work", True) and not stopped and code in (0,):
-    w = Path(argv[argv.index("--work") + 1]); w.mkdir(parents=True, exist_ok=True)
-    for n in ("evidence.csv", "features.csv", "classified_objects.csv", "integrated_objects.csv"):
-        (w / n).write_text("object_id,x\n1,2\n")
-    if kind == "collect":
-        raw = w / "raw" / "tag"; raw.mkdir(parents=True)
-        if beh.get("second_raw"):
-            (w / "raw" / "tag2").mkdir()
-        for n in beh.get("raw_files", ["gaia_tag.csv", "lamost_spectroscopy_tag.csv", "ned_tag.csv", "simbad_tag.csv", "desi_legacy_surveys_tag.csv", "search.json"]):
-            (raw / n).write_text("a\n1\n")
-        if beh.get("summary", True):
-            rows = beh.get("statuses", {"gaia": "ok", "ned": "empty", "bzcat": "outside_footprint"})
-            (raw / "collection_summary_tag.csv").write_text("collector,status\n" + "".join(f"{k},{v}\n" for k, v in rows.items()))
-if beh.get("no_evidence"):
-    (Path(argv[argv.index("--work") + 1]) / "evidence.csv").unlink()
-sys.exit(code)
+beh = start("truth", argv)
+act(beh, throttle)
+finish_work(beh, argv, "truth")
+leave(beh)
+if beh.get("exit"):
+    sys.exit(beh["exit"])
 '''
 
 IDENT = r'''
@@ -123,8 +189,9 @@ def no_run_info_cost(monkeypatch, request):
 class Run:
     def __init__(self, tmp_path, monkeypatch):
         self.tmp, self.mp = tmp_path, monkeypatch
-        self.fake, self.ident = tmp_path / "fake.py", tmp_path / "ident.py"
-        self.fake.write_text(FAKE)
+        self.fake, self.tool, self.ident = tmp_path / "fake_pipeline.py", tmp_path / "fake_tool.py", tmp_path / "ident.py"
+        self.fake.write_text(FAKE_PIPELINE)
+        self.tool.write_text(FAKE_TOOL)
         self.ident.write_text(IDENT)
         self.state = tmp_path / "state.json"
         self.fj = tmp_path / "field.json"
@@ -133,11 +200,12 @@ class Run:
         self.exp.write_text(json.dumps({"effective": {"C1B": True, "HTTP_CAP": 999}}))
         self.out, self.scratch = tmp_path / "out", tmp_path / "scratch"
         monkeypatch.setenv("FAKE_STATE", str(self.state))
+        monkeypatch.setenv("FAKE_GET_DATA", str(V2 / "Get_data"))  # the fakes count and write their lines with the real throttle
 
-    def go(self, method, plan, cap=105, extra=(), compact_exit=0, compact_skip=False):
-        self.state.write_text(json.dumps({"i": 0, "plan": plan, "log": [], "compact_exit": compact_exit, "compact_skip": compact_skip}))
+    def go(self, method, plan, cap=105, extra=(), compact_exit=0, compact_skip=False, compact=None, torn=False):
+        self.state.write_text(json.dumps({"i": 0, "plan": plan, "log": [], "torn": torn, "compact": {"exit": compact_exit, "skip": compact_skip, **(compact or {})}}))
         argv = ["--method", method, "--field", "bsgp_354m25", "--field-json", str(self.fj), "--cap", str(cap), "--cstar", CSTAR, "--expected", str(self.exp), "--scratch", str(self.scratch),
-                "--out", str(self.out), "--pipeline", str(self.fake), "--truth-tool", str(self.fake), "--identity-tool", str(self.ident), *extra]
+                "--out", str(self.out), "--pipeline", str(self.fake), "--truth-tool", str(self.tool), "--identity-tool", str(self.ident), *extra]
         return E.main(argv)
 
     @property
@@ -178,7 +246,7 @@ def test_method_b_is_one_pipeline_call_with_the_blind_skip_list_and_the_field_ca
     assert c["cwd"] == str(E.REPO)  # run from the repository root, like the stored workflows
     rep = run.report()
     assert rep["status"] == "complete" and rep["sent_total"] == 40 and rep["calls"][0]["cap"] == 105 and rep["calls"][0]["basis"] == "summary_line"
-    assert run.files() == sorted(["caps/collect.jsonl", "collect_report.json", "collection_summary.csv", "evidence.csv.gz", "expected/collect.json", "field_used.json", "identity/collect.json",
+    assert run.files() == sorted(["caps/collect.jsonl", "caps/compact.jsonl", "collect_report.json", "collection_summary.csv", "evidence.csv.gz", "expected/collect.json", "field_used.json", "identity/collect.json",
                                   "objects_blind.csv.gz", "objects_blind_coverage.json", "run_info.json"])
     with gzip.open(run.out / "evidence.csv.gz", "rt") as fh:
         assert fh.read() == "object_id,x\n1,2\n"
@@ -249,7 +317,10 @@ def test_the_label_table_of_method_a_comes_from_the_blind_rerun_and_the_summary_
     assert run.go("A", [{"sent": 1}, {"sent": 1}, {"sent": 0}], cap=158) == 0
     [compact] = [c for c in run.log if c["kind"] == "compact"]
     assert compact["argv"][1] == str(run.scratch / "blind") and compact["argv"][-1] == "objects_blind"
-    assert "V2_HTTP_CAP" not in compact["env"]  # offline: no cap
+    assert compact["env"]["V2_HTTP_CAP"] == "1" and compact["env"]["V2_HTTP_CAP_FILE"] == str(run.scratch / "caps" / "compact.jsonl")  # a cap of 1 and a cap file of its own ...
+    assert {compact["env"][k] for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")} == {"http://127.0.0.1:9"}  # ... and every proxy variable on a closed port
+    assert compact["env"]["NO_PROXY"] == "" and compact["env"]["no_proxy"] == ""
+    assert "V2_SKIP_COLLECTORS" not in compact["env"]
     assert run.report()["final_work"] == "blind"
 
 
@@ -297,7 +368,7 @@ def test_a_later_call_is_not_run_after_an_incomplete_one(run):
 
 
 def test_exit_87_without_a_summary_line_counts_at_the_calls_cap(run):
-    assert run.go("B", [{"sent": 3, "exit": 87, "line": False}], cap=105) == 3
+    assert run.go("B", [{"sent": 3, "bypass": 87}], cap=105) == 3
     call = run.report("incomplete.json")["calls"][0]
     assert call["sent"] == 105 and call["basis"] == "assumed_cap_no_summary_line" and call["summary_lines"] == []
     assert run.report("incomplete.json")["sent_total"] == 105
@@ -305,7 +376,7 @@ def test_exit_87_without_a_summary_line_counts_at_the_calls_cap(run):
 
 
 def test_a_crash_without_a_line_counts_at_the_cap_and_with_a_line_at_what_it_reports(run):
-    assert run.go("B", [{"sent": 3, "exit": 1, "line": False}], cap=105) == 3
+    assert run.go("B", [{"sent": 3, "bypass": 1}], cap=105) == 3
     r = run.report("incomplete.json")
     assert r["sent_total"] == 105 and any("ended with exit 1" in x for x in r["reasons"])
     assert not any("no summary line" in x or "left no summary" in x for x in r["reasons"])  # one cause is named once, with its own words
@@ -317,20 +388,20 @@ def test_a_crash_without_a_line_counts_at_the_cap_and_with_a_line_at_what_it_rep
 
 
 def test_exit_0_without_a_summary_line_is_incomplete_and_counted_at_the_cap(run):
-    assert run.go("B", [{"sent": 3, "line": False}], cap=105) == 3
+    assert run.go("B", [{"sent": 3, "bypass": 0}], cap=105) == 3
     r = run.report("incomplete.json")
     assert r["sent_total"] == 105 and any("no summary line" in x for x in r["reasons"])
     only_incomplete(run)
 
 
 def test_a_line_of_another_process_is_not_the_calls_own_line(run):
-    assert run.go("B", [{"sent": 3, "pid_offset": 12345}], cap=105) == 3
+    assert run.go("B", [{"sent": 3, "foreign_line": True}], cap=105) == 3
     c = run.report("incomplete.json")["calls"][0]
     assert c["basis"] == "assumed_cap_no_summary_line" and c["sent"] == 105
 
 
 def test_a_torn_last_line_is_counted_as_unreadable_and_the_readable_line_counts(run):
-    assert run.go("B", [{"sent": 12, "torn": True}], cap=105) == 0
+    assert run.go("B", [{"sent": 12}], cap=105, torn=True) == 0
     c = run.report()["calls"][0]
     assert c["sent"] == 12 and c["unreadable_summary_lines"] == 1
 
@@ -477,7 +548,7 @@ def test_read_summary_lines_skips_blank_and_torn_lines(tmp_path):
 def test_bad_arguments_run_nothing(run):
     run.state.write_text(json.dumps({"i": 0, "plan": [], "log": []}))
     base = ["--method", "B", "--field", "f", "--field-json", str(run.fj), "--cstar", CSTAR, "--expected", str(run.exp), "--scratch", str(run.scratch), "--out", str(run.out),
-            "--pipeline", str(run.fake), "--truth-tool", str(run.fake), "--identity-tool", str(run.ident)]
+            "--pipeline", str(run.fake), "--truth-tool", str(run.tool), "--identity-tool", str(run.ident)]
     with pytest.raises(SystemExit) as e:
         E.main([*base, "--cap", "0"])
     assert e.value.code == 2
@@ -624,7 +695,7 @@ def test_the_second_summary_of_a_collection_is_the_one_kept_when_there_are_two(t
 # the cap of a later call is what is left, in the count as well as in the checks
 # ----------------------------------------------------------------------------------------------------------------------
 def test_a_later_call_without_a_summary_line_counts_at_what_was_left_not_at_the_whole_cap(run):
-    assert run.go("A", [{"sent": 20}, {"sent": 3, "exit": 1, "line": False}, {"sent": 0}], cap=158) == 3
+    assert run.go("A", [{"sent": 20}, {"sent": 3, "bypass": 1}, {"sent": 0}], cap=158) == 3
     r = run.report("incomplete.json")
     assert r["calls"][1]["cap"] == 138 and r["calls"][1]["sent"] == 138 and r["sent_total"] == 158  # never more than the field's cap
 
@@ -640,3 +711,137 @@ def test_a_failing_first_call_stops_the_field_before_the_collection(run):
     assert [c["kind"] for c in run.calls()] == ["truth"]
     r = run.report("incomplete.json")
     assert r["sent_total"] == 5 and any("call 'truth' ended with exit 1" in x for x in r["reasons"])
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# the runner: every pipeline.py call goes through it, the lines come from the real counter (evaluation session review of f23f6b08)
+# ----------------------------------------------------------------------------------------------------------------------
+def cap_lines(run, name):
+    return E.read_summary_lines(run.scratch / "caps" / f"{name}.jsonl")[0]
+
+
+def test_every_pipeline_call_is_started_through_the_runner_and_the_truth_call_is_not(run):
+    assert run.go("A", [{"sent": 2}, {"sent": 3}, {"sent": 0}], cap=158) == 0
+    calls = run.report()["calls"]
+    head = [sys.executable, "-u", str(E.HERE / "e7b_run_pipeline.py"), str(run.fake)]
+    assert calls[0]["argv"][:3] == [sys.executable, "-u", str(run.tool)]  # the truth tool installs the counter itself, at import
+    assert calls[1]["argv"][:4] == head and calls[2]["argv"][:4] == head
+    run.mp.setattr(E, "HERE", E.HERE)  # (the default is read from HERE at import: the option overrides it)
+    shutil.rmtree(run.out)
+    shutil.rmtree(run.scratch)
+    other = run.tmp / "my_runner.py"
+    other.write_text("import runpy, sys\nrunpy.run_path(sys.argv[1], run_name='__main__') if False else None\nfrom pathlib import Path\nns = runpy.run_path(sys.argv[1], run_name='e7b_pipeline')\nsys.argv = sys.argv[1:]\nns['main']()\nns['exit_now'](0)\n")
+    assert run.go("B", [{"sent": 1}], extra=["--runner", str(other)]) == 3  # its own runner never writes a line: counted at the cap, incomplete
+    assert run.report("incomplete.json")["calls"][0]["argv"][2] == str(other)
+
+
+def test_a_successful_call_has_exactly_one_line_written_by_the_real_counter_and_the_stop_has_exactly_one(run):
+    assert run.go("A", [{"sent": 4}, {"sent": 6}, {"sent": 0}], cap=158) == 0
+    for name, n in (("truth", 4), ("collect", 6), ("blind_rerun", 0)):
+        [line] = cap_lines(run, name)
+        assert line["sent"] == n and line["stopped"] is False and line["by_host"] == ({"vizier": n} if n else {})
+    shutil.rmtree(run.out)
+    shutil.rmtree(run.scratch)
+    assert run.go("B", [{"sent": 500}], cap=105) == 3
+    [line] = cap_lines(run, "collect")  # the stop writes its own line; the exit hook and the runner write none after it
+    assert line["sent"] == 105 and line["stopped"] is True and run.report("incomplete.json")["calls"][0]["exit_code"] == 87
+
+
+def test_a_call_that_ends_in_an_exception_or_a_system_exit_still_has_its_line_and_its_count(run):
+    assert run.go("B", [{"sent": 7, "exit": 2}], cap=105) == 3
+    c = run.report("incomplete.json")["calls"][0]
+    assert c["exit_code"] == 2 and c["basis"] == "summary_line" and c["sent"] == 7  # counted from the line, not assumed at the cap
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# the offline label table is checked to be offline
+# ----------------------------------------------------------------------------------------------------------------------
+def test_the_complete_report_says_the_label_table_call_sent_nothing_and_counts_it_as_zero(run):
+    assert run.go("B", [{"sent": 11}]) == 0
+    rep = run.report()
+    comp = rep["compact"]
+    assert comp["cap"] == 1 and comp["exit_code"] == 0 and comp["sent"] == 0 and comp["basis"] == "summary_line" and comp["stopped"] is False and comp["timed_out"] is False
+    assert rep["sent_total"] == 11 and rep["compact_exit"] == 0
+    [line] = E.read_summary_lines(run.out / "caps" / "compact.jsonl")[0]
+    assert line["sent"] == 0 and line["cap"] == 1
+
+
+def test_a_label_table_call_that_sends_a_request_makes_the_field_incomplete_and_the_request_is_counted(run):
+    assert run.go("B", [{"sent": 11}], compact={"sent": 1}) == 3
+    rep = run.report("incomplete.json")
+    assert any("label table call sent 1 request(s); it must send none" in x for x in rep["reasons"])
+    assert rep["sent_total"] == 12 and rep["compact"]["sent"] == 1
+    only_incomplete(run)
+
+
+def test_a_label_table_call_whose_line_says_stopped_is_incomplete_even_when_it_counts_no_request(run):
+    # (a line that says "stopped" with sent 0 cannot come from the real counter; the driver does not rely on that: stopped alone makes the field incomplete)
+    assert run.go("B", [{"sent": 11}], compact={"force_stopped": True}) == 3
+    rep = run.report("incomplete.json")
+    assert rep["compact"]["exit_code"] == 0 and rep["compact"]["stopped"] is True and rep["compact"]["sent"] == 0 and rep["compact"]["basis"] == "summary_line"
+    assert any("label table call sent 0 request(s); it must send none" in x for x in rep["reasons"]) and rep["sent_total"] == 11
+    only_incomplete(run)
+
+
+def test_a_label_table_call_that_tries_two_requests_is_stopped_by_its_cap_of_one(run):
+    assert run.go("B", [{"sent": 11}], compact={"sent": 2}) == 3
+    rep = run.report("incomplete.json")
+    assert rep["compact"]["exit_code"] == 87 and rep["compact"]["stopped"] is True and rep["compact"]["sent"] == 1
+    assert any("label table could not be made (compact exit 87)" in x for x in rep["reasons"]) and rep["sent_total"] == 12
+
+
+def test_a_label_table_call_without_a_summary_line_is_incomplete_because_offline_is_not_checked(run):
+    assert run.go("B", [{"sent": 11}], compact={"bypass_after": 0}) == 3  # the table is made, the process ends without its line
+    rep = run.report("incomplete.json")
+    assert rep["compact"]["basis"] == "assumed_cap_no_summary_line" and rep["compact"]["sent"] == 1  # counted at its cap
+    assert any("label table call left no summary line" in x for x in rep["reasons"]) and rep["sent_total"] == 12
+    only_incomplete(run)
+
+
+def test_a_label_table_call_that_fails_leaves_the_reason_of_the_failure_first(run):
+    assert run.go("B", [{"sent": 11}], compact={"bypass": 0}) == 3  # ends at once without a table and without a line
+    assert any("label table could not be made (compact exit 0)" in x for x in run.report("incomplete.json")["reasons"])
+
+
+def test_the_label_table_call_has_its_own_time_out(run, monkeypatch):
+    seen = {}
+    real = E.run_process
+
+    def spy(argv, env, log, timeout):
+        seen[log.stem] = timeout
+        return real(argv, env, log, timeout)
+
+    monkeypatch.setattr(E, "run_process", spy)
+    assert run.go("B", [{"sent": 1}]) == 0
+    assert seen["collect"] == 100 * 60 and seen["compact"] == 20 * 60  # 20 minutes by default: far above its seconds, far below a job
+    shutil.rmtree(run.out)
+    shutil.rmtree(run.scratch)
+    assert run.go("B", [{"sent": 1}], extra=["--compact-timeout-minutes", "0.01", "--call-timeout-minutes", "5"], compact={"sleep": 30}) == 3
+    rep = run.report("incomplete.json")
+    assert rep["compact"]["timed_out"] is True and any("label table call timed out after 1 s" in x for x in rep["reasons"])
+    assert seen["compact"] == pytest.approx(0.6)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# which files made the products
+# ----------------------------------------------------------------------------------------------------------------------
+def test_blob_sha_is_what_git_hash_object_prints(tmp_path):
+    f = tmp_path / "x.py"
+    f.write_bytes(b"print(1)\n\x00\xff" * 50)
+    git = subprocess.run(["git", "hash-object", str(f)], capture_output=True, text=True, check=True).stdout.strip()
+    assert E.blob_sha(f) == git
+
+
+def test_the_report_names_the_tool_files_by_blob_and_sha256_also_when_the_field_is_incomplete(run):
+    import hashlib
+
+    for method_plan, name in (([{"sent": 5}], "collect_report.json"), ([{"sent": 500}], "incomplete.json")):
+        if run.out.exists():
+            shutil.rmtree(run.out)
+            shutil.rmtree(run.scratch)
+        run.go("B", method_plan)
+        tf = run.report(name)["tool_files"]
+        assert set(tf) == {"driver", "runner", "pipeline", "truth_tool", "identity_tool"}
+        assert tf["pipeline"]["path"] == str(run.fake) and tf["pipeline"]["git_blob"] == E.blob_sha(run.fake)
+        assert tf["truth_tool"]["sha256"] == hashlib.sha256(run.tool.read_bytes()).hexdigest()
+        assert tf["runner"]["path"] == str(E.HERE / "e7b_run_pipeline.py") and tf["driver"]["path"] == str(E.HERE / "e7b_collect.py")

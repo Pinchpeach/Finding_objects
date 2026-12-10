@@ -5,9 +5,12 @@ A workflow is not run by the test suite, so what can go wrong in it is pinned by
 1. the code-identity step is the first collection step of every job and nothing that may continue on error stands in the way;
 2. method A and method B are different jobs, and each job drives one method;
 3. every field is one driver call that gets the field's whole cap; the driver step does not hide a failure (the job ends red) and the commit step runs after a failed driver too (the requests sent must be written down);
-4. ``PIP_CONSTRAINT`` points at ``v2/constraints.txt`` and ``fetch-depth: 0`` is set where the identity check runs;
+4. ``PIP_CONSTRAINT`` points at ``v2/constraints.txt`` of the code checkout and ``fetch-depth: 0`` is set where the identity check runs;
 5. one wave per run: the only trigger is ``workflow_dispatch`` with ``wave``, the wave goes through the planner, and nothing in the file starts another workflow;
-6. the run is refused on ``main``; the pipelines' output (class counts) is not uploaded or printed.
+6. the run is refused on ``main``; the pipelines' output (class counts) is not uploaded or printed;
+7. TWO CHECKOUTS (evaluation session review of f23f6b08): ``code/`` is the dispatched commit (history for C*; driver, runner, planner, wave files, expected files), ``data/`` is ``validation-data`` (field.json,
+   earlier reports, outputs).  The planner and the driver read their data from ``data/`` and the code from ``code/``; the outputs are committed in ``data/`` and pushed to the literal branch name
+   ``validation-data`` (never the branch the run was dispatched on); a failed identity check leaves a step summary that says no request was sent.
 """
 
 from __future__ import annotations
@@ -50,7 +53,8 @@ def test_the_identity_step_comes_before_any_collection_and_cannot_continue_on_er
     assert ident < driver
     s = steps(job)[ident]
     assert not s.get("continue-on-error") and s.get("if") is None  # a failure stops the job: the later steps carry no always()
-    assert "--cstar" in s["run"] and '"$CSTAR"' in s["run"] and "--expect-effective" in s["run"] and '"$EXPECTED"' in s["run"]
+    assert "--cstar" in s["run"] and '"$CSTAR"' in s["run"] and "--expect-effective" in s["run"] and '"code/$EXPECTED"' in s["run"]
+    assert "python code/v2/benchmark/e7b_code_identity.py" in s["run"]  # the checker of the code checkout, which holds C* in its history
     assert s["env"]["V2_HTTP_CAP"] == "${{ matrix.cap }}"  # the expected file names the cap the job's field gets
     assert DOC["env"]["CSTAR"] == "d6de991dd12038608a70f648a085b163a998b7c3"
     between = steps(job)[ident + 1:driver]
@@ -66,7 +70,7 @@ def test_every_step_after_the_identity_check_stops_when_it_failed_except_the_one
         cond = str(s.get("if", ""))
         # the steps that run after a failed driver are guarded by the driver's outcome, which is 'skipped' when the identity check stopped the job
         if "always()" in cond:
-            assert "steps.driver.outcome" in cond
+            assert "steps.driver.outcome" in cond or "steps.identity.outcome == 'failure'" in cond  # the second is the note that says the identity check failed
 
 
 # --- 2. A and B are different jobs ----------------------------------------------------------------------------------------
@@ -91,22 +95,27 @@ def test_one_driver_call_per_field_with_the_whole_cap_and_the_commit_runs_after_
     assert "--call-timeout-minutes 100" in d["run"]
     commit = steps(job)[step_index(job, "push_with_retry.sh")]
     assert "always()" in commit["if"] and "steps.driver.outcome != 'skipped'" in commit["if"]
-    assert 'bash .github/scripts/push_with_retry.sh "${{ github.ref_name }}"' in commit["run"]
+    assert 'bash "$GITHUB_WORKSPACE/code/.github/scripts/push_with_retry.sh" validation-data' in commit["run"] and "ref_name" not in commit["run"]
+    assert commit["working-directory"] == "data"  # the commit is made in the data checkout
     final = steps(job)[-1]
     assert "steps.driver.outcome == 'failure'" in final["if"] and "exit 1" in final["run"]  # an incomplete field makes the job red
 
 
 def test_the_job_time_outs_are_longer_than_the_calls_they_hold():
-    # the driver kills a call after 100 minutes and writes incomplete.json; the runner must not be gone before that
-    assert JOBS["collect_b"]["timeout-minutes"] >= 100 + 30
-    assert JOBS["collect_a"]["timeout-minutes"] >= 3 * 100 + 30
+    # the driver kills a call after 100 minutes (the offline label table after 20) and writes incomplete.json; the runner must not be gone before that
+    assert JOBS["collect_b"]["timeout-minutes"] >= 100 + 20 + 30
+    assert JOBS["collect_a"]["timeout-minutes"] >= 3 * 100 + 20 + 30
+    assert JOBS["collect_a"]["timeout-minutes"] <= 360  # what a hosted runner allows
+    for job in COLLECT:
+        d = steps(job)[step_index(job, "e7b_collect.py")]["run"]
+        assert "--call-timeout-minutes 100" in d and "--compact-timeout-minutes 20" in d
 
 
 # --- 4. packages and history ----------------------------------------------------------------------------------------------
 def test_pip_constraint_is_set_for_every_install_and_the_checkout_has_the_history():
-    assert DOC["env"]["PIP_CONSTRAINT"] == "${{ github.workspace }}/v2/constraints.txt"
+    assert DOC["env"]["PIP_CONSTRAINT"] == "${{ github.workspace }}/code/v2/constraints.txt"
     for job in COLLECT:
-        checkout = [s for s in steps(job) if str(s.get("uses", "")).startswith("actions/checkout")][0]
+        checkout = [s for s in steps(job) if str(s.get("uses", "")).startswith("actions/checkout") and s["with"].get("path") == "code"][0]
         assert checkout["with"]["fetch-depth"] == 0  # C* must be an ancestor of HEAD
         assert "pip install" in steps(job)[step_index(job, "pip install")]["run"]
     assert not any("pip install -U" in str(s.get("run", "")) or "--upgrade" in str(s.get("run", "")) for j in JOBS.values() for s in j["steps"])
@@ -156,3 +165,57 @@ def test_the_driver_does_not_pass_variables_the_lock_says_the_collection_must_no
         d = steps(job)[step_index(job, "e7b_collect.py")]
         assert not any(k.startswith("V2_") for k in d["env"])  # V2_* of a call are the driver's business (it scrubs and sets them)
     assert not any(k.startswith("V2_") for k in DOC["env"])
+
+
+# --- 7. two checkouts ------------------------------------------------------------------------------------------------------
+def checkouts(job):
+    return [s for s in steps(job) if str(s.get("uses", "")).startswith("actions/checkout")]
+
+
+@pytest.mark.parametrize("job", ("plan", *COLLECT))
+def test_every_job_checks_out_the_dispatched_commit_as_code_and_validation_data_as_data(job):
+    code, data = checkouts(job)
+    assert len(checkouts(job)) == 2
+    assert code["with"]["path"] == "code" and "ref" not in code["with"]  # the commit the run was dispatched on
+    assert data["with"] == {"ref": "validation-data", "path": "data"}  # the literal branch name
+
+
+def test_the_planner_reads_the_wave_files_from_code_and_the_fields_and_reports_from_data():
+    plan = steps("plan")[step_index("plan", "e7b_wave_plan.py")]["run"]
+    assert "python -u code/v2/benchmark/e7b_wave_plan.py" in plan
+    assert "--data-root data" in plan and "--fields-root data/v2/benchmark/independent_fields_b" in plan and "--out-root data/v2/benchmark/e7b_stage4_collect" in plan
+    assert "--caps-dir" not in plan and "--expected-dir" not in plan  # the defaults are the code checkout's (the planner's own folder)
+
+
+@pytest.mark.parametrize("job", COLLECT)
+def test_the_driver_runs_from_code_reads_field_json_from_data_and_writes_into_data(job):
+    run = steps(job)[step_index(job, "e7b_collect.py")]["run"]
+    assert "python -u code/v2/benchmark/e7b_collect.py" in run
+    assert '--field-json "data/$FIELD_JSON"' in run and '--out "data/$OUT"' in run and '--expected "code/$EXPECTED"' in run
+    assert "--runner" not in run and "--pipeline" not in run and "--truth-tool" not in run  # the committed tools of the code checkout, by the driver's defaults
+    assert "--scratch \"$RUNNER_TEMP/e7b\"" in run  # the scratch folder is outside both checkouts
+
+
+@pytest.mark.parametrize("job", COLLECT)
+def test_the_only_push_goes_to_validation_data_whatever_branch_the_run_was_dispatched_on(job):
+    pushes = [s for s in steps(job) if "push_with_retry.sh" in str(s.get("run", ""))]
+    assert len(pushes) == 1 and pushes[0]["working-directory"] == "data"
+    assert re.search(r'push_with_retry\.sh" validation-data\s*$', pushes[0]["run"].strip())
+    for s in steps(job)[1:]:  # the first step is the main guard, the only place that reads the branch the run was dispatched on
+        assert "ref_name" not in str(s) and "github.ref" not in str(s) and "GITHUB_REF" not in str(s), s
+    assert "git push" not in TEXT and "git add -A \"$OUT\"" in pushes[0]["run"]  # the file's own push is the retrying script, and it adds only the run's output folder
+
+
+@pytest.mark.parametrize("job", COLLECT)
+def test_a_failed_identity_check_leaves_a_summary_that_says_no_request_was_sent(job):
+    note = [s for s in steps(job) if "GITHUB_STEP_SUMMARY" in str(s.get("run", ""))][0]
+    assert note["if"] == "${{ always() && steps.identity.outcome == 'failure' }}"
+    assert "code identity FAILED, 0 requests sent" in note["run"]
+    assert step_index(job, "GITHUB_STEP_SUMMARY") > step_index(job, "e7b_collect.py")  # after the (skipped) driver, so nothing stands between the identity check and the driver
+
+
+def test_the_planner_and_the_workflow_agree_on_the_data_paths():
+    text = TEXT
+    assert text.count("data/v2/benchmark/independent_fields_b") == 1 and text.count("data/v2/benchmark/e7b_stage4_collect") == 1
+    # the matrix gives field_json and out relative to the data checkout, expected relative to the code checkout: the driver steps prefix them the same way
+    assert text.count('"data/$FIELD_JSON"') == 2 and text.count('"data/$OUT"') == 2 and text.count('"code/$EXPECTED"') == 4  # identity + driver, in two jobs

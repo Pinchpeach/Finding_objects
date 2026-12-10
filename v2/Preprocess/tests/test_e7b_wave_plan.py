@@ -496,6 +496,37 @@ def test_the_real_wave_0_file_and_the_real_expected_files_fit_together(tmp_path)
     assert [(e["method"], e["cap"]) for e in p["entries"]] == [("A", 158), ("B", 105)]
 
 
+def test_code_and_data_are_two_checkouts_the_matrix_paths_follow_the_roots(tmp_path, capsys):
+    # the code checkout holds the wave files and the expected files (the real ones here); the data checkout (validation-data) holds field.json, the reports and the outputs
+    data = tmp_path / "data"
+    fj = data / "v2" / "benchmark" / "independent_fields_b" / "bsgp_354m25" / "field.json"
+    fj.parent.mkdir(parents=True)
+    fj.write_text("{}")
+    gh = tmp_path / "gh_out"
+    args = ["--wave", "0", "--out-root", str(data / "v2" / "benchmark" / "e7b_stage4_collect"), "--fields-root", str(data / "v2" / "benchmark" / "independent_fields_b"),
+            "--data-root", str(data), "--github-output", str(gh)]
+    assert W.main(args) == 0
+    plan = json.loads(capsys.readouterr().out)
+    base = "v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/expected_effective"
+    by_method = {e["method"]: e for e in plan["entries"]}
+    assert by_method["A"]["expected"] == f"{base}/collect_A.json" and by_method["B"]["expected"] == f"{base}/collect_B.json"  # relative to the CODE checkout
+    for m in "AB":  # relative to the DATA checkout
+        assert by_method[m]["field_json"] == "v2/benchmark/independent_fields_b/bsgp_354m25/field.json"
+        assert by_method[m]["out"] == f"v2/benchmark/e7b_stage4_collect/wave0/bsgp_354m25/method_{m}"
+    matrix_a = [ln for ln in gh.read_text().splitlines() if ln.startswith("matrix_a=")][0]
+    assert '"out":"v2/benchmark/e7b_stage4_collect/wave0/bsgp_354m25/method_A"' in matrix_a
+
+
+def test_the_reports_of_the_earlier_waves_are_read_from_the_data_checkout(env, tmp_path):
+    env.after_wave0()
+    env.wave(1, [entry(f) for f in WAVE1_FIELDS])
+    # the same reports, looked for under another root: not found, so the planning stops (an earlier run without a report is never skipped)
+    with pytest.raises(W.PlanError, match="has no report"):
+        W.plan_wave(1, env.caps, tmp_path / "elsewhere", env.fields, env.exp, tmp_path)
+    p = W.plan_wave(1, env.caps, env.out, env.fields, env.exp, tmp_path)
+    assert p["measured"] == 110 and all(e["out"].startswith("out/wave1/") and e["field_json"].startswith("fields/") for e in p["entries"])
+
+
 def test_the_real_wave_0_file_states_the_worst_case_and_the_budget():
     text = (REAL_CAPS / "wave0.md").read_text()
     assert "263" in text and "1,400" in text and "158" in text and "105" in text

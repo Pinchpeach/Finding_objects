@@ -6,6 +6,8 @@
 
 Why this is a Python tool and not shell lines in the workflow: the rules below must be tested, and a ``set -e`` script cannot be.
 
+* **Every ``pipeline.py`` call goes through ``e7b_run_pipeline.py``** (the runner, a computing device: it changes no value, it only installs the request counter first and writes its summary line before the
+  ``os._exit`` of ``pipeline.py``; see that file).  Without it a successful call left no line and the ``--raw-dir`` re-run had no counter at all (evaluation session review of f23f6b08).
 * **Method B** (every field of waves 1-3 and the second run of the 0th wave): ONE ``pipeline.py`` call with ``V2_SKIP_COLLECTORS=blind`` (the collectors whose answers a blind run drops are not asked).
 * **Method A** (only the G2 field): three calls, as the stored set-B workflow did: the truth cone (``independent_truth_field.py truth``), ``pipeline.py`` (``V2_SKIP_COLLECTORS=ned``, as the
   stored workflow's default), then ``pipeline.py --raw-dir`` on the raw files minus the spectroscopic and literature ones (the blind re-run).
@@ -15,6 +17,8 @@ Why this is a Python tool and not shell lines in the workflow: the rules below m
   0 without one) counts at its cap: the total is never smaller than what went out.
 * **Incomplete** = a call stopped at the cap (exit 87 or ``stopped``), ended with another non-zero exit, timed out, left no summary line, reports more than its cap, or a collector of the collection call
   ended in ``error`` / ``timeout``.  An incomplete field leaves ``incomplete.json`` and nothing else in ``--out`` (the summary lines and the exit states are in it): no stage-4 table, no label table.
+* **The offline label table is checked to be offline.**  ``independent_truth_field.py compact`` runs with ``V2_HTTP_CAP=1``, a cap file of its own and every proxy variable pointed at a closed local port; its own
+  summary line must say ``sent == 0`` (a request it did send would still have gone nowhere), else the field is incomplete.  Its own time-out is ``--compact-timeout-minutes`` (default 20).
 * **Complete**: ``evidence.csv.gz`` (the stage-4 table), ``objects_blind.csv.gz`` (``independent_truth_field.py compact``), ``collection_summary.csv``, ``collect_report.json``, ``field_used.json``, the cap files,
   the identity records and ``run_info.json`` (and the work files named by ``--keep``).  ``--keep`` is best effort: a named work file that is missing or cannot be copied is listed in
   ``keep_missing`` / ``keep_failed`` of ``collect_report.json`` and never makes the field incomplete (the stage-4 table and the label table are what E7b judges).
@@ -53,6 +57,9 @@ TRUTH_RADIUS_ARCMIN = "40"
 BLIND_DROP_PREFIXES = ("lamost_spectroscopy_", "sdss_spectroscopy_", "desi_spectroscopy_", "desi_fastspec_", "simbad_", "ned_", "bzcat_", "pn_spectroscopy_", "hash_pn_",
                        "asas_sn_supernova_", "asiago_supernova_", "agb_suh2021_", "atnf_pulsar_", "galaxy_clusters_")
 FAILED_STATUSES = ("error", "timeout")
+COMPACT_CAP = 1  # the offline label-table call: a cap of 1 and a closed proxy; it must report sent == 0
+BLACKHOLE = {"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "ALL_PROXY": "http://127.0.0.1:9", "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9",
+             "all_proxy": "http://127.0.0.1:9", "NO_PROXY": "", "no_proxy": ""}
 KEEPABLE = ("source_association.csv", "integrated_objects.csv", "features.csv", "evidence.csv", "likelihood_vectors.csv", "classifier_input.csv")
 
 
@@ -68,6 +75,23 @@ class Call:
 # --- small helpers -----------------------------------------------------------------------------------------------------------------------------------------------
 def now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def blob_sha(path: Path) -> str:
+    """The git blob id of a file (what ``git hash-object`` prints), so a report can name the exact version of a tool without a git call."""
+    data = path.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def tool_files(a) -> dict:
+    """The files that made this field's products, by git blob id and SHA-256 (the work-branch ``independent_truth_field.py`` is not the one on ``validation-data``: its compact step adds columns)."""
+    out = {}
+    for name, path in (("driver", Path(__file__).resolve()), ("runner", a.runner), ("pipeline", a.pipeline), ("truth_tool", a.truth_tool), ("identity_tool", a.identity_tool)):
+        try:
+            out[name] = {"path": str(path), "git_blob": blob_sha(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        except OSError as exc:
+            out[name] = {"path": str(path), "error": repr(exc)}
+    return out
 
 
 def child_env(extra: dict, xdg: Path, cap: int | None = None, cap_file: Path | None = None) -> dict:
@@ -145,7 +169,7 @@ def collector_failures(work: Path) -> tuple[dict, bool]:
 # --- the calls of a field -----------------------------------------------------------------------------------------------------------------------------------------
 def build_calls(method: str, a, dirs: dict) -> list[Call]:
     ra, dec, rad = repr(a.ra), repr(a.dec), repr(a.radius)
-    head = [sys.executable, "-u", str(a.pipeline)]
+    head = [sys.executable, "-u", str(a.runner), str(a.pipeline)]  # the runner installs the request counter first and writes its line before pipeline.py's os._exit
     cone = ["--ra", ra, "--dec", dec, "--radius", rad]
     collect = Call("collect", [*head, *cone, "--work", str(dirs["field"])], {"V2_SKIP_COLLECTORS": SKIP_COLLECTORS[method]}, collection=True)
     if method == "B":
@@ -247,12 +271,29 @@ def run_field(a, report: dict) -> int:
     final = dirs["blind"] if a.method == "A" else dirs["field"]
     report["final_work"] = final.name
     # the offline products: the label table (compact) and the stage-4 table; no cap, no request
-    cenv = child_env({}, xdg)
-    code, _, _, timed = run_process([sys.executable, "-u", str(a.truth_tool), "compact", str(final), repr(a.ra), repr(a.dec), repr(a.radius), str(dirs["compact"]), "objects_blind"],
-                                    cenv, logs / "compact.log", a.call_timeout)
+    # (a cap of 1, a cap file and a closed proxy: the claim "it sends nothing" is read from its own summary line, not assumed)
+    compact_cap_file = caps_dir / "compact.jsonl"
+    cenv = {**child_env({}, xdg, COMPACT_CAP, compact_cap_file), **BLACKHOLE}
+    code, cpid, _, timed = run_process([sys.executable, "-u", str(a.truth_tool), "compact", str(final), repr(a.ra), repr(a.dec), repr(a.radius), str(dirs["compact"]), "objects_blind"],
+                                       cenv, logs / "compact.log", a.compact_timeout)
+    clines, cbad = read_summary_lines(compact_cap_file)
+    cacc = account(clines, cpid, COMPACT_CAP)
     report["compact_exit"] = code
+    report["compact"] = {"cap": COMPACT_CAP, "exit_code": code, "pid": cpid, "timed_out": timed, "summary_lines": clines, "unreadable_summary_lines": cbad, **cacc}
+    sent_total += cacc["sent"]  # 0 when it is offline; whatever it reports (or its cap, without a line) when it is not: the total is never smaller than what went out
+    report["sent_total"] = sent_total
+    print(f"[collect] {a.field} {a.method} label table: exit {code}, sent {cacc['sent']} ({cacc['basis']})", flush=True)
+    if timed:
+        reasons.append(f"the label table call timed out after {a.compact_timeout:.0f} s and was killed")
+        return 3
     if code != 0 or not (dirs["compact"] / "objects_blind.csv.gz").exists():
         reasons.append(f"the label table could not be made (compact exit {code})")
+        return 3
+    if cacc["basis"] != "summary_line":
+        reasons.append("the label table call left no summary line: that it sent no request is not checked")
+        return 3
+    if cacc["sent"] != 0 or cacc["stopped"]:
+        reasons.append(f"the label table call sent {cacc['sent']} request(s); it must send none")
         return 3
     if not (final / "evidence.csv").exists():
         reasons.append(f"no evidence.csv (stage 4) in {final.name}")
@@ -300,11 +341,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--keep", default="", help="comma list of work files to keep next to the stage-4 table (default none)")
     ap.add_argument("--call-timeout-minutes", type=float, default=100.0)
+    ap.add_argument("--compact-timeout-minutes", type=float, default=20.0, help="time-out of the offline label-table call (it makes no request; 20 minutes is far above its seconds)")
     ap.add_argument("--pipeline", type=Path, default=HERE.parent / "pipeline.py")
+    ap.add_argument("--runner", type=Path, default=HERE / "e7b_run_pipeline.py", help="runs pipeline.py with the request counter installed first and its summary line written before exit")
     ap.add_argument("--truth-tool", type=Path, default=REPO / ".github" / "scripts" / "independent_truth_field.py")
     ap.add_argument("--identity-tool", type=Path, default=HERE / "e7b_code_identity.py")
     a = ap.parse_args(argv)
     a.call_timeout = a.call_timeout_minutes * 60.0
+    a.compact_timeout = a.compact_timeout_minutes * 60.0
     a.keep = [n for n in (x.strip() for x in a.keep.split(",")) if n]
     if a.cap < 1:
         ap.error("--cap must be >= 1")
@@ -323,7 +367,7 @@ def main(argv=None) -> int:
     t0 = RI.start()
     a.scratch.mkdir(parents=True, exist_ok=True)
     report = {"field": a.field, "method": a.method, "cap_total": a.cap, "ra": a.ra, "dec": a.dec, "radius_arcmin": a.radius, "cstar": a.cstar, "keep": a.keep, "keep_missing": [], "keep_failed": [], "status": "failed", "reasons": [],
-              "sent_total": 0, "calls": [], "started_utc": now()}
+              "sent_total": 0, "calls": [], "tool_files": tool_files(a), "started_utc": now()}
     code = 1
     try:
         code = run_field(a, report)
