@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "commit": "173bfbf735af840407cc317efa9dbc35fe906a99",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T22:53:24Z",
+  "finished_utc": "2026-12-10T22:53:27Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "lowlat_qso/c10_forced_wise/c10_counts_before_values.py",
+    "--truth",
+    "sdss_sky/truth.csv",
+    "--manifest",
+    "sdss_sky/manifest.csv",
+    "--catalog-root",
+    "sdss_sky/catalog_features",
+    "--out",
+    "lowlat_qso/c10_forced_wise/counts_before_values"
+  ],
+  "python": "3.13.18",
+  "note": "C10 counts before any arm value (PREREG_C10_LOCK_2026-12-10.md section 2): n_P, first-row check, H3 columns, position counts; no label, no request",
+  "input_runs": [
+    {
+      "path": "sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}
