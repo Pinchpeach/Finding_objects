@@ -40,9 +40,6 @@ on:
       note:
         description: "free text for the commit message"
         default: ""
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths: ["v2/benchmark/lowlat_qso/RUN_M2_COLLECT"]
 
 permissions:
   contents: write
