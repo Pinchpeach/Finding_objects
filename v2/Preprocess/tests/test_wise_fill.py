@@ -312,6 +312,25 @@ def test_the_artefact_gate_does_not_reach_the_fused_colour(tmp_path, monkeypatch
     assert f.loc["one_band", "wise_w1_w2_color"] != f.loc["one_band", "wise_w1_w2_color"]  # a band without a magnitude gives no colour
 
 
+def test_the_fill_markers_reach_the_stage_4_output_and_no_rule_reads_them(tmp_path, monkeypatch):
+    """``04_build_evidence`` copies every stage-3 column to its output and hands the ``wise_``-prefixed ones (``DERIVED_PREFIXES``) to the rules by name; a rule reads a column by its own name.
+    So the three marker columns travel to the evidence table, and the evidence of every object is the same with and without them."""
+    monkeypatch.setenv("V2_WISE_FILL", "F1")
+    features = stage3(tmp_path, synthetic_frame(), name="s4")
+    markers = [WF.SOURCE_COLUMN, WF.ARTIFACT_COLUMN, WF.REASON_COLUMN]
+    f = pd.read_csv(features)
+    assert all(m in f.columns for m in markers) and f[WF.SOURCE_COLUMN].eq(WF.SOURCE_VALUE).sum() == 8
+    with_markers, without = tmp_path / "ev_with.csv", tmp_path / "ev_without.csv"
+    S4.run(features, RULES, with_markers)
+    f.drop(columns=markers).to_csv(tmp_path / "features_without.csv", index=False)
+    S4.run(tmp_path / "features_without.csv", RULES, without)
+    a, b = pd.read_csv(with_markers), pd.read_csv(without)
+    assert all(m in a.columns for m in markers) and not any(m in b.columns for m in markers)  # the markers are carried to the stage-4 table
+    assert a["evidence_json"].tolist() == b["evidence_json"].tolist()  # ... and change no evidence
+    assert a["evidence_count"].tolist() == b["evidence_count"].tolist() and a["evidence_conflict"].tolist() == b["evidence_conflict"].tolist()
+    assert a[markers].fillna("").astype(str).equals(f[markers].fillna("").astype(str))
+
+
 def test_in_the_default_arm_a_stage_3_run_prints_nothing_about_the_fill(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("V2_WISE_FILL", raising=False)
     stage3(tmp_path, synthetic_frame())
