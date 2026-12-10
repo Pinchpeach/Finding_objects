@@ -11,6 +11,9 @@ What it enforces (all of it from the lock, nothing new):
   whole or absent (the lock drops pairs, never single fields), and the cap is ``min(105, ceil(1.2 x the largest method-B count measured so far))`` (integer arithmetic).
 * **The cumulative count.**  What the earlier waves sent is read from the reports in ``--out-root`` (``collect_report.json`` / ``incomplete.json``, field ``sent_total``), never typed by hand.  A wave starts only if
   ``sum of its caps <= 1,400 - measured``.  An earlier run without a report stops the planning (the requests it may have sent cannot be counted); a field that has a report in this wave already is not planned again.
+* **Requests outside the waves count too** (evaluation session, 2026-12-10 18:30Z).  ``measured`` is the sum of three things: the wave reports; the requests that went out outside a workflow, from the machine-readable block
+  of ``outside_workflow_requests.md`` in the lock folder (``--outside-file``; a missing or unreadable file stops the planning); and the VizieR diagnostic runs, one folder per run under ``--diag-root`` (default: ``e7b_diag``
+  next to ``--out-root``), each with a ``diag_report.json`` whose ``sent_total`` is added.  A diagnostic folder without a readable report stops the planning, as an earlier wave without a report does.
 * **Wave 1 needs wave 0 complete** (method A and B both ``complete``); every later wave needs the earlier wave's runs to have reports.  The tool starts one wave per call and never chains.
 * The expected-values file of every entry exists and names the entry's cap, and the stored ``field.json`` of the field exists.
 * **Code and data are two checkouts** (evaluation session review of f23f6b08): the code (this tool, the wave files, the expected-values files, the driver) is the working commit; the stored ``field.json`` files, the
@@ -47,6 +50,12 @@ WAVE_STRATUM = {1: "S1", 2: "S2", 3: "S3"}
 PLAN_KEYS = {"wave", "budget_total", "entries", "sum_caps", "gates", "note"}
 ENTRY_KEYS = {"field", "method", "cap"}
 BLOCK = re.compile(r"^```json wave_plan[ \t]*\n(.*?)\n```[ \t]*$", re.S | re.M)
+OUTSIDE_FILE = STAGE4 / "outside_workflow_requests.md"
+OUTSIDE_BLOCK = re.compile(r"^```json outside_requests[ \t]*\n(.*?)\n```[ \t]*$", re.S | re.M)
+OUTSIDE_KEYS = {"entries", "total"}
+OUTSIDE_ENTRY_KEYS = {"id", "when", "session", "requests", "by_host", "summary"}
+DIAG_REPORT = "diag_report.json"
+DIAG_DIRNAME = "e7b_diag"
 
 
 class PlanError(Exception):
@@ -168,7 +177,69 @@ def report_of(directory: Path) -> tuple[str | None, dict | None]:
     return None, None
 
 
-def measure(caps_dir: Path, out_root: Path, upto: int) -> dict:
+def _count(value, where: str) -> int:
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise PlanError(f"{where}: {value!r} is not a count")
+    return value
+
+
+def load_outside(path: Path) -> dict:
+    """The requests that went out outside a workflow (``outside_workflow_requests.md``): ``{"total": n, "entries": [{id, requests}]}``.  Every key is checked; the per-host counts must add up to ``requests`` and the
+    entries to ``total`` (a typo or a half-edited entry must not shrink the count silently)."""
+    if not path.is_file():
+        raise PlanError(f"{path} does not exist: the requests sent outside the workflows cannot be counted without it")
+    blocks = OUTSIDE_BLOCK.findall(path.read_text())
+    if len(blocks) != 1:
+        raise PlanError(f"{path.name}: expected exactly one ```json outside_requests block, found {len(blocks)}")
+    try:
+        data = json.loads(blocks[0])
+    except ValueError as exc:
+        raise PlanError(f"{path.name}: the outside_requests block is not valid JSON ({exc})") from exc
+    if not isinstance(data, dict) or set(data) != OUTSIDE_KEYS:
+        raise PlanError(f"{path.name}: the block must be an object with exactly the keys {sorted(OUTSIDE_KEYS)}")
+    entries = data["entries"]
+    if not isinstance(entries, list):
+        raise PlanError(f"{path.name}: entries is not a list")
+    seen, out, total = set(), [], 0
+    for e in entries:
+        if not isinstance(e, dict) or set(e) != OUTSIDE_ENTRY_KEYS:
+            raise PlanError(f"{path.name}: an entry must have exactly {sorted(OUTSIDE_ENTRY_KEYS)}: {e!r}")
+        if not isinstance(e["id"], str) or e["id"] in seen:
+            raise PlanError(f"{path.name}: entry id {e['id']!r} is not a string or appears twice")
+        seen.add(e["id"])
+        n = _count(e["requests"], f"{path.name} {e['id']} requests")
+        hosts = e["by_host"]
+        if not isinstance(hosts, dict) or not hosts:
+            raise PlanError(f"{path.name} {e['id']}: by_host must be a non-empty object")
+        if sum(_count(v, f"{path.name} {e['id']} by_host {h!r}") for h, v in hosts.items()) != n:
+            raise PlanError(f"{path.name} {e['id']}: the per-host counts do not add up to requests {n}")
+        total += n
+        out.append({"id": e["id"], "requests": n})
+    if _count(data["total"], f"{path.name} total") != total:
+        raise PlanError(f"{path.name}: total {data['total']!r} is not the sum of the entries ({total})")
+    return {"total": total, "entries": out}
+
+
+def load_diag(diag_root: Path) -> dict:
+    """What the diagnostic runs sent: one folder per run under ``diag_root``, each with ``diag_report.json`` and its ``sent_total``.  A folder without a readable report stops the planning (its requests cannot be
+    counted).  A ``diag_root`` that does not exist means no diagnostic ran."""
+    runs, total = [], 0
+    if diag_root.is_dir():
+        for d in sorted(p for p in diag_root.iterdir() if p.is_dir()):
+            report = d / DIAG_REPORT
+            if not report.is_file():
+                raise PlanError(f"{d} has no {DIAG_REPORT}: the requests that diagnostic run sent cannot be counted; settle it by hand before a wave is planned")
+            try:
+                sent = json.loads(report.read_text())["sent_total"]
+            except (ValueError, KeyError, TypeError) as exc:
+                raise PlanError(f"{report} cannot be read as a report ({exc!r})") from exc
+            sent = _count(sent, f"{report} sent_total")
+            total += sent
+            runs.append({"run": d.name, "sent": sent})
+    return {"total": total, "runs": runs}
+
+
+def measure(caps_dir: Path, out_root: Path, upto: int, outside_file: Path | None = None, diag_root: Path | None = None) -> dict:
     """What the waves before ``upto`` sent, from their reports.  An entry without a report stops the planning."""
     total, per_run, max_b = 0, [], 0
     for w in range(upto):
@@ -183,13 +254,16 @@ def measure(caps_dir: Path, out_root: Path, upto: int) -> dict:
             if e["method"] == "B":
                 max_b = max(max_b, sent)
             per_run.append({"wave": w, "field": e["field"], "method": e["method"], "kind": kind, "sent": sent, "cap": e["cap"]})
-    return {"measured": total, "max_b": max_b, "runs": per_run}
+    outside = load_outside(outside_file) if outside_file is not None else {"total": 0, "entries": []}
+    diag = load_diag(diag_root) if diag_root is not None else {"total": 0, "runs": []}
+    return {"measured": total + outside["total"] + diag["total"], "measured_waves": total, "measured_outside": outside["total"], "measured_diag": diag["total"],
+            "max_b": max_b, "runs": per_run, "outside": outside["entries"], "diag": diag["runs"]}
 
 
-def plan_wave(wave: int, caps_dir: Path, out_root: Path, fields_root: Path, expected_dir: Path, data_root: Path = REPO) -> dict:
+def plan_wave(wave: int, caps_dir: Path, out_root: Path, fields_root: Path, expected_dir: Path, data_root: Path = REPO, outside_file: Path | None = None, diag_root: Path | None = None) -> dict:
     plan = load_plan(caps_dir, wave)
     check_membership(plan, wave)
-    seen = measure(caps_dir, out_root, wave)
+    seen = measure(caps_dir, out_root, wave, outside_file, diag_root)
     if wave >= 1:
         gates = plan.get("gates")
         if not isinstance(gates, dict) or gates.get("g2") != "pass" or gates.get("g1_early") != "pass":
@@ -210,7 +284,9 @@ def plan_wave(wave: int, caps_dir: Path, out_root: Path, fields_root: Path, expe
     remaining = BUDGET - seen["measured"]
     if plan["sum_caps"] > remaining:
         raise PlanError(f"wave {wave}: the caps add up to {plan['sum_caps']}, more than the {remaining} requests left ({BUDGET} - {seen['measured']} measured)")
-    out = {"wave": wave, "sum_caps": plan["sum_caps"], "measured": seen["measured"], "remaining": remaining, "max_b_measured": seen["max_b"], "runs_counted": seen["runs"], "entries": []}
+    out = {"wave": wave, "sum_caps": plan["sum_caps"], "measured": seen["measured"], "measured_waves": seen["measured_waves"], "measured_outside": seen["measured_outside"],
+           "measured_diag": seen["measured_diag"], "remaining": remaining, "max_b_measured": seen["max_b"], "runs_counted": seen["runs"], "outside_counted": seen["outside"],
+           "diag_counted": seen["diag"], "entries": []}
     for e in plan["entries"]:
         d = run_dir(out_root, wave, e["field"], e["method"])
         if report_of(d)[0] is not None:
@@ -255,10 +331,13 @@ def main(argv=None) -> int:
     ap.add_argument("--fields-root", type=Path, default=HERE / "independent_fields_b", help="the stored field.json files (validation-data)")
     ap.add_argument("--data-root", type=Path, default=REPO, help="top folder of the data checkout (validation-data): the matrix paths of field.json and of the output folder are relative to it")
     ap.add_argument("--expected-dir", type=Path, default=STAGE4 / "expected_effective")
+    ap.add_argument("--outside-file", type=Path, default=OUTSIDE_FILE, help="requests that went out outside a workflow (lock folder, code checkout); counted in the 1,400")
+    ap.add_argument("--diag-root", type=Path, default=None, help=f"folder with one subfolder per VizieR diagnostic run (validation-data); default: {DIAG_DIRNAME} next to --out-root")
     ap.add_argument("--github-output", type=Path, default=None)
     a = ap.parse_args(argv)
     try:
-        plan = plan_wave(a.wave, a.caps_dir, a.out_root, a.fields_root, a.expected_dir, a.data_root)
+        diag_root = a.diag_root if a.diag_root is not None else a.out_root.parent / DIAG_DIRNAME
+        plan = plan_wave(a.wave, a.caps_dir, a.out_root, a.fields_root, a.expected_dir, a.data_root, a.outside_file, diag_root)
     except PlanError as exc:
         print(f"[wave {a.wave}] NOT STARTED: {exc}", file=sys.stderr)
         return 1

@@ -549,3 +549,210 @@ def test_the_default_data_root_is_the_top_of_the_code_checkout_in_the_function_a
     with pytest.raises(SystemExit):
         W.main(["--wave", "0"])
     assert seen["data_root"] == W.REPO
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# requests outside the waves and the VizieR diagnostic count in the 1,400 (evaluation session, 2026-12-10 18:30Z)
+# ----------------------------------------------------------------------------------------------------------------------
+def outside_text(entries=None, total=None, extra_top=None, prose="notes"):
+    entries = entries if entries is not None else [
+        {"id": "X1", "when": "t", "session": "s", "requests": 3, "by_host": {"a.example": 2, "b.example": 1}, "summary": "x"},
+        {"id": "X2", "when": "t", "session": "s", "requests": 4, "by_host": {"a.example": 4}, "summary": "y"}]
+    data = {"entries": entries, "total": sum(e["requests"] for e in entries if isinstance(e, dict) and isinstance(e.get("requests"), int)) if total is None else total}
+    data.update(extra_top or {})
+    return f"# ledger\n\n{prose}\n\n```json outside_requests\n{json.dumps(data, indent=1)}\n```\n"
+
+
+def write_outside(tmp_path, text=None, name="outside.md"):
+    p = tmp_path / name
+    p.write_text(outside_text() if text is None else text)
+    return p
+
+
+def write_diag(root, run, sent, report=True):
+    d = root / run
+    d.mkdir(parents=True)
+    if report:
+        (d / W.DIAG_REPORT).write_text(json.dumps({"sent_total": sent, "status": "complete"}))
+    return d
+
+
+def test_the_real_outside_ledger_counts_the_eight_requests_of_2026_12_10():
+    got = W.load_outside(W.OUTSIDE_FILE)
+    assert got["total"] == 8 and got["entries"] == [{"id": "O1", "requests": 2}, {"id": "O2", "requests": 6}]
+    # 240 (wave 0) + 8 = 248, the figure the evaluation session and the research-direction session agreed on
+    assert 240 + got["total"] == 248
+
+
+def test_the_real_outside_ledger_holds_no_response_values():
+    # the six accidental responses are not to be passed on before the diagnostic is done; the ledger names requests, never answers
+    text = W.OUTSIDE_FILE.read_text()
+    for token in ("404", "ReadTimeout", "ConnectionError", "Timeout", "HTML"):
+        assert token not in text, token
+    assert not re.search(r"\b200\b", text)
+    assert "I/239/hip_main" in text and "18:27Z" in text and "15:40:35Z" in text
+
+
+def test_the_real_outside_ledger_names_every_mirror_it_counts():
+    block = json.loads(W.OUTSIDE_BLOCK.findall(W.OUTSIDE_FILE.read_text())[0])
+    o2 = [e for e in block["entries"] if e["id"] == "O2"][0]
+    assert sorted(o2["by_host"]) == sorted(["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.nao.ac.jp", "vizier.iucaa.in", "vizier.china-vo.org", "vizier.idia.ac.za"])
+    assert set(o2["by_host"].values()) == {1}
+
+
+def test_outside_requests_are_added_to_the_measured_count(env, tmp_path):
+    env.after_wave0()  # 70 + 40
+    env.wave(1, [entry(f) for f in WAVE1_FIELDS])
+    p = W.plan_wave(1, env.caps, env.out, env.fields, env.exp, outside_file=write_outside(tmp_path))
+    assert p["measured"] == 110 + 7 and p["measured_waves"] == 110 and p["measured_outside"] == 7 and p["measured_diag"] == 0
+    assert p["remaining"] == 1400 - 117 and p["outside_counted"] == [{"id": "X1", "requests": 3}, {"id": "X2", "requests": 4}]
+
+
+def test_without_an_outside_file_the_function_counts_only_the_waves(env):
+    env.after_wave0()
+    env.wave(1, [entry(f) for f in WAVE1_FIELDS])
+    p = env.plan(1)
+    assert p["measured"] == 110 and p["measured_outside"] == 0 and p["outside_counted"] == []
+
+
+def test_the_outside_count_applies_to_wave_0_as_well(env, tmp_path):
+    env.wave(0, WAVE0)
+    p = W.plan_wave(0, env.caps, env.out, env.fields, env.exp, outside_file=write_outside(tmp_path))
+    assert p["measured"] == 7 and p["remaining"] == 1393
+
+
+def test_the_outside_count_can_stop_a_wave_that_would_have_fitted(env, tmp_path):
+    env.after_wave0(a=100, b=100)  # 200
+    env.wave(1, [entry(f) for f in WAVE1_FIELDS])  # 945: fits 1400 - 200 = 1200, not 1200 - 300
+    W.plan_wave(1, env.caps, env.out, env.fields, env.exp, outside_file=write_outside(tmp_path))
+    big = [{"id": "X", "when": "t", "session": "s", "requests": 300, "by_host": {"h": 300}, "summary": "s"}]
+    with pytest.raises(W.PlanError, match="more than the"):
+        W.plan_wave(1, env.caps, env.out, env.fields, env.exp, outside_file=write_outside(tmp_path, outside_text(big)))
+
+
+def test_a_missing_outside_file_stops_the_planning(env, tmp_path):
+    env.wave(0, WAVE0)
+    with pytest.raises(W.PlanError, match="cannot be counted without it"):
+        W.plan_wave(0, env.caps, env.out, env.fields, env.exp, outside_file=tmp_path / "nope.md")
+
+
+def _entry(**over):
+    e = {"id": "X1", "when": "t", "session": "s", "requests": 3, "by_host": {"a": 3}, "summary": "x"}
+    e.update(over)
+    return e
+
+
+@pytest.mark.parametrize("text, why", [
+    ("# no block\n", "found 0"),
+    (outside_text() + outside_text(), "found 2"),
+    ("```json outside_requests\n{not json}\n```\n", "not valid JSON"),
+    ("```json outside_requests\n[]\n```\n", "exactly the keys"),
+    (outside_text(extra_top={"note": "x"}), "exactly the keys"),
+    (outside_text([_entry(extra=1)]), "an entry must have exactly"),
+    (outside_text(["x"]), "an entry must have exactly"),
+    (outside_text([_entry(), _entry()]), "appears twice"),
+    (outside_text([_entry(id=1)]), "not a string"),
+    (outside_text([_entry(by_host={"a": 2})]), "do not add up"),
+    (outside_text([_entry(by_host={})]), "non-empty object"),
+    (outside_text([_entry(by_host="a")]), "non-empty object"),
+    (outside_text([_entry(requests=True, by_host={"a": 1})]), "not a count"),
+    (outside_text([_entry(requests=-1, by_host={"a": -1})]), "not a count"),
+    (outside_text([_entry(requests="3")]), "not a count"),
+    (outside_text([_entry()], total=4), "not the sum"),
+    (outside_text([_entry()], total=True), "not a count"),
+    (outside_text("x"), "is not a list"),
+])
+def test_the_outside_ledger_is_checked_strictly(tmp_path, text, why):
+    with pytest.raises(W.PlanError, match=why):
+        W.load_outside(write_outside(tmp_path, text))
+
+
+@pytest.mark.parametrize("drop", ["entries", "total"])
+def test_an_outside_ledger_missing_a_top_level_key_is_a_plan_error_not_a_crash(tmp_path, drop):
+    data = {"entries": [], "total": 0}
+    del data[drop]
+    with pytest.raises(W.PlanError, match="exactly the keys"):
+        W.load_outside(write_outside(tmp_path, f"```json outside_requests\n{json.dumps(data)}\n```\n"))
+
+
+@pytest.mark.parametrize("drop", sorted(W.OUTSIDE_ENTRY_KEYS))
+def test_an_outside_entry_missing_a_key_is_a_plan_error_not_a_crash(tmp_path, drop):
+    e = _entry()
+    del e[drop]
+    with pytest.raises(W.PlanError, match="an entry must have exactly"):
+        W.load_outside(write_outside(tmp_path, outside_text([e], total=3)))
+
+
+def test_an_empty_outside_ledger_counts_zero(tmp_path):
+    assert W.load_outside(write_outside(tmp_path, outside_text([], total=0))) == {"total": 0, "entries": []}
+
+
+def test_diagnostic_runs_are_added_to_the_measured_count(env, tmp_path):
+    env.after_wave0()
+    env.wave(1, [entry(f) for f in WAVE1_FIELDS])
+    diag = tmp_path / "diag"
+    write_diag(diag, "vizier_bsgp_354m25", 44)
+    p = W.plan_wave(1, env.caps, env.out, env.fields, env.exp, outside_file=write_outside(tmp_path), diag_root=diag)
+    assert p["measured"] == 110 + 7 + 44 and p["measured_diag"] == 44 and p["diag_counted"] == [{"run": "vizier_bsgp_354m25", "sent": 44}]
+
+
+def test_every_diagnostic_run_is_summed(tmp_path):
+    diag = tmp_path / "diag"
+    write_diag(diag, "run_a", 50)
+    write_diag(diag, "run_b", 31)
+    assert W.load_diag(diag) == {"total": 81, "runs": [{"run": "run_a", "sent": 50}, {"run": "run_b", "sent": 31}]}
+
+
+def test_no_diagnostic_folder_means_no_diagnostic_ran(tmp_path):
+    assert W.load_diag(tmp_path / "missing") == {"total": 0, "runs": []}
+    (tmp_path / "diag").mkdir()
+    (tmp_path / "diag" / "README.md").write_text("a file, not a run")
+    assert W.load_diag(tmp_path / "diag") == {"total": 0, "runs": []}
+
+
+def test_a_diagnostic_run_without_a_report_stops_the_planning(tmp_path):
+    diag = tmp_path / "diag"
+    write_diag(diag, "run_a", 10)
+    write_diag(diag, "run_b", 0, report=False)
+    with pytest.raises(W.PlanError, match="cannot be counted"):
+        W.load_diag(diag)
+
+
+@pytest.mark.parametrize("content", ["{not json", json.dumps({"status": "complete"}), json.dumps({"sent_total": "50"}), json.dumps({"sent_total": True}), json.dumps({"sent_total": -1}), json.dumps([1])])
+def test_an_unreadable_diagnostic_report_stops_the_planning(tmp_path, content):
+    d = write_diag(tmp_path / "diag", "run_a", 1)
+    (d / W.DIAG_REPORT).write_text(content)
+    with pytest.raises(W.PlanError):
+        W.load_diag(tmp_path / "diag")
+
+
+def test_main_reads_the_real_outside_ledger_and_the_diagnostic_folder_next_to_the_out_root(tmp_path, capsys):
+    data = tmp_path / "data"
+    fj = data / "v2" / "benchmark" / "independent_fields_b" / "bsgp_354m25" / "field.json"
+    fj.parent.mkdir(parents=True)
+    fj.write_text("{}")
+    write_diag(data / "v2" / "benchmark" / "e7b_diag", "vizier_bsgp_354m25", 50)
+    args = ["--wave", "0", "--out-root", str(data / "v2" / "benchmark" / "e7b_stage4_collect"), "--fields-root", str(data / "v2" / "benchmark" / "independent_fields_b"), "--data-root", str(data)]
+    assert W.main(args) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["measured_outside"] == 8 and plan["measured_diag"] == 50 and plan["measured"] == 58 and plan["remaining"] == 1342
+
+
+def test_main_passes_the_lock_folders_ledger_and_the_sibling_diag_folder_to_the_planner(monkeypatch):
+    seen = {}
+
+    def fake(wave, caps, out, fields, expected, data_root, outside_file, diag_root):
+        seen.update(outside_file=outside_file, diag_root=diag_root)
+        raise W.PlanError("stop")
+
+    monkeypatch.setattr(W, "plan_wave", fake)
+    assert W.main(["--wave", "0", "--out-root", "/x/data/v2/benchmark/e7b_stage4_collect"]) == 1
+    assert seen["outside_file"] == W.OUTSIDE_FILE == W.STAGE4 / "outside_workflow_requests.md"
+    assert seen["diag_root"] == Path("/x/data/v2/benchmark/e7b_diag")
+    assert W.main(["--wave", "0", "--out-root", "/x/o", "--diag-root", "/y/d", "--outside-file", "/z/o.md"]) == 1
+    assert seen["outside_file"] == Path("/z/o.md") and seen["diag_root"] == Path("/y/d")
+
+
+def test_the_workflow_needs_no_new_flag_because_the_diag_folder_sits_next_to_the_out_root():
+    wf = (V2.parent / ".github" / "workflows" / "v2_e7b_stage4.yml").read_text()
+    assert "--out-root data/v2/benchmark/e7b_stage4_collect" in wf and "--diag-root" not in wf

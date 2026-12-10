@@ -16,11 +16,20 @@ Why this is a Python tool and not shell lines in the workflow: the rules below m
 * **Counting** (lock A3): a call's ``sent`` is the sum of the summary lines in its cap file.  A call whose own process left no summary line (exit 87, a crash, a kill, a timeout, or a call that ended with exit
   0 without one) counts at its cap: the total is never smaller than what went out.
 * **Incomplete** = a call stopped at the cap (exit 87 or ``stopped``), ended with another non-zero exit, timed out, left no summary line, reports more than its cap, or a collector of the collection call
-  ended in ``error`` / ``timeout``.  An incomplete field leaves ``incomplete.json`` and nothing else in ``--out`` (the summary lines and the exit states are in it): no stage-4 table, no label table.
+  ended in ``error`` / ``timeout``.  An incomplete field leaves ``incomplete.json`` (the summary lines and the exit states are in it) and, from the collection call, the collector diagnostics below, and
+  nothing else in ``--out``: no stage-4 table, no label table.
+* **What an incomplete field still says about its collectors** (added after wave 0 of 2026-12-10, where nine collectors ended in ``error`` and only the word "error" was kept: the pipeline's output goes to
+  ``--scratch/logs`` and was never uploaded, so the cause was lost).  Right after the collection call, whatever the call's outcome, ``collectors`` of the report (``incomplete.json`` and ``collect_report.json``)
+  lists EVERY row of the controller's ``collection_summary_*.csv`` (collector, status, rows, elapsed_seconds, cache, the first ``ERROR_CHARS`` = 500 characters of the error and ``error_chars``, its full
+  length), and ``collection_summary`` says what was found.  The CSV is copied to ``collection_summary.csv`` next to ``incomplete.json`` when its header holds only the controller's columns (collector names,
+  states, counts, seconds, the error text: nothing about a class); a column outside that list stops the copy and is named.  LIMIT: a call that ends at the request cap with ``os._exit(87)`` ends before the
+  controller writes the CSV.  Then ``collectors`` is empty, ``collection_summary.found`` is false, and the lines of ``--scratch/logs/collect.log`` that are a collector's result line, a ``[preload]`` line or the
+  last line of a traceback (``module.ExcClass: message``) are kept, at most ``LOG_LINE_LIMIT`` = 200 lines of ``LOG_LINE_CHARS`` = 500 characters, in ``collector_log_lines.txt``; a line that names a
+  classification or a class is dropped.  No other line of the log is ever read out.
 * **The offline label table is checked to be offline.**  ``independent_truth_field.py compact`` runs with ``V2_HTTP_CAP=1``, a cap file of its own and every proxy variable pointed at a closed local port; its own
   summary line must say ``sent == 0`` (a request it did send would still have gone nowhere), else the field is incomplete.  Its own time-out is ``--compact-timeout-minutes`` (default 20).
-* **Complete**: ``evidence.csv.gz`` (the stage-4 table), ``objects_blind.csv.gz`` (``independent_truth_field.py compact``), ``collection_summary.csv``, ``collect_report.json``, ``field_used.json``, the cap files,
-  the identity records and ``run_info.json`` (and the work files named by ``--keep``).  ``--keep`` is best effort: a named work file that is missing or cannot be copied is listed in
+* **Complete**: ``evidence.csv.gz`` (the stage-4 table), ``objects_blind.csv.gz`` (``independent_truth_field.py compact``), ``collection_summary.csv``, ``collect_report.json`` (with ``collectors``),
+  ``field_used.json``, the cap files, the identity records and ``run_info.json`` (and the work files named by ``--keep``).  ``--keep`` is best effort: a named work file that is missing or cannot be copied is listed in
   ``keep_missing`` / ``keep_failed`` of ``collect_report.json`` and never makes the field incomplete (the stage-4 table and the label table are what E7b judges).
 
 The tool prints request counts and states only.  The pipeline's own output goes to log files in ``--scratch/logs``, so no class count of the field is printed to a workflow log.
@@ -36,7 +45,9 @@ import csv
 import gzip
 import hashlib
 import json
+import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -61,6 +72,24 @@ COMPACT_CAP = 1  # the offline label-table call: a cap of 1 and a closed proxy; 
 BLACKHOLE = {"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "ALL_PROXY": "http://127.0.0.1:9", "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9",
              "all_proxy": "http://127.0.0.1:9", "NO_PROXY": "", "no_proxy": ""}
 KEEPABLE = ("source_association.csv", "integrated_objects.csv", "features.csv", "evidence.csv", "likelihood_vectors.csv", "classifier_input.csv")
+# What an incomplete field says about its collectors (see the module docstring).  The columns are the controller's own (Get_data/controller.py writes ``collection_summary_<tag>.csv`` from the
+# result dict of ``_collect_one``): names, states, counts, seconds, the error text and the path of the collector's output file; none of them is about a class of an object.
+SUMMARY_COLUMNS = ("collector", "status", "rows", "elapsed_seconds", "cache", "error")
+SUMMARY_FILE_COLUMNS = (*SUMMARY_COLUMNS, "output_file")  # the copy of the CSV is made only when its header is inside this list
+ERROR_CHARS = 500
+# The log supplement (only when no CSV exists): the controller's result lines (``[name] ok|empty|error|timeout|outside_footprint: ...``, Get_data/controller.py line 311), its ``[preload]`` lines and the
+# last line of a traceback (``module.ExcClass: message``).  Everything else in the log (the request lines, the classifier's output, ``primary classes {...}``) is never read out.
+LOG_LINE_LIMIT, LOG_LINE_CHARS = 200, 500
+LOG_RESULT_LINE = re.compile(r"^\[[A-Za-z0-9_]+\] (?:ok|empty|error|timeout|outside_footprint):")
+LOG_PRELOAD_LINE = re.compile(r"^\[preload\] ")
+# The last line of a traceback is one dotted name with an optional ": message" (``requests.exceptions.ReadTimeout: ...``, ``http.client.RemoteDisconnected: ...``, ``socket.gaierror: ...``); the name must hold one of the words below
+# (any case), which the usual causes of a collector failure do: Error, Exception, Timeout, SystemExit, ...Failure, ...Refused, ...Reset, ...Abort, RemoteDisconnected, IncompleteRead.  Second form (evaluation session,
+# 2026-12-10 18:19Z): a dotted path through a package called ``exceptions`` whose class has a code for a name and so none of those words (``astropy.io.votable.exceptions.E19: File does not appear to be a VOTABLE``,
+# the last line of a VizieR answer that is not a table); the ``exceptions.`` in the path is what makes it an exception line.  Lower case only, as the module is spelled.
+LOG_EXCEPTION_LINE = re.compile(r"^(?:(?:\w+\.)*\w*(?i:error|exception|timeout|exit|failure|refused|reset|abort|disconnected|incomplete)\w*|(?:\w+\.)+exceptions\.\w+)(?::.*)?$")
+# A line that names a classification or a class is dropped even when it matches the rules above (the second guard against a class-count line getting in).  The class names are matched as the start of a
+# word (QSO, QSOs, STARS, STARTUP, GALAXY, GALAXIES): a mention of a class is the thing to keep out, so the rule errs towards dropping a line.
+LOG_DENIED = re.compile(r"(?i:primary[ _]?class|classification|\bp_(?:qso|star|galaxy)|prior_|lsgbm|class counts?)|\b(?:QSO|GALAX|STAR)")
 
 
 @dataclass
@@ -166,6 +195,106 @@ def collector_failures(work: Path) -> tuple[dict, bool]:
     return failed, True
 
 
+def collection_summaries(work: Path) -> list[Path]:
+    """The ``collection_summary_*.csv`` files the controller wrote under ``work/raw`` (sorted; the last one is the newest tag)."""
+    return sorted((work / "raw").glob("*/collection_summary_*.csv")) if (work / "raw").is_dir() else []
+
+
+def summary_row(row: dict, file: str) -> dict:
+    """One collector row of the report: the six columns (numbers as numbers when they read as one), the error cut to ``ERROR_CHARS`` characters with its full length, and the file it came from."""
+    out = {"collector": (row.get("collector") or "?").strip(), "status": (row.get("status") or "").strip()}
+    rows = (row.get("rows") or "").strip()
+    out["rows"] = int(rows) if re.fullmatch(r"-?\d+", rows) else rows
+    sec = (row.get("elapsed_seconds") or "").strip()
+    try:
+        value = float(sec)
+        out["elapsed_seconds"] = value if math.isfinite(value) else sec
+    except ValueError:
+        out["elapsed_seconds"] = sec
+    out["cache"] = (row.get("cache") or "").strip()
+    err = row.get("error") or ""
+    out["error"] = err[:ERROR_CHARS]
+    out["error_chars"] = len(err)
+    out["file"] = file
+    return out
+
+
+def collector_summary(work: Path) -> dict:
+    """Every collector row of the collection summaries of ``work`` (``rows``) and what was found (never raises: the diagnostics must not hide the incomplete state they explain).
+
+    Only the six allowed columns reach ``rows``; a column of the CSV outside ``SUMMARY_FILE_COLUMNS`` is named in ``unexpected_columns`` and its values are not copied anywhere."""
+    files = collection_summaries(work)
+    out: dict = {"found": bool(files), "files": [str(f.relative_to(work)) for f in files], "unexpected_columns": [], "unreadable": [], "rows": []}
+    for f in files:
+        rel = str(f.relative_to(work))
+        try:
+            with open(f, newline="", errors="replace") as fh:
+                reader = csv.DictReader(fh)
+                for col in reader.fieldnames or []:
+                    if col not in SUMMARY_FILE_COLUMNS and col not in out["unexpected_columns"]:
+                        out["unexpected_columns"].append(col)
+                for row in reader:
+                    out["rows"].append(summary_row(row, rel))
+        except (OSError, csv.Error) as exc:
+            out["unreadable"].append(f"{rel}: {exc!r}")
+    return out
+
+
+def collector_log_lines(log: Path) -> tuple[list[str], int, int]:
+    """The supplement for a call with no collection summary: (kept lines, lines that matched the inclusion rule, matched lines dropped by ``LOG_DENIED``).
+
+    Nothing but the controller's result lines, its ``[preload]`` lines and a traceback's last line is ever kept; at most ``LOG_LINE_LIMIT`` lines (the first ones) of ``LOG_LINE_CHARS`` characters."""
+    kept: list[str] = []
+    matched = denied = 0
+    if not log.is_file():
+        return kept, matched, denied
+    with open(log, errors="replace") as fh:
+        for raw in fh:
+            line = raw.rstrip()
+            if not (LOG_RESULT_LINE.match(line) or LOG_PRELOAD_LINE.match(line) or LOG_EXCEPTION_LINE.match(line)):
+                continue
+            matched += 1
+            if LOG_DENIED.search(line):
+                denied += 1
+                continue
+            if len(kept) < LOG_LINE_LIMIT:
+                kept.append(line[:LOG_LINE_CHARS])
+    return kept, matched, denied
+
+
+def copy_collection_summary(work: Path, out: Path) -> dict:
+    """Copy the newest collection summary byte for byte to ``out/collection_summary.csv``, only when its header is inside ``SUMMARY_FILE_COLUMNS``.  Returns what was done (read errors propagate)."""
+    files = collection_summaries(work)
+    if not files:
+        return {"copied": False, "why": "no collection summary"}
+    src = files[-1]
+    with open(src, newline="", errors="replace") as fh:
+        header = next(csv.reader(fh), [])
+    extra = [c for c in header if c not in SUMMARY_FILE_COLUMNS]
+    if extra:
+        return {"copied": False, "why": f"columns outside the controller's list: {extra}", "source": str(src.relative_to(work))}
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, out / "collection_summary.csv")
+    return {"copied": True, "source": str(src.relative_to(work))}
+
+
+def write_incomplete_extras(a, report: dict) -> None:
+    """What an incomplete field leaves next to ``incomplete.json`` (see the module docstring): the CSV copy, or, when no CSV exists, the filtered log lines."""
+    summary = report.get("collection_summary")
+    if not isinstance(summary, dict):
+        return
+    if summary.get("found"):
+        summary["copy"] = copy_collection_summary(a.scratch / "field", a.out)
+        return
+    lines, matched, denied = collector_log_lines(a.scratch / "logs" / "collect.log")
+    summary["log_supplement"] = {"source": "logs/collect.log of the scratch folder (not uploaded as a whole)", "file": None, "kept": len(lines), "matched": matched, "denied": denied,
+                                 "limit": LOG_LINE_LIMIT, "line_chars": LOG_LINE_CHARS,
+                                 "rule": "a collector result line, a [preload] line or the last line of a traceback (module.ExcClass: message); a line naming a classification or a class is dropped"}
+    if lines:
+        (a.out / "collector_log_lines.txt").write_text("\n".join(lines) + "\n")
+        summary["log_supplement"]["file"] = "collector_log_lines.txt"
+
+
 # --- the calls of a field -----------------------------------------------------------------------------------------------------------------------------------------
 def build_calls(method: str, a, dirs: dict) -> list[Call]:
     ra, dec, rad = repr(a.ra), repr(a.dec), repr(a.radius)
@@ -257,6 +386,14 @@ def run_field(a, report: dict) -> int:
             reasons.append(f"the call '{call.name}' ended with exit 0 but left no summary line (its cap {remaining} is counted)")
         if acc["sent"] > remaining:
             reasons.append(f"the call '{call.name}' reports {acc['sent']} requests, more than its cap {remaining}")
+        if call.collection:  # whatever the call's outcome: the rows say which collectors failed and why (the pipeline's own output is not uploaded)
+            summary = collector_summary(dirs["field"])
+            report["collectors"] = summary.pop("rows")
+            summary.update(call=call.name, call_exit_code=code, call_timed_out=timed_out)
+            if not summary["found"]:
+                summary["limitation"] = ("no collection summary exists: the controller writes it when its run ends, and a call that stops at its request cap leaves through os._exit (exit 87) before that, "
+                                         "a killed call too; the status and the error text of each collector are then not known from a summary")
+            report["collection_summary"] = summary
         if reasons:
             return 3
         if call.collection:
@@ -311,8 +448,7 @@ def write_products(a, report: dict) -> None:
     cov = scratch / "compact" / "objects_blind_coverage.json"
     if cov.exists():
         shutil.copy2(cov, out / "objects_blind_coverage.json")
-    summaries = sorted((scratch / "field" / "raw").glob("*/collection_summary_*.csv"))
-    shutil.copy2(summaries[-1], out / "collection_summary.csv")
+    report.setdefault("collection_summary", {})["copy"] = copy_collection_summary(scratch / "field", out)
     for n in a.keep:  # best effort: a kept work file that is missing or cannot be copied is written down and never makes the field incomplete (evaluation session, 2026-12-10)
         src, dst = final / n, out / "kept" / f"{n}.gz"
         if not src.exists():
@@ -391,6 +527,10 @@ def main(argv=None) -> int:
         RI.write_args(a, ("field_json", "expected"), t0=t0, note=f"e7b_collect: stage-4 collection of {a.field}, method {a.method}, cap {a.cap}",
                       env={"V2_SKIP_COLLECTORS": SKIP_COLLECTORS[a.method], "V2_HTTP_CAP": a.cap}, replace_env=True, extra={"sent_total": report["sent_total"], "status": report["status"]})
     else:
+        try:
+            write_incomplete_extras(a, report)
+        except Exception as exc:  # noqa: BLE001  (a diagnostics failure must never hide the incomplete state: incomplete.json is written whatever happens here)
+            report["diagnostics_error"] = repr(exc)
         (a.out / "incomplete.json").write_text(json.dumps(report, indent=1, default=str) + "\n")
     return code
 
