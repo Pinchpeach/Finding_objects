@@ -199,7 +199,8 @@ def test_e1_cell_numbers_are_consistent_with_the_curve_and_the_list_point():
     c = curves[curves["score"] == "post"]
     assert c["cell"].eq("T9").all() and c.iloc[-1]["n_qso_hit"] == 0 and np.isinf(c.iloc[-1]["t"])
     assert r["match_F_star_n"] <= 1 and r["D_pp"] == pytest.approx(100 * (r["match_C_n"] - 16) / 40)
-    assert r["D_boot_lo"] <= r["D_boot_hi"] and r["boot_B"] == 200 and r["boot_seed"] == E.SEED
+    assert r["ref_boot_D_lo"] <= r["ref_boot_D_hi"] and r["ref_boot_B"] == 200 and r["ref_boot_seed"] == E.SEED
+    assert not [c for c in rows.columns if c.startswith("D_boot") or c in ("boot_B", "boot_seed")]  # the bootstrap is a reference value now: its columns say so
     # (b): the strictest threshold that still finds 16 QSOs, read at the curve
     full = c.drop(columns=["cell", "score"])
     assert r["rev_t"] == E.match_same_completeness(full, 16)["t"] and r["rev_F_star_n"] == E.match_same_completeness(full, 16)["n_star"]
@@ -443,7 +444,7 @@ def test_end_to_end_on_a_synthetic_benchmark(tmp_path, monkeypatch):
     mem, sha = _world(tmp_path)
     assert _run(tmp_path, mem, sha, monkeypatch) == 0
     out = tmp_path / "res"
-    for f in ("e1_curves.csv", "e1_matched.csv", "e1_default_point.csv", "e1_info.json", "e3_lists_rates.csv", "e3_checks.csv", "run_info.json"):
+    for f in ("e1_curves.csv", "e1_matched.csv", "e1_fixed_thresholds.csv", "e1_default_point.csv", "e1_info.json", "e3_lists_rates.csv", "e3_checks.csv", "run_info.json"):
         assert (out / f).exists(), f
     m = pd.read_csv(out / "e1_matched.csv")
     assert len(m) == len(E.CELLS) * len(E.SCORES) and set(m["cell"]) == {c[0] for c in E.CELLS}
@@ -478,7 +479,7 @@ def test_end_to_end_is_reproducible(tmp_path, monkeypatch):
     mem, sha = _world(tmp_path)
     _run(tmp_path, mem, sha, monkeypatch, out="r1")
     _run(tmp_path, mem, sha, monkeypatch, out="r2")
-    for f in ("e1_curves.csv", "e1_matched.csv", "e3_lists_rates.csv", "e1_default_point.csv"):
+    for f in ("e1_curves.csv", "e1_matched.csv", "e1_fixed_thresholds.csv", "e3_lists_rates.csv", "e1_default_point.csv"):
         assert (tmp_path / "r1" / f).read_bytes() == (tmp_path / "r2" / f).read_bytes()
 
 
@@ -568,8 +569,8 @@ def test_e1_cell_interval_and_sd_are_the_percentiles_and_sd_of_the_same_replicat
     d = E.bootstrap_d(arrays, flag[q].astype(int), flag[s_].astype(int), 400, np.random.default_rng(seq))
     for name in E.SCORES:
         r = rows[rows["score"] == name].iloc[0]
-        assert r["D_boot_lo"] == pytest.approx(np.percentile(d[name], 2.5)) and r["D_boot_hi"] == pytest.approx(np.percentile(d[name], 97.5))
-        assert r["D_boot_sd"] == pytest.approx(np.std(d[name], ddof=1))
+        assert r["ref_boot_D_lo"] == pytest.approx(np.percentile(d[name], 2.5)) and r["ref_boot_D_hi"] == pytest.approx(np.percentile(d[name], 97.5))
+        assert r["ref_boot_D_sd"] == pytest.approx(np.std(d[name], ddof=1))
 
 
 def test_a_missing_score_is_counted_below_every_threshold_in_the_bootstrap_too():
@@ -581,7 +582,7 @@ def test_a_missing_score_is_counted_below_every_threshold_in_the_bootstrap_too()
     sub2["likelihood_qso"] = sub2["likelihood_qso"].fillna(0.0)  # a score of 0 is below every positive threshold, as a missing one is
     _, rows2, _ = E.e1_cell("T9", "x", "g", sub2, flag, {"lik": "likelihood_qso"}, 300, np.random.SeedSequence(3))
     a, b = rows.iloc[0], rows2.iloc[0]
-    assert (a["D_boot_lo"], a["D_boot_hi"], a["D_boot_sd"]) == pytest.approx((b["D_boot_lo"], b["D_boot_hi"], b["D_boot_sd"]))
+    assert (a["ref_boot_D_lo"], a["ref_boot_D_hi"], a["ref_boot_D_sd"]) == pytest.approx((b["ref_boot_D_lo"], b["ref_boot_D_hi"], b["ref_boot_D_sd"]))
 
 
 def test_the_smallest_denominator_that_shows_a_rate_is_thirty():
@@ -687,3 +688,288 @@ def test_the_probability_table_must_hold_exactly_the_train_ids_once(tmp_path):
     t.to_csv(p, index=False)
     with pytest.raises(ValueError, match="lacks"):
         E.load_scores(frame, p)
+
+
+# --- the fixed-threshold table (specification section 7) ---------------------------------------------------------------------------------------------------------
+def _fixed_cell(n_flag_star=1):
+    """30 QSOs, 36 STARs, 32 GALAXYs with scores chosen so that every threshold is a hand calculation.
+    STAR scores (descending): .95 .90 .50 .20 .10 .10 and 30 x .01; GALAXY: .92 .3 .3 .05 and 28 x .02;
+    QSO: 6 x .99, 4 x .93, 5 x .91, 5 x .70, 4 x .40, 3 x .15, 3 missing.  The list finds 4/4/0/2/1/0 of those QSO groups + 1 of the missing = 12, and the first ``n_flag_star`` STARs."""
+    q = [0.99] * 6 + [0.93] * 4 + [0.91] * 5 + [0.70] * 5 + [0.40] * 4 + [0.15] * 3 + [np.nan] * 3
+    st = [0.95, 0.90, 0.50, 0.20, 0.10, 0.10] + [0.01] * 30
+    ga = [0.92, 0.3, 0.3, 0.05] + [0.02] * 28
+    sub = pd.DataFrame({"truth_class": ["QSO"] * len(q) + ["STAR"] * len(st) + ["GALAXY"] * len(ga), "p_qso": q + st + ga})
+    sub["p_qso_training_prior"] = sub["p_qso"]
+    flag = np.zeros(len(sub), bool)
+    for lo, n in ((0, 4), (6, 4), (15, 2), (20, 1), (27, 1)):  # indices into the QSO block: 4 of the .99, 4 of the .93, 2 of the .70, 1 of the .40, 1 missing
+        flag[lo:lo + n] = True
+    flag[len(q):len(q) + n_flag_star] = True
+    assert flag[:30].sum() == 12
+    return sub, flag
+
+
+def _fx(sub, flag, js=E.J_VALUES, cols=None):
+    return E.fixed_threshold_rows("T9", "catnorth", "20-20.5", sub, flag, cols or {"post": "p_qso"}, js)
+
+
+def test_fixed_thresholds_by_hand():
+    sub, flag = _fixed_cell()
+    f = _fx(sub, flag)
+    assert list(f["j"]) == [0, 1, 2] and list(f["matched_k"]) == [False, True, False] and set(f["k"]) == {1}
+    assert list(f["t"]) == [0.99, 0.91, 0.70]
+    assert list(zip(f["both"], f["ours_only"], f["list_only"], f["neither"])) == [(4, 2, 8, 16), (8, 7, 4, 11), (10, 10, 2, 8)]
+    assert list(f["ours_qso_n"]) == [6, 15, 20] and set(f["list_qso_n"]) == {12} and set(f["n_qso"]) == {30}
+    assert list(f["ours_star_n"]) == [0, 1, 2] and list(f["ours_gal_n"]) == [0, 1, 1]
+    assert list(f["diff_pp"].round(9)) == [round(100 * x, 9) for x in (-6 / 30, 3 / 30, 8 / 30)]
+    for _, r in f.iterrows():
+        d, lo, hi = SM.newcombe_paired(int(r["both"]), int(r["ours_only"]), int(r["list_only"]), int(r["neither"]))
+        assert (r["diff_pp"], r["diff_lo_pp"], r["diff_hi_pp"]) == pytest.approx((100 * d, 100 * lo, 100 * hi))
+        assert r["mcnemar_p"] == pytest.approx(SM.exact_mcnemar(int(r["ours_only"]), int(r["list_only"])))
+        # our false positives against the denominators of the class, the list's own repeated on every row
+        assert (r["ours_star_lo"], r["ours_star_hi"]) == pytest.approx(SM.clopper_pearson(int(r["ours_star_n"]), 36))
+        assert (r["ours_gal_lo"], r["ours_gal_hi"]) == pytest.approx(SM.clopper_pearson(int(r["ours_gal_n"]), 32))
+        assert (r["list_star_n"], r["list_gal_n"]) == (1, 0) and r["list_star_rate"] == pytest.approx(1 / 36) and (r["list_gal_lo"], r["list_gal_hi"]) == pytest.approx(SM.clopper_pearson(0, 32))
+        assert r["C_ours"] == pytest.approx(r["ours_qso_n"] / 30) and r["C_list"] == pytest.approx(12 / 30)
+
+
+def test_the_missing_score_of_a_qso_is_never_ours_even_when_the_list_found_it():
+    sub, flag = _fixed_cell()
+    f = _fx(sub, flag)
+    assert (f["list_only"] >= 1).all()  # the flagged QSO without a score is "list only" at every threshold
+    sub["p_qso"] = np.nan  # nothing scored at all: nobody is ours, the threshold falls back to +inf
+    g = _fx(sub, flag)
+    assert (g["ours_qso_n"] == 0).all() and (g["ours_star_n"] == 0).all() and np.isinf(g["t"]).all() and (g["list_only"] == 12).all()
+
+
+def test_matched_k_is_read_from_the_list_side_counts_and_added_outside_the_three():
+    sub, flag = _fixed_cell(n_flag_star=2)
+    f = _fx(sub, flag)
+    assert set(f["k"]) == {2} and list(f["matched_k"]) == [False, False, True]
+    sub, flag = _fixed_cell(n_flag_star=0)
+    f = _fx(sub, flag)
+    assert set(f["k"]) == {0} and list(f["matched_k"]) == [True, False, False]
+    sub, flag = _fixed_cell(n_flag_star=5)  # outside {0, 1, 2}: the row j = k = 5 is added
+    f = _fx(sub, flag)
+    assert list(f["j"]) == [0, 1, 2, 5] and list(f["matched_k"]) == [False, False, False, True]
+    assert f.iloc[-1]["ours_star_n"] == 4  # .95 .90 .50 .20 are in; the two stars tied at .10 enter together (6 > 5), so the actual count stays below j = 5
+    f2 = _fx(sub, flag, js=(1, 1, 0))  # a repeated j gives one row
+    assert list(f2["j"]) == [0, 1, 5]
+
+
+def test_a_tie_of_stars_enters_together_so_the_actual_count_can_be_below_j():
+    qs = [0.99] * 5 + [0.60] * 20 + [0.30] * 5
+    st = [0.90, 0.90, 0.20] + [0.01] * 30
+    sub = pd.DataFrame({"truth_class": ["QSO"] * len(qs) + ["STAR"] * len(st), "p_qso": qs + st})
+    flag = np.zeros(len(sub), bool)
+    f = _fx(sub, flag, js=(0, 1, 2, 3))
+    # j = 1 cannot split the two stars at .90: the loosest threshold with at most one star is the one above them (.99), 0 stars.
+    # j = 3 would also allow the star at .20, but the QSOs are all found at .30 already: among equal completeness the highest threshold is taken, so the actual count stays at 2
+    assert list(f["ours_star_n"]) == [0, 0, 2, 2] and list(f["ours_qso_n"]) == [5, 5, 30, 30] and list(f["t"]) == [0.99, 0.99, 0.30, 0.30]
+
+
+def test_a_small_qso_denominator_keeps_the_counts_and_drops_the_statistics():
+    sub, flag = _fixed_cell()
+    keep = sub[(sub["truth_class"] != "QSO") | (np.arange(len(sub)) < 12)]
+    f = _fx(keep, flag[keep.index.to_numpy()])
+    assert (f["n_qso"] == 12).all() and f["diff_pp"].isna().all() and f["diff_lo_pp"].isna().all() and f["mcnemar_p"].isna().all() and f["C_ours"].isna().all()
+    assert (f["ours_qso_n"] >= 0).all() and f["diff_pp_ge_m3"].isna().all()  # counts stay, and no verdict-like flag without a number
+
+
+def test_the_q1_margin_flags_are_plain_comparisons_of_the_point_and_the_lower_end():
+    sub, flag = _fixed_cell()
+    f = _fx(sub, flag)
+    for _, r in f.iterrows():
+        assert r["diff_pp_ge_m3"] == (r["diff_pp"] >= E.Q1_MARGIN_PP - E.Q1_TOL) and r["diff_lo_ge_m3"] == (r["diff_lo_pp"] >= E.Q1_MARGIN_PP - E.Q1_TOL)
+    assert E.Q1_MARGIN_PP == -3.0
+    assert list(f["diff_pp_ge_m3"]) == [False, True, True]  # -20, +10, +26.7 %p
+    assert list(f["diff_lo_ge_m3"]) == [False, False, True]  # lower ends -38.8, -11.8, +4.4 %p
+
+
+def test_fixed_rows_refuse_an_unknown_truth_class():
+    sub, flag = _fixed_cell()
+    sub.loc[0, "truth_class"] = "UNKNOWN"
+    with pytest.raises(ValueError, match="not QSO / STAR / GALAXY"):
+        _fx(sub, flag)
+
+
+def test_the_cells_of_the_auxiliary_list_are_called_x1_and_x2_not_the_e7b_strata():
+    assert [c[0] for c in E.CELLS] == ["T1", "T2", "T3", "X1", "X2"] and E.J_VALUES == (0, 1, 2)
+
+
+def _rates(k, lst="catnorth", g="20-20.5"):
+    rows = [dict(comparator=lst, denominator="a", class_group=cls, g_stratum=g, b_stratum="highb", n=100, k=kk) for cls, kk in (("QSO", 50), ("STAR", k), ("GALAXY", 0))]
+    # the same cell under the other denominator and the other |b| stratum: different counts that must never be read
+    rows += [dict(comparator=lst, denominator="b", class_group="STAR", g_stratum=g, b_stratum="highb", n=200, k=k + 7), dict(comparator=lst, denominator="a", class_group="STAR", g_stratum=g, b_stratum="all", n=300, k=k + 9)]
+    return pd.DataFrame(rows)
+
+
+def test_the_list_star_count_must_equal_the_one_of_m2_rates():
+    E.check_k_against_m2("T1", "catnorth", "20-20.5", 1, _rates(1))
+    with pytest.raises(RuntimeError, match=r"\(1\) differ from m2_rates.csv \(0\)"):
+        E.check_k_against_m2("T1", "catnorth", "20-20.5", 1, _rates(0))
+    with pytest.raises(RuntimeError, match="0 STAR rows"):
+        E.check_k_against_m2("T1", "catnorth", "20.5-21", 1, _rates(1))  # another G stratum: no row to compare with
+    with pytest.raises(RuntimeError, match="0 STAR rows"):
+        E.check_k_against_m2("T1", "quaia", "20-20.5", 1, _rates(1))
+    dup = pd.concat([_rates(1), _rates(1)])
+    with pytest.raises(RuntimeError, match="2 STAR rows"):
+        E.check_k_against_m2("T1", "catnorth", "20-20.5", 1, dup)
+    # the QSO and GALAXY rows of the same cell are not read as the STAR count
+    mixed = _rates(1)
+    mixed.loc[mixed["class_group"] == "QSO", "k"] = 99
+    E.check_k_against_m2("T1", "catnorth", "20-20.5", 1, mixed)
+
+
+def _checked_pair():
+    sub, flag = _fixed_cell()
+    cols = {"post": "p_qso", "fusion": "p_qso_training_prior"}
+    _, matched, _ = E.e1_cell("T9", "catnorth", "20-20.5", sub, flag, cols, 20, np.random.SeedSequence(1))
+    fixed = E.fixed_threshold_rows("T9", "catnorth", "20-20.5", sub, flag, cols)
+    return fixed, matched
+
+
+def test_the_fixed_table_agrees_with_the_matched_point_and_the_self_checks_pass():
+    fixed, matched = _checked_pair()
+    E.check_fixed_rows(fixed, matched)
+    mk = fixed[fixed["matched_k"] & (fixed["score"] == "post")].iloc[0]
+    m = matched[matched["score"] == "post"].iloc[0]
+    assert (mk["ours_qso_n"], mk["ours_star_n"], mk["ours_gal_n"], mk["t"], mk["j"]) == (m["match_C_n"], m["match_F_star_n"], m["match_F_gal_n"], m["match_t"], m["match_k"])
+
+
+def _break(fixed, matched, edit):
+    f, m = fixed.copy(), matched.copy()
+    edit(f, m)
+    with pytest.raises(RuntimeError) as ei:
+        E.check_fixed_rows(f, m)
+    return str(ei.value)
+
+
+def test_each_self_check_of_the_fixed_table_catches_its_own_failure():
+    fixed, matched = _checked_pair()
+    first = fixed.index[(fixed["score"] == "post") & fixed["matched_k"]][0]
+    assert "differs from the matched point" in _break(fixed, matched, lambda f, m: m.__setitem__("match_C_n", m["match_C_n"] + 1))
+    assert "differs from the matched point" in _break(fixed, matched, lambda f, m: m.__setitem__("match_F_star_n", m["match_F_star_n"] + 1))
+    assert "differs from the matched point" in _break(fixed, matched, lambda f, m: m.__setitem__("match_F_gal_n", m["match_F_gal_n"] + 1))
+    assert "differs from the matched point" in _break(fixed, matched, lambda f, m: m.__setitem__("match_t", m["match_t"] + 0.01))
+    assert "differs from the matched point" in _break(fixed, matched, lambda f, m: m.__setitem__("match_k", m["match_k"] + 1))
+    assert "0 matched_k rows" in _break(fixed, matched, lambda f, m: f.__setitem__("matched_k", False))
+    assert "2 matched_k rows" in _break(fixed, matched, lambda f, m: f.__setitem__("matched_k", f["matched_k"] | ((f["score"] == "post") & (f["j"] == 0))))
+    assert "e1_matched has 0 rows" in _break(fixed, matched, lambda f, m: m.__setitem__("cell", "T0"))
+    assert "do not add up" in _break(fixed, matched, lambda f, m: f.__setitem__("neither", f["neither"] + (f.index == first)))
+    assert "do not add up" in _break(fixed, matched, lambda f, m: f.__setitem__("list_qso_n", f["list_qso_n"] + (f.index == first)))
+    assert "more STAR false positives than j" in _break(fixed, matched, lambda f, m: f.__setitem__("ours_star_n", f["ours_star_n"] + (f["j"] == 0)))  # the j = 0 row shows one STAR
+    # a threshold that rises with j, and a count that falls with j
+    def raise_t(f, m):
+        idx = f.index[(f["score"] == "post") & (f["j"] == 2)][0]
+        f.loc[idx, "t"] = 5.0
+    assert "not monotone" in _break(fixed, matched, raise_t)
+
+    def fall(f, m):
+        idx = f.index[(f["score"] == "post") & (f["j"] == 2)][0]
+        f.loc[idx, "ours_gal_n"] = -1
+    assert "not monotone" in _break(fixed, matched, fall)
+
+
+def test_end_to_end_writes_the_fixed_threshold_table_and_the_notes(tmp_path, monkeypatch):
+    mem, sha = _world(tmp_path)
+    assert _run(tmp_path, mem, sha, monkeypatch) == 0
+    out = tmp_path / "res"
+    fx = pd.read_csv(out / "e1_fixed_thresholds.csv")
+    m = pd.read_csv(out / "e1_matched.csv")
+    assert set(fx["cell"]) == {c[0] for c in E.CELLS} and set(fx["score"]) == set(E.SCORES)
+    for (cell, name), g in fx.groupby(["cell", "score"]):
+        assert g["matched_k"].sum() == 1 and set(g["j"]) >= set(E.J_VALUES) and set(g["k"]) == {int(m[(m["cell"] == cell) & (m["score"] == name)].iloc[0]["list_star_n"])}
+    assert not [c for c in m.columns if c.startswith("D_boot")] and {"ref_boot_D_lo", "ref_boot_D_hi", "ref_boot_D_sd", "ref_boot_B", "ref_boot_seed"} <= set(m.columns)
+    info = json.loads((out / "e1_info.json").read_text())
+    assert "문턱은 이 표본에서 골랐고, 구간은 문턱을 고정한 조건부이다" in info["conditional_interval"] and "Bickel & Freedman 1981" in info["bootstrap_note"] and "upper bound" in info["limitation"]
+    assert info["fixed_thresholds"] == {"j": [0, 1, 2], "q1_margin_pp": -3.0}
+
+
+def test_end_to_end_stops_when_the_list_star_count_differs_from_m2_rates(tmp_path, monkeypatch):
+    mem, sha = _world(tmp_path)
+    rates = pd.read_csv(tmp_path / "m2_rates.csv")
+    sel = (rates["comparator"] == "catnorth") & (rates["class_group"] == "STAR") & (rates["g_stratum"] == "20-20.5") & (rates["b_stratum"] == "highb") & (rates["denominator"] == "a")
+    assert sel.sum() == 1
+    rates.loc[sel, "k"] += 1
+    rates.to_csv(tmp_path / "m2_rates.csv", index=False)
+    with pytest.raises(RuntimeError):
+        _run(tmp_path, mem, sha, monkeypatch)
+
+
+def test_a_tie_cell_passes_the_self_checks_with_equal_thresholds_and_equal_counts():
+    qs = [0.99] * 5 + [0.60] * 20 + [0.30] * 5
+    st = [0.90, 0.90, 0.20] + [0.01] * 30
+    sub = pd.DataFrame({"truth_class": ["QSO"] * len(qs) + ["STAR"] * len(st), "p_qso": qs + st})
+    sub["p_qso_training_prior"] = sub["p_qso"]
+    flag = np.zeros(len(sub), bool)
+    flag[:3] = True
+    cols = {"post": "p_qso"}
+    _, matched, _ = E.e1_cell("T9", "x", "g", sub, flag, cols, 20, np.random.SeedSequence(1))
+    fixed = E.fixed_threshold_rows("T9", "x", "g", sub, flag, cols, js=(0, 1, 2, 3))
+    assert list(fixed["t"]) == [0.99, 0.99, 0.30, 0.30]  # equal neighbours are legitimate, not a monotonicity failure
+    E.check_fixed_rows(fixed, matched)
+
+
+def test_two_matched_rows_for_one_cell_are_refused():
+    fixed, matched = _checked_pair()
+    dup = pd.concat([matched, matched[matched["score"] == "post"]], ignore_index=True)
+    with pytest.raises(RuntimeError, match="e1_matched has 2 rows"):
+        E.check_fixed_rows(fixed, dup)
+
+
+def test_a_difference_of_exactly_three_points_is_not_below_the_margin():
+    # 100 QSOs, the list finds 43 and ours 40, all of ours inside the list's: -3 counts of 100 = -3 %p exactly (up to floating point)
+    qs = [0.9] * 40 + [0.2] * 3 + [0.1] * 57
+    st = [0.5] * 1 + [0.01] * 40
+    sub = pd.DataFrame({"truth_class": ["QSO"] * 100 + ["STAR"] * len(st), "p_qso": qs + st})
+    flag = np.zeros(len(sub), bool)
+    flag[:43] = True  # the 40 of ours and 3 more
+    f = _fx(sub, flag, js=(0,))
+    assert f.iloc[0]["ours_qso_n"] == 40 and f.iloc[0]["list_qso_n"] == 43
+    assert f.iloc[0]["diff_pp"] == pytest.approx(-3.0) and bool(f.iloc[0]["diff_pp_ge_m3"]) is True
+    flag[40:44] = True  # one more QSO for the list: -4 %p
+    g = _fx(sub, flag, js=(0,))
+    assert g.iloc[0]["diff_pp"] == pytest.approx(-4.0) and bool(g.iloc[0]["diff_pp_ge_m3"]) is False
+
+
+def test_main_runs_both_self_checks_for_every_cell(tmp_path, monkeypatch):
+    mem, sha = _world(tmp_path)
+    seen_k, seen_fx = [], []
+    real_k, real_fx = E.check_k_against_m2, E.check_fixed_rows
+    monkeypatch.setattr(E, "check_k_against_m2", lambda cell, lst, g, k, rates: (seen_k.append((cell, lst, g, k)), real_k(cell, lst, g, k, rates))[1])
+    monkeypatch.setattr(E, "check_fixed_rows", lambda f, m: (seen_fx.append((len(f), len(m))), real_fx(f, m))[1])
+    assert _run(tmp_path, mem, sha, monkeypatch, boot=20) == 0
+    assert [(c, l, g) for c, l, g, _ in seen_k] == [(c[0], c[1], c[2]) for c in E.CELLS] and all(isinstance(k, int) for *_, k in seen_k)
+    assert len(seen_fx) == 1 and seen_fx[0][1] == len(E.CELLS) * len(E.SCORES) and seen_fx[0][0] >= len(E.CELLS) * len(E.SCORES) * len(E.J_VALUES)
+
+
+def test_a_difference_that_floats_just_below_minus_three_is_still_exactly_minus_three():
+    # 300 QSOs, ours finds 10 and the list 19 (ours inside the list's): -9 counts of 300 = -3 %p exactly; in floating point the value is -3.0000000000000004,
+    # so a margin compared without the tolerance would call it "below" (the case above, 40 and 43 of 100, floats to -2.9999999999999973 and cannot tell)
+    qs = [0.9] * 10 + [0.2] * 9 + [0.1] * 281
+    st = [0.5] * 1 + [0.01] * 40
+    sub = pd.DataFrame({"truth_class": ["QSO"] * 300 + ["STAR"] * len(st), "p_qso": qs + st})
+    flag = np.zeros(len(sub), bool)
+    flag[:19] = True
+    f = _fx(sub, flag, js=(0,))
+    assert (f.iloc[0]["ours_qso_n"], f.iloc[0]["list_qso_n"]) == (10, 19)
+    assert f.iloc[0]["diff_pp"] < -3.0  # the test really is in the floating-point sliver below the margin
+    assert f.iloc[0]["diff_pp"] == pytest.approx(-3.0, abs=1e-9)
+    assert bool(f.iloc[0]["diff_pp_ge_m3"]) is True
+    flag[19] = True  # one more QSO for the list: -3.33 %p
+    g = _fx(sub, flag, js=(0,))
+    assert g.iloc[0]["diff_pp"] == pytest.approx(-100 * 10 / 300) and bool(g.iloc[0]["diff_pp_ge_m3"]) is False
+
+
+@pytest.mark.parametrize("value, expected", [(-0.030000000000000027, True), (-0.03, True), (-0.0300001, False), (-0.02, True), (0.0, True)])
+def test_both_margin_flags_use_the_same_tolerance_for_the_point_and_the_lower_end(monkeypatch, value, expected):
+    # the lower end of the interval is a continuous quantity that never lands on the margin in a built case, so the boundary is set by a stand-in for the interval:
+    # point and lower end at ``value`` (a fraction; x100 in %p), upper end 0
+    monkeypatch.setattr(SM, "newcombe_paired", lambda a, b, c, d: (value, value, 0.0))
+    qs = [0.9] * 40 + [0.2] * 3 + [0.1] * 57
+    st = [0.5] * 1 + [0.01] * 40
+    sub = pd.DataFrame({"truth_class": ["QSO"] * 100 + ["STAR"] * len(st), "p_qso": qs + st})
+    flag = np.zeros(len(sub), bool)
+    flag[:43] = True
+    r = _fx(sub, flag, js=(0,)).iloc[0]
+    assert bool(r["diff_pp_ge_m3"]) is expected and bool(r["diff_lo_ge_m3"]) is expected

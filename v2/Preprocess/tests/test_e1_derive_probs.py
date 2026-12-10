@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -188,6 +189,7 @@ def test_main_writes_the_probability_table_for_the_train_rows_only(tmp_path, mon
     assert (tmp_path / "res" / "our_prob.sha256").read_text().strip() == hashlib.sha256((tmp_path / "res" / "our_prob.csv").read_bytes()).hexdigest()
     info = json.loads((tmp_path / "res" / "derive_info.json").read_text())
     assert info["reproduction"]["rows"] == 3 and info["label_sha256"] == sha and info["pipeline_commit"] == "a" * 40 and info["prereg_commit"] == "f" * 40
+    assert info["python_version"] == sys.version.split()[0] and re.fullmatch(r"[0-9a-f]{64}", info["pip_freeze_sha256"]) and info["pip_freeze_sha256"] == E.freeze_sha256()  # the library set is on record
     assert (tmp_path / "res" / "run_info.json").exists()
     assert not list((tmp_path / "res").glob("e1_derive_*/")) and not list((tmp_path / "res").glob("*.log"))  # nothing but the results stays
 

@@ -18,6 +18,10 @@ the curve "QSO if score >= t" at every distinct score (plus t = +inf); the list 
 (b) the STAR / GALAXY false positives of the strictest threshold whose completeness is >= the list's.  D = C_match - C_list (percentage points) with a paired, class-stratified object bootstrap
 (B = 10,000, ``SeedSequence(20261210)`` spawned per cell; the threshold is matched again in every replicate; GALAXY objects do not enter D and are not drawn).
 The thresholds are chosen on the sample they are scored on: the result is an upper bound for ours, not an adoption criterion.
+The bootstrap interval of D is kept as a REFERENCE only (``ref_boot_*``): its replicate threshold is an extreme order statistic, for which the bootstrap is not consistent (specification section 7.2).
+What is judged is the fixed-threshold table (``e1_fixed_thresholds.csv``, specification section 7.3): for the thresholds that allow our STAR false positives j = 0, 1, 2 (and the list's own k), the paired
+completeness difference ours - list on the same QSOs with its Newcombe interval, the exact McNemar p, and our STAR / GALAXY false positives with Clopper-Pearson intervals; the row with j == k is marked ``matched_k``.
+The intervals are conditional on the fixed threshold, and the threshold was chosen on this sample.
 
 E3.  Completeness of each list (and of ours, from L) by LS r bin and z bin of the spectroscopic QSOs, with the two denominators of M2: (a) the QSOs the list can see, (b) all QSOs of the cell.
 
@@ -46,7 +50,10 @@ import score_m2 as SM  # noqa: E402
 
 SEED = 20261210
 BOOT = 10_000
-CELLS = (("T1", "catnorth", "20-20.5"), ("T2", "catnorth", "20.5-21"), ("T3", "quaia", "20-20.5"), ("S1", "shu_c75", "20-20.5"), ("S2", "shu_c75", "20.5-21"))  # S1, S2: auxiliary, descriptive
+CELLS = (("T1", "catnorth", "20-20.5"), ("T2", "catnorth", "20.5-21"), ("T3", "quaia", "20-20.5"), ("X1", "shu_c75", "20-20.5"), ("X2", "shu_c75", "20.5-21"))  # X1, X2: auxiliary, descriptive (not S1/S2: those are the E7b strata)
+J_VALUES = (0, 1, 2)  # the numbers of our STAR false positives the fixed-threshold table allows (specification section 7.3); the list's own k is added when it lies outside
+Q1_MARGIN_PP = -3.0  # the margin of the prediction Q1, compared by arithmetic only (the verdict belongs to the research-direction session)
+Q1_TOL = 1e-9  # percentage points: a difference of exactly -3 counts (0.40 - 0.43 is -3.0000000000000027 in floating point) is not "below" the margin
 B_STRATUM = "highb"  # the same |b| stratum for the main and the auxiliary cells (specification section 5)
 SCORES = {"post": "p_qso", "fusion": "p_qso_training_prior", "lik": "likelihood_qso"}
 LISTS = ("catnorth", "quaia", "shu_c75", "gaia_dsc")
@@ -55,6 +62,9 @@ R_GE22 = ("22-23", ">=23")
 CLASSES = ("QSO", "STAR", "GALAXY")
 OUR_LABELS = {"our_fusion": ("fusion", "fusion_class"), "our_fusion_argmax": ("fusion_argmax", "fusion_argmax_class")}
 PROB_COLUMN = re.compile(r"(^|_)(p|prob|proba|probability|pqso|pgal|pss)(_|$)|^p[A-Z]|prob", re.I)
+CONDITIONAL_SENTENCE = "문턱은 이 표본에서 골랐고, 구간은 문턱을 고정한 조건부이다. (The thresholds were chosen on this sample; the intervals are conditional on the fixed threshold.)"
+BOOT_NOTE = ("Reference only: the replicate threshold is an extreme order statistic (the (k+1)-th highest STAR score; the maximum when k = 0), for which the nonparametric bootstrap is not consistent and the percentile interval is biased "
+             "upward (Bickel & Freedman 1981, Ann. Statist. 9, 1196, as cited by the evaluation session); it is not used for any judgment.")
 LIMIT_SENTENCE = ("The thresholds of ours are moved on the sample they are scored on (the list is one fixed point): the matched completeness is an upper bound for ours, not evidence for adopting a threshold. "
                   "No list probability column is read.")
 
@@ -192,8 +202,8 @@ def e1_cell(cell: str, lst: str, g: str, sub: pd.DataFrame, flag: np.ndarray, sc
                    list_qso_n=kq, list_star_n=ks, list_gal_n=kg, C_L=cl, C_L_lo=cl_lo, C_L_hi=cl_hi,
                    F_star_L=_ci(ks, ns)[0], F_gal_L=_ci(kg, ng)[0],
                    match_k=ks, match_C_n=mt["n_qso"], match_C=cm, match_C_lo=lo, match_C_hi=hi, match_F_star_n=mt["n_star"], match_F_gal_n=mt["n_gal"], match_t=mt["t"],
-                   D_pp=100.0 * (mt["n_qso"] - kq) / nq, D_boot_lo=float(np.percentile(d, 2.5)), D_boot_hi=float(np.percentile(d, 97.5)), D_boot_sd=float(np.std(d, ddof=1)),
-                   boot_B=int(len(d)), boot_seed=SEED, reached=rv["reached"])
+                   D_pp=100.0 * (mt["n_qso"] - kq) / nq, ref_boot_D_lo=float(np.percentile(d, 2.5)), ref_boot_D_hi=float(np.percentile(d, 97.5)), ref_boot_D_sd=float(np.std(d, ddof=1)),
+                   ref_boot_B=int(len(d)), ref_boot_seed=SEED, reached=rv["reached"])
         if rv["reached"]:
             row.update(rev_C_n=kq, rev_t=rv["t"], rev_F_star_n=rv["n_star"], rev_F_star=_ci(rv["n_star"], ns)[0], rev_F_gal_n=rv["n_gal"], rev_F_gal=_ci(rv["n_gal"], ng)[0], rev_max_C_n=np.nan)
         else:
@@ -201,6 +211,80 @@ def e1_cell(cell: str, lst: str, g: str, sub: pd.DataFrame, flag: np.ndarray, sc
         rows.append(row)
     info = dict(cell=cell, list=lst, n_qso=nq, n_star=ns, n_gal=ng, list_star_fp=ks)
     return pd.concat(curves, ignore_index=True), pd.DataFrame(rows), info
+
+
+def fixed_threshold_rows(cell: str, lst: str, g: str, sub: pd.DataFrame, flag: np.ndarray, score_cols: dict[str, str], js=J_VALUES) -> pd.DataFrame:
+    """The fixed-threshold table of one cell (specification section 7.3): for every score column and every j in ``js`` (plus the list's own STAR false-positive count k) the threshold of
+    ``match_same_fp(curve, j)``; on the cell's QSOs the paired counts ours / list (ours = score >= t, a missing score is not QSO), the difference ours - list in percentage points with its Newcombe
+    interval (conditional on the threshold), the exact McNemar p of the two discordant counts, and our and the list's STAR / GALAXY false positives with Clopper-Pearson intervals.
+    ``matched_k`` marks the row whose j equals k, read here from the list-side counts of ``flag`` (never typed in).  A QSO denominator below ``SM.MIN_CELL`` keeps the counts only."""
+    truth = sub["truth_class"].to_numpy()
+    if not set(np.unique(truth)) <= set(CLASSES):
+        raise ValueError(f"{cell}: truth classes {sorted(set(truth) - set(CLASSES))} are not QSO / STAR / GALAXY")
+    flag = np.asarray(flag, bool)
+    q, s_, gm = truth == "QSO", truth == "STAR", truth == "GALAXY"
+    nq, ns, ng = int(q.sum()), int(s_.sum()), int(gm.sum())
+    kq, ks, kg = int(flag[q].sum()), int(flag[s_].sum()), int(flag[gm].sum())
+    rows = []
+    for name, col in score_cols.items():
+        sc = prepare_scores(sub[col])
+        cvf = curve_points(sc, truth)
+        for j in sorted(set(int(x) for x in js) | {ks}):
+            mt = match_same_fp(cvf, j)
+            ours = np.isfinite(sc) & (sc >= mt["t"])
+            both, ours_only = int((ours & flag & q).sum()), int((ours & ~flag & q).sum())
+            list_only = int((~ours & flag & q).sum())
+            neither = nq - both - ours_only - list_only
+            o_star, o_gal = int((ours & s_).sum()), int((ours & gm).sum())
+            if (both + ours_only, o_star, o_gal) != (mt["n_qso"], mt["n_star"], mt["n_gal"]):
+                raise RuntimeError(f"{cell}/{name}/j={j}: the objects at the threshold disagree with the curve point")
+            if nq >= SM.MIN_CELL:
+                d, lo, hi = (100.0 * x for x in SM.newcombe_paired(both, ours_only, list_only, neither))
+                p = SM.exact_mcnemar(ours_only, list_only)
+            else:
+                d = lo = hi = p = float("nan")
+            row = dict(cell=cell, list=lst, g_stratum=g, b_stratum=B_STRATUM, score=name, score_column=col, j=j, k=ks, matched_k=bool(j == ks), t=mt["t"], n_qso=nq, n_star=ns, n_gal=ng,
+                       both=both, ours_only=ours_only, list_only=list_only, neither=neither, ours_qso_n=both + ours_only, list_qso_n=kq,
+                       C_ours=_ci(both + ours_only, nq)[0], C_list=_ci(kq, nq)[0], diff_pp=d, diff_lo_pp=lo, diff_hi_pp=hi, mcnemar_p=p,
+                       diff_pp_ge_m3=(bool(d >= Q1_MARGIN_PP - Q1_TOL) if np.isfinite(d) else None), diff_lo_ge_m3=(bool(lo >= Q1_MARGIN_PP - Q1_TOL) if np.isfinite(lo) else None))
+            for tag, n_s, n_g in (("ours", o_star, o_gal), ("list", ks, kg)):
+                for cls, kk, nn in (("star", n_s, ns), ("gal", n_g, ng)):
+                    rate, rlo, rhi = _ci(kk, nn)
+                    row.update({f"{tag}_{cls}_n": kk, f"{tag}_{cls}_rate": rate, f"{tag}_{cls}_lo": rlo, f"{tag}_{cls}_hi": rhi})
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def check_k_against_m2(cell: str, lst: str, g: str, k: int, m2_rates: pd.DataFrame) -> None:
+    """The list's STAR false-positive count read from the membership table equals the STAR ``k`` of ``m2_rates.csv`` of the same cell (denominator a, high |b|); any difference stops the run."""
+    rr = m2_rates[(m2_rates["comparator"] == lst) & (m2_rates["denominator"] == "a") & (m2_rates["class_group"] == "STAR") & (m2_rates["g_stratum"] == g) & (m2_rates["b_stratum"] == B_STRATUM)]
+    if len(rr) != 1:
+        raise RuntimeError(f"{cell}: m2_rates has {len(rr)} STAR rows for {lst} / {g} / {B_STRATUM}, expected 1")
+    if int(rr.iloc[0]["k"]) != int(k):
+        raise RuntimeError(f"{cell}: the list's STAR false positives read from the membership table ({k}) differ from m2_rates.csv ({int(rr.iloc[0]['k'])})")
+
+
+def check_fixed_rows(fixed: pd.DataFrame, matched: pd.DataFrame) -> None:
+    """Self-checks of the fixed-threshold table (specification section 7.4); any failure raises: (1) exactly one ``matched_k`` row per cell x score and its counts equal the matched point of
+    ``e1_matched.csv`` (same threshold, same objects); (2) the four paired counts add up to the cell's QSOs and ``both + list_only`` to the list's QSO count; (3) as j grows the threshold does not rise
+    and our QSO / STAR / GALAXY counts do not fall; (4) our STAR false positives never exceed j."""
+    for (cell, name), grp in fixed.groupby(["cell", "score"], sort=False):
+        grp = grp.sort_values("j")
+        mk = grp[grp["matched_k"]]
+        if len(mk) != 1:
+            raise RuntimeError(f"{cell}/{name}: {len(mk)} matched_k rows, expected exactly 1")
+        m = matched[(matched["cell"] == cell) & (matched["score"] == name)]
+        if len(m) != 1:
+            raise RuntimeError(f"{cell}/{name}: e1_matched has {len(m)} rows, expected 1")
+        m, r = m.iloc[0], mk.iloc[0]
+        if (int(r["ours_qso_n"]), int(r["ours_star_n"]), int(r["ours_gal_n"]), r["t"]) != (int(m["match_C_n"]), int(m["match_F_star_n"]), int(m["match_F_gal_n"]), m["match_t"]) or int(r["j"]) != int(m["match_k"]):
+            raise RuntimeError(f"{cell}/{name}: the matched_k row differs from the matched point of e1_matched.csv")
+        if (grp["both"] + grp["ours_only"] + grp["list_only"] + grp["neither"] != grp["n_qso"]).any() or (grp["both"] + grp["list_only"] != grp["list_qso_n"]).any():
+            raise RuntimeError(f"{cell}/{name}: the paired counts do not add up")
+        if (grp["ours_star_n"] > grp["j"]).any():
+            raise RuntimeError(f"{cell}/{name}: a row has more STAR false positives than j")
+        if (np.diff(grp["t"].to_numpy(float)) > 0).any() or any((np.diff(grp[c].to_numpy(int)) < 0).any() for c in ("ours_qso_n", "ours_star_n", "ours_gal_n")):
+            raise RuntimeError(f"{cell}/{name}: the thresholds are not monotone in j")
 
 
 def check_curve_end_points(cv: pd.DataFrame, truth, score) -> None:
@@ -398,25 +482,30 @@ def main(argv=None) -> int:
     ourside = pd.read_csv(a.ourside_rates)
     st = SM.strata(frame)
     seeds = np.random.SeedSequence(SEED).spawn(len(CELLS))
-    curves, matched, infos, defaults = [], [], [], []
+    curves, matched, infos, defaults, fixed = [], [], [], [], []
     for (cell, lst, g), ss in zip(CELLS, seeds):
         mask = covered[lst] & st[(g, B_STRATUM)]
         defaults += default_point_rows(cell, lst, g, mask, frame, {k: ours[k] for k in OUR_LABELS}, member[lst], m2_paired, m2_rates)
         sub = frame[mask]
         cv, mt, info = e1_cell(cell, lst, g, sub, member[lst][mask].to_numpy(), SCORES, a.boot, ss)
+        check_k_against_m2(cell, lst, g, info["list_star_fp"], m2_rates)
+        fixed.append(fixed_threshold_rows(cell, lst, g, sub, member[lst][mask].to_numpy(), SCORES))
         for name, col in SCORES.items():
             check_curve_end_points(cv[cv["score"] == name].drop(columns=["cell", "score"]).reset_index(drop=True), sub["truth_class"], sub[col])
         curves.append(cv)
         matched.append(mt)
         infos.append(info)
+    matched_df, fixed_df = pd.concat(matched, ignore_index=True), pd.concat(fixed, ignore_index=True)
+    check_fixed_rows(fixed_df, matched_df)
     pd.concat(curves, ignore_index=True).to_csv(a.out / "e1_curves.csv", index=False)
-    pd.concat(matched, ignore_index=True).to_csv(a.out / "e1_matched.csv", index=False)
+    matched_df.to_csv(a.out / "e1_matched.csv", index=False)
+    fixed_df.to_csv(a.out / "e1_fixed_thresholds.csv", index=False)
     pd.DataFrame(defaults).to_csv(a.out / "e1_default_point.csv", index=False)
     e3 = e3_rows(frame, member, covered, ours["our_fusion"])
     e3.to_csv(a.out / "e3_lists_rates.csv", index=False)
     e3_checks(e3, m2_rates, ourside).to_csv(a.out / "e3_checks.csv", index=False)
     info = dict(prereg_commit=lock, label_sha256=sha, our_prob_sha256=hashlib.sha256(a.our_prob.read_bytes()).hexdigest(), derive_info=derive, seed=SEED, boot=a.boot, cells=infos, scores=SCORES,
-                limitation=LIMIT_SENTENCE, b_stratum=B_STRATUM, seed_streams="np.random.SeedSequence(20261210).spawn(5), one stream per cell in the order of the cell list")
+                limitation=LIMIT_SENTENCE, conditional_interval=CONDITIONAL_SENTENCE, bootstrap_note=BOOT_NOTE, fixed_thresholds=dict(j=list(J_VALUES), q1_margin_pp=Q1_MARGIN_PP), b_stratum=B_STRATUM, seed_streams="np.random.SeedSequence(20261210).spawn(5), one stream per cell in the order of the cell list")
     (a.out / "e1_info.json").write_text(json.dumps(info, indent=1, sort_keys=True, default=str) + "\n")
     RI.write_args(a, ("truth", "manifest", "catalog_root", "our_label", "our_prob", "coverage", "membership", "m2_paired", "m2_rates", "ourside_rates"), t0=t0,
                   note="e1_e3_lists: matched operating points of ours vs published quasar lists (E1) and list completeness by LS r / z (E3); numbers only, no verdict", extra={"prereg_commit": lock})

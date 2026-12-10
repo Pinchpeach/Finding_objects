@@ -40,6 +40,7 @@ sys.path.insert(0, str(BENCH))
 sys.path.insert(0, str(HERE))
 import make_our_label as M  # noqa: E402
 import run_info as RI  # noqa: E402
+from e7b_code_identity import freeze_sha256  # noqa: E402  (the same pip-freeze hash the E7b code-identity step records)
 
 L_COMMIT = "2aebc29d779514b5d29e32879fa902712b575a3d"  # the clean checkout that made L (results_2026-12-08_m2_label/README.md)
 PROB_COLUMNS = ("p_star", "p_galaxy", "p_qso", "likelihood_star", "likelihood_galaxy", "likelihood_qso", "p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior",
@@ -158,7 +159,8 @@ def main() -> int:
         table.to_csv(path, index=False)
         (a.out / "our_prob.sha256").write_text(hashlib.sha256(path.read_bytes()).hexdigest() + "\n")
         info = {"prereg_commit": lock, "pipeline_commit": pipe_commit, "label_sha256": sha, "train_rows": len(ids), "catalog_cut": cut, "reproduction": repro, "columns": list(table.columns),
-                "n_nan": {c: int(pd.to_numeric(table[c], errors="coerce").isna().sum()) for c in PROB_COLUMNS if c in table.columns}, "pipeline_files_sha256": before}
+                "n_nan": {c: int(pd.to_numeric(table[c], errors="coerce").isna().sum()) for c in PROB_COLUMNS if c in table.columns}, "pipeline_files_sha256": before,
+                "python_version": sys.version.split()[0], "pip_freeze_sha256": freeze_sha256()}  # the interpreter that ran the pipeline: a different library set could give other probabilities
         (a.out / "derive_info.json").write_text(json.dumps(info, indent=2) + "\n")
         RI.write_args(a, ("truth", "manifest", "catalog_root", "our_label"), t0=t0, note="e1_derive_probs: probability columns of the stage-5 output behind the locked label L (same code, no refit, reproduction checked)",
                       extra={"prereg_commit": lock, "pipeline_commit": pipe_commit, "reproduction": repro})
