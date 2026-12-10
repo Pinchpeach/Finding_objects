@@ -22,9 +22,6 @@ on:
       keep:
         description: "optional comma list of stage work files to keep next to the stage-4 table (features.csv, integrated_objects.csv, ...); empty = none"
         default: ""
-  push:
-    branches: [claude/code-review-7ox8zn]
-    paths: ["v2/benchmark/RUN_E7B_STAGE4"]
 
 permissions:
   contents: write
@@ -61,7 +58,7 @@ jobs:
       - name: Plan the wave (fails when the wave may not start)
         id: plan
         env:
-          WAVE: ${{ github.event.inputs.wave || '0' }}
+          WAVE: ${{ github.event.inputs.wave }}
         run: |
           python -u code/v2/benchmark/e7b_wave_plan.py --wave "$WAVE" --github-output "$GITHUB_OUTPUT" --data-root data \
             --fields-root data/v2/benchmark/independent_fields_b --out-root data/v2/benchmark/e7b_stage4_collect | tee "$RUNNER_TEMP/plan.json"
