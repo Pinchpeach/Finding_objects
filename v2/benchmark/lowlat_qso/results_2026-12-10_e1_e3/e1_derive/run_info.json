@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "commit": "e155f7b3ff8d888272e1e2e776cc233d27431930",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T12:14:51Z",
+  "finished_utc": "2026-12-10T12:15:18Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+      "kind": "file",
+      "sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "size": 726617
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/e1_derive_probs.py",
+    "--pipeline-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_2aebc29",
+    "--truth",
+    "v2/benchmark/sdss_sky/truth.csv",
+    "--catalog-root",
+    "v2/benchmark/sdss_sky/catalog_features",
+    "--manifest",
+    "v2/benchmark/sdss_sky/manifest.csv",
+    "--our-label",
+    "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+    "--prereg-commit",
+    "5805c34",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_e1_e3/e1_derive"
+  ],
+  "python": "3.13.18",
+  "note": "e1_derive_probs: probability columns of the stage-5 output behind the locked label L (same code, no refit, reproduction checked)",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/run_info.json",
+      "via": "folder of the file",
+      "sha256": "de98f3dcc5f683a0e3d070d5fdbfb87d4bc76486949795a44dfc106c2e0affc1",
+      "commit": "2aebc29d779514b5d29e32879fa902712b575a3d",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_COARSE_MODEL": "fusion"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "prereg_commit": "5805c34a615cf5378a137e824e4047105233ba93",
+    "pipeline_commit": "2aebc29d779514b5d29e32879fa902712b575a3d",
+    "reproduction": {
+      "rows": 5848,
+      "differ_fusion_class": 0,
+      "differ_fusion_status": 0,
+      "differ_fusion_confidence": 0,
+      "differ_fusion_margin": 0,
+      "differ_fusion_argmax_class": 0,
+      "differ_prior_gaia_density": 0
+    }
+  }
+}
