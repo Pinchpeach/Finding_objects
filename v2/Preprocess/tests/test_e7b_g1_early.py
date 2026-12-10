@@ -761,6 +761,8 @@ def test_command_line_end_to_end_writes_the_files_and_run_info(tmp_path):
     assert str(s) in inputs and str(locked) in inputs
     assert info["extra"]["g1d_pass"] is False and info["extra"]["g1a_pass"] is True
     assert not set(POISON) & set(res["columns_read"]["stored"])
+    assert "잠금 A3 허용 목록의 부분집합" in res["columns_read_scope"] and "subset of the lock A3 allowed list" in res["columns_read_scope"]
+    assert json.loads((out / "g1_early.json").read_text())["columns_read_scope"] == res["columns_read_scope"]
 
 
 def test_command_line_control_passes_and_target_needs_a_stratum(tmp_path):

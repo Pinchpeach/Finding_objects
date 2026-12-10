@@ -19,7 +19,8 @@ and the descriptive tables of the lock (M1 ``std_mag__`` mismatches, M4 ``catalo
 **Label-free by construction.**  The tables are read with ``usecols`` = ``object_id``, ``ra``, ``dec``, ``parent_object_id``, ``catalogs`` and the columns whose name starts with one of
 the six prefixes of ``ALLOWED_PREFIXES`` (the five source catalogues and ``std_mag__``).  No classification column (``primary_class``, ``classification_status``, ``p_*``, ``prior_*``,
 ``lsgbm_*`` ...) is opened, and neither are the spectroscopic or literature class columns that also carry ``__`` in their name (``sdss_dr18_spectroscopy__class`` ...): this is
-stricter than the lock's sentence ("the columns with ``__`` in the name"), which this set is a subset of.  The columns actually read are written to the result (``columns_read``).
+stricter than the lock's sentence ("the columns with ``__`` in the name"), which this set is a subset of.  The columns actually read are written to the result (``columns_read``), next to the statement ``columns_read_scope``: a subset of the lock A3 allowed list
+(잠금 A3 허용 목록의 부분집합; evaluation session, 2026-12-10).
 D_qso, G1b' and ``primary_class`` are neither computed nor seen here; the whole-region G1 tool (with G1b') is a separate tool.
 """
 
@@ -47,6 +48,8 @@ BASE_COLUMNS = ("object_id", "ra", "dec", "parent_object_id", "catalogs")
 SOURCE_PREFIXES = ("2mass_psc__", "allwise__", "desi_legacy_surveys_dr10__", "gaia_dr3__", "pan_starrs1_dr2_meanobject__")
 STD_PREFIX = "std_mag__"
 ALLOWED_PREFIXES = (*SOURCE_PREFIXES, STD_PREFIX)
+COLUMNS_READ_SCOPE = ("a subset of the lock A3 allowed list (잠금 A3 허용 목록의 부분집합): object_id, ra, dec, parent_object_id, catalogs and the columns of the six prefixes; "
+                      "no classification column and no spectroscopic / literature class column is read")
 FAMILY_NAMES = {"2mass_psc__": "2MASS", "allwise__": "AllWISE", "desi_legacy_surveys_dr10__": "LS", "gaia_dr3__": "Gaia", "pan_starrs1_dr2_meanobject__": "PS1"}
 G1D_COLUMNS = ("std_mag__ls_g", "std_mag__ls_r", "std_mag__ls_i", "std_mag__ls_z", "desi_legacy_surveys_dr10__flux_z")
 LS_PREFIX = "desi_legacy_surveys_dr10__"
@@ -388,6 +391,7 @@ def check(stored_path, new_path, role: str, stratum: str | None, locked_columns:
     result = {
         "role": role, "stratum": stratum,
         "columns_read": {"stored": s_cols, "new": n_cols},
+        "columns_read_scope": COLUMNS_READ_SCOPE,
         "g1a": g1a, "g1c": g1c, "g1d": g1d,
         "all_pass": bool(g1a["pass"] and g1c["pass"] and g1d["pass"]),
         "descriptive": {"m4a_catalogs": desc["m4a_catalogs"], "m4b_ls_id": desc["m4b_ls_id"], "gaia_decimals_stored": gaia_decimals_share(s_top)},
