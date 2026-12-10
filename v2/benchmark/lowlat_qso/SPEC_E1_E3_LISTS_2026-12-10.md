@@ -98,3 +98,18 @@ L을 만든 파이프라인 단계 5의 출력 열(`05_likelihood_vectors.py` 90
 ## 4. 하지 않는 것
 
 기본값·`VERSION` 변경, 문턱 제안·채택, 목록 확률 열 사용, 새 네트워크 조회, test·calibration split 열기, M2 판정 다시 열기, E2(단계별 끄기; 별도 요청 때).
+
+## 5. ADDENDUM 1 (2026-12-10, 값을 보기 전): 재유도는 2aebc29의 별도 체크아웃에서 한다
+
+**왜 쓰나.** §1.7은 "도구가 `git diff 2aebc29 HEAD`가 비어 있음을 확인한다"고 적었다. 그 뒤 E7b 요청(연구방향 세션)에 따라 **기본값을 바꾸지 않는 c1b 스위치(`V2_C1B`, 기본 on)**를 `v2/Preprocess/qso_options.py`·`05_likelihood_vectors.py`에 넣게 되어, 이 브랜치의 HEAD는 2aebc29와 더 이상 같은 비시험 코드가 아니다(기본 출력이 바이트 단위로 같다는 것은 시험으로 확인했지만, "diff가 비어 있다"와는 다른 주장이다). E1 값에 대한 주장을 약하게 만들지 않으려고 아래처럼 바꾼다.
+
+**바꾸는 것.**
+
+* `e1_derive_probs.py`는 현재 트리가 아니라 **2aebc29 한 커밋만 체크아웃한 별도 작업 트리**(`git worktree add --detach <dir> 2aebc29…`)를 `--pipeline-root`로 받는다. 도구가 ① 그 체크아웃의 HEAD가 정확히 2aebc29인지, ② `v2/`에 커밋 안 된 변경이 없는지 확인하고, 아니면 멈춘다. 실행하는 `evaluate_rule_baseline.py`와 `v2/Preprocess`도 **그 체크아웃의 것**이다(현재 트리의 코드는 한 줄도 돌지 않는다). §1.7의 "diff가 비어 있다"는 확인은 "코드가 2aebc29 그 자체다"로 대체된다(더 강한 조건).
+* 입력 자료(truth·catalog_features·manifest·L)는 현재 트리에서 읽는다(자료 파일은 2aebc29 이후 바뀌지 않았다: 도구가 L의 SHA-256 `e9ede0e2…44b32c`를 확인한다). 절단(`train_subset`, `cut_catalogs`)은 `make_our_label.py`(현재 트리)의 것을 그대로 쓴다. 이 부분 코드는 L을 만든 때와 같다(`make_our_label.py`는 2aebc29 뒤 바뀌지 않았고, 시험이 보호한다).
+* 출력 표의 클래스 열 4개는 L의 이름(`fusion_class`, `fusion_status`, `fusion_confidence`, `fusion_margin`)으로 쓴다(곡선 도구가 L과 바로 맞출 수 있게).
+* §1.7의 재현 검사(5,848개 전부 같음, 어긋나면 표를 쓰지 않고 멈춤)·`V2_*` 환경 금지·정답 열을 읽지 않음은 **그대로**다.
+
+**바꾸지 않는 것.** 점수 열, 곡선·맞춘 작동점 정의, 부트스트랩(시드 20261210), E3 정의, 예측(Q1 ≥ −3 %p, Q3), 판정 책임(연구방향 세션).
+
+**시험·검사(이 덧붙임 커밋에 함께).** `Preprocess/tests/test_e1_derive_probs.py` 18개(환경 금지, 체크아웃 커밋·청결 검사, 재현 검사의 차이 감지 — 행 순서·공차·NaN·argmax·중복 id, 정답 열을 읽지 않음, 출력 열 이름, 작업 폴더 삭제). 변이 시험 23개 중 23개 사망(동등 변이 0).
