@@ -170,3 +170,16 @@ L을 만든 파이프라인 단계 5의 출력 열(`05_likelihood_vectors.py` 90
 **바꾸지 않는 것**: 점수 열, 곡선·(가)(나) 정의, 표본·잠금 파일, 예측(Q1·Q3), 판정 책임(연구방향 세션), E3 정의.
 
 **시험·변이**: 고정 문턱 행(손계산 사례: k·j 어긋남, 동점으로 실제 STAR가 j보다 작은 경우, 점수 결측, 짝 개수 네 칸의 합, McNemar·Newcombe 호출 인자의 순서, `matched_k` 표시), 자체 검사 ①–④ 각각이 어긋남을 잡는지, 이름 변경(X1·X2). 변이 시험 결과는 결과 README에 적는다.
+
+## 8. ADDENDUM 4 (2026-12-10, 값을 보기 전): `likelihood_*` 열은 평가기의 예측 표에 없다 — 같은 평가기를 그대로 돌리며 그 열만 따로 받는다
+
+**무엇이 틀렸나(내 오류).** §1.3·§1.7은 `lik` 열(`likelihood_qso`)이 L을 만든 평가기(`evaluate_rule_baseline.py --split all`, 2aebc29)의 예측 표(`rule_baseline_test_predictions.csv`)에 들어 있다고 적었다. 확인하지 않은 가정이었다. 그 평가기는 단계 5 출력(`likelihood.csv`, 임시 폴더)을 읽은 뒤 `p_star*`·`p_galaxy*`·`p_qso*`·`prior_*`·`std_mag__ls_r`만 예측 표에 남기므로 `likelihood_*`는 그 표에 없다. 1단계 실행(커밋 3be974f)은 `likelihood_*` 없는 표를 썼고, 재현 검사(5,848/5,848 같음)는 통과했다. 2단계(`e1_e3_lists.py`)가 "확률 표에 `likelihood_qso`가 없다"며 값을 읽기 전에 멈췄다. 이 시점까지 확률 값(`p_*`·`prior_*`)은 열어 보지 않았다(머리줄과 SHA-256만 확인).
+
+**바꾸는 것.**
+* 새 `e1_stage5_capture.py`가 L을 만든 체크아웃의 `evaluate_rule_baseline.py`를 **고치지 않고** 불러 실행하면서, 단계 5 표를 읽는 단 한 번의 `pd.read_csv`를 감싸 그 표의 `benchmark_id`와 `likelihood_*` 열만 파일로 저장한다(그 읽기가 정확히 한 번이 아니거나 `likelihood_qso`가 없으면 실패). 평가기가 계산하거나 쓰는 것은 하나도 바뀌지 않는다(시험: 평가기 출력이 같음).
+* `e1_derive_probs.py`는 평가기를 이 도구로 실행하고 저장된 `likelihood_*`를 `benchmark_id`로 붙인다(없는 id·남는 id·중복 id는 오류). 재현 검사·`V2_*` 금지·체크아웃 커밋·청결 검사·정답 열을 읽지 않음은 그대로다.
+* 1단계를 깨끗한 트리에서 다시 돌려 `our_prob.csv`를 새로 쓴다. 새 표에서 이미 있던 열(`p_*`·`prior_*`·클래스 열)이 3be974f의 표와 **같은지**만 확인한다(값을 보지 않는 동등 비교). 3be974f의 표는 git 기록에 남는다.
+
+**바꾸지 않는 것.** 점수 열의 정의(`post`·`fusion`·`lik`), 곡선·맞춘 작동점·고정 문턱·부트스트랩, 표본·잠금 파일, 예측(Q1·Q3), 판정 책임(연구방향 세션), E3 정의. 재유도 코드는 여전히 2aebc29의 별도 체크아웃이다(ADDENDUM 1).
+
+**시험·변이.** `test_e1_stage5_capture.py` 7개(저장되는 열은 id+`likelihood_*`뿐, 평가기 출력·인자 불변, 읽기 횟수 0·2회 실패, `likelihood_qso` 없음 실패, 평가기 실패 전파, 실패해도 `read_csv`·`argv` 복원, 단계 5 파일 외의 읽기는 통과)와 `test_e1_derive_probs.py`의 `run_fusion` 시험(조인 키·예측 표의 `likelihood_*` 무시·id 불일치·예측 표 중복 행·실행 실패 로그). 변이 28개 중 27개 사망, 생존 1개는 동등(`how="left"`→`"inner"`: id 집합이 같음을 먼저 확인하므로 결과가 같다).

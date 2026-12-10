@@ -6,7 +6,8 @@
 
 Why this exists: ``our_label.csv`` keeps the class, status, confidence and margin of the stage-5 output but not the probability columns (``make_our_label.py`` filters them), and E1 moves a
 threshold of the QSO probability.  Nothing new is computed: the same stages 3-5 are run by the same ``evaluate_rule_baseline.py`` of the SAME code that made L (a detached worktree of commit
-2aebc29, ``--pipeline-root``), on the same train rows, with default switches, and the probability columns are kept.
+2aebc29, ``--pipeline-root``), on the same train rows, with default switches, and the probability columns are kept.  The evaluator drops the ``likelihood_*`` columns of its stage-5 table, so it is run
+through ``e1_stage5_capture.py`` (the evaluator itself unchanged; it saves a copy of those columns).
 
 Guards (each is a test in ``test_e1_derive_probs.py``):
     * ``--pipeline-root`` is a git checkout whose HEAD is the commit that made L (``--expect-commit``, default 2aebc29...) and whose ``v2/`` is clean; no ``V2_*`` variable is set in the environment;
@@ -47,6 +48,8 @@ PROB_COLUMNS = ("p_star", "p_galaxy", "p_qso", "likelihood_star", "likelihood_ga
                 "prior_gaia_density", "prior_position", "prior_qso_magnitude", "prior_qso_veto")
 CLASS_COLUMNS = {"primary_class": "fusion_class", "classification_status": "fusion_status", "primary_confidence": "fusion_confidence", "primary_margin": "fusion_margin"}
 TOL = 1e-9
+CAPTURE_TOOL = HERE / "e1_stage5_capture.py"  # runs the evaluator of the checkout that made L unchanged and saves the likelihood_* columns the evaluator drops
+CAPTURE_FILE = "stage5_likelihood.csv"
 
 
 def check_environment(env=None) -> None:
@@ -103,16 +106,26 @@ def compare_with_label(res: pd.DataFrame, label: pd.DataFrame) -> dict:
 
 
 def run_fusion(pipeline_root: Path, truth_path: Path, cat_root: Path, manifest_path: Path, out: Path, log_dir: Path) -> pd.DataFrame:
-    """``evaluate_rule_baseline.py --split all`` of ``pipeline_root`` (V2_COARSE_MODEL=fusion).  Only ids, class columns and probability columns are read back (never ``truth_class`` / ``split``)."""
-    bench = pipeline_root / "v2" / "benchmark"
+    """``evaluate_rule_baseline.py --split all`` of ``pipeline_root`` (V2_COARSE_MODEL=fusion).  Only ids, class columns and probability columns are read back (never ``truth_class`` / ``split``).
+
+    The evaluator keeps no ``likelihood_*`` column in its prediction table, so it is run through ``e1_stage5_capture.py`` (same evaluator, unchanged), which saves those columns of the stage-5
+    table it reads; they are joined here by ``benchmark_id`` (a missing, extra or duplicated id is an error)."""
     env = {**os.environ, "V2_COARSE_MODEL": "fusion"}
-    cmd = [sys.executable, "-B", str(bench / "evaluate_rule_baseline.py"), "--truth", str(truth_path), "--catalog-root", str(cat_root), "--manifest", str(manifest_path), "--out", str(out), "--split", "all"]
+    capture = out / CAPTURE_FILE
+    out.mkdir(parents=True, exist_ok=True)
+    cmd = [sys.executable, "-B", str(CAPTURE_TOOL), "--pipeline-root", str(pipeline_root), "--capture", str(capture), "--",
+           "--truth", str(truth_path), "--catalog-root", str(cat_root), "--manifest", str(manifest_path), "--out", str(out), "--split", "all"]
     r = subprocess.run(cmd, env=env, capture_output=True, text=True)
     (log_dir / "evaluate_rule_baseline_fusion.log").write_text(r.stdout + "\n--- stderr ---\n" + r.stderr)
     if r.returncode:
-        raise RuntimeError(f"evaluate_rule_baseline.py exited with {r.returncode}; see {log_dir}")
+        raise RuntimeError(f"evaluate_rule_baseline.py (through e1_stage5_capture.py) exited with {r.returncode}; see {log_dir}")
     cols = {"benchmark_id", *CLASS_COLUMNS, *PROB_COLUMNS}
-    return pd.read_csv(out / "rule_baseline_test_predictions.csv", usecols=lambda c: c in cols, dtype={"benchmark_id": str})
+    pred = pd.read_csv(out / "rule_baseline_test_predictions.csv", usecols=lambda c: c in cols, dtype={"benchmark_id": str})
+    cap = pd.read_csv(capture, dtype={"benchmark_id": str})
+    if cap["benchmark_id"].duplicated().any() or set(cap["benchmark_id"]) != set(pred["benchmark_id"]):
+        raise RuntimeError("the captured stage-5 likelihood table does not hold exactly the evaluated ids")
+    pred = pred.drop(columns=[c for c in pred.columns if c.startswith("likelihood_")])  # one source for these columns: the stage-5 table itself
+    return pred.merge(cap, on="benchmark_id", how="left", validate="one_to_one")
 
 
 def main() -> int:

@@ -124,25 +124,86 @@ def test_nan_confidence_equal_on_both_sides_is_not_a_difference():
 
 
 # --- run_fusion: what is read back ----------------------------------------------------------------------------------------------------------------------------
-def test_run_fusion_reads_back_no_truth_column_and_logs_where_it_is_told(tmp_path, monkeypatch):
-    seen = {}
+def _fake_run_factory(seen, capture_ids=None, pred_extra=None, duplicate_pred_row=False):
+    """A stand-in for the capture tool: writes what the evaluator would (a prediction table WITHOUT likelihood_* columns) and the captured stage-5 likelihood columns."""
 
     def fake_run(cmd, env=None, capture_output=None, text=None):
         seen["cmd"], seen["env"] = cmd, env
         out = Path(cmd[cmd.index("--out") + 1])
         out.mkdir(parents=True, exist_ok=True)
-        _res().assign(truth_class="QSO", split="train", extra_column=1).to_csv(out / "rule_baseline_test_predictions.csv", index=False)
+        res = _res()
+        pred = res.drop(columns=[c for c in res.columns if c.startswith("likelihood_")]).assign(truth_class="QSO", split="train", extra_column=1)
+        for k, v in (pred_extra or {}).items():
+            pred[k] = v
+        if duplicate_pred_row:
+            pred = pd.concat([pred, pred.iloc[[0]]], ignore_index=True)
+        pred.to_csv(out / "rule_baseline_test_predictions.csv", index=False)
+        lik = pd.DataFrame({"benchmark_id": res["benchmark_id"] if capture_ids is None else capture_ids, "likelihood_star": 0.25, "likelihood_galaxy": 0.25})
+        lik["likelihood_qso"] = (res["likelihood_qso"].to_numpy() if capture_ids is None else 0.5)
+        lik.to_csv(Path(cmd[cmd.index("--capture") + 1]), index=False)
         return subprocess.CompletedProcess(cmd, 0, stdout="confusion matrix with truth\n", stderr="")
 
-    monkeypatch.setattr(E.subprocess, "run", fake_run)
+    return fake_run
+
+
+def test_run_fusion_reads_back_no_truth_column_and_logs_where_it_is_told(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(E.subprocess, "run", _fake_run_factory(seen))
     root = tmp_path / "pipe"
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     got = E.run_fusion(root, tmp_path / "t.csv", tmp_path / "c", tmp_path / "m.csv", tmp_path / "o", log_dir)
     assert "truth_class" not in got.columns and "split" not in got.columns and "extra_column" not in got.columns
     assert {"p_qso", "p_qso_training_prior", "likelihood_qso", "primary_class"} <= set(got.columns)
-    assert seen["env"]["V2_COARSE_MODEL"] == "fusion" and seen["cmd"][2] == str(root / "v2" / "benchmark" / "evaluate_rule_baseline.py")  # the script of the checkout that made L
+    assert seen["env"]["V2_COARSE_MODEL"] == "fusion"
+    assert seen["cmd"][2] == str(E.CAPTURE_TOOL)  # the evaluator runs through the capture tool ...
+    assert seen["cmd"][seen["cmd"].index("--pipeline-root") + 1] == str(root)  # ... which runs the script of the checkout that made L
+    assert seen["cmd"][seen["cmd"].index("--") + 1:][:2] == ["--truth", str(tmp_path / "t.csv")] and "--split" in seen["cmd"] and seen["cmd"][-1] == "all"
     assert (log_dir / "evaluate_rule_baseline_fusion.log").exists()
+
+
+def test_the_likelihood_columns_come_from_the_captured_stage5_table_joined_by_id(tmp_path, monkeypatch):
+    monkeypatch.setattr(E.subprocess, "run", _fake_run_factory({}))
+    (tmp_path / "logs").mkdir()
+    got = E.run_fusion(tmp_path / "pipe", tmp_path / "t.csv", tmp_path / "c", tmp_path / "m.csv", tmp_path / "o", tmp_path / "logs").set_index("benchmark_id")
+    ref = _res().set_index("benchmark_id")
+    assert got.loc[ref.index, "likelihood_qso"].tolist() == ref["likelihood_qso"].tolist()  # the id decides the row, not the position (the stub writes both tables in the row order of _res())
+    assert (got["likelihood_star"] == 0.25).all() and (got["likelihood_galaxy"] == 0.25).all()
+    assert len(got) == 3 and got.index.is_unique
+
+
+def test_a_likelihood_column_of_the_prediction_table_never_wins_over_the_captured_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(E.subprocess, "run", _fake_run_factory({}, pred_extra={"likelihood_qso": 99.0}))
+    (tmp_path / "logs").mkdir()
+    got = E.run_fusion(tmp_path / "pipe", tmp_path / "t.csv", tmp_path / "c", tmp_path / "m.csv", tmp_path / "o", tmp_path / "logs")
+    assert "likelihood_qso_x" not in got.columns and "likelihood_qso_y" not in got.columns
+    assert (got["likelihood_qso"] < 1).all()
+
+
+@pytest.mark.parametrize("ids", [["A", "B"], ["A", "B", "E", "Z"], ["A", "A", "B"], ["A", "B", "Z"], ["A", "B", "E", "E"]])
+def test_captured_ids_that_do_not_match_the_evaluated_ids_are_an_error(tmp_path, monkeypatch, ids):
+    monkeypatch.setattr(E.subprocess, "run", _fake_run_factory({}, capture_ids=ids))
+    (tmp_path / "logs").mkdir()
+    with pytest.raises(RuntimeError, match="captured stage-5"):
+        E.run_fusion(tmp_path / "pipe", tmp_path / "t.csv", tmp_path / "c", tmp_path / "m.csv", tmp_path / "o", tmp_path / "logs")
+
+
+def test_a_duplicated_row_in_the_prediction_table_is_not_multiplied_silently_by_the_join(tmp_path, monkeypatch):
+    monkeypatch.setattr(E.subprocess, "run", _fake_run_factory({}, duplicate_pred_row=True))
+    (tmp_path / "logs").mkdir()
+    with pytest.raises(pd.errors.MergeError):
+        E.run_fusion(tmp_path / "pipe", tmp_path / "t.csv", tmp_path / "c", tmp_path / "m.csv", tmp_path / "o", tmp_path / "logs")
+
+
+def test_a_failing_capture_run_is_an_error_and_its_log_is_kept(tmp_path, monkeypatch):
+    def failing(cmd, env=None, capture_output=None, text=None):
+        return subprocess.CompletedProcess(cmd, 3, stdout="out", stderr="the stage-5 table was read 0 times")
+
+    monkeypatch.setattr(E.subprocess, "run", failing)
+    (tmp_path / "logs").mkdir()
+    with pytest.raises(RuntimeError, match="exited with 3"):
+        E.run_fusion(tmp_path / "pipe", tmp_path / "t.csv", tmp_path / "c", tmp_path / "m.csv", tmp_path / "o", tmp_path / "logs")
+    assert "read 0 times" in (tmp_path / "logs" / "evaluate_rule_baseline_fusion.log").read_text()
 
 
 # --- the command ----------------------------------------------------------------------------------------------------------------------------------------------
