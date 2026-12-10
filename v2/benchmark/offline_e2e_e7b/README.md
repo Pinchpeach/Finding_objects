@@ -3,7 +3,7 @@
 `run_all.sh OUTDIR`는 드라이버 `v2/benchmark/e7b_collect.py`를 **실제 실행기·실제 `pipeline.py`·실제 `throttle`·실제 신원 검사기·실제 라벨표 도구**로 끝까지 돌린다. 호출마다 네트워크 없는 네임스페이스(`unshare -rn`)라서 외부로 나가는 요청은 0건이다.
 요청 수는 실제 `throttle`이 `Session.send`에서 센 값이다(연결이 실패해도 센다). 이 점검은 **0파를 대신하지 않는다**: 네트워크로 수집이 끝까지 성공하는 경로는 여기서 돌 수 없고(상한에 닿는 경로까지만 실제), 0파가 그 첫 실측이다.
 
-실행: 깨끗한 트리에서 `bash v2/benchmark/e7b_offline_e2e/run_all.sh /tmp/e7b_e2e` (신원 검사가 C*의 조상 여부와 작업 트리의 깨끗함을 본다; OUTDIR은 새 폴더여야 한다; Linux, `unshare -rn` 필요; 약 7분, 대부분 `A_real`).
+실행: 깨끗한 트리에서 `bash v2/benchmark/offline_e2e_e7b/run_all.sh /tmp/e7b_e2e` (신원 검사가 C*의 조상 여부와 작업 트리의 깨끗함을 본다; OUTDIR은 새 폴더여야 한다; Linux, `unshare -rn` 필요; 약 7분, 대부분 `A_real`).
 
 | 경로 | shim | 기대하는 끝 |
 |---|---|---|

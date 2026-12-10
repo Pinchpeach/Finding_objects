@@ -115,7 +115,7 @@ ES가 `f23f6b08`을 코드에서 읽고 **차단 결함 2개**를 냈다. (1) `p
 * 버린 대안 (a) `field.json`을 작업 가지로 복사: 원자료는 validation-data에만 둔다는 규칙(CLAUDE.md)과 충돌한다. (b) validation-data에서 디스패치: C*와 도구가 그 가지의 이력에 없다. (c) `data/`를 `code/` 안에 중첩: 첫 체크아웃의 `clean`이 `data/`를 지울 수 있고, 신원 검사의 `git status`가 `data/`에 쓴 것을 볼 수 있다(나란히 두면 서로 안 건드린다).
 * 영향: 수집 로직은 그대로이고 경로만 바뀐다. 이 구조 때문에 저장소 전체 의존성 가드가 한 번 걸렸다(§5 오류 9).
 
-**끝까지 점검(오프라인, ✔측정).** `c755d77`의 깨끗한 트리에서 드라이버를 실제 실행기·실제 `pipeline.py`로 끝까지 돌렸다(호출마다 `unshare -rn`, 외부로 나간 요청 0건; 스크립트와 shim은 `v2/benchmark/e7b_offline_e2e/`; 0파 요청 조건(평가 세션이 전한 것)이 `e7b_rless_stage4/`를 고정 대상으로 정해서, 그 폴더에 파일을 더하면 가지 머리가 고정 커밋과 달라지므로 고정 경로 밖에 뒀다). 요청 수는 실제 `throttle`이 센 값이다.
+**끝까지 점검(오프라인, ✔측정).** `c755d77`의 깨끗한 트리에서 드라이버를 실제 실행기·실제 `pipeline.py`로 끝까지 돌렸다(호출마다 `unshare -rn`, 외부로 나간 요청 0건; 스크립트와 shim은 `v2/benchmark/offline_e2e_e7b/`; 0파 요청 조건(평가 세션이 전한 것)이 `e7b_rless_stage4/`를 고정 대상으로 정해서, 그 폴더에 파일을 더하면 가지 머리가 고정 커밋과 달라지므로 고정 경로 밖에 뒀다. 폴더 이름도 `e7b_`로 시작하지 않게 했다: 같은 조건의 `v2/benchmark/e7b_*.py`는 글롭 표시가 없어서 git이 하위 폴더의 `.py`까지 잡는다 — 처음 `e7b_offline_e2e/`로 두었다가 가지 머리 차이가 4줄로 나와 옮겼다). 요청 수는 실제 `throttle`이 센 값이다.
 
 | 경로 | 상한 | 종료 | 요약 줄 | 센 요청 | 판정 |
 |---|---|---|---|---|---|
@@ -187,5 +187,5 @@ ES가 `f23f6b08`을 코드에서 읽고 **차단 결함 2개**를 냈다. (1) `p
 ## 8. 재현
 * 채점 명령 전문은 결과 README와 `results_2026-12-10_m2_scored/command.sh`. 모든 입력의 SHA-256은 그 폴더의 `run_info.json` `inputs`.
 * 행 순서 점검: `python v2/benchmark/lowlat_qso/m2_order_check.py --command v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored/command.sh --reference v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored --out OUT`(약 90 초; 종료 코드 0이면 세 순서 모두 바이트 동일이고 필수 대조군 둘이 걸렸다는 뜻).
-* 오프라인 끝까지 점검(E7b, §3.12): `bash v2/benchmark/e7b_offline_e2e/run_all.sh /tmp/e7b_e2e`(깨끗한 트리, Linux `unshare -rn`, 약 7분).
+* 오프라인 끝까지 점검(E7b, §3.12): `bash v2/benchmark/offline_e2e_e7b/run_all.sh /tmp/e7b_e2e`(깨끗한 트리, Linux `unshare -rn`, 약 7분).
 * 전체 시험: `cd v2 && python -m pytest -q Preprocess/tests Classifier/tests app/tests`.
