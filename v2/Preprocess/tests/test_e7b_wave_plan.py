@@ -7,7 +7,9 @@ entry exist; the table of pairs equals the lock's table; the real ``wave0.md`` a
 
 from __future__ import annotations
 
+import argparse
 import ast
+import inspect
 import json
 import re
 import subprocess
@@ -531,3 +533,19 @@ def test_the_real_wave_0_file_states_the_worst_case_and_the_budget():
     text = (REAL_CAPS / "wave0.md").read_text()
     assert "263" in text and "1,400" in text and "158" in text and "105" in text
     assert "자동으로" in text  # says that no wave starts another
+
+
+def test_the_default_data_root_is_the_top_of_the_code_checkout_in_the_function_and_on_the_command_line(monkeypatch):
+    # the workflow always passes --data-root; these defaults are what a caller without it gets: the paths are then relative to the repo top, as before the two-checkout change
+    assert inspect.signature(W.plan_wave).parameters["data_root"].default == W.REPO
+    assert inspect.signature(W._rel).parameters["root"].default == W.REPO
+    seen = {}
+
+    def capture(self, args=None, namespace=None):
+        seen["data_root"] = self.get_default("data_root")
+        raise SystemExit(0)
+
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", capture)
+    with pytest.raises(SystemExit):
+        W.main(["--wave", "0"])
+    assert seen["data_root"] == W.REPO

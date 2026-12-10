@@ -108,7 +108,26 @@ def test_the_job_time_outs_are_longer_than_the_calls_they_hold():
     assert JOBS["collect_a"]["timeout-minutes"] <= 360  # what a hosted runner allows
     for job in COLLECT:
         d = steps(job)[step_index(job, "e7b_collect.py")]["run"]
-        assert "--call-timeout-minutes 100" in d and "--compact-timeout-minutes 20" in d
+        call = int(re.search(r"--call-timeout-minutes (\d+)", d).group(1))
+        compact = int(re.search(r"--compact-timeout-minutes (\d+)", d).group(1))
+        assert (call, compact) == (100, 20)  # the driver's own limits; the job limit above is computed from these very numbers
+        n_calls = 3 if job == "collect_a" else 1  # A: truth, collection, blind re-run; B: the one collection call
+        assert JOBS[job]["timeout-minutes"] >= n_calls * call + compact + 30
+
+
+@pytest.mark.parametrize("job", COLLECT)
+def test_the_commit_and_the_upload_run_after_a_failed_driver_and_after_a_cancelled_job(job):
+    # `always()`: without it a cancelled or timed-out job would lose the incomplete.json that holds the count of the requests already sent
+    pushes = [s for s in steps(job) if "push_with_retry.sh" in str(s.get("run", "")) or str(s.get("uses", "")).startswith("actions/upload-artifact")]
+    assert len(pushes) == 2
+    for s in pushes:
+        assert s["if"] == "${{ always() && steps.driver.outcome != 'skipped' }}"
+
+
+def test_method_a_runs_one_job_at_a_time_method_b_at_most_three_and_no_field_stops_the_others():
+    # the values of the reviewed workflow (f23f6b08): a change of the concurrency against the services' limits has to be a conscious one
+    assert JOBS["collect_a"]["strategy"]["max-parallel"] == 1 and JOBS["collect_b"]["strategy"]["max-parallel"] == 3
+    assert all(JOBS[j]["strategy"]["fail-fast"] is False for j in COLLECT)
 
 
 # --- 4. packages and history ----------------------------------------------------------------------------------------------
@@ -145,7 +164,7 @@ def test_the_wave_goes_through_the_planner_and_the_collection_takes_only_what_th
 @pytest.mark.parametrize("job", ("plan", *COLLECT))
 def test_every_job_refuses_to_run_on_main(job):
     first = steps(job)[0]
-    assert first["name"] == "Not on main" and '"${{ github.ref_name }}" = "main"' in first["run"] and "exit 1" in first["run"]
+    assert first["name"] == "Not on main" and '"${{ github.ref_name }}" = "main"' in first["run"] and "exit 1" in first["run"] and "::error::" in first["run"]
 
 
 def test_no_pipeline_output_is_uploaded_or_printed():

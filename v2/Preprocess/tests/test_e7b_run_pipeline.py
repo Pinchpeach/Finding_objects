@@ -59,6 +59,8 @@ def main():
 
 def exit_now(code=0):
     sys.stdout.flush(); sys.stderr.flush()
+    if json.loads(os.environ["TINY_BEH"]).get("exit_returns"):
+        return  # a pipeline whose exit_now does not end the process: the runner's own return code is the exit code then
     os._exit(code)
 
 if __name__ == "__main__":  # must NOT run under the runner (it would run main twice)
@@ -67,7 +69,7 @@ if __name__ == "__main__":  # must NOT run under the runner (it would run main t
 '''
 
 
-def run_tiny(tmp_path, beh, cap="50", extra_args=("--x", "1"), controller_env=None):
+def run_tiny(tmp_path, beh, cap="50", extra_args=("--x", "1"), controller_env=None, relative=False):
     pipe = tmp_path / "tiny_pipeline.py"
     pipe.write_text(TINY)
     mark, capfile = tmp_path / "mark.jsonl", tmp_path / "caps.jsonl"
@@ -75,7 +77,7 @@ def run_tiny(tmp_path, beh, cap="50", extra_args=("--x", "1"), controller_env=No
     env.update(TINY_BEH=json.dumps(beh), TINY_MARK=str(mark), TINY_V2=str(V2))
     if cap is not None:
         env.update(V2_HTTP_CAP=cap, V2_HTTP_CAP_FILE=str(capfile))
-    p = subprocess.run([sys.executable, "-u", str(RUNNER), str(pipe), *extra_args], env=env, capture_output=True, text=True, cwd=str(tmp_path))
+    p = subprocess.run([sys.executable, "-u", str(RUNNER), pipe.name if relative else str(pipe), *extra_args], env=env, capture_output=True, text=True, cwd=str(tmp_path))
     marks = [json.loads(x) for x in mark.read_text().splitlines()] if mark.exists() else []
     lines, bad = E.read_summary_lines(capfile)
     return SimpleNamespace(proc=p, marks=marks, lines=lines, bad=bad, capfile=capfile, pipe=pipe)
@@ -149,6 +151,26 @@ def test_a_malformed_cap_stops_before_the_pipeline_runs(tmp_path):
 def test_the_runner_without_arguments_says_how_to_use_it():
     p = subprocess.run([sys.executable, str(RUNNER)], capture_output=True, text=True)
     assert p.returncode == 2 and "PIPELINE.py" in p.stderr
+
+
+@pytest.mark.parametrize("flag", ["-h", "--help"])
+def test_the_help_flag_prints_the_usage_and_runs_no_pipeline(tmp_path, flag):
+    pipe = tmp_path / flag  # a file with the name of the flag: if the runner took the flag for a pipeline it would run this one
+    pipe.write_text("open('ran.txt', 'w').write('x')\n")
+    p = subprocess.run([sys.executable, str(RUNNER), flag], capture_output=True, text=True, cwd=str(tmp_path))
+    assert p.returncode == 2 and "usage: e7b_run_pipeline.py PIPELINE.py" in p.stderr and not (tmp_path / "ran.txt").exists()
+
+
+def test_a_relative_pipeline_path_reaches_the_pipeline_as_an_absolute_one(tmp_path):
+    r = run_tiny(tmp_path, {"sent": 1}, relative=True)  # python e7b_run_pipeline.py tiny_pipeline.py, run from the pipeline's folder
+    assert r.proc.returncode == 0, r.proc.stderr
+    m = r.marks[0]
+    assert m["argv"][0] == str(r.pipe.resolve()) and m["path0"] == str(r.pipe.resolve().parent) and m["file"] == str(r.pipe.resolve())
+
+
+def test_a_pipeline_whose_exit_now_returns_leaves_the_runner_with_exit_code_0(tmp_path):
+    r = run_tiny(tmp_path, {"exit_returns": True})
+    assert r.proc.returncode == 0, r.proc.stderr
 
 
 # ----------------------------------------------------------------------------------------------------------------------
