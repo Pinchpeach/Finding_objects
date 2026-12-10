@@ -1,0 +1,40 @@
+{
+ "ancestor": true,
+ "cstar": "d6de991dd12038608a70f648a085b163a998b7c3",
+ "diff": [],
+ "effective": {
+  "AMBIG_FIX": [
+   "nearest",
+   "same"
+  ],
+  "ANNOT_ASSOC": [],
+  "C1B": true,
+  "GAIA_RELEASE": "DR3",
+  "HTTP_CAP": 36,
+  "LOWLAT_QSO": [
+   "lit_keep",
+   "surveys2"
+  ],
+  "LOWLAT_QSO_ABSB": 20.0,
+  "LS_BANDS": [],
+  "POSERR_NATIVE": [],
+  "POSERR_UNITS": "fixed",
+  "SPEC_Z": [
+   "ned",
+   "warnings"
+  ]
+ },
+ "head": "204bddee0c8ab6b5971697a93c9e7bef8b5eaa87",
+ "identical": true,
+ "pip_freeze_sha256": "fb7c105b519490259d40209e1c730bd112b4f3f7f75e53e65d33a5e3f83cd793",
+ "problems": [],
+ "python": "3.11.18",
+ "status": [],
+ "v2_env": {
+  "V2_CACHE": "0",
+  "V2_HTTP_CAP": "36",
+  "V2_HTTP_CAP_FILE": "/home/runner/work/_temp/e7b_diag/caps/11_first_tgss_cfa_r12.jsonl",
+  "V2_HTTP_LOG": "1",
+  "XDG_CACHE_HOME": "/home/runner/work/_temp/e7b_diag/xdg/11_first_tgss_cfa_r12"
+ }
+}

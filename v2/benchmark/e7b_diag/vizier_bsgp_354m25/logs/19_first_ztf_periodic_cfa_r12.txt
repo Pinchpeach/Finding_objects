@@ -1,0 +1,34 @@
+[http] ztf_periodic vizier.cfa.harvard.edu 200 plain tableless error: The database is not currently reachable.; no connection; Rep 1.35s
+[http] ztf_periodic vizier.cfa.harvard.edu 200 plain empty 1 0.20s
+Traceback (most recent call last):
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/controller.py", line 267, in _collect_one
+    df = module.fetch(ra, dec, radius_arcmin)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/ztf_periodic.py", line 27, in fetch
+    df = vizier_cone(VIZIER_CATALOG, ra, dec, radius_arcmin, COLUMNS)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 42, in vizier_cone
+    tables = vizier_query(catalog, ra, dec, radius_arcmin, columns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 32, in vizier_query
+    return Vizier(columns=list(columns), row_limit=-1).query_region(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/class_or_instance.py", line 25, in f
+    return self.fn(obj, *args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/process_asyncs.py", line 35, in newmethod
+    result = self._parse_result(response, verbose=verbose)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 792, in _parse_result
+    return self._parse_vizier_votable(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 866, in _parse_vizier_votable
+    self._raise_error_on_server_error(vo_tree)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 834, in _raise_error_on_server_error
+    self._last_query.remove_cache_file(self.cache_location)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/query.py", line 158, in remove_cache_file
+    request_file.unlink()
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1147, in unlink
+    os.unlink(self)
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/e7b_diag/xdg/19_first_ztf_periodic_cfa_r12/astropy/astroquery/Vizier/dc3fb4cc2a7718b6569828923d94a66cd92c9538c729c788c8553d76.pickle'
+[ztf_periodic] error: 0 rows (9.821 s, cache off)

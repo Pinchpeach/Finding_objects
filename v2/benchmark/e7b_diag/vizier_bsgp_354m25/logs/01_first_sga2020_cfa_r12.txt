@@ -1,0 +1,37 @@
+[http] sga2020 vizier.cfa.harvard.edu 200 plain tableless error: The database is not currently reachable.; no connection; Rep 0.48s
+[http] sga2020 vizier.cfa.harvard.edu 200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P 0.45s
+Traceback (most recent call last):
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/controller.py", line 267, in _collect_one
+    df = module.fetch(ra, dec, radius_arcmin)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/sga2020.py", line 23, in fetch
+    df = vizier_cone(VIZIER_CATALOG, ra, dec, float(radius_arcmin) + MAX_EXTRA_ARCMIN)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 42, in vizier_cone
+    tables = vizier_query(catalog, ra, dec, radius_arcmin, columns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 32, in vizier_query
+    return Vizier(columns=list(columns), row_limit=-1).query_region(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/class_or_instance.py", line 25, in f
+    return self.fn(obj, *args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/process_asyncs.py", line 28, in newmethod
+    response = getattr(self, async_method_name)(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 575, in query_region_async
+    response = self._request(
+               ^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/query.py", line 396, in _request
+    response = query.request(self._session, stream=stream,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/query.py", line 88, in request
+    return session.request(self.method, self.url, params=self.params,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/throttle.py", line 284, in request
+    return send(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/throttle.py", line 851, in request
+    raise RuntimeError(f"VizieR: no mirror gave {catalog or 'the table'}: {why[:160]}")
+RuntimeError: VizieR: no mirror gave J/ApJS/269/3: no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg_conn,     Status: STDB_ERR; Couldn't conn
+[sga2020] error: 0 rows (7.921 s, cache off)

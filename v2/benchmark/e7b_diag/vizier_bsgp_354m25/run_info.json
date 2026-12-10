@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "commit": "204bddee0c8ab6b5971697a93c9e7bef8b5eaa87",
+  "branch": "claude/code-review-7ox8zn",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE": "0",
+    "V2_HTTP_CAP": "50",
+    "V2_HTTP_LOG": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 50,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-10T21:18:49Z",
+  "finished_utc": "2026-12-10T21:23:57Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "data/v2/benchmark/independent_fields_b/bsgp_354m25/field.json",
+      "kind": "file",
+      "sha256": "3668a1f98df829832bf386f2d3810546b675491f371d2286be9dce7e3393987b",
+      "size": 570
+    },
+    {
+      "path": "code/v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/expected_effective/collect_B.json",
+      "kind": "file",
+      "sha256": "b283c55ecc1d0664a1ad2bdcc5aa470eaf6ed9397511e46d3433c5c3a824d894",
+      "size": 338
+    }
+  ],
+  "argv": [
+    "code/v2/benchmark/e7b_vizier_diag.py",
+    "--run",
+    "--field-json",
+    "data/v2/benchmark/independent_fields_b/bsgp_354m25/field.json",
+    "--cstar",
+    "d6de991dd12038608a70f648a085b163a998b7c3",
+    "--expected",
+    "code/v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/expected_effective/collect_B.json",
+    "--scratch",
+    "/home/runner/work/_temp/e7b_diag",
+    "--out",
+    "data/v2/benchmark/e7b_diag/vizier_bsgp_354m25"
+  ],
+  "python": "3.11.18",
+  "note": "e7b_vizier_diag: VizieR diagnostic (ADDENDUM 2), cap 50",
+  "input_runs": [],
+  "extra": {
+    "sent_total": 37,
+    "status": "complete"
+  }
+}

@@ -1,0 +1,26 @@
+[http] xmm vizier.cds.unistra.fr 404 plain 0.45s
+Traceback (most recent call last):
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/controller.py", line 267, in _collect_one
+    df = module.fetch(ra, dec, radius_arcmin)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/xmm.py", line 21, in fetch
+    return id_cone(CATALOG, VIZIER_CATALOG, ID_COLUMNS, RA_COLUMNS, DEC_COLUMNS, ra, dec, radius_arcmin)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 59, in id_cone
+    df = vizier_cone(vizier_catalog, ra, dec, radius_arcmin)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 42, in vizier_cone
+    tables = vizier_query(catalog, ra, dec, radius_arcmin, columns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 32, in vizier_query
+    return Vizier(columns=list(columns), row_limit=-1).query_region(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/class_or_instance.py", line 25, in f
+    return self.fn(obj, *args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/process_asyncs.py", line 34, in newmethod
+    response.raise_for_status()
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable
+[xmm] error: 0 rows (3.515 s, cache off)

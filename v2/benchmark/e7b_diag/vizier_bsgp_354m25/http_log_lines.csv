@@ -1,0 +1,38 @@
+cell,n,host,outcome
+01_first_sga2020_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+01_first_sga2020_cfa_r12,2,vizier.cfa.harvard.edu,"200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P"
+02_first_sga2020_cds_r12,1,vizier.cds.unistra.fr,404 plain
+03_first_galex_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+03_first_galex_cfa_r12,2,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+04_first_galex_cds_r12,1,vizier.cds.unistra.fr,404 plain
+05_first_twomass_cfa_r12,1,vizier.cfa.harvard.edu,504 plain
+06_first_twomass_cds_r12,1,vizier.cds.unistra.fr,404 plain
+07_first_allwise_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+07_first_allwise_cfa_r12,2,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+08_first_allwise_cds_r12,1,vizier.cds.unistra.fr,404 plain
+09_first_nvss_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+09_first_nvss_cfa_r12,2,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+10_first_nvss_cds_r12,1,vizier.cds.unistra.fr,404 plain
+11_first_tgss_cfa_r12,1,vizier.cfa.harvard.edu,200 plain empty 1
+12_first_tgss_cds_r12,1,vizier.cds.unistra.fr,404 plain
+13_first_vlass_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+13_first_vlass_cfa_r12,2,vizier.cfa.harvard.edu,200 plain empty 1
+14_first_vlass_cds_r12,1,vizier.cds.unistra.fr,404 plain
+15_first_xmm_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+15_first_xmm_cfa_r12,2,vizier.cfa.harvard.edu,"200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P"
+16_first_xmm_cds_r12,1,vizier.cds.unistra.fr,404 plain
+17_first_chandra_cfa_r12,1,vizier.cfa.harvard.edu,"200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P"
+17_first_chandra_cfa_r12,2,vizier.cfa.harvard.edu,200 plain empty 1
+18_first_chandra_cds_r12,1,vizier.cds.unistra.fr,404 plain
+19_first_ztf_periodic_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+19_first_ztf_periodic_cfa_r12,2,vizier.cfa.harvard.edu,200 plain empty 1
+20_first_ztf_periodic_cds_r12,1,vizier.cds.unistra.fr,404 plain
+21_first_galaxy_zoo_desi_cfa_r12,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+21_first_galaxy_zoo_desi_cfa_r12,2,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+22_first_galaxy_zoo_desi_cds_r12,1,vizier.cds.unistra.fr,404 plain
+23_followup_i_twomass_cfa_r0.2,1,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+23_followup_i_twomass_cfa_r0.2,2,vizier.cfa.harvard.edu,200 plain tableless error: The database is not currently reachable.; no connection; Rep
+24_followup_ii_vlass_iucaa_r12,1,vizier.iucaa.in,ConnectTimeout
+25_followup_ii_vlass_nao_r12,1,vizier.nao.ac.jp,ConnectTimeout
+26_followup_ii_chandra_iucaa_r12,1,vizier.iucaa.in,ConnectTimeout
+27_followup_ii_chandra_nao_r12,1,vizier.nao.ac.jp,ConnectTimeout

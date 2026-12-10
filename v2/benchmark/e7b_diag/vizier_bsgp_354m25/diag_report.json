@@ -1,0 +1,3056 @@
+{
+ "tool": "e7b_vizier_diag",
+ "tool_blob": "29853fadf07950fd32ac66153722168f3f5300ba",
+ "cstar": "d6de991dd12038608a70f648a085b163a998b7c3",
+ "hard_cap": 50,
+ "cap_total": 50,
+ "addendum": "ADDENDUM2_E7B_RLESS_STAGE4_2026-12-10.md",
+ "order": [
+  "sga2020",
+  "galex",
+  "twomass",
+  "allwise",
+  "nvss",
+  "tgss",
+  "vlass",
+  "xmm",
+  "chandra",
+  "ztf_periodic",
+  "galaxy_zoo_desi"
+ ],
+ "controls": [
+  "sga2020",
+  "galex"
+ ],
+ "started_utc": "2026-12-10T21:18:49Z",
+ "status": "complete",
+ "reasons": [],
+ "calls": [
+  {
+   "name": "01_first_sga2020_cfa_r12",
+   "cap": 50,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2651,
+   "seconds": 9.0,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 50,
+     "pid": 2651,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "02_first_sga2020_cds_r12",
+   "cap": 48,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2677,
+   "seconds": 5.1,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 48,
+     "pid": 2677,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "03_first_galex_cfa_r12",
+   "cap": 47,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2702,
+   "seconds": 10.1,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 47,
+     "pid": 2702,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "04_first_galex_cds_r12",
+   "cap": 45,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2727,
+   "seconds": 4.7,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 45,
+     "pid": 2727,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "05_first_twomass_cfa_r12",
+   "cap": 44,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2754,
+   "seconds": 65.0,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 1
+     },
+     "cap": 44,
+     "pid": 2754,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 1
+   }
+  },
+  {
+   "name": "06_first_twomass_cds_r12",
+   "cap": 43,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2795,
+   "seconds": 6.0,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 43,
+     "pid": 2795,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "07_first_allwise_cfa_r12",
+   "cap": 42,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2820,
+   "seconds": 9.7,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 42,
+     "pid": 2820,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "08_first_allwise_cds_r12",
+   "cap": 40,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2845,
+   "seconds": 5.9,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 40,
+     "pid": 2845,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "09_first_nvss_cfa_r12",
+   "cap": 39,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2872,
+   "seconds": 9.3,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 39,
+     "pid": 2872,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "10_first_nvss_cds_r12",
+   "cap": 37,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2896,
+   "seconds": 5.7,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 37,
+     "pid": 2896,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "11_first_tgss_cfa_r12",
+   "cap": 36,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2921,
+   "seconds": 6.2,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 1
+     },
+     "cap": 36,
+     "pid": 2921,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 1
+   }
+  },
+  {
+   "name": "12_first_tgss_cds_r12",
+   "cap": 35,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2949,
+   "seconds": 4.4,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 35,
+     "pid": 2949,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "13_first_vlass_cfa_r12",
+   "cap": 34,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2980,
+   "seconds": 11.0,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 34,
+     "pid": 2980,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "14_first_vlass_cds_r12",
+   "cap": 32,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3029,
+   "seconds": 5.3,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 32,
+     "pid": 3029,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "15_first_xmm_cfa_r12",
+   "cap": 31,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3054,
+   "seconds": 9.9,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 31,
+     "pid": 3054,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "16_first_xmm_cds_r12",
+   "cap": 29,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3078,
+   "seconds": 4.3,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 29,
+     "pid": 3078,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "17_first_chandra_cfa_r12",
+   "cap": 28,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3104,
+   "seconds": 9.9,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 28,
+     "pid": 3104,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "18_first_chandra_cds_r12",
+   "cap": 26,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3130,
+   "seconds": 5.6,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 26,
+     "pid": 3130,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "19_first_ztf_periodic_cfa_r12",
+   "cap": 25,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3154,
+   "seconds": 10.7,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 25,
+     "pid": 3154,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "20_first_ztf_periodic_cds_r12",
+   "cap": 23,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3181,
+   "seconds": 5.2,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 23,
+     "pid": 3181,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "21_first_galaxy_zoo_desi_cfa_r12",
+   "cap": 22,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3207,
+   "seconds": 10.1,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 22,
+     "pid": 3207,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "22_first_galaxy_zoo_desi_cds_r12",
+   "cap": 20,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3232,
+   "seconds": 4.8,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cds.unistra.fr": 1
+     },
+     "cap": 20,
+     "pid": 3232,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   }
+  },
+  {
+   "name": "23_followup_i_twomass_cfa_r0.2",
+   "cap": 19,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3257,
+   "seconds": 9.1,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.cfa.harvard.edu": 2
+     },
+     "cap": 19,
+     "pid": 3257,
+     "sent": 2,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 2,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   }
+  },
+  {
+   "name": "24_followup_ii_vlass_iucaa_r12",
+   "cap": 17,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3284,
+   "seconds": 15.8,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.iucaa.in": 1
+     },
+     "cap": 17,
+     "pid": 3284,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.iucaa.in": 1
+   }
+  },
+  {
+   "name": "25_followup_ii_vlass_nao_r12",
+   "cap": 16,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3310,
+   "seconds": 16.8,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.nao.ac.jp": 1
+     },
+     "cap": 16,
+     "pid": 3310,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.nao.ac.jp": 1
+   }
+  },
+  {
+   "name": "26_followup_ii_chandra_iucaa_r12",
+   "cap": 15,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3338,
+   "seconds": 14.4,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.iucaa.in": 1
+     },
+     "cap": 15,
+     "pid": 3338,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.iucaa.in": 1
+   }
+  },
+  {
+   "name": "27_followup_ii_chandra_nao_r12",
+   "cap": 14,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 3363,
+   "seconds": 15.6,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "vizier.nao.ac.jp": 1
+     },
+     "cap": 14,
+     "pid": 3363,
+     "sent": 1,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 1,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "vizier.nao.ac.jp": 1
+   }
+  }
+ ],
+ "cells": [
+  {
+   "id": "01_first_sga2020_cfa_r12",
+   "seq": 1,
+   "kind": "first",
+   "collector": "sga2020",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 50,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.475,
+   "bytes_total": 4151,
+   "bytes_max": 2337,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 9.0,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.475,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 2337,
+     "seconds": 0.452,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 7.921,
+   "cache": "off",
+   "error": "RuntimeError(\"VizieR: no mirror gave J/ApJS/269/3: no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg_conn,     Status: STDB_ERR; Couldn't conn\")",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "02_first_sga2020_cds_r12",
+   "seq": 2,
+   "kind": "first",
+   "collector": "sga2020",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 48,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.798,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 5.1,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.798,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 4.379,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "03_first_galex_cfa_r12",
+   "seq": 3,
+   "kind": "first",
+   "collector": "galex",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 47,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.4,
+   "bytes_total": 3628,
+   "bytes_max": 1814,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 10.1,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.349,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.4,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 9.32,
+   "cache": "off",
+   "error": "RuntimeError('VizieR: no mirror gave II/335/galex_ais: The database is not currently reachable.; no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "04_first_galex_cds_r12",
+   "seq": 4,
+   "kind": "first",
+   "collector": "galex",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 45,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.695,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 4.7,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.695,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 3.901,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "05_first_twomass_cfa_r12",
+   "seq": 5,
+   "kind": "first",
+   "collector": "twomass",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 1
+   },
+   "cap": 44,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    504
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 60.105,
+   "bytes_total": 167,
+   "bytes_max": 167,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 65.0,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 504,
+     "exception": null,
+     "bytes": 167,
+     "seconds": 60.105,
+     "body_head": "<html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n<hr><center>nginx/1.29.0</center>\r\n</body>\r\n</html>\r\n"
+    }
+   ],
+   "outcomes": [
+    "504 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 64.172,
+   "cache": "off",
+   "error": "HTTPError('504 Server Error: Gateway Time-out for url: https://vizier.cfa.harvard.edu/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "06_first_twomass_cds_r12",
+   "seq": 6,
+   "kind": "first",
+   "collector": "twomass",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 43,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.343,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 6.0,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.343,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 5.161,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "07_first_allwise_cfa_r12",
+   "seq": 7,
+   "kind": "first",
+   "collector": "allwise",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 42,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.333,
+   "bytes_total": 3628,
+   "bytes_max": 1814,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 9.7,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.333,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.194,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 8.83,
+   "cache": "off",
+   "error": "RuntimeError('VizieR: no mirror gave II/328/allwise: The database is not currently reachable.; no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "08_first_allwise_cds_r12",
+   "seq": 8,
+   "kind": "first",
+   "collector": "allwise",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 40,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.554,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 5.9,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.554,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 5.021,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "09_first_nvss_cfa_r12",
+   "seq": 9,
+   "kind": "first",
+   "collector": "nvss",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 39,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.245,
+   "bytes_total": 3628,
+   "bytes_max": 1814,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 9.3,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.245,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.187,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 8.459,
+   "cache": "off",
+   "error": "RuntimeError('VizieR: no mirror gave VIII/65/nvss: The database is not currently reachable.; no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "10_first_nvss_cds_r12",
+   "seq": 10,
+   "kind": "first",
+   "collector": "nvss",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 37,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.45,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 5.7,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.45,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 4.838,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "11_first_tgss_cfa_r12",
+   "seq": 11,
+   "kind": "first",
+   "collector": "tgss",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror answered with a table but the collector failed afterwards (parsing)",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 1
+   },
+   "cap": 36,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.956,
+   "bytes_total": 8485,
+   "bytes_max": 8485,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 6.2,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 8485,
+     "seconds": 0.956
+    }
+   ],
+   "outcomes": [
+    "200 plain empty 1"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 5.254,
+   "cache": "off",
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "12_first_tgss_cds_r12",
+   "seq": 12,
+   "kind": "first",
+   "collector": "tgss",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 35,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.464,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 4.4,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.464,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 3.572,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "13_first_vlass_cfa_r12",
+   "seq": 13,
+   "kind": "first",
+   "collector": "vlass",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "success",
+   "class_ko": "\uc131\uacf5",
+   "why": "a table came",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 34,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.544,
+   "bytes_total": 31683,
+   "bytes_max": 29869,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 11.0,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.194,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 29869,
+     "seconds": 0.544
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain empty 1"
+   ],
+   "status": "ok",
+   "rows": 3,
+   "elapsed_seconds": 10.042,
+   "cache": "off",
+   "error": "",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "14_first_vlass_cds_r12",
+   "seq": 14,
+   "kind": "first",
+   "collector": "vlass",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 32,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.448,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 5.3,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.448,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 4.586,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "15_first_xmm_cfa_r12",
+   "seq": 15,
+   "kind": "first",
+   "collector": "xmm",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 31,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.472,
+   "bytes_total": 5109,
+   "bytes_max": 3295,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 9.9,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.28,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 3295,
+     "seconds": 0.472,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 9.115,
+   "cache": "off",
+   "error": "RuntimeError(\"VizieR: no mirror gave IX/69: no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg_conn,     Status: STDB_ERR; Couldn't conn\")",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "16_first_xmm_cds_r12",
+   "seq": 16,
+   "kind": "first",
+   "collector": "xmm",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 29,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.45,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 4.3,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.45,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 3.515,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "17_first_chandra_cfa_r12",
+   "seq": 17,
+   "kind": "first",
+   "collector": "chandra",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "success",
+   "class_ko": "\uc131\uacf5",
+   "why": "a table came with no rows",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 28,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.421,
+   "bytes_total": 134831,
+   "bytes_max": 130618,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 9.9,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 4213,
+     "seconds": 0.396,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 130618,
+     "seconds": 0.421
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: no connection; Report from: stdb_pg,     Status: STDB_ERR; P",
+    "200 plain empty 1"
+   ],
+   "status": "empty",
+   "rows": 0,
+   "elapsed_seconds": 9.099,
+   "cache": "off",
+   "error": "",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "18_first_chandra_cds_r12",
+   "seq": 18,
+   "kind": "first",
+   "collector": "chandra",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 26,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.503,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 5.6,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.503,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 4.73,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "19_first_ztf_periodic_cfa_r12",
+   "seq": 19,
+   "kind": "first",
+   "collector": "ztf_periodic",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror answered with a table but the collector failed afterwards (parsing)",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 25,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 1.344,
+   "bytes_total": 9046,
+   "bytes_max": 7232,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 10.7,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 1.344,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 7232,
+     "seconds": 0.194
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain empty 1"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 9.821,
+   "cache": "off",
+   "error": "FileNotFoundError(2, 'No such file or directory')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "20_first_ztf_periodic_cds_r12",
+   "seq": 20,
+   "kind": "first",
+   "collector": "ztf_periodic",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 23,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.602,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 5.2,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.602,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 4.266,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "21_first_galaxy_zoo_desi_cfa_r12",
+   "seq": 21,
+   "kind": "first",
+   "collector": "galaxy_zoo_desi",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 22,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.297,
+   "bytes_total": 3628,
+   "bytes_max": 1814,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 10.1,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.297,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.272,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 9.356,
+   "cache": "off",
+   "error": "RuntimeError('VizieR: no mirror gave J/MNRAS/526/4768/catalog: The database is not currently reachable.; no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "22_first_galaxy_zoo_desi_cds_r12",
+   "seq": 22,
+   "kind": "first",
+   "collector": "galaxy_zoo_desi",
+   "mirror": "cds",
+   "host": "vizier.cds.unistra.fr",
+   "radius_arcmin": 12.0,
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cds.unistra.fr": 1
+   },
+   "cap": 20,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    404
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.452,
+   "bytes_total": 4245,
+   "bytes_max": 4245,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 4.8,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cds.unistra.fr",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 404,
+     "exception": null,
+     "bytes": 4245,
+     "seconds": 0.452,
+     "body_head": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name="
+    }
+   ],
+   "outcomes": [
+    "404 plain"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 3.855,
+   "cache": "off",
+   "error": "HTTPError('404 Client Error: Not Found for url: https://vizier.cds.unistra.fr/viz-bin/votable')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "23_followup_i_twomass_cfa_r0.2",
+   "seq": 23,
+   "kind": "followup_i",
+   "collector": "twomass",
+   "mirror": "cfa",
+   "host": "vizier.cfa.harvard.edu",
+   "radius_arcmin": 0.2,
+   "because": "cell 05_first_twomass_cfa_r12: slowest answer 60.105 s >= 0.8 x read time-out 60 s",
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 2,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.cfa.harvard.edu": 2
+   },
+   "cap": 19,
+   "send_records": 2,
+   "log_lines": 2,
+   "requests_to_intended_mirror": 2,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    200,
+    200
+   ],
+   "exceptions": [],
+   "got_http_status": true,
+   "max_response_s": 0.316,
+   "bytes_total": 3628,
+   "bytes_max": 1814,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 9.1,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.316,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    },
+    {
+     "kind": "send",
+     "host": "vizier.cfa.harvard.edu",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": 200,
+     "exception": null,
+     "bytes": 1814,
+     "seconds": 0.209,
+     "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xmlns=\"http://www.ivoa.net/xml/VOTable/v1.3\"\n  xsi:schemaLocation=\"http://www.ivoa"
+    }
+   ],
+   "outcomes": [
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep",
+    "200 plain tableless error: The database is not currently reachable.; no connection; Rep"
+   ],
+   "status": "error",
+   "rows": 0,
+   "elapsed_seconds": 8.233,
+   "cache": "off",
+   "error": "RuntimeError('VizieR: no mirror gave II/246/out: The database is not currently reachable.; no connection; Report from: stdb_pg,     Status: STDB_ERR; Postgres connect error; no connection; Report from: stdb_pg')",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "24_followup_ii_vlass_iucaa_r12",
+   "seq": 24,
+   "kind": "followup_ii",
+   "collector": "vlass",
+   "mirror": "iucaa",
+   "host": "vizier.iucaa.in",
+   "radius_arcmin": 12.0,
+   "because": "the two mirrors split success and failure: cfa=success, cds=failure",
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.iucaa.in": 1
+   },
+   "cap": 17,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    null
+   ],
+   "exceptions": [
+    "ConnectTimeout"
+   ],
+   "got_http_status": false,
+   "max_response_s": 10.759,
+   "bytes_total": null,
+   "bytes_max": null,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 15.8,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.iucaa.in",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": null,
+     "exception": "ConnectTimeout",
+     "bytes": null,
+     "seconds": 10.759
+    }
+   ],
+   "outcomes": [
+    "ConnectTimeout"
+   ],
+   "status": "timeout",
+   "rows": 0,
+   "elapsed_seconds": 14.924,
+   "cache": "off",
+   "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='vizier.iucaa.in', port=443): Max retries exceeded with url: /viz-bin/votable (Caused by ConnectTimeoutError(<HTTPSConnection(host='vizier.iucaa.in', port=443) at 0x7985e7eec8d0>, 'Connection to vizier.iucaa.in timed out. (connect timeout=10.0)'))\"))",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "25_followup_ii_vlass_nao_r12",
+   "seq": 25,
+   "kind": "followup_ii",
+   "collector": "vlass",
+   "mirror": "nao",
+   "host": "vizier.nao.ac.jp",
+   "radius_arcmin": 12.0,
+   "because": "the two mirrors split success and failure: cfa=success, cds=failure",
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.nao.ac.jp": 1
+   },
+   "cap": 16,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    null
+   ],
+   "exceptions": [
+    "ConnectTimeout"
+   ],
+   "got_http_status": false,
+   "max_response_s": 11.135,
+   "bytes_total": null,
+   "bytes_max": null,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 16.8,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.nao.ac.jp",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": null,
+     "exception": "ConnectTimeout",
+     "bytes": null,
+     "seconds": 11.135
+    }
+   ],
+   "outcomes": [
+    "ConnectTimeout"
+   ],
+   "status": "timeout",
+   "rows": 0,
+   "elapsed_seconds": 15.829,
+   "cache": "off",
+   "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='vizier.nao.ac.jp', port=443): Max retries exceeded with url: /viz-bin/votable (Caused by ConnectTimeoutError(<HTTPSConnection(host='vizier.nao.ac.jp', port=443) at 0x7a012b7f6410>, 'Connection to vizier.nao.ac.jp timed out. (connect timeout=10.0)'))\"))",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "26_followup_ii_chandra_iucaa_r12",
+   "seq": 26,
+   "kind": "followup_ii",
+   "collector": "chandra",
+   "mirror": "iucaa",
+   "host": "vizier.iucaa.in",
+   "radius_arcmin": 12.0,
+   "because": "the two mirrors split success and failure: cfa=success, cds=failure",
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.iucaa.in": 1
+   },
+   "cap": 15,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    null
+   ],
+   "exceptions": [
+    "ConnectTimeout"
+   ],
+   "got_http_status": false,
+   "max_response_s": 10.289,
+   "bytes_total": null,
+   "bytes_max": null,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 14.4,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.iucaa.in",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": null,
+     "exception": "ConnectTimeout",
+     "bytes": null,
+     "seconds": 10.289
+    }
+   ],
+   "outcomes": [
+    "ConnectTimeout"
+   ],
+   "status": "timeout",
+   "rows": 0,
+   "elapsed_seconds": 13.481,
+   "cache": "off",
+   "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='vizier.iucaa.in', port=443): Max retries exceeded with url: /viz-bin/votable (Caused by ConnectTimeoutError(<HTTPSConnection(host='vizier.iucaa.in', port=443) at 0x7a51235f45d0>, 'Connection to vizier.iucaa.in timed out. (connect timeout=10.0)'))\"))",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  },
+  {
+   "id": "27_followup_ii_chandra_nao_r12",
+   "seq": 27,
+   "kind": "followup_ii",
+   "collector": "chandra",
+   "mirror": "nao",
+   "host": "vizier.nao.ac.jp",
+   "radius_arcmin": 12.0,
+   "because": "the two mirrors split success and failure: cfa=success, cds=failure",
+   "class": "failure",
+   "class_ko": "\uc2e4\ud328",
+   "why": "the mirror's last word is a failure",
+   "requests": 1,
+   "requests_basis": "summary_line",
+   "by_host": {
+    "vizier.nao.ac.jp": 1
+   },
+   "cap": 14,
+   "send_records": 1,
+   "log_lines": 1,
+   "requests_to_intended_mirror": 1,
+   "requests_to_other_hosts": 0,
+   "http_statuses": [
+    null
+   ],
+   "exceptions": [
+    "ConnectTimeout"
+   ],
+   "got_http_status": false,
+   "max_response_s": 10.243,
+   "bytes_total": null,
+   "bytes_max": null,
+   "thresholds": {
+    "vizier_read_timeout_s": 60.0,
+    "connect_timeout_s": 10.0,
+    "collector_budget_s": 300.0
+   },
+   "exit_code": 0,
+   "timed_out": false,
+   "seconds": 15.6,
+   "sends": [
+    {
+     "kind": "send",
+     "host": "vizier.nao.ac.jp",
+     "method": "POST",
+     "path": "/viz-bin/votable",
+     "timeout": [
+      10.0,
+      60
+     ],
+     "status": null,
+     "exception": "ConnectTimeout",
+     "bytes": null,
+     "seconds": 10.243
+    }
+   ],
+   "outcomes": [
+    "ConnectTimeout"
+   ],
+   "status": "timeout",
+   "rows": 0,
+   "elapsed_seconds": 14.677,
+   "cache": "off",
+   "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='vizier.nao.ac.jp', port=443): Max retries exceeded with url: /viz-bin/votable (Caused by ConnectTimeoutError(<HTTPSConnection(host='vizier.nao.ac.jp', port=443) at 0x7f516c0e0550>, 'Connection to vizier.nao.ac.jp timed out. (connect timeout=10.0)'))\"))",
+   "budget_seconds": 300.0,
+   "read_timeout_s": 60.0
+  }
+ ],
+ "sent_total": 37,
+ "ra": 353.57611,
+ "dec": -24.22222,
+ "radius_arcmin": 12.0,
+ "by_host_total": {
+  "vizier.cds.unistra.fr": 11,
+  "vizier.cfa.harvard.edu": 22,
+  "vizier.iucaa.in": 2,
+  "vizier.nao.ac.jp": 2
+ },
+ "reading_guards": {
+  "controls": [
+   "sga2020",
+   "galex"
+  ],
+  "controls_finished_on_both_mirrors": true,
+  "table_not_read_without_finished_controls": false,
+  "collectors_not_held_on_both_mirrors": [],
+  "rule": "ADDENDUM 2: the table is not read, and no rerun is made, unless both controls finished on both mirrors; a collector not held on both mirrors is not read"
+ },
+ "verification": {
+  "per_cell": {
+   "01_first_sga2020_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "02_first_sga2020_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "03_first_galex_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "04_first_galex_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "05_first_twomass_cfa_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "06_first_twomass_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "07_first_allwise_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "08_first_allwise_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "09_first_nvss_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "10_first_nvss_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "11_first_tgss_cfa_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "12_first_tgss_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "13_first_vlass_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "14_first_vlass_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "15_first_xmm_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "16_first_xmm_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "17_first_chandra_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "18_first_chandra_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "19_first_ztf_periodic_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "20_first_ztf_periodic_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "21_first_galaxy_zoo_desi_cfa_r12": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "22_first_galaxy_zoo_desi_cds_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "23_followup_i_twomass_cfa_r0.2": {
+    "counter": 2,
+    "send_records": 2,
+    "log_lines": 2,
+    "basis": "summary_line"
+   },
+   "24_followup_ii_vlass_iucaa_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "25_followup_ii_vlass_nao_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "26_followup_ii_chandra_iucaa_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   },
+   "27_followup_ii_chandra_nao_r12": {
+    "counter": 1,
+    "send_records": 1,
+    "log_lines": 1,
+    "basis": "summary_line"
+   }
+  },
+  "sum_counter": 37,
+  "sum_send_records": 37,
+  "sum_log_lines": 37,
+  "sent_total": 37,
+  "counter_equals_sent_total": true,
+  "send_records_equal_counter": true,
+  "log_lines_equal_counter": true,
+  "cells_with_send_record_mismatch": [],
+  "cells_with_log_line_mismatch": [],
+  "flag": false
+ },
+ "finished_utc": "2026-12-10T21:23:57Z",
+ "invalid_cells": {
+  "first_order": [],
+  "follow_up": []
+ },
+ "logs": {
+  "01_first_sga2020_cfa_r12": {
+   "read": true,
+   "lines": 37,
+   "denied": 0,
+   "elided": 0
+  },
+  "02_first_sga2020_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "03_first_galex_cfa_r12": {
+   "read": true,
+   "lines": 37,
+   "denied": 0,
+   "elided": 0
+  },
+  "04_first_galex_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "05_first_twomass_cfa_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "06_first_twomass_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "07_first_allwise_cfa_r12": {
+   "read": true,
+   "lines": 37,
+   "denied": 0,
+   "elided": 0
+  },
+  "08_first_allwise_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "09_first_nvss_cfa_r12": {
+   "read": true,
+   "lines": 37,
+   "denied": 0,
+   "elided": 0
+  },
+  "10_first_nvss_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "11_first_tgss_cfa_r12": {
+   "read": true,
+   "lines": 33,
+   "denied": 0,
+   "elided": 0
+  },
+  "12_first_tgss_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "13_first_vlass_cfa_r12": {
+   "read": true,
+   "lines": 3,
+   "denied": 0,
+   "elided": 0
+  },
+  "14_first_vlass_cds_r12": {
+   "read": true,
+   "lines": 20,
+   "denied": 0,
+   "elided": 0
+  },
+  "15_first_xmm_cfa_r12": {
+   "read": true,
+   "lines": 40,
+   "denied": 0,
+   "elided": 0
+  },
+  "16_first_xmm_cds_r12": {
+   "read": true,
+   "lines": 26,
+   "denied": 0,
+   "elided": 0
+  },
+  "17_first_chandra_cfa_r12": {
+   "read": true,
+   "lines": 3,
+   "denied": 0,
+   "elided": 0
+  },
+  "18_first_chandra_cds_r12": {
+   "read": true,
+   "lines": 26,
+   "denied": 0,
+   "elided": 0
+  },
+  "19_first_ztf_periodic_cfa_r12": {
+   "read": true,
+   "lines": 34,
+   "denied": 0,
+   "elided": 0
+  },
+  "20_first_ztf_periodic_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "21_first_galaxy_zoo_desi_cfa_r12": {
+   "read": true,
+   "lines": 37,
+   "denied": 0,
+   "elided": 0
+  },
+  "22_first_galaxy_zoo_desi_cds_r12": {
+   "read": true,
+   "lines": 23,
+   "denied": 0,
+   "elided": 0
+  },
+  "23_followup_i_twomass_cfa_r0.2": {
+   "read": true,
+   "lines": 37,
+   "denied": 0,
+   "elided": 0
+  },
+  "24_followup_ii_vlass_iucaa_r12": {
+   "read": true,
+   "lines": 95,
+   "denied": 0,
+   "elided": 0
+  },
+  "25_followup_ii_vlass_nao_r12": {
+   "read": true,
+   "lines": 95,
+   "denied": 0,
+   "elided": 0
+  },
+  "26_followup_ii_chandra_iucaa_r12": {
+   "read": true,
+   "lines": 101,
+   "denied": 0,
+   "elided": 0
+  },
+  "27_followup_ii_chandra_nao_r12": {
+   "read": true,
+   "lines": 101,
+   "denied": 0,
+   "elided": 0
+  }
+ }
+}

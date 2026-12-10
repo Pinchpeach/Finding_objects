@@ -1,0 +1,33 @@
+[http] tgss vizier.cfa.harvard.edu 200 plain empty 1 0.96s
+Traceback (most recent call last):
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/controller.py", line 267, in _collect_one
+    df = module.fetch(ra, dec, radius_arcmin)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/tgss.py", line 25, in fetch
+    df = vizier_cone(VIZIER_CATALOG, ra, dec, radius_arcmin)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 42, in vizier_cone
+    tables = vizier_query(catalog, ra, dec, radius_arcmin, columns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Finding_objects/Finding_objects/code/v2/Get_data/_catalog_utils.py", line 32, in vizier_query
+    return Vizier(columns=list(columns), row_limit=-1).query_region(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/class_or_instance.py", line 25, in f
+    return self.fn(obj, *args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/utils/process_asyncs.py", line 35, in newmethod
+    result = self._parse_result(response, verbose=verbose)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 792, in _parse_result
+    return self._parse_vizier_votable(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 866, in _parse_vizier_votable
+    self._raise_error_on_server_error(vo_tree)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/vizier/core.py", line 834, in _raise_error_on_server_error
+    self._last_query.remove_cache_file(self.cache_location)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astroquery/query.py", line 158, in remove_cache_file
+    request_file.unlink()
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1147, in unlink
+    os.unlink(self)
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/e7b_diag/xdg/11_first_tgss_cfa_r12/astropy/astroquery/Vizier/7b96dc1873d8edde348770823910560172d401f7b4f69ed2691f85c6.pickle'
+[tgss] error: 0 rows (5.254 s, cache off)
