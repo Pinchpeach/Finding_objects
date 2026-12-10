@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "7078f33df4001539ccfd6f8662e9232aaab08af7",
+  "commit": "af5ca3521bc8739e16d1b0f6c5e46aa02f229d83",
   "branch": "ccr-68f28268-l0opfu",
-  "dirty": true,
-  "dirty_files": 4,
+  "dirty": false,
+  "dirty_files": 0,
   "env": {},
   "effective": {
     "POSERR_UNITS": "fixed",
@@ -28,8 +28,8 @@
     "GAIA_RELEASE": "DR3"
   },
   "effective_scope": "process",
-  "started_utc": "2026-12-10T12:09:49Z",
-  "finished_utc": "2026-12-10T12:09:50Z",
+  "started_utc": "2026-12-10T12:13:17Z",
+  "finished_utc": "2026-12-10T12:13:18Z",
   "status": "ok",
   "inputs": [
     {
@@ -56,5 +56,39 @@
   ],
   "python": "3.13.18",
   "note": "rows the V2_C1B switch can change in the stage-4 tables of the K-switch end-to-end identity test",
-  "input_runs": []
+  "input_runs": [],
+  "previous": [
+    {
+      "commit": "7078f33df4001539ccfd6f8662e9232aaab08af7",
+      "dirty": true,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "started_utc": "2026-12-10T12:09:49Z",
+      "finished_utc": "2026-12-10T12:09:50Z",
+      "status": "ok",
+      "note": "rows the V2_C1B switch can change in the stage-4 tables of the K-switch end-to-end identity test"
+    }
+  ],
+  "mixed": true
 }
