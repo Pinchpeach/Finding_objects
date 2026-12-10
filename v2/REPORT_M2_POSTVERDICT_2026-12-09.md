@@ -658,4 +658,29 @@ Gaia 없는 QSO의 행 없음 247개 중 180개가 r 21–22, 51개가 22–23�
 * **읽기(값 전에 정한 규칙 그대로).** 수치와 판정은 바꾸지 않는다. M2 판정은 다시 열지 않는다. 0.4.11 묶음을 쓴 결과에는 다음 한계가 붙는다: **VizieR로 받은 열(AllWISE, 2MASS, GALEX, FIRST, NVSS, VLASS, Chandra, XMM 등)에서 서버의 오류 답이 "행 없음"으로 읽혔을 수 있고, 그 빈도는 재지 않았다.** PS1(MAST)·LS(Data Lab)는 무관하다. 원 응답이 저장되지 않아 지금 자료로는 빈도를 잴 수 없고, 재려면 재수집이 필요하다(사용자 승인 사안; 지금은 제안하지 않는다).
 * **이 한계가 실제로 닿는 곳.** ① "밴드가 없다"를 정보로 쓰는 모든 것(결측 패턴, C1·C3의 미검출/미관측 구분). 방향: 진짜 검출이 결측으로 바뀌므로 우리 분류기에 불리한 쪽이다. 완전도가 실제보다 낮게 나왔을 수 있지, 높게 나오지는 않는다. ② **C10**: "AllWISE 행 없음"의 일부가 수집 실패라면 채우기의 이득 일부는 수집을 고치면 사라진다 → C10 초안에 한계 9와 가늠 열(채운 천체 중 W1 < 16.0 Vega인 수)을 값 전에 더했다. ③ 공개 목록과의 비교(M2·E1·E3): 목록은 0.4.12로 받았고 우리 특징은 0.4.11이라 조건이 같지 않다. 방향은 ①과 같아 우리에게 불리한 쪽이다.
 * **하지 않은 것.** 빈도 측정, 재수집, 코드 수정(E7b 보류 중에는 C\*\*로만).
+* **근거표(평가 세션이 2026-12-10T22:50–23:00Z에 GitHub REST API로 읽어 보낸 것을 그대로 옮김; 판은 작업 로그의 `Successfully installed … astroquery-X` 줄. "설치없음" = 수집하지 않은 작업, "로그없음" = skipped 작업).** 내가 한 확인은 합계뿐이다: 0.4.11 열의 합 344, 0.4.12 열의 합 2, 네 열의 합 706으로 본문과 맞는다.
 
+```
+날짜        실행 번호     워크플로                                   0.4.11  0.4.12  설치없음  로그없음
+2026-10-03  37122062802  Build Catalog Truth Features                 13      0       1        0
+2026-10-09  37911938480  Re-collect Legacy Surveys benchmark features  2      0       1        0
+2026-10-10  38012546238  Build Catalog Truth Features                 13      0       1        0
+2026-10-14  38563736896  Add LS DR10 morphology columns                0      0       1        0
+2026-10-21  39592455833  v2 independent-truth (set A)                 12      0       0        1
+2026-10-22  39725308429  Re-collect Pan-STARRS1 benchmark features    12      0       1        0
+2026-10-24  40089711270  v2 independent-truth (set A)                  1      0       0        1
+2026-10-26  40315779369  v2 independent-truth (set B)                200      0       0        1
+2026-10-30  41051486939  Add Tractor fit-quality columns (LS-GBM)      0      0       1        0
+2026-10-31  41190223516  v2 independent-truth (set A)                 15      0     185        1
+2026-10-31  41240072893  v2 independent-truth (set B)                 48      0     152        1
+2026-11-09  42608998206  v2 independent-truth (set A)                  1      0       0        1
+2026-11-11  43123158264  Build sky-spread SDSS benchmark               1      0       2        1
+2026-11-12  43131564272  Build sky-spread SDSS benchmark              13      0       1        1
+2026-11-12  43212525730  Build sky-spread SDSS benchmark               5      0       2        0
+2026-11-12  43234220452  Build sky-spread SDSS benchmark               5      0       2        0
+2026-11-12  43245920191  Build sky-spread SDSS benchmark               3      0       2        0
+2026-12-08  48070237844  v2 M2 main collection                         0      1       0        0
+2026-12-10  48521721940  v2 M2 main collection                         0      1       0        0
+```
+
+  열지 않은 실행: Build Catalog Truth Features의 나머지 81개(09-23~10-11), 세트 A의 나머지 29개, 세트 B의 나머지 7개. 모두 0.4.12 출시(2026-11-30T18:26:22Z) 전이다.
