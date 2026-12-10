@@ -46,3 +46,23 @@
 * **방식 A 진실 원뿔 중심.** 저장된 워크플로(`v2_independent_truth_b.yml` 280행)는 진실 원뿔을 영역 표(`RA0/DEC0`)의 중심에서 받은 뒤 `centre`로 중심을 다시 잡았다. 이 도구는 `field.json`의 중심(이미 다시 잡은 값)에서 받는다. 요청 수에만 영향을 주며 분류 입력은 같다.
 * **작업 가지의 `independent_truth_field.py`는 `validation-data`의 것과 다르다.** 작업 가지판(git blob `703afc6f`)의 `compact` 단계는 `prior_*`·`p_*` 열을 더 쓴다(평가 세션이 `validation-data` 판을 blob `4d84b295`로 전한 것). 어느 판으로 산출물을 만들었는지 `collect_report.json`의 `tool_files`(드라이버·실행기·`pipeline.py`·진실 도구·동일성 검사기의 git blob과 SHA-256)에 남는다.
 * 드라이버는 요청 수와 상태만 출력한다. 파이프라인 자기 출력(클래스 개수가 들어 있다)은 러너의 파일로 가고 올리지 않는다.
+
+## 불완전 영역이 남기는 수집기 진단 (0파 뒤 보강)
+
+**무엇이 빠져 있었나.** 0파 방식 B에서 수집기 9개(twomass, allwise, nvss, tgss, vlass, xmm, chandra, ztf_periodic, galaxy_zoo_desi)가 `error`로 끝났는데, 저장된 것은 `incomplete.json`의 `collectors_failed`(`{이름: "error"}`)뿐이다. 오류 문구, 걸린 시간, 행 수, 나머지 수집기의 상태가 없어서 VizieR 쪽 장애인지 우리 쪽 문제(제약된 astroquery, 미러 순환, 질의 형식)인지 가를 수 없다.
+
+**왜 그랬나(우리 쪽 설계 누락, 사실만).** (1) 드라이버는 `pipeline.py`의 출력을 실행기 VM의 `--scratch/logs/<호출>.log`에만 쓰고 올리지 않았다. 그 출력에 분류기의 클래스 개수(`primary classes {...}` 같은 줄)가 들어 있기 때문이다(위 "알아 둘 점"). 올리지 않는 것은 맞지만, 같은 출력에서 클래스와 무관한 부분(수집기 결과 줄·예외)만 가려 올리는 길을 만들지 않았다. (2) 컨트롤러가 쓰는 `collection_summary_*.csv`에는 오류 문구(`error`)와 `elapsed_seconds` 열이 있는데, 드라이버의 `collector_failures()`는 이름과 상태만 읽고 나머지 열을 버렸고 CSV도 올리지 않았다(완전한 영역에서만 복사했다). (3) 잠금 규칙은 "error·timeout이면 불완전" 하나뿐이어서 상태만으로 규칙이 돌아갔고, 실패한 뒤 원인을 봐야 한다는 필요를 설계 때 따져 보지 않았다. 이 세 가지가 겹쳐 원인 정보가 어디에도 남지 않았다.
+
+**0파 방식 B의 오류 문구는 복원할 수 없다.** 저장된 산출물(`incomplete.json`, `code_identity_job.json`, 요청 수 줄)에는 수집기 이름과 `error`라는 단어, 호스트별 요청 수만 있다. 오류 문구가 있던 실행기의 작업 폴더는 job이 끝나면서 버려졌고, 새 수집은 잠금과 ES의 지시로 하지 않는다. 호스트별 요청 수(B: cds 12, cfa 21, china-vo 9, idia 9, iucaa 9, nao 9)에서 읽은 것은 **추정**이다: 실패한 수집기 9개가 VizieR 미러 여섯을 한 번씩 시도한 모양이다(꼬리 네 미러가 정확히 9씩). 이 추정은 오류 문구가 아니며 원인을 말해 주지 않는다.
+
+**보강한 것(`e7b_collect.py`, 이 보강 이후의 호출부터).** 수집 호출이 어떻게 끝났든(성공, 수집기 오류, 시간 초과, 상한에서 멈춤) 수집 호출 바로 뒤에 한 번 읽는다.
+
+* `collectors`: 컨트롤러 CSV의 **모든 행**(ok·empty 포함)을 파일 순서대로 `incomplete.json`과 `collect_report.json` 둘 다에 담는다. 키는 `collector, status, rows, elapsed_seconds, cache, error, error_chars, file`뿐이다. `error`는 앞 500자, `error_chars`는 원래 길이다. 클래스·라벨 열은 읽지 않는다.
+* `collection_summary`: 찾은 파일(`files`), 읽지 못한 파일(`unreadable`), 허용 열 밖의 열 이름(`unexpected_columns`), 어느 호출이었는지(`call`, `call_exit_code`, `call_timed_out`), CSV 복사 결과(`copy`)를 적는다.
+* `collection_summary.csv`: 컨트롤러가 쓴 CSV를 **바이트 그대로**(오류 문구를 자르지 않고) 완전한 영역과 불완전 영역 모두에 복사한다. 헤더가 컨트롤러의 열(`collector, status, rows, elapsed_seconds, cache, error, output_file`) 안일 때만 복사하고, 그 밖의 열이 있으면 복사하지 않고 열 이름을 `unexpected_columns`와 `copy.why`에 적는다(값은 어디에도 옮기지 않는다).
+* **한계: 상한에서 멈춘 호출에는 CSV가 없다.** 컨트롤러는 수집이 끝날 때 CSV를 쓰는데 상한 도달은 `os._exit(87)`로 그 전에 끝난다(시간 초과로 죽인 호출도 같다). 이때 `collectors`는 빈 목록, `collection_summary.found`는 false이고 `limitation`에 이 사실이 적힌다. 대신 `collector_log_lines.txt`에 그 호출 로그에서 (a) 수집기 결과 줄(`[이름] ok|empty|error|timeout|outside_footprint: ...`), (b) `[preload]` 줄, (c) 트레이스백의 마지막 줄(`모듈.예외클래스: 메시지`)만 남긴다. 앞쪽 200줄, 줄당 500자까지이며 `log_supplement`에 남긴 줄 수·맞은 줄 수·버린 줄 수·한도가 적힌다. 분류·클래스를 가리키는 줄(`primary class`, `classification`, `p_qso`, `prior_`, `lsgbm`, `class counts`, 대문자 `QSO`·`GALAXY`·`STAR`로 시작하는 낱말: QSOs, STARTUP, GALAXIES 포함)은 위 규칙에 맞아도 버리고 `denied`에 센다(줄을 잘못 버리는 쪽으로 기운 규칙이다). 로그의 그 밖의 줄은 읽어 내지 않는다. 이 필터는 시험이 고정한다(규칙 표 시험, 클래스 개수 줄이 섞이지 않는지).
+* 진단을 쓰다 실패하면 `diagnostics_error`에 적고 `incomplete.json`은 그대로 쓴다(진단 실패가 불완전 사실을 가리지 않는다). 영역이 수집 호출에 닿기 전에 멈춘 경우(진실 호출 실패, 동일성 검사 실패)에는 진단이 없다.
+
+**알아 둘 점(한계).** 수집기 행의 `error`와 CSV 복사본의 `error` 열은 컨트롤러가 쓴 수집기 예외 문구 그대로다(보고서는 500자까지). 위의 금지 규칙은 **로그 줄에만** 적용하고 `error` 문구에는 적용하지 않는다: 문구를 걸러 내면 원인을 지우게 되기 때문이다. 수집기 예외 문구가 천체의 클래스 값을 담을 길은 (분광 수집기가 켜진 방식 A의 수집 호출에서 값 해석 예외 문구에 값이 찍히는 경우 등) 이론상 있으나, 이름·행 수·시간·오류 문구 열 어디에도 천체 식별자와 클래스가 함께 가는 열은 없다.
+
+잠금 규칙(영역 상한, 호출마다 남은 상한, 불완전 판정, 요청 수 세기)은 바꾸지 않았다. 이 보강은 요청을 보내지 않는다.

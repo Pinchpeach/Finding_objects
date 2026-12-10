@@ -5,11 +5,14 @@ exits 87 at the cap (or not), and writes the work files the tool needs.  What is
 
 * the cap of every call is the field's cap minus what the earlier calls sent; with nothing left the next call is not run;
 * the sent count comes from the summary lines; a call without its own line counts at its cap (exit 87, crash, kill, timeout, and exit 0 without a line);
-* exit 87, another non-zero exit, a timeout, a missing line, a collector in error/timeout all make the field incomplete, and an incomplete field leaves ``incomplete.json`` and nothing else;
+* exit 87, another non-zero exit, a timeout, a missing line, a collector in error/timeout all make the field incomplete, and an incomplete field leaves ``incomplete.json`` (and the copy of the collection summary, when there is one) and nothing else;
 * the identity check runs before every call, in the call's environment, against an expected-values file made for the call's cap, and a failure stops the field (exit 4);
 * the environment of a call has no inherited ``V2_*``, a fresh cache directory, and only the call's own variables;
 * method A and method B make the calls the lock names, with the skip lists the lock names;
-* the tool prints no class counts.
+* the tool prints no class counts;
+* what an incomplete field says about its collectors (wave 0 of 2026-12-10 lost the cause of nine collector errors): every row of the collection summary (six columns, the error cut to 500
+  characters) in ``incomplete.json`` and ``collect_report.json``, the CSV copied byte for byte when its columns are the controller's, a named limitation and a filtered log supplement when the call
+  ended at the cap before the CSV existed, and no class, label or classification text anywhere in it.
 """
 
 from __future__ import annotations
@@ -52,6 +55,8 @@ def start(kind, argv, raw_dir=None, compact=False):
     state["log"].append({"kind": kind, "argv": argv, "env": env, "raw_files": rawlist, "cwd": os.getcwd(), "pid": os.getpid()})
     state_path.write_text(json.dumps(state))
     print("QSO: 123 objects, STAR: 456")  # a class count the driver must never print
+    for line in beh.get("log_lines", []):  # what the real controller prints before it writes its summary (and before an os._exit at the cap)
+        print(line)
     return beh
 
 
@@ -83,7 +88,8 @@ def finish_work(beh, argv, kind):
                 (raw / n).write_text("a\n1\n")
             if beh.get("summary", True):
                 rows = beh.get("statuses", {"gaia": "ok", "ned": "empty", "bzcat": "outside_footprint"})
-                (raw / "collection_summary_tag.csv").write_text("collector,status\n" + "".join(f"{k},{v}\n" for k, v in rows.items()))
+                text = beh["summary_csv"] if beh.get("summary_csv") is not None else "collector,status\n" + "".join(f"{k},{v}\n" for k, v in rows.items())
+                (raw / "collection_summary_tag.csv").write_text(text)
     if beh.get("no_evidence"):
         (Path(argv[argv.index("--work") + 1]) / "evidence.csv").unlink()
 
@@ -347,8 +353,9 @@ def test_the_second_call_gets_what_the_first_left(run):
 # ----------------------------------------------------------------------------------------------------------------------
 # incomplete fields
 # ----------------------------------------------------------------------------------------------------------------------
-def only_incomplete(run):
-    assert run.files() == ["incomplete.json"]
+def only_incomplete(run, summary=False):
+    """An incomplete field leaves incomplete.json, and next to it the CSV copy when the collection call left a collection summary (``summary=True``): nothing else."""
+    assert run.files() == (["collection_summary.csv", "incomplete.json"] if summary else ["incomplete.json"])
 
 
 def test_exit_87_at_the_cap_makes_the_field_incomplete_and_leaves_only_incomplete_json(run):
@@ -380,7 +387,8 @@ def test_a_crash_without_a_line_counts_at_the_cap_and_with_a_line_at_what_it_rep
     r = run.report("incomplete.json")
     assert r["sent_total"] == 105 and any("ended with exit 1" in x for x in r["reasons"])
     assert not any("no summary line" in x or "left no summary" in x for x in r["reasons"])  # one cause is named once, with its own words
-    run.out.joinpath("incomplete.json").unlink()
+    only_incomplete(run, summary=True)  # the call wrote its work files before it ended: the collection summary exists and is copied
+    shutil.rmtree(run.out)
     shutil.rmtree(run.scratch)
     assert run.go("B", [{"sent": 30, "exit": 1}], cap=105) == 3
     r = run.report("incomplete.json")
@@ -391,7 +399,7 @@ def test_exit_0_without_a_summary_line_is_incomplete_and_counted_at_the_cap(run)
     assert run.go("B", [{"sent": 3, "bypass": 0}], cap=105) == 3
     r = run.report("incomplete.json")
     assert r["sent_total"] == 105 and any("no summary line" in x for x in r["reasons"])
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 def test_a_line_of_another_process_is_not_the_calls_own_line(run):
@@ -411,7 +419,7 @@ def test_a_collector_in_error_or_timeout_makes_the_field_incomplete(run, status)
     assert run.go("B", [{"sent": 5, "statuses": {"gaia": "ok", "vizier": status}}]) == 3
     r = run.report("incomplete.json")
     assert r["collectors_failed"] == {"vizier": status} and any("collectors ended in error/timeout" in x for x in r["reasons"])
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 @pytest.mark.parametrize("status", ["ok", "empty", "outside_footprint"])
@@ -436,11 +444,11 @@ def test_a_call_that_hangs_is_killed_at_the_timeout_and_counted_at_its_cap(run):
 def test_a_missing_stage_4_table_or_label_table_is_incomplete(run):
     assert run.go("B", [{"sent": 5, "no_evidence": True}]) == 3
     assert any("no evidence.csv" in x for x in run.report("incomplete.json")["reasons"])
-    run.out.joinpath("incomplete.json").unlink()
+    shutil.rmtree(run.out)
     shutil.rmtree(run.scratch)
     assert run.go("B", [{"sent": 5}], compact_exit=2) == 3
     assert any("label table could not be made" in x for x in run.report("incomplete.json")["reasons"])
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 def test_a_kept_file_that_is_missing_does_not_make_the_field_incomplete(run):
@@ -486,7 +494,7 @@ def test_an_internal_error_still_writes_down_the_requests_already_sent(run):
     assert run.go("A", [{"sent": 7}, {"sent": 9}, {"sent": 0}], cap=158) == 1
     r = run.report("incomplete.json")
     assert r["status"] == "failed" and r["sent_total"] == 16 and any("internal error" in x and "boom" in x for x in r["reasons"])
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -656,7 +664,7 @@ def test_two_raw_folders_stop_the_blind_rerun_and_the_requests_sent_stay_written
 def test_a_label_table_that_compact_did_not_write_is_incomplete(run):
     assert run.go("B", [{"sent": 5}], compact_skip=True) == 3
     assert any("label table could not be made (compact exit 0)" in x for x in run.report("incomplete.json")["reasons"])
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 def test_a_failure_while_writing_the_products_leaves_only_incomplete_json(run):
@@ -666,7 +674,7 @@ def test_a_failure_while_writing_the_products_leaves_only_incomplete_json(run):
 
     run.mp.setattr(E, "write_products", boom)
     assert run.go("B", [{"sent": 5}]) == 1
-    only_incomplete(run)
+    only_incomplete(run, summary=True)  # the half-written products are gone; the collection summary copy and incomplete.json are the diagnostics of a failed field
     r = run.report("incomplete.json")
     assert r["status"] == "failed" and r["sent_total"] == 5 and any("while writing the products" in x and "disk full" in x for x in r["reasons"])
 
@@ -771,7 +779,7 @@ def test_a_label_table_call_that_sends_a_request_makes_the_field_incomplete_and_
     rep = run.report("incomplete.json")
     assert any("label table call sent 1 request(s); it must send none" in x for x in rep["reasons"])
     assert rep["sent_total"] == 12 and rep["compact"]["sent"] == 1
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 def test_a_label_table_call_whose_line_says_stopped_is_incomplete_even_when_it_counts_no_request(run):
@@ -780,7 +788,7 @@ def test_a_label_table_call_whose_line_says_stopped_is_incomplete_even_when_it_c
     rep = run.report("incomplete.json")
     assert rep["compact"]["exit_code"] == 0 and rep["compact"]["stopped"] is True and rep["compact"]["sent"] == 0 and rep["compact"]["basis"] == "summary_line"
     assert any("label table call sent 0 request(s); it must send none" in x for x in rep["reasons"]) and rep["sent_total"] == 11
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 def test_a_label_table_call_that_tries_two_requests_is_stopped_by_its_cap_of_one(run):
@@ -795,7 +803,7 @@ def test_a_label_table_call_without_a_summary_line_is_incomplete_because_offline
     rep = run.report("incomplete.json")
     assert rep["compact"]["basis"] == "assumed_cap_no_summary_line" and rep["compact"]["sent"] == 1  # counted at its cap
     assert any("label table call left no summary line" in x for x in rep["reasons"]) and rep["sent_total"] == 12
-    only_incomplete(run)
+    only_incomplete(run, summary=True)
 
 
 def test_a_label_table_call_that_fails_leaves_the_reason_of_the_failure_first(run):
@@ -845,3 +853,288 @@ def test_the_report_names_the_tool_files_by_blob_and_sha256_also_when_the_field_
         assert tf["pipeline"]["path"] == str(run.fake) and tf["pipeline"]["git_blob"] == E.blob_sha(run.fake)
         assert tf["truth_tool"]["sha256"] == hashlib.sha256(run.tool.read_bytes()).hexdigest()
         assert tf["runner"]["path"] == str(E.HERE / "e7b_run_pipeline.py") and tf["driver"]["path"] == str(E.HERE / "e7b_collect.py")
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# what an incomplete (or complete) field says about its collectors
+# ----------------------------------------------------------------------------------------------------------------------
+def csv_text(rows, header=("collector", "status", "rows", "elapsed_seconds", "output_file", "error", "cache")):
+    """A collection summary like the controller's (``DataFrame.to_csv``: quoted when a field has a comma, a quote or a newline)."""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+ROW_KEYS = {"collector", "status", "rows", "elapsed_seconds", "cache", "error", "error_chars", "file"}
+SUMMARY_FILE = "raw/tag/collection_summary_tag.csv"
+FAILED_CSV = csv_text([["gaia", "ok", 12, 3.5, "raw/tag/gaia_tag.csv", "", "miss"],
+                       ["vizier_x", "error", 0, 28.25, "", "ReadTimeout('HTTPSConnectionPool(host=\"vizier.cds\", port=443): Read timed out.')", "miss"],
+                       ["ned", "empty", 0, 0.5, "", "", "hit"]])
+
+
+def test_every_collector_row_is_in_the_incomplete_report_with_exactly_the_allowed_keys(run):
+    assert run.go("B", [{"sent": 5, "summary_csv": FAILED_CSV}]) == 3
+    r = run.report("incomplete.json")
+    assert [c["collector"] for c in r["collectors"]] == ["gaia", "vizier_x", "ned"]  # the ok and empty rows too, in the file's order
+    assert all(set(c) == ROW_KEYS for c in r["collectors"])
+    assert r["collectors"][0] == {"collector": "gaia", "status": "ok", "rows": 12, "elapsed_seconds": 3.5, "cache": "miss", "error": "", "error_chars": 0, "file": SUMMARY_FILE}
+    bad = r["collectors"][1]
+    assert bad["status"] == "error" and bad["rows"] == 0 and bad["elapsed_seconds"] == 28.25
+    assert bad["error"] == "ReadTimeout('HTTPSConnectionPool(host=\"vizier.cds\", port=443): Read timed out.')" and bad["error_chars"] == len(bad["error"])
+    s = r["collection_summary"]
+    assert s["found"] is True and s["files"] == [SUMMARY_FILE] and s["unexpected_columns"] == [] and s["unreadable"] == []
+    assert s["call"] == "collect" and s["call_exit_code"] == 0 and s["call_timed_out"] is False and "limitation" not in s and "log_supplement" not in s
+    assert s["copy"] == {"copied": True, "source": SUMMARY_FILE}
+    assert "rows" not in s  # the rows are in ``collectors``, once
+    assert r["collectors_failed"] == {"vizier_x": "error"}  # the earlier record is unchanged
+    only_incomplete(run, summary=True)
+
+
+def test_the_collection_summary_is_copied_byte_for_byte_beside_the_incomplete_report(run):
+    assert run.go("B", [{"sent": 5, "summary_csv": FAILED_CSV}]) == 3
+    assert (run.out / "collection_summary.csv").read_bytes() == FAILED_CSV.encode()  # the error text is whole there (the report cuts it)
+
+
+def test_a_complete_field_has_the_collector_rows_in_its_report_and_the_same_csv_copy(run):
+    ok_csv = csv_text([["gaia", "ok", 12, 3.5, "raw/tag/gaia_tag.csv", "", "miss"], ["ned", "empty", 0, 0.5, "", "", "hit"]])
+    assert run.go("B", [{"sent": 5, "summary_csv": ok_csv}]) == 0
+    r = run.report()
+    assert [c["collector"] for c in r["collectors"]] == ["gaia", "ned"] and all(set(c) == ROW_KEYS for c in r["collectors"])
+    assert r["collection_summary"]["found"] is True and r["collection_summary"]["copy"] == {"copied": True, "source": SUMMARY_FILE}
+    assert (run.out / "collection_summary.csv").read_bytes() == ok_csv.encode()
+
+
+def test_method_a_reports_the_rows_of_its_collection_call(run):
+    assert run.go("A", [{"sent": 5}, {"sent": 5, "summary_csv": FAILED_CSV}, {"sent": 0}], cap=158) == 3
+    r = run.report("incomplete.json")
+    assert [c["collector"] for c in r["collectors"]] == ["gaia", "vizier_x", "ned"] and r["collection_summary"]["call"] == "collect"
+    only_incomplete(run, summary=True)
+
+
+def test_an_error_text_is_cut_to_500_characters_and_its_length_is_kept(run):
+    long, exact = "E" * 700, "x" * 500
+    assert run.go("B", [{"sent": 5, "summary_csv": csv_text([["a", "error", 0, 1.0, "", long, "miss"], ["b", "error", 0, 1.0, "", exact, "miss"], ["c", "error", 0, 1.0, "", exact + "y", "miss"]])}]) == 3
+    a, b, c = run.report("incomplete.json")["collectors"]
+    assert a["error"] == "E" * 500 and a["error_chars"] == 700
+    assert b["error"] == exact and b["error_chars"] == 500
+    assert c["error"] == exact and c["error_chars"] == 501
+    assert len((run.out / "collection_summary.csv").read_text()) > 1500  # the copy is not cut
+
+
+def test_a_call_that_ended_at_the_cap_before_the_summary_existed_says_so(run):
+    assert run.go("B", [{"sent": 500}], cap=105) == 3
+    r = run.report("incomplete.json")
+    assert r["collectors"] == []
+    s = r["collection_summary"]
+    assert s["found"] is False and s["files"] == [] and s["call_exit_code"] == 87 and s["call_timed_out"] is False
+    assert "os._exit" in s["limitation"] and "87" in s["limitation"] and "request cap" in s["limitation"]
+    assert "copy" not in s
+    assert s["log_supplement"] == {"source": s["log_supplement"]["source"], "file": None, "kept": 0, "matched": 0, "denied": 0, "limit": 200, "line_chars": 500, "rule": s["log_supplement"]["rule"]}
+    only_incomplete(run)  # the fake printed no collector line: no supplement file, only the statement that there was nothing to keep
+
+
+SUPPLEMENT_LOG = [
+    "[preload] gaia ready (1.2 s)",
+    "[gaia] ok: 3 rows (1.0 s, cache miss)",
+    "[twomass] error: 0 rows (28.1 s, cache miss)",
+    "Traceback (most recent call last):",
+    '  File "x.py", line 3, in vizier_cone',
+    "requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='vizier.cds', port=443): Read timed out.",
+    "primary classes {'QSO': 3, 'STAR': 9}",
+    "[http] GET https://vizier.cds/viz-bin/VizieR 200",
+    "[pipeline] QSO fraction 0.25",
+    "Warning: a slow Error is not a result",
+    "ClassifierError: QSO prior missing",
+    "[vizier_y] error: QSO table missing",
+    "[ned] timeout: abandoned after 60 s",
+    "[desi] outside_footprint: not queried",
+    "ValueError",
+    "  IndentedError: not a last line",
+]
+
+
+def test_a_call_cut_at_the_cap_leaves_the_collector_lines_of_its_log_and_never_a_class_line(run):
+    assert run.go("B", [{"sent": 500, "log_lines": SUPPLEMENT_LOG}], cap=105) == 3
+    kept = (run.out / "collector_log_lines.txt").read_text().splitlines()
+    assert kept == ["[preload] gaia ready (1.2 s)", "[gaia] ok: 3 rows (1.0 s, cache miss)", "[twomass] error: 0 rows (28.1 s, cache miss)",
+                    "requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='vizier.cds', port=443): Read timed out.",
+                    "[ned] timeout: abandoned after 60 s", "[desi] outside_footprint: not queried", "ValueError"]
+    sup = run.report("incomplete.json")["collection_summary"]["log_supplement"]
+    assert sup["file"] == "collector_log_lines.txt" and sup["kept"] == 7 and sup["matched"] == 9 and sup["denied"] == 2 and sup["limit"] == 200 and sup["line_chars"] == 500
+    assert run.files() == ["collector_log_lines.txt", "incomplete.json"]
+    for name in ("collector_log_lines.txt", "incomplete.json"):
+        text = (run.out / name).read_text()
+        assert "QSO" not in text and "primary classes" not in text and "STAR" not in text and "GALAXY" not in text and "[http]" not in text
+
+
+def test_the_supplement_is_not_made_when_the_collection_summary_exists(run):
+    assert run.go("B", [{"sent": 5, "summary_csv": FAILED_CSV, "log_lines": SUPPLEMENT_LOG}]) == 3
+    assert "collector_log_lines.txt" not in run.files() and "log_supplement" not in run.report("incomplete.json")["collection_summary"]
+
+
+def test_a_killed_call_has_the_same_limitation_and_the_supplement(run):
+    assert run.go("B", [{"sent": 5, "sleep": 30, "log_lines": ["[gaia] ok: 3 rows (1.0 s, cache miss)"]}], cap=105, extra=["--call-timeout-minutes", "0.03"]) == 3
+    s = run.report("incomplete.json")["collection_summary"]
+    assert s["found"] is False and s["call_exit_code"] is None and s["call_timed_out"] is True and "limitation" in s
+    assert s["log_supplement"]["kept"] == 1 and (run.out / "collector_log_lines.txt").read_text() == "[gaia] ok: 3 rows (1.0 s, cache miss)\n"
+
+
+def test_the_log_supplement_keeps_the_first_200_lines_of_500_characters_and_counts_the_rest(tmp_path):
+    log = tmp_path / "collect.log"
+    lines = [f"[c{i}] ok: 1 rows (0.1 s, cache miss)" for i in range(250)] + ["[long] error: " + "z" * 900]
+    log.write_text("\n".join(lines) + "\n")
+    kept, matched, denied = E.collector_log_lines(log)
+    assert len(kept) == 200 and kept[0] == "[c0] ok: 1 rows (0.1 s, cache miss)" and kept[-1] == "[c199] ok: 1 rows (0.1 s, cache miss)"  # the first ones
+    assert matched == 251 and denied == 0
+    log.write_text("[long] error: " + "z" * 900 + "\n")
+    [line], matched, denied = E.collector_log_lines(log)
+    assert len(line) == 500 and line.startswith("[long] error: zzz") and matched == 1
+    assert E.collector_log_lines(tmp_path / "missing.log") == ([], 0, 0)
+    log.write_bytes(b"[x] ok: 1 rows \xff\xfe (0.1 s, cache miss)\r\n\r\n")  # bytes that are not text, and a CRLF line end
+    [line], matched, denied = E.collector_log_lines(log)
+    assert line.startswith("[x] ok: 1 rows") and not line.endswith("\r") and matched == 1
+    log.write_bytes(b"[x] ok: 1 rows   \t \n[y] error: boom \n")  # trailing blanks are not part of a line
+    assert E.collector_log_lines(log)[0] == ["[x] ok: 1 rows", "[y] error: boom"]
+
+
+@pytest.mark.parametrize("line, kept", [
+    ("[gaia_dr3] ok: 0 rows (1.0 s, cache miss)", True), ("[gaia_dr3] empty: 0 rows (1.0 s, cache miss)", True), ("[x] error: boom", True), ("[x] timeout: abandoned after 9 s", True),
+    ("[x] outside_footprint: not queried", True), ("[preload] x", True), ("[preload]", False), ("[x] started", False), ("[x] failed: boom", False),
+    ("ReadTimeout('x')", False), ("TimeoutError", True), ("urllib3.exceptions.MaxRetryError: HTTPSConnectionPool", True), ("socket.timeout: timed out", True),
+    ("Exception", True), ("SystemExit: 1", True), ("ConnectionRefusedError: [Errno 111]", True), ("ConnectionResetError: x", True), ("BrokenPipeError: x", True),
+    ("RuntimeFailure: x", True), ("RuntimeAbort", True), ("  ValueError: indented", False), ("a ValueError: x", False),
+    ("socket.gaierror: [Errno -2] Name or service not known", True), ("FooException: x", True), ("requests.exceptions.ReadTimeout: x", True), ("builtins.SystemExit: 1", True),
+    ("BuildFailure: x", True), ("ServiceRefused: x", True), ("PeerReset: x", True), ("RunAbort: x", True), ("http.client.RemoteDisconnected: Remote end closed connection without response", True),
+    ("http.client.IncompleteRead: IncompleteRead(0 bytes read)", True), ("readtimeout: x", True), ("READTIMEOUT", True), ("gaierror", True), ("ValueError is not a last line", False),
+    ("Exception happened here", False), ("Timeout (30 s) reached", False), ("[] ok: x", False), ("[x] okay", False), ("[x] errors: x", False), ("[x] ok", False),
+    ("[x] error: primary class QSO", False), ("[x] error: Classification failed", False), ("[x] ok: p_qso 0.2", False), ("[x] ok: prior_zr 3", False), ("[x] ok: lsgbm", False),
+    ("ValueError: class counts 3", False), ("[x] error: STAR", False), ("[x] error: GALAXY", False), ("[x] error: QSO", False), ("[x] error: quasi-stellar", True),
+    ("[x] error: Qsorted", True), ("[x] error: the star tracker", True),
+    ("[x] ok: p_star 0.2", False), ("[x] ok: p_galaxy 0.2", False), ("[x] ok: primary_class", False), ("[x] ok: primaryclass", False), ("[x] ok: PRIMARY CLASS", False),
+    ("[x] ok: class count 3", False), ("[x] ok: Class Counts", False), ("[x] ok: a_prior_b", False), ("[x] ok: LSGBM", False), ("[x] ok: CLASSIFICATION", False), ("[x] ok: qso", True),
+    ("[x] ok: heap_qso", True), ("[x] ok: P_QSO", False), ("[x] ok: QSOs found", False), ("[x] ok: STARTUP", False), ("[x] ok: GALAXIES", False), ("[x] ok: xQSO", True), ("[x] ok: ASTAR", True),
+    ("[x] ok: GALAXY_ZOO", False),
+    ("ValueError", True), ("a.b.c.ValueError: x", True), ("xyz.Nothing: x", False), ("[x] ok: x", True), ("[x]ok: x", False), ("[x] busy: x", False),
+])
+def test_the_log_filter_rule(tmp_path, line, kept):
+    log = tmp_path / "l.log"
+    log.write_text(line + "\n")
+    assert bool(E.collector_log_lines(log)[0]) is kept
+
+
+def test_a_summary_column_outside_the_controllers_list_is_neither_copied_nor_read_out(run):
+    text = csv_text([["gaia", "ok", 1, 1.0, "g.csv", "", "miss", "GALAXY_LABEL_X"], ["vizier_x", "error", 0, 2.0, "", "boom", "miss", "STAR_LABEL_Y"]],
+                    header=("collector", "status", "rows", "elapsed_seconds", "output_file", "error", "cache", "primary_class"))
+    assert run.go("B", [{"sent": 5, "summary_csv": text}]) == 3
+    r = run.report("incomplete.json")
+    assert r["collection_summary"]["unexpected_columns"] == ["primary_class"]
+    assert r["collection_summary"]["copy"]["copied"] is False and "primary_class" in r["collection_summary"]["copy"]["why"]
+    assert all(set(c) == ROW_KEYS for c in r["collectors"]) and len(r["collectors"]) == 2
+    only_incomplete(run)  # no CSV copy
+    assert "GALAXY_LABEL_X" not in (run.out / "incomplete.json").read_text() and "STAR_LABEL_Y" not in (run.out / "incomplete.json").read_text()
+    shutil.rmtree(run.out)
+    shutil.rmtree(run.scratch)
+    assert run.go("B", [{"sent": 5, "summary_csv": csv_text([["gaia", "ok", 1, 1.0, "g.csv", "", "miss", "GALAXY_LABEL_X"]], header=("collector", "status", "rows", "elapsed_seconds", "output_file", "error",
+                                                                                                                              "cache", "primary_class"))}]) == 0
+    rep = run.report()
+    assert rep["collection_summary"]["copy"]["copied"] is False and "collection_summary.csv" not in run.files() and "GALAXY_LABEL_X" not in (run.out / "collect_report.json").read_text()
+
+
+def test_a_summary_that_cannot_be_read_in_full_is_written_down_and_the_rows_before_it_stay(run):
+    text = csv_text([["gaia", "ok", 1, 1.0, "g.csv", "", "miss"], ["vizier_x", "error", 0, 2.0, "", "x" * 200_000, "miss"]])  # a field over the csv module's limit of 131072
+    assert run.go("B", [{"sent": 5, "summary_csv": text}]) == 1  # the existing failure check reads the same file and raises: the field is failed (an internal error), never complete
+    r = run.report("incomplete.json")
+    assert r["status"] == "failed" and any("field larger than field limit" in x for x in r["reasons"])
+    assert [c["collector"] for c in r["collectors"]] == ["gaia"] and len(r["collection_summary"]["unreadable"]) == 1 and "field larger than field limit" in r["collection_summary"]["unreadable"][0]
+    assert r["collection_summary"]["found"] is True
+
+
+def test_two_summaries_are_both_read_and_the_newest_is_the_one_copied(tmp_path):
+    work, out = tmp_path / "w", tmp_path / "o"
+    for tag, text in (("a", "collector,status,primary_class\nx,error,STAR\n"), ("b", "collector,status,error,primary_class\ny,ok,,GALAXY\n")):
+        (work / "raw" / tag).mkdir(parents=True)
+        (work / "raw" / tag / f"collection_summary_{tag}.csv").write_text(text)
+    s = E.collector_summary(work)
+    assert s["files"] == ["raw/a/collection_summary_a.csv", "raw/b/collection_summary_b.csv"]
+    assert [(c["collector"], c["file"]) for c in s["rows"]] == [("x", "raw/a/collection_summary_a.csv"), ("y", "raw/b/collection_summary_b.csv")]
+    assert s["unexpected_columns"] == ["primary_class"]  # named once, though both files have it
+    assert all(set(c) == ROW_KEYS for c in s["rows"]) and "STAR" not in json.dumps(s) and "GALAXY" not in json.dumps(s)
+    assert E.copy_collection_summary(work, out)["copied"] is False and not (out / "collection_summary.csv").exists()  # the newest file has a column outside the list
+    (work / "raw" / "b" / "collection_summary_b.csv").write_text("collector,status,error\ny,ok,\n")
+    assert E.copy_collection_summary(work, out) == {"copied": True, "source": "raw/b/collection_summary_b.csv"}
+    assert (out / "collection_summary.csv").read_text() == "collector,status,error\ny,ok,\n"
+    assert E.copy_collection_summary(tmp_path / "none", tmp_path / "o2") == {"copied": False, "why": "no collection summary"}
+    assert not (tmp_path / "o2").exists()
+    none = E.collector_summary(tmp_path / "none")
+    assert none == {"found": False, "files": [], "unexpected_columns": [], "unreadable": [], "rows": []}
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ({"collector": " gaia ", "status": " ok ", "rows": " 12 ", "elapsed_seconds": " 3.5 ", "cache": " miss ", "error": ""}, ("gaia", "ok", 12, 3.5, "miss")),
+    ({"collector": "", "status": "error", "rows": "-1", "elapsed_seconds": "7", "cache": "", "error": "e"}, ("?", "error", -1, 7.0, "")),
+    ({"collector": "x", "status": "error", "rows": "1.5", "elapsed_seconds": "nan", "cache": "hit", "error": ""}, ("x", "error", "1.5", "nan", "hit")),
+    ({"collector": "x", "status": "error", "rows": "", "elapsed_seconds": "inf", "cache": "hit", "error": ""}, ("x", "error", "", "inf", "hit")),
+    ({"collector": "x", "status": "timeout", "rows": "abc", "elapsed_seconds": "", "cache": None, "error": None}, ("x", "timeout", "abc", "", "")),
+    ({"collector": None, "status": None}, ("?", "", "", "", "")),
+    ({"collector": "x", "status": "error", "rows": "  ", "elapsed_seconds": "  ", "cache": "  ", "error": ""}, ("x", "error", "", "", "")),
+])
+def test_summary_row_reads_numbers_as_numbers_and_leaves_the_rest_as_text(raw, expected):
+    row = E.summary_row(raw, "f.csv")
+    assert (row["collector"], row["status"], row["rows"], row["elapsed_seconds"], row["cache"]) == expected
+    assert row["file"] == "f.csv" and set(row) == ROW_KEYS
+    assert json.dumps(row)  # strict JSON: no NaN or Infinity
+
+
+def test_a_failure_while_writing_the_diagnostics_never_hides_the_incomplete_state(run):
+    def boom(a, report):
+        raise OSError("disk full")
+
+    run.mp.setattr(E, "write_incomplete_extras", boom)
+    assert run.go("B", [{"sent": 5, "summary_csv": FAILED_CSV}]) == 3
+    r = run.report("incomplete.json")
+    assert r["status"] == "incomplete" and r["diagnostics_error"] == "OSError('disk full')" and r["collectors"][1]["collector"] == "vizier_x" and r["sent_total"] == 5
+    only_incomplete(run)
+
+
+def test_a_field_stopped_before_its_collection_has_no_collector_diagnostics_at_all(run, monkeypatch):
+    assert run.go("A", [{"sent": 999}], cap=158) == 3  # the truth call hits the cap: the collection never runs
+    r = run.report("incomplete.json")
+    assert "collectors" not in r and "collection_summary" not in r
+    only_incomplete(run)
+    shutil.rmtree(run.out)
+    shutil.rmtree(run.scratch)
+    monkeypatch.setenv("FAKE_IDENT_FAIL_CAP", "105")
+    assert run.go("B", [{"sent": 5, "summary_csv": FAILED_CSV}], cap=105) == 4
+    r = run.report("incomplete.json")
+    assert "collectors" not in r and "collection_summary" not in r and r["sent_total"] == 0
+    only_incomplete(run)
+
+
+def test_the_log_rules_match_the_print_formats_of_the_real_controller():
+    """The supplement rules were written from the controller's own output sentences (Get_data/controller.py); when one of them changes, this fails and the rule is looked at again."""
+    src = (V2 / "Get_data" / "controller.py").read_text()
+    for fmt in ('print(f"[{name}] outside_footprint: not queried"', 'print(f"[{name}] error: skipped, failed {age:.0f} s ago"', "print(f\"[{name}] {status}: {rows} rows ({result['elapsed_seconds']} s, cache {cache})\"",
+                'print(f"[{name}] timeout: abandoned after {limit(name):.0f} s"', 'print(f"[preload] {name}: {exc!r}"', 'print(f"[preload] collector {name}: {exc!r}"'):
+        assert fmt in src, fmt
+    rendered = ["[gaia_dr3] outside_footprint: not queried", "[twomass] error: skipped, failed 12 s ago", "[twomass] error: 0 rows (28.1 s, cache miss)", "[allwise] ok: 7 rows (1.5 s, cache hit)",
+                "[nvss] empty: 0 rows (0.3 s, cache miss)", "[xmm] timeout: abandoned after 60 s", "[preload] gaia_dr3: ReadTimeout('x')", "[preload] collector gaia_dr3: ImportError('y')"]
+    for line in rendered:
+        assert E.LOG_RESULT_LINE.match(line) or E.LOG_PRELOAD_LINE.match(line), line
+        assert not E.LOG_DENIED.search(line), line
+    statuses = set(re.findall(r'"(ok|empty|error|timeout|outside_footprint)"', src))
+    assert statuses == {"ok", "empty", "error", "timeout", "outside_footprint"}  # the five states the rule names are the controller's vocabulary (a sixth one would be missed by the rule)
+
+
+def test_a_summary_with_bytes_that_are_not_text_is_still_read_and_copied(tmp_path):
+    work, out = tmp_path / "w", tmp_path / "o"
+    (work / "raw" / "a").mkdir(parents=True)
+    raw = b"collector,status,error\nx,error,bad \xff\xfe byte\n"
+    (work / "raw" / "a" / "collection_summary_a.csv").write_bytes(raw)
+    s = E.collector_summary(work)
+    assert s["unreadable"] == [] and [c["collector"] for c in s["rows"]] == ["x"] and s["rows"][0]["error"].startswith("bad ") and s["rows"][0]["error"].endswith(" byte")
+    assert E.copy_collection_summary(work, out)["copied"] is True and (out / "collection_summary.csv").read_bytes() == raw  # the copy is the original bytes
