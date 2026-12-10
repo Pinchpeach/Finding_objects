@@ -89,6 +89,23 @@ def check_lock(text: str) -> list[str]:
     for quoted in ("263건", "1,208건", "163,942", "m = ⌊0.001 · n⌋ = 163"):
         if quoted not in text:
             bad.append(f"the lock no longer says {quoted}")
+    # §A2: the per-table counts of the K-switch identity test are the ones the committed count file gives, and the test had rows to bite on
+    counts = json.loads((LOCK_DIR / "c1b_row_counts" / "c1b_row_counts.json").read_text())
+    total = counts["total"]
+    if f"| 합 | {total['rows']} | {total['c1b_finite']} | **{total['c1b_differs']}** | {total['c1b_below_1']} |" not in text:
+        bad.append("the §A2 count table does not agree with c1b_row_counts.json")
+    for name, t in counts["tables"].items():
+        if f"| `frozen_rows_{name}_evidence` | {t['rows']} | {t['c1b_finite']} | " not in text:
+            bad.append(f"the §A2 count table has no row for {name} with the committed numbers")
+    if total["c1b_differs"] <= 0:
+        bad.append("no row of the identity-test tables is changed by the K switch: the test is no evidence")
+    # §A7: G1c compares the 54 source columns (std_mag__ is descriptive), G1d names its five columns
+    head = text.split("<!-- " + "BEGIN §Z")[0]
+    for needle in ("원천 열 54개", "std_mag__ls_g", "std_mag__ls_i", "desi_legacy_surveys_dr10__flux_z", "flux_ivar_r > 0"):
+        if needle not in head:
+            bad.append(f"the lock no longer says {needle}")
+    if "(총 89)" in head or "열(총 89)" in head:
+        bad.append("the lock still counts 89 G1c columns")
     return bad
 
 
@@ -110,6 +127,9 @@ def test_section_z_is_carried_verbatim():
         lambda t: t.replace("9542", "9543", 1),  # a control count typed wrong
         lambda t: t.replace(CSTAR, "0" * 40, 1),  # C* changed
         lambda t: t.replace("263건", "250건", 1),  # the worst case of wave 0
+        lambda t: t.replace("| 합 | 906 | 453 | **447** | 0 |", "| 합 | 906 | 453 | **446** | 0 |", 1),  # a count of the K identity test typed wrong
+        lambda t: t.replace("원천 열 54개", "원천 열 89개", 1),  # the column count of G1c
+        lambda t: t.replace("desi_legacy_surveys_dr10__flux_z", "desi_legacy_surveys_dr10__flux_r"),  # a G1d column renamed everywhere
     ],
 )
 def test_the_check_catches_a_doctored_lock(mutate):
@@ -151,14 +171,18 @@ def test_the_arms_differ_from_the_default_in_exactly_the_switch_they_name():
 
 def test_the_g1c_column_list_is_the_one_the_lock_describes():
     cols = (LOCK_DIR / "g1c_compared_columns.txt").read_text().splitlines()
-    assert len(cols) == len(set(cols)) == 89 and all("__" in c for c in cols) and cols == sorted(cols)
+    assert len(cols) == len(set(cols)) == 54 and all("__" in c for c in cols) and cols == sorted(cols)
     families = {}
     for c in cols:
         families[c.split("__")[0]] = families.get(c.split("__")[0], 0) + 1
-    assert families == {"2mass_psc": 4, "allwise": 4, "desi_legacy_surveys_dr10": 27, "gaia_dr3": 16, "pan_starrs1_dr2_meanobject": 3, "std_mag": 35}
+    # source columns only: the 35 derived std_mag__ columns are a descriptive table, not a gate (the evaluation session's M1)
+    assert families == {"2mass_psc": 4, "allwise": 4, "desi_legacy_surveys_dr10": 27, "gaia_dr3": 16, "pan_starrs1_dr2_meanobject": 3}
+    assert not any(c.startswith("std_mag__") for c in cols)
     for needed in ("flux_r", "flux_z", "flux_ivar_r", "flux_ivar_z"):  # the lock says the LS r and z flux and ivar are on the list
         assert f"desi_legacy_surveys_dr10__{needed}" in cols
-    assert "std_mag__ls_r" in cols and "std_mag__ls_z" in cols
+    # 51 of the 54 are in the stored header of every one of the 20 fields; the 3 PS1 columns of the i band are in 9 only (the lock says so)
+    conditional = {"pan_starrs1_dr2_meanobject__iMeanKronMag", "pan_starrs1_dr2_meanobject__iMeanPSFMag", "pan_starrs1_dr2_meanobject__nDetections"}
+    assert conditional <= set(cols) and len(set(cols) - conditional) == 51
 
 
 def test_the_stored_table_blob_list_has_the_twenty_fields_once():

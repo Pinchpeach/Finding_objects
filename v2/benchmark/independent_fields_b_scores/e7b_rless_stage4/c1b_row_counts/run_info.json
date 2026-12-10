@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "commit": "7078f33df4001539ccfd6f8662e9232aaab08af7",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 4,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T12:09:49Z",
+  "finished_utc": "2026-12-10T12:09:50Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/giants/results_2026-11-30/inputs/frozen_rows_B_validation_evidence.csv.gz",
+      "kind": "file",
+      "sha256": "c0a1aad406af90ecb0708803b24a20d9d95fc88c533065cca690c48aaf2becd2",
+      "size": 236367
+    },
+    {
+      "path": "v2/benchmark/giants/results_2026-11-30/inputs/frozen_rows_P_production_evidence.csv.gz",
+      "kind": "file",
+      "sha256": "3f1c83abbb2c51ff0e7d6d743af3974d4a21afc7d3fbbe2ec24aa287bbca8f82",
+      "size": 537468
+    }
+  ],
+  "argv": [
+    "v2/benchmark/e7b_c1b_row_counts.py",
+    "--table",
+    "B_validation=v2/benchmark/giants/results_2026-11-30/inputs/frozen_rows_B_validation_evidence.csv.gz",
+    "--table",
+    "P_production=v2/benchmark/giants/results_2026-11-30/inputs/frozen_rows_P_production_evidence.csv.gz",
+    "--out",
+    "v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/c1b_row_counts"
+  ],
+  "python": "3.13.18",
+  "note": "rows the V2_C1B switch can change in the stage-4 tables of the K-switch end-to-end identity test",
+  "input_runs": []
+}

@@ -1,0 +1,22 @@
+{
+ "tables": {
+  "B_validation": {
+   "c1b_below_1": 0,
+   "c1b_differs": 0,
+   "c1b_finite": 0,
+   "rows": 453
+  },
+  "P_production": {
+   "c1b_below_1": 0,
+   "c1b_differs": 447,
+   "c1b_finite": 453,
+   "rows": 453
+  }
+ },
+ "total": {
+  "c1b_below_1": 0,
+  "c1b_differs": 447,
+  "c1b_finite": 453,
+  "rows": 906
+ }
+}
