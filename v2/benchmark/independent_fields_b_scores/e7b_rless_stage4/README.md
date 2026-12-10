@@ -79,3 +79,16 @@
       git show e592471:v2/PREREG_DRAFT_E7B_RLESS_STAGE4_2026-12-10.md | sed -n '80,93p' | cmp - v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/ADDENDUM1_E7B_RLESS_STAGE4_2026-12-10.md
 
 이 파일은 평가 세션이 확인하기 전에는 효력이 없다. 이 옮김은 판정 규칙·문턱·예측·관문을 바꾸지 않고(덧붙임 자체가 그렇게 적었다) 코드 식별 경로 밖이다.
+
+## 덧붙임 안 2(ADDENDUM2)의 출처와 바이트 확인
+`ADDENDUM2_E7B_RLESS_STAGE4_2026-12-10.md`는 연구 방향 세션이 확정한 덧붙임 안 2(VizieR 진단 실행과 그 뒤의 갈림, 2판)의 문안이다. 덧붙임 안 1과 같은 방식으로 **한 글자도 바꾸지 않고 옮겼다**(머리말·해시·주석을 파일 안에 더하지 않았다. 출처 기록은 이 README에만 둔다).
+
+* 출처: 연구 방향 세션 가지 `ccr-f5e362a7-736icf`의 커밋 `aabad178`(`aabad17…`), 파일 `v2/PREREG_DRAFT_E7B_RLESS_STAGE4_2026-12-10.md`(blob `ccb8511d…`, 전체 SHA-256 `49bce79daaa3ebbf31d588a7271733dd773758c11e6a731c20cc11b532553b5b`, 138줄, 29,282바이트).
+* 옮긴 범위: 그 파일의 **95–138줄**(`## 8. 덧붙임 안 2: VizieR 진단 실행과 그 뒤의 갈림` 부터 끝까지, 44줄, 6,828바이트). 앞의 §0–§7은 초안 본문과 덧붙임 안 1(별도 파일)이다.
+* 옮긴 파일의 SHA-256: `13d2ec4ec7a1d28810e5a8edf2d468ab0db30952b9e3e3ac8bc569446bad9806` (평가 세션이 전해 준 값과 같다).
+* 확인 방법(결과가 위 해시와 같고 `cmp`가 말없이 끝나야 한다):
+
+      git show aabad178:v2/PREREG_DRAFT_E7B_RLESS_STAGE4_2026-12-10.md | sed -n '95,138p' | sha256sum
+      git show aabad178:v2/PREREG_DRAFT_E7B_RLESS_STAGE4_2026-12-10.md | sed -n '95,138p' | cmp - v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/ADDENDUM2_E7B_RLESS_STAGE4_2026-12-10.md
+
+이 파일은 평가 세션이 확인하기 전에는 효력이 없다. 이 옮김은 판정 규칙·문턱·예측·관문을 바꾸지 않고(덧붙임 자체가 그렇게 적었다) 코드 식별 경로 밖이다. 이 옮김은 요청을 보내지 않았다.
