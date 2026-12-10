@@ -577,11 +577,11 @@ def write_diag(root, run, sent, report=True):
     return d
 
 
-def test_the_real_outside_ledger_counts_the_eight_requests_of_2026_12_10():
+def test_the_real_outside_ledger_counts_the_eighteen_requests_of_2026_12_10():
     got = W.load_outside(W.OUTSIDE_FILE)
-    assert got["total"] == 8 and got["entries"] == [{"id": "O1", "requests": 2}, {"id": "O2", "requests": 6}]
-    # 240 (wave 0) + 8 = 248, the figure the evaluation session and the research-direction session agreed on
-    assert 240 + got["total"] == 248
+    assert got["total"] == 18 and got["entries"] == [{"id": "O1", "requests": 2}, {"id": "O2", "requests": 6}, {"id": "O3", "requests": 10}]
+    # 240 (wave 0) + 18 = 258, and with the 37 requests of the VizieR diagnostic 295: the figure the evaluation session and the research-direction session agreed on (report 7.13, 21:37Z)
+    assert 240 + got["total"] == 258 and 240 + got["total"] + 37 == 295
 
 
 def test_the_real_outside_ledger_holds_no_response_values():
@@ -598,6 +598,23 @@ def test_the_real_outside_ledger_names_every_mirror_it_counts():
     o2 = [e for e in block["entries"] if e["id"] == "O2"][0]
     assert sorted(o2["by_host"]) == sorted(["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.nao.ac.jp", "vizier.iucaa.in", "vizier.china-vo.org", "vizier.idia.ac.za"])
     assert set(o2["by_host"].values()) == {1}
+
+
+def test_the_real_outside_ledger_names_every_host_of_o3():
+    # O3 (investigation session, 21:32Z): ten requests on seven VizieR hosts, among them the legacy name vizier.u-strasbg.fr that the collectors' VIZIER_HOSTS does not list but that is a VizieR host all the same
+    block = json.loads(W.OUTSIDE_BLOCK.findall(W.OUTSIDE_FILE.read_text())[0])
+    o3 = [e for e in block["entries"] if e["id"] == "O3"][0]
+    assert o3["requests"] == 10 and o3["session"] == "investigation" and o3["when"] == "2026-12-10T21:32Z"
+    assert o3["by_host"] == {"vizier.cds.unistra.fr": 3, "vizier.cfa.harvard.edu": 2, "vizier.u-strasbg.fr": 1, "vizier.idia.ac.za": 1, "vizier.iucaa.in": 1, "vizier.nao.ac.jp": 1, "vizier.china-vo.org": 1}
+    assert all(h.startswith("vizier.") for h in o3["by_host"])
+
+
+def test_the_ledger_text_agrees_with_its_machine_block_on_the_entries():
+    # a person reads the headings, the planner reads the block: an entry that is in only one of them is a half-edited ledger
+    text = W.OUTSIDE_FILE.read_text()
+    block = json.loads(W.OUTSIDE_BLOCK.findall(text)[0])
+    headings = re.findall(r"^### (O\d+) ", text, re.M)
+    assert headings == [e["id"] for e in block["entries"]] == ["O1", "O2", "O3"]
 
 
 def test_outside_requests_are_added_to_the_measured_count(env, tmp_path):
@@ -735,7 +752,7 @@ def test_main_reads_the_real_outside_ledger_and_the_diagnostic_folder_next_to_th
     args = ["--wave", "0", "--out-root", str(data / "v2" / "benchmark" / "e7b_stage4_collect"), "--fields-root", str(data / "v2" / "benchmark" / "independent_fields_b"), "--data-root", str(data)]
     assert W.main(args) == 0
     plan = json.loads(capsys.readouterr().out)
-    assert plan["measured_outside"] == 8 and plan["measured_diag"] == 50 and plan["measured"] == 58 and plan["remaining"] == 1342
+    assert plan["measured_outside"] == 18 and plan["measured_diag"] == 50 and plan["measured"] == 68 and plan["remaining"] == 1332
 
 
 def test_main_passes_the_lock_folders_ledger_and_the_sibling_diag_folder_to_the_planner(monkeypatch):
