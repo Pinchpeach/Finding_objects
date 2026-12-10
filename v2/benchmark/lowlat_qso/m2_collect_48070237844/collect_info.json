@@ -1,0 +1,1818 @@
+{
+ "started_utc": "2026-12-08T13:27:33Z",
+ "config": {
+  "schema": 1,
+  "_comment": "Machine-readable companion of ADDENDUM 1 of PREREG_M2_SCORING_2026-12-07.md. Column names are the ones the VizieR cone route and the Zenodo files showed in m2_test_queries_48060050102/columns.csv (read by hand). The collector m2_collect_lists.py refuses to run without this file and takes no default for any key.",
+  "query_radius_arcsec": 5.0,
+  "batch_positions": 250,
+  "request_cap": 200,
+  "vizier": {
+   "catnorth": {
+    "table": "J/ApJS/271/54/table4",
+    "id": "Gaia",
+    "ra": "RA_ICRS",
+    "dec": "DE_ICRS",
+    "author_cut": {
+     "p_col": "pQSO",
+     "p_op": ">",
+     "p_min": 0.95,
+     "f_col": "logfpm0",
+     "f_op": ">=",
+     "f_min": -4
+    }
+   },
+   "catsouth": {
+    "table": "J/ApJS/279/54/table3",
+    "id": "GaiaDR3",
+    "ra": "RA_ICRS",
+    "dec": "DE_ICRS"
+   },
+   "catglobe": {
+    "table": "J/ApJS/279/54/table4",
+    "id": "GaiaDR3",
+    "ra": "RA_ICRS",
+    "dec": "DE_ICRS",
+    "north_link_col": "North",
+    "catnorth_cut_reading": {
+     "p_col": "pQSO",
+     "p_op": ">",
+     "p_min": 0.95,
+     "f_col": "logfpm0",
+     "f_op": ">=",
+     "f_min": -4
+    }
+   }
+  },
+  "zenodo": {
+   "quaia": {
+    "record": "10403370",
+    "file": "quaia_G20.5.fits",
+    "id": "source_id",
+    "ra": "ra",
+    "dec": "dec",
+    "size": 171020160,
+    "md5": "98659ac4bd8a09da2c4ce653690d53df"
+   },
+   "quaia_g20": {
+    "record": "10403370",
+    "file": "quaia_G20.0.fits",
+    "id": "source_id",
+    "ra": "ra",
+    "dec": "dec",
+    "size": 99786240,
+    "md5": "72531bc67bde1b08a69d5aeae03fb26e"
+   },
+   "shu_c75": {
+    "record": "6837642",
+    "file": "Gaia_unWISE_AGNs.fits",
+    "id": null,
+    "ra": "RA",
+    "dec": "DEC",
+    "size": 716443200,
+    "md5": "ce373f31c0400f7b916392c0345ea438"
+   }
+  }
+ },
+ "requests_before": 31,
+ "positions": 10643,
+ "positions_sha256": "62eab8603a5f6edc73d15872e9d7ae60fedcd0264febff520776b4e92ea6049f",
+ "lists": {
+  "catnorth": {
+   "list": "catnorth",
+   "table": "J/ApJS/271/54/table4",
+   "blocks": 43,
+   "blocks_ok": 43,
+   "missing_blocks": [],
+   "block_records": [
+    {
+     "block": 0,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 88.8,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 1,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 25.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 2,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 22.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 8
+    },
+    {
+     "block": 3,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 38.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 4,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 28.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 5,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 28.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 6,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 14.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 7,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 25.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 8,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 35.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 9,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 15.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 2
+    },
+    {
+     "block": 10,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 21.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 11,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 37.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 12,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 21.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 43
+    },
+    {
+     "block": 13,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 42.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 205
+    },
+    {
+     "block": 14,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 49.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 164
+    },
+    {
+     "block": 15,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 41.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 141
+    },
+    {
+     "block": 16,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 48.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 2
+    },
+    {
+     "block": 17,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 13.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 18,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 99.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 19,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 22.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 20,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 60.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 21,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 48.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 22,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 45.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 23,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 40.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 24,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 25,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 55.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 26,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 45.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 27,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 45.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 28,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 33.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 29,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 21.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 30,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 18.8,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 31,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 64.8,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 32,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 74.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 33,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 46.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 34,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 24.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 17
+    },
+    {
+     "block": 35,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 67.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 145
+    },
+    {
+     "block": 36,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 25.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 148
+    },
+    {
+     "block": 37,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 25.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 147
+    },
+    {
+     "block": 38,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 26.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 126
+    },
+    {
+     "block": 39,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 26.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 140
+    },
+    {
+     "block": 40,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 35.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 146
+    },
+    {
+     "block": 41,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 27.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 138
+    },
+    {
+     "block": 42,
+     "positions": 143,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 27.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 82
+    }
+   ],
+   "rows": 1660,
+   "rows_without_id": 0,
+   "author_cut": {
+    "rows": 1660,
+    "pass": 1644,
+    "fail": 16,
+    "p_missing": 0,
+    "f_missing": 0,
+    "pass_p_only": 1644,
+    "pass_f_only": 1660,
+    "p_le_min": 16,
+    "p_eq_min": 0,
+    "f_lt_min": 0,
+    "f_eq_min": 0,
+    "f_eq_99": 19,
+    "p_col": "pQSO",
+    "p_op": ">",
+    "p_min": 0.95,
+    "f_col": "logfpm0",
+    "f_op": ">=",
+    "f_min": -4,
+    "all_rows_and_cut_differ_by": 16
+   }
+  },
+  "catsouth": {
+   "list": "catsouth",
+   "table": "J/ApJS/279/54/table3",
+   "blocks": 43,
+   "blocks_ok": 43,
+   "missing_blocks": [],
+   "block_records": [
+    {
+     "block": 0,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 39.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 1,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 29.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 2,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 15.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 3,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 41.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 4,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 74.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 5,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 36.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 6,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 16.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 7,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 57.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 8,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 48.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 9,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 10,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 16.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 11,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 34.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 12,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 17.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 17
+    },
+    {
+     "block": 13,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 19.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 92
+    },
+    {
+     "block": 14,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 25.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 62
+    },
+    {
+     "block": 15,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 23.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 34
+    },
+    {
+     "block": 16,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 17,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 30.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 18,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 35.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 19,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 26.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 20,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 38.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 21,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 35.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 22,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 52.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 23,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 96.8,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 24,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 34.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 25,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 55.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 26,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 54.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 27,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 89.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 28,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 109.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 29,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 49.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 30,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 81.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 31,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 71.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 32,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 62.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 33,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 52.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 34,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 26.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 5
+    },
+    {
+     "block": 35,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 43.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 52
+    },
+    {
+     "block": 36,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 44
+    },
+    {
+     "block": 37,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 70.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 46
+    },
+    {
+     "block": 38,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 53.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 38
+    },
+    {
+     "block": 39,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 38.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 27
+    },
+    {
+     "block": 40,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 42.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 29
+    },
+    {
+     "block": 41,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 45.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 32
+    },
+    {
+     "block": 42,
+     "positions": 143,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 47.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 17
+    }
+   ],
+   "rows": 500,
+   "rows_without_id": 0
+  },
+  "catglobe": {
+   "list": "catglobe",
+   "table": "J/ApJS/279/54/table4",
+   "blocks": 43,
+   "blocks_ok": 24,
+   "missing_blocks": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "block_records": [
+    {
+     "block": 0,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 64.2,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 1,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 27.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 2,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 8
+    },
+    {
+     "block": 3,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 54.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 4,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 35.5,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 5,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 37.8,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 6,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 20.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 7,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 42.8,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 8,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 9,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 18.0,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 2
+    },
+    {
+     "block": 10,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 16.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 11,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 28.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 12,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 19.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 43
+    },
+    {
+     "block": 13,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 41.3,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 205
+    },
+    {
+     "block": 14,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 32.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 164
+    },
+    {
+     "block": 15,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 42.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 141
+    },
+    {
+     "block": 16,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 25.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 2
+    },
+    {
+     "block": 17,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 65.9,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 18,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 72.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 19,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 37.7,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 1
+    },
+    {
+     "block": 20,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 85.1,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 21,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 66.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 22,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 68.4,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 23,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "seconds": 113.6,
+       "error": null
+      }
+     ],
+     "status": "ok",
+     "rows": 0
+    },
+    {
+     "block": 24,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 25,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 26,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 27,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 28,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 29,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 30,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 31,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 32,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 33,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 34,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 35,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 36,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 37,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 38,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 39,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 40,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 41,
+     "positions": 250,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    },
+    {
+     "block": 42,
+     "positions": 143,
+     "attempts": [
+      {
+       "attempt": 1,
+       "error": "request cap 200 reached (201 requests used): nothing more is asked"
+      }
+     ],
+     "status": "missing"
+    }
+   ]
+  },
+  "quaia": {
+   "list": "quaia",
+   "status": "missing",
+   "error": "CapReached: request cap 200 reached"
+  },
+  "quaia_g20": {
+   "list": "quaia_g20",
+   "status": "missing",
+   "error": "CapReached: request cap 200 reached"
+  },
+  "shu_c75": {
+   "list": "shu_c75",
+   "status": "missing",
+   "error": "CapReached: request cap 200 reached"
+  }
+ },
+ "missing": [
+  "catglobe: blocks [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]",
+  "quaia: CapReached: request cap 200 reached",
+  "quaia_g20: CapReached: request cap 200 reached",
+  "shu_c75: CapReached: request cap 200 reached"
+ ],
+ "requests": 170,
+ "requests_total": 201,
+ "cap": 200,
+ "status": "incomplete",
+ "finished_utc": "2026-12-08T14:45:20Z"
+}

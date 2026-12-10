@@ -34,6 +34,17 @@
 - 쓸 수 있는 목록: catnorth, catsouth, quaia, quaia_g20, shu_c75. 영역 파일에서 빠진 것: `catglobe`(본 수집 24/43 블록; 빠진 블록 24–42). 검정에서 빠진 것: 없음(T1·T2·T3 모두 남음).
 - `m2_coverage_scoring.json`은 `m2_coverage_v1_noglobe.json`과 **바이트가 같고**(`cmp`), `m2_tests_scoring.json`은 잠긴 `m2_tests_v1.json`과 **바이트가 같다**(`cmp`). 잠긴 두 파일의 SHA-256은 `c4884204…e14`, `cb776e04…8aa` 그대로다.
 
+## 결과 폴더 가져오기 (평가 세션 요청) — 검토 가지의 파일을 **바이트 그대로**
+- `v2/benchmark/lowlat_qso/m2_collect_48070237844/` (44개 파일, 1.1 MB) ← 검토 가지 커밋 `2e551c5`
+- `v2/benchmark/lowlat_qso/m2_collect_48521721940/` (42개 파일, 0.5 MB) ← 검토 가지 커밋 `20c7ca3`
+- `git checkout <커밋> -- <폴더>`로 가져왔고, 가져온 트리의 목록(모드·blob SHA·경로)이 원본과 같다(두 폴더 모두 SHA-256 요약 일치: `d4e9665c…`, `d68165ca…`). 두 폴더의 `collect_info.json`은 위 `inputs/` 사본과 `cmp`로 같다. **이 가져오기에서 어떤 파일도 열어 보지 않았다.**
+
+## 계획과 다른 점 (결과 README에 적으라는 요청)
+1. **수집이 두 번 돌았다.** 본 수집(run 48070237844, 2026-12-08T13:27:33Z–14:45:20Z, 종료 코드 1, `status: incomplete`)은 이 실행에서 VizieR 요청 170건을 썼고(이전 31건 + 170 = 201, 상한 200 도달) CatGlobe 24/43블록만 받고 Zenodo 세 목록은 상한 때문에 못 받았다(`CapReached`). 그다음 Zenodo 전용 실행(run 48521721940, `--only zenodo`)이 5건을 썼다.
+2. **누적 요청 206.** 201 + 5 = 206이고, 사용자가 승인한 최대 209(질문 문구 "최대 209건") 안이다. 처음 계획의 "상한 200"과 다르다(ADDENDUM 2 B2).
+3. **`vizier_rows/`가 결과 커밋에 들어 있다**: 본 수집 폴더에 `catnorth_rows.csv.gz`, `catsouth_rows.csv.gz` 둘(각각 표 행 전체). CatGlobe의 부분 행(0–23블록)은 커밋되지 않았고 artifact `m2-collect`에만 있다. Zenodo 실행 폴더에는 행 표가 없다(FITS 원본도 남기지 않았다; SHA-256·md5만 `collect_info.json`에 있다).
+4. 소속 표 파일이 두 폴더에 나뉘어 있다: catnorth·catsouth는 `m2_collect_48070237844/membership_*/`, quaia·quaia_g20·shu_c75는 `m2_collect_48521721940/membership_*/`.
+
 ## 알아 둘 것
 - 검토 가지 머리(`8c4ab90`)의 트리에는 본 수집 폴더 `m2_collect_48070237844/`가 **없다**: Zenodo 실행의 트리거 커밋 `4533f3c`가 `9816b40`의 트리를 바탕으로 만들어져 그 폴더(`2e551c5`에서 들어옴)가 빠졌다. 자료는 `2e551c5`(검토 가지의 조상)에 그대로 있다. T1·T2의 CatNorth 소속 표는 거기서 읽어야 한다.
 - 결과 커밋 `20c7ca3`의 메시지는 "M2 main collection … (run 48521721940)"인데 이 실행은 Zenodo 전용이다(`only: zenodo`). 이름만 다르고 값에는 영향이 없다.
