@@ -1,0 +1,717 @@
+{
+  "schema": 1,
+  "commit": "a3c8cc32f4b7b7883af2814c230977fba8478493",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T10:31:43Z",
+  "finished_utc": "2026-12-10T10:31:57Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+      "size": 2961544
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+      "kind": "file",
+      "sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "size": 726617
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth.csv.gz",
+      "kind": "file",
+      "sha256": "d9dcd7e32461e425e27e5f352d5b34194b88cac8eda103f5958d5ca231ac82ab",
+      "size": 37131
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@0.5.csv.gz",
+      "kind": "file",
+      "sha256": "2c1befd0ebb8a59bd32df53b48b728350996c924f4fd851d8822568074e5bdaa",
+      "size": 37117
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@2.csv.gz",
+      "kind": "file",
+      "sha256": "b4ac226ef8d5b2e6e56ac5b86274d9376fed93cd15004f8781bdbae26d06d7c2",
+      "size": 37133
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth_allrows.csv.gz",
+      "kind": "file",
+      "sha256": "196945a18adf7b8b5ae588c9706ac6cca2556da231519d40c5484adc14059f4d",
+      "size": 37366
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catsouth.csv.gz",
+      "kind": "file",
+      "sha256": "aa188a1b68d6b4deac043dccf7786573a3b9236c4180353b463f38ec42d66146",
+      "size": 22726
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia.csv.gz",
+      "kind": "file",
+      "sha256": "02f00e65bddf08d366ec31e81447c5b292b6ba9e0d9b379c82e16b336e770761",
+      "size": 34724
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@0.5.csv.gz",
+      "kind": "file",
+      "sha256": "9ff1ca4f3544329b3b4e89435584db3565a4800b1ce2ab0e9ea5f909cd11460b",
+      "size": 34709
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@2.csv.gz",
+      "kind": "file",
+      "sha256": "d8efe71d76dd15b29cd3c3a934e149c3094e4e4f59018c149094c0accdb7bd9e",
+      "size": 34726
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20.csv.gz",
+      "kind": "file",
+      "sha256": "a4ba55b1a41c8c454e8c5369978e62efbfb89a0cbf990086d25b4baa188b3bc6",
+      "size": 29524
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@0.5.csv.gz",
+      "kind": "file",
+      "sha256": "fbd4834c392de0380e2fe1a23645dcb7325dd578a17b9dd9377363aa9fda692d",
+      "size": 29512
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@2.csv.gz",
+      "kind": "file",
+      "sha256": "e1843b4fc9e82a53871fcd9187dc7b56cf0eb9900e5d6478b13cec0cb1a14de1",
+      "size": 29526
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75.csv.gz",
+      "kind": "file",
+      "sha256": "4ae16851a147b83bc2fddc748f8b507515ae22287d6d27676964fd12156bf004",
+      "size": 26947
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@0.5.csv.gz",
+      "kind": "file",
+      "sha256": "92e6d22d65f29e79766f2380c9d4492d0604ce79d24095f4a2769caf2cf0e137",
+      "size": 26926
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@2.csv.gz",
+      "kind": "file",
+      "sha256": "81944e73d974092cf70e57cb2d91aa270485c59b86963b346b10587b352dddd2",
+      "size": 26952
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_coverage_scoring.json",
+      "kind": "file",
+      "sha256": "0af960ada40935f12bdec0049b99ee9c437ef423b908f57e3c7a37e1579570b1",
+      "size": 142
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_tests_scoring.json",
+      "kind": "file",
+      "sha256": "cb776e047d5cd313b935c2b2b7fbeb3b7ca954a2feea5aaa37c4396c7ccf08aa",
+      "size": 330
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/score_m2.py",
+    "--manifest",
+    "v2/benchmark/sdss_sky/manifest.csv",
+    "--truth",
+    "v2/benchmark/sdss_sky/truth.csv",
+    "--gaia",
+    "v2/benchmark/sdss_sky/catalog_features/gaia_dr3_trd.csv.gz",
+    "--our-label",
+    "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+    "--our-cols",
+    "fusion=fusion_class",
+    "gbm=gbm_class",
+    "fusion_argmax=fusion_argmax_class",
+    "--coverage",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_coverage_scoring.json",
+    "--tests",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_tests_scoring.json",
+    "--membership",
+    "catnorth=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth.csv.gz",
+    "--membership",
+    "catnorth@0.5=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@0.5.csv.gz",
+    "--membership",
+    "catnorth@2=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@2.csv.gz",
+    "--membership",
+    "catnorth_allrows=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth_allrows.csv.gz",
+    "--membership",
+    "catsouth=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catsouth.csv.gz",
+    "--membership",
+    "quaia=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia.csv.gz",
+    "--membership",
+    "quaia@0.5=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@0.5.csv.gz",
+    "--membership",
+    "quaia@2=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@2.csv.gz",
+    "--membership",
+    "quaia_g20=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20.csv.gz",
+    "--membership",
+    "quaia_g20@0.5=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@0.5.csv.gz",
+    "--membership",
+    "quaia_g20@2=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@2.csv.gz",
+    "--membership",
+    "shu_c75=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75.csv.gz",
+    "--membership",
+    "shu_c75@0.5=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@0.5.csv.gz",
+    "--membership",
+    "shu_c75@2=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@2.csv.gz",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored"
+  ],
+  "python": "3.13.18",
+  "note": "score_m2: completeness / false-positive rates by Gaia G x |b| of our label, Gaia DSC and the published quasar lists on the train objects of the sky benchmark",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/run_info.json",
+      "via": "folder of the file",
+      "sha256": "de98f3dcc5f683a0e3d070d5fdbfb87d4bc76486949795a44dfc106c2e0affc1",
+      "commit": "2aebc29d779514b5d29e32879fa902712b575a3d",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_COARSE_MODEL": "fusion"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "b7a624ad219f3720e1f10b459d1814e7172a1550387647ed8523f861a256b7ab",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@0.5.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "b7a624ad219f3720e1f10b459d1814e7172a1550387647ed8523f861a256b7ab",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@2.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "b7a624ad219f3720e1f10b459d1814e7172a1550387647ed8523f861a256b7ab",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth_allrows.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "b7a624ad219f3720e1f10b459d1814e7172a1550387647ed8523f861a256b7ab",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catsouth.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "b7a624ad219f3720e1f10b459d1814e7172a1550387647ed8523f861a256b7ab",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@0.5.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@2.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@0.5.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@2.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@0.5.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@2.csv.gz",
+      "run_info": "v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e379958b11569720e4e89da5d61cea301bab2e7389c29ec6427ee215a4486d46",
+      "commit": "4533f3c5a950d499650900a925d67ff2c1fc9d82",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_coverage_scoring.json",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/run_info.json",
+      "via": "folder of the file",
+      "sha256": "3f29f5f4e73a01c2596ec1efc67a7c1db146c6d12ec254b64707026eb076e492",
+      "commit": "21ec0648f104516a5e7c09f30752dbb87ee3d8b6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_tests_scoring.json",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/run_info.json",
+      "via": "folder of the file",
+      "sha256": "3f29f5f4e73a01c2596ec1efc67a7c1db146c6d12ec254b64707026eb076e492",
+      "commit": "21ec0648f104516a5e7c09f30752dbb87ee3d8b6",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

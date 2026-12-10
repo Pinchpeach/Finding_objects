@@ -211,6 +211,23 @@ def test_the_2_64_bundle_constants_match_what_the_code_reads():
     assert set(RI.PRE_2_64) == set(RI.BUNDLE_2_64)
 
 
+def test_the_effective_values_include_the_c1b_switch_and_the_request_cap():
+    """E7b stage-4 pre-registration: the diagnostic switch V2_C1B and the per-process request cap V2_HTTP_CAP are read by the code, defaults included, and written to run_info."""
+    clean = {k: v for k, v in os.environ.items() if k not in ("V2_C1B", "V2_HTTP_CAP")}
+    unset = RI.effective_switches(clean)
+    clean.pop("V2_LS_BANDS", None)
+    clean.pop("V2_GAIA_RELEASE", None)
+    assert RI.effective_switches(clean)["GAIA_RELEASE"] == "DR3" and RI.effective_switches({**clean, "V2_GAIA_RELEASE": "dr4"})["GAIA_RELEASE"] == "DR4"
+    assert RI.effective_switches({**clean, "V2_GAIA_RELEASE": "DR9"})["gaia_release"].startswith("not readable")
+    assert unset["C1B"] is True and unset["HTTP_CAP"] is None
+    assert RI.effective_switches(clean)["LS_BANDS"] == []
+    got = RI.effective_switches({**clean, "V2_C1B": "off", "V2_HTTP_CAP": "105", "V2_LS_BANDS": "prior_zr,rchain_clean"})
+    assert got["C1B"] is False and got["HTTP_CAP"] == 105 and got["LS_BANDS"] == ["prior_zr", "rchain_clean"]  # the parsed tokens, sorted: what the code will do, not the string
+    bad = RI.effective_switches({**clean, "V2_C1B": "maybe", "V2_HTTP_CAP": "ten", "V2_LS_BANDS": "nonsense"})
+    assert "C1B" not in bad and "HTTP_CAP" not in bad and "LS_BANDS" not in bad
+    assert bad["c1b"].startswith("not readable") and bad["http_cap"].startswith("not readable") and bad["ls_bands"].startswith("not readable")  # a typo is visible, not a default
+
+
 # ---------------------------------------------------------------------------------------------------------------------- 2.65.0: effective_scope and input_runs
 OLD_KEYS = {"schema", "commit", "branch", "dirty", "dirty_files", "env", "effective", "started_utc", "finished_utc", "status", "inputs", "argv", "python", "note"}
 
