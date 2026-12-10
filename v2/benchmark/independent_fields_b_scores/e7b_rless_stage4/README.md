@@ -124,7 +124,9 @@
 * *상한이 모자라 못 연 후속 칸도 `미실행` 칸으로 남긴다.* 원인이 (i)에 해당하는데 상한이 모자라 못 본 것인지, 해당이 없었던 것인지 표에서 가려진다면 읽는 쪽이 오해한다.
 * *⚑ "오류 문구가 시간 초과·응답 크기를 가리킨다"의 읽기.* ADDENDUM 2는 정규식을 주지 않았다. 도구는 시간 초과 낱말(`timeout`, `timed out`, `time-out`), 잘림·크기 낱말(`truncat`, `cut off`, `before </VOTABLE>`, `IncompleteRead`, `ChunkedEncoding`, `ContentDecoding`, `too large/big/long/many`, `exceeds the max/limit/size/rows`, `max size/number/rows`, `response size`)을 본다. **`504 Gateway Time-out`은 시간 초과를 가리키는 것으로 읽는다.** `Max retries exceeded`(urllib3가 모든 연결 실패 앞에 붙이는 말)는 크기 낱말이 아니다(실제 자식 프로세스를 거부된 연결에 돌린 시험이 맨 처음 이 오탐을 잡았고 고쳤다). 이 읽기는 평가 세션이 확인해 달라.
 * *⚑ 응답 시간과 읽기 시간 초과 문턱.* 응답 시간은 그 칸의 요청 중 **가장 오래 걸린 한 건**의 초이고, 문턱은 그 칸의 요청이 실제로 받은 읽기 시간 초과(없으면 실행 때 읽은 astroquery 설정값, 60초)다. 80 %는 ADDENDUM 2의 어림값이고 도구는 정확히 80 %(≥)에서 켠다.
+* *시작 방법(B1).* dispatch는 워크플로 파일이 main에 있어야 하는데 이 파일은 없다. 그래서 검토 가지 `claude/code-review-7ox8zn`에서 `v2/benchmark/RUN_E7B_VIZIER_DIAG` 한 파일이 바뀌는 push로도 시작한다. 파일 내용은 정확히 한 줄 `confirm=50`이어야 하고(dispatch는 입력 `50`), 먼저 도는 `gate` 작업이 이벤트·가지·내용을 확인한다. 파일이 없는 push(끝난 뒤 지우는 커밋)는 초록으로 끝나고 `diag`는 건너뛴다. 내용이 틀리면 빨간 실패, 요청 0건. 그 파일은 저장소에 없고 검토 세션이 실행 때만 더하고 지운다. 한 번 돈 뒤에는 `--out`이 비어 있지 않아 요청 전에 종료 코드 2로 멈춘다. 이유와 버린 대안은 작업 보고서 §3.8.
+* *무효 칸 수.* `status="complete"`에는 `invalid` 칸이 들어 있을 수 있어서 `diag_report.json`의 `invalid_cells`(1차 칸 목록, 후속 칸 목록)와 두 머리줄에 개수를 함께 찍는다.
 * *세 번째 미러.* (ii)는 iucaa 한 곳, iucaa가 HTTP 상태를 하나도 못 받았을 때만 nao를 더 묻는다.
 * *누적 숫자.* ADDENDUM 2는 "누적 최대 290"이라고 적었다(240 + 50). 워크플로 밖 8건(장부)을 더하면 이 실행 뒤 장부는 최대 **298건**이다(계획 도구가 둘 다 합산한다).
 
-**시험.** `test_e7b_vizier_diag.py`(ADDENDUM 2의 숫자를 그 문서의 문장에서 읽어 대조, 가짜 자식·가짜 동일성 검사기, 실제 throttle 문구 대조, 소켓 차단 아래 실제 자식 두 칸), `test_e7b_vizier_diag_workflow.py`(워크플로를 읽어서 확인: 수동 실행·confirm 50·상한을 덮어쓰지 않음·동일성 검사가 먼저·플래너가 찾는 폴더). 변이 시험 결과는 작업 보고서에 있다.
+**시험.** `test_e7b_vizier_diag.py`(ADDENDUM 2의 숫자를 그 문서의 문장에서 읽어 대조, 가짜 자식·가짜 동일성 검사기, 실제 throttle 문구 대조, 소켓 차단 아래 실제 자식 두 칸), `test_e7b_vizier_diag_workflow.py`(워크플로를 읽어서 확인: 두 트리거와 confirm 50·상한을 덮어쓰지 않음·동일성 검사가 먼저·플래너가 찾는 폴더, 그리고 `gate` 작업의 셸을 이벤트·가지·확인·RUN 파일 내용 38가지 조합으로 실제 bash에서 실행). 변이 시험 결과는 작업 보고서에 있다.

@@ -646,6 +646,26 @@ def test_a_cell_that_left_no_result_is_invalid_and_one_that_reached_another_host
     assert g["requests"] == 2 and g["requests_to_intended_mirror"] == 1 and g["requests_to_other_hosts"] == 1 and g["by_host"] == {CFA: 1, "vizier.nao.ac.jp": 1}
 
 
+def test_the_report_and_the_headline_count_the_invalid_cells_next_to_the_status_complete(diag, capsys):
+    beh = {key("sga2020", "cfa"): {"no_result": True},  # two first-order cells with no readable result (two, so that a headline that swapped the two numbers would show)
+           key("galex", "cfa"): {"no_result": True},
+           key("twomass", "cfa"): beh_fail("504"),  # fails at 12': follow-up (i) at 0.2'
+           key("twomass", "cfa", 0.2): {"no_result": True}}  # and that follow-up leaves no result either
+    assert diag.go(beh) == 0
+    r = diag.report
+    assert r["status"] == "complete"  # every first-order cell has a result of some kind, an invalid one included: that is why the invalid ones are counted
+    inv = r["invalid_cells"]
+    assert inv["first_order"] == ["01_first_sga2020_cfa_r12", "03_first_galex_cfa_r12"]
+    assert len(inv["follow_up"]) == 1 and inv["follow_up"][0].endswith("_followup_i_twomass_cfa_r0.2")
+    assert "invalid cells: 2 in the first order, 1 follow-up;" in capsys.readouterr().out
+
+
+def test_a_run_without_invalid_cells_says_zero_of_them(diag, capsys):
+    assert diag.go() == 0
+    assert diag.report["invalid_cells"] == {"first_order": [], "follow_up": []}
+    assert "invalid cells: 0 in the first order, 0 follow-up;" in capsys.readouterr().out
+
+
 def test_the_three_classes_come_out_of_a_run_with_their_numbers(diag):
     beh = {key("twomass", "cfa"): beh_not_held(), key("twomass", "cds"): beh_not_held(), key("allwise", "cfa"): beh_fail("504"), key("allwise", "cds"): beh_ok(),
            key("nvss", "cfa"): beh_not_held()}  # nvss: not held on ONE mirror only

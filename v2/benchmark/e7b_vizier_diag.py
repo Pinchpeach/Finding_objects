@@ -628,6 +628,9 @@ def main(argv=None) -> int:
     rep["reading_guards"] = reading_guards(rep["cells"], a.collectors)
     rep["verification"] = verification(rep["cells"], rep["sent_total"])
     rep["finished_utc"] = E.now()
+    # "complete" only says every first-order cell has a result of some kind, an invalid one included; the invalid cells are counted next to it so that a reader of the headline cannot take 22 cells for 22 readings
+    rep["invalid_cells"] = {"first_order": [c["id"] for c in rep["cells"] if c["kind"] == "first" and c["class"] == INVALID],
+                            "follow_up": [c["id"] for c in rep["cells"] if c["kind"] != "first" and c["class"] == INVALID]}
     if rep["sent_total"] > a.cap:  # cannot happen with the counter; written down loudly if it ever does
         rep["reasons"].append(f"INVARIANT BROKEN: {rep['sent_total']} requests counted, more than the cap {a.cap}")
         rep["status"], code = "failed", code or 1
@@ -640,7 +643,8 @@ def main(argv=None) -> int:
         code = code or 1
     write_json(a.out / "diag_report.json", rep)
     classes = ", ".join(f"{c['id']}={c['class']}" for c in rep["cells"])
-    print(f"[diag] {rep['status']}: {rep['sent_total']} of {a.cap} requests counted; cells: {classes}" + (f"; {'; '.join(rep['reasons'])}" if rep["reasons"] else ""), flush=True)
+    inv = rep["invalid_cells"]
+    print(f"[diag] {rep['status']}: {rep['sent_total']} of {a.cap} requests counted; invalid cells: {len(inv['first_order'])} in the first order, {len(inv['follow_up'])} follow-up; cells: {classes}" + (f"; {'; '.join(rep['reasons'])}" if rep["reasons"] else ""), flush=True)
     RI.write_args(a, ("field_json", "expected"), t0=t0, status="ok" if code == 0 else "failed", note=f"e7b_vizier_diag: VizieR diagnostic (ADDENDUM 2), cap {a.cap}",
                   env={"V2_HTTP_CAP": a.cap, "V2_HTTP_LOG": "1", "V2_CACHE": "0"}, replace_env=True, extra={"sent_total": rep["sent_total"], "status": rep["status"]})
     return code
