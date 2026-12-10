@@ -6,10 +6,10 @@
 
 ## 항목
 
-### O1 — 평가 세션, 2026-12-10 15:40Z 무렵(평가 세션이 전한 시각), 2건
+### O1 — 평가 세션, 2026-12-10T15:40:35Z(명령 시작 시각, 평가 세션이 전한 값), 2건
 * 누가: 평가 세션(`session_01UbDfvSkB4YcELWFzSuCWo3`). 워크플로 밖, 로그 없이 나갔다가 뒤에 평가 세션이 스스로 알려 왔다.
-* 어디로: VizieR `vizier.cds.unistra.fr` 1건, `vizier.cfa.harvard.edu` 1건. 요청 문서: `GET /viz-bin/VizieR` (미러 두 곳에 각각 한 번; 질의 문자열은 평가 세션의 보고에 없어 모른다).
-* 목적: 평가 세션의 접속 확인으로 이해한다(평가 세션이 전한 바).
+* 어디로: VizieR `vizier.cds.unistra.fr` 1건, `vizier.cfa.harvard.edu` 1건. 요청은 정확히 아래 두 개이고 질의 문자열은 없었다(평가 세션이 18:46Z 메시지로 정정해 전한 것): `GET https://vizier.cds.unistra.fr/viz-bin/VizieR`, `GET https://vizier.cfa.harvard.edu/viz-bin/VizieR`. `curl -s -o /dev/null -m 20`으로 미러마다 한 번씩 보냈다(응답 본문은 버렸다).
+* 목적: 이 컨테이너가 미러에 닿는지 확인하는 것이었다(평가 세션이 전한 바).
 
 ### O2 — 작업 세션, 2026-12-10 18:27Z, 6건 (절차 이탈)
 * 누가: 작업 세션(`session_01UbDfvQ5tQDkDSFH6AKgsJj`).
@@ -23,9 +23,9 @@
 ```json outside_requests
 {
  "entries": [
-  {"id": "O1", "when": "2026-12-10T15:40Z", "session": "evaluation", "requests": 2,
+  {"id": "O1", "when": "2026-12-10T15:40:35Z", "session": "evaluation", "requests": 2,
    "by_host": {"vizier.cds.unistra.fr": 1, "vizier.cfa.harvard.edu": 1},
-   "summary": "GET /viz-bin/VizieR, one per mirror (reported by the evaluation session; query string not reported; time as reported, to the minute)"},
+   "summary": "GET https://<mirror>/viz-bin/VizieR with no query string, one per mirror, curl -s -o /dev/null -m 20, started 2026-12-10T15:40:35Z (as corrected by the evaluation session); purpose: check that the container reaches the mirrors"},
   {"id": "O2", "when": "2026-12-10T18:27Z", "session": "work", "requests": 6,
    "by_host": {"vizier.cds.unistra.fr": 1, "vizier.cfa.harvard.edu": 1, "vizier.nao.ac.jp": 1, "vizier.iucaa.in": 1, "vizier.china-vo.org": 1, "vizier.idia.ac.za": 1},
    "summary": "GET /viz-bin/votable?-source=I/239/hip_main&-c=353.57611 -24.22222&-c.rm=5&-out.max=1, one per mirror; procedure deviation while hand-testing the mirror-check child (lowercase https_proxy reached the mirrors)"}

@@ -590,7 +590,7 @@ def test_the_real_outside_ledger_holds_no_response_values():
     for token in ("404", "ReadTimeout", "ConnectionError", "Timeout", "HTML"):
         assert token not in text, token
     assert not re.search(r"\b200\b", text)
-    assert "I/239/hip_main" in text and "18:27Z" in text and "15:40Z" in text
+    assert "I/239/hip_main" in text and "18:27Z" in text and "15:40:35Z" in text
 
 
 def test_the_real_outside_ledger_names_every_mirror_it_counts():
