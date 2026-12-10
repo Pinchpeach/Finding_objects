@@ -1,0 +1,6 @@
+subset,x,status,n_fields,rho,p_two_sided,loo_min,loo_max,judgeable
+z_AB defined (n_rless_deep > 0): D_qso,D_qso,post hoc,8,-0.714286,0.0465282,-0.785714,-0.571429,True
+all fields: D_qso_all (no depth limit),D_qso_all,post hoc,19,-0.95255,3.29063e-10,-0.968978,-0.944159,True
+all fields: D_qso_rless_all (no depth limit),D_qso_rless_all,post hoc,19,-0.92039,2.39526e-08,-0.955407,-0.906202,True
+|b| >= 20 deg: D_qso_all,D_qso_all,post hoc,11,-0.909091,0.000105593,-0.951515,-0.878788,True
+|b| < 20 deg: D_qso_all,D_qso_all,post hoc,8,-0.850315,0.00747141,-0.991031,-0.774806,True

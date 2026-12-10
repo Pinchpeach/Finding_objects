@@ -1,0 +1,16 @@
+{
+ "top_level": "parent_object_id empty",
+ "has_ls": "finite std_mag__ls_g/r/i/z",
+ "rless": "finite g, i or z and no finite r",
+ "n_gz_no_r": "finite g and z, no finite r",
+ "sdss_sky_observed_band": "flux_ivar_<band> > 0",
+ "high_latitude_abs_b_deg": 20.0,
+ "sdss_sky_split": "train",
+ "pools": [
+  "bsgp",
+  "bngp",
+  "bs82",
+  "bsth",
+  "blam"
+ ]
+}

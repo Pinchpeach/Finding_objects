@@ -218,6 +218,15 @@ def blank_text(df: pd.DataFrame) -> pd.DataFrame:
     return df.astype(object).where(df.notna(), "").astype(str)
 
 
+def dedupe_rows(rows: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    """A row inside the cones of two objects (or two blocks) is one list row.  A row WITH an id is the same row when the id is the same; rows without an id are not one row because they share the empty id:
+    they are the same row only when their (RA, Dec) text is the same, so that ``rows_without_id`` counts the rows the table has."""
+    has_id = rows[spec["id"]].astype(str).str.strip() != ""
+    with_id = rows[has_id].drop_duplicates(subset=[spec["id"]], keep="first")
+    without_id = rows[~has_id].drop_duplicates(subset=[spec["ra"], spec["dec"]], keep="first")
+    return pd.concat([with_id, without_id], ignore_index=True)
+
+
 def cut_blocks(spec: dict) -> list[dict]:
     """The cut blocks of a list's config (CatNorth: ``author_cut``; CatGlobe: ``catnorth_cut_reading``), if any."""
     return [spec[k] for k in CUT_READINGS.values() if spec.get(k)]
@@ -282,9 +291,11 @@ def _cache_key(positions_sha: str, cfg: dict, name: str) -> str:
     return hashlib.sha256(json.dumps([positions_sha, v["table"], v["id"], cfg["query_radius_arcsec"], cfg["batch_positions"]]).encode()).hexdigest()[:16]
 
 
-def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, counter, requests_before, block_fn=vizier_block, sleep=time.sleep, wait=30.0, resume=False):
-    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record)."""
-    spec, radius, bsz, cap = cfg["vizier"][name], float(cfg["query_radius_arcsec"]), int(cfg["batch_positions"]), int(cfg["request_cap"])
+def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, counter, requests_before, block_fn=vizier_block, sleep=time.sleep, wait=30.0, resume=False, cap=None, margin=0):
+    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record).  ``cap``: the request cap of this run (default: the config's); ``margin``: a block is not started when
+    ``margin`` or fewer requests are left (a block can count several requests: every mirror attempt is one)."""
+    spec, radius, bsz = cfg["vizier"][name], float(cfg["query_radius_arcsec"]), int(cfg["batch_positions"])
+    cap = int(cfg["request_cap"]) if cap is None else int(cap)
     d = cache_dir / name
     d.mkdir(parents=True, exist_ok=True)
     key = _cache_key(positions_sha, cfg, name)
@@ -304,6 +315,13 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
                 continue
         rec["attempts"] = []
         got = None
+        n_before = counter.n
+        if margin and requests_before + counter.n + margin >= cap:  # no room for a whole block: do not start one (the check before an attempt cannot stop the mirrors inside it)
+            rec["attempts"].append({"attempt": 1, "error": f"block not started: {cap - requests_before - counter.n} request(s) left of the cap {cap}, a block may count up to {margin}"})
+            rec.update(status="missing", requests=0)
+            missing.append(b)
+            blocks.append(rec)
+            continue
         for attempt in (1, 2):
             if requests_before + counter.n >= cap:
                 rec["attempts"].append({"attempt": attempt, "error": f"request cap {cap} reached ({requests_before + counter.n} requests used): nothing more is asked"})
@@ -338,27 +356,118 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
                 parts.append(got)
             meta_path.write_text(json.dumps({"key": key, "status": "ok", "rows": int(len(got)), "attempts": rec["attempts"]}))
             rec.update(status="ok", rows=int(len(got)))
+        rec["requests"] = counter.n - n_before  # what the counter saw for this block (the largest of a run is what ``margin`` has to cover)
         blocks.append(rec)
         print(f"[m2_collect] {name} block {b + 1}/{n_blocks} {rec['status']} (requests so far {requests_before + counter.n})", flush=True)
     info = {"list": name, "table": spec["table"], "blocks": n_blocks, "blocks_ok": sum(r["status"] == "ok" for r in blocks), "missing_blocks": missing, "block_records": blocks}
     if missing:
         return None, info
     rows = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=[spec["id"], spec["ra"], spec["dec"]])
-    rows = rows.drop_duplicates(subset=[spec["id"]], keep="first")  # a row inside the cones of two objects is one list row
-    rows = rows.assign(_len=rows[spec["id"]].astype(str).str.len()).sort_values(["_len", spec["id"]], kind="stable").drop(columns="_len").reset_index(drop=True)  # numeric order of the ids, as text
+    rows = dedupe_rows(rows, spec)
+    rows = rows.assign(_len=rows[spec["id"]].astype(str).str.len()).sort_values(["_len", spec["id"], spec["ra"], spec["dec"]], kind="stable").drop(columns="_len").reset_index(drop=True)  # numeric order of the ids, as text
     info["rows"] = int(len(rows))
     return rows, info
 
 
 # --- Zenodo ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def download(get, url: str, dest: Path, chunk=1 << 20) -> dict:
+ZENODO_ITEMS = 5  # ``--only zenodo``: the two records and the three files, one request each when nothing fails
+ZENODO_LIMIT_MIN, ZENODO_LIMIT_MAX = ZENODO_ITEMS, 8  # the limit is given by the caller (the number the user approved), not defaulted; 8 = the five items and one more try for three of them
+ZENODO_BYTE_LIMIT = 1_500_000_000  # the bytes received over ALL Zenodo tries of a run (evaluation session, preparation item (a)): the three files are 0.987 GB, so one more try of a file still fits, three do not
+BLOCK_START_MARGIN = 6  # a block is not started when fewer than this many requests are left to the cap (a block counted 6 requests once, 1-2 usually: mirrors count one request each)
+REQUEST_CAP_OVERRIDE_MAX = 250  # ``--request-cap N`` (the locked config stays 200): the largest cap that was put to the user
+
+
+class FileChanged(ValueError):
+    """The record says another size than the config: the file changed since the test queries.  A new request cannot change that: not retried."""
+
+
+class DownloadMismatch(ValueError):
+    """The bytes or md5 of what was downloaded are not the ones of the config (a stream that stopped early, a damaged copy): retried once when the budget allows."""
+
+
+class ByteLimitReached(RuntimeError):
+    """The Zenodo downloads of this run would pass (or passed) the byte limit: nothing more is downloaded; not retried."""
+
+
+class ByteBudget:
+    def __init__(self, limit: int):
+        self.limit, self.used = int(limit), 0
+
+
+class LimitedGet:
+    """``get`` that refuses the request after the last one allowed (``--only zenodo``: the VizieR cap does not apply, Zenodo has its own).  A request that was made and failed still counts."""
+
+    def __init__(self, get, limit: int):
+        self.get, self.limit, self.n = get, int(limit), 0
+
+    def __call__(self, *args, **kwargs):
+        if self.n >= self.limit:
+            raise TQ.CapReached(f"Zenodo request limit {self.limit} reached")
+        self.n += 1
+        return self.get(*args, **kwargs)
+
+
+def retryable(exc: BaseException) -> bool:
+    """A failure of a Zenodo request that can go away by itself: no connection, a timeout, a stream cut in the middle, HTTP 5xx or 429, or a download that does not match size and md5.  Not: a changed file
+    (``FileChanged``), another 4xx (the file or record is not there or not allowed), a refused request (``CapReached``), a file that cannot be read as a table."""
+    import http.client
+
+    import requests
+
+    if isinstance(exc, DownloadMismatch):
+        return True
+    if isinstance(exc, requests.exceptions.HTTPError):
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+        return isinstance(code, int) and (code >= 500 or code == 429)
+    return isinstance(exc, (ConnectionError, TimeoutError, requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.ChunkedEncodingError, http.client.IncompleteRead))
+
+
+class RetryBudget:
+    """The tries after the first of the ``--only zenodo`` run: ``limit - 5`` in all, so that the five requests of a run in which nothing fails are never taken by the retry of an earlier item.  At most one retry per item."""
+
+    def __init__(self, limit: int):
+        self.total = self.left = int(limit) - ZENODO_ITEMS
+
+
+def run_item(items: list, label: str, fn, budget: RetryBudget | None, cleanup=None):
+    """``fn()`` once; again once if it failed for a reason that can go away and the budget has a retry left (``budget`` None: one try only).  ``items`` gets the record of the tries, also when the item fails."""
+    rec = {"item": label, "attempts": []}
+    items.append(rec)
+    for attempt in (1, 2):
+        try:
+            value = fn()
+        except Exception as exc:  # noqa: BLE001 - recorded; the caller decides what a failed item means
+            rec["attempts"].append({"attempt": attempt, "error": f"{type(exc).__name__}: {exc}"[:300]})
+            if cleanup is not None:
+                cleanup()
+            if attempt == 2 or budget is None or budget.left <= 0 or not retryable(exc):
+                raise
+            budget.left -= 1
+            rec["attempts"][-1]["retried"] = True
+            continue
+        rec["attempts"].append({"attempt": attempt, "error": None})
+        return value
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def download(get, url: str, dest: Path, chunk=1 << 20, budget: ByteBudget | None = None, expected: int | None = None) -> dict:
+    """Streams ``url`` to ``dest``.  ``budget``: every received byte is counted and the stream is cut as soon as the run-wide byte limit is passed (``ByteLimitReached``); ``expected``: a stream that gives more
+    than the size the config says is cut too (``DownloadMismatch``), so that a wrong answer cannot fill the disk or the limit."""
     t0 = time.monotonic()
     r = get(url, stream=True, timeout=600)
+    got = 0
     try:
         r.raise_for_status()
         dest.parent.mkdir(parents=True, exist_ok=True)
         with open(dest, "wb") as f:
             for part in r.iter_content(chunk_size=chunk):
+                got += len(part)
+                if budget is not None:
+                    budget.used += len(part)
+                    if budget.used > budget.limit:
+                        raise ByteLimitReached(f"{budget.used} bytes received in all by this run, the limit is {budget.limit}")
+                if expected is not None and got > expected:
+                    raise DownloadMismatch(f"downloaded more than the {expected} bytes the config says")
                 f.write(part)
     finally:
         r.close()
@@ -406,8 +515,38 @@ def run_membership(sample_csv: Path, sample_name: str, manifest: Path | None, li
 
 
 # --- the run --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def _plain_int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def check_limits(only, resume, zenodo_limit, request_cap, block_margin) -> None:
+    """The limits a run is given by its caller (the numbers the user approved), checked before anything is written: ValueError with the reason."""
+    if only not in (None, "zenodo"):
+        raise ValueError(f"only={only!r}: the only partial run is 'zenodo'")
+    if not _plain_int(block_margin) or block_margin < 0:
+        raise ValueError(f"block_margin={block_margin!r}: a whole number, 0 or more")
+    if only == "zenodo":
+        if resume:
+            raise ValueError("--only zenodo does not read the VizieR cache: it cannot be combined with --resume")
+        if not _plain_int(zenodo_limit) or not ZENODO_LIMIT_MIN <= zenodo_limit <= ZENODO_LIMIT_MAX:
+            raise ValueError(f"--only zenodo needs --zenodo-limit N, a whole number from {ZENODO_LIMIT_MIN} to {ZENODO_LIMIT_MAX} (the number the user approved; nothing is assumed): got {zenodo_limit!r}")
+        if request_cap is not None:
+            raise ValueError("--request-cap is the VizieR cap: it does not apply to --only zenodo")
+        return
+    if zenodo_limit is not None:
+        raise ValueError("--zenodo-limit belongs to --only zenodo")
+    if request_cap is not None and (not _plain_int(request_cap) or not 1 <= request_cap <= REQUEST_CAP_OVERRIDE_MAX):
+        raise ValueError(f"--request-cap N: a whole number from 1 to {REQUEST_CAP_OVERRIDE_MAX} (the locked config stays at 200); got {request_cap!r}")
+
+
 def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: bool = False, get=TQ.http_get, block_fn=vizier_block, sample_dirs=None, expected=None, counter=None,
-        sleep=time.sleep, wait: float = 30.0, membership_fn=None) -> dict:
+        sleep=time.sleep, wait: float = 30.0, membership_fn=None, only: str | None = None, zenodo_limit: int | None = None, request_cap: int | None = None, block_margin: int = BLOCK_START_MARGIN,
+        zenodo_byte_limit: int = ZENODO_BYTE_LIMIT) -> dict:
+    """``only="zenodo"``: the three Zenodo lists and their membership tables, nothing from VizieR (no request, the cache is not read), under a request limit of its own (``zenodo_limit``, 5 to 8, always given by the
+    caller); the first five requests are one per item (two records, three files), the rest is the budget of the retries (``limit - 5``, one retry per item at most); ``requests_before`` is only recorded.
+    ``only=None``: the whole collection under the VizieR cap (the config's, or ``request_cap`` if given: up to 250), a block is not started within ``block_margin`` requests of the cap; Zenodo tries once."""
+    check_limits(only, resume, zenodo_limit, request_cap, block_margin)
+    cap = int(cfg["request_cap"]) if request_cap is None else int(request_cap)
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     counter = counter or TQ.RequestCounter()
@@ -415,7 +554,8 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
     positions, samples = build_samples(sample_dirs, expected)
     positions_sha = sha256_frame(positions)
     positions.to_csv(out / "positions_queried.csv.gz", index=False, float_format="%.9f")
-    state: dict = {"started_utc": started, "config": cfg, "requests_before": requests_before, "positions": int(len(positions)), "positions_sha256": positions_sha, "lists": {}, "missing": []}
+    state: dict = {"started_utc": started, "only": only, "config": cfg, "requests_before": requests_before, "positions": int(len(positions)), "positions_sha256": positions_sha, "lists": {}, "missing": [],
+                   "cap_config": int(cfg["request_cap"]), "request_cap_override": request_cap, "block_margin": block_margin if only is None else None}  # "config" stays the locked file; what this run was given on top is recorded beside it
     sample_csv = {}
     for name, s in samples.items():
         sample_csv[name] = work / f"sample_{name}.csv"
@@ -424,9 +564,10 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
 
     # VizieR lists
     rows_dir = out / "vizier_rows"
-    rows_dir.mkdir(exist_ok=True)
-    for name in VIZIER_LISTS:
-        rows, info = collect_vizier_list(name, cfg, positions, positions_sha, out / "vizier_cache", counter, requests_before, block_fn=block_fn, sleep=sleep, wait=wait, resume=resume)
+    if only is None:
+        rows_dir.mkdir(exist_ok=True)
+    for name in (VIZIER_LISTS if only is None else ()):
+        rows, info = collect_vizier_list(name, cfg, positions, positions_sha, out / "vizier_cache", counter, requests_before, block_fn=block_fn, sleep=sleep, wait=wait, resume=resume, cap=cap, margin=block_margin)
         state["lists"][name] = info
         if rows is None:
             state["missing"].append(f"{name}: blocks {info['missing_blocks']}")
@@ -465,26 +606,52 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
                            "sha256": sha256_file(rows_dir / f"{name}_rows.csv.gz"), "md5": ""})
 
     # Zenodo lists
-    records = {}
+    zget = LimitedGet(get, zenodo_limit) if only == "zenodo" else get  # in the partial run Zenodo has its own limit and the VizieR cap is not looked at
+    budget = RetryBudget(zenodo_limit) if only == "zenodo" else None  # the full collection tries each Zenodo request once, as before
+    nbytes = ByteBudget(zenodo_byte_limit)
+    items, records, record_failed = [], {}, {}
+
+    def cap_check():
+        if only is None and requests_before + counter.n >= cap:
+            raise TQ.CapReached(f"request cap {cap} reached")
+
+    def record_of(rid):
+        if rid in record_failed:  # the first list of this record failed after its tries: the second one does not ask again
+            raise record_failed[rid]
+        if rid not in records:
+            def fetch(rid=rid):
+                cap_check()
+                return TQ.zenodo_record(zget, rid)
+
+            try:
+                records[rid] = run_item(items, f"record {rid}", fetch, budget)
+            except Exception as exc:  # noqa: BLE001 - kept for the other lists of the record
+                record_failed[rid] = exc
+                raise
+        return records[rid]
+
     for name in ZENODO_LISTS:
         spec = cfg["zenodo"][name]
+        dest = work / spec["file"]
         try:
-            if spec["record"] not in records:
-                if requests_before + counter.n >= int(cfg["request_cap"]):
-                    raise TQ.CapReached(f"request cap {cfg['request_cap']} reached")
-                records[spec["record"]] = TQ.zenodo_record(get, spec["record"])
-            f = next((x for x in records[spec["record"]]["files"] if x["name"] == spec["file"]), None)
+            record = record_of(spec["record"])
+            f = next((x for x in record["files"] if x["name"] == spec["file"]), None)
             if f is None:
                 raise ValueError(f"file {spec['file']} is not in record {spec['record']}")
             if f["size"] != int(spec["size"]):
-                raise ValueError(f"the record says {f['size']} bytes, the config {spec['size']}: the file changed since the test queries")
-            if requests_before + counter.n >= int(cfg["request_cap"]):
-                raise TQ.CapReached(f"request cap {cfg['request_cap']} reached")
-            dest = work / spec["file"]
-            dl = download(get, f["url"], dest)
-            sha, md5 = sha256_file(dest, md5=True)
-            if dl["bytes"] != int(spec["size"]) or md5 != str(spec["md5"]).replace("md5:", ""):
-                raise ValueError(f"downloaded {dl['bytes']} bytes, md5 {md5}; expected {spec['size']} bytes, md5 {spec['md5']}")
+                raise FileChanged(f"the record says {f['size']} bytes, the config {spec['size']}: the file changed since the test queries")
+
+            def fetch_file(f=f, spec=spec, dest=dest):
+                if nbytes.used + int(spec["size"]) > nbytes.limit:  # a download that cannot fit is not started (no request is made for it)
+                    raise ByteLimitReached(f"{nbytes.used} bytes received so far and this file is {spec['size']}: the limit of {nbytes.limit} would be passed")
+                cap_check()
+                dl = download(zget, f["url"], dest, budget=nbytes, expected=int(spec["size"]))
+                sha, md5 = sha256_file(dest, md5=True)
+                if dl["bytes"] != int(spec["size"]) or md5 != str(spec["md5"]).replace("md5:", ""):
+                    raise DownloadMismatch(f"downloaded {dl['bytes']} bytes, md5 {md5}; expected {spec['size']} bytes, md5 {spec['md5']}")
+                return dl, sha, md5
+
+            dl, sha, md5 = run_item(items, f"file {spec['file']}", fetch_file, budget, cleanup=lambda dest=dest: dest.unlink(missing_ok=True))  # a failed try leaves no partial file
             slim = work / f"slim_{name}.csv"
             sl = slim_fits(dest, spec["id"], spec["ra"], spec["dec"], slim)
             dest.unlink()  # the original is not kept (700 MB); its SHA-256 and md5 are
@@ -495,6 +662,8 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
         state["lists"][name] = {"list": name, "status": "ok", **dl, "sha256": sha, "md5": md5, **sl}
         list_files[name], list_has_id[name] = slim, bool(spec["id"])
         lists_info.append({"list": name, "source": f"Zenodo {spec['record']}/{spec['file']}", "rows": sl["rows"], "rows_used": sl["rows"], "bytes": dl["bytes"], "sha256": sha, "md5": md5})
+    state["zenodo_items"] = items  # every request item with the tries it took, also the failed ones
+    state["zenodo_bytes_received"], state["zenodo_byte_limit"] = nbytes.used, nbytes.limit
     pd.DataFrame(lists_info).to_csv(out / "lists_info.csv", index=False)
 
     # membership tables (only for complete lists)
@@ -506,7 +675,9 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
                 (membership_fn or run_membership)(sample_csv[sname], sname, manifest, slim, name + VARIANT_TAG[radius], use_id, radius, sdir)
     state["requests"] = counter.n
     state["requests_total"] = requests_before + counter.n
-    state["cap"] = int(cfg["request_cap"])
+    state["cap"] = cap
+    if only == "zenodo":
+        state.update(zenodo_limit=zenodo_limit, zenodo_requests=zget.n, zenodo_retry_budget=budget.total, zenodo_retries_used=budget.total - budget.left, vizier_requests=0, requests_cumulative=requests_before + zget.n)  # no VizieR loop runs in this mode (so 0 by construction; the tests make block_fn fail if it is called); the Zenodo requests are counted by LimitedGet, not by the throttle counter
     state["status"] = "ok" if not state["missing"] else "incomplete"
     state["finished_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (out / "collect_info.json").write_text(json.dumps(state, indent=1, ensure_ascii=False, default=str) + "\n")
@@ -520,8 +691,15 @@ def main(argv=None) -> int:
     ap.add_argument("--work", type=Path, default=Path("/tmp/m2_work"))
     ap.add_argument("--requests-before", type=int, default=0, help="requests already used (the test queries and any earlier part of the collection); counted against the cap")
     ap.add_argument("--resume", action="store_true", help="take over the blocks of an earlier run found in OUT/vizier_cache (same positions and config)")
+    ap.add_argument("--only", choices=["zenodo"], help="the Zenodo lists only: no VizieR request, no cache, a request limit of its own (--zenodo-limit); --requests-before is recorded and not compared with the cap")
+    ap.add_argument("--zenodo-limit", type=int, help=f"with --only zenodo (required there): the most Zenodo requests, {ZENODO_LIMIT_MIN} to {ZENODO_LIMIT_MAX}; the first {ZENODO_ITEMS} are the items, the rest is the budget of the retries")
+    ap.add_argument("--request-cap", type=int, help=f"the full collection only: the VizieR request cap of this run instead of the config's 200 (1 to {REQUEST_CAP_OVERRIDE_MAX}); the number is recorded, the config file is not changed")
     ap.add_argument("--wait", type=float, default=30.0)
     a = ap.parse_args(argv)
+    try:
+        check_limits(a.only, a.resume, a.zenodo_limit, a.request_cap, BLOCK_START_MARGIN)
+    except ValueError as exc:
+        ap.error(str(exc))
     import run_info as RI
 
     t0 = RI.start()
@@ -530,11 +708,14 @@ def main(argv=None) -> int:
 
     throttle.install()
     counter = TQ.RequestCounter().install()
-    state = run(cfg, a.out, a.work, requests_before=a.requests_before, resume=a.resume, counter=counter, wait=a.wait)
-    print(json.dumps({k: state[k] for k in ("status", "requests", "requests_total", "cap", "missing", "positions")}, indent=1), flush=True)
+    state = run(cfg, a.out, a.work, requests_before=a.requests_before, resume=a.resume, counter=counter, wait=a.wait, only=a.only, zenodo_limit=a.zenodo_limit, request_cap=a.request_cap)
+    zen = ("zenodo_limit", "zenodo_requests", "zenodo_retries_used", "requests_cumulative") if a.only else ()
+    zen_all = ("zenodo_bytes_received", "zenodo_byte_limit")
+    print(json.dumps({k: state[k] for k in ("status", "only", "requests", "requests_total", "cap", "request_cap_override", "missing", "positions", *zen, *zen_all)}, indent=1), flush=True)
     RI.write(a.out, inputs=[a.config, V2 / "benchmark" / "sdss_sky" / "truth.csv", V2 / "benchmark" / "sdss_sky" / "manifest.csv", V2 / "benchmark" / "desi_external" / "truth.csv"], t0=t0, status=state["status"],
-             note="M2 main collection: the published quasar lists matched to the benchmark objects (PREREG_M2_SCORING section 10 steps 4-5)", extra={"requests": state["requests"], "requests_total": state["requests_total"], "cap": state["cap"],
-             "positions_sha256": state["positions_sha256"], "missing": state["missing"]})
+             note="M2 main collection: the published quasar lists matched to the benchmark objects (PREREG_M2_SCORING section 10 steps 4-5)",
+             extra={"only": state["only"], "requests": state["requests"], "requests_total": state["requests_total"], "cap": state["cap"], "cap_config": state["cap_config"], "request_cap_override": state["request_cap_override"],
+                    "block_margin": state["block_margin"], "positions_sha256": state["positions_sha256"], "missing": state["missing"], **{k: state[k] for k in zen_all}, **{k: state[k] for k in (*zen, "zenodo_retry_budget", "vizier_requests") if a.only}})
     return 0 if state["status"] == "ok" else 1
 
 

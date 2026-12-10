@@ -10,6 +10,14 @@ name: v2 M2 main collection (published quasar lists matched to the benchmark obj
 # of the earlier run: its artifact holds the finished VizieR blocks; the Zenodo files are downloaded again, about five requests) -- the requests of the earlier run are then part of `requests_used_before`.
 #
 # Refuses to run without v2/benchmark/lowlat_qso/m2_list_columns_v1.json, the machine-readable companion of ADDENDUM 1 of the pre-registration (written after the test queries, committed BEFORE this run).
+# `only: zenodo` (ADDENDUM 2 of the pre-registration): fetch the three Zenodo lists and make their membership tables, nothing from VizieR (no request, no cache).  The VizieR cap of 200 is not looked at
+# in this mode (`requests_used_before` is recorded only; give the number used so far, 201).  `zenodo_limit` (5 to 8, REQUIRED here, no default: it is the number the user approved) is the most Zenodo requests: the
+# first five are one per item (two records, three files); the rest is the budget of the retries (limit - 5, one retry per item at most, only for a failure that can go away: no connection, timeout, a stream cut
+# short, HTTP 5xx or 429, a download whose size or md5 does not match).  The tool stops before request number limit + 1.  `resume_run` must be empty then.
+# `request_cap` (full collection only, 1 to 250, empty: the 200 of the locked config) is the VizieR cap of this run when the user approved another one; it is recorded in collect_info.json, the config file is not changed,
+# and a block is not started when fewer than 7 requests are left to the cap.  Not with `only: zenodo`.
+# A branch that adds a `push:` trigger on a trigger file (v2/benchmark/lowlat_qso/RUN_M2_COLLECT) gives the parameters as lines `requests_used_before=N`, `only=zenodo`, `zenodo_limit=N`, `request_cap=N`, `resume_run=ID`
+# in that file (a push event has no inputs); the step "Parameters" reads them.
 # Manual only (workflow_dispatch), from the branch that holds this file.  Results go to v2/benchmark/lowlat_qso/m2_collect_<run id>/ by .github/scripts/push_with_retry.sh.
 on:
   workflow_dispatch:
@@ -19,6 +27,15 @@ on:
         required: true
       resume_run:
         description: "run id of an earlier run of this workflow whose finished VizieR blocks are taken over (empty: a new collection)"
+        default: ""
+      only:
+        description: "empty: the whole collection; zenodo: only the three Zenodo lists (no VizieR request; requests_used_before is recorded and not compared with the cap)"
+        default: ""
+      zenodo_limit:
+        description: "only=zenodo: the most Zenodo requests, 5 to 8 (REQUIRED there, the number the user approved; the first 5 are the items, the rest is the retry budget). Empty otherwise"
+        default: ""
+      request_cap:
+        description: "whole collection only: the VizieR request cap of this run, 1 to 250 (empty: the 200 of the locked config)"
         default: ""
       note:
         description: "free text for the commit message"
@@ -47,32 +64,61 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Inputs and the configuration of ADDENDUM 1
+      - name: Parameters (the inputs, or the lines of the trigger file for a push) and the configuration of ADDENDUM 1
+        id: par
         env:
-          BEFORE: ${{ github.event.inputs.requests_used_before || '31' }}
+          EVENT: ${{ github.event_name }}
+          IN_BEFORE: ${{ github.event.inputs.requests_used_before }}
+          IN_RESUME: ${{ github.event.inputs.resume_run }}
+          IN_ONLY: ${{ github.event.inputs.only }}
+          IN_ZLIMIT: ${{ github.event.inputs.zenodo_limit }}
+          IN_CAP: ${{ github.event.inputs.request_cap }}
         run: |
+          f=v2/benchmark/lowlat_qso/RUN_M2_COLLECT
+          if [ "$EVENT" = push ]; then
+            key() { sed -n "s/^$1=//p" "$f" | head -n 1 | tr -d '[:space:]'; }
+            BEFORE=$(key requests_used_before); RESUME=$(key resume_run); ONLY=$(key only); ZLIMIT=$(key zenodo_limit); CAP=$(key request_cap)
+          else
+            BEFORE="$IN_BEFORE"; RESUME="$IN_RESUME"; ONLY="$IN_ONLY"; ZLIMIT="$IN_ZLIMIT"; CAP="$IN_CAP"
+          fi
           case "$BEFORE" in ''|*[!0-9]*) echo "requests_used_before must be a whole number, got '$BEFORE'"; exit 1;; esac
-          if [ "$BEFORE" -ge 200 ]; then echo "requests_used_before=$BEFORE: the cap of 200 is already used"; exit 1; fi
+          case "$ONLY" in ''|zenodo) ;; *) echo "only must be empty or zenodo, got '$ONLY'"; exit 1;; esac
+          case "$ZLIMIT" in ''|*[!0-9]*) if [ -n "$ZLIMIT" ]; then echo "zenodo_limit must be a whole number, got '$ZLIMIT'"; exit 1; fi;; esac
+          case "$CAP" in ''|*[!0-9]*) if [ -n "$CAP" ]; then echo "request_cap must be a whole number, got '$CAP'"; exit 1; fi;; esac
+          if [ -n "$ONLY" ] && [ -n "$RESUME" ]; then echo "only=$ONLY reads no VizieR cache: resume_run must be empty"; exit 1; fi
+          if [ -n "$ONLY" ] && { [ -z "$ZLIMIT" ] || [ "$ZLIMIT" -lt 5 ] || [ "$ZLIMIT" -gt 8 ]; }; then echo "only=$ONLY needs zenodo_limit from 5 to 8 (the number the user approved), got '$ZLIMIT'"; exit 1; fi
+          if [ -n "$ONLY" ] && [ -n "$CAP" ]; then echo "request_cap is the VizieR cap: it does not apply to only=$ONLY"; exit 1; fi
+          if [ -z "$ONLY" ] && [ -n "$ZLIMIT" ]; then echo "zenodo_limit belongs to only=zenodo"; exit 1; fi
+          if [ -n "$CAP" ] && { [ "$CAP" -lt 1 ] || [ "$CAP" -gt 250 ]; }; then echo "request_cap must be from 1 to 250, got '$CAP'"; exit 1; fi
+          EFFECTIVE_CAP="${CAP:-200}"
+          if [ -z "$ONLY" ] && [ "$BEFORE" -ge "$EFFECTIVE_CAP" ]; then echo "requests_used_before=$BEFORE: the cap of $EFFECTIVE_CAP is already used"; exit 1; fi
+          { echo "before=$BEFORE"; echo "resume=$RESUME"; echo "only=$ONLY"; echo "zlimit=$ZLIMIT"; echo "cap=$CAP"; } >> "$GITHUB_OUTPUT"
+          echo "requests_used_before=$BEFORE resume_run='$RESUME' only='$ONLY' zenodo_limit='$ZLIMIT' request_cap='$CAP'"
           test -f v2/benchmark/lowlat_qso/m2_list_columns_v1.json || { echo "v2/benchmark/lowlat_qso/m2_list_columns_v1.json is not in this commit: ADDENDUM 1 comes first"; exit 1; }
           git log -1 --format='code commit %H'
       - run: pip install pandas numpy requests astropy astroquery scipy
       - name: Finished blocks of the earlier run
-        if: ${{ github.event.inputs.resume_run != '' }}
+        if: ${{ steps.par.outputs.resume != '' }}
         uses: actions/download-artifact@v4
         with:
           name: m2-collect
           path: /tmp/m2_out
-          run-id: ${{ github.event.inputs.resume_run }}
+          run-id: ${{ steps.par.outputs.resume }}
           github-token: ${{ github.token }}
       - name: Collect
         id: col
         env:
-          BEFORE: ${{ github.event.inputs.requests_used_before || '31' }}
-          RESUME: ${{ github.event.inputs.resume_run }}
+          BEFORE: ${{ steps.par.outputs.before }}
+          RESUME: ${{ steps.par.outputs.resume }}
+          ONLY: ${{ steps.par.outputs.only }}
+          ZLIMIT: ${{ steps.par.outputs.zlimit }}
+          CAP: ${{ steps.par.outputs.cap }}
         run: |
           set +e
           flags=""
           if [ -n "$RESUME" ]; then flags="--resume"; fi
+          if [ -n "$ONLY" ]; then flags="$flags --only $ONLY --zenodo-limit $ZLIMIT"; fi
+          if [ -n "$CAP" ]; then flags="$flags --request-cap $CAP"; fi
           python -u v2/benchmark/lowlat_qso/m2_collect_lists.py --config v2/benchmark/lowlat_qso/m2_list_columns_v1.json --out /tmp/m2_out --work /tmp/m2_work --requests-before "$BEFORE" $flags
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

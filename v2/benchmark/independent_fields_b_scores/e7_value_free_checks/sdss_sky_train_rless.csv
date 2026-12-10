@@ -1,0 +1,6 @@
+lat_bin,has_gaia_dr3,n,n_ls,n_rless_gz,n_rless_any
+|b|<20,False,23,20,0,3
+|b|<20,True,286,79,2,9
+|b|>=20,False,2040,2004,1,2
+|b|>=20,True,3499,3394,12,47
+all,all,5848,5497,15,61

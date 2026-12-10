@@ -1,2 +1,3 @@
-Temporary trigger (review branch only): run v2_m2_collect.yml ONCE on tree 2aebc29d779514b5d29e32879fa902712b575a3d + this push trigger.
-requests_used_before = 31 (test queries 24 + evaluation-session document checks 7), resume_run empty (new collection). Evaluation-session request 2026-12-08 13:18Z.
+only=zenodo
+requests_used_before=201
+zenodo_limit=8

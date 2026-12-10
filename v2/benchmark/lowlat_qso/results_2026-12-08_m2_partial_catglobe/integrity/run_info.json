@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "commit": "4b486977eafd18a0aa7caa8e951ed01db615859f",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T16:02:56Z",
+  "finished_utc": "2026-12-08T16:02:57Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/positions_queried.csv.gz",
+      "kind": "file",
+      "sha256": "c2676c1582f8bfe5ee59673e3e1fb111255ab030b0bb69ad4b645b966fd4a64e",
+      "size": 155159
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/collect_info.json",
+      "kind": "file",
+      "sha256": "ef782f148423bf3c15ddb6831b3ab06e656d60bfc8cf9ec3b1aa1445f74d30ba",
+      "size": 30113
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+      "size": 2961544
+    },
+    {
+      "path": "v2/benchmark/desi_external/catalog_features/gaia_dr3_trd.csv.gz",
+      "kind": "file",
+      "sha256": "f504f9eb231ea071e1ffb49b149d608346520a4640178deed423d8289c2e1624",
+      "size": 541104
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/partial",
+      "kind": "directory",
+      "sha256": "e5233870f103845c8fd1ad76ea9e1db7cb622e4243f40712a8b102c1ccb16e8e",
+      "n_files": 20,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/m2_integrity_counts.py",
+    "--collect",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x",
+    "--partial",
+    "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/partial",
+    "--gaia",
+    "sdss_train=v2/benchmark/sdss_sky/catalog_features/gaia_dr3_trd.csv.gz",
+    "desi_external=v2/benchmark/desi_external/catalog_features/gaia_dr3_trd.csv.gz",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/integrity"
+  ],
+  "python": "3.13.18",
+  "note": "M2 table-integrity counts (descriptive; no truth, no label) -- PARTIAL: partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/positions_queried.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "dcb8c49af4657aa6a9d31ca250b822863fa27b764fd9ce2557d33564dbd18db8",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "incomplete",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/collect_info.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "dcb8c49af4657aa6a9d31ca250b822863fa27b764fd9ce2557d33564dbd18db8",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "incomplete",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/partial",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/partial/run_info.json",
+      "via": "directory",
+      "sha256": "ef08b804435c629397cb9b7a5b32340b19c6f89522ac8612c35229930e3d57b0",
+      "commit": "4b486977eafd18a0aa7caa8e951ed01db615859f",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "g_max": 21.0,
+    "partial": true,
+    "coverage": "partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"
+  }
+}

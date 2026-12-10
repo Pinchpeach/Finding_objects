@@ -1,0 +1,564 @@
+{
+  "schema": 1,
+  "commit": "4b486977eafd18a0aa7caa8e951ed01db615859f",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T16:02:30Z",
+  "finished_utc": "2026-12-08T16:02:36Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/collect_info.json",
+      "kind": "file",
+      "sha256": "ef782f148423bf3c15ddb6831b3ab06e656d60bfc8cf9ec3b1aa1445f74d30ba",
+      "size": 30113
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/positions_queried.csv.gz",
+      "kind": "file",
+      "sha256": "c2676c1582f8bfe5ee59673e3e1fb111255ab030b0bb69ad4b645b966fd4a64e",
+      "size": 155159
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_list_columns_v1.json",
+      "kind": "file",
+      "sha256": "e7ba0c4a23b3de0b5b8262bea5d73c4b1047ecd1b648240b5ed1dae8d6c5ceb6",
+      "size": 1791
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0000.json",
+      "kind": "file",
+      "sha256": "640953b19675b0ae2a31f7cab9bf9460ebe68ac7f2aec27d30c7b0c3baff9390",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0001.json",
+      "kind": "file",
+      "sha256": "10102a87214a7c58cbadb011604739a9707b09cc1bf3449d273887d3b5313e4a",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0002.json",
+      "kind": "file",
+      "sha256": "d221ae099c1a0ae4038c8d2458735e4a60bfec5d8a9ad41ed9fbe150b4a339e2",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0003.json",
+      "kind": "file",
+      "sha256": "167e35ef53422fe3730ebb747ab7eada70e4678f0e767a187bfc4ff5a092fb9e",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0004.json",
+      "kind": "file",
+      "sha256": "9e688c3da1f958cece48f16208dc669ac4424adfa6b1caf7d887f12bc48b46f6",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0005.json",
+      "kind": "file",
+      "sha256": "e6c2ab0f591e0828c8fff049364d304bc000f16244c7a79390c270ed2cab8643",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0006.json",
+      "kind": "file",
+      "sha256": "3cd8f40f41244c6f97ef59992ec0aeced3d28c093218d8dce9e9bf1d9617fd69",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0007.json",
+      "kind": "file",
+      "sha256": "10f97cbf48583c7df1c0d664996a0a14e58be7182f68dc3cf9860d53225522d6",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0008.json",
+      "kind": "file",
+      "sha256": "2d456fa7daeed4c47a3d382d2a7f96995f8b94bdf4b3cda5d2ce39550b37d930",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0009.json",
+      "kind": "file",
+      "sha256": "c74a90572ceebf33ccc3d71035210983aad418d32510ab056079a19fe7a5db04",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0010.json",
+      "kind": "file",
+      "sha256": "978b06b11f0cb61dd7dd17eeaff8b4dd0efcb0a756f51f244d453324be7fabea",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0011.json",
+      "kind": "file",
+      "sha256": "0ac048b391518ab5521c3c6222a7a514db80d7c117150eb00f4cdf795ee33c69",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0012.json",
+      "kind": "file",
+      "sha256": "fca4e86d652b29b4fde7daea614995b2ffec8a180d115524759af136069f29af",
+      "size": 117
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0013.json",
+      "kind": "file",
+      "sha256": "3a7d7f7156714090b5a89ed56fc42e8d62c79941a06f43a2a2ef6884e92fbaee",
+      "size": 118
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0014.json",
+      "kind": "file",
+      "sha256": "144ff97db537a3f343579a5ac219e795b2fd1aba616f518ce58ba93567e6ffac",
+      "size": 118
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0015.json",
+      "kind": "file",
+      "sha256": "ffdc0128460490524eb71a11c85f87ca7157c2ddcdf7f8a73216af8de83d7812",
+      "size": 118
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0016.json",
+      "kind": "file",
+      "sha256": "637539910efb965f3ee937f26b1836e604a482788d561fc1fe4b191603a21c4b",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0017.json",
+      "kind": "file",
+      "sha256": "99762595a0d59f8788b721ec3a515f6070ea8386180f21ce72a7463c3a372a9b",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0018.json",
+      "kind": "file",
+      "sha256": "0f1ed3275ab6a76cb0bd5b6284efece032dcea6791e7f0c70cc318f5752a4545",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0019.json",
+      "kind": "file",
+      "sha256": "b1774c918c2adc46ca9b45b9d31de27203498a207df9925e37e2f8f0aabb0f2b",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0020.json",
+      "kind": "file",
+      "sha256": "91f0cc447a411ab15f16112fc0753ab71bbd1e2b2b9d8067b5508bd1c09459e1",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0021.json",
+      "kind": "file",
+      "sha256": "f8d52e53c7394a9c1a90b9e46308d65552be0dbf39bc40c18dacfd4e41add87c",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0022.json",
+      "kind": "file",
+      "sha256": "9a621c16f20ec6f9c4e0340096cd43cb2fc718bbbacdb7c89845ee8361c22818",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0023.json",
+      "kind": "file",
+      "sha256": "2c9f2082ae53fecab6c0225a6ac6ce795f3d053926f93aa0f1c4dc9ca93d005d",
+      "size": 117
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0001.csv.gz",
+      "kind": "file",
+      "sha256": "47f180e6641b501d8e829e5a3876778c777b1d3bfd03d7d1b63f5cb78b477e1b",
+      "size": 573
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0002.csv.gz",
+      "kind": "file",
+      "sha256": "5363b158b70c300a4a379f55c421b66f7d872f7df64ac0e1fab34fcd083f022c",
+      "size": 2559
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0006.csv.gz",
+      "kind": "file",
+      "sha256": "3ef75f052291c8030a01df5e52c37c56e97fef1a333e1f79b7839d7c1fdec1be",
+      "size": 580
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0009.csv.gz",
+      "kind": "file",
+      "sha256": "8536dddd1252558418a5f0958a14854962e65eed36c7a1e7e110d14e7eae2b72",
+      "size": 870
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0010.csv.gz",
+      "kind": "file",
+      "sha256": "905c75641e7351e203e95c20d2c5f0c2fb0e63915a0114e04fc2d294575180a9",
+      "size": 591
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0012.csv.gz",
+      "kind": "file",
+      "sha256": "e512ab874e03c4f2bf582cdfc6c28414dd5b097124986397580043420559e371",
+      "size": 10454
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0013.csv.gz",
+      "kind": "file",
+      "sha256": "0af96dac85c16a8df828dc0b8927bb9c246b4a1c3f565248279eb2cdf866f68c",
+      "size": 42228
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0014.csv.gz",
+      "kind": "file",
+      "sha256": "6bebdfe1ad84dbfd210f87d99c8b62aeacfcf035c2dc40a99d8f998e4b49bdf3",
+      "size": 34251
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0015.csv.gz",
+      "kind": "file",
+      "sha256": "24fd2331c70284372848dddb7c2e29a63a562fa10bcccf73adf56ebfffe80b9f",
+      "size": 29447
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0016.csv.gz",
+      "kind": "file",
+      "sha256": "e1e1ccf088c14219a4f6681f997a7226d46b50a8bfe5f1d3182acc4d3284e102",
+      "size": 809
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0017.csv.gz",
+      "kind": "file",
+      "sha256": "6200b0dae736b149b81846aed97853616fa92a1c6b596ea0218f164eba9d9250",
+      "size": 576
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catglobe/0019.csv.gz",
+      "kind": "file",
+      "sha256": "e1f12691ec30782c8e39dfba94cbed3f524436aab1536b81c01db07df30151c0",
+      "size": 574
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0000.json",
+      "kind": "file",
+      "sha256": "58aad3f2b4308a75615bacc9f34c06aaf52a7e13dd30ba525e60238bd1ebc79d",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0001.json",
+      "kind": "file",
+      "sha256": "74827ff3b4f613b61bd67ed33a4369fda6058eb6acd4dc65094a2f95e969a573",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0002.json",
+      "kind": "file",
+      "sha256": "fab4052da5a7bddcef96cc938e90a810112cbbb6da31193954453aa1001d5deb",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0003.json",
+      "kind": "file",
+      "sha256": "70f0984b3ae1fabf38d90a4a508a3a921e822cb809e564e34e6e5233f1b413d3",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0004.json",
+      "kind": "file",
+      "sha256": "4d77ab42c0d964b89f1af9fa7afbe5e35601f9cdd3bfcbeb09f1b14e09b5a779",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0005.json",
+      "kind": "file",
+      "sha256": "4d77ab42c0d964b89f1af9fa7afbe5e35601f9cdd3bfcbeb09f1b14e09b5a779",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0006.json",
+      "kind": "file",
+      "sha256": "e727650d03b38b926bb7755a8555892ce2eeac43da05b858b9c5af9f26c4e71b",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0007.json",
+      "kind": "file",
+      "sha256": "93db5309d33ba9d8ce9520593d1a5f596c6b94d4c80efab2d686fa421f866409",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0008.json",
+      "kind": "file",
+      "sha256": "75fe7e5ff30ad8f93400f5f0a18158c0870c20fa80c09698e99b4da5106064af",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0009.json",
+      "kind": "file",
+      "sha256": "b6511f959683d71525f6bed85094e301bbdcaafc98b223f4d9808679b7f95e4b",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0010.json",
+      "kind": "file",
+      "sha256": "89152f3135373bcb696967089d210ac35ba4152a69a4a7735dc4df499a641b91",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0011.json",
+      "kind": "file",
+      "sha256": "5900cbb810beb5c162060f80aedd68f2460246d67301235c57f3cfe3ecad1bf1",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0012.json",
+      "kind": "file",
+      "sha256": "5bb3bd38843832eef3a410a00d098188d6a598c680d6d92a002b1e978ea213e6",
+      "size": 117
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0013.json",
+      "kind": "file",
+      "sha256": "4e1de54cc541b293c0658270295d0e35bb650db609da5488bbde79c30a167a21",
+      "size": 118
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0014.json",
+      "kind": "file",
+      "sha256": "6bb21f28cdb8e1360ea7b79e838e21d42923861c04584aebf818195e9e31f0d1",
+      "size": 118
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0015.json",
+      "kind": "file",
+      "sha256": "a8cd1df88a1a1a329d249510e060662c50e3dfd1a5fc21a02ad453e10e028dcb",
+      "size": 118
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0016.json",
+      "kind": "file",
+      "sha256": "c89ab5c2cc75a62373701080ea1e4bd65256792b5c975448bb8008f6a6a963c7",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0017.json",
+      "kind": "file",
+      "sha256": "3ad49b30738646bf51350fa9e1bdc40cc4bdb2de7a188ecf0fb17d4ba55dc7b8",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0018.json",
+      "kind": "file",
+      "sha256": "89c41560557202d456e50027cd2ef131717aa366cc611f2d3ef9ab598c546b96",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0019.json",
+      "kind": "file",
+      "sha256": "61f2e713b74a42d44eccb34f8a4e154f07e1a935eda337fd35832701e2c10993",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0020.json",
+      "kind": "file",
+      "sha256": "3996bbf2333613a4186174b63dfee141d9d18c4821a0fb13102ef75f12609647",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0021.json",
+      "kind": "file",
+      "sha256": "5f43938cbad64c2819f874bc20f0c5c4cc3a5225488b17c68f4980d6075d5b91",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0022.json",
+      "kind": "file",
+      "sha256": "37572b0b1c3ebfe22a23130ce0800f32488639df82a9cce53a8669c3b8211d8a",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0023.json",
+      "kind": "file",
+      "sha256": "98933186f14b795a52f20f4cfc36586d2a5d12f0dcef3f8f8f48f89ad09c24eb",
+      "size": 116
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0001.csv.gz",
+      "kind": "file",
+      "sha256": "c26ebd14765db1653be2a7f847ddad0775630616ad3e8c6673ca6d40950774cf",
+      "size": 690
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0002.csv.gz",
+      "kind": "file",
+      "sha256": "070385319f68415516f5cd2fed933e26a726910658574879e1044abb70040239",
+      "size": 2751
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0006.csv.gz",
+      "kind": "file",
+      "sha256": "659201034c1011a83e70a7611322ee72cb4b381649aaa9d1b2e21d3752de5274",
+      "size": 704
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0009.csv.gz",
+      "kind": "file",
+      "sha256": "f89e8128abb1310f43966f04d4cd949ce911f197f4f5db57894eff98c0b58e23",
+      "size": 1062
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0010.csv.gz",
+      "kind": "file",
+      "sha256": "620e7b357db98a3e8b1555d77903e82c166f97d29cdd38442e10e13918591168",
+      "size": 677
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0012.csv.gz",
+      "kind": "file",
+      "sha256": "769cdf82da5788e7a9d52c2f7fb430aae72784bdbaea680ac8cbe3fc0b6fa178",
+      "size": 10349
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0013.csv.gz",
+      "kind": "file",
+      "sha256": "622185c4c18d32c8964c13c3327ef193fd74d799c193b63acb491b60c73dd7ba",
+      "size": 44204
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0014.csv.gz",
+      "kind": "file",
+      "sha256": "ffb7c82d36723ab4f6c91b05b59f392fc183158c2703f84591fea8e815a687dc",
+      "size": 36051
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0015.csv.gz",
+      "kind": "file",
+      "sha256": "7fcd0468ded7a7dc4a9ad9a0ad83d9f6152d7ad46315899450f497edb5a776a7",
+      "size": 31208
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0016.csv.gz",
+      "kind": "file",
+      "sha256": "ca03c93dfc2693590ce3b4c2367f1fb7e2f461be20329f7589ee6cec283129af",
+      "size": 1017
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0017.csv.gz",
+      "kind": "file",
+      "sha256": "753aa40419779a9a518f0cb9bce9920d5ca7bea446a547f4fa88273cb496e7f0",
+      "size": 698
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/vizier_cache/catnorth/0019.csv.gz",
+      "kind": "file",
+      "sha256": "5d538f6ea6245a2bc2d79c9dfed3dd6af35787221277190381fd29093837abc7",
+      "size": 699
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/m2_partial_catglobe.py",
+    "--collect",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x",
+    "--config",
+    "v2/benchmark/lowlat_qso/m2_list_columns_v1.json",
+    "--expect-blocks",
+    "24",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-08_m2_partial_catglobe/partial",
+    "--work",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/pc_work"
+  ],
+  "python": "3.13.18",
+  "note": "M2 partial CatGlobe membership tables from the cache of an incomplete collection (offline; ADDENDUM 2 B3)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/collect_info.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "dcb8c49af4657aa6a9d31ca250b822863fa27b764fd9ce2557d33564dbd18db8",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "incomplete",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/positions_queried.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/art_m2_x/run_info.json",
+      "via": "folder of the file",
+      "sha256": "dcb8c49af4657aa6a9d31ca250b822863fa27b764fd9ce2557d33564dbd18db8",
+      "commit": "2b942f2a7d361541af2931dace9069ce3e8540e6",
+      "dirty": false,
+      "status": "incomplete",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "coverage": "partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795",
+    "requests": 0,
+    "finished_blocks": 24
+  }
+}
