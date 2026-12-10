@@ -1,19 +1,20 @@
 # E1 사후 확인: 점수가 가장 높은 별 셋의 정답 파일 기록 (사후, 서술만)
 
-**이 문서는 사후(post hoc) 확인이다.** E1·M2의 수치와 판정을 바꾸지 않고, 이 결과로 E1·M2에서 천체를 빼지 않는다. 새 조회(요청)는 0건이며 이미 저장소에 있는 파일만 읽었다. 요청: 연구 방향 세션 보고서 §6(평가 세션 조건 12:41Z), "셋 모두 같은 형식으로 본다".
+**이 문서는 사후(post hoc) 확인이다.** E1·M2의 수치와 판정을 바꾸지 않고, 이 결과로 E1·M2에서 천체를 빼지 않는다. 새 조회(요청)는 0건이며 이미 저장소에 있는 파일만 읽었다. 요청: 평가 세션이 전한 연구 방향 세션의 요청("점수가 가장 높은 별 셋의 정답 파일 기록"). 셋 모두 같은 형식으로 본다.
 
 ## 어떤 별인가 (값을 본 규칙이 아니라 E1이 쓴 열 그대로)
 
-E1의 점수 열 `post`는 `our_prob.csv`의 `p_qso`다(`e1_e3_lists.py` `SCORES = {"post": "p_qso", …}`). 정답이 STAR인 천체 가운데 E1 칸의 Gaia G 범위에서 `p_qso`가 가장 높은 셋:
+E1의 점수 열 `post`는 `our_prob.csv`의 `p_qso`다(`e1_e3_lists.py` `SCORES = {"post": "p_qso", …}`). 정답이 STAR인 train 천체 가운데 E1 칸의 Gaia G 범위(|b| ≥ 20°, E1과 같은 층)에서 `p_qso`가 가장 높은 셋(`top_star_check.py`가 같은 선택을 다시 계산한다):
 
 | 천체 | E1 칸 | Gaia G | `p_qso` (post) | 곡선에서 확인 |
 |---|---|--:|--:|---|
-| SKY000187 | T1·T3 (G 20–20.5) | 20.342 | **0.99877** | 별 하나가 이 문턱에서 처음 나타남 |
-| SKY002168 | T2 (G 20.5–21) | 20.595 | **0.94977** | `e1_curves.csv` T2·post: t = 0.949768에서 `n_star_hit` = 1 |
-| SKY003029 | T2 (G 20.5–21) | 20.747 | **0.53175** | 같은 곡선: t = 0.53175에서 `n_star_hit` = 2 |
+| SKY000187 | T1·T3 (G 20–20.5) | 20.342 | **0.99877** | `e1_curves.csv` T1·post: t = 0.998773에서 `n_star_hit` = 1(QSO 131개), 다음 점 0.998795에서 0 |
+| SKY002168 | T2 (G 20.5–21) | 20.595 | **0.94977** | T2·post: t = 0.949768에서 `n_star_hit` = 1(QSO 202개), 다음 점 0.950409에서 0 |
+| SKY003029 | T2 (G 20.5–21) | 20.747 | **0.53175** | 같은 곡선: t = 0.531750에서 `n_star_hit` = 2(QSO 276개) |
 
-* 연구 방향 세션 보고서는 셋째를 0.552로 적었다. **저장된 점수는 0.53175다.** 곡선에서 0.5517은 QSO 점수의 한 점(그 문턱에서 `n_star_hit` = 1)이라 보고서의 수가 그 점을 읽은 것으로 보인다(이 세션의 추정이고, 보고서의 의도를 직접 확인하지 않았다). 첫째 0.9988과 둘째 0.950은 저장값과 같다.
-* 셋 모두 우리 기본 라벨 `fusion_class`가 QSO다.
+* 요청 문장은 셋째를 0.552로 적었다. **저장된 점수는 0.53175다.** 곡선의 문턱 격자는 그 칸 천체들의 서로 다른 점수 전부이고(`curve_points`), 0.531750 바로 다음 점이 0.551659이며 거기서 `n_star_hit`가 2에서 1로 내려간다. 요청의 수가 그 다음 점을 읽은 것으로 보인다(이 세션의 추정이고 요청자의 의도를 확인하지 않았다). 첫째 0.9988과 둘째 0.950은 저장값과 같다.
+* 같은 칸에서 이 셋 다음으로 높은 별은 G 20–20.5에서 0.045, G 20.5–21에서 0.0082다(그 뒤로는 낮은 점수들).
+* 셋 모두 우리 기본 라벨 `fusion_class`가 QSO이고 `fusion_status`는 CLASSIFIED다(`our_prob.csv`). 은하 위도 |b|는 68.8°, 31.6°, 27.4°라 모두 고위도 층 안이다.
 
 ## 정답 파일의 기록 (`sdss_sky/truth.csv`, 셋 모두 같은 열)
 
@@ -52,11 +53,8 @@ E1의 점수 열 `post`는 `our_prob.csv`의 `p_qso`다(`e1_e3_lists.py` `SCORES
 
 입력 SHA-256: `sdss_sky/truth.csv` `3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1`, `results_2026-12-10_e1_e3/e1_derive/our_prob.csv` `69cd19e945d1760064e511b28191e0fc51a4d446538d8fc7d0be519aeda5c82b`(E1 README와 같음).
 
-```python
-import pandas as pd
-t = pd.read_csv("v2/benchmark/sdss_sky/truth.csv", dtype={"benchmark_id": str, "specobjid": str})
-p = pd.read_csv("v2/benchmark/lowlat_qso/results_2026-12-10_e1_e3/e1_derive/our_prob.csv", dtype={"benchmark_id": str})
-# E1 cells: STAR truths with Gaia G in [20, 20.5) and [20.5, 21): top p_qso, then the same truth.csv fields for the ids
-```
+`python -I v2/benchmark/lowlat_qso/results_2026-12-10_e1_posthoc/top_star_check.py` (저장소 루트에서)가 위 표의 선택과 칸별 별 수를 출력한다.
 
-Gaia G는 `sdss_sky/catalog_features/gaia_dr3_trd.csv.gz`의 `phot_g_mean_mag`다. 칸 안의 별 수는 이 선택(139 / 150, 커버리지 필터 전)이 E1의 134 / 149와 다르다(E1은 목록 커버리지 마스크를 쓴다). 세 별은 모두 E1 곡선의 해당 칸에 점으로 나타난다. 별도 도구를 만들지 않은 이유: 파일 세 줄을 읽는 확인이고, 새 `--out` 도구는 `run_info` 연결을 요구하기 때문이다(문서에 입력 해시와 규칙을 적어 재현할 수 있게 했다).
+Gaia G는 `sdss_sky/catalog_features/gaia_dr3_trd.csv.gz`의 `phot_g_mean_mag`다. 칸 안의 train STAR 수는 모든 위도에서 139 / 150이고 |b| ≥ 20°로 좁히면 134 / 149로, 이것이 E1 곡선의 `n_star` 최댓값(T1 134, T2 149)과 같다(139 / 150과 134 / 149의 차이는 |b| ≥ 20° 층이다).
+
+점검 스크립트 `top_star_check.py`는 파일만 읽고 아무것도 쓰지 않으며(`--out` 없음) 요청도 하지 않는다. 그래서 `run_info` 연결 대상이 아니다.
