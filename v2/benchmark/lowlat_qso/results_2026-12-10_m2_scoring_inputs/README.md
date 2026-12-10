@@ -28,7 +28,7 @@
 | desi_external | quaia_g20 | 292 | 1,453 | 3,049 | 1 | 4,795 |
 | desi_external | shu_c75 | 658 | 4,137 | (없음) | – | 4,795 |
 
-0.5″·2″ 개수표도 모두 합이 5,848(sdss_train)이다(전체는 CSV). `no_id`는 표본 천체에 Gaia source id가 없어 id 일치를 볼 수 없는 수다.
+0.5″·2″ 개수표도 모두 합이 5,848(sdss_train)이다(전체는 CSV). desi_external의 quaia·quaia_g20에 있는 `id_only` 1개씩(소속 표에서 id는 목록에 있으나 위치가 반경 밖인 천체)은 서술 표에서만 쓰이고 채점(T1–T3)에는 들어가지 않는다(평가 세션이 전한 것). `no_id`는 표본 천체에 Gaia source id가 없어 id 일치를 볼 수 없는 수다.
 
 ## 채점 입력 도구 출력 (`scoring_inputs/`; 깨끗한 트리 `21ec064`에서 실행, `dirty` false)
 - 쓸 수 있는 목록: catnorth, catsouth, quaia, quaia_g20, shu_c75. 영역 파일에서 빠진 것: `catglobe`(본 수집 24/43 블록; 빠진 블록 24–42). 검정에서 빠진 것: 없음(T1·T2·T3 모두 남음).
@@ -48,3 +48,4 @@
 ## 알아 둘 것
 - 검토 가지 머리(`8c4ab90`)의 트리에는 본 수집 폴더 `m2_collect_48070237844/`가 **없다**: Zenodo 실행의 트리거 커밋 `4533f3c`가 `9816b40`의 트리를 바탕으로 만들어져 그 폴더(`2e551c5`에서 들어옴)가 빠졌다. 자료는 `2e551c5`(검토 가지의 조상)에 그대로 있다. T1·T2의 CatNorth 소속 표는 거기서 읽어야 한다.
 - 결과 커밋 `20c7ca3`의 메시지는 "M2 main collection … (run 48521721940)"인데 이 실행은 Zenodo 전용이다(`only: zenodo`). 이름만 다르고 값에는 영향이 없다.
+  **정정: 검토 가지의 커밋 `20c7ca3`은 "main collection"이 아니라 "Zenodo 전용 실행(`only: zenodo`)"의 결과다.** 본 수집은 `2e551c5`(run 48070237844)다.
