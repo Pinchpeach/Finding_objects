@@ -1,0 +1,252 @@
+{
+ "started_utc": "2026-12-10T10:08:32Z",
+ "only": "zenodo",
+ "config": {
+  "schema": 1,
+  "_comment": "Machine-readable companion of ADDENDUM 1 of PREREG_M2_SCORING_2026-12-07.md. Column names are the ones the VizieR cone route and the Zenodo files showed in m2_test_queries_48060050102/columns.csv (read by hand). The collector m2_collect_lists.py refuses to run without this file and takes no default for any key.",
+  "query_radius_arcsec": 5.0,
+  "batch_positions": 250,
+  "request_cap": 200,
+  "vizier": {
+   "catnorth": {
+    "table": "J/ApJS/271/54/table4",
+    "id": "Gaia",
+    "ra": "RA_ICRS",
+    "dec": "DE_ICRS",
+    "author_cut": {
+     "p_col": "pQSO",
+     "p_op": ">",
+     "p_min": 0.95,
+     "f_col": "logfpm0",
+     "f_op": ">=",
+     "f_min": -4
+    }
+   },
+   "catsouth": {
+    "table": "J/ApJS/279/54/table3",
+    "id": "GaiaDR3",
+    "ra": "RA_ICRS",
+    "dec": "DE_ICRS"
+   },
+   "catglobe": {
+    "table": "J/ApJS/279/54/table4",
+    "id": "GaiaDR3",
+    "ra": "RA_ICRS",
+    "dec": "DE_ICRS",
+    "north_link_col": "North",
+    "catnorth_cut_reading": {
+     "p_col": "pQSO",
+     "p_op": ">",
+     "p_min": 0.95,
+     "f_col": "logfpm0",
+     "f_op": ">=",
+     "f_min": -4
+    }
+   }
+  },
+  "zenodo": {
+   "quaia": {
+    "record": "10403370",
+    "file": "quaia_G20.5.fits",
+    "id": "source_id",
+    "ra": "ra",
+    "dec": "dec",
+    "size": 171020160,
+    "md5": "98659ac4bd8a09da2c4ce653690d53df"
+   },
+   "quaia_g20": {
+    "record": "10403370",
+    "file": "quaia_G20.0.fits",
+    "id": "source_id",
+    "ra": "ra",
+    "dec": "dec",
+    "size": 99786240,
+    "md5": "72531bc67bde1b08a69d5aeae03fb26e"
+   },
+   "shu_c75": {
+    "record": "6837642",
+    "file": "Gaia_unWISE_AGNs.fits",
+    "id": null,
+    "ra": "RA",
+    "dec": "DEC",
+    "size": 716443200,
+    "md5": "ce373f31c0400f7b916392c0345ea438"
+   }
+  }
+ },
+ "requests_before": 201,
+ "positions": 10643,
+ "positions_sha256": "62eab8603a5f6edc73d15872e9d7ae60fedcd0264febff520776b4e92ea6049f",
+ "lists": {
+  "quaia": {
+   "list": "quaia",
+   "status": "ok",
+   "seconds": 76.2,
+   "bytes": 171020160,
+   "sha256": "9e357a760f2ff2db9417a6791fb71dc421ee30324301f22db898038c9e648584",
+   "md5": "98659ac4bd8a09da2c4ce653690d53df",
+   "rows": 1295502,
+   "columns": [
+    "source_id",
+    "unwise_objid",
+    "redshift_quaia",
+    "redshift_quaia_err",
+    "ra",
+    "dec",
+    "l",
+    "b",
+    "phot_g_mean_mag",
+    "phot_bp_mean_mag",
+    "phot_rp_mean_mag",
+    "mag_w1_vg",
+    "mag_w2_vg",
+    "pm",
+    "pmra",
+    "pmdec",
+    "pmra_error",
+    "pmdec_error"
+   ]
+  },
+  "quaia_g20": {
+   "list": "quaia_g20",
+   "status": "ok",
+   "seconds": 50.4,
+   "bytes": 99786240,
+   "sha256": "efeda9ae727bf2cd75569f52460a0492827c8a3fcd8ce29dc692b559fca2acb0",
+   "md5": "72531bc67bde1b08a69d5aeae03fb26e",
+   "rows": 755850,
+   "columns": [
+    "source_id",
+    "unwise_objid",
+    "redshift_quaia",
+    "redshift_quaia_err",
+    "ra",
+    "dec",
+    "l",
+    "b",
+    "phot_g_mean_mag",
+    "phot_bp_mean_mag",
+    "phot_rp_mean_mag",
+    "mag_w1_vg",
+    "mag_w2_vg",
+    "pm",
+    "pmra",
+    "pmdec",
+    "pmra_error",
+    "pmdec_error"
+   ]
+  },
+  "shu_c75": {
+   "list": "shu_c75",
+   "status": "ok",
+   "seconds": 294.5,
+   "bytes": 716443200,
+   "sha256": "3d2ce651dbe9604be3e9361f2f722869edc07ea4b2bdcd44872b88d91d4b3b10",
+   "md5": "ce373f31c0400f7b916392c0345ea438",
+   "rows": 2734464,
+   "columns": [
+    "RA",
+    "DEC",
+    "Gaia_sourceid",
+    "unwise_objid",
+    "PLX",
+    "PLX_ERR",
+    "PMRA",
+    "PMRA_ERR",
+    "PMDEC",
+    "PMDEC_ERR",
+    "PLXSIG",
+    "PMSIG",
+    "EBV",
+    "N_OBS",
+    "G",
+    "BP",
+    "RP",
+    "W1",
+    "W2",
+    "BP_G",
+    "BP_RP",
+    "G_RP",
+    "G_W1",
+    "GW_SEP",
+    "W1_W2",
+    "G_VAR",
+    "BPRP_EF",
+    "AEN",
+    "GOF",
+    "CNT1",
+    "CNT2",
+    "CNT4",
+    "CNT8",
+    "CNT16",
+    "CNT32",
+    "PHOT_Z",
+    "PROB_RF"
+   ]
+  }
+ },
+ "missing": [],
+ "cap_config": 200,
+ "request_cap_override": null,
+ "block_margin": null,
+ "zenodo_items": [
+  {
+   "item": "record 10403370",
+   "attempts": [
+    {
+     "attempt": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "item": "file quaia_G20.5.fits",
+   "attempts": [
+    {
+     "attempt": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "item": "file quaia_G20.0.fits",
+   "attempts": [
+    {
+     "attempt": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "item": "record 6837642",
+   "attempts": [
+    {
+     "attempt": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "item": "file Gaia_unWISE_AGNs.fits",
+   "attempts": [
+    {
+     "attempt": 1,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "zenodo_bytes_received": 987249600,
+ "zenodo_byte_limit": 1500000000,
+ "requests": 5,
+ "requests_total": 206,
+ "cap": 200,
+ "zenodo_limit": 8,
+ "zenodo_requests": 5,
+ "zenodo_retry_budget": 3,
+ "zenodo_retries_used": 0,
+ "vizier_requests": 0,
+ "requests_cumulative": 206,
+ "status": "ok",
+ "finished_utc": "2026-12-10T10:16:19Z"
+}
