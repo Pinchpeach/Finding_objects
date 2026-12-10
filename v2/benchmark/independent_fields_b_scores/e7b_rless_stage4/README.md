@@ -46,6 +46,7 @@
 
 * **방식 A 진실 원뿔 중심.** 저장된 워크플로(`v2_independent_truth_b.yml` 280행)는 진실 원뿔을 영역 표(`RA0/DEC0`)의 중심에서 받은 뒤 `centre`로 중심을 다시 잡았다. 이 도구는 `field.json`의 중심(이미 다시 잡은 값)에서 받는다. 요청 수에만 영향을 주며 분류 입력은 같다.
 * **작업 가지의 `independent_truth_field.py`는 `validation-data`의 것과 다르다.** 작업 가지판(git blob `703afc6f`)의 `compact` 단계는 `prior_*`·`p_*` 열을 더 쓴다(평가 세션이 `validation-data` 판을 blob `4d84b295`로 전한 것). 어느 판으로 산출물을 만들었는지 `collect_report.json`의 `tool_files`(드라이버·실행기·`pipeline.py`·진실 도구·동일성 검사기의 git blob과 SHA-256)에 남는다.
+* **진단 표의 `FileNotFoundError`는 우리 쪽 결함이 아니라 astroquery 0.4.12가 VizieR의 서버 오류(`QUERY_STATUS=ERROR`)를 가린 것이다.** `Get_data`가 `cache=False`로 부르므로 캐시 파일이 없는데 astroquery는 오류를 올리기 전에 그 파일을 지우려 하고(`vizier/core.py` 834행, `query.py` 158행), 그래서 서버의 문장 대신 `FileNotFoundError`가 나온다(진단 11·19번 칸). 고칠 곳은 `Get_data`이고 C\*\* 결정과 함께 정해진다. 자세한 것은 `WORK_REPORT_2026-12-10_e7b_vizier_diag.md` §8.
 * 드라이버는 요청 수와 상태만 출력한다. 파이프라인 자기 출력(클래스 개수가 들어 있다)은 러너의 파일로 가고 올리지 않는다.
 
 ## 불완전 영역이 남기는 수집기 진단 (0파 뒤 보강)

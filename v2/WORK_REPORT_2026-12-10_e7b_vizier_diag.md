@@ -88,3 +88,30 @@ ADDENDUM 2는 "같은 수집 함수를 쓰고 0파에서 오류가 아니었으�
 * 시험: `cd v2 && python -m pytest -q Preprocess/tests/test_e7b_vizier_diag.py Preprocess/tests/test_e7b_vizier_diag_workflow.py`(자식 프로세스를 소켓 차단 아래에서 띄우므로 1분 남짓).
 * 계획만 보기(요청 0건): `python v2/benchmark/e7b_vizier_diag.py --field-json F --cstar C --expected E --scratch S --out O`(`--run` 없이는 계획만 찍는다).
 * 전체 시험: `cd v2 && python -m pytest -q Preprocess/tests Classifier/tests app/tests`.
+
+## 8. astroquery가 VizieR의 서버 오류를 `FileNotFoundError`로 가린다 (진단 표의 두 칸; 기록만, 코드 변경 없음, 요청 0건)
+
+연구 방향 세션과 평가 세션의 결정(2026-12-10 21:39Z)에 따라 적는다. 고치는 일은 `Get_data/` 안이라 C\* 동일성 경로에 걸리므로 이 보고서는 **기록만** 한다. 고칠지·어디서 고칠지는 연구 방향 세션이 C\*\*와 함께 정한다.
+
+**본 것.** 진단 27칸 가운데 11번(`tgss`, cfa)과 19번(`ztf_periodic`, cfa)의 로그 마지막 줄이 `FileNotFoundError: [Errno 2] No such file or directory: '…/astropy/astroquery/Vizier/<해시>.pickle'`이다(`validation-data` b8b02a8, `v2/benchmark/e7b_diag/vizier_bsgp_354m25/logs/11_…txt`, `19_…txt`). 두 칸의 트레이스백은 같다.
+
+| 단계 | 파일:줄 (실행기, Python 3.11.18) |
+| --- | --- |
+| 우리 호출 | `Get_data/_catalog_utils.py:32 vizier_query` (`Vizier(...).query_region(..., cache=False)`) |
+| astroquery | `vizier/core.py:792 _parse_result` → `:866 _parse_vizier_votable` → `:834 _raise_error_on_server_error` |
+| 가림 | `query.py:158 remove_cache_file` → `pathlib.py unlink` → `FileNotFoundError` |
+
+**소스에서 읽은 것.** 이 컨테이너의 astroquery 0.4.12(`site-packages/astroquery`)의 줄 번호가 실행기 트레이스백과 모두 같다(792, 866, 834, 158). `vizier/core.py` 824–840행 `_raise_error_on_server_error`: 응답 VOTable의 `QUERY_STATUS`가 `ERROR`이면 먼저 `self._last_query.remove_cache_file(self.cache_location)`(834행)를 부르고, **그 다음에야** 서버가 보낸 `Error` 문장으로 `RemoteServiceError`를 올린다(840행). `query.py` 150–160행 `remove_cache_file`은 `if request_file.exists:`로 쓰여 있다. `exists`에 괄호가 없어 메서드 객체가 그대로 참으로 읽히므로 `else`(자체 `FileNotFoundError` 문장)는 실행되지 않고, 파일이 없으면 `pathlib`의 `unlink()`가 `FileNotFoundError`를 낸다. 트레이스백의 문장이 `pathlib`의 `[Errno 2] No such file or directory`인 것과 맞는다.
+
+**왜 우리 쪽에서 파일이 없나.** `vizier_query`는 2.60.0 검토 이후 `cache=False`로 부른다(그 주석: 이전에는 `cache=True`가 전역 스위치를 덮어 7일간 옛 답을 되풀이했다). 캐시를 쓰지 않으면 캐시 파일이 만들어지지 않는데, astroquery는 서버 오류 경로에서 그 파일을 지우려 든다. 그러므로 **`Get_data`의 VizieR 수집기에서 서버가 `QUERY_STATUS=ERROR`로 답하면 언제나** `RemoteServiceError`(서버의 문장) 대신 `FileNotFoundError`(문장 없음)가 올라온다. 진단 칸의 경로가 `xdg/<칸>/…`인 것은 진단이 칸마다 캐시 폴더를 따로 쓰기 때문이며 원인과 무관하다.
+
+**확인 방법(요청 0건).** 이 컨테이너(0.4.12)에서 합성 VOTable(`QUERY_STATUS=ERROR`, `Error` 문장 하나)을 `Vizier()._raise_error_on_server_error`에 직접 넣었다(`_last_query`는 `AstroQuery("GET", …)`):
+
+* 캐시 파일 없음 → `FileNotFoundError: [Errno 2] No such file or directory: '…pickle'` (서버 문장 없음)
+* 같은 입력에 캐시 파일을 미리 만들어 둠 → `RemoteServiceError: <서버 문장>`
+
+**실행기 버전.** `run_info.json`에는 Python(3.11.18)만 있고 astroquery 버전은 없다. 워크플로는 `v2/constraints.txt`의 `astroquery<0.4.13`을 따르므로 0.4.12가 깔렸을 것이고, 위 줄 번호 네 개가 이 컨테이너의 0.4.12와 모두 같다. 그러나 버전 문자열로 확인한 것은 아니다. 다음에 진단을 돌릴 때는 실행 로그에 `astroquery.__version__`을 남기면 이 칸이 닫힌다.
+
+**알지 못하는 것.** 두 칸의 응답 본문과 서버의 오류 문장은 기록이 없어 직접 보지 못했다(전체 응답은 저장되지 않는다). `QUERY_STATUS=ERROR`였다는 것은 트레이스백이 그 분기(`core.py` 834행)를 지났다는 사실에서 나오는 것이고, 서버가 무슨 문장을 보냈는지는 모른다. `Get_data`에는 `RemoteServiceError`나 이 `FileNotFoundError`를 따로 다루는 코드가 없다(`git grep` 결과 없음; `simbad.py`의 `QUERY_STATUS` 처리는 SIMBAD 전용이다). 따라서 이 오류가 수집기 쪽에서 어떻게 다뤄지는지는 일반 예외 경로를 따른다는 것까지만 안다.
+
+**영향의 범위(사실만).** 0파 방식 B의 `error` 수집기 9개의 오류 문구가 복원되지 않는 문제(잠금 폴더 README "불완전 영역이 남기는 수집기 진단" 절의 "0파 방식 B의 오류 문구는 복원할 수 없다")와 이 가림은 별개다. 다만 이 가림이 있으면 VizieR가 서버 쪽에서 `ERROR`로 답한 모든 경우가 로그에서 "파일이 없다"는 같은 줄로 보여 서버의 원인 문장이 남지 않는다.
