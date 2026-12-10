@@ -1,0 +1,120 @@
+{
+ "field": "bsgp_354m25",
+ "method": "B",
+ "cap_total": 105,
+ "ra": 353.57611,
+ "dec": -24.22222,
+ "radius_arcmin": 12.0,
+ "cstar": "d6de991dd12038608a70f648a085b163a998b7c3",
+ "keep": [],
+ "keep_missing": [],
+ "keep_failed": [],
+ "status": "incomplete",
+ "reasons": [
+  "collectors ended in error/timeout: {'twomass': 'error', 'allwise': 'error', 'nvss': 'error', 'tgss': 'error', 'vlass': 'error', 'xmm': 'error', 'chandra': 'error', 'ztf_periodic': 'error', 'galaxy_zoo_desi': 'error'}"
+ ],
+ "sent_total": 82,
+ "calls": [
+  {
+   "name": "collect",
+   "argv": [
+    "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+    "-u",
+    "/home/runner/work/Finding_objects/Finding_objects/code/v2/benchmark/e7b_run_pipeline.py",
+    "/home/runner/work/Finding_objects/Finding_objects/code/v2/pipeline.py",
+    "--ra",
+    "353.57611",
+    "--dec",
+    "-24.22222",
+    "--radius",
+    "12.0",
+    "--work",
+    "/home/runner/work/_temp/e7b/field"
+   ],
+   "cap": 105,
+   "identity_exit": 0,
+   "exit_code": 0,
+   "pid": 2652,
+   "seconds": 339.7,
+   "timed_out": false,
+   "summary_lines": [
+    {
+     "by_host": {
+      "catalogs.mast.stsci.edu": 1,
+      "datalab.noirlab.edu": 1,
+      "dc.zah.uni-heidelberg.de": 1,
+      "gea.esac.esa.int": 5,
+      "skyserver.sdss.org": 5,
+      "vizier.cds.unistra.fr": 12,
+      "vizier.cfa.harvard.edu": 21,
+      "vizier.china-vo.org": 9,
+      "vizier.idia.ac.za": 9,
+      "vizier.iucaa.in": 9,
+      "vizier.nao.ac.jp": 9
+     },
+     "cap": 105,
+     "pid": 2652,
+     "sent": 82,
+     "stopped": false
+    }
+   ],
+   "unreadable_summary_lines": 0,
+   "sent": 82,
+   "basis": "summary_line",
+   "stopped": false,
+   "by_host": {
+    "catalogs.mast.stsci.edu": 1,
+    "datalab.noirlab.edu": 1,
+    "dc.zah.uni-heidelberg.de": 1,
+    "gea.esac.esa.int": 5,
+    "skyserver.sdss.org": 5,
+    "vizier.cds.unistra.fr": 12,
+    "vizier.cfa.harvard.edu": 21,
+    "vizier.china-vo.org": 9,
+    "vizier.idia.ac.za": 9,
+    "vizier.iucaa.in": 9,
+    "vizier.nao.ac.jp": 9
+   }
+  }
+ ],
+ "tool_files": {
+  "driver": {
+   "path": "/home/runner/work/Finding_objects/Finding_objects/code/v2/benchmark/e7b_collect.py",
+   "git_blob": "ec0b85de364e0a41ddbb66201745219c4d42873e",
+   "sha256": "053fe203c00b250da8eb3567cddd8ff08ecdeb8689cd9bc1e998db2c675bc290"
+  },
+  "runner": {
+   "path": "/home/runner/work/Finding_objects/Finding_objects/code/v2/benchmark/e7b_run_pipeline.py",
+   "git_blob": "957388d57e5eb158f6126c92e03b62f0022de5be",
+   "sha256": "d4389a51581880faab69adf8af038ed92fb69ca945b5f52a03e45d8f7b30739f"
+  },
+  "pipeline": {
+   "path": "/home/runner/work/Finding_objects/Finding_objects/code/v2/pipeline.py",
+   "git_blob": "3b56aee66bff7a7b53addef7400525efc6f255a2",
+   "sha256": "ec5243cd36a09706377b5ad2b9831d330c1b5a335bf6b78c1a46fc06391f6cfd"
+  },
+  "truth_tool": {
+   "path": "/home/runner/work/Finding_objects/Finding_objects/code/.github/scripts/independent_truth_field.py",
+   "git_blob": "703afc6f5999ecb601f8adb54f0d653634365144",
+   "sha256": "b674fa2ecf9fc779cdc3762673b66410a69df28ec52de0e3cd7e34fd6dae8558"
+  },
+  "identity_tool": {
+   "path": "/home/runner/work/Finding_objects/Finding_objects/code/v2/benchmark/e7b_code_identity.py",
+   "git_blob": "e1cf1c80753a1106f98571b27f4b87b51b062a76",
+   "sha256": "96af4893c85d3bacbf526eddb0f3a957a7d9d36797f73a67f2b96a236807d0ed"
+  }
+ },
+ "started_utc": "2026-12-10T15:03:03Z",
+ "collectors_failed": {
+  "twomass": "error",
+  "allwise": "error",
+  "nvss": "error",
+  "tgss": "error",
+  "vlass": "error",
+  "xmm": "error",
+  "chandra": "error",
+  "ztf_periodic": "error",
+  "galaxy_zoo_desi": "error"
+ },
+ "finished_utc": "2026-12-10T15:08:43Z"
+}
