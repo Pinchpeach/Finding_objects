@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "commit": "f6656585b00dd6ded6f6e8dcf6f0997fcc3225e3",
+  "commit": "c5a4415a4758d1b46fa36c72302a10870c18a35e",
   "branch": "ccr-68f28268-l0opfu",
   "dirty": true,
   "dirty_files": 1,
@@ -28,8 +28,8 @@
     "GAIA_RELEASE": "DR3"
   },
   "effective_scope": "process",
-  "started_utc": "2026-12-11T10:05:51Z",
-  "finished_utc": "2026-12-11T10:05:54Z",
+  "started_utc": "2026-12-11T10:13:24Z",
+  "finished_utc": "2026-12-11T10:13:29Z",
   "status": "ok",
   "inputs": [
     {
@@ -96,7 +96,7 @@
     "--replay-facts",
     "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts",
     "--out",
-    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/facts_rerun"
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/facts_rerun2"
   ],
   "python": "3.13.18",
   "note": "facts_probe: structural facts for the offline reconstruction test (history, trees, workflow runs, static column names); no stored value is opened",

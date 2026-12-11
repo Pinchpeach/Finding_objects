@@ -37,6 +37,7 @@ STAGE5_FILES = (
 NOW_FILES = STAGE5_FILES + (
     "faint_class_prior.py", "agn_host.py", "lowlat_qso.py", "class_prior.py", "ls_bands.py", "gaia_assumptions.py", "coarse_gbm.py",
 )
+SIBLING_DIRS = ("Get_data", "Classifier")  # v2/ code directories next to Preprocess whose trees are recorded (Stage 5 reads none of them)
 COLUMN_LITERAL = re.compile(r"[A-Za-z0-9_]+__[A-Za-z0-9_]+")
 NAMED = {"ra", "dec", "catalogs", "evidence_json", "host_elliptical_radius", "object_id"}
 NAMED_RE = re.compile(r"(ls_|std_|wise_|prior_|gal_|n_)[a-z0-9_]+")
@@ -125,15 +126,28 @@ def main():
 
     last = last_data_commits(a.git_dir)
     fields = sorted({(s, f) for s, f, _ in last})
-    rows, trees = [], {}
+    rows, trees, siblings = [], {}, {}
     for s, f in fields:
         kinds = {k: last[(s, f, k)] for k in KINDS if (s, f, k) in last}
         commits = {c[0] for c in kinds.values()}
         h, d, par = kinds.get("objects_blind.csv.gz") or next(iter(kinds.values()))
         if par not in trees:
             trees[par] = git(a.git_dir, "rev-parse", f"{par}:v2/Preprocess")
-        rows.append((s, f, h, d, par, trees[par], len(commits)))
-    write(out / "code_versions.csv", ["set", "field", "data_commit", "commit_date_utc", "parent_commit", "preprocess_tree_at_parent", "n_distinct_data_commits_of_the_files"], rows)
+            siblings[par] = tuple(git(a.git_dir, "rev-parse", f"{par}:v2/{d_}") for d_ in SIBLING_DIRS)
+        rows.append((s, f, h, d, par, trees[par], len(commits), *siblings[par]))
+    write(out / "code_versions.csv", ["set", "field", "data_commit", "commit_date_utc", "parent_commit", "preprocess_tree_at_parent", "n_distinct_data_commits_of_the_files",
+                                     *[f"{d_.lower()}_tree_at_parent" for d_ in SIBLING_DIRS]], rows)
+    # the other code directories of the parent commits: how many distinct trees, and what differs between them (names only)
+    lines = ["# v2/ 아래 다른 코드 디렉터리의 트리 번호(영역 데이터 커밋의 첫 부모)와 서로 다른 트리 사이의 파일 차이(git diff-tree --name-status -r)"]
+    for k, d_ in enumerate(SIBLING_DIRS):
+        cnt = collections.Counter(r[7 + k] for r in rows)
+        lines.append(f"v2/{d_}: 서로 다른 트리 {len(cnt)}개 " + ", ".join(f"{t[:12]}({n}영역)" for t, n in cnt.most_common()))
+        order = [t for t, _ in cnt.most_common()]
+        for i in range(len(order)):
+            for j in range(i + 1, len(order)):
+                diff = git(a.git_dir, "diff-tree", "--name-status", "-r", order[i], order[j]).splitlines()
+                lines.append(f"  {order[i][:12]} 대 {order[j][:12]}: {len(diff)}개 파일 다름" + ("".join(f"\n    {x}" for x in diff) if diff else ""))
+    (out / "other_code_dirs.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     era = sorted(set(trees.values()))
     rows = []
