@@ -36,7 +36,7 @@ sys.path.insert(0, str(V2 / "benchmark"))
 import run_info as RI  # noqa: E402
 
 TEST_FILE = V2 / "Preprocess" / "tests" / "test_replay_reconstruct.py"
-TOOL_FILES = ("recon_lib.py", "recon_field.py", "recon_run.py", "recon_io.py", "reconstruct.py")
+TOOL_FILES = ("recon_lib.py", "recon_field.py", "recon_run.py", "recon_io.py", "reconstruct.py", "picked_columns.py")
 
 MUTATIONS: list = []
 
@@ -45,7 +45,7 @@ def M(mid, file, old, new, why, registered=False):
     MUTATIONS.append(dict(id=mid, file=file, old=old, new=new, why=why, registered=registered))
 
 
-LIB, FLD, RUN, IO_, DRV = "recon_lib.py", "recon_field.py", "recon_run.py", "recon_io.py", "reconstruct.py"
+LIB, FLD, RUN, IO_, DRV, PCK = "recon_lib.py", "recon_field.py", "recon_run.py", "recon_io.py", "reconstruct.py", "picked_columns.py"
 
 # ---------------------------------------------------------------------------------------------------- the five named by the evaluation session
 M("density_copy_QSO_OPT_not_swapped", LIB, "            if label in self.skip:\n                continue\n",
@@ -248,6 +248,35 @@ M("absent_column_counter_not_written", RUN, '        out["blind"].add(k, v)', ' 
   "작업 세션 보탬: 실제 값 실행에서 발견 — 저장된 표에 열이 없는 필드가 집계에서 보이지 않는다")
 M("absent_column_counter_inverted", RUN, "int(c not in inp.blind_light.columns) for c in REF_COLS", "int(c in inp.blind_light.columns) for c in REF_COLS",
   "작업 세션 보탬: 실제 값 실행에서 발견 — 열 없음 표지가 거꾸로 센다")
+
+# ---------------------------- conditions of the evaluation session after the defect: column list, which tool code computed a field, re-computing fields and comparing bytes
+WHY = "작업 세션 보탬: 값 단계 결함 뒤 ES 조건 — "
+M("only_controls_is_every_field", DRV, '    if only == "controls":\n        return control_list(blobs)', '    if only == "controls":\n        return keys', WHY + "--only controls computes every field")
+M("only_unknown_tag_accepted", DRV, "    if bad:\n        raise L.ReconError(f\"--only: unknown field tags", "    if False:\n        raise L.ReconError(f\"--only: unknown field tags", WHY + "a misspelt field tag is taken")
+M("only_ignored_by_fields", DRV, "    keys = select_fields(blobs, a.only)\n    tool = tool_identity()", "    keys = sorted(blobs)\n    tool = tool_identity()", WHY + "fields ignores --only")
+M("sidecar_not_written", DRV, "        sidecar_path(cp).write_text(", "        (lambda *_: None)(", WHY + "no record of the tool code next to the field file")
+M("sidecar_record_inside_the_field_file", DRV, '"recorder": res["recorder"], "info": res["info"]}, default=str))', '"recorder": res["recorder"], "info": res["info"], "tool": tool}, default=str))',
+  WHY + "the field file's bytes depend on the tool record")
+M("tool_dirty_never_reported", DRV, "        dirty = bool(st.strip())", "        dirty = False", WHY + "a tool that differs from its commit is reported as clean")
+M("tool_dirty_counts_other_files", DRV, '"--untracked-files=all", "--", *TOOL_FILES]', '"--untracked-files=all", "--", "."]', WHY + "any file next to the tool makes it 'dirty'")
+M("tool_hash_of_the_wrong_file", DRV, 'files = {f: hashlib.sha256((here / f).read_bytes()).hexdigest() for f in TOOL_FILES}', 'files = {f: hashlib.sha256((here / TOOL_FILES[0]).read_bytes()).hexdigest() for f in TOOL_FILES}',
+  WHY + "every tool file gets the hash of the first")
+M("assumed_commit_marked_recorded", DRV, 'out[tag] = {"commit": assume, "dirty": None, "source": "assumed"}', 'out[tag] = {"commit": assume, "dirty": None, "source": "recorded"}', WHY + "an assumed commit looks recorded")
+M("missing_record_without_assumption_accepted", DRV, "        if not assume:\n            raise L.ReconError(f\"{len(missing)} fields have no record", "        if False:\n            raise L.ReconError(f\"{len(missing)} fields have no record",
+  WHY + "fields without a record of the tool code are tabulated")
+M("assumed_commit_not_validated", DRV, '        if not re.fullmatch(r"[0-9a-f]{40}", assume):', "        if False:", WHY + "a short id or a name is taken for the tool commit")
+M("tool_commit_counts_not_written", DRV, '    extra["tool_commit_counts"] = counts', '    extra["tool_commit_counts"] = {}', WHY + "run_info has no count of fields per tool commit")
+M("tool_commit_by_field_one_for_all", DRV, '    extra["tool_commit_by_field"] = {tag: t["commit"] for tag, t in sorted(tools.items())}', '    extra["tool_commit_by_field"] = {tag: next(iter(counts)) for tag, t in sorted(tools.items())}',
+  WHY + "every field gets the first commit")
+M("compare_cache_same_when_both_exist", DRV, '"same": bool(have[0] and have[1] and so == sn)', '"same": bool(have[0] and have[1])', WHY + "two different files count as the same")
+M("compare_cache_exit_code_always_zero", DRV, "    return 0 if n_same == len(rows) else 2", "    return 0", WHY + "a difference does not change the exit code")
+M("compare_cache_skips_control_files", DRV, "        if po.exists() and pn.exists():\n            pairs.append((name, po, pn))", "        if False:\n            pairs.append((name, po, pn))", WHY + "control.csv and the speed-path verdict are not compared")
+M("compare_cache_hash_of_old_for_new", DRV, "so, sn = (sha256_file(po) if have[0] else \"\"), (sha256_file(pn) if have[1] else \"\")", "so, sn = (sha256_file(po) if have[0] else \"\"), (sha256_file(po) if have[1] else \"\")", WHY + "the new file is never read")
+M("picked_flag_misses_one_file", PCK, '                if cell and 0 < n < cell["files"]:', '                if cell and 0 < n < cell["files"] - 1:', WHY + "a column in 199 of 200 files counts as in every file")
+M("picked_leaves_out_built_names", PCK, "    names = sorted((set(consts) & all_cols) | set(built))", "    names = sorted(set(consts) & all_cols)", WHY + "the p_* columns the tool builds are not listed")
+M("picked_file_count_is_the_minimum", PCK, '            cell["files"] = max(cell["files"], int(r["n_fields_with_file"]))', '            cell["files"] = min(cell["files"], int(r["n_fields_with_file"]))', WHY + "the number of files of a kind is wrong")
+M("picked_scan_skips_first_file", PCK, "    for f in TOOL_FILES:\n        for n in ast.walk", "    for f in TOOL_FILES[1:]:\n        for n in ast.walk", WHY + "the first tool file is not scanned")
+M("picked_set_b_not_read", PCK, 'SETS = (("A", "independent_fields"), ("B", "independent_fields_b"))', 'SETS = (("A", "independent_fields"),)', WHY + "set B is left out of the column table")
 
 # ----------------------------------------------------------------------------------------------- D3: the same code in two environments
 M("d3_dump_is_the_stored_run", RUN, 'dump("blind" if blind else "full", F._P(runs["N"]["real"], L.PT_COLS))', 'dump("blind" if blind else "full", F._P(runs["N"]["stored"], L.PT_COLS))',

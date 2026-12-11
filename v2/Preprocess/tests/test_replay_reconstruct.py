@@ -11,10 +11,12 @@ import builtins
 import csv
 import errno
 import gzip
+import hashlib
 import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -30,6 +32,7 @@ HERE = Path(__file__).resolve()
 PRE = HERE.parents[1]  # v2/Preprocess
 RECON = Path(os.environ.get("RECON_LIB_DIR") or HERE.parents[2] / "benchmark" / "lowlat_qso" / "posthoc_gates" / "replay_reconstruct")
 sys.path.insert(0, str(RECON))
+import picked_columns as PC  # noqa: E402
 import recon_field as F  # noqa: E402
 import recon_io as IO  # noqa: E402
 import recon_lib as L  # noqa: E402
@@ -1782,3 +1785,205 @@ def test_the_dump_callback_of_the_driver_saves_every_bit_names_files_by_set_fiel
             assert got.dtype == np.float64 and got.shape in ((7, 3), (4, 3))
             assert any(F.rows_same3(got, a[k]).all() for a in arrays.values() if a[k].shape == got.shape)
     assert n_full == 5
+
+
+# ------------------------------------------------------------------------------- I. after the values-stage defect (conditions of the evaluation session)
+FACTS = HERE.parents[2] / "benchmark" / "lowlat_qso" / "posthoc_gates" / "replay_facts"
+
+
+def test_picked_columns_in_the_committed_inventories_only_the_gaia_g_column_is_not_in_every_stored_file():
+    """Condition 1: every column the tool picks by name against the committed column inventories of the 400 fields (names and file counts only)."""
+    rows = PC.picked_rows(PC.string_constants(RECON), PC.read_inventory(FACTS), PC.built_names(RECON))
+    by = {r["column"]: r for r in rows}
+    assert [r["column"] for r in rows if not r["in_every_file"]] == [G_COL]
+    assert by[G_COL]["A_objects_blind"] == "200/200" and by[G_COL]["B_objects_blind"] == "199/200" and by[G_COL]["B_objects"] == "199/200"
+    for c in ("object_id", "ra", "dec", G_COL, "primary_class", "classification_status", "classification_basis", "parent_object_id", "catalogs", "base_class", "r",
+              "evidence_json", "p_qso", "p_qso_training_prior", "std_mag__ls_r"):
+        assert c in by, c
+    assert by["ls_r_mag"]["origin"].startswith("made by the tool") and by["p_star_training_prior"]["origin"].startswith("built") and by["ls_r_mag"]["in_every_file"]
+    assert by["r"]["A_qso_options_blind"] == "200/200" and by["p_qso"]["B_objects_blind_evidence"] == "193/193" and by["p_qso"]["A_objects_evidence"] == "199/199"
+
+
+def test_picked_columns_scan_reads_the_constants_of_the_tool_files_and_flags_a_column_that_a_file_lacks(tmp_path):
+    tool = tmp_path / "tool"
+    tool.mkdir()
+    for i, f in enumerate(PC.TOOL_FILES):
+        (tool / f).write_text('X = "colA"\nY = "not_a_column"\n' if i == 0 else 'Z = "other"\n', encoding="utf-8")
+    consts = PC.string_constants(tool)
+    assert consts["colA"] == [f"{PC.TOOL_FILES[0]}:1"] and consts["other"][0].startswith(PC.TOOL_FILES[1]) and len(consts["other"]) == len(PC.TOOL_FILES) - 1
+    inv = {("A", "objects_blind"): {"files": 4, "cols": {"colA": 3, "other": 4, "unused": 4}}, ("B", "objects_blind"): {"files": 2, "cols": {"colA": 2, "other": 2}}}
+    rows = {r["column"]: r for r in PC.picked_rows(consts, inv, {"made_here": "built: x"})}
+    assert set(rows) == {"colA", "other", "made_here"}  # 'unused' is in the inventory but not picked; 'not_a_column' is picked but in no inventory
+    assert rows["colA"]["in_every_file"] is False and rows["colA"]["A_objects_blind"] == "3/4" and rows["colA"]["B_objects_blind"] == "2/2"
+    assert rows["other"]["in_every_file"] is True and rows["made_here"]["used_at"] == "(built)" and rows["made_here"]["A_objects_blind"] == ""
+
+
+def test_picked_columns_command_writes_the_table_and_the_run_info(tmp_path):
+    out = tmp_path / "pc"
+    assert PC.main(["--replay-facts", str(FACTS), "--out", str(out)]) == 0
+    rows = list(csv.DictReader(open(out / "picked_columns.csv")))
+    assert [r["column"] for r in rows if r["in_every_file"] == "False"] == [G_COL]
+    extra = json.load(open(out / "run_info.json"))["extra"]
+    assert extra["not_in_every_file"] == [G_COL] and extra["n_columns"] == len(rows)
+
+
+def _field_inputs_without(world, **drop):
+    inp = inputs_of(world)
+    for k in drop:
+        setattr(inp, k, None)
+    return inp
+
+
+@pytest.mark.parametrize("missing", [("ev_blind",), ("ev_full",), ("ev_blind", "ev_full"), ("objects",)])
+def test_a_field_without_some_of_its_files_is_counted_and_does_not_stop_the_run(V, work, world, missing):
+    """The inventories: one set-A field has no evidence files and seven set-B fields have none (199/200 and 193/200 files): the field is counted with what it has.
+    (``qso_options_blind`` is in all 400 fields, so a field without it is not a case; arm O could not run on it.)"""
+    inp = _field_inputs_without(world, **{k: None for k in missing})
+    res = R.process_field(V, inp, work, expected_copies=3, fast=True)
+    assert res["blind"].c["ref.absent." + G_COL] == 0
+    if "ev_blind" in missing:
+        assert res["blind"].c.get("n_rows", 0) == 0 and res["cross"].c is not None
+    else:
+        assert res["blind"].c["n_rows"] == len(world.ev_blind)
+    if "ev_full" in missing or "objects" in missing:
+        assert res["full"].c.get("n_rows", 0) == 0
+    else:
+        assert res["full"].c["n_rows"] == len(world.ev_full)
+
+
+def test_a_field_whose_directory_lacks_the_evidence_files_is_read_and_counted(V, work, world, tmp_path):
+    """The same case from the files: the field directory holds no ``objects_blind_evidence.csv.gz`` / ``objects_evidence.csv.gz`` (8 of the 400 fields)."""
+    files = write_world(world, tmp_path / "f")
+    files = {k: v for k, v in files.items() if "evidence" not in k}
+    inp = IO.read_field(V, files, fast=True)
+    assert inp.ev_blind is None and inp.ev_full is None and inp.qopt is not None and len(inp.blind_light) == len(world.stored)
+    res = R.process_field(V, inp, work, expected_copies=3, fast=True)
+    assert res["blind"].c.get("n_rows", 0) == 0 and res["full"].c.get("n_rows", 0) == 0 and res["blind"].c["ref.absent." + G_COL] == 0
+
+
+@pytest.fixture(scope="module")
+def driven_again(driven_cache):
+    """Two fields computed again into a new cache, controls first: what the evaluation session's condition 2 does with the real fields."""
+    dc = driven_cache
+    new = dc["tmp"] / "cache_again"
+    common = [a if a != str(dc["cache"]) else str(new) for a in dc["common_c"]]
+    assert RC.main(["controls", *common]) == 0
+    assert RC.main(["fields", *common, "--code-versions", str(dc["cv"]), "--arms", "N", "--only", "A__fld_01,B__fld_03"]) == 0
+    return {**dc, "new": new, "common_n": common}
+
+
+def test_fields_only_computes_exactly_the_chosen_fields_and_refuses_unknown_tags(driven_again):
+    da = driven_again
+    done = sorted(p.name for p in (da["new"] / "now").glob("[AB]__*.json"))
+    assert done == ["A__fld_01.json", "B__fld_03.json"]
+    assert sorted(p.name for p in (da["new"] / "now" / RC.SIDECAR_DIR).glob("*.json")) == done  # one tool record per field computed, in a folder of its own
+    with pytest.raises(L.ReconError, match="unknown field tags"):
+        RC.main(["fields", *da["common_n"], "--code-versions", str(da["cv"]), "--arms", "N", "--only", "A__nope"])
+    blobs = IO.read_input_blobs(da["ib"])
+    assert RC.select_fields(blobs, None) == sorted(blobs) and RC.select_fields(blobs, "controls") == RC.control_list(blobs)
+    assert RC.select_fields(blobs, "B__fld_03,A__fld_01,A__fld_01") == [("independent_fields", "fld_01"), ("independent_fields_b", "fld_03")]
+    many = {(s, f"n{i}"): None for s in ("independent_fields", "independent_fields_b") for i in (3, 1, 0, 7, 5, 2, 6, 4)}  # 8 fields per set: 'controls' are the first five of each, sorted
+    assert RC.select_fields(many, "controls") == [(s, f"n{i}") for s in ("independent_fields", "independent_fields_b") for i in range(5)]
+    assert len(RC.select_fields(many, None)) == 16
+
+
+def _compare_cache(da, new, out, only="A__fld_01,B__fld_03"):
+    return RC.main(["compare-cache", "--version", "now", "--old-cache", str(da["cache"]), "--new-cache", str(new), "--input-blobs", str(da["ib"]), "--only", only, "--out", str(out)])
+
+
+def test_computing_a_field_again_gives_the_same_bytes_and_compare_cache_says_so(driven_again, tmp_path):
+    da = driven_again
+    out = tmp_path / "cc"
+    assert _compare_cache(da, da["new"], out) == 0
+    rows = list(csv.DictReader(open(out / "cache_compare_now.csv")))
+    assert [(r["file"], r["same"]) for r in rows] == [("A__fld_01", "True"), ("B__fld_03", "True"), ("control.csv", "True"), ("speed_path_ok.txt", "True")]
+    assert all(len(r["sha256_old"]) == 64 and r["sha256_old"] == r["sha256_new"] for r in rows)
+    extra = json.load(open(out / "run_info.json"))["extra"]
+    assert extra["n_same"] == 4 and extra["n_compared"] == 4 and extra["only"] == "A__fld_01,B__fld_03"
+
+
+def test_compare_cache_sees_one_added_byte_and_a_missing_file(driven_again, tmp_path):
+    da = driven_again
+    new = tmp_path / "n2"
+    shutil.copytree(da["new"], new)
+    f = new / "now" / "A__fld_01.json"
+    f.write_bytes(f.read_bytes() + b" ")
+    (new / "now" / "B__fld_03.json").unlink()
+    out = tmp_path / "cc2"
+    assert _compare_cache(da, new, out) == 2
+    rows = {r["file"]: r for r in csv.DictReader(open(out / "cache_compare_now.csv"))}
+    assert rows["A__fld_01"]["same"] == "False" and rows["A__fld_01"]["sha256_old"] != rows["A__fld_01"]["sha256_new"]
+    assert rows["B__fld_03"]["same"] == "False" and rows["B__fld_03"]["new_exists"] == "False" and rows["B__fld_03"]["sha256_new"] == ""
+    assert rows["control.csv"]["same"] == "True"
+    assert json.load(open(out / "run_info.json"))["extra"]["n_same"] == 2
+
+
+def test_every_field_has_a_tool_record_next_to_its_file_and_the_field_file_does_not_hold_it(driven_cache):
+    dc = driven_cache
+    want = {f: hashlib.sha256((RECON / f).read_bytes()).hexdigest() for f in RC.TOOL_FILES}
+    fields = sorted((dc["cache"] / "now").glob("[AB]__*.json"))
+    assert len(fields) == 10
+    for p in fields:
+        sc = json.loads(RC.sidecar_path(p).read_text())
+        assert sc["files_sha256"] == want and sc["finished_utc"].endswith("Z")
+        assert (sc["commit"] is None) == (sc["dirty"] is None) and (sc["commit"] is None or re.fullmatch(r"[0-9a-f]{40}", sc["commit"]))
+        assert "files_sha256" not in p.read_text() and "finished_utc" not in p.read_text()  # the bytes of the field file do not depend on the record
+
+
+def test_tool_identity_names_the_commit_and_says_whether_the_tool_files_differ_from_it(tmp_path):
+    plain, repo = tmp_path / "plain", tmp_path / "repo"
+    for d in (plain, repo):
+        d.mkdir()
+        for f in RC.TOOL_FILES:
+            shutil.copy(RECON / f, d / f)
+    want = {f: hashlib.sha256((RECON / f).read_bytes()).hexdigest() for f in RC.TOOL_FILES}
+    assert RC.tool_identity(plain) == {"commit": None, "dirty": None, "files_sha256": want}  # a copy outside a repository
+    git("init", "-q", cwd=repo)
+    git("add", ".", cwd=repo)
+    git("-c", "commit.gpgsign=false", "commit", "-q", "-m", "tool", cwd=repo)
+    commit = git("rev-parse", "HEAD", cwd=repo)
+    assert RC.tool_identity(repo) == {"commit": commit, "dirty": False, "files_sha256": want}
+    (repo / "unrelated.txt").write_text("x")  # files that are not the tool's do not count
+    assert RC.tool_identity(repo)["dirty"] is False
+    (repo / "recon_run.py").write_text((repo / "recon_run.py").read_text() + "\n# changed\n")
+    idt = RC.tool_identity(repo)
+    assert idt["dirty"] is True and idt["commit"] == commit and idt["files_sha256"]["recon_run.py"] != want["recon_run.py"]
+
+
+def test_aggregate_writes_the_tool_commit_of_every_field_and_refuses_fields_without_a_record(driven_cache):
+    dc = driven_cache
+    out = dc["tmp"] / "out_tool"
+    assert _aggregate(dc, dc["cache"], out) == 0
+    extra = json.load(open(out / "run_info.json"))["extra"]
+    assert sum(extra["tool_commit_counts"].values()) == 10 and len(extra["tool_commit_by_field"]) == 10 and extra["tool_commit_assumed_fields"] == []
+    recorded = {p.stem: json.loads(p.read_text()) for p in (dc["cache"] / "now" / RC.SIDECAR_DIR).glob("*.json")}
+    assert extra["tool_dirty_fields"] == sorted(t for t, r in recorded.items() if r["dirty"])  # the fields that a tool differing from its commit computed (none when the tree is clean)
+    assert extra["tool_commit_by_field"] == {t: r["commit"] for t, r in sorted(recorded.items())}
+    rows = list(csv.DictReader(open(out / "fields_now.csv")))
+    assert {r["tool_commit_source"] for r in rows} == {"recorded"} and len(rows) == 20
+    # fields computed before records were written
+    cache, _ = _copy_cache(dc, "cache_norecord")
+    shutil.rmtree(cache / "now" / RC.SIDECAR_DIR)
+    with pytest.raises(L.ReconError, match="no record of the tool code"):
+        _aggregate(dc, cache, dc["tmp"] / "out_norecord")
+    assert not (dc["tmp"] / "out_norecord").exists()
+    commit = "ab" * 20
+
+    def agg(out_name, commit_arg):
+        return RC.main(["aggregate", "--version", "now", "--cache", str(cache), "--input-blobs", str(dc["ib"]), "--out", str(dc["tmp"] / out_name), "--unrecorded-tool-commit", commit_arg])
+
+    with pytest.raises(L.ReconError, match="40-hex"):
+        agg("out_badcommit", commit[:12])
+    assert agg("out_assumed", commit) == 0
+    extra = json.load(open(dc["tmp"] / "out_assumed" / "run_info.json"))["extra"]
+    assert extra["tool_commit_counts"] == {commit: 10} and len(extra["tool_commit_assumed_fields"]) == 10
+    rows = list(csv.DictReader(open(dc["tmp"] / "out_assumed" / "fields_now.csv")))
+    assert {(r["tool_commit"], r["tool_commit_source"]) for r in rows} == {(commit[:12], "assumed")}
+    # a cache of two kinds: one field has its record, the others are assumed
+    (cache / "now" / RC.SIDECAR_DIR).mkdir()
+    shutil.copy(dc["cache"] / "now" / RC.SIDECAR_DIR / "A__fld_00.json", cache / "now" / RC.SIDECAR_DIR / "A__fld_00.json")
+    assert agg("out_mixed", commit) == 0
+    extra = json.load(open(dc["tmp"] / "out_mixed" / "run_info.json"))["extra"]
+    assert sum(extra["tool_commit_counts"].values()) == 10 and "A__fld_00" not in extra["tool_commit_assumed_fields"] and len(extra["tool_commit_assumed_fields"]) == 9
+    rows = {(r["set"], r["field"]): r for r in csv.DictReader(open(dc["tmp"] / "out_mixed" / "fields_now.csv")) if r["kind"] == "blind"}
+    assert rows[("A", "fld_00")]["tool_commit_source"] == "recorded" and rows[("A", "fld_01")]["tool_commit_source"] == "assumed"

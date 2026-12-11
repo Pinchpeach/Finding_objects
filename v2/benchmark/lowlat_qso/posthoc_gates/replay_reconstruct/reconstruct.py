@@ -7,6 +7,8 @@
     reconstruct.py aggregate --version era --cache DIR --input-blobs ... --code-versions ... --out DIR
     reconstruct.py fields ... --dump-p DIR           (D3: also keep the step-1 P of arm N, per field, in DIR; once per environment, empty cache)
     reconstruct.py compare-env --version era --dump-a DIR --dump-b DIR --input-blobs ... --out DIR
+    reconstruct.py fields ... --only controls        (re-run only the ten control fields, or a list of tags such as A__gc_m13,B__blam_002p44; use a new cache directory)
+    reconstruct.py compare-cache --version era --old-cache DIR --new-cache DIR --input-blobs ... --only controls --out DIR   (are the field files of two caches the same bytes?)
 
 ``controls``: the ten registered control fields, speed path against full-table path, bitwise.  ``fields``: all 400 fields, one at a time (fetch the blobs of a
 field, read, run, cache the counters, delete the files and the packs).  ``aggregate``: tables from the cache -- only when all 400 fields of the version are in it
@@ -17,10 +19,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import platform
+import re
 import shutil
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -54,6 +60,32 @@ def control_list(blobs: dict) -> list:
 
 def cache_path(cache: Path, version: str, key) -> Path:
     return Path(cache) / version / f"{SET_LABEL[key[0]]}__{key[1]}.json"
+
+
+TOOL_FILES = ("recon_lib.py", "recon_field.py", "recon_run.py", "recon_io.py", "reconstruct.py")
+SIDECAR_DIR = "tool"
+
+
+def tool_identity(here: Path | None = None) -> dict:
+    """Which tool code this process computes with (asked once, at the start of ``fields``): the commit of the repository the tool lives in, whether the five tool
+    files differ from it (or are not tracked), and the SHA-256 of each file's bytes.  Outside a git repository (a copy of the tool) commit and dirty are None."""
+    here = Path(here) if here else HERE
+    files = {f: hashlib.sha256((here / f).read_bytes()).hexdigest() for f in TOOL_FILES}
+    commit = dirty = None
+    try:
+        g = ["git", "-C", str(here)]
+        commit = subprocess.run([*g, "rev-parse", "--verify", "HEAD^{commit}"], check=True, capture_output=True, text=True).stdout.strip()
+        st = subprocess.run([*g, "status", "--porcelain", "--untracked-files=all", "--", *TOOL_FILES], check=True, capture_output=True, text=True).stdout
+        dirty = bool(st.strip())
+    except (OSError, subprocess.CalledProcessError):
+        commit = dirty = None
+    return {"commit": commit, "dirty": dirty, "files_sha256": files}
+
+
+def sidecar_path(cp: Path) -> Path:
+    """For a field file ``<cache>/<version>/A__x.json``: ``<cache>/<version>/tool/A__x.json`` (which tool code computed it).  A separate file because the field file's
+    bytes must not depend on it, and a folder of its own so that nothing that lists the field files sees it."""
+    return cp.parent / SIDECAR_DIR / cp.name
 
 
 def acc_json(a: F.Acc) -> dict:
@@ -161,7 +193,8 @@ def cmd_fields(a):
     if fast and not (ok_file.exists() and ok_file.read_text().strip() == "1"):
         raise L.ReconError("the control fields have not passed for this version: run `controls` first (or --full-path)")
     store = IO.BlobStore(a.git_dir, a.scratch)
-    keys = sorted(blobs)
+    keys = select_fields(blobs, a.only)
+    tool = tool_identity()
     last = None
     mode = {"arms": a.arms, "fast": fast}
     dump_dir = None
@@ -209,12 +242,29 @@ def cmd_fields(a):
         if dump_dir is not None:
             (dump_dir / f"{field_tag(key)}.done").write_text(",".join(sorted(saved)) + "\n")
         cp.parent.mkdir(parents=True, exist_ok=True)
+        sidecar_path(cp).parent.mkdir(parents=True, exist_ok=True)
+        sidecar_path(cp).write_text(json.dumps({**tool, "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1) + "\n")  # before the field file: no field file without it
         cp.write_text(json.dumps({"set": SET_LABEL[key[0]], "field": key[1], "version": a.version, "preprocess_tree": ident["preprocess_tree"] if ident else cv[key]["preprocess_tree_at_parent"], **mode,
                                   "blind": acc_json(res["blind"]), "full": acc_json(res["full"]), "cross": acc_json(res["cross"]),
                                   "recorder": res["recorder"], "info": res["info"]}, default=str))
         last = key
     print("all fields cached:", len(keys))
     return 0
+
+
+def select_fields(blobs: dict, only: str | None) -> list:
+    """All fields (sorted), or those named in ``only``: ``controls`` (the ten control fields) or a comma list of tags (``A__gc_m13``)."""
+    keys = sorted(blobs)
+    if not only:
+        return keys
+    if only == "controls":
+        return control_list(blobs)
+    tags = [t for t in only.split(",") if t]
+    by_tag = {field_tag(k): k for k in keys}
+    bad = [t for t in tags if t not in by_tag]
+    if bad:
+        raise L.ReconError(f"--only: unknown field tags {bad[:3]}")
+    return [by_tag[t] for t in sorted(set(tags))]
 
 
 # -------------------------------------------------------------------------------------------------------------- tables
@@ -264,9 +314,32 @@ def word_rows(version: str, cells: dict) -> list:
     return rows
 
 
-def field_rows(version: str, recs: list) -> list:
+def load_tool_records(cache: Path, version: str, recs: list, assume: str | None) -> dict:
+    """``{tag: {commit, dirty, source}}``: which tool code computed each field, from the sidecar written next to the field file.  A field without a sidecar (made by a
+    run that did not write one) is given ``assume`` and marked ``assumed``; without ``assume`` the aggregate refuses."""
+    out, missing = {}, []
+    for r in recs:
+        tag = f"{r['set']}__{r['field']}"
+        sp = Path(cache) / version / SIDECAR_DIR / f"{tag}.json"
+        if sp.exists():
+            d = json.loads(sp.read_text())
+            out[tag] = {"commit": d["commit"], "dirty": d["dirty"], "source": "recorded"}
+        else:
+            missing.append(tag)
+    if missing:
+        if not assume:
+            raise L.ReconError(f"{len(missing)} fields have no record of the tool code that computed them (first: {missing[0]}); no table is written (--unrecorded-tool-commit)")
+        if not re.fullmatch(r"[0-9a-f]{40}", assume):
+            raise L.ReconError("--unrecorded-tool-commit must be a full 40-hex commit id")
+        for tag in missing:
+            out[tag] = {"commit": assume, "dirty": None, "source": "assumed"}
+    return out
+
+
+def field_rows(version: str, recs: list, tools: dict | None = None) -> list:
     rows = []
     for r in recs:
+        tl = (tools or {}).get(f"{r['set']}__{r['field']}", {})
         for kind in ("blind", "full"):
             c = r[kind]["c"]
             if not c.get("n_rows"):
@@ -274,7 +347,8 @@ def field_rows(version: str, recs: list) -> list:
             rows.append({"version": version, "set": r["set"], "field": r["field"], "preprocess_tree": r["preprocess_tree"][:12], "kind": kind,
                          "n_rows": c.get("n_rows", 0), "n_unpaired": c.get("n_unpaired", 0),
                          "s1_same_rows": c.get("arm.N.s1.same_rows", 0), "s2_same_rows": c.get("arm.N.s2.same_rows", 0),
-                         "s3_same_rows": c.get("arm.N.s3.same_rows", 0)})
+                         "s3_same_rows": c.get("arm.N.s3.same_rows", 0), "tool_commit": (tl.get("commit") or "")[:12], "tool_commit_source": tl.get("source", ""),
+                         "tool_dirty": tl.get("dirty", "")})
     return rows
 
 
@@ -339,12 +413,13 @@ def cmd_aggregate(a):
         wrong = sorted({r["preprocess_tree"] for r in recs} - {ident["preprocess_tree"]})
         if wrong:
             raise L.ReconError(f"fields were run on other code trees than {ident['preprocess_tree']}: {wrong}; no table is written")
+    tools = load_tool_records(a.cache, a.version, recs, a.unrecorded_tool_commit)
     cells = merge_cells(recs)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / f"cells_{a.version}.csv", long_rows(a.version, cells))
     write_csv(out / f"words_{a.version}.csv", word_rows(a.version, cells))
-    write_csv(out / f"fields_{a.version}.csv", field_rows(a.version, recs))
+    write_csv(out / f"fields_{a.version}.csv", field_rows(a.version, recs, tools))
     if a.columns_by_kind and a.static_columns:
         write_csv(out / f"recorder_{a.version}.csv", recorder_rows(a.version, recs, stored_columns(a.columns_by_kind), static_names(a.static_columns)))
     ctrl = Path(a.cache) / a.version / "control.csv"
@@ -352,11 +427,47 @@ def cmd_aggregate(a):
         shutil.copy(ctrl, out / f"control_{a.version}.csv")
     extra = {"version": a.version, "n_fields": len(recs), "arms": recs[0]["arms"], "speed_path": recs[0]["fast"], "preprocess_trees": sorted({r["preprocess_tree"] for r in recs}),
              "density_copies": density_copy_sets(recs), "n_density_copy_sets": len(density_copy_sets(recs))}
+    counts = {}
+    for t in tools.values():
+        counts[t["commit"]] = counts.get(t["commit"], 0) + 1
+    extra["tool_commit_counts"] = counts  # {commit of the tool code: number of fields it computed}
+    extra["tool_commit_by_field"] = {tag: t["commit"] for tag, t in sorted(tools.items())}
+    extra["tool_commit_assumed_fields"] = sorted(tag for tag, t in tools.items() if t["source"] == "assumed")  # no sidecar: --unrecorded-tool-commit was given for these
+    extra["tool_dirty_fields"] = sorted(tag for tag, t in tools.items() if t["dirty"])  # computed by tool files that differed from their commit
     if ident:
         extra["code_commit"], extra["code_preprocess_tree"] = ident["commit"], ident["preprocess_tree"]
     RI.write(out, inputs=[a.input_blobs], t0=t0, note=f"reconstruction test tables ({a.version})", extra=extra)
     print("written:", out)
     return 0
+
+
+def sha256_file(p: Path) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def cmd_compare_cache(a):
+    """Are the field files of two caches the same bytes (the check after a change of the tool: fields that were computed before it must come out the same)?  Compares
+    ``<field>.json`` of the chosen fields and, when both caches have them, ``control.csv`` and ``speed_path_ok.txt``.  Exit 0 only when every compared file is the same."""
+    t0 = RI.start()
+    blobs = IO.read_input_blobs(a.input_blobs)
+    pairs = [(field_tag(k), cache_path(a.old_cache, a.version, k), cache_path(a.new_cache, a.version, k)) for k in select_fields(blobs, a.only)]
+    for name in ("control.csv", "speed_path_ok.txt"):
+        po, pn = Path(a.old_cache) / a.version / name, Path(a.new_cache) / a.version / name
+        if po.exists() and pn.exists():
+            pairs.append((name, po, pn))
+    rows = []
+    for name, po, pn in pairs:
+        have = (po.exists(), pn.exists())
+        so, sn = (sha256_file(po) if have[0] else ""), (sha256_file(pn) if have[1] else "")
+        rows.append({"version": a.version, "file": name, "old_exists": have[0], "new_exists": have[1], "sha256_old": so, "sha256_new": sn, "same": bool(have[0] and have[1] and so == sn)})
+    n_same = sum(r["same"] for r in rows)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    write_csv(out / f"cache_compare_{a.version}.csv", rows)
+    RI.write(out, inputs=[a.input_blobs], t0=t0, note=f"byte comparison of the field files of two caches ({a.version})",
+             extra={"version": a.version, "n_compared": len(rows), "n_same": n_same, "only": a.only or "all"})
+    print(f"same bytes: {n_same} of {len(rows)} files compared ({a.version})")
+    return 0 if n_same == len(rows) else 2
 
 
 def cmd_compare_env(a):
@@ -403,6 +514,13 @@ def main(argv=None):
     ce.add_argument("--dump-b", type=Path, required=True)
     ce.add_argument("--input-blobs", type=Path, required=True)
     ce.add_argument("--out", type=Path, required=True)
+    cc = sub.add_parser("compare-cache")
+    cc.add_argument("--version", required=True, choices=("era", "now"))
+    cc.add_argument("--old-cache", type=Path, required=True)
+    cc.add_argument("--new-cache", type=Path, required=True)
+    cc.add_argument("--input-blobs", type=Path, required=True)
+    cc.add_argument("--only", help="controls, or a comma list of field tags (A__gc_m13); default: all fields")
+    cc.add_argument("--out", type=Path, required=True)
     for name in ("controls", "fields", "aggregate"):
         s = sub.add_parser(name)
         s.add_argument("--version", required=True, choices=("era", "now"))
@@ -418,13 +536,15 @@ def main(argv=None):
             s.add_argument("--code-versions", type=Path, required=True)
             s.add_argument("--full-path", action="store_true", help="whole-table path for every field (slow; the fallback when the controls differ)")
             s.add_argument("--arms", default="N,S3,S2,O")
+            s.add_argument("--only", help="controls (the ten control fields) or a comma list of field tags (A__gc_m13); use a new cache directory, then compare-cache")
             s.add_argument("--dump-p", type=Path, help="D3: keep the step-1 P of arm N per field here (needs an empty cache; compare two environments with compare-env)")
         if name == "aggregate":
             s.add_argument("--out", type=Path, required=True)
             s.add_argument("--columns-by-kind", type=Path)
             s.add_argument("--static-columns", type=Path)
+            s.add_argument("--unrecorded-tool-commit", help="full commit id of the tool code that computed the fields that have no <field>.tool.json (written down as assumed)")
     a = p.parse_args(argv)
-    return {"controls": cmd_controls, "fields": cmd_fields, "aggregate": cmd_aggregate, "compare-env": cmd_compare_env}[a.cmd](a)
+    return {"controls": cmd_controls, "fields": cmd_fields, "aggregate": cmd_aggregate, "compare-env": cmd_compare_env, "compare-cache": cmd_compare_cache}[a.cmd](a)
 
 
 if __name__ == "__main__":
