@@ -131,7 +131,9 @@ def test_a_v2_variable_in_the_environment_is_refused():
 def make_repo(tmp_path: Path) -> tuple[Path, str]:
     repo = tmp_path / "wt"
     repo.mkdir()
-    for cmd in (["init", "-q"], ["config", "user.email", "t@example.org"], ["config", "user.name", "t"]):
+    # commit.gpgsign=false in the throw-away repository's own config: a global/system setting that demands a signature (and a signing program that needs
+    # the network) must not decide whether these tests can commit; the repository-local value overrides the global one.
+    for cmd in (["init", "-q"], ["config", "user.email", "t@example.org"], ["config", "user.name", "t"], ["config", "commit.gpgsign", "false"]):
         git(repo, *cmd)
     (repo / "a.txt").write_text("a\n")
     git(repo, "add", "a.txt")
