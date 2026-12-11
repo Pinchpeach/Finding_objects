@@ -269,6 +269,22 @@ def factor_activity(arms: dict) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def branch_counts_all_rows(arms: dict) -> pd.DataFrame:
+    """Every captured (train) row of each arm: replayed final branch x final class, with the rows the replay did not reproduce; branch names the replay can give but that no row took are listed with n = 0
+    (so a reader sees which branches of the stage-5 loop the data exercised).  Added after the values were opened."""
+    names = [RP.BRANCH_HOST, RP.BRANCH_MEMBER, RP.BRANCH_NIR, RP.BRANCH_BGS, RP.BRANCH_SPARSE, RP.BRANCH_NO_EVIDENCE, RP.BRANCH_MOVING, RP.BRANCH_CONFLICT, RP.BRANCH_EVIDENCE]
+    out = []
+    for name, arm in arms.items():
+        t = pd.DataFrame({"branch": arm.decided["branch"].to_numpy(), "final_class": arm.df["primary_class"].to_numpy(), "replay_ok": arm.ok})
+        g = t.groupby(["branch", "final_class"]).agg(n=("replay_ok", "size"), n_replay_not_ok=("replay_ok", lambda s: int((~s).sum()))).reset_index()
+        seen = set(g["branch"])
+        missing = [b for b in names if b not in seen] + ([RP.BRANCH_ABSTAIN] if not any(b.startswith(RP.BRANCH_ABSTAIN) for b in seen) else [])
+        g = pd.concat([g, pd.DataFrame([{"branch": b, "final_class": "", "n": 0, "n_replay_not_ok": 0} for b in missing])], ignore_index=True)
+        g.insert(0, "arm", name)
+        out.append(g)
+    return pd.concat(out, ignore_index=True)
+
+
 # ---- driver ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def blob_of(path: Path) -> str:
     return subprocess.run(["git", "hash-object", str(path)], capture_output=True, text=True, check=True).stdout.strip()
@@ -319,6 +335,7 @@ def run(a) -> dict:
     (committed / "sha_check.json").write_text(json.dumps(shas, indent=1) + "\n")
     write_csv(pd.DataFrame([{"arm": n, **arm.agreement} for n, arm in arms.items()]), committed / "replay_agreement.csv", NOTICE_POSTHOC)
     write_csv(factor_activity(arms), committed / "factor_activity.csv", NOTICE_POSTHOC)
+    write_csv(branch_counts_all_rows(arms), committed / "branch_counts_all_rows.csv", NOTICE_POSTHOC)
     # branch counts: the sets of the arm's own pair (C10 arms: S1 ... S4, C13 arms: S5), final branch x final class
     bc = []
     for arm_name, arm in arms.items():

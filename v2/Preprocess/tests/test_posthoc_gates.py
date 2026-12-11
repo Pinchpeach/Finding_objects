@@ -553,6 +553,24 @@ def test_factor_activity_counts_rows_off_one_flags_and_given_values_per_arm():
     assert (b["rows"], b["F2_position_not_1"], b["F2_gaia_density_given"], b["F3_qmag_nan"], b["F3_qmag_below_1"], b["F4_flag_rows"], b["F6_flag_rows"], b["F9_faint_star_given"], b["F9_faint_galaxy_given"]) == (2, 0, 0, 0, 0, 0, 0, 0, 0)
 
 
+def test_branch_counts_all_rows_counts_branch_and_class_per_arm_and_lists_the_branches_no_row_took():
+    def arm(branches, classes, ok):
+        return SimpleNamespace(decided=pd.DataFrame({"branch": branches}), df=pd.DataFrame({"primary_class": classes}), ok=np.array(ok, dtype=bool))
+
+    a = arm(["evidence", "evidence", "evidence", "moving", "abstain:conf"], ["QSO", "QSO", "STAR", "STAR", "UNKNOWN"], [True, True, False, True, True])
+    b = arm(["evidence", "no_evidence"], ["GALAXY", "UNKNOWN"], [True, True])
+    out = D.branch_counts_all_rows({"A": a, "B": b})
+    ra = out[out["arm"] == "A"].set_index(["branch", "final_class"])
+    assert int(ra.loc[("evidence", "QSO"), "n"]) == 2 and int(ra.loc[("evidence", "STAR"), "n"]) == 1 and int(ra.loc[("evidence", "STAR"), "n_replay_not_ok"]) == 1
+    assert int(ra.loc[("moving", "STAR"), "n"]) == 1 and int(ra.loc[("abstain:conf", "UNKNOWN"), "n"]) == 1
+    # arm A took evidence, moving and an abstain branch; it is listed with n = 0 for host, member, nir, bgs, sparse, no_evidence and conflict, and not for abstain
+    zero_a = out[(out["arm"] == "A") & (out["n"] == 0)]
+    assert set(zero_a["branch"]) == {"host", "member", "nir", "bgs", "sparse", "no_evidence", "conflict"} and set(zero_a["final_class"]) == {""}
+    rb = out[out["arm"] == "B"]
+    assert int(rb["n"].sum()) == 2 and set(rb[rb["n"] == 0]["branch"]) == {"host", "member", "nir", "bgs", "sparse", "moving", "conflict", "abstain"}
+    assert int(out.groupby("arm")["n"].sum()["A"]) == 5 and int(out["n_replay_not_ok"].sum()) == 1
+
+
 def test_check_arm_folder_refuses_a_label_that_is_not_the_stored_one(tmp_path, monkeypatch):
     label = "id,c\nSKY1,STAR\n"
     (tmp_path / "label").mkdir()
