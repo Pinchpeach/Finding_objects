@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "commit": "9badb72ee9433314faef585571510adafdb58fd4",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T14:17:24Z",
+  "finished_utc": "2026-12-10T14:18:39Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored/command.sh",
+      "kind": "file",
+      "sha256": "ac69daa78db233229f29f86c4edf82e2d97c6f17d7acaab8cd905b3daaf36e1c",
+      "size": 2415
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored",
+      "kind": "directory",
+      "sha256": "97baa07a0c556bb447cbd6bbf49045f7893bee90a29b1f7f9e140611210bcd55",
+      "n_files": 13,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/m2_order_check.py",
+    "--command",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored/command.sh",
+    "--reference",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_order_check"
+  ],
+  "python": "3.13.18",
+  "note": "m2_order_check: row-order dependence of score_m2.py (shuffled and reversed inputs, positional-join controls)",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored/command.sh",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored/run_info.json",
+      "via": "folder of the file",
+      "sha256": "91d8990f819d8fab0b5087d55867a2850b2915612984ab355590282a703f90cf",
+      "commit": "a3c8cc32f4b7b7883af2814c230977fba8478493",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored",
+      "run_info": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scored/run_info.json",
+      "via": "directory",
+      "sha256": "91d8990f819d8fab0b5087d55867a2850b2915612984ab355590282a703f90cf",
+      "commit": "a3c8cc32f4b7b7883af2814c230977fba8478493",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "shuffles": "shuffle:1,shuffle:2,reverse:0",
+    "verdict": {
+      "order_independent_on_these_runs": true,
+      "required_controls_detected": true
+    }
+  }
+}

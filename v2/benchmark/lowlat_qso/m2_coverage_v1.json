@@ -1,0 +1,7 @@
+{
+  "catnorth": {"dec_gt": -30, "g_max": 21},
+  "catglobe": {"g_max": 21},
+  "quaia": {"g_max": 20.5},
+  "quaia_g20": {"g_max": 20.0},
+  "shu_c75": {"needs_gaia": true}
+}

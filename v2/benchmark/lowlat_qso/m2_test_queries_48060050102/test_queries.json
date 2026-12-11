@@ -1,0 +1,4003 @@
+{
+ "started_utc": "2026-12-08T12:29:35Z",
+ "request_cap": 200,
+ "via": "cone",
+ "zenodo": {
+  "records": {
+   "quaia": {
+    "record": "10403370",
+    "title": "Quaia: The Gaia-unWISE Quasar Catalog",
+    "version": "1.0.0",
+    "doi": "10.5281/zenodo.10403370",
+    "files": [
+     {
+      "name": "quaia_G20.0.fits",
+      "size": 99786240,
+      "checksum": "md5:72531bc67bde1b08a69d5aeae03fb26e",
+      "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.0.fits/content"
+     },
+     {
+      "name": "quaia_G20.5.fits",
+      "size": 171020160,
+      "checksum": "md5:98659ac4bd8a09da2c4ce653690d53df",
+      "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.5.fits/content"
+     },
+     {
+      "name": "selection_function_template_maps.zip",
+      "size": 879199,
+      "checksum": "md5:5a887fcdbcb2bb3f2bc4b9de58cd9c67",
+      "url": "https://zenodo.org/api/records/10403370/files/selection_function_template_maps.zip/content"
+     },
+     {
+      "name": "selection_function_NSIDE64_G20.0.fits",
+      "size": 400320,
+      "checksum": "md5:9bec5ff5d2bda8f283fd99d6db6621df",
+      "url": "https://zenodo.org/api/records/10403370/files/selection_function_NSIDE64_G20.0.fits/content"
+     },
+     {
+      "name": "selection_function_NSIDE64_G20.5.fits",
+      "size": 400320,
+      "checksum": "md5:0aec3460d2e1152afe700d77554341d3",
+      "url": "https://zenodo.org/api/records/10403370/files/selection_function_NSIDE64_G20.5.fits/content"
+     },
+     {
+      "name": "random_G20.0_10x.fits",
+      "size": 151269120,
+      "checksum": "md5:e89dc31635d4688c8f3861dfb8a7e546",
+      "url": "https://zenodo.org/api/records/10403370/files/random_G20.0_10x.fits/content"
+     },
+     {
+      "name": "random_G20.5_10x.fits",
+      "size": 259122240,
+      "checksum": "md5:45e5d5e76b2349899a504b49a5a7f13b",
+      "url": "https://zenodo.org/api/records/10403370/files/random_G20.5_10x.fits/content"
+     }
+    ]
+   },
+   "shu": {
+    "record": "6837642",
+    "title": "Catalogues of active galactic nuclei from Gaia and unWISE data",
+    "version": null,
+    "doi": "10.1093/mnras/stz2487",
+    "files": [
+     {
+      "name": "Gaia_unWISE_AGNs.fits",
+      "size": 716443200,
+      "checksum": "md5:ce373f31c0400f7b916392c0345ea438",
+      "url": "https://zenodo.org/api/records/6837642/files/Gaia_unWISE_AGNs.fits/content"
+     }
+    ]
+   }
+  },
+  "files": {
+   "quaia_G20.5": {
+    "name": "quaia_G20.5.fits",
+    "present": true,
+    "size": 171020160,
+    "checksum": "md5:98659ac4bd8a09da2c4ce653690d53df",
+    "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.5.fits/content",
+    "status_code": 206,
+    "content_range": "bytes 0-262143/171020160",
+    "content_length": "262144",
+    "bytes_read": 262144,
+    "header_status": "ok",
+    "summary": {
+     "rows": 1295502,
+     "columns": [
+      {
+       "name": "source_id",
+       "form": "K",
+       "unit": ""
+      },
+      {
+       "name": "unwise_objid",
+       "form": "16A",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia_err",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "ra",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "dec",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "l",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "b",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "phot_g_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_bp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_rp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w1_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w2_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "pm",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      }
+     ],
+     "extname": ""
+    },
+    "size_from_range": 171020160
+   },
+   "quaia_G20.0": {
+    "name": "quaia_G20.0.fits",
+    "present": true,
+    "size": 99786240,
+    "checksum": "md5:72531bc67bde1b08a69d5aeae03fb26e",
+    "url": "https://zenodo.org/api/records/10403370/files/quaia_G20.0.fits/content",
+    "status_code": 206,
+    "content_range": "bytes 0-262143/99786240",
+    "content_length": "262144",
+    "bytes_read": 262144,
+    "header_status": "ok",
+    "summary": {
+     "rows": 755850,
+     "columns": [
+      {
+       "name": "source_id",
+       "form": "K",
+       "unit": ""
+      },
+      {
+       "name": "unwise_objid",
+       "form": "16A",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "redshift_quaia_err",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "ra",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "dec",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "l",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "b",
+       "form": "D",
+       "unit": "deg"
+      },
+      {
+       "name": "phot_g_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_bp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "phot_rp_mean_mag",
+       "form": "E",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w1_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "mag_w2_vg",
+       "form": "D",
+       "unit": "mag"
+      },
+      {
+       "name": "pm",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec",
+       "form": "D",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmra_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      },
+      {
+       "name": "pmdec_error",
+       "form": "E",
+       "unit": "mas yr-1"
+      }
+     ],
+     "extname": ""
+    },
+    "size_from_range": 99786240
+   },
+   "shu_c75": {
+    "name": "Gaia_unWISE_AGNs.fits",
+    "present": true,
+    "size": 716443200,
+    "checksum": "md5:ce373f31c0400f7b916392c0345ea438",
+    "url": "https://zenodo.org/api/records/6837642/files/Gaia_unWISE_AGNs.fits/content",
+    "status_code": 206,
+    "content_range": "bytes 0-262143/716443200",
+    "content_length": "262144",
+    "bytes_read": 262144,
+    "header_status": "ok",
+    "summary": {
+     "rows": 2734464,
+     "columns": [
+      {
+       "name": "RA",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "DEC",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "Gaia_sourceid",
+       "form": "K",
+       "unit": ""
+      },
+      {
+       "name": "unwise_objid",
+       "form": "16A",
+       "unit": ""
+      },
+      {
+       "name": "PLX",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PLX_ERR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMRA",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMRA_ERR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMDEC",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMDEC_ERR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PLXSIG",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PMSIG",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "EBV",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "N_OBS",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "G",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "RP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "W1",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "W2",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BP_G",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BP_RP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "G_RP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "G_W1",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "GW_SEP",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "W1_W2",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "G_VAR",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "BPRP_EF",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "AEN",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "GOF",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "CNT1",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT2",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT4",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT8",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT16",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "CNT32",
+       "form": "I",
+       "unit": ""
+      },
+      {
+       "name": "PHOT_Z",
+       "form": "D",
+       "unit": ""
+      },
+      {
+       "name": "PROB_RF",
+       "form": "D",
+       "unit": ""
+      }
+     ],
+     "extname": ""
+    },
+    "size_from_range": 716443200
+   }
+  }
+ },
+ "vizier": {
+  "route": "cone",
+  "counts": {},
+  "columns": {
+   "J/ApJS/271/54/table4": [
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "_q",
+     "datatype": "int32",
+     "unit": "",
+     "ucd": "",
+     "description": "Query number (default first column)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "_r",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "Distance from center (180.000003+29.999997)[ICRS], at Epoch=J2016.0"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "recno",
+     "datatype": "int32",
+     "unit": "",
+     "ucd": "",
+     "description": "Record number assigned by the VizieR team. Should Not be used for identification."
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Gaia",
+     "datatype": "int64",
+     "unit": "",
+     "ucd": "",
+     "description": "Gaia DR3 unique source identifier"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "RA_ICRS",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Gaia DR3 Right ascension (ICRS) at Ep=2016.0"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "DE_ICRS",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Gaia DR3 Declination (ICRS) at Ep=2016.0"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "GLON",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Galactic longitude"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "GLAT",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Galactic latitude"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "plx",
+     "datatype": "float32",
+     "unit": "mas",
+     "ucd": "",
+     "description": "[-11.7/14] Gaia DR3 parallax"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_plx",
+     "datatype": "float32",
+     "unit": "mas",
+     "ucd": "",
+     "description": "[0/5] Uncertainty in plx"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pmRA",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[-10/9.4] Gaia DR3 proper motion in RA direction"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_pmRA",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[0/4] Uncertainty in pmRA"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pmDE",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[-9.2/9.6] Gaia DR3 proper motion in DE direction"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_pmDE",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[0/4] Uncertainty in pmDE"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pmCorr",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.9/0.9] Correlation between pmra and pmdec"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Bpmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[9.9/24]? Gaia DR3 integrated blue passband mean magnitude"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Gmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[10/22]? Gaia DR3 G-band mean magnitude"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Rpmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[9.4/24]? Gaia DR3 integrated Red passband mean magnitude"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "BP-RP",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[-4/4] Gaia DR3 (BP-RP) color"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Excess",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.2/43.1]? Gaia DR3 BP/RP excess factor"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "PS1",
+     "datatype": "int64",
+     "unit": "",
+     "ucd": "",
+     "description": "PS1 unique object identifier (objID)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "RAPdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "PS1 Right Ascension (J2000) (1)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "DEPdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "PS1 Declination (J2000) (1)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "gmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[11/30]? Mean PSF AB magnitude from PS1 g-filter detections"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_gmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.01/0.5]? Uncertainty in gmag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "rmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[10/26]? Mean PSF AB magnitude from PS1 r-filter detections"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_rmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.01/0.5]? Uncertainty in rmag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "imag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[10.2/23] Mean PSF AB magnitude from PS1 i-filter detections"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_imag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0/0.22] Uncertainty in imag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "zmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[12.7/23]? Mean PSF AB magnitude from PS1 z-filter detections"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_zmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.01/0.5]? Uncertainty in zmag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "ymag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[6.6/22.4]? Mean PSF AB magnitude from PS1 y-filter detections"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_ymag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.01/0.5]? Uncertainty in ymag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "CATWISE",
+     "datatype": "<U18",
+     "unit": "",
+     "ucd": "",
+     "description": "CatWISE2020 source identifier (objID)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "RACdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "CatWISE2020 Right Ascension (J2000)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "DECdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "CatWISE2020 Declination (J2000)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pmRACW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[-2.1/2.5] CatWISE2020 proper motion in RA direction"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pmDECW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[-5.3/3] CatWISE2020 proper motion in DE direction"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_pmRACW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[0/0.4] Uncertainty in pmRACW"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_pmDECW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[0/0.4] Uncertainty in pmDECW"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "snrw1pm",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[5/324] Flux S/N ratio in CatWISE2020 band-1; W1"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "snrw2pm",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[3/1840] Flux S/N ratio in CatWISE2020 band-2; W2"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "W1mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[8/20.2] WPRO magnitude in band-1"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_W1mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.003/0.3] Uncertainty in W1mag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "W2mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[7/19.1] WPRO magnitude in band-2"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "e_W2mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.001/0.4] Uncertainty in W2mag"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "chi2pmRA",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/2783] Chi-square for pmRACW difference"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "chi2pmDE",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/12790] Chi-square for pmDECW difference"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "CExcess",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.9/42] Corrected Excess factor"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "fpm0",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/523] Probability density of zero proper motion"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "logfpm0",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-4/99] Logarithm of fpm0"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pGal",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/0.5] Mean probability of object being a galaxy"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pQSO",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.3/1] Mean probability of object being a quasar"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "pstar",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/0.5] Mean probability of object being a star"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "zGaia",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/6.2] Redshift estimate from Gaia DR3 QSO candidate table"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "zxgb",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/5] Photometric redshift predicted with XGBoost"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "ztab",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/10] Photometric redshift predicted with TabNet"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "zftt",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/6] Photometric redshift predicted with FT-Transformer"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "zph",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.09/5.1] Ensemble photometric redshift (2)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "zxp-nn",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/5] Spectral redshift predicted with RegNet using Gaia low-res spectroscopy"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Good",
+     "datatype": "<U5",
+     "unit": "",
+     "ucd": "",
+     "description": "Indicator of PS1 photometry availability (3)"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "Simbad",
+     "datatype": "<U6",
+     "unit": "",
+     "ucd": "",
+     "description": "Simbad column added by the CDS"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "_RA.icrs",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+    },
+    {
+     "table_name": "J/ApJS/271/54/table4",
+     "column_name": "_DE.icrs",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+    }
+   ],
+   "J/ApJS/279/54/table3": [
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "_q",
+     "datatype": "int32",
+     "unit": "",
+     "ucd": "",
+     "description": "Query number (default first column)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "_r",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "Distance from center (000.00000-44.999997)[ICRS], at Epoch=J2016.0"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "recno",
+     "datatype": "int32",
+     "unit": "",
+     "ucd": "",
+     "description": "Record number assigned by the VizieR team. Should Not be used for identification."
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "GaiaDR3",
+     "datatype": "int64",
+     "unit": "",
+     "ucd": "",
+     "description": "Gaia DR3 unique source identifier (source_id)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "RA_ICRS",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Gaia DR3 Right ascension (ICRS) at Ep=2016.0 (ra)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "DE_ICRS",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "[-90/29] Gaia DR3 Declination (ICRS) at Ep=2016.0 (dec)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "GLON",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Galactic longitude (l)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "GLAT",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "[-90/80] Galactic latitude (b)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "plx",
+     "datatype": "float32",
+     "unit": "mas",
+     "ucd": "",
+     "description": "[-11.7/14] Parallax (parallax)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_plx",
+     "datatype": "float32",
+     "unit": "mas",
+     "ucd": "",
+     "description": "[0/4.6] Standard error on plx (parallax_error)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pmRA",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[-8.6/8.8] Proper motion in right ascension direction (pmra)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_pmRA",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[0/3.3] Standard error of pmra (pmra_error)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pmDE",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[-9.9/9.6] Proper motion in declination direction (pmdec)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_pmDE",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[0/3.3] Standard error of pmdec (pmdec_error)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pmRApmDEcor",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.9/0.9] Correlation between pmra and pmdec (pmra-pmdec-corr)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "BPmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[12.9/23]? Integrated BP mean AB magnitude (phot-bp-mean-mag)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "Gmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[12.8/21.3]? G-band mean AB magnitude (phot-g-mean-mag)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "RPmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[12.49/21.9]? Integrated RP mean AB magnitude (phot-rp-mean-mag)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "BP-RP",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[-1.5/4.3]? BP-RP color (bp-rp)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "E(BP/RP)",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.5/5.7]? BP/RP excess factor (phot-bp-rp-excess-factor)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "SMSS",
+     "datatype": "int64",
+     "unit": "",
+     "ucd": "",
+     "description": "[66/2724323161] SMSS DR4 unique object id (smss_id)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "RASdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "SMSS DR4 Right ascension (ICRS) (ra_smss)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "DESdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "SMSS DR4 Declination (ICRS) (dec_smss)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "chi2-psf",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/7583]? Maximum chi-squared from photometry table (chi2_psf)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "g-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[11.3/24.6]? Weighted mean SMSS g-band PSF AB magnitude (g_psf)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_g-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0/1.9]? Error in g-psf (e_g_psf)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "r-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[13/23.8]? Weighted mean SMSS r-band PSF AB magnitude"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_r-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0/1.4]? Error in r-psf"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "i-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[12.7/23.3]? Weighted mean SMSS i-band PSF AB magnitude"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_i-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0/1.6]? Error in i-psf"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "z-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[11.9/22.6]? Weighted mean SMSS z-band PSF AB magnitude"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_z-psf",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0/1.6]? Error in z-psf"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "Yapmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[10.9/22.2]? Default point source Y aperture corrected Vega mag (2\" diameter) (yapermag3)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_Yapmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0/1.2]? Error in Yapmag3 (yapermag3err)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "Japmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[10.89/22.3]? Default point source J aperture corrected Vega mag (2\" diameter) (japermag3)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_Japmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.001/1.9]? Error in Japmag3 (japermag3err)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "Hapmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[8.8/20.3]? Default point source H aperture corrected Vega mag (2 arcsec diameter) (hapermag3)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_Hapmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.001/0.6]? Error in Hapmag3 (hapermag3err)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "Ksapmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[7.57/20]? Default point source Ks aperture corrected Vega mag (2 arcsec diameter) (ksapermag3)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_Ksapmag3",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.001/1.1]? Error in Ksapmag3 (ksapermag3err)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "CatWISE",
+     "datatype": "<U18",
+     "unit": "",
+     "ucd": "",
+     "description": "CatWISE2020 source id (catwise_id)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "RACdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "CatWISE2020 Right Ascension (ICRS) (ra_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "DECdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "CatWISE2020 Declination (ICRS) (dec_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pmRACW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[-6/2.7] CatWISE2020 proper motion in right ascension direction (pmra_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pmDECW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[-8.4/5.8] CatWISE2020 proper motion in declination direction (pmdec_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_pmRACW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[0.001/1.4] Uncertainty in pmRACW (e_pmra_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_pmDECW",
+     "datatype": "float32",
+     "unit": "arcsec / yr",
+     "ucd": "",
+     "description": "[0.0016/1.3] Uncertainty in pmDECW (e_pmdec_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "snrw1pm",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.1/176.5]? Flux S/N ratio in band-1 (W1) (snrw1pm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "snrw2pm",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/443.3]? Flux S/N ratio in band-2 (W2) (snrw2pm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "snrw3",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-96.4/91]? Flux S/N ratio in band-3 (W3) from AllWISE (snrw3)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "W1mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[7.2/21.1] WPRO magnitude in band-1 (Vega) (w1mpropm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_W1mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.006/0.6]? Uncertainty in W1mag (e_w1mpropm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "W2mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[6/20.9] WPRO magnitude in band-2 (Vega) (w2mpropm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_W2mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.002/0.6]? Uncertainty in W2mag"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "W3mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[1.9/14]? WPRO magnitude in band-3 from AllWISE (Vega) (w3mpro)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "e_W3mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.01/0.6]? Uncertainty in W3mag from AllWISE"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "E(BP/RP)c",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.62/4.4]? Corrected E(BP/RP) (phot-bp-rp-excess-factor-c)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "logfpm0",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-4/2.8] Logarithm probability density of zero proper motion (log_f_pm0)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "in-lmc",
+     "datatype": "<U5",
+     "unit": "",
+     "ucd": "",
+     "description": "Set to True if within 10 degree from the center of LMC; False otherwise (in_lmc)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "in-smc",
+     "datatype": "<U5",
+     "unit": "",
+     "ucd": "",
+     "description": "Set to True if within 5 degree from the center of SMC; False otherwise (in_smc)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "zGaia",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.08/6.2]? Redshift estimate from Gaia DR3 QSO candidate table (z_gaia)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "b_zGaia",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "? Lower confidence interval of z-gaia taken at 0.15866 quantile (z_gaia_low)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "B_zGaia",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "? Upper confidence interval of z-gaia taken at 0.84134 quantile (z_gaia_up)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pGal",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/0.5] XGBoost probability of the object being a galaxy (p_gal)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pQSO",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.3/1] XGBoost probability of the object being a quasar (p_qso)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "pStar",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/0.5] XGBoost probability of the object being a star (p_star)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "zphXGB",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.12/4.6] Photometric redshift predicted with XGBoost (z_ph_xgb)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "zphTabN",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.7/7.5] Photometric redshift predicted with TabNet (z_ph_tab)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "zphFTT",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.03/5.7] Photometric redshift predicted with FT-Transformer (z_ph_ftt)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "zph",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.21/5.2] Ensemble photometric redshift (mean of zph-xgb, zph-tab, and zph-ftt) (z_ph)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "zxp-nn",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.01/4.5]? Spectral redshift predicted with RegNet using Gaia low-res spectroscopy (z_xp_nn)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "_RA.icrs",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table3",
+     "column_name": "_DE.icrs",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+    }
+   ],
+   "J/ApJS/279/54/table4": [
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "_q",
+     "datatype": "int32",
+     "unit": "",
+     "ucd": "",
+     "description": "Query number (default first column)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "_r",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "Distance from center (180.00000+29.999997)[ICRS], at Epoch=J2016.0"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "recno",
+     "datatype": "int32",
+     "unit": "",
+     "ucd": "",
+     "description": "Record number assigned by the VizieR team. Should Not be used for identification."
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "GaiaDR3",
+     "datatype": "int64",
+     "unit": "",
+     "ucd": "",
+     "description": "Gaia DR3 unique source identifier (source_id)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "RA_ICRS",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Gaia DR3 Right ascension (ICRS) at Ep=2016.0 (ra)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "DE_ICRS",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "[-90/90] Gaia DR3 Declination (ICRS) at Ep=2016.0 (dec)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "GLON",
+     "datatype": "float32",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Galactic longitude (l)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "GLAT",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "[-90/90] Galactic latitude (b)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "plx",
+     "datatype": "float32",
+     "unit": "mas",
+     "ucd": "",
+     "description": "[-11.7/14]? Parallax (parallax)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "e_plx",
+     "datatype": "float32",
+     "unit": "mas",
+     "ucd": "",
+     "description": "[0.013/4.8]? Standard error of parallax (parallax_error)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "pmRA",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[-10.02/9.5]? Proper motion in right ascension direction (pmra)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "e_pmRA",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[0.01/3.4]? Standard error of pmra (pmra_error)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "pmDE",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[-9.9/9.6]? Proper motion in declination direction (pmdec)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "e_pmDE",
+     "datatype": "float32",
+     "unit": "mas / yr",
+     "ucd": "",
+     "description": "[0.013/3.4]? Standard error of pmdec (pmdec_error)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "pmRApmDEcor",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.93/0.93]? Correlation between pmra and pmdec (pmra-pmdec-corr)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "BPmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[9.9/24]? Integrated BP mean AB magnitude (phot-bp-mean-mag)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "Gmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[10.3/21.9]? G-band mean AB magnitude (phot-g-mean-mag)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "RPmag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[9.4/23.6]? Integrated RP mean AB magnitude (phot-rp-mean-mag)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "BP-RP",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[-4/4.3]? BP-RP color (bp-rp)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "E(BP/RP)",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.29/43.05]? BP/RP excess factor (phot-bp-rp-excess-factor)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "CatWISE",
+     "datatype": "<U18",
+     "unit": "",
+     "ucd": "",
+     "description": "CatWISE2020 source id (catwise_id)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "RACdeg",
+     "datatype": "float32",
+     "unit": "deg",
+     "ucd": "",
+     "description": "CatWISE2020 Right Ascension (ICRS) (ra_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "DECdeg",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "CatWISE2020 Declination (ICRS) (dec_cat)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "snrw1pm",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.1/323.5]? Flux S/N ratio in band-1 (W1) (snrw1pm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "snrw2pm",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/1839.3]? Flux S/N ratio in band-2 (W2) (snrw2pm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "W1mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[7.2/21.04] WPRO magnitude in band-1 (Vega) (w1mpro_pm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "e_W1mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.003/0.6]? Uncertainty in W1mag (e_w1mpropm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "W2mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[6/20.9] WPRO magnitude in band-2 (Vega) (w2mpro_pm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "e_W2mag",
+     "datatype": "float32",
+     "unit": "mag",
+     "ucd": "",
+     "description": "[0.001/0.6]? Uncertainty in W2mag (e_w2mpropm)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "E(BP/RP)c",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.9/41.7]? Corrected E(BP/RP) (phot-bp-rp-excess-factor-c)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "logfpm0",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-4/99] Logarithm probability density of zero proper motion (log-fpm0)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "pGal",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/0.5] XGBoost probability of the object being a galaxy (p-gal)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "pQSO",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.3/1] XGBoost probability of the object being a quasar (p-qso)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "pStar",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/0.5] XGBoost probability of the object being a star (p-star)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "zGaia",
+     "datatype": "float64",
+     "unit": "",
+     "ucd": "",
+     "description": "[-99.99/6.2]? Redshift estimate from Gaia DR3 QSO candidate table (z-gaia)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "zphXGB",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.12/5] Photometric redshift predicted with XGBoost (z-ph-xgb)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "zphTabN",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[-0.33/10] Photometric redshift predicted with TabNet (zph-tab)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "zphFTT",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/5.65] Photometric redshift predicted with FT-Transformer (zph-ftt)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "zph",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.02/5.1] Ensemble photometric redshift (mean of zph-xgb, zph-tab, and zph-ftt) (zph)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "zxp-nn",
+     "datatype": "float32",
+     "unit": "",
+     "ucd": "",
+     "description": "[0.0009/4.8]? Spectral redshift predicted with RegNet using Gaia low-res spectroscopy (z-xp-nn)"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "North",
+     "datatype": "int16",
+     "unit": "",
+     "ucd": "",
+     "description": "Display data from the CatNorth (Fu+ 2024, J/ApJS/271/54) if any"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "South",
+     "datatype": "int16",
+     "unit": "",
+     "ucd": "",
+     "description": "Display data from the CatSouth (link to Table 3) if any"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "_RA.icrs",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+    },
+    {
+     "table_name": "J/ApJS/279/54/table4",
+     "column_name": "_DE.icrs",
+     "datatype": "float64",
+     "unit": "deg",
+     "ucd": "",
+     "description": "Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+    }
+   ]
+  },
+  "cone": {
+   "J/ApJS/271/54": {
+    "table": "J/ApJS/271/54",
+    "answered_tables": 1,
+    "rows": 14,
+    "columns": [
+     {
+      "name": "_q",
+      "dtype": "int32"
+     },
+     {
+      "name": "_r",
+      "dtype": "float64"
+     },
+     {
+      "name": "recno",
+      "dtype": "int32"
+     },
+     {
+      "name": "Gaia",
+      "dtype": "int64"
+     },
+     {
+      "name": "RA_ICRS",
+      "dtype": "float64"
+     },
+     {
+      "name": "DE_ICRS",
+      "dtype": "float64"
+     },
+     {
+      "name": "GLON",
+      "dtype": "float64"
+     },
+     {
+      "name": "GLAT",
+      "dtype": "float64"
+     },
+     {
+      "name": "plx",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_plx",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmDE",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmDE",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmCorr",
+      "dtype": "float32"
+     },
+     {
+      "name": "Bpmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "Gmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "Rpmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "BP-RP",
+      "dtype": "float32"
+     },
+     {
+      "name": "Excess",
+      "dtype": "float32"
+     },
+     {
+      "name": "PS1",
+      "dtype": "int64"
+     },
+     {
+      "name": "RAPdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "DEPdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "gmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_gmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "rmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_rmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "imag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_imag",
+      "dtype": "float32"
+     },
+     {
+      "name": "zmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_zmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "ymag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_ymag",
+      "dtype": "float32"
+     },
+     {
+      "name": "CATWISE",
+      "dtype": "<U18"
+     },
+     {
+      "name": "RACdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "DECdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "pmRACW",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmDECW",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmRACW",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmDECW",
+      "dtype": "float32"
+     },
+     {
+      "name": "snrw1pm",
+      "dtype": "float32"
+     },
+     {
+      "name": "snrw2pm",
+      "dtype": "float32"
+     },
+     {
+      "name": "W1mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W1mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "W2mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W2mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "chi2pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "chi2pmDE",
+      "dtype": "float64"
+     },
+     {
+      "name": "CExcess",
+      "dtype": "float32"
+     },
+     {
+      "name": "fpm0",
+      "dtype": "float32"
+     },
+     {
+      "name": "logfpm0",
+      "dtype": "float32"
+     },
+     {
+      "name": "pGal",
+      "dtype": "float32"
+     },
+     {
+      "name": "pQSO",
+      "dtype": "float32"
+     },
+     {
+      "name": "pstar",
+      "dtype": "float32"
+     },
+     {
+      "name": "zGaia",
+      "dtype": "float32"
+     },
+     {
+      "name": "zxgb",
+      "dtype": "float32"
+     },
+     {
+      "name": "ztab",
+      "dtype": "float32"
+     },
+     {
+      "name": "zftt",
+      "dtype": "float32"
+     },
+     {
+      "name": "zph",
+      "dtype": "float32"
+     },
+     {
+      "name": "zxp-nn",
+      "dtype": "float32"
+     },
+     {
+      "name": "Good",
+      "dtype": "<U5"
+     },
+     {
+      "name": "Simbad",
+      "dtype": "<U6"
+     },
+     {
+      "name": "_RA.icrs",
+      "dtype": "float64"
+     },
+     {
+      "name": "_DE.icrs",
+      "dtype": "float64"
+     }
+    ],
+    "has_q": true,
+    "tables": {
+     "J/ApJS/271/54/table4": [
+      {
+       "name": "_q",
+       "dtype": "int32",
+       "unit": "",
+       "description": "Query number (default first column)"
+      },
+      {
+       "name": "_r",
+       "dtype": "float64",
+       "unit": "",
+       "description": "Distance from center (180.000003+29.999997)[ICRS], at Epoch=J2016.0"
+      },
+      {
+       "name": "recno",
+       "dtype": "int32",
+       "unit": "",
+       "description": "Record number assigned by the VizieR team. Should Not be used for identification."
+      },
+      {
+       "name": "Gaia",
+       "dtype": "int64",
+       "unit": "",
+       "description": "Gaia DR3 unique source identifier"
+      },
+      {
+       "name": "RA_ICRS",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Gaia DR3 Right ascension (ICRS) at Ep=2016.0"
+      },
+      {
+       "name": "DE_ICRS",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Gaia DR3 Declination (ICRS) at Ep=2016.0"
+      },
+      {
+       "name": "GLON",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Galactic longitude"
+      },
+      {
+       "name": "GLAT",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Galactic latitude"
+      },
+      {
+       "name": "plx",
+       "dtype": "float32",
+       "unit": "mas",
+       "description": "[-11.7/14] Gaia DR3 parallax"
+      },
+      {
+       "name": "e_plx",
+       "dtype": "float32",
+       "unit": "mas",
+       "description": "[0/5] Uncertainty in plx"
+      },
+      {
+       "name": "pmRA",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[-10/9.4] Gaia DR3 proper motion in RA direction"
+      },
+      {
+       "name": "e_pmRA",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[0/4] Uncertainty in pmRA"
+      },
+      {
+       "name": "pmDE",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[-9.2/9.6] Gaia DR3 proper motion in DE direction"
+      },
+      {
+       "name": "e_pmDE",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[0/4] Uncertainty in pmDE"
+      },
+      {
+       "name": "pmCorr",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.9/0.9] Correlation between pmra and pmdec"
+      },
+      {
+       "name": "Bpmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[9.9/24]? Gaia DR3 integrated blue passband mean magnitude"
+      },
+      {
+       "name": "Gmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[10/22]? Gaia DR3 G-band mean magnitude"
+      },
+      {
+       "name": "Rpmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[9.4/24]? Gaia DR3 integrated Red passband mean magnitude"
+      },
+      {
+       "name": "BP-RP",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[-4/4] Gaia DR3 (BP-RP) color"
+      },
+      {
+       "name": "Excess",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.2/43.1]? Gaia DR3 BP/RP excess factor"
+      },
+      {
+       "name": "PS1",
+       "dtype": "int64",
+       "unit": "",
+       "description": "PS1 unique object identifier (objID)"
+      },
+      {
+       "name": "RAPdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "PS1 Right Ascension (J2000) (1)"
+      },
+      {
+       "name": "DEPdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "PS1 Declination (J2000) (1)"
+      },
+      {
+       "name": "gmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[11/30]? Mean PSF AB magnitude from PS1 g-filter detections"
+      },
+      {
+       "name": "e_gmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.01/0.5]? Uncertainty in gmag"
+      },
+      {
+       "name": "rmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[10/26]? Mean PSF AB magnitude from PS1 r-filter detections"
+      },
+      {
+       "name": "e_rmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.01/0.5]? Uncertainty in rmag"
+      },
+      {
+       "name": "imag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[10.2/23] Mean PSF AB magnitude from PS1 i-filter detections"
+      },
+      {
+       "name": "e_imag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0/0.22] Uncertainty in imag"
+      },
+      {
+       "name": "zmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[12.7/23]? Mean PSF AB magnitude from PS1 z-filter detections"
+      },
+      {
+       "name": "e_zmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.01/0.5]? Uncertainty in zmag"
+      },
+      {
+       "name": "ymag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[6.6/22.4]? Mean PSF AB magnitude from PS1 y-filter detections"
+      },
+      {
+       "name": "e_ymag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.01/0.5]? Uncertainty in ymag"
+      },
+      {
+       "name": "CATWISE",
+       "dtype": "<U18",
+       "unit": "",
+       "description": "CatWISE2020 source identifier (objID)"
+      },
+      {
+       "name": "RACdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "CatWISE2020 Right Ascension (J2000)"
+      },
+      {
+       "name": "DECdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "CatWISE2020 Declination (J2000)"
+      },
+      {
+       "name": "pmRACW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[-2.1/2.5] CatWISE2020 proper motion in RA direction"
+      },
+      {
+       "name": "pmDECW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[-5.3/3] CatWISE2020 proper motion in DE direction"
+      },
+      {
+       "name": "e_pmRACW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[0/0.4] Uncertainty in pmRACW"
+      },
+      {
+       "name": "e_pmDECW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[0/0.4] Uncertainty in pmDECW"
+      },
+      {
+       "name": "snrw1pm",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[5/324] Flux S/N ratio in CatWISE2020 band-1; W1"
+      },
+      {
+       "name": "snrw2pm",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[3/1840] Flux S/N ratio in CatWISE2020 band-2; W2"
+      },
+      {
+       "name": "W1mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[8/20.2] WPRO magnitude in band-1"
+      },
+      {
+       "name": "e_W1mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.003/0.3] Uncertainty in W1mag"
+      },
+      {
+       "name": "W2mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[7/19.1] WPRO magnitude in band-2"
+      },
+      {
+       "name": "e_W2mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.001/0.4] Uncertainty in W2mag"
+      },
+      {
+       "name": "chi2pmRA",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/2783] Chi-square for pmRACW difference"
+      },
+      {
+       "name": "chi2pmDE",
+       "dtype": "float64",
+       "unit": "",
+       "description": "[0/12790] Chi-square for pmDECW difference"
+      },
+      {
+       "name": "CExcess",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.9/42] Corrected Excess factor"
+      },
+      {
+       "name": "fpm0",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/523] Probability density of zero proper motion"
+      },
+      {
+       "name": "logfpm0",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-4/99] Logarithm of fpm0"
+      },
+      {
+       "name": "pGal",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/0.5] Mean probability of object being a galaxy"
+      },
+      {
+       "name": "pQSO",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.3/1] Mean probability of object being a quasar"
+      },
+      {
+       "name": "pstar",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/0.5] Mean probability of object being a star"
+      },
+      {
+       "name": "zGaia",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/6.2] Redshift estimate from Gaia DR3 QSO candidate table"
+      },
+      {
+       "name": "zxgb",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/5] Photometric redshift predicted with XGBoost"
+      },
+      {
+       "name": "ztab",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/10] Photometric redshift predicted with TabNet"
+      },
+      {
+       "name": "zftt",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/6] Photometric redshift predicted with FT-Transformer"
+      },
+      {
+       "name": "zph",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.09/5.1] Ensemble photometric redshift (2)"
+      },
+      {
+       "name": "zxp-nn",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/5] Spectral redshift predicted with RegNet using Gaia low-res spectroscopy"
+      },
+      {
+       "name": "Good",
+       "dtype": "<U5",
+       "unit": "",
+       "description": "Indicator of PS1 photometry availability (3)"
+      },
+      {
+       "name": "Simbad",
+       "dtype": "<U6",
+       "unit": "",
+       "description": "Simbad column added by the CDS"
+      },
+      {
+       "name": "_RA.icrs",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+      },
+      {
+       "name": "_DE.icrs",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+      }
+     ]
+    }
+   },
+   "J/ApJS/279/54/table3": {
+    "table": "J/ApJS/279/54/table3",
+    "answered_tables": 1,
+    "rows": 21,
+    "columns": [
+     {
+      "name": "_q",
+      "dtype": "int32"
+     },
+     {
+      "name": "_r",
+      "dtype": "float64"
+     },
+     {
+      "name": "recno",
+      "dtype": "int32"
+     },
+     {
+      "name": "GaiaDR3",
+      "dtype": "int64"
+     },
+     {
+      "name": "RA_ICRS",
+      "dtype": "float64"
+     },
+     {
+      "name": "DE_ICRS",
+      "dtype": "float64"
+     },
+     {
+      "name": "GLON",
+      "dtype": "float64"
+     },
+     {
+      "name": "GLAT",
+      "dtype": "float64"
+     },
+     {
+      "name": "plx",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_plx",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmDE",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmDE",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmRApmDEcor",
+      "dtype": "float32"
+     },
+     {
+      "name": "BPmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "Gmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "RPmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "BP-RP",
+      "dtype": "float32"
+     },
+     {
+      "name": "E(BP/RP)",
+      "dtype": "float32"
+     },
+     {
+      "name": "SMSS",
+      "dtype": "int64"
+     },
+     {
+      "name": "RASdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "DESdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "chi2-psf",
+      "dtype": "float64"
+     },
+     {
+      "name": "g-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_g-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "r-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_r-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "i-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_i-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "z-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_z-psf",
+      "dtype": "float32"
+     },
+     {
+      "name": "Yapmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_Yapmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "Japmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_Japmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "Hapmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_Hapmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "Ksapmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_Ksapmag3",
+      "dtype": "float32"
+     },
+     {
+      "name": "CatWISE",
+      "dtype": "<U18"
+     },
+     {
+      "name": "RACdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "DECdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "pmRACW",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmDECW",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmRACW",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmDECW",
+      "dtype": "float32"
+     },
+     {
+      "name": "snrw1pm",
+      "dtype": "float32"
+     },
+     {
+      "name": "snrw2pm",
+      "dtype": "float32"
+     },
+     {
+      "name": "snrw3",
+      "dtype": "float32"
+     },
+     {
+      "name": "W1mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W1mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "W2mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W2mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "W3mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W3mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "E(BP/RP)c",
+      "dtype": "float32"
+     },
+     {
+      "name": "logfpm0",
+      "dtype": "float32"
+     },
+     {
+      "name": "in-lmc",
+      "dtype": "<U5"
+     },
+     {
+      "name": "in-smc",
+      "dtype": "<U5"
+     },
+     {
+      "name": "zGaia",
+      "dtype": "float64"
+     },
+     {
+      "name": "b_zGaia",
+      "dtype": "float64"
+     },
+     {
+      "name": "B_zGaia",
+      "dtype": "float64"
+     },
+     {
+      "name": "pGal",
+      "dtype": "float32"
+     },
+     {
+      "name": "pQSO",
+      "dtype": "float32"
+     },
+     {
+      "name": "pStar",
+      "dtype": "float32"
+     },
+     {
+      "name": "zphXGB",
+      "dtype": "float32"
+     },
+     {
+      "name": "zphTabN",
+      "dtype": "float32"
+     },
+     {
+      "name": "zphFTT",
+      "dtype": "float32"
+     },
+     {
+      "name": "zph",
+      "dtype": "float32"
+     },
+     {
+      "name": "zxp-nn",
+      "dtype": "float32"
+     },
+     {
+      "name": "_RA.icrs",
+      "dtype": "float64"
+     },
+     {
+      "name": "_DE.icrs",
+      "dtype": "float64"
+     }
+    ],
+    "has_q": true,
+    "tables": {
+     "J/ApJS/279/54/table3": [
+      {
+       "name": "_q",
+       "dtype": "int32",
+       "unit": "",
+       "description": "Query number (default first column)"
+      },
+      {
+       "name": "_r",
+       "dtype": "float64",
+       "unit": "",
+       "description": "Distance from center (000.00000-44.999997)[ICRS], at Epoch=J2016.0"
+      },
+      {
+       "name": "recno",
+       "dtype": "int32",
+       "unit": "",
+       "description": "Record number assigned by the VizieR team. Should Not be used for identification."
+      },
+      {
+       "name": "GaiaDR3",
+       "dtype": "int64",
+       "unit": "",
+       "description": "Gaia DR3 unique source identifier (source_id)"
+      },
+      {
+       "name": "RA_ICRS",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Gaia DR3 Right ascension (ICRS) at Ep=2016.0 (ra)"
+      },
+      {
+       "name": "DE_ICRS",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "[-90/29] Gaia DR3 Declination (ICRS) at Ep=2016.0 (dec)"
+      },
+      {
+       "name": "GLON",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Galactic longitude (l)"
+      },
+      {
+       "name": "GLAT",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "[-90/80] Galactic latitude (b)"
+      },
+      {
+       "name": "plx",
+       "dtype": "float32",
+       "unit": "mas",
+       "description": "[-11.7/14] Parallax (parallax)"
+      },
+      {
+       "name": "e_plx",
+       "dtype": "float32",
+       "unit": "mas",
+       "description": "[0/4.6] Standard error on plx (parallax_error)"
+      },
+      {
+       "name": "pmRA",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[-8.6/8.8] Proper motion in right ascension direction (pmra)"
+      },
+      {
+       "name": "e_pmRA",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[0/3.3] Standard error of pmra (pmra_error)"
+      },
+      {
+       "name": "pmDE",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[-9.9/9.6] Proper motion in declination direction (pmdec)"
+      },
+      {
+       "name": "e_pmDE",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[0/3.3] Standard error of pmdec (pmdec_error)"
+      },
+      {
+       "name": "pmRApmDEcor",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.9/0.9] Correlation between pmra and pmdec (pmra-pmdec-corr)"
+      },
+      {
+       "name": "BPmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[12.9/23]? Integrated BP mean AB magnitude (phot-bp-mean-mag)"
+      },
+      {
+       "name": "Gmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[12.8/21.3]? G-band mean AB magnitude (phot-g-mean-mag)"
+      },
+      {
+       "name": "RPmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[12.49/21.9]? Integrated RP mean AB magnitude (phot-rp-mean-mag)"
+      },
+      {
+       "name": "BP-RP",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[-1.5/4.3]? BP-RP color (bp-rp)"
+      },
+      {
+       "name": "E(BP/RP)",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.5/5.7]? BP/RP excess factor (phot-bp-rp-excess-factor)"
+      },
+      {
+       "name": "SMSS",
+       "dtype": "int64",
+       "unit": "",
+       "description": "[66/2724323161] SMSS DR4 unique object id (smss_id)"
+      },
+      {
+       "name": "RASdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "SMSS DR4 Right ascension (ICRS) (ra_smss)"
+      },
+      {
+       "name": "DESdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "SMSS DR4 Declination (ICRS) (dec_smss)"
+      },
+      {
+       "name": "chi2-psf",
+       "dtype": "float64",
+       "unit": "",
+       "description": "[0/7583]? Maximum chi-squared from photometry table (chi2_psf)"
+      },
+      {
+       "name": "g-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[11.3/24.6]? Weighted mean SMSS g-band PSF AB magnitude (g_psf)"
+      },
+      {
+       "name": "e_g-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0/1.9]? Error in g-psf (e_g_psf)"
+      },
+      {
+       "name": "r-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[13/23.8]? Weighted mean SMSS r-band PSF AB magnitude"
+      },
+      {
+       "name": "e_r-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0/1.4]? Error in r-psf"
+      },
+      {
+       "name": "i-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[12.7/23.3]? Weighted mean SMSS i-band PSF AB magnitude"
+      },
+      {
+       "name": "e_i-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0/1.6]? Error in i-psf"
+      },
+      {
+       "name": "z-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[11.9/22.6]? Weighted mean SMSS z-band PSF AB magnitude"
+      },
+      {
+       "name": "e_z-psf",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0/1.6]? Error in z-psf"
+      },
+      {
+       "name": "Yapmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[10.9/22.2]? Default point source Y aperture corrected Vega mag (2\" diameter) (yapermag3)"
+      },
+      {
+       "name": "e_Yapmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0/1.2]? Error in Yapmag3 (yapermag3err)"
+      },
+      {
+       "name": "Japmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[10.89/22.3]? Default point source J aperture corrected Vega mag (2\" diameter) (japermag3)"
+      },
+      {
+       "name": "e_Japmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.001/1.9]? Error in Japmag3 (japermag3err)"
+      },
+      {
+       "name": "Hapmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[8.8/20.3]? Default point source H aperture corrected Vega mag (2 arcsec diameter) (hapermag3)"
+      },
+      {
+       "name": "e_Hapmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.001/0.6]? Error in Hapmag3 (hapermag3err)"
+      },
+      {
+       "name": "Ksapmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[7.57/20]? Default point source Ks aperture corrected Vega mag (2 arcsec diameter) (ksapermag3)"
+      },
+      {
+       "name": "e_Ksapmag3",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.001/1.1]? Error in Ksapmag3 (ksapermag3err)"
+      },
+      {
+       "name": "CatWISE",
+       "dtype": "<U18",
+       "unit": "",
+       "description": "CatWISE2020 source id (catwise_id)"
+      },
+      {
+       "name": "RACdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "CatWISE2020 Right Ascension (ICRS) (ra_cat)"
+      },
+      {
+       "name": "DECdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "CatWISE2020 Declination (ICRS) (dec_cat)"
+      },
+      {
+       "name": "pmRACW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[-6/2.7] CatWISE2020 proper motion in right ascension direction (pmra_cat)"
+      },
+      {
+       "name": "pmDECW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[-8.4/5.8] CatWISE2020 proper motion in declination direction (pmdec_cat)"
+      },
+      {
+       "name": "e_pmRACW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[0.001/1.4] Uncertainty in pmRACW (e_pmra_cat)"
+      },
+      {
+       "name": "e_pmDECW",
+       "dtype": "float32",
+       "unit": "arcsec / yr",
+       "description": "[0.0016/1.3] Uncertainty in pmDECW (e_pmdec_cat)"
+      },
+      {
+       "name": "snrw1pm",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.1/176.5]? Flux S/N ratio in band-1 (W1) (snrw1pm)"
+      },
+      {
+       "name": "snrw2pm",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/443.3]? Flux S/N ratio in band-2 (W2) (snrw2pm)"
+      },
+      {
+       "name": "snrw3",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-96.4/91]? Flux S/N ratio in band-3 (W3) from AllWISE (snrw3)"
+      },
+      {
+       "name": "W1mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[7.2/21.1] WPRO magnitude in band-1 (Vega) (w1mpropm)"
+      },
+      {
+       "name": "e_W1mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.006/0.6]? Uncertainty in W1mag (e_w1mpropm)"
+      },
+      {
+       "name": "W2mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[6/20.9] WPRO magnitude in band-2 (Vega) (w2mpropm)"
+      },
+      {
+       "name": "e_W2mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.002/0.6]? Uncertainty in W2mag"
+      },
+      {
+       "name": "W3mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[1.9/14]? WPRO magnitude in band-3 from AllWISE (Vega) (w3mpro)"
+      },
+      {
+       "name": "e_W3mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.01/0.6]? Uncertainty in W3mag from AllWISE"
+      },
+      {
+       "name": "E(BP/RP)c",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.62/4.4]? Corrected E(BP/RP) (phot-bp-rp-excess-factor-c)"
+      },
+      {
+       "name": "logfpm0",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-4/2.8] Logarithm probability density of zero proper motion (log_f_pm0)"
+      },
+      {
+       "name": "in-lmc",
+       "dtype": "<U5",
+       "unit": "",
+       "description": "Set to True if within 10 degree from the center of LMC; False otherwise (in_lmc)"
+      },
+      {
+       "name": "in-smc",
+       "dtype": "<U5",
+       "unit": "",
+       "description": "Set to True if within 5 degree from the center of SMC; False otherwise (in_smc)"
+      },
+      {
+       "name": "zGaia",
+       "dtype": "float64",
+       "unit": "",
+       "description": "[0.08/6.2]? Redshift estimate from Gaia DR3 QSO candidate table (z_gaia)"
+      },
+      {
+       "name": "b_zGaia",
+       "dtype": "float64",
+       "unit": "",
+       "description": "? Lower confidence interval of z-gaia taken at 0.15866 quantile (z_gaia_low)"
+      },
+      {
+       "name": "B_zGaia",
+       "dtype": "float64",
+       "unit": "",
+       "description": "? Upper confidence interval of z-gaia taken at 0.84134 quantile (z_gaia_up)"
+      },
+      {
+       "name": "pGal",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/0.5] XGBoost probability of the object being a galaxy (p_gal)"
+      },
+      {
+       "name": "pQSO",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.3/1] XGBoost probability of the object being a quasar (p_qso)"
+      },
+      {
+       "name": "pStar",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/0.5] XGBoost probability of the object being a star (p_star)"
+      },
+      {
+       "name": "zphXGB",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.12/4.6] Photometric redshift predicted with XGBoost (z_ph_xgb)"
+      },
+      {
+       "name": "zphTabN",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.7/7.5] Photometric redshift predicted with TabNet (z_ph_tab)"
+      },
+      {
+       "name": "zphFTT",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.03/5.7] Photometric redshift predicted with FT-Transformer (z_ph_ftt)"
+      },
+      {
+       "name": "zph",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.21/5.2] Ensemble photometric redshift (mean of zph-xgb, zph-tab, and zph-ftt) (z_ph)"
+      },
+      {
+       "name": "zxp-nn",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.01/4.5]? Spectral redshift predicted with RegNet using Gaia low-res spectroscopy (z_xp_nn)"
+      },
+      {
+       "name": "_RA.icrs",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+      },
+      {
+       "name": "_DE.icrs",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+      }
+     ]
+    }
+   },
+   "J/ApJS/279/54/table4": {
+    "table": "J/ApJS/279/54/table4",
+    "answered_tables": 1,
+    "rows": 35,
+    "columns": [
+     {
+      "name": "_q",
+      "dtype": "int32"
+     },
+     {
+      "name": "_r",
+      "dtype": "float64"
+     },
+     {
+      "name": "recno",
+      "dtype": "int32"
+     },
+     {
+      "name": "GaiaDR3",
+      "dtype": "int64"
+     },
+     {
+      "name": "RA_ICRS",
+      "dtype": "float64"
+     },
+     {
+      "name": "DE_ICRS",
+      "dtype": "float64"
+     },
+     {
+      "name": "GLON",
+      "dtype": "float32"
+     },
+     {
+      "name": "GLAT",
+      "dtype": "float64"
+     },
+     {
+      "name": "plx",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_plx",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmRA",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmDE",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_pmDE",
+      "dtype": "float32"
+     },
+     {
+      "name": "pmRApmDEcor",
+      "dtype": "float32"
+     },
+     {
+      "name": "BPmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "Gmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "RPmag",
+      "dtype": "float32"
+     },
+     {
+      "name": "BP-RP",
+      "dtype": "float32"
+     },
+     {
+      "name": "E(BP/RP)",
+      "dtype": "float32"
+     },
+     {
+      "name": "CatWISE",
+      "dtype": "<U18"
+     },
+     {
+      "name": "RACdeg",
+      "dtype": "float32"
+     },
+     {
+      "name": "DECdeg",
+      "dtype": "float64"
+     },
+     {
+      "name": "snrw1pm",
+      "dtype": "float32"
+     },
+     {
+      "name": "snrw2pm",
+      "dtype": "float32"
+     },
+     {
+      "name": "W1mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W1mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "W2mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "e_W2mag",
+      "dtype": "float32"
+     },
+     {
+      "name": "E(BP/RP)c",
+      "dtype": "float32"
+     },
+     {
+      "name": "logfpm0",
+      "dtype": "float32"
+     },
+     {
+      "name": "pGal",
+      "dtype": "float32"
+     },
+     {
+      "name": "pQSO",
+      "dtype": "float32"
+     },
+     {
+      "name": "pStar",
+      "dtype": "float32"
+     },
+     {
+      "name": "zGaia",
+      "dtype": "float64"
+     },
+     {
+      "name": "zphXGB",
+      "dtype": "float32"
+     },
+     {
+      "name": "zphTabN",
+      "dtype": "float32"
+     },
+     {
+      "name": "zphFTT",
+      "dtype": "float32"
+     },
+     {
+      "name": "zph",
+      "dtype": "float32"
+     },
+     {
+      "name": "zxp-nn",
+      "dtype": "float32"
+     },
+     {
+      "name": "North",
+      "dtype": "int16"
+     },
+     {
+      "name": "South",
+      "dtype": "int16"
+     },
+     {
+      "name": "_RA.icrs",
+      "dtype": "float64"
+     },
+     {
+      "name": "_DE.icrs",
+      "dtype": "float64"
+     }
+    ],
+    "has_q": true,
+    "tables": {
+     "J/ApJS/279/54/table4": [
+      {
+       "name": "_q",
+       "dtype": "int32",
+       "unit": "",
+       "description": "Query number (default first column)"
+      },
+      {
+       "name": "_r",
+       "dtype": "float64",
+       "unit": "",
+       "description": "Distance from center (180.00000+29.999997)[ICRS], at Epoch=J2016.0"
+      },
+      {
+       "name": "recno",
+       "dtype": "int32",
+       "unit": "",
+       "description": "Record number assigned by the VizieR team. Should Not be used for identification."
+      },
+      {
+       "name": "GaiaDR3",
+       "dtype": "int64",
+       "unit": "",
+       "description": "Gaia DR3 unique source identifier (source_id)"
+      },
+      {
+       "name": "RA_ICRS",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Gaia DR3 Right ascension (ICRS) at Ep=2016.0 (ra)"
+      },
+      {
+       "name": "DE_ICRS",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "[-90/90] Gaia DR3 Declination (ICRS) at Ep=2016.0 (dec)"
+      },
+      {
+       "name": "GLON",
+       "dtype": "float32",
+       "unit": "deg",
+       "description": "Galactic longitude (l)"
+      },
+      {
+       "name": "GLAT",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "[-90/90] Galactic latitude (b)"
+      },
+      {
+       "name": "plx",
+       "dtype": "float32",
+       "unit": "mas",
+       "description": "[-11.7/14]? Parallax (parallax)"
+      },
+      {
+       "name": "e_plx",
+       "dtype": "float32",
+       "unit": "mas",
+       "description": "[0.013/4.8]? Standard error of parallax (parallax_error)"
+      },
+      {
+       "name": "pmRA",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[-10.02/9.5]? Proper motion in right ascension direction (pmra)"
+      },
+      {
+       "name": "e_pmRA",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[0.01/3.4]? Standard error of pmra (pmra_error)"
+      },
+      {
+       "name": "pmDE",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[-9.9/9.6]? Proper motion in declination direction (pmdec)"
+      },
+      {
+       "name": "e_pmDE",
+       "dtype": "float32",
+       "unit": "mas / yr",
+       "description": "[0.013/3.4]? Standard error of pmdec (pmdec_error)"
+      },
+      {
+       "name": "pmRApmDEcor",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.93/0.93]? Correlation between pmra and pmdec (pmra-pmdec-corr)"
+      },
+      {
+       "name": "BPmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[9.9/24]? Integrated BP mean AB magnitude (phot-bp-mean-mag)"
+      },
+      {
+       "name": "Gmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[10.3/21.9]? G-band mean AB magnitude (phot-g-mean-mag)"
+      },
+      {
+       "name": "RPmag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[9.4/23.6]? Integrated RP mean AB magnitude (phot-rp-mean-mag)"
+      },
+      {
+       "name": "BP-RP",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[-4/4.3]? BP-RP color (bp-rp)"
+      },
+      {
+       "name": "E(BP/RP)",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.29/43.05]? BP/RP excess factor (phot-bp-rp-excess-factor)"
+      },
+      {
+       "name": "CatWISE",
+       "dtype": "<U18",
+       "unit": "",
+       "description": "CatWISE2020 source id (catwise_id)"
+      },
+      {
+       "name": "RACdeg",
+       "dtype": "float32",
+       "unit": "deg",
+       "description": "CatWISE2020 Right Ascension (ICRS) (ra_cat)"
+      },
+      {
+       "name": "DECdeg",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "CatWISE2020 Declination (ICRS) (dec_cat)"
+      },
+      {
+       "name": "snrw1pm",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.1/323.5]? Flux S/N ratio in band-1 (W1) (snrw1pm)"
+      },
+      {
+       "name": "snrw2pm",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/1839.3]? Flux S/N ratio in band-2 (W2) (snrw2pm)"
+      },
+      {
+       "name": "W1mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[7.2/21.04] WPRO magnitude in band-1 (Vega) (w1mpro_pm)"
+      },
+      {
+       "name": "e_W1mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.003/0.6]? Uncertainty in W1mag (e_w1mpropm)"
+      },
+      {
+       "name": "W2mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[6/20.9] WPRO magnitude in band-2 (Vega) (w2mpro_pm)"
+      },
+      {
+       "name": "e_W2mag",
+       "dtype": "float32",
+       "unit": "mag",
+       "description": "[0.001/0.6]? Uncertainty in W2mag (e_w2mpropm)"
+      },
+      {
+       "name": "E(BP/RP)c",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.9/41.7]? Corrected E(BP/RP) (phot-bp-rp-excess-factor-c)"
+      },
+      {
+       "name": "logfpm0",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-4/99] Logarithm probability density of zero proper motion (log-fpm0)"
+      },
+      {
+       "name": "pGal",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/0.5] XGBoost probability of the object being a galaxy (p-gal)"
+      },
+      {
+       "name": "pQSO",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.3/1] XGBoost probability of the object being a quasar (p-qso)"
+      },
+      {
+       "name": "pStar",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/0.5] XGBoost probability of the object being a star (p-star)"
+      },
+      {
+       "name": "zGaia",
+       "dtype": "float64",
+       "unit": "",
+       "description": "[-99.99/6.2]? Redshift estimate from Gaia DR3 QSO candidate table (z-gaia)"
+      },
+      {
+       "name": "zphXGB",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.12/5] Photometric redshift predicted with XGBoost (z-ph-xgb)"
+      },
+      {
+       "name": "zphTabN",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[-0.33/10] Photometric redshift predicted with TabNet (zph-tab)"
+      },
+      {
+       "name": "zphFTT",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0/5.65] Photometric redshift predicted with FT-Transformer (zph-ftt)"
+      },
+      {
+       "name": "zph",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.02/5.1] Ensemble photometric redshift (mean of zph-xgb, zph-tab, and zph-ftt) (zph)"
+      },
+      {
+       "name": "zxp-nn",
+       "dtype": "float32",
+       "unit": "",
+       "description": "[0.0009/4.8]? Spectral redshift predicted with RegNet using Gaia low-res spectroscopy (z-xp-nn)"
+      },
+      {
+       "name": "North",
+       "dtype": "int16",
+       "unit": "",
+       "description": "Display data from the CatNorth (Fu+ 2024, J/ApJS/271/54) if any"
+      },
+      {
+       "name": "South",
+       "dtype": "int16",
+       "unit": "",
+       "description": "Display data from the CatSouth (link to Table 3) if any"
+      },
+      {
+       "name": "_RA.icrs",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+      },
+      {
+       "name": "_DE.icrs",
+       "dtype": "float64",
+       "unit": "deg",
+       "description": "Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+      }
+     ]
+    }
+   }
+  },
+  "tables": [
+   "J/ApJS/271/54/table4",
+   "J/ApJS/279/54/table3",
+   "J/ApJS/279/54/table4"
+  ],
+  "qso_flag": {
+   "catalogue": "I/355/gaiadr3",
+   "column": "QSO",
+   "rows": [
+    {
+     "table_name": "I/355/gaiadr3",
+     "column_name": "QSO",
+     "datatype": "uint8",
+     "unit": "",
+     "ucd": "",
+     "description": "[0/1] Flag indicating the availability of additional information in the QSO candidates table (in_qso_candidates)"
+    }
+   ],
+   "route": "cone"
+  }
+ },
+ "errors": {},
+ "requests": 10,
+ "checks": [
+  {
+   "name": "quaia_G20.5: file in the Zenodo record",
+   "ok": true,
+   "detail": "171020160 bytes"
+  },
+  {
+   "name": "quaia_G20.5: rows within 1 % of the paper value",
+   "ok": true,
+   "detail": "1295502 rows, paper 1295502, difference +0.0000%"
+  },
+  {
+   "name": "quaia_G20.5: position columns",
+   "ok": true,
+   "detail": "RA ['ra'], Dec ['dec']"
+  },
+  {
+   "name": "quaia_G20.5: Gaia source_id column",
+   "ok": true,
+   "detail": "candidates ['source_id']"
+  },
+  {
+   "name": "quaia_G20.5: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "quaia_G20.0: file in the Zenodo record",
+   "ok": true,
+   "detail": "99786240 bytes"
+  },
+  {
+   "name": "quaia_G20.0: rows within 1 % of the paper value",
+   "ok": true,
+   "detail": "755850 rows, paper 755850, difference +0.0000%"
+  },
+  {
+   "name": "quaia_G20.0: position columns",
+   "ok": true,
+   "detail": "RA ['ra'], Dec ['dec']"
+  },
+  {
+   "name": "quaia_G20.0: Gaia source_id column",
+   "ok": true,
+   "detail": "candidates ['source_id']"
+  },
+  {
+   "name": "quaia_G20.0: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "shu_c75: file in the Zenodo record",
+   "ok": true,
+   "detail": "716443200 bytes"
+  },
+  {
+   "name": "shu_c75: rows within 1 % of the paper value",
+   "ok": true,
+   "detail": "2734464 rows, paper 2734464, difference +0.0000%"
+  },
+  {
+   "name": "shu_c75: position columns",
+   "ok": true,
+   "detail": "RA ['RA'], Dec ['DEC']"
+  },
+  {
+   "name": "shu_c75: id column (not used for the verdict; DR2 id)",
+   "ok": true,
+   "detail": "candidates ['Gaia_sourceid']"
+  },
+  {
+   "name": "shu_c75: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "the three files together are at most 1.5 GB",
+   "ok": true,
+   "detail": "987249600 bytes (0.987 GB); limit 1500000000"
+  },
+  {
+   "name": "catnorth: table answered in the test cones (row count not obtainable without TAP)",
+   "ok": true,
+   "detail": [
+    "J/ApJS/271/54/table4"
+   ]
+  },
+  {
+   "name": "catnorth: position columns (J/ApJS/271/54/table4)",
+   "ok": true,
+   "detail": "RA ['RA_ICRS'], Dec ['DE_ICRS']"
+  },
+  {
+   "name": "catnorth: Gaia source_id column (J/ApJS/271/54/table4)",
+   "ok": false,
+   "detail": "candidates []"
+  },
+  {
+   "name": "catnorth: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "catsouth: table answered in the test cones (row count not obtainable without TAP)",
+   "ok": true,
+   "detail": [
+    "J/ApJS/279/54/table3"
+   ]
+  },
+  {
+   "name": "catsouth: position columns (J/ApJS/279/54/table3)",
+   "ok": true,
+   "detail": "RA ['RA_ICRS'], Dec ['DE_ICRS']"
+  },
+  {
+   "name": "catsouth: Gaia source_id column (J/ApJS/279/54/table3)",
+   "ok": false,
+   "detail": "candidates []"
+  },
+  {
+   "name": "catsouth: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "catglobe: table answered in the test cones (row count not obtainable without TAP)",
+   "ok": true,
+   "detail": [
+    "J/ApJS/279/54/table4"
+   ]
+  },
+  {
+   "name": "catglobe: position columns (J/ApJS/279/54/table4)",
+   "ok": true,
+   "detail": "RA ['RA_ICRS'], Dec ['DE_ICRS']"
+  },
+  {
+   "name": "catglobe: Gaia source_id column (J/ApJS/279/54/table4)",
+   "ok": false,
+   "detail": "candidates []"
+  },
+  {
+   "name": "catglobe: epoch column (reported; none = judged by hand against the paper)",
+   "ok": true,
+   "detail": "candidates []"
+  },
+  {
+   "name": "cone test J/ApJS/271/54: multi-target tag _q returned",
+   "ok": true,
+   "detail": "rows 14, _q True"
+  },
+  {
+   "name": "cone test J/ApJS/279/54/table3: multi-target tag _q returned",
+   "ok": true,
+   "detail": "rows 21, _q True"
+  },
+  {
+   "name": "cone test J/ApJS/279/54/table4: multi-target tag _q returned",
+   "ok": true,
+   "detail": "rows 35, _q True"
+  }
+ ],
+ "stop_reasons": [
+  "catnorth: Gaia source_id column (J/ApJS/271/54/table4): candidates []",
+  "catsouth: Gaia source_id column (J/ApJS/279/54/table3): candidates []",
+  "catglobe: Gaia source_id column (J/ApJS/279/54/table4): candidates []"
+ ],
+ "stop": true,
+ "unverified": [
+  "catnorth: row count of the table (paper 1545514) is not obtainable without TAP",
+  "catsouth: row count of the table (paper none: recorded only) is not obtainable without TAP",
+  "catglobe: row count of the table (paper 1889813) is not obtainable without TAP"
+ ],
+ "status": "stop",
+ "finished_utc": "2026-12-08T12:30:28Z"
+}

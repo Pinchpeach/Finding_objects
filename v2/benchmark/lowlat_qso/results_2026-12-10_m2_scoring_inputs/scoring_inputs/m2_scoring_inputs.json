@@ -1,0 +1,134 @@
+{
+ "rule": "available = some collect_info.json reports the list complete; coverage and tests of the locked files lose the entries / tests of the lists that are not available; nothing else changes",
+ "locked": {
+  "coverage": {
+   "path": "v2/benchmark/lowlat_qso/m2_coverage_v1.json",
+   "sha256": "c4884204d3e3789d2fbb7e5cbbdb1b921dbee4f90a2fbb9527fcbf85cc373e14"
+  },
+  "tests": {
+   "path": "v2/benchmark/lowlat_qso/m2_tests_v1.json",
+   "sha256": "cb776e047d5cd313b935c2b2b7fbeb3b7ca954a2feea5aaa37c4396c7ccf08aa"
+  }
+ },
+ "collect_info": [
+  {
+   "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+   "sha256": "ef782f148423bf3c15ddb6831b3ab06e656d60bfc8cf9ec3b1aa1445f74d30ba",
+   "status": "incomplete",
+   "only": null,
+   "positions_sha256": "62eab8603a5f6edc73d15872e9d7ae60fedcd0264febff520776b4e92ea6049f"
+  },
+  {
+   "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_zenodo_48521721940.json",
+   "sha256": "20c8dc66cb535e51322f53a893afa761fa7e4ad871e481c12004121314127860",
+   "status": "ok",
+   "only": "zenodo",
+   "positions_sha256": "62eab8603a5f6edc73d15872e9d7ae60fedcd0264febff520776b4e92ea6049f"
+  }
+ ],
+ "lists": {
+  "catglobe": {
+   "available": false,
+   "reports": [
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+     "complete": false,
+     "why": "24/43 blocks, missing blocks [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]"
+    }
+   ]
+  },
+  "catnorth": {
+   "available": true,
+   "reports": [
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+     "complete": true,
+     "why": "43/43 blocks"
+    }
+   ]
+  },
+  "catsouth": {
+   "available": true,
+   "reports": [
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+     "complete": true,
+     "why": "43/43 blocks"
+    }
+   ]
+  },
+  "quaia": {
+   "available": true,
+   "reports": [
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+     "complete": false,
+     "why": "status missing: CapReached: request cap 200 reached"
+    },
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_zenodo_48521721940.json",
+     "complete": true,
+     "why": "status ok"
+    }
+   ]
+  },
+  "quaia_g20": {
+   "available": true,
+   "reports": [
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+     "complete": false,
+     "why": "status missing: CapReached: request cap 200 reached"
+    },
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_zenodo_48521721940.json",
+     "complete": true,
+     "why": "status ok"
+    }
+   ]
+  },
+  "shu_c75": {
+   "available": true,
+   "reports": [
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+     "complete": false,
+     "why": "status missing: CapReached: request cap 200 reached"
+    },
+    {
+     "file": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_zenodo_48521721940.json",
+     "complete": true,
+     "why": "status ok"
+    }
+   ]
+  }
+ },
+ "available_lists": [
+  "catnorth",
+  "catsouth",
+  "quaia",
+  "quaia_g20",
+  "shu_c75"
+ ],
+ "coverage_removed": {
+  "catglobe": "inputs: 24/43 blocks, missing blocks [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]"
+ },
+ "coverage_kept": [
+  "catnorth",
+  "quaia",
+  "quaia_g20",
+  "shu_c75"
+ ],
+ "tests_removed": [],
+ "tests_kept": [
+  "T1",
+  "T2",
+  "T3"
+ ],
+ "n_tests_locked": 3,
+ "holm_family": "not decided here: the scorer counts the tests whose cell holds >= 100 spectroscopic QSOs among tests_kept",
+ "outputs": {
+  "m2_coverage_scoring.json": "0af960ada40935f12bdec0049b99ee9c437ef423b908f57e3c7a37e1579570b1",
+  "m2_tests_scoring.json": "cb776e047d5cd313b935c2b2b7fbeb3b7ca954a2feea5aaa37c4396c7ccf08aa"
+ }
+}

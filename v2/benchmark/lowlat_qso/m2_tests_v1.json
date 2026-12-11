@@ -1,0 +1,5 @@
+[
+  {"id": "T1", "a": "our_fusion", "b": "catnorth", "g": "20-20.5", "b_stratum": "highb", "denominator": "a"},
+  {"id": "T2", "a": "our_fusion", "b": "catnorth", "g": "20.5-21", "b_stratum": "highb", "denominator": "a"},
+  {"id": "T3", "a": "our_fusion", "b": "quaia", "g": "20-20.5", "b_stratum": "highb", "denominator": "a"}
+]

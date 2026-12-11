@@ -1,0 +1,4 @@
+list,file,bytes,bytes_in_range_total,checksum,status_code,bytes_read
+quaia_G20.5,quaia_G20.5.fits,171020160,171020160,md5:98659ac4bd8a09da2c4ce653690d53df,206,262144
+quaia_G20.0,quaia_G20.0.fits,99786240,99786240,md5:72531bc67bde1b08a69d5aeae03fb26e,206,262144
+shu_c75,Gaia_unWISE_AGNs.fits,716443200,716443200,md5:ce373f31c0400f7b916392c0345ea438,206,262144

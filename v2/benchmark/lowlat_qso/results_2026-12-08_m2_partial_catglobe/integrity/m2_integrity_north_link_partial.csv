@@ -1,0 +1,6 @@
+north_link,catnorth_row,catglobe_rows,coverage
+link_present,in_catnorth_rows,569,"partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"
+link_present,not_in_catnorth_rows,0,"partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"
+link_absent,in_catnorth_rows,0,"partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"
+link_absent,not_in_catnorth_rows,0,"partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"
+no_id,,0,"partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"

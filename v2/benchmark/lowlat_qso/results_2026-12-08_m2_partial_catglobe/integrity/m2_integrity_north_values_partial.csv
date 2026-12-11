@@ -1,0 +1,2 @@
+column,rows,empty,zero_text,other_values,distinct_other_values,coverage
+North,569,0,0,569,1,"partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795"

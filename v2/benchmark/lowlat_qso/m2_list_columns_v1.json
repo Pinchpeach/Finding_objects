@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "_comment": "Machine-readable companion of ADDENDUM 1 of PREREG_M2_SCORING_2026-12-07.md. Column names are the ones the VizieR cone route and the Zenodo files showed in m2_test_queries_48060050102/columns.csv (read by hand). The collector m2_collect_lists.py refuses to run without this file and takes no default for any key.",
+  "query_radius_arcsec": 5.0,
+  "batch_positions": 250,
+  "request_cap": 200,
+  "vizier": {
+    "catnorth": {
+      "table": "J/ApJS/271/54/table4",
+      "id": "Gaia",
+      "ra": "RA_ICRS",
+      "dec": "DE_ICRS",
+      "author_cut": {"p_col": "pQSO", "p_op": ">", "p_min": 0.95, "f_col": "logfpm0", "f_op": ">=", "f_min": -4}
+    },
+    "catsouth": {
+      "table": "J/ApJS/279/54/table3",
+      "id": "GaiaDR3",
+      "ra": "RA_ICRS",
+      "dec": "DE_ICRS"
+    },
+    "catglobe": {
+      "table": "J/ApJS/279/54/table4",
+      "id": "GaiaDR3",
+      "ra": "RA_ICRS",
+      "dec": "DE_ICRS",
+      "north_link_col": "North",
+      "catnorth_cut_reading": {"p_col": "pQSO", "p_op": ">", "p_min": 0.95, "f_col": "logfpm0", "f_op": ">=", "f_min": -4}
+    }
+  },
+  "zenodo": {
+    "quaia": {
+      "record": "10403370",
+      "file": "quaia_G20.5.fits",
+      "id": "source_id",
+      "ra": "ra",
+      "dec": "dec",
+      "size": 171020160,
+      "md5": "98659ac4bd8a09da2c4ce653690d53df"
+    },
+    "quaia_g20": {
+      "record": "10403370",
+      "file": "quaia_G20.0.fits",
+      "id": "source_id",
+      "ra": "ra",
+      "dec": "dec",
+      "size": 99786240,
+      "md5": "72531bc67bde1b08a69d5aeae03fb26e"
+    },
+    "shu_c75": {
+      "record": "6837642",
+      "file": "Gaia_unWISE_AGNs.fits",
+      "id": null,
+      "ra": "RA",
+      "dec": "DEC",
+      "size": 716443200,
+      "md5": "ce373f31c0400f7b916392c0345ea438"
+    }
+  }
+}

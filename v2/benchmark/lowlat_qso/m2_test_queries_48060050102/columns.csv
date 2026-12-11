@@ -1,0 +1,255 @@
+source,list_or_table,column,format,unit,ucd,description
+zenodo,quaia_G20.5,source_id,K,,,
+zenodo,quaia_G20.5,unwise_objid,16A,,,
+zenodo,quaia_G20.5,redshift_quaia,D,,,
+zenodo,quaia_G20.5,redshift_quaia_err,D,,,
+zenodo,quaia_G20.5,ra,D,deg,,
+zenodo,quaia_G20.5,dec,D,deg,,
+zenodo,quaia_G20.5,l,D,deg,,
+zenodo,quaia_G20.5,b,D,deg,,
+zenodo,quaia_G20.5,phot_g_mean_mag,E,mag,,
+zenodo,quaia_G20.5,phot_bp_mean_mag,E,mag,,
+zenodo,quaia_G20.5,phot_rp_mean_mag,E,mag,,
+zenodo,quaia_G20.5,mag_w1_vg,D,mag,,
+zenodo,quaia_G20.5,mag_w2_vg,D,mag,,
+zenodo,quaia_G20.5,pm,D,mas yr-1,,
+zenodo,quaia_G20.5,pmra,D,mas yr-1,,
+zenodo,quaia_G20.5,pmdec,D,mas yr-1,,
+zenodo,quaia_G20.5,pmra_error,E,mas yr-1,,
+zenodo,quaia_G20.5,pmdec_error,E,mas yr-1,,
+zenodo,quaia_G20.0,source_id,K,,,
+zenodo,quaia_G20.0,unwise_objid,16A,,,
+zenodo,quaia_G20.0,redshift_quaia,D,,,
+zenodo,quaia_G20.0,redshift_quaia_err,D,,,
+zenodo,quaia_G20.0,ra,D,deg,,
+zenodo,quaia_G20.0,dec,D,deg,,
+zenodo,quaia_G20.0,l,D,deg,,
+zenodo,quaia_G20.0,b,D,deg,,
+zenodo,quaia_G20.0,phot_g_mean_mag,E,mag,,
+zenodo,quaia_G20.0,phot_bp_mean_mag,E,mag,,
+zenodo,quaia_G20.0,phot_rp_mean_mag,E,mag,,
+zenodo,quaia_G20.0,mag_w1_vg,D,mag,,
+zenodo,quaia_G20.0,mag_w2_vg,D,mag,,
+zenodo,quaia_G20.0,pm,D,mas yr-1,,
+zenodo,quaia_G20.0,pmra,D,mas yr-1,,
+zenodo,quaia_G20.0,pmdec,D,mas yr-1,,
+zenodo,quaia_G20.0,pmra_error,E,mas yr-1,,
+zenodo,quaia_G20.0,pmdec_error,E,mas yr-1,,
+zenodo,shu_c75,RA,D,,,
+zenodo,shu_c75,DEC,D,,,
+zenodo,shu_c75,Gaia_sourceid,K,,,
+zenodo,shu_c75,unwise_objid,16A,,,
+zenodo,shu_c75,PLX,D,,,
+zenodo,shu_c75,PLX_ERR,D,,,
+zenodo,shu_c75,PMRA,D,,,
+zenodo,shu_c75,PMRA_ERR,D,,,
+zenodo,shu_c75,PMDEC,D,,,
+zenodo,shu_c75,PMDEC_ERR,D,,,
+zenodo,shu_c75,PLXSIG,D,,,
+zenodo,shu_c75,PMSIG,D,,,
+zenodo,shu_c75,EBV,D,,,
+zenodo,shu_c75,N_OBS,I,,,
+zenodo,shu_c75,G,D,,,
+zenodo,shu_c75,BP,D,,,
+zenodo,shu_c75,RP,D,,,
+zenodo,shu_c75,W1,D,,,
+zenodo,shu_c75,W2,D,,,
+zenodo,shu_c75,BP_G,D,,,
+zenodo,shu_c75,BP_RP,D,,,
+zenodo,shu_c75,G_RP,D,,,
+zenodo,shu_c75,G_W1,D,,,
+zenodo,shu_c75,GW_SEP,D,,,
+zenodo,shu_c75,W1_W2,D,,,
+zenodo,shu_c75,G_VAR,D,,,
+zenodo,shu_c75,BPRP_EF,D,,,
+zenodo,shu_c75,AEN,D,,,
+zenodo,shu_c75,GOF,D,,,
+zenodo,shu_c75,CNT1,I,,,
+zenodo,shu_c75,CNT2,I,,,
+zenodo,shu_c75,CNT4,I,,,
+zenodo,shu_c75,CNT8,I,,,
+zenodo,shu_c75,CNT16,I,,,
+zenodo,shu_c75,CNT32,I,,,
+zenodo,shu_c75,PHOT_Z,D,,,
+zenodo,shu_c75,PROB_RF,D,,,
+vizier_cone_route,J/ApJS/271/54/table4,_q,int32,,,Query number (default first column)
+vizier_cone_route,J/ApJS/271/54/table4,_r,float64,,,"Distance from center (180.000003+29.999997)[ICRS], at Epoch=J2016.0"
+vizier_cone_route,J/ApJS/271/54/table4,recno,int32,,,Record number assigned by the VizieR team. Should Not be used for identification.
+vizier_cone_route,J/ApJS/271/54/table4,Gaia,int64,,,Gaia DR3 unique source identifier
+vizier_cone_route,J/ApJS/271/54/table4,RA_ICRS,float64,deg,,Gaia DR3 Right ascension (ICRS) at Ep=2016.0
+vizier_cone_route,J/ApJS/271/54/table4,DE_ICRS,float64,deg,,Gaia DR3 Declination (ICRS) at Ep=2016.0
+vizier_cone_route,J/ApJS/271/54/table4,GLON,float64,deg,,Galactic longitude
+vizier_cone_route,J/ApJS/271/54/table4,GLAT,float64,deg,,Galactic latitude
+vizier_cone_route,J/ApJS/271/54/table4,plx,float32,mas,,[-11.7/14] Gaia DR3 parallax
+vizier_cone_route,J/ApJS/271/54/table4,e_plx,float32,mas,,[0/5] Uncertainty in plx
+vizier_cone_route,J/ApJS/271/54/table4,pmRA,float32,mas / yr,,[-10/9.4] Gaia DR3 proper motion in RA direction
+vizier_cone_route,J/ApJS/271/54/table4,e_pmRA,float32,mas / yr,,[0/4] Uncertainty in pmRA
+vizier_cone_route,J/ApJS/271/54/table4,pmDE,float32,mas / yr,,[-9.2/9.6] Gaia DR3 proper motion in DE direction
+vizier_cone_route,J/ApJS/271/54/table4,e_pmDE,float32,mas / yr,,[0/4] Uncertainty in pmDE
+vizier_cone_route,J/ApJS/271/54/table4,pmCorr,float32,,,[-0.9/0.9] Correlation between pmra and pmdec
+vizier_cone_route,J/ApJS/271/54/table4,Bpmag,float32,mag,,[9.9/24]? Gaia DR3 integrated blue passband mean magnitude
+vizier_cone_route,J/ApJS/271/54/table4,Gmag,float32,mag,,[10/22]? Gaia DR3 G-band mean magnitude
+vizier_cone_route,J/ApJS/271/54/table4,Rpmag,float32,mag,,[9.4/24]? Gaia DR3 integrated Red passband mean magnitude
+vizier_cone_route,J/ApJS/271/54/table4,BP-RP,float32,mag,,[-4/4] Gaia DR3 (BP-RP) color
+vizier_cone_route,J/ApJS/271/54/table4,Excess,float32,,,[0.2/43.1]? Gaia DR3 BP/RP excess factor
+vizier_cone_route,J/ApJS/271/54/table4,PS1,int64,,,PS1 unique object identifier (objID)
+vizier_cone_route,J/ApJS/271/54/table4,RAPdeg,float64,deg,,PS1 Right Ascension (J2000) (1)
+vizier_cone_route,J/ApJS/271/54/table4,DEPdeg,float64,deg,,PS1 Declination (J2000) (1)
+vizier_cone_route,J/ApJS/271/54/table4,gmag,float32,mag,,[11/30]? Mean PSF AB magnitude from PS1 g-filter detections
+vizier_cone_route,J/ApJS/271/54/table4,e_gmag,float32,mag,,[0.01/0.5]? Uncertainty in gmag
+vizier_cone_route,J/ApJS/271/54/table4,rmag,float32,mag,,[10/26]? Mean PSF AB magnitude from PS1 r-filter detections
+vizier_cone_route,J/ApJS/271/54/table4,e_rmag,float32,mag,,[0.01/0.5]? Uncertainty in rmag
+vizier_cone_route,J/ApJS/271/54/table4,imag,float32,mag,,[10.2/23] Mean PSF AB magnitude from PS1 i-filter detections
+vizier_cone_route,J/ApJS/271/54/table4,e_imag,float32,mag,,[0/0.22] Uncertainty in imag
+vizier_cone_route,J/ApJS/271/54/table4,zmag,float32,mag,,[12.7/23]? Mean PSF AB magnitude from PS1 z-filter detections
+vizier_cone_route,J/ApJS/271/54/table4,e_zmag,float32,mag,,[0.01/0.5]? Uncertainty in zmag
+vizier_cone_route,J/ApJS/271/54/table4,ymag,float32,mag,,[6.6/22.4]? Mean PSF AB magnitude from PS1 y-filter detections
+vizier_cone_route,J/ApJS/271/54/table4,e_ymag,float32,mag,,[0.01/0.5]? Uncertainty in ymag
+vizier_cone_route,J/ApJS/271/54/table4,CATWISE,<U18,,,CatWISE2020 source identifier (objID)
+vizier_cone_route,J/ApJS/271/54/table4,RACdeg,float64,deg,,CatWISE2020 Right Ascension (J2000)
+vizier_cone_route,J/ApJS/271/54/table4,DECdeg,float64,deg,,CatWISE2020 Declination (J2000)
+vizier_cone_route,J/ApJS/271/54/table4,pmRACW,float32,arcsec / yr,,[-2.1/2.5] CatWISE2020 proper motion in RA direction
+vizier_cone_route,J/ApJS/271/54/table4,pmDECW,float32,arcsec / yr,,[-5.3/3] CatWISE2020 proper motion in DE direction
+vizier_cone_route,J/ApJS/271/54/table4,e_pmRACW,float32,arcsec / yr,,[0/0.4] Uncertainty in pmRACW
+vizier_cone_route,J/ApJS/271/54/table4,e_pmDECW,float32,arcsec / yr,,[0/0.4] Uncertainty in pmDECW
+vizier_cone_route,J/ApJS/271/54/table4,snrw1pm,float32,,,[5/324] Flux S/N ratio in CatWISE2020 band-1; W1
+vizier_cone_route,J/ApJS/271/54/table4,snrw2pm,float32,,,[3/1840] Flux S/N ratio in CatWISE2020 band-2; W2
+vizier_cone_route,J/ApJS/271/54/table4,W1mag,float32,mag,,[8/20.2] WPRO magnitude in band-1
+vizier_cone_route,J/ApJS/271/54/table4,e_W1mag,float32,mag,,[0.003/0.3] Uncertainty in W1mag
+vizier_cone_route,J/ApJS/271/54/table4,W2mag,float32,mag,,[7/19.1] WPRO magnitude in band-2
+vizier_cone_route,J/ApJS/271/54/table4,e_W2mag,float32,mag,,[0.001/0.4] Uncertainty in W2mag
+vizier_cone_route,J/ApJS/271/54/table4,chi2pmRA,float32,,,[0/2783] Chi-square for pmRACW difference
+vizier_cone_route,J/ApJS/271/54/table4,chi2pmDE,float64,,,[0/12790] Chi-square for pmDECW difference
+vizier_cone_route,J/ApJS/271/54/table4,CExcess,float32,,,[-0.9/42] Corrected Excess factor
+vizier_cone_route,J/ApJS/271/54/table4,fpm0,float32,,,[0/523] Probability density of zero proper motion
+vizier_cone_route,J/ApJS/271/54/table4,logfpm0,float32,,,[-4/99] Logarithm of fpm0
+vizier_cone_route,J/ApJS/271/54/table4,pGal,float32,,,[0/0.5] Mean probability of object being a galaxy
+vizier_cone_route,J/ApJS/271/54/table4,pQSO,float32,,,[0.3/1] Mean probability of object being a quasar
+vizier_cone_route,J/ApJS/271/54/table4,pstar,float32,,,[0/0.5] Mean probability of object being a star
+vizier_cone_route,J/ApJS/271/54/table4,zGaia,float32,,,[0/6.2] Redshift estimate from Gaia DR3 QSO candidate table
+vizier_cone_route,J/ApJS/271/54/table4,zxgb,float32,,,[0/5] Photometric redshift predicted with XGBoost
+vizier_cone_route,J/ApJS/271/54/table4,ztab,float32,,,[0/10] Photometric redshift predicted with TabNet
+vizier_cone_route,J/ApJS/271/54/table4,zftt,float32,,,[0/6] Photometric redshift predicted with FT-Transformer
+vizier_cone_route,J/ApJS/271/54/table4,zph,float32,,,[0.09/5.1] Ensemble photometric redshift (2)
+vizier_cone_route,J/ApJS/271/54/table4,zxp-nn,float32,,,[0/5] Spectral redshift predicted with RegNet using Gaia low-res spectroscopy
+vizier_cone_route,J/ApJS/271/54/table4,Good,<U5,,,Indicator of PS1 photometry availability (3)
+vizier_cone_route,J/ApJS/271/54/table4,Simbad,<U6,,,Simbad column added by the CDS
+vizier_cone_route,J/ApJS/271/54/table4,_RA.icrs,float64,deg,,"Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+vizier_cone_route,J/ApJS/271/54/table4,_DE.icrs,float64,deg,,"Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+vizier_cone_route,J/ApJS/279/54/table3,_q,int32,,,Query number (default first column)
+vizier_cone_route,J/ApJS/279/54/table3,_r,float64,,,"Distance from center (000.00000-44.999997)[ICRS], at Epoch=J2016.0"
+vizier_cone_route,J/ApJS/279/54/table3,recno,int32,,,Record number assigned by the VizieR team. Should Not be used for identification.
+vizier_cone_route,J/ApJS/279/54/table3,GaiaDR3,int64,,,Gaia DR3 unique source identifier (source_id)
+vizier_cone_route,J/ApJS/279/54/table3,RA_ICRS,float64,deg,,Gaia DR3 Right ascension (ICRS) at Ep=2016.0 (ra)
+vizier_cone_route,J/ApJS/279/54/table3,DE_ICRS,float64,deg,,[-90/29] Gaia DR3 Declination (ICRS) at Ep=2016.0 (dec)
+vizier_cone_route,J/ApJS/279/54/table3,GLON,float64,deg,,Galactic longitude (l)
+vizier_cone_route,J/ApJS/279/54/table3,GLAT,float64,deg,,[-90/80] Galactic latitude (b)
+vizier_cone_route,J/ApJS/279/54/table3,plx,float32,mas,,[-11.7/14] Parallax (parallax)
+vizier_cone_route,J/ApJS/279/54/table3,e_plx,float32,mas,,[0/4.6] Standard error on plx (parallax_error)
+vizier_cone_route,J/ApJS/279/54/table3,pmRA,float32,mas / yr,,[-8.6/8.8] Proper motion in right ascension direction (pmra)
+vizier_cone_route,J/ApJS/279/54/table3,e_pmRA,float32,mas / yr,,[0/3.3] Standard error of pmra (pmra_error)
+vizier_cone_route,J/ApJS/279/54/table3,pmDE,float32,mas / yr,,[-9.9/9.6] Proper motion in declination direction (pmdec)
+vizier_cone_route,J/ApJS/279/54/table3,e_pmDE,float32,mas / yr,,[0/3.3] Standard error of pmdec (pmdec_error)
+vizier_cone_route,J/ApJS/279/54/table3,pmRApmDEcor,float32,,,[-0.9/0.9] Correlation between pmra and pmdec (pmra-pmdec-corr)
+vizier_cone_route,J/ApJS/279/54/table3,BPmag,float32,mag,,[12.9/23]? Integrated BP mean AB magnitude (phot-bp-mean-mag)
+vizier_cone_route,J/ApJS/279/54/table3,Gmag,float32,mag,,[12.8/21.3]? G-band mean AB magnitude (phot-g-mean-mag)
+vizier_cone_route,J/ApJS/279/54/table3,RPmag,float32,mag,,[12.49/21.9]? Integrated RP mean AB magnitude (phot-rp-mean-mag)
+vizier_cone_route,J/ApJS/279/54/table3,BP-RP,float32,mag,,[-1.5/4.3]? BP-RP color (bp-rp)
+vizier_cone_route,J/ApJS/279/54/table3,E(BP/RP),float32,,,[0.5/5.7]? BP/RP excess factor (phot-bp-rp-excess-factor)
+vizier_cone_route,J/ApJS/279/54/table3,SMSS,int64,,,[66/2724323161] SMSS DR4 unique object id (smss_id)
+vizier_cone_route,J/ApJS/279/54/table3,RASdeg,float64,deg,,SMSS DR4 Right ascension (ICRS) (ra_smss)
+vizier_cone_route,J/ApJS/279/54/table3,DESdeg,float64,deg,,SMSS DR4 Declination (ICRS) (dec_smss)
+vizier_cone_route,J/ApJS/279/54/table3,chi2-psf,float64,,,[0/7583]? Maximum chi-squared from photometry table (chi2_psf)
+vizier_cone_route,J/ApJS/279/54/table3,g-psf,float32,mag,,[11.3/24.6]? Weighted mean SMSS g-band PSF AB magnitude (g_psf)
+vizier_cone_route,J/ApJS/279/54/table3,e_g-psf,float32,mag,,[0/1.9]? Error in g-psf (e_g_psf)
+vizier_cone_route,J/ApJS/279/54/table3,r-psf,float32,mag,,[13/23.8]? Weighted mean SMSS r-band PSF AB magnitude
+vizier_cone_route,J/ApJS/279/54/table3,e_r-psf,float32,mag,,[0/1.4]? Error in r-psf
+vizier_cone_route,J/ApJS/279/54/table3,i-psf,float32,mag,,[12.7/23.3]? Weighted mean SMSS i-band PSF AB magnitude
+vizier_cone_route,J/ApJS/279/54/table3,e_i-psf,float32,mag,,[0/1.6]? Error in i-psf
+vizier_cone_route,J/ApJS/279/54/table3,z-psf,float32,mag,,[11.9/22.6]? Weighted mean SMSS z-band PSF AB magnitude
+vizier_cone_route,J/ApJS/279/54/table3,e_z-psf,float32,mag,,[0/1.6]? Error in z-psf
+vizier_cone_route,J/ApJS/279/54/table3,Yapmag3,float32,mag,,"[10.9/22.2]? Default point source Y aperture corrected Vega mag (2"" diameter) (yapermag3)"
+vizier_cone_route,J/ApJS/279/54/table3,e_Yapmag3,float32,mag,,[0/1.2]? Error in Yapmag3 (yapermag3err)
+vizier_cone_route,J/ApJS/279/54/table3,Japmag3,float32,mag,,"[10.89/22.3]? Default point source J aperture corrected Vega mag (2"" diameter) (japermag3)"
+vizier_cone_route,J/ApJS/279/54/table3,e_Japmag3,float32,mag,,[0.001/1.9]? Error in Japmag3 (japermag3err)
+vizier_cone_route,J/ApJS/279/54/table3,Hapmag3,float32,mag,,[8.8/20.3]? Default point source H aperture corrected Vega mag (2 arcsec diameter) (hapermag3)
+vizier_cone_route,J/ApJS/279/54/table3,e_Hapmag3,float32,mag,,[0.001/0.6]? Error in Hapmag3 (hapermag3err)
+vizier_cone_route,J/ApJS/279/54/table3,Ksapmag3,float32,mag,,[7.57/20]? Default point source Ks aperture corrected Vega mag (2 arcsec diameter) (ksapermag3)
+vizier_cone_route,J/ApJS/279/54/table3,e_Ksapmag3,float32,mag,,[0.001/1.1]? Error in Ksapmag3 (ksapermag3err)
+vizier_cone_route,J/ApJS/279/54/table3,CatWISE,<U18,,,CatWISE2020 source id (catwise_id)
+vizier_cone_route,J/ApJS/279/54/table3,RACdeg,float64,deg,,CatWISE2020 Right Ascension (ICRS) (ra_cat)
+vizier_cone_route,J/ApJS/279/54/table3,DECdeg,float64,deg,,CatWISE2020 Declination (ICRS) (dec_cat)
+vizier_cone_route,J/ApJS/279/54/table3,pmRACW,float32,arcsec / yr,,[-6/2.7] CatWISE2020 proper motion in right ascension direction (pmra_cat)
+vizier_cone_route,J/ApJS/279/54/table3,pmDECW,float32,arcsec / yr,,[-8.4/5.8] CatWISE2020 proper motion in declination direction (pmdec_cat)
+vizier_cone_route,J/ApJS/279/54/table3,e_pmRACW,float32,arcsec / yr,,[0.001/1.4] Uncertainty in pmRACW (e_pmra_cat)
+vizier_cone_route,J/ApJS/279/54/table3,e_pmDECW,float32,arcsec / yr,,[0.0016/1.3] Uncertainty in pmDECW (e_pmdec_cat)
+vizier_cone_route,J/ApJS/279/54/table3,snrw1pm,float32,,,[0.1/176.5]? Flux S/N ratio in band-1 (W1) (snrw1pm)
+vizier_cone_route,J/ApJS/279/54/table3,snrw2pm,float32,,,[0/443.3]? Flux S/N ratio in band-2 (W2) (snrw2pm)
+vizier_cone_route,J/ApJS/279/54/table3,snrw3,float32,,,[-96.4/91]? Flux S/N ratio in band-3 (W3) from AllWISE (snrw3)
+vizier_cone_route,J/ApJS/279/54/table3,W1mag,float32,mag,,[7.2/21.1] WPRO magnitude in band-1 (Vega) (w1mpropm)
+vizier_cone_route,J/ApJS/279/54/table3,e_W1mag,float32,mag,,[0.006/0.6]? Uncertainty in W1mag (e_w1mpropm)
+vizier_cone_route,J/ApJS/279/54/table3,W2mag,float32,mag,,[6/20.9] WPRO magnitude in band-2 (Vega) (w2mpropm)
+vizier_cone_route,J/ApJS/279/54/table3,e_W2mag,float32,mag,,[0.002/0.6]? Uncertainty in W2mag
+vizier_cone_route,J/ApJS/279/54/table3,W3mag,float32,mag,,[1.9/14]? WPRO magnitude in band-3 from AllWISE (Vega) (w3mpro)
+vizier_cone_route,J/ApJS/279/54/table3,e_W3mag,float32,mag,,[0.01/0.6]? Uncertainty in W3mag from AllWISE
+vizier_cone_route,J/ApJS/279/54/table3,E(BP/RP)c,float32,,,[-0.62/4.4]? Corrected E(BP/RP) (phot-bp-rp-excess-factor-c)
+vizier_cone_route,J/ApJS/279/54/table3,logfpm0,float32,,,[-4/2.8] Logarithm probability density of zero proper motion (log_f_pm0)
+vizier_cone_route,J/ApJS/279/54/table3,in-lmc,<U5,,,Set to True if within 10 degree from the center of LMC; False otherwise (in_lmc)
+vizier_cone_route,J/ApJS/279/54/table3,in-smc,<U5,,,Set to True if within 5 degree from the center of SMC; False otherwise (in_smc)
+vizier_cone_route,J/ApJS/279/54/table3,zGaia,float64,,,[0.08/6.2]? Redshift estimate from Gaia DR3 QSO candidate table (z_gaia)
+vizier_cone_route,J/ApJS/279/54/table3,b_zGaia,float64,,,? Lower confidence interval of z-gaia taken at 0.15866 quantile (z_gaia_low)
+vizier_cone_route,J/ApJS/279/54/table3,B_zGaia,float64,,,? Upper confidence interval of z-gaia taken at 0.84134 quantile (z_gaia_up)
+vizier_cone_route,J/ApJS/279/54/table3,pGal,float32,,,[0/0.5] XGBoost probability of the object being a galaxy (p_gal)
+vizier_cone_route,J/ApJS/279/54/table3,pQSO,float32,,,[0.3/1] XGBoost probability of the object being a quasar (p_qso)
+vizier_cone_route,J/ApJS/279/54/table3,pStar,float32,,,[0/0.5] XGBoost probability of the object being a star (p_star)
+vizier_cone_route,J/ApJS/279/54/table3,zphXGB,float32,,,[-0.12/4.6] Photometric redshift predicted with XGBoost (z_ph_xgb)
+vizier_cone_route,J/ApJS/279/54/table3,zphTabN,float32,,,[-0.7/7.5] Photometric redshift predicted with TabNet (z_ph_tab)
+vizier_cone_route,J/ApJS/279/54/table3,zphFTT,float32,,,[-0.03/5.7] Photometric redshift predicted with FT-Transformer (z_ph_ftt)
+vizier_cone_route,J/ApJS/279/54/table3,zph,float32,,,"[-0.21/5.2] Ensemble photometric redshift (mean of zph-xgb, zph-tab, and zph-ftt) (z_ph)"
+vizier_cone_route,J/ApJS/279/54/table3,zxp-nn,float32,,,[0.01/4.5]? Spectral redshift predicted with RegNet using Gaia low-res spectroscopy (z_xp_nn)
+vizier_cone_route,J/ApJS/279/54/table3,_RA.icrs,float64,deg,,"Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+vizier_cone_route,J/ApJS/279/54/table3,_DE.icrs,float64,deg,,"Declination (ICRS) at Epoch=J2000, proper motions taken into account"
+vizier_cone_route,J/ApJS/279/54/table4,_q,int32,,,Query number (default first column)
+vizier_cone_route,J/ApJS/279/54/table4,_r,float64,,,"Distance from center (180.00000+29.999997)[ICRS], at Epoch=J2016.0"
+vizier_cone_route,J/ApJS/279/54/table4,recno,int32,,,Record number assigned by the VizieR team. Should Not be used for identification.
+vizier_cone_route,J/ApJS/279/54/table4,GaiaDR3,int64,,,Gaia DR3 unique source identifier (source_id)
+vizier_cone_route,J/ApJS/279/54/table4,RA_ICRS,float64,deg,,Gaia DR3 Right ascension (ICRS) at Ep=2016.0 (ra)
+vizier_cone_route,J/ApJS/279/54/table4,DE_ICRS,float64,deg,,[-90/90] Gaia DR3 Declination (ICRS) at Ep=2016.0 (dec)
+vizier_cone_route,J/ApJS/279/54/table4,GLON,float32,deg,,Galactic longitude (l)
+vizier_cone_route,J/ApJS/279/54/table4,GLAT,float64,deg,,[-90/90] Galactic latitude (b)
+vizier_cone_route,J/ApJS/279/54/table4,plx,float32,mas,,[-11.7/14]? Parallax (parallax)
+vizier_cone_route,J/ApJS/279/54/table4,e_plx,float32,mas,,[0.013/4.8]? Standard error of parallax (parallax_error)
+vizier_cone_route,J/ApJS/279/54/table4,pmRA,float32,mas / yr,,[-10.02/9.5]? Proper motion in right ascension direction (pmra)
+vizier_cone_route,J/ApJS/279/54/table4,e_pmRA,float32,mas / yr,,[0.01/3.4]? Standard error of pmra (pmra_error)
+vizier_cone_route,J/ApJS/279/54/table4,pmDE,float32,mas / yr,,[-9.9/9.6]? Proper motion in declination direction (pmdec)
+vizier_cone_route,J/ApJS/279/54/table4,e_pmDE,float32,mas / yr,,[0.013/3.4]? Standard error of pmdec (pmdec_error)
+vizier_cone_route,J/ApJS/279/54/table4,pmRApmDEcor,float32,,,[-0.93/0.93]? Correlation between pmra and pmdec (pmra-pmdec-corr)
+vizier_cone_route,J/ApJS/279/54/table4,BPmag,float32,mag,,[9.9/24]? Integrated BP mean AB magnitude (phot-bp-mean-mag)
+vizier_cone_route,J/ApJS/279/54/table4,Gmag,float32,mag,,[10.3/21.9]? G-band mean AB magnitude (phot-g-mean-mag)
+vizier_cone_route,J/ApJS/279/54/table4,RPmag,float32,mag,,[9.4/23.6]? Integrated RP mean AB magnitude (phot-rp-mean-mag)
+vizier_cone_route,J/ApJS/279/54/table4,BP-RP,float32,mag,,[-4/4.3]? BP-RP color (bp-rp)
+vizier_cone_route,J/ApJS/279/54/table4,E(BP/RP),float32,,,[0.29/43.05]? BP/RP excess factor (phot-bp-rp-excess-factor)
+vizier_cone_route,J/ApJS/279/54/table4,CatWISE,<U18,,,CatWISE2020 source id (catwise_id)
+vizier_cone_route,J/ApJS/279/54/table4,RACdeg,float32,deg,,CatWISE2020 Right Ascension (ICRS) (ra_cat)
+vizier_cone_route,J/ApJS/279/54/table4,DECdeg,float64,deg,,CatWISE2020 Declination (ICRS) (dec_cat)
+vizier_cone_route,J/ApJS/279/54/table4,snrw1pm,float32,,,[0.1/323.5]? Flux S/N ratio in band-1 (W1) (snrw1pm)
+vizier_cone_route,J/ApJS/279/54/table4,snrw2pm,float32,,,[0/1839.3]? Flux S/N ratio in band-2 (W2) (snrw2pm)
+vizier_cone_route,J/ApJS/279/54/table4,W1mag,float32,mag,,[7.2/21.04] WPRO magnitude in band-1 (Vega) (w1mpro_pm)
+vizier_cone_route,J/ApJS/279/54/table4,e_W1mag,float32,mag,,[0.003/0.6]? Uncertainty in W1mag (e_w1mpropm)
+vizier_cone_route,J/ApJS/279/54/table4,W2mag,float32,mag,,[6/20.9] WPRO magnitude in band-2 (Vega) (w2mpro_pm)
+vizier_cone_route,J/ApJS/279/54/table4,e_W2mag,float32,mag,,[0.001/0.6]? Uncertainty in W2mag (e_w2mpropm)
+vizier_cone_route,J/ApJS/279/54/table4,E(BP/RP)c,float32,,,[-0.9/41.7]? Corrected E(BP/RP) (phot-bp-rp-excess-factor-c)
+vizier_cone_route,J/ApJS/279/54/table4,logfpm0,float32,,,[-4/99] Logarithm probability density of zero proper motion (log-fpm0)
+vizier_cone_route,J/ApJS/279/54/table4,pGal,float32,,,[0/0.5] XGBoost probability of the object being a galaxy (p-gal)
+vizier_cone_route,J/ApJS/279/54/table4,pQSO,float32,,,[0.3/1] XGBoost probability of the object being a quasar (p-qso)
+vizier_cone_route,J/ApJS/279/54/table4,pStar,float32,,,[0/0.5] XGBoost probability of the object being a star (p-star)
+vizier_cone_route,J/ApJS/279/54/table4,zGaia,float64,,,[-99.99/6.2]? Redshift estimate from Gaia DR3 QSO candidate table (z-gaia)
+vizier_cone_route,J/ApJS/279/54/table4,zphXGB,float32,,,[-0.12/5] Photometric redshift predicted with XGBoost (z-ph-xgb)
+vizier_cone_route,J/ApJS/279/54/table4,zphTabN,float32,,,[-0.33/10] Photometric redshift predicted with TabNet (zph-tab)
+vizier_cone_route,J/ApJS/279/54/table4,zphFTT,float32,,,[0/5.65] Photometric redshift predicted with FT-Transformer (zph-ftt)
+vizier_cone_route,J/ApJS/279/54/table4,zph,float32,,,"[0.02/5.1] Ensemble photometric redshift (mean of zph-xgb, zph-tab, and zph-ftt) (zph)"
+vizier_cone_route,J/ApJS/279/54/table4,zxp-nn,float32,,,[0.0009/4.8]? Spectral redshift predicted with RegNet using Gaia low-res spectroscopy (z-xp-nn)
+vizier_cone_route,J/ApJS/279/54/table4,North,int16,,,"Display data from the CatNorth (Fu+ 2024, J/ApJS/271/54) if any"
+vizier_cone_route,J/ApJS/279/54/table4,South,int16,,,Display data from the CatSouth (link to Table 3) if any
+vizier_cone_route,J/ApJS/279/54/table4,_RA.icrs,float64,deg,,"Right ascension (ICRS) at Epoch=J2000, proper motions taken into account"
+vizier_cone_route,J/ApJS/279/54/table4,_DE.icrs,float64,deg,,"Declination (ICRS) at Epoch=J2000, proper motions taken into account"
