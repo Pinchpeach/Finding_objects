@@ -537,6 +537,20 @@ def test_pair_rows_on_two_synthetic_arms():
     assert r["category"] == "replay_mismatch" and bool(r["replay_ok"]) is False
 
 
+def test_factor_activity_counts_rows_off_one_flags_and_given_values_per_arm():
+    def f(**kw):  # the neutral row of the benchmark tables: position 1, no density, flags off, no faint prior
+        return factors(**{"F4_wisecut": 0.0, "F6_xray": 0.0, "F9_faint_star": float("nan"), "F9_faint_galaxy": float("nan"), **kw})
+
+    fa = pd.DataFrame([f(F3_qmag=0.5, F4_wisecut=1.0), f(F2_position=0.7, F2_gaia_density=0.3, F6_xray=1.0, F9_faint_star=2.0, F9_faint_galaxy=0.5),
+                       f(F3_qmag=float("nan"), F4_wisecut=1.0, F6_xray=1.0), f(F3_qmag=0.25, F6_xray=1.0, F9_faint_star=1.5)])
+    fb = pd.DataFrame([f(), f()])
+    out = D.factor_activity({"A": SimpleNamespace(factors=fa), "B": SimpleNamespace(factors=fb)}).set_index("arm")
+    a, b = out.loc["A"], out.loc["B"]
+    assert (a["rows"], a["F2_position_not_1"], a["F2_gaia_density_given"], a["F3_qmag_nan"], a["F3_qmag_below_1"], a["F3_qmag_min"], a["F3_qmag_max"]) == (4, 1, 1, 1, 2, 0.25, 1.0)
+    assert (a["F4_flag_rows"], a["F6_flag_rows"], a["F9_faint_star_given"], a["F9_faint_galaxy_given"]) == (2, 3, 2, 1)  # the two flag columns have different counts, so a mix-up shows
+    assert (b["rows"], b["F2_position_not_1"], b["F2_gaia_density_given"], b["F3_qmag_nan"], b["F3_qmag_below_1"], b["F4_flag_rows"], b["F6_flag_rows"], b["F9_faint_star_given"], b["F9_faint_galaxy_given"]) == (2, 0, 0, 0, 0, 0, 0, 0, 0)
+
+
 def test_check_arm_folder_refuses_a_label_that_is_not_the_stored_one(tmp_path, monkeypatch):
     label = "id,c\nSKY1,STAR\n"
     (tmp_path / "label").mkdir()

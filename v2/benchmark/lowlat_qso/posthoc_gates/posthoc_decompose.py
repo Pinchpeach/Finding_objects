@@ -254,6 +254,18 @@ def aggregate_cross(rows: pd.DataFrame) -> pd.DataFrame:
                                                n_replay_not_ok=("replay_ok", lambda s: int((~s).sum()))).reset_index()
 
 
+def factor_activity(arms: dict) -> pd.DataFrame:
+    """Per arm, over all captured rows: how many rows each prior factor differs from 1 (F4, F6: flag set) or has a value at all.  Added after the values were opened (report section 'changes after the values were opened')."""
+    out = []
+    for name, arm in arms.items():
+        f = arm.factors
+        out.append({"arm": name, "rows": len(f), "F2_position_not_1": int((f["F2_position"] != 1.0).sum()), "F2_gaia_density_given": int(f["F2_gaia_density"].notna().sum()),
+                    "F3_qmag_nan": int(f["F3_qmag"].isna().sum()), "F3_qmag_below_1": int((f["F3_qmag"] < 1.0).sum()), "F3_qmag_min": float(f["F3_qmag"].min()), "F3_qmag_max": float(f["F3_qmag"].max()),
+                    "F4_flag_rows": int((f["F4_wisecut"] > 0).sum()), "F6_flag_rows": int((f["F6_xray"] > 0).sum()),
+                    "F9_faint_star_given": int(f["F9_faint_star"].notna().sum()), "F9_faint_galaxy_given": int(f["F9_faint_galaxy"].notna().sum())})
+    return pd.DataFrame(out)
+
+
 # ---- driver ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def blob_of(path: Path) -> str:
     return subprocess.run(["git", "hash-object", str(path)], capture_output=True, text=True, check=True).stdout.strip()
@@ -303,6 +315,7 @@ def run(a) -> dict:
     write_csv(pd.DataFrame(sizes), committed / "set_sizes.csv", NOTICE_POSTHOC)
     (committed / "sha_check.json").write_text(json.dumps(shas, indent=1) + "\n")
     write_csv(pd.DataFrame([{"arm": n, **arm.agreement} for n, arm in arms.items()]), committed / "replay_agreement.csv", NOTICE_POSTHOC)
+    write_csv(factor_activity(arms), committed / "factor_activity.csv", NOTICE_POSTHOC)
     # branch counts: the sets of the arm's own pair (C10 arms: S1 ... S4, C13 arms: S5), final branch x final class
     bc = []
     for arm_name, arm in arms.items():
