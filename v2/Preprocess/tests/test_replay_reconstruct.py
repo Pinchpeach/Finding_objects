@@ -1981,9 +1981,15 @@ def test_aggregate_writes_the_tool_commit_of_every_field_and_refuses_fields_with
     assert {(r["tool_commit"], r["tool_commit_source"]) for r in rows} == {(commit[:12], "assumed")}
     # a cache of two kinds: one field has its record, the others are assumed
     (cache / "now" / RC.SIDECAR_DIR).mkdir()
-    shutil.copy(dc["cache"] / "now" / RC.SIDECAR_DIR / "A__fld_00.json", cache / "now" / RC.SIDECAR_DIR / "A__fld_00.json")
+    own = "cd" * 20  # a commit of its own for the recorded field, so that the table has two commits to keep apart
+    rec = json.loads((dc["cache"] / "now" / RC.SIDECAR_DIR / "A__fld_00.json").read_text())
+    rec["commit"] = own
+    (cache / "now" / RC.SIDECAR_DIR / "A__fld_00.json").write_text(json.dumps(rec))
     assert agg("out_mixed", commit) == 0
     extra = json.load(open(dc["tmp"] / "out_mixed" / "run_info.json"))["extra"]
     assert sum(extra["tool_commit_counts"].values()) == 10 and "A__fld_00" not in extra["tool_commit_assumed_fields"] and len(extra["tool_commit_assumed_fields"]) == 9
+    assert extra["tool_commit_counts"] == {own: 1, commit: 9}
+    by_field = extra["tool_commit_by_field"]  # every field has the commit that computed it: its own record or the assumed one
+    assert by_field["A__fld_00"] == own and {c for t, c in by_field.items() if t != "A__fld_00"} == {commit} and len(by_field) == 10
     rows = {(r["set"], r["field"]): r for r in csv.DictReader(open(dc["tmp"] / "out_mixed" / "fields_now.csv")) if r["kind"] == "blind"}
     assert rows[("A", "fld_00")]["tool_commit_source"] == "recorded" and rows[("A", "fld_01")]["tool_commit_source"] == "assumed"
