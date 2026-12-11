@@ -1,0 +1,4 @@
+d3a (CI-era packages, venv_era): tool commit of the 400 field records {'bc749332d56cafe3b3726d177b0f87818cb15149': 400}, dirty 0
+d3b (default packages): tool commit of the 400 field records {'bc749332d56cafe3b3726d177b0f87818cb15149': 400}, dirty 0
+era: tool commit of the 400 field records {'bc749332d56cafe3b3726d177b0f87818cb15149': 400}, assumed 0, dirty 0
+now: tool commit of the 400 field records {'bc749332d56cafe3b3726d177b0f87818cb15149': 400}, assumed 0, dirty 0

@@ -1,0 +1,21 @@
+Values stage, second run (ES decision (a) of 2026-12-11 20:02Z: every field again with the fixed tool, one tool commit for the whole result set).
+Tool commit of every field record: bc749332d56cafe3b3726d177b0f87818cb15149 (400 of 400 in era, now, D3 leg a, D3 leg b; assumed 0; dirty 0).  The legs ran from a sparse worktree
+of that commit so that later commits on the work branch could not change the commit recorded per field or the run_info "dirty" flag.  Nothing from --unrecorded-tool-commit is used.
+No astronomy request, no GitHub REST call (ledger stays 11/100).  The tables contain counts only (no object-level values).
+
+era/ now/        reconstruct.py aggregate --version V (cells_V.csv, words_V.csv, fields_V.csv, recorder_V.csv, control_V.csv, run_info.json).  words_era.csv holds the reading words (only on the era cells,
+                 pre-registration section 15); words_now.csv is empty by design.  now = origin/main 02266e152a6f81da3879fbbfbb374a6b6313d2c2 (tree 31043a47439380237a532c653b3253284c3a589b; origin/main was fetched again at 21:26Z and had not moved).
+d3/              reconstruct.py compare-env (env_compare_era.csv + run_info.json): step-1 P of arm N, leg a = CI-era packages (python 3.13.18, numpy 2.4.6, pandas 3.1.0, scipy 1.17.1) against leg b = the container's
+                 default packages (numpy 2.5.3, pandas 3.0.5, scipy 1.18.1); 400 fields each; control_d3{a,b}_leg.csv are the control comparisons of the two legs; tool_commit_counts.txt.
+cross_checks/    strip_compare.py of the 290 fields that the first run (tool f073c5c) had finished before it stopped at field 291, against the same fields of this run, per leg: the new files are the old bytes once the three
+                 keys ref.absent.* are taken out: era 290/290, now 290/290, D3 leg a 290/290, D3 leg b 290/290 (every taken-out value is 0).  The D3 dumps of the 290 fields (860 .npy/.done files per leg) are the same bytes in the
+                 old and new dump folders (leg a 860/860, leg b 860/860; env.json equal).
+commands_values_all.sh   the script that ran the four legs (controls, then fields, per leg).
+
+Controls (each of the four legs; the same 10 fields): compared rows 2,635, rows_any_diff 0, speed_path_ok=1.  control.csv and speed_path_ok.txt of era and now are the same bytes as those of the first run (tool f073c5c);
+the control.csv of the two D3 legs equals the era one.
+Run times: controls 20:15:26Z-20:16:50Z (84 s; the four legs started together); fields: era 3,486 s (end 21:14:56Z), now 4,162 s (end 21:26:12Z), D3 leg a 2,112 s (end 20:51:58Z), D3 leg b 2,132 s (end 20:52:25Z).
+First run for comparison (tool f073c5c, 16:08Z-17:05Z): era 2,879 s and now 3,390 s until the KeyError at field 291; each of the four caches then held 290 fields.
+Per-field JSON files (field-level counters, not committed; scratch folder of the work session): <scratch>/replay/run/cache2/{era,now}/{A|B}__<field>.json, <scratch>/replay/run/cache_d3{a,b}2/era/..., sidecars in tool/;
+the first run's caches (kept) are <scratch>/replay/run/cache, cache_d3a, cache_d3b; condition-2 re-run of the 10 control fields: cache_re.
+Column inventory for --columns-by-kind: replay_facts/independent_fields/columns_by_kind.csv followed by independent_fields_b/columns_by_kind.csv without its header line (one file).
