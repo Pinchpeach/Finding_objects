@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T05:35:49Z",
+  "finished_utc": "2026-12-11T05:35:51Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/c13_run_arms.py",
+    "--truth",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/truth.csv",
+    "--manifest",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/manifest.csv",
+    "--catalog-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+    "--prereg-commit",
+    "047ab7519bcbd863135b0d055198d4700b0562d2",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out"
+  ],
+  "python": "3.13.18",
+  "note": "C13 arm U table: qph U bands of W1 and W2 turned into missing (DEFINITION_C13_UPPER_LIMITS_2026-12-10.md sec. 2-3); no label, no request",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}

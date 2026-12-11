@@ -1,0 +1,36 @@
+{
+ "variant_in_memory": {
+  "cells_changed_per_column": {
+   "W1mag": 1,
+   "W2mag": 292,
+   "e_W1mag": 0,
+   "e_W2mag": 0
+  },
+  "n_cells_changed": 293,
+  "n_rows": 8019,
+  "n_rows_upper_limit": {
+   "W1": 1,
+   "W2": 292
+  },
+  "n_rows_upper_limit_both": 0,
+  "n_rows_upper_limit_either": 293,
+  "ok": true
+ },
+ "variant_on_disk": {
+  "cells_changed_per_column": {
+   "W1mag": 1,
+   "W2mag": 292,
+   "e_W1mag": 0,
+   "e_W2mag": 0
+  },
+  "n_cells_changed": 293,
+  "n_rows": 8019,
+  "n_rows_upper_limit": {
+   "W1": 1,
+   "W2": 292
+  },
+  "n_rows_upper_limit_both": 0,
+  "n_rows_upper_limit_either": 293,
+  "ok": true
+ }
+}

@@ -1,0 +1,50 @@
+[OK] required_features=79 objects=5848 -> /tmp/tmp4wawlnth/features.csv
+[OK] rules=35 objects=5848 -> /tmp/tmp4wawlnth/evidence.csv
+[OK] 5848 sources -> /tmp/tmp4wawlnth/likelihood.csv; field prior estimate {'STAR': 0.348, 'GALAXY': 0.337, 'QSO': 0.316} (not applied)
+primary_class  STAR  GALAXY   QSO  UNKNOWN
+truth_class                               
+STAR           1966      10     2       11
+GALAXY           12    1894    15        9
+QSO             136      89  1697        7
+{
+  "test_rows": 5848,
+  "classified_rows": 5821,
+  "abstention_rate": 0.004616963064295487,
+  "accuracy_all_unknown_wrong": 0.9502393980848153,
+  "accuracy_when_classified": 0.9546469678749355,
+  "macro_f1_when_classified": 0.9540501764199969,
+  "confusion": {
+    "STAR": {
+      "STAR": 1966,
+      "GALAXY": 10,
+      "QSO": 2,
+      "UNKNOWN": 11
+    },
+    "GALAXY": {
+      "STAR": 12,
+      "GALAXY": 1894,
+      "QSO": 15,
+      "UNKNOWN": 9
+    },
+    "QSO": {
+      "STAR": 136,
+      "GALAXY": 89,
+      "QSO": 1697,
+      "UNKNOWN": 7
+    }
+  },
+  "per_class_recall_all": {
+    "STAR": 0.9884364002011061,
+    "GALAXY": 0.9813471502590674,
+    "QSO": 0.8797304302747537
+  },
+  "per_class_precision": {
+    "STAR": 0.9299905392620624,
+    "GALAXY": 0.9503261414952333,
+    "QSO": 0.9900816802800467
+  }
+}
+
+--- stderr ---
+/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/evaluate_rule_baseline.py:167: DtypeWarning: Columns (0: legacy_astrometry_query_status, 1: desi_legacy_surveys_dr10__legacy_astrometry_query_status, 2: Lib, 3: TYC2, 4: gaia_dr3__Lib, 5: gaia_dr3__TYC2, 6: Name, 7: Cat, 8: CV, 9: groupid, 10: groupidd, 11: groupTot, 12: OName, 13: galex_ais__Name, 14: galex_ais__Cat, 15: galex_ais__CV, 16: galex_ais__groupid, 17: galex_ais__groupidd, 18: galex_ais__groupTot, 19: galex_ais__OName, 20: Cflg, 21: 2mass_psc__Cflg, 22: secondary_class, 23: secondary_class_reason) have mixed types. Specify dtype option on import or set low_memory=False.
+  pred = pd.read_csv(p5)

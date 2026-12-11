@@ -1,0 +1,9 @@
+benchmark_id,truth_class,d_label,u_label,u_band,d_colour_bin,highb,g_none_highb,P
+SKY003332,STAR,GALAXY,STAR,w2_only,colour_lt_0.8,True,True,False
+SKY004989,GALAXY,GALAXY,STAR,w2_only,colour_lt_0.8,True,True,False
+SKY007116,QSO,QSO,STAR,w2_only,colour_ge_0.8,True,True,True
+SKY008122,QSO,QSO,STAR,w2_only,colour_ge_0.8,True,False,False
+SKY008324,QSO,QSO,STAR,w2_only,colour_ge_0.8,True,False,False
+SKY008437,QSO,QSO,STAR,w2_only,colour_ge_0.8,True,False,False
+SKY008687,QSO,QSO,STAR,w2_only,colour_lt_0.8,True,False,False
+SKY008825,QSO,QSO,STAR,w2_only,colour_lt_0.8,True,False,False

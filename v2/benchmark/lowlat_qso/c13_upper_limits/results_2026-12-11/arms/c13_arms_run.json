@@ -1,0 +1,57 @@
+{
+ "status": "complete",
+ "prereg_commit": "047ab7519bcbd863135b0d055198d4700b0562d2",
+ "order": [
+  "D",
+  "U"
+ ],
+ "arms": {
+  "D": {
+   "folder": "arm_D",
+   "catalog_root": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+   "v2_vars_dropped": [],
+   "wall_s": 59.93,
+   "label_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+   "label_rows": 5848
+  },
+  "U": {
+   "folder": "arm_U",
+   "catalog_root": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out/variant/catalog_features",
+   "v2_vars_dropped": [],
+   "wall_s": 57.708,
+   "label_sha256": "4f5fb4477bf1dc24bb6620666a51629478f4e0ec4379728b8544ecda8cb18e7a",
+   "label_rows": 5848
+  }
+ },
+ "h2": {
+  "sha256_equal": true,
+  "d_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "stored_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "expected_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "rows_equal": 5848,
+  "rows_total": 5848,
+  "passed": true
+ },
+ "stored_label": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+ "make_our_label_sha256": "6de38918ef9c218173f8d917f92bd4ce71abf3451712f23b6564248c30645424",
+ "tables": {
+  "source_sha256": {
+   "allwise_trd.csv.gz": "651847a929f00b2b9fb7fb1598daf6228a2137152cbf60164f7b8e26035007bd",
+   "desi_legacy_trd.csv.gz": "b4bc20d044bff40d36431d0aaf03558a993e6729da2329ff5c1aa5098f23e257",
+   "gaia_dr3_trd.csv.gz": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+   "galex_trd.csv.gz": "3cc54973080ff17d6b6471bd31b35396112504ed4e53f605f125d95c4d6508cd",
+   "panstarrs1_trd.csv.gz": "4a35095b7e2e3c7053dfd066e8a8ff27a97e6d2a92837e26d9108a083936b939",
+   "twomass_trd.csv.gz": "57547d0b2879db33a42a07dba2181cb696a8879752e10dd03c9d6668ab1f54a8"
+  },
+  "variant_sha256": {
+   "allwise_trd.csv.gz": "fe1af52eb0ff1c05fd326f0e7732ecac702799f4c70f1624ff25f75fe4159580",
+   "desi_legacy_trd.csv.gz": "b4bc20d044bff40d36431d0aaf03558a993e6729da2329ff5c1aa5098f23e257",
+   "gaia_dr3_trd.csv.gz": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+   "galex_trd.csv.gz": "3cc54973080ff17d6b6471bd31b35396112504ed4e53f605f125d95c4d6508cd",
+   "panstarrs1_trd.csv.gz": "4a35095b7e2e3c7053dfd066e8a8ff27a97e6d2a92837e26d9108a083936b939",
+   "twomass_trd.csv.gz": "57547d0b2879db33a42a07dba2181cb696a8879752e10dd03c9d6668ab1f54a8"
+  },
+  "upper_limit_rows_sha256": "4abc3da79a1f023d34a0fc2b128d199cc3eeecd354f80503dd3aba99c1034625",
+  "rows_written": 293
+ }
+}
