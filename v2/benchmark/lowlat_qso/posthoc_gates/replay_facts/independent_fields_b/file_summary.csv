@@ -1,0 +1,6 @@
+kind,n_fields_with_file,n_rows_total,n_fields_prior_any,n_fields_p_class,n_fields_p_training_prior,n_fields_prior_layer,n_fields_all_three_groups,n_fields_no_prior_no_training,n_fields_has_evidence_json,n_fields_has_ra,n_fields_has_dec,n_fields_has_gaia_dr3__phot_g_mean_mag,n_fields_has_ls_r_mag,n_fields_has_pan_starrs1_dr2_meanobject__rMeanPSFMag,n_fields_has_sdss_dr18_photoobj__r,n_fields_has_std_mag__sdss_r,n_fields_has_host_elliptical_radius,n_fields_has_gaia_dr3__gaia_release,n_fields_has_coarse_probabilities_json,n_fields_has_prior_layer
+objects,200,123809,0,0,0,0,0,200,0,200,200,199,0,0,0,200,0,0,0,0
+objects_blind,200,3169405,0,0,0,0,0,200,0,200,200,199,0,0,0,200,0,0,0,0
+objects_evidence,193,25976,0,193,193,0,0,0,193,0,0,0,0,0,0,0,0,0,0,0
+objects_blind_evidence,193,24419,0,193,193,0,0,0,193,0,0,0,0,0,0,0,0,0,0,0
+qso_options_blind,200,3169979,0,0,0,0,0,200,0,200,200,0,0,0,0,0,0,0,0,0

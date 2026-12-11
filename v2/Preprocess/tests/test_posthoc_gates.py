@@ -31,6 +31,7 @@ REPO = V2.parent
 GATES = V2 / "benchmark" / "lowlat_qso" / "posthoc_gates"
 sys.path.insert(0, str(GATES))
 sys.path.insert(0, str(GATES / "sky_facts"))
+sys.path.insert(0, str(GATES / "replay_facts"))
 sys.path.insert(0, str(V2 / "benchmark" / "lowlat_qso"))
 sys.path.insert(0, str(V2 / "benchmark" / "lowlat_qso" / "c10_forced_wise"))
 sys.path.insert(0, str(V2 / "benchmark"))
@@ -39,6 +40,7 @@ import posthoc_decompose as D  # noqa: E402
 import posthoc_regen as R  # noqa: E402
 import posthoc_replay as RP  # noqa: E402
 import field_stratum_wise as SW  # noqa: E402
+import field_files_scan as FFS  # noqa: E402
 
 DOC = GATES / "PREREG_POSTHOC_GATES_2026-12-11.md"
 STAGE5 = V2 / "Preprocess" / "05_likelihood_vectors.py"
@@ -1152,3 +1154,124 @@ def test_stratum_wise_total_of_the_committed_table_is_the_stratum_of_the_facts_t
     reasons = t[[c for c in t.columns if c.startswith("absent_reason__")]].sum(axis=1)
     assert (reasons == t["n_absent"]).all()
     assert (t[["absent_ls_ok_both", "absent_ls_ok_one", "absent_ls_ok_none"]].sum(axis=1) == t["n_absent"]).all()
+
+
+# ---- replay_facts/field_files_scan.py: which stored file of a field has which Stage-5 prior columns
+
+FULL_2_52 = ["object_id", "ra", "dec", "evidence_json", "p_star", "p_galaxy", "p_qso", "p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior",
+             "prior_gaia_density", "prior_position", "prior_layer", "field_prior_star", "likelihood_star"]
+
+
+def test_scan_columns_counts_the_prior_groups_and_not_look_alikes():
+    r = FFS.scan_columns(FULL_2_52, 7, "objects_blind", "f")
+    assert (r["has_prior_any"], r["n_prior_cols"], r["has_p_class"], r["has_p_training_prior"], r["has_prior_layer"]) == (1, 3, 1, 1, 1)
+    assert r["n_rows"] == 7 and r["n_cols"] == len(FULL_2_52) and r["field"] == "f" and r["kind"] == "objects_blind" and r["present"] == 1
+    assert r["n_p_prob_fused_cols"] == 9  # p_* x3, p_*_training_prior x3, prior_* x3; not field_prior_star, likelihood_star
+    assert r["has_col__ra"] == 1 and r["has_col__evidence_json"] == 1 and r["has_col__ls_r_mag"] == 0 and r["options"] == ""
+    # the look-alikes alone do not count: field_prior_* is not prior_*, p_*_training_prior is not prior_*, likelihood_* is not p_*
+    r = FFS.scan_columns(["object_id", "field_prior_star", "likelihood_star", "p_star_training_prior"], 1, "objects", "g")
+    assert (r["has_prior_any"], r["n_prior_cols"], r["has_p_class"], r["has_p_training_prior"], r["has_prior_layer"]) == (0, 0, 0, 0, 0)
+    # one class missing: the group is incomplete
+    r = FFS.scan_columns(["p_star", "p_galaxy", "p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior"], 1, "objects", "g")
+    assert (r["has_p_class"], r["has_p_training_prior"]) == (0, 1)
+    r = FFS.scan_columns(["p_star", "p_galaxy", "p_qso", "p_star_training_prior", "p_galaxy_training_prior"], 1, "objects", "g")
+    assert (r["has_p_class"], r["has_p_training_prior"]) == (1, 0)
+
+
+def test_scan_columns_reads_the_option_names_of_the_replay_file_only():
+    cols = ["object_id", "ra", "dec", "r", "base_class", "base_conf", "c1a_class", "c1a_conf", "c1a+c3b_class", "c1a+c3b_conf"]
+    assert FFS.option_names(cols) == ["base", "c1a", "c1a+c3b"]
+    assert FFS.scan_columns(cols, 3, "qso_options_blind", "f")["options"] == "base|c1a|c1a+c3b"
+    assert FFS.scan_columns(cols, 3, "objects", "f")["options"] == ""
+
+
+def test_scan_bytes_counts_rows_with_embedded_commas_and_header_only_files():
+    d = pd.DataFrame({"object_id": ["a", "b", "c"], "evidence_json": ['[{"a": 1, "b": 2}]', "[]", '[{"x": "y,z"}]'], "prior_position": [1.0, 0.5, np.nan]})
+    r = FFS.scan_bytes(gzip.compress(d.to_csv(index=False).encode()), "objects_evidence", "f")
+    assert (r["n_rows"], r["n_cols"], r["has_prior_any"], r["has_col__evidence_json"]) == (3, 3, 1, 1)
+    r = FFS.scan_bytes(gzip.compress(d.iloc[:0].to_csv(index=False).encode()), "objects_evidence", "f")
+    assert (r["n_rows"], r["n_cols"]) == (0, 3)
+
+
+def test_header_columns_reads_the_names_in_file_order_also_without_rows():
+    d = pd.DataFrame({"z_col": ["a,b"], "a_col": [1], "m": [2.0]})
+    assert FFS.header_columns(gzip.compress(d.to_csv(index=False).encode())) == ["z_col", "a_col", "m"]
+    assert FFS.header_columns(gzip.compress(d.iloc[:0].to_csv(index=False).encode())) == ["z_col", "a_col", "m"]
+
+
+def test_column_inventory_counts_fields_per_column_and_sorts_by_count_then_name():
+    headers = {("a", "objects_blind"): ["object_id", "ra", "zz"], ("b", "objects_blind"): ["object_id", "ra", "dec"],
+               ("c", "objects_blind"): ["object_id", "dec", "dec"],  # a repeated name inside one file counts once
+               ("a", "objects_evidence"): ["object_id", "evidence_json"]}
+    t = FFS.column_inventory(headers)
+    b = t[t["kind"] == "objects_blind"]
+    assert list(zip(b["column"], b["n_fields_with_column"])) == [("object_id", 3), ("dec", 2), ("ra", 2), ("zz", 1)]
+    assert set(b["n_fields_with_file"]) == {3}
+    e = t[t["kind"] == "objects_evidence"]
+    assert list(e["column"]) == ["evidence_json", "object_id"] and set(e["n_fields_with_file"]) == {1}  # equal counts: by name
+    assert list(t["kind"].drop_duplicates()) == ["objects_blind", "objects_evidence"]  # KINDS order, a kind without files has no rows
+    assert list(t.columns) == ["kind", "column", "n_fields_with_column", "n_fields_with_file"] and len(FFS.column_inventory({})) == 0
+
+
+def test_absent_row_has_the_columns_of_a_present_row():
+    present = FFS.scan_columns(FULL_2_52, 2, "objects", "f")
+    absent = FFS.absent_row("objects", "f")
+    assert set(present) == set(absent) and absent["present"] == 0 and absent["n_rows"] == 0 and absent["has_prior_any"] == 0
+
+
+def _scan_table():
+    rows = [FFS.scan_columns(FULL_2_52, 10, "objects_blind", "a"), FFS.scan_columns(["object_id", "ra", "dec"], 20, "objects_blind", "b"),
+            FFS.scan_columns(["object_id", "prior_position", "p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior"], 5, "objects_blind", "c"),
+            FFS.absent_row("objects_evidence", "a"), FFS.scan_columns(["object_id", "evidence_json"], 4, "objects_evidence", "b")]
+    return pd.DataFrame(rows)
+
+
+def _scan_table_with_d():
+    """The table above plus field d: prior_* without p_*_training_prior (the two groups disagree)."""
+    return pd.concat([_scan_table(), pd.DataFrame([FFS.scan_columns(["object_id", "prior_position"], 1, "objects_blind", "d")])], ignore_index=True)
+
+
+def test_summarize_counts_fields_rows_and_groups_per_kind():
+    e_row = pd.DataFrame([FFS.scan_columns(["object_id", "prior_position", "p_star", "p_galaxy", "p_qso"], 2, "objects_blind", "e")])  # prior_* and p_*, no training prior
+    s = FFS.summarize(pd.concat([_scan_table_with_d(), e_row], ignore_index=True)).set_index("kind")
+    b = s.loc["objects_blind"]
+    assert (b["n_fields_with_file"], b["n_rows_total"], b["n_fields_prior_any"], b["n_fields_p_class"], b["n_fields_p_training_prior"], b["n_fields_prior_layer"]) == (5, 38, 4, 2, 2, 1)
+    assert (b["n_fields_all_three_groups"], b["n_fields_no_prior_no_training"], b["n_fields_has_evidence_json"], b["n_fields_has_ra"]) == (1, 1, 1, 2)
+    e = s.loc["objects_evidence"]
+    assert (e["n_fields_with_file"], e["n_rows_total"], e["n_fields_no_prior_no_training"], e["n_fields_has_evidence_json"]) == (1, 4, 1, 1)
+    assert list(s.index) == list(FFS.KINDS) and s.loc["objects", "n_fields_with_file"] == 0
+
+
+def test_by_commit_date_splits_by_flag_and_reports_missing_dates():
+    dates = pd.DataFrame({"field": ["a", "b", "c"], "kind": ["objects_blind"] * 3,
+                          "last_commit_utc": ["2026-11-20T01:00:00Z", "2026-10-26T23:00:00Z", "2026-11-25T05:00:00Z"]})  # field d has no date row
+    t = FFS.by_commit_date(_scan_table_with_d(), dates)
+    row = lambda flag, v: t[(t["kind"] == "objects_blind") & (t["flag"] == flag) & (t["value"] == v)].iloc[0]
+    one, zero = row("has_prior_any", 1), row("has_prior_any", 0)
+    assert (one["n_fields"], one["n_without_date"], one["date_min"], one["date_max"]) == (3, 1, "2026-11-20", "2026-11-25")
+    assert (zero["n_fields"], zero["n_without_date"], zero["date_min"], zero["date_max"]) == (1, 0, "2026-10-26", "2026-10-26")
+    assert len(t) == len(FFS.KINDS) * 3 * 2
+
+
+@pytest.mark.parametrize("sub", ["independent_fields", "independent_fields_b"])
+def test_replay_facts_committed_tables_agree_with_each_other(sub):
+    d = GATES / "replay_facts" / sub
+    if not (d / "per_field_files.csv").exists():
+        pytest.skip("the replay-facts tables are not committed yet")
+    table = pd.read_csv(d / "per_field_files.csv")
+    dates = pd.read_csv(d / "per_field_file_commit_dates.csv")
+    # the summary and the date split are functions of the per-field table (and the dates): recompute them
+    pd.testing.assert_frame_equal(pd.read_csv(d / "file_summary.csv"), FFS.summarize(table), check_dtype=False)
+    pd.testing.assert_frame_equal(pd.read_csv(d / "flags_by_commit_date.csv").fillna(""), FFS.by_commit_date(table, dates).fillna(""), check_dtype=False)
+    # the column inventory was counted from the headers, the per-field table from the column lists: the two must agree
+    inv = pd.read_csv(d / "columns_by_kind.csv")
+    files = pd.read_csv(d / "field_dir_files.csv").set_index("file_name")["n_fields"]
+    for kind in FFS.KINDS:
+        t = table[(table["kind"] == kind) & (table["present"] == 1)]
+        i = inv[inv["kind"] == kind]
+        assert i["n_fields_with_column"].sum() == t["n_cols"].sum() and set(i["n_fields_with_file"]) == {len(t)}
+        assert (i[i["column"] == "object_id"]["n_fields_with_column"] == len(t)).all()
+        assert files[f"{kind}.csv.gz"] == len(t)  # the folder listing and the files that were read
+    src = json.loads((d / "source.json").read_text())
+    assert src["same"] is True and src["field_set"] == sub and src["n_fields"] == table["field"].nunique() == 200
+    assert len(dates) == int(table["present"].sum()) and dates["last_commit_utc"].str.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$").all()

@@ -1,0 +1,9 @@
+file_name,n_fields
+field.json,200
+objects.csv.gz,200
+objects_blind.csv.gz,200
+objects_blind_coverage.json,200
+objects_blind_evidence.csv.gz,199
+objects_coverage.json,200
+objects_evidence.csv.gz,199
+qso_options_blind.csv.gz,200
