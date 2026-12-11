@@ -1,0 +1,14 @@
+# REST ledger of the offline reconstruction test (cap: 100 GitHub REST calls for the whole test; PREREG_RECONSTRUCTION section 12)
+# Counted here: calls of `gh api` (GitHub REST). Not counted: `git fetch` / `git cat-file` against validation-data (git protocol, not REST), astronomy services (0 requests).
+# Rule: before every further REST call run `gh api rate_limit`, add a line below (what, why, running total), then call.
+#
+# entries 1-8 were made before the tool existed; they are recorded here as the counts that PREREG section 12 gave (the per-call times were not kept)
+1  tree listing of the era Preprocess code (1 call)
+2  workflow run lists (2 calls)
+3  workflow job lists (2 calls; one of them answered 502 and was repeated, both counted)
+4  one job log (1 call; the CI package versions, facts/ci_packages.txt)
+5  rate_limit queries (2 calls)
+# running total after the entries above: 8 / 100
+#
+# since then (tool and tests, synthetic tables only): no REST call; the tool makes none (a test checks that it imports no network module)
+# running total now: 8 / 100

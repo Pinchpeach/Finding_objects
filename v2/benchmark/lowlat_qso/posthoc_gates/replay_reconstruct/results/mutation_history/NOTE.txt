@@ -1,0 +1,8 @@
+History of the mutation check (the final table is ../mutation/mutation_results.csv).
+
+run1_85_mutations_19_survived.csv  first run, 85 mutations (before the D3 option existed): killed 66, survived 19.  Every survivor was judged by hand:
+                                   all 19 were missing tests (none was an equivalent mutation); tests were added for each one.
+run3_99_mutations_1_survived.csv   second full run after the 19 tests and the D3 option (13 D3 mutations added; 99 mutations): killed 98, survived 1
+                                   (d3_dump_is_rounded: the driver's dump callback was only tested through a lambda).  A test for the driver's own callback was added.
+../mutation/mutation_results.csv   final run (tool and test files fixed, from scratch): 99 mutations, killed 99, survived 0, invalid 0; baseline 83 tests passed.
+No mutated file was ever written into the repository: every mutation lives in a temporary copy; md5 of the tool files and the test file was the same before and after each run.

@@ -1,0 +1,70 @@
+# 오프라인 재구성 시험 도구 (`replay_reconstruct`)
+
+물음(`PREREG_RECONSTRUCTION_2026-12-11.md` §1): `validation-data`에 저장된 열만으로 저장된 확률(`p_*_training_prior`, `p_*`)과 최종 라벨을 다시 만들 수 있는가. 천문 서비스 요청 0건, GitHub REST 호출 0건(도구가 하는 호출은 없다). 이 폴더의 도구는 가능성 시험 도구이며 후보 시험이 아니다. 판정·해석은 하지 않고 개수·비율·경로만 낸다.
+
+상태: 도구·합성 시험·변이 시험까지 끝난 상태이고, 저장 파일의 값은 아직 열지 않았다. 값 단계는 ES가 도구를 확인한 뒤에 시작한다.
+
+## 파일
+
+| 파일 | 하는 일 |
+|---|---|
+| `recon_lib.py` | 엔진. 비트 비교(`same_bits`, `compare_float`, `same_str`), 판(`Version`: 코드 트리를 새로 적재), 열 접근 기록기(`Recorder`, `RecordingFrame`), `fuse_many` 바꿔 끼움(`FuseInjection`), 밀도 함수 바꿔 끼움(`DensityInjection`), 표 만들기(`build_table`, `apply_arm`), 한 번의 실행(`run_stage5`), 깨끗한 환경 검사, 부동소수 읽기 방식 측정(`exact_float_kwargs`) |
+| `recon_field.py` | 한 영역·한 근거 종류의 계수(`compare_kind`), 8칸 표, 사유 표지, 영역 안 저장 열만의 교차표(`cross_tables`), 읽는 말(`words`) |
+| `recon_run.py` | 팔 실행(`run_arm`: 자체 융합 실행과 저장 P 주입 실행 두 번), 한 영역 처리(`process_field`), 속도 경로 대조(`control_compare`) |
+| `recon_io.py` | `validation-data`의 블롭 읽기(`BlobStore`: fetch → `cat-file` → 팩 삭제), 디스크 보호(`DiskStop`), 저장 표 읽기 |
+| `reconstruct.py` | 실행기: `controls`, `fields`, `aggregate`, `compare-env`(D3) |
+| `mutation_check.py` | 변이 시험(99개). 도구 파일은 건드리지 않고 임시 복사본에만 변이를 넣는다 |
+| `facts_probe.py`, `facts/` | 값 전 사실 확인(이력·트리·정적 열 이름). 사전 등록 문서에 묶여 있다 |
+| `results/rest_ledger.txt` | REST 장부(8/100) |
+| 시험 | `v2/Preprocess/tests/test_replay_reconstruct.py`(83개), `test_replay_facts_probe.py`(6개) |
+
+## 쓰는 법
+
+```
+reconstruct.py controls  --version era --pre-dir <그 판의 v2/Preprocess> --git-dir vd.git --input-blobs facts/input_blobs.csv --scratch DIR --cache DIR
+reconstruct.py fields    (같은 인수 + --code-versions facts/code_versions.csv [--arms N,S3,S2,O] [--full-path] [--dump-p DIR])
+reconstruct.py aggregate --version era --cache DIR --input-blobs ... --out DIR [--columns-by-kind ... --static-columns ...]
+reconstruct.py compare-env --version era --dump-a DIR --dump-b DIR --input-blobs ... --out DIR
+```
+
+* `controls`: 등록된 대조 영역 10개(A 5 + B 5)에서 속도 경로와 전체 표 경로의 출력을 비트까지 비교한다. 비교 방법은 아래 "속도 경로 대조"에 있다. 판정 파일 `speed_path_ok.txt`는 "1"(모든 열이 모든 행에서 같고 비교한 행이 1개 이상)일 때만 쓰인다.
+* `fields`: 400개 영역을 하나씩 처리한다(블롭 받기 → 읽기 → 실행 → 계수를 영역별 JSON으로 저장 → 파일과 팩 지우기). `controls`가 통과하지 않았으면 거부한다(`--full-path`는 전체 표 경로).
+* `aggregate`: 400개 영역이 모두 있을 때만 표를 쓴다. 하나라도 빠지면 아무것도 쓰지 않는다(RS의 디스크 규칙: 일부 값은 보고하지 않는다).
+* `compare-env`(D3): 같은 코드·같은 입력을 두 환경에서 돌려 얻은 ① 단계 P(팔 N)를 비트 단위로 비교한다. 각 환경에서 `fields --arms N --dump-p DIR`을 한 번씩 돌린다(빈 캐시). 덤프는 로컬 파일이며 커밋하지 않는다.
+
+판은 `--version era`(파일 무렵 코드, 밀도 사본 3개를 기대)와 `--version now`(지금 코드)로 나눈다. 각 판은 자기 `--pre-dir`의 `05_likelihood_vectors.run()`을 고치지 않고 돈다.
+
+## 설계 이유와 버린 대안
+
+1. **판의 코드를 그대로 돌린다(재구현하지 않는다).** 물음이 "저장된 열로 다시 만들 수 있는가"이므로 도구가 확률 계산을 자기 식으로 다시 쓰면 도구의 사본을 시험하게 된다. 바깥에서 바꾸는 것은 셋뿐이다: (i) `fuse_many`, (ii) 밀도 함수, (iii) `TABLE_IO.read_table`(열 접근 기록, 값은 그대로). 시험이 도구 파일에 `fuse(`·`_softmax`·`estimate_field_prior` 정의와 `cKDTree(` 호출이 없음을 확인한다(`test_the_tool_files_are_not_a_copy_of_stage5_code`). 버린 대안: 식을 옮겨 쓴 빠른 재현 — 틀려도 알 수 없고 판마다 다시 써야 한다.
+2. **세 단계를 따로 센다.** ① 근거 → P(`p_*_training_prior`), ② 저장된 P를 `fuse_many`에 넣었을 때의 `p_*`, ③ 그때의 라벨. ②③은 저장된 P를 주입한 실행에서, 끝에서 끝까지(`e2e_*`)는 자체 융합 실행에서 읽는다. 버린 대안: 끝에서 끝까지만 비교 — 어긋났을 때 어느 단계인지 가를 수 없다. 주입은 첫 호출만 바꾸고 `used`는 원래 함수의 것을 그대로 둔다(현재 코드는 두 번째로 라벨 없이 융합하는데 그것은 건드리지 않는다). 주입한 P를 그대로 되돌리면 모든 출력 열이 같다는 항등 시험이 있다.
+3. **밀도 함수를 모든 `qso_options` 사본에서 바꾼다.** 파일 무렵 코드에는 사본이 셋이다(`QSO_OPT`, `BGS.QSO_OPT`, `SPARSE.QSO_OPT`). 하나만 바꾸면 나머지는 근거 행만으로 밀도를 계산해 속도 경로가 전체 표 경로와 다른 라벨을 낼 수 있다. 사본은 속성 걷기와 적재 전후 비교(`Version`이 적재 직전·직후의 `qso_options` 모듈을 센다)로 찾고, 개수가 기대와 다르면 멈춘다. 바꾼 함수 바깥에서 k-d 트리가 만들어지면 멈추고(`trees_outside`), 실행 중에 새 사본이 적재돼도 멈춘다. 버린 대안: 속도 경로를 쓰지 않고 항상 전체 표로 계산 — 근거 행이 몇 개뿐인 영역에서도 팔 4개 × 실행 2번마다 표 전체를 다시 계산하게 된다(시간 이득은 도구 단계에서 재지 않았고 값 단계에서 잰다). 그래서 전체 표 경로는 `--full-path`로 남겨 두고, 속도 경로는 대조 영역 10개에서 비트 일치가 확인될 때만 쓴다.
+4. **같음은 비트 단위다.** 64비트 부동소수의 비트 패턴(int64 보기)을 비교하고 NaN은 NaN과 같다. 허용 오차는 쓰지 않는다. 설명용으로 1 ulp 이내 행 수와 최대 ulp 차이를 따로 적는다. 버린 대안: `np.isclose` — 1 ulp 차이를 숨긴다. 변이 시험이 `isclose`로 바꾼 도구를 잡는지 본다(등록 변이 `bits_become_tolerance`, `control_compare_tolerance`).
+5. **저장된 텍스트를 정확히 읽는다.** 저장 파일의 확률은 텍스트가 뜻하는 그 실수로 읽어야 비트 비교가 뜻을 가진다. 시험으로 알게 된 사실: pandas 3.0.5의 기본 CSV 구문분석기는 비트까지 정확하지 않다(무작위 배정밀도 수의 약 36–40%가 1 ulp 틀림, 40만 개 중 159,956개(x)·144,887개(p), `float_precision="round_trip"`은 0개). pandas 3.1.0(당시 CI가 쓴 판)은 기본이 정확하고 `float_precision` 옵션을 폐기 예고한다. 그래서 도구는 옵션을 가정하지 않고 읽기 전에 40,000개 무작위 수로 측정해(`exact_float_kwargs`) 정확한 옵션을 고르고, 어떤 옵션도 정확하지 않으면 멈춘다. 사전 등록 §6의 `round_trip`은 pandas 3.0.5에서 이 측정이 고르는 것과 같다.
+6. **열 접근 기록.** `TABLE_IO.read_table`이 표를 돌려줄 때 열 이름 접근(`__getitem__`, `__contains__`, `get`)을 기록하는 표로 감싼다. 사본·부분 표(`.loc`로 행을 고른 표 등)가 기록기를 물려받는지 시험한다. 시험으로 알게 된 사실: 속성 접근(`df.a`)과 `.loc[:, "이름"]`도 `__getitem__`을 거쳐 기록된다(pandas 3.0.5·3.1.0에서 관찰). 기록되지 않는 접근(`.loc[:, [목록]]`, `filter`, `iloc`, `columns`, `items`, `to_numpy`, `apply`, `to_dict`, `itertuples`)은 시험이 못박아 둔다. `facts/unrecorded_access_*.csv`(정적 AST 훑기)는 속성·`.loc` 자리도 "기록 안 됨"으로 올리므로 실제보다 넓은 상한이다. 읽을 때 이 점을 적는다.
+7. **영역 단위 계수 + 캐시 + 전부 있을 때만 표.** 영역마다 계수(개수·최대값)를 JSON으로 저장하고 `aggregate`가 합친다. 객체 단위 값은 어디에도 쓰지 않는다. 캐시에는 팔 집합과 경로(속도/전체)가 기록되며, 다른 인수로 이어 돌리거나 섞인 캐시를 합치면 멈춘다(서로 다른 계수가 한 칸에 더해지는 것을 막는다). 디스크 규칙: 다음 영역을 받을 공간이 없으면(받을 크기의 3배 + 여유 300 MiB) 영역을 줄이지 않고 멈추며, 아무 표도 쓰지 않는다.
+8. **블롭은 git 프로토콜로 영역 단위로 받는다.** `git fetch --filter=blob:none`로 만든 복제본에서 한 영역의 블롭 번호를 한 번에 fetch → `cat-file`로 파일에 쓰기 → 그 영역이 만든 팩만 삭제. `git archive`는 쓰지 않는다(부분 복제본에서 경로를 무시하고 트리 전체를 받은 사고가 사전 등록 §0에 있다). 디스크가 가득 차는 쓰기 오류(ENOSPC)는 `DiskStop`으로 바꿔 멈춘다.
+9. **팔.** N(저장 열 그대로), S3·S2(없는 r 열을 저장된 `std_mag__*_r`로 채움), O(`ls_r_mag`를 `qso_options_blind.r`로). O는 블라인드 근거에서만 돌린다(전체 실행 근거에는 그 r이 없어 `apply_arm`이 거부한다). "닿음" 축은 팔 N과 S3의 r 체인이 달라지는 행이다.
+10. **D3(패키지 판 영향).** ① 단계 P만, 같은 입력·같은 코드로 CI 무렵 패키지(가상환경)와 기본 패키지에서 각각 `--dump-p`로 저장하고 `compare-env`로 비트 비교한다. 덤프는 영역마다 완료 표지(`.done`)가 있어야 하고(실패한 시도의 흔적은 다시 돌릴 때 지운다), 환경 기록(`env.json`: python·numpy·pandas·scipy 판)이 다르면 다른 환경으로 기록하며 같은 덤프 폴더에 다른 환경이 쓰는 것은 거부한다. 버린 대안: P를 캐시 JSON에 넣기 — 계수만 남기는 규칙에 어긋난다.
+
+## 시험과 변이 시험
+
+* 합성 표만 쓴다(저장 파일의 값은 열지 않는다). "저장된 세계"는 시험 대상 코드 자신의 출력으로 만들어 정확한 재현이 기대값이고, 어긋남은 일부러 넣는다(1 ulp, 라벨 바꿈, 짝 없는 행, 중복 id 등). 붐비는 영역(밀도 때문에 속도 경로와 전체 표 경로가 다른 라벨을 낼 수 있는 표)으로 §9의 문제를 시험한다.
+* `test_replay_reconstruct.py` 83개, `test_replay_facts_probe.py` 6개. 기본 환경(Python 3.13.18, numpy 2.5.3, pandas 3.0.5, scipy 1.18.1)에서 정방향·역순·섞은 순서(씨앗 20261211) 모두 83개 통과, 당시 CI의 패키지 판(numpy 2.4.6, pandas 3.1.0, scipy 1.17.1; 파이썬은 3.13.18이고 당시 CI는 3.11.17)을 맞춘 가상환경에서도 83개 통과. 모든 시험은 소켓 연결·이름 풀이를 거부하는 고정 장치 아래에서 돌고(`git`은 `file` 전송만), 도구가 네트워크 모듈을 가져오지 않음을 시험이 확인한다.
+* 변이 시험 99개(등록 7개: 밀도 사본 세 개 각각 바꾸지 않음, 부분 표가 기록기를 물려받지 않음, `fuse_many` 주입 빠뜨림, 비트 비교를 허용 오차로, 속도 경로 대조를 허용 오차로). 최종 실행(도구·시험 파일을 고정한 뒤 처음부터): 99개 모두 잡힘(killed 99, survived 0, invalid 0). 변이 없는 복사본의 기준선은 83개 통과. 결과표 `results/mutation/mutation_results.csv`(변이마다 잡은 시험 이름), 실행 기록 `results/mutation/run_info.json`(도구·시험 파일 md5; 실행 전후 같음). 등록 7개를 잡은 시험은 각각 밀도 사본 셋 → `test_fast_path_equals_full_table_path_in_a_crowded_field_with_few_evidence_rows`, 기록기 → `test_recorder_is_inherited_by_copies_and_partial_tables`, `fuse_many` 주입 → `test_stored_p_is_injected_exactly_used_is_kept_and_csv_keeps_every_bit`, 비트 비교 → `test_same_bits_nan_equals_nan_and_one_ulp_differs`, 대조 비교 → `test_control_compare_sees_one_ulp_a_label_and_the_stored_run_and_compares_two_different_paths`. 단계별 기록은 `results/mutation_history/`.
+* 첫 변이 시험(85개; 66개 적발)에서 19개가 살아남았고, 시험이 빠진 곳(대조 비교의 1 ulp·라벨·저장 실행, `fuse_many`의 두 번째 호출과 행 수 검사, 단계별로 읽는 실행, 짝 없는 행, 디스크 보호, 판정 파일 조건, era 사본 수, 팔 O 인수)을 시험으로 막았다. 다시 돌려 19개가 모두 잡혔다. 그 뒤 D3 변이 13개를 더한 두 번째 전체 실행(99개)에서 1개(덤프 저장 시 반올림)가 살아남아 실행기의 덤프 콜백 시험을 더했고, 최종 실행에서 99개가 모두 잡혔다. 살아남은 것은 모두 빠진 시험이었고 동등 변이는 없었다.
+* 시험을 만드는 동안 시험이 도구의 실제 결함 하나를 찾았다: 한 프로세스에 같은 트리를 두 `Version`으로 적재하면 다른 `Version`의 `qso_options` 사본이 15개로 세어졌다. 적재 전후 비교로 범위를 한정하고 실행 중 늦게 적재된 사본도 멈추게 고쳤다(시험 3개).
+
+## 속도 경로 대조: 10개 영역을 어떻게 비교하는가
+
+* 영역: A `des_060m45`, `gc_47tuc`, `gc_m13`, `gc_m15`, `gc_m2` / B `blam_002p44`, `blam_003p18`, `blam_003p23`, `blam_006p41`, `blam_008p05`(값을 보기 전에 정해 사전 등록 §5에 있다). 판(era/now)마다 따로 돌린다.
+* 전체 표 경로: `objects_blind` 모든 행에 `evidence_json`을 붙인 표를 밀도 바꿈 없이 실행한다. 속도 경로: 근거 행의 `object_id`를 가진 행만 모은 작은 표를, 밀도 기준표(영역의 `objects_blind` + 저장 열)를 바꿔 끼운 함수로 실행한다.
+* 둘 다 팔 N, 두 번씩(자체 융합 실행, 저장 P 주입 실행). `OUT_KEEP`의 모든 열(라벨·상태·근거·확률 6개·우도 3개·확신도·여백·후보 등급·후보 확률)을 모든 근거 행에서 비교한다. 부동소수 열은 비트 비교, 문자열 열은 정확 일치. 한 영역에서 한 행이라도 어느 열이 다르면 `control.rows_any_diff`가 센다.
+* 속도 경로는 10개 영역 합계에서 `rows_any_diff == 0`이고 비교한 행 수가 0보다 클 때만 허락된다. 이 판정은 `controls`가 시작할 때 이전 판정 파일을 지우고 끝에서만 쓰므로, 도중에 멈춘 실행이 이전 판정을 남기지 않는다.
+* 보충: 붐비는 합성 영역에서 속도 경로 = 전체 표 경로(시험), 밀도 사본을 하나씩 바꾸지 않은 변이가 잡힘(변이 시험), 대조 함수가 1 ulp·라벨·저장 실행의 차이를 본다는 시험과 두 쪽이 실제로 다른 경로임을 호출 인수로 확인하는 시험.
+
+## 한계
+
+* 저장 열만으로는 만들 수 없는 입력(저장되지 않은 열)과 사본 밀도의 기준표(원 실행의 행 집합은 알 수 없다)는 사전 등록 §8·§9의 규칙대로 상·하한으로 다룬다.
+* 읽는 말은 파일 무렵 판에만 붙는다(사전 등록 §15). "C12류"는 블라인드 칸에서만 쓴다.
+* 열 접근 기록은 위 6번의 한계가 있다.
