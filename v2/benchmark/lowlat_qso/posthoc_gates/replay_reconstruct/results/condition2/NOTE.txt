@@ -1,0 +1,7 @@
+Condition 2 of the ES (2026-12-11 16:47Z message): the ten control fields computed again by the fixed tool (bc74933), compared with the cache that the tool before the fix (f073c5c) had made.
+cache_compare_<version>/   reconstruct.py compare-cache: sha256 of the ten field files + control.csv + speed_path_ok.txt.  Result: same bytes 2 of 12 (control.csv and speed_path_ok.txt); the ten field files differ.
+strip_compare_<version>/   strip_compare.py: the ten new field files after the keys "ref.absent.*" are taken out (the three counters that the fix added; value 0 in all of them) are the old bytes: 10 of 10, era and now.
+Commands (the paths are in the scratch area of the session; the old cache is the one of f073c5c, the new cache is cache_re):
+  reconstruct.py compare-cache --version V --old-cache OLD --new-cache NEW --input-blobs facts/input_blobs.csv --only controls --out DIR
+  strip_compare.py             --version V --old-cache OLD --new-cache NEW --input-blobs facts/input_blobs.csv --only controls --out DIR
+The field files themselves (counters per field, no object-level values) stay in the scratch area and are not committed.
