@@ -96,6 +96,7 @@ validation-data에 저장된 열만으로, 저장된 확률(`p_*_training_prior`
 * 방법: 재구성 도구가 `TABLE_IO.read_table`을 바꿔 끼워 이름을 기록하는 `DataFrame` 하위 클래스를 돌려준다. `name in df`(`__contains__`)와 `df[name]`(`__getitem__`)과 `df.get(name)`을 기록하고, `df.copy()`·`df[mask]`처럼 새로 만들어진 표도 같은 기록기를 물려받게 한다(`_constructor`). 판(파일 무렵 / 지금)마다 영역마다 실제 실행에서 기록한다.
 * 기록한 것: 열 이름, 어떤 접근이었는지, 그 표에 있었는지. 저장 파일(`objects_blind.csv.gz`)에 없는 이름을 판별로 표에 적고, 정적 목록(`facts/static_columns_*.csv`)에 없던 이름은 따로 표시한다.
 * 한계: 속성 접근(`df.name`), `df.loc[:, name]`, `df.columns`를 훑는 코드, `df.filter` 같은 경로는 기록하지 못한다. 이름만 기록하는 구조 사실이며 값은 보지 않는다.
+* 기록하지 못하는 경로의 수(ES 보탬): 판마다 코드에서 그런 접근을 정적으로 찾아 목록으로 남겼다(`facts/unrecorded_access_era.csv`, `unrecorded_access_now.csv`와 요약 두 개; `facts_probe.py`의 AST 훑기: `.columns`, `.filter`, `.loc/.iloc/.at/.iat`, `df`의 속성식 열 접근, `to_dict`·`iterrows`·`itertuples`·`select_dtypes` 같은 표 전체 읽기). 증거 표 `df`에 대해서는 파일 무렵 판 0곳, 지금 판 0곳이다. 목록에 오른 곳은 파일 무렵 판 1곳(`table_io.py` L38: 파일 머리줄을 읽어 열 이름을 얻는 `pd.read_csv(path, nrows=0).columns`; 기록기가 돌려주는 표가 아니다)과 지금 판 4곳(같은 `table_io.py` L38, `faint_class_prior.py` L169·L180의 `table`과 `qso_options.py` L195의 `t`: 둘 다 참조 표(COSMOS 사전 표, 형 점유율 표)이고 증거 표가 아니다)이다. AST 훑기는 코드 문면만 보며 실행되는 경로를 보지 않는다. 지금 판의 목록은 도구를 만들 때 그때의 `HEAD`로 다시 뽑아 `run_info.json`에 적는다.
 * 합성 시험으로 먼저 검사한다(f-문자열 이름, `in`, `[]`, `.get`, 복사본·부분 표에서의 접근, 없는 열의 `in`이 거짓으로 기록됨). 변이 시험은 "기록기를 부분 표에 물려주지 않음"을 넣는다.
 
 ## 9. 밀도 입력 (ES (마))
@@ -115,7 +116,7 @@ validation-data에 저장된 열만으로, 저장된 확률(`p_*_training_prior`
 * 후처리 행(RS 결정, §15.5): `base_class ≠ primary_class`인 행. `qso_options_blind`에는 상태 열이 없으므로 등급 문자열의 차이만으로 정한다. 같은 범위 둘 — (a) 두 파일의 모든 행(`object_id`로 이음; 한쪽에만 있는 행은 "짝 없음"으로 따로), (b) 블라인드 근거 행 — 에서 base→primary 교차표를 낸다. 등급은 STAR / GALAXY / QSO / 그 밖으로 나누고 "그 밖"에 든 원래 값도 표에 따로 적는다. 후처리 행의 수와 비율을 base 등급별, primary 등급별로 낸다. 부모 행은 여기서도 따로 센다. 정답 열은 읽지 않는다.
 * 부모 분류를 받는 행: `objects_blind`(전체 실행은 `objects.csv.gz`)의 `parent_object_id`가 비어 있지 않은 행. 이 행의 라벨은 Stage 5가 자기 근거로 낸 것이 아니라 모체에서 물려받는다(`host_groups.consolidate` 등). 위 모든 표에서 부모 행은 따로 세어 두 줄로 적는다.
 * 사유 표지(어긋난 행에 붙인다, 중복 허용): P 불일치(①), Q 불일치(②), N≠S3, 닿음(§8), 부모 행, `p_*`가 NaN인 행(문헌 전용), 라벨은 같고 상태만 다른 행, 그리고 아래 둘.
-  * X선 목록 표지(ES 보탬 2): `catalogs`(`|`로 이은 목록 이름)를 나눈 토큰을 시대 코드의 `prefix()`(`02_integrate_objects.py` L18: 소문자로 바꾸고 영숫자가 아닌 연속을 `_`로, 앞뒤 `_` 제거, 32자까지)로 바꿔서 `chandra_csc_2_0`, `xmm_4xmm_dr13`, `erosita_erass1` 중 하나와 같은 행. 저장되지 않은 X선 열 네 개(`chandra_csc_2_0__Fluxb`, `xmm_4xmm_dr13__Flux8`, `erosita_erass1__EXTLike`, `erosita_erass1__MLFlux1`)의 이름 앞부분이 같은 규칙으로 만들어진 것이다. X선 별 쪽 거부(`xray_star_side`)가 작동했을 수 있는 행이라는 뜻이고, 실제로 작동했는지는 알 수 없다.
+  * X선 목록 표지(ES 보탬 2): `catalogs`(`|`로 이은 목록 이름)를 나눈 토큰을 시대 코드의 `prefix()`(`02_integrate_objects.py` L18: 소문자로 바꾸고 영숫자가 아닌 연속을 `_`로, 앞뒤 `_` 제거, 32자까지)로 바꿔서 `chandra_csc_2_0`, `xmm_4xmm_dr13`, `erosita_erass1` 중 하나와 같은 행. 저장되지 않은 X선 열 네 개(`chandra_csc_2_0__Fluxb`, `xmm_4xmm_dr13__Flux8`, `erosita_erass1__EXTLike`, `erosita_erass1__MLFlux1`)의 이름 앞부분이 같은 규칙으로 만들어진 것이다. 이 표지의 뜻은 "X선 목록과 연관됨 = 거부가 작동했을 수 있음"이다. 연관된 X선 플럭스 값이 유한했다는 뜻은 아니다(목록에 이름이 있어도 값은 비어 있을 수 있다). X선 별 쪽 거부(`xray_star_side`)가 작동했을 수 있는 행이라는 뜻이고, 실제로 작동했는지는 알 수 없다.
   * 저장된 `classification_basis` 값별 행 수: 어긋난 행에서 값마다 따로 센다("`evidence`/그 밖" 두 칸으로 묶지 않는다). 큰 은하 안(host) 가지는 `host_elliptical_radius`가 없어 어느 팔에서도 재현할 수 없으므로 그 값의 행 수가 그대로 드러난다. 사유 표지별 행 수만 적는다.
 
 ## 11. 진단 (본 결과가 아니다)
@@ -230,3 +231,9 @@ ES가 전한 RS의 결정이다(첫 커밋 `d04cc45`를 보고한 뒤에 받은 
 * 한계 문구 넷(그 무렵 저장 `p_*`에 사전·거부 인자가 이미 들어 있음, C12류 기본 팔의 검증 한계, `base_class` 가정, 후처리 행): §13.
 * §14는 열린 항목이 없도록 다시 썼다. §4의 ③ 문장은 말이 모든 행 기준이라는 것에 맞게 고쳤다(전에는 ②에서 같았던 행의 일치율을 주 수치로 적어 §15.2와 어긋났다).
 * 값은 열지 않았고 REST도 늘리지 않았다(8/100).
+
+### 16.3 ES의 확인 답(10:17Z)에서 더한 것
+
+* X선 목록 표지의 뜻을 "연관됨"으로 한정했다(§10): 연관된 플럭스 값이 유한했다는 뜻이 아니다.
+* 기록하지 못하는 경로의 목록(§8b): `facts/unrecorded_access_era.csv`, `unrecorded_access_now.csv`와 요약 두 개. 증거 표 `df`에 대해 두 판 모두 0곳이고, 목록에 오른 곳은 참조 표와 파일 머리줄 읽기다.
+* ES가 확인한 것(기록): `bgs_galaxy.galaxy_test`가 읽는 `desi_legacy_surveys_dr10__type`은 `objects_blind`에 저장돼 있다(ES가 `columns_by_kind`에서 확인).

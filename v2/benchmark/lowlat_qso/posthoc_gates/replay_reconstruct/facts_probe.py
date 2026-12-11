@@ -98,6 +98,64 @@ def static_columns(src_dir, files):
     return out
 
 
+DF_METHODS = frozenset(dir(__import__("pandas").DataFrame))
+WHOLE_TABLE = {"to_dict", "iterrows", "itertuples", "items", "to_numpy", "values", "apply", "applymap", "pipe", "select_dtypes", "pop", "drop", "rename", "eval", "query"}  # on a table name
+WHOLE_TABLE_ANY = {"to_dict", "iterrows", "itertuples", "select_dtypes"}  # DataFrame-only names: flagged whatever the variable is called
+
+
+def _table_names(fn):
+    """Names that are tables in a function: parameters called ``df`` or annotated ``pd.DataFrame`` (the Stage 5 modules name their table ``df``)."""
+    names = set()
+    for a in fn.args.args + fn.args.kwonlyargs:
+        ann = ast.unparse(a.annotation) if a.annotation is not None else ""
+        if a.arg == "df" or "DataFrame" in ann:
+            names.add(a.arg)
+    return names
+
+
+def unrecorded_paths(src_dir, files):
+    """Static list of the table accesses a name-recording DataFrame subclass (``__contains__``, ``__getitem__``, ``get``) does not see:
+    ``.columns``, ``.filter(``, ``.loc[...]``, attribute-style column access (``df.name`` with ``name`` not a DataFrame method), and whole-table
+    reads (``to_dict``, ``iterrows``, ``values``, ``apply`` ...).  Rows: (file, line, category, expression, source line).  An AST scan: it sees
+    the literal code, not what runs."""
+    rows = []
+    for name in files:
+        p = Path(src_dir) / name
+        if not p.exists() or p.suffix != ".py":
+            continue
+        text = p.read_text()
+        lines = text.splitlines()
+        tree = ast.parse(text)
+        tables_in = {}
+        for fn in ast.walk(tree):
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                nm = _table_names(fn)
+                if nm:
+                    for n in ast.walk(fn):
+                        tables_in[id(n)] = tables_in.get(id(n), set()) | nm
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.Attribute):
+                continue
+            tabs = tables_in.get(id(n), set())
+            on_table = isinstance(n.value, ast.Name) and (n.value.id in tabs or n.value.id == "df")  # ``df`` is the table name of the Stage 5 modules, also for locals
+            cat = None
+            if n.attr == "columns":
+                cat = "columns"
+            elif n.attr == "filter":
+                cat = "filter"
+            elif n.attr in ("loc", "iloc", "at", "iat", "ix"):
+                cat = "indexer_" + n.attr
+            elif on_table and n.attr not in DF_METHODS:
+                cat = "attribute_column"
+            elif on_table and n.attr in WHOLE_TABLE:
+                cat = "whole_table"
+            elif n.attr in WHOLE_TABLE_ANY:
+                cat = "whole_table"
+            if cat:
+                rows.append((name, n.lineno, cat, ast.unparse(n)[:60], lines[n.lineno - 1].strip()[:110]))
+    return sorted(rows)
+
+
 def stored_counts(replay_facts_dir):
     """{(set, column): n fields of objects_blind that have the column} from the committed column inventory of replay_facts/."""
     counts = {}
@@ -190,6 +248,10 @@ def main():
             else:
                 rows.append((c, counts.get(("independent_fields", c), 0), counts.get(("independent_fields_b", c), 0), ";".join(sorted(cols[c]))))
         write(out / f"static_columns_{tag}.csv", ["column_or_f_string", "objects_blind_fields_A_of_200", "objects_blind_fields_B_of_200", "read_in_files"], rows)
+        up = unrecorded_paths(d, files)
+        write(out / f"unrecorded_access_{tag}.csv", ["file", "line", "category", "expression", "source_line"], up)
+        summ = collections.Counter((f, c) for f, _, c, _, _ in up)
+        write(out / f"unrecorded_access_{tag}_summary.csv", ["file", "category", "n_sites"], sorted((f, c, k) for (f, c), k in summ.items()))
 
     RI.write_args(a, ("git_dir", "tree_json", "runs_a", "runs_b", "era_dir", "now_dir", "replay_facts"), t0=t0,
                   note="facts_probe: structural facts for the offline reconstruction test (history, trees, workflow runs, static column names); no stored value is opened")

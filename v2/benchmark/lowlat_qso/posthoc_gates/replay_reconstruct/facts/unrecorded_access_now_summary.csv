@@ -1,0 +1,5 @@
+file,category,n_sites
+faint_class_prior.py,attribute_column,1
+faint_class_prior.py,columns,1
+qso_options.py,whole_table,1
+table_io.py,columns,1

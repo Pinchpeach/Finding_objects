@@ -1,0 +1,5 @@
+file,line,category,expression,source_line
+faint_class_prior.py,169,attribute_column,table.r_lo,lo = table.r_lo.to_numpy(float)
+faint_class_prior.py,180,columns,table.columns,"which = source() if table is None else (""cosmos"" if ""r_lo"" in table.columns else ""labels"")"
+qso_options.py,195,whole_table,t.itertuples,for row in t.itertuples():
+table_io.py,38,columns,"pd.read_csv(path, nrows=0).columns","head = pd.read_csv(path, nrows=0).columns"
