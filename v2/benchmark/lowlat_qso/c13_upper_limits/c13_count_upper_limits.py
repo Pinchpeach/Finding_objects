@@ -131,7 +131,13 @@ def consumer_changes(fd: pd.DataFrame, fu: pd.DataFrame, gbm, sparse, qso_opt) -
         only_ir &= ~cats.str.contains(opt, regex=False)
     out["f_u_w2_and_only_ir_by_tag"] = pd.Series(u2.to_numpy() & only_ir.to_numpy(), index=fd.index)
     vd, vu = qso_opt.wise_vega(fd), qso_opt.wise_vega(fu)
-    out["g_wise_vega"] = pd.Series(nan_differ(pd.Series(vd[0]), pd.Series(vu[0])).to_numpy() | nan_differ(pd.Series(vd[1]), pd.Series(vu[1])).to_numpy(), index=fd.index)
+    ch1, ch2 = nan_differ(pd.Series(vd[0]), pd.Series(vu[0])).to_numpy(), nan_differ(pd.Series(vd[1]), pd.Series(vu[1])).to_numpy()
+    out["g_wise_vega"] = pd.Series(ch1 | ch2, index=fd.index)
+    # what the changed band becomes in U: a Legacy Surveys forced-photometry value ("replaced"; the fallback of ``wise_vega``) or missing (no usable LS value)
+    fin1, fin2 = np.isfinite(np.asarray(vu[0], float)), np.isfinite(np.asarray(vu[1], float))
+    for name, changed, finite in (("w1", ch1, fin1), ("w2", ch2, fin2)):
+        out[f"g_wise_vega_{name}_replaced_by_ls"] = pd.Series(changed & finite, index=fd.index)
+        out[f"g_wise_vega_{name}_becomes_missing"] = pd.Series(changed & ~finite, index=fd.index)
     out["g_quaia_fail_c4_off"] = pd.Series(np.asarray(qso_opt.quaia_fail(fd)) != np.asarray(qso_opt.quaia_fail(fu)), index=fd.index)
     out["g_xray_star_side_c6"] = pd.Series(np.asarray(qso_opt.xray_star_side(fd)) != np.asarray(qso_opt.xray_star_side(fu)), index=fd.index)
     u1 = band_is_upper(fd["allwise__qph"], "W1") if "allwise__qph" in fd else never

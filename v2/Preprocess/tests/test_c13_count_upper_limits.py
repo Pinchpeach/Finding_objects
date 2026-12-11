@@ -116,7 +116,7 @@ W1_XRAY = round(line_of(XFLUX) - 1.0, 3)  # a W1 that is brighter than the line:
 # 2  only its error column differs                           (a2)
 # 3  only the W2-W3 colour column differs                    (b)
 # 4  only the confidence column differs                      (e)
-# 5  W1 becomes missing: colour and W1 differ                (a; not c; g wise_vega)
+# 5  W1 becomes missing: colour and W1 differ                (a; not c; g wise_vega, replaced by the LS W1 value)
 # 6  a Gaia source for which the Quaia colour cut fails in D and has no W2 in U  (a, c, g wise_vega, g c4); has the Gaia tag so it is not an IR-only object
 # 7  a Chandra source on the stellar side in D, W1 missing in U  (a, g wise_vega, g c6)
 # 8  nothing differs; qph has no U
@@ -150,8 +150,12 @@ def stage3_pair():
             "gaia_dr3__phot_g_mean_mag": np.nan,
             "gaia_dr3__phot_bp_mean_mag": np.nan,
             "chandra_csc_2_0__Fluxb": np.nan,
+            "desi_legacy_surveys_dr10__flux_w1": np.nan,
+            "desi_legacy_surveys_dr10__flux_w2": np.nan,
         }
     )
+    fd.loc[5, "desi_legacy_surveys_dr10__flux_w1"] = 100.0  # a usable LS W1 flux: row 5 loses its AllWISE W1 and wise_vega falls back to this value
+    fd.loc[6, "desi_legacy_surveys_dr10__flux_w2"] = -1.0  # an LS flux that is not positive means "not detected": it does not replace the AllWISE W2 that row 6 loses
     fd.loc[0, ["allwise__W1mag", "allwise__W2mag", "allwise__W3mag"]] = [14.0, 13.0, 10.0]  # W2 - W3 = 3 > 2, snr3 8 >= 3
     fd.loc[6, ["allwise__W1mag", "allwise__W2mag", "gaia_dr3__phot_g_mean_mag", "gaia_dr3__phot_bp_mean_mag"]] = [15.0, 14.8, 19.0, 19.2]  # W1 - W2 = 0.2 <= 0.4: fails the cut
     fd.loc[7, ["allwise__W1mag", "chandra_csc_2_0__Fluxb"]] = [W1_XRAY, XFLUX]
@@ -195,6 +199,10 @@ def test_every_consumer_of_the_definition_gets_exactly_its_designed_objects():
         "f_wise_only_galaxy_output": {0},
         "f_u_w2_and_only_ir_by_tag": {0, 10, 11},  # U in W2 (the stored qph) and an AllWISE row without an optical tag; row 6 carries the Gaia tag, row 12 has no AllWISE tag
         "g_wise_vega": {0, 5, 6, 7},
+        "g_wise_vega_w1_replaced_by_ls": {5},  # row 5: the AllWISE W1 is gone and a positive LS flux takes its place
+        "g_wise_vega_w1_becomes_missing": {7},  # row 7: no LS W1 flux at all
+        "g_wise_vega_w2_replaced_by_ls": set(),
+        "g_wise_vega_w2_becomes_missing": {0, 6},  # row 0: no LS W2 flux; row 6: an LS flux that is not positive is not a detection
         "g_quaia_fail_c4_off": {6},
         "g_xray_star_side_c6": {7},
         "d_WISE-AGN-001_snr_condition_met_on_a_u_row": {0, 5, 6, 7, 9, 12},  # the other U rows (0, 5, 6, 7, 12) carry the default S/N 20 and 15, which meets both conditions; rows 10 and 11 are the boundary rows
@@ -205,6 +213,7 @@ def test_every_consumer_of_the_definition_gets_exactly_its_designed_objects():
     for name, rows in expect.items():
         assert rows_of(out[name]) == rows, name
         assert out[name].dtype == bool and len(out[name]) == N
+    assert not (out["g_wise_vega_w1_replaced_by_ls"] & out["g_wise_vega_w1_becomes_missing"]).any() and not (out["g_wise_vega_w2_replaced_by_ls"] & out["g_wise_vega_w2_becomes_missing"]).any()
     assert facts["stage3_differing_columns"] == {"allwise__W1mag": 2, "allwise__W2mag": 2, "catalog_confidence_allwise": 1, "wise_w1_w2_color": 5, "wise_w1_w2_color_err": 1, "wise_w2_w3_color": 1}
     assert facts["gbm_input_columns_differing"] == {"w2": 2, "wise_w1_w2_color": 5, "wise_w2_w3_color": 1}
     assert facts["wide_has_position_columns"] == ["ra", "dec"] and facts["table_has_xray_columns"] == ["chandra_csc_2_0__Fluxb"]
@@ -258,6 +267,7 @@ def test_the_pipelines_own_functions_are_the_source_of_the_f_and_g_and_gbm_numbe
     assert rows_of(out["f_wise_only_galaxy_output"]) == {2, 4}  # D says row 4, U says row 2
     assert rows_of(out["g_quaia_fail_c4_off"]) == {3, 9}
     assert rows_of(out["g_wise_vega"]) == {1}  # W1 of row 1 is 2.0 in D and 1.0 in U (the second element is zero on both sides)
+    assert rows_of(out["g_wise_vega_w1_replaced_by_ls"]) == {1} and not out["g_wise_vega_w1_becomes_missing"].any() and not out["g_wise_vega_w2_replaced_by_ls"].any()  # the changed value is finite in U
     assert rows_of(out["c_gbm_w2_raw"]) == {0, 1, 5, 6, 7}  # the fake feature "w2" is 1 where the colour is missing in U and 2 in D: where it differs
     assert rows_of(out["gbm_any_input"]) == {0, 1, 5, 6, 7}
 
@@ -442,6 +452,8 @@ def test_the_input_changes_of_the_colour_and_w2_consumers_equal_the_u_objects(wh
             assert row["a_wise_w1_w2_colour"] == len(ids & (U_W1 | U_W2) - {NO_W2}), (scope, cls)  # the colour is missing wherever W1 or W2 is, but it was already missing for the object without a stored W2
             assert row["c_gbm_w2_raw"] == len(ids & U_W2)
             assert row["g_wise_vega"] == len(ids & (U_W1 | U_W2))
+            assert row["g_wise_vega_w2_becomes_missing"] == len(ids & U_W2) and row["g_wise_vega_w1_becomes_missing"] == len(ids & U_W1)  # no LS flux columns in the synthetic benchmark
+            assert row["g_wise_vega_w1_replaced_by_ls"] == 0 and row["g_wise_vega_w2_replaced_by_ls"] == 0
             assert row["f_wise_only_galaxy_output"] == 0  # no position columns in the benchmark path: this consumer cannot change
             assert row["g_xray_star_side_c6"] == 0 and row["e_catalog_confidence_allwise"] == 0
 
