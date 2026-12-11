@@ -1,0 +1,26 @@
+column,origin,used_at,A_objects_blind,A_objects,A_objects_blind_evidence,A_objects_evidence,A_qso_options_blind,B_objects_blind,B_objects,B_objects_blind_evidence,B_objects_evidence,B_qso_options_blind,in_every_file
+base_class,string constant of a tool file,recon_field.py:185;recon_field.py:205;recon_field.py:189;recon_field.py:199;recon_field.py:198;recon_run.py:109;recon_io.py:122,,,,,200/200,,,,,200/200,True
+catalogs,string constant of a tool file,recon_run.py:123;recon_run.py:123,200/200,200/200,,,,200/200,200/200,,,,True
+classification_basis,string constant of a tool file,recon_lib.py:53;recon_lib.py:48;recon_field.py:18;recon_run.py:121;recon_run.py:62,200/200,200/200,,,,200/200,200/200,,,,True
+classification_status,string constant of a tool file,recon_lib.py:53;recon_lib.py:48;recon_field.py:18;recon_field.py:140;recon_field.py:154;recon_field.py:155;recon_run.py:120;recon_run.py:62,200/200,200/200,,,,200/200,200/200,,,,True
+dec,string constant of a tool file,recon_lib.py:384;recon_lib.py:339;recon_lib.py:380;recon_lib.py:384;recon_lib.py:384;recon_field.py:19;recon_run.py:35;recon_run.py:51;recon_run.py:51;recon_io.py:122,200/200,200/200,,,200/200,200/200,200/200,,,200/200,True
+evidence_json,string constant of a tool file,recon_lib.py:432;recon_lib.py:425;recon_lib.py:431,,,199/199,199/199,,,,193/193,193/193,,True
+gaia_dr3__phot_g_mean_mag,string constant of a tool file,recon_lib.py:385;recon_lib.py:339;recon_lib.py:385;recon_field.py:19;recon_run.py:35,200/200,200/200,,,,199/200,199/200,,,,False
+ls_r_mag,"made by the tool (arm S3), stored nowhere by design",recon_lib.py:59;recon_lib.py:60;recon_lib.py:450,,,,,,,,,,,True
+object_id,string constant of a tool file,recon_lib.py:48;recon_lib.py:491;recon_lib.py:494;recon_lib.py:494;recon_lib.py:423;recon_lib.py:433;recon_lib.py:427;recon_lib.py:428;recon_field.py:19;recon_field.py:188;recon_field.py:189;recon_field.py:190;recon_field.py:188;recon_field.py:189;recon_field.py:192;recon_run.py:108;recon_run.py:177;recon_run.py:106;recon_run.py:109;recon_run.py:113;recon_run.py:49;recon_run.py:49;recon_run.py:62;recon_run.py:110;recon_run.py:113;recon_run.py:114;recon_run.py:195;recon_run.py:195;recon_run.py:169;recon_run.py:169;recon_run.py:170;recon_run.py:170;recon_io.py:131;recon_io.py:122;recon_io.py:117,200/200,200/200,199/199,199/199,200/200,200/200,200/200,193/193,193/193,200/200,True
+p_galaxy,built: recon_lib.P_COLS,recon_lib.py:56,,,199/199,199/199,,,,193/193,193/193,,True
+p_galaxy_training_prior,built: recon_lib.PT_COLS,(built),,,199/199,199/199,,,,193/193,193/193,,True
+p_qso,built: recon_lib.P_COLS,recon_lib.py:56,,,199/199,199/199,,,,193/193,193/193,,True
+p_qso_training_prior,built: recon_lib.PT_COLS,(built),,,199/199,199/199,,,,193/193,193/193,,True
+p_star,built: recon_lib.P_COLS,recon_lib.py:56,,,199/199,199/199,,,,193/193,193/193,,True
+p_star_training_prior,built: recon_lib.PT_COLS,(built),,,199/199,199/199,,,,193/193,193/193,,True
+pan_starrs1_dr2_meanobject__rMeanPSFMag,"made by the tool (arm S3), stored nowhere by design",recon_lib.py:59;recon_lib.py:60,,,,,,,,,,,True
+parent_object_id,string constant of a tool file,recon_field.py:18;recon_field.py:197;recon_field.py:188;recon_run.py:122;recon_run.py:122,200/200,200/200,,,,200/200,200/200,,,,True
+primary_class,string constant of a tool file,recon_lib.py:53;recon_lib.py:48;recon_field.py:18;recon_field.py:205;recon_field.py:139;recon_field.py:188;recon_field.py:134;recon_field.py:135;recon_field.py:199;recon_field.py:198;recon_field.py:144;recon_field.py:154;recon_field.py:154;recon_run.py:119;recon_run.py:62,200/200,200/200,,,,200/200,200/200,,,,True
+primary_confidence,string constant of a tool file,recon_lib.py:53;recon_lib.py:48,200/200,200/200,,,,200/200,200/200,,,,True
+r,string constant of a tool file,recon_run.py:113;recon_run.py:110;recon_run.py:110;recon_io.py:122,,,,,200/200,,,,,200/200,True
+ra,string constant of a tool file,recon_lib.py:383;recon_lib.py:339;recon_lib.py:380;recon_lib.py:383;recon_lib.py:383;recon_field.py:19;recon_run.py:35;recon_run.py:47;recon_run.py:51;recon_run.py:51;recon_io.py:122,200/200,200/200,,,200/200,200/200,200/200,,,200/200,True
+sdss_dr18_photoobj__r,"made by the tool (arm S3), stored nowhere by design",recon_lib.py:59,,,,,,,,,,,True
+std_mag__ls_r,string constant of a tool file,recon_lib.py:59;recon_lib.py:60,200/200,200/200,,,,200/200,200/200,,,,True
+std_mag__ps1_r,string constant of a tool file,recon_lib.py:59;recon_lib.py:60,200/200,200/200,,,,200/200,200/200,,,,True
+std_mag__sdss_r,string constant of a tool file,recon_lib.py:59,200/200,200/200,,,,200/200,200/200,,,,True

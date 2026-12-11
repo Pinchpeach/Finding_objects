@@ -12,5 +12,14 @@ run5_119_mutations_1_survived.csv  after the ES review (13:40Z): 20 mutations ad
                                    (git rev-parse --verify <id>^{commit} must give back the same text) refuses a short id, HEAD, a branch name and capitals as well, so the mutation changes
                                    only the error text ("must be a full 40-hex commit id"), not what is accepted or refused.  Not an equal-result mutation for the user of the tool, though: the
                                    message tells the operator what to do.  A test that checks the message was added (d2af1d1) instead of declaring the mutation equivalent.
-../mutation/mutation_results.csv   final run (from scratch, clean committed tree d2af1d1; its run_info has dirty false): 119 mutations, killed 119, survived 0, invalid 0; baseline 101 tests passed.
+run6_119_mutations_0_survived.csv   (was ../mutation/mutation_results.csv until the 145-mutation run) final run of the 119 list (from scratch, clean committed tree d2af1d1; its run_info has dirty false): 119 mutations, killed 119, survived 0, invalid 0; baseline 101 tests passed.
 No mutated file was ever written into the repository: every mutation lives in a temporary copy; md5 of the tool files and the test file was the same before and after each run.
+
+(added after the values stage found a defect and the ES conditions of 16:47Z)
+run8_145_mutations_1_survived.csv   the list after the values-stage defect (bngp_207m05 has no Gaia G column) and the ES conditions 1-2 (26 mutations added: 4 for the fix, 22 for the picked-columns table, the per-field tool-commit
+                                   records, --only and compare-cache) and 21 tests (101 -> 122), from scratch on the clean committed tree 1d63f5f: killed 144, survived 1, invalid 0.
+                                   Survivor: tool_commit_by_field_one_for_all (aggregate writes the same commit for every field).  The test had only one commit across all fields and could not tell.
+                                   A missing test, not an equal-result mutation: the aggregate test now builds a cache whose fields carry two different commits (a recorded one and an assumed one) and
+                                   checks the commit of every field (bc74933; only the test file changed, the five tool files are those of 1d63f5f).  (An earlier run7 was stopped by hand after two minutes to add the code of
+                                   the ES conditions; it produced no table.)
+../mutation/mutation_results.csv   final run (from scratch, clean committed tree bc74933; its run_info has dirty false): 145 mutations, killed 145, survived 0, invalid 0; baseline 122 tests passed.
