@@ -4,5 +4,13 @@ run1_85_mutations_19_survived.csv  first run, 85 mutations (before the D3 option
                                    all 19 were missing tests (none was an equivalent mutation); tests were added for each one.
 run3_99_mutations_1_survived.csv   second full run after the 19 tests and the D3 option (13 D3 mutations added; 99 mutations): killed 98, survived 1
                                    (d3_dump_is_rounded: the driver's dump callback was only tested through a lambda).  A test for the driver's own callback was added.
-../mutation/mutation_results.csv   final run (tool and test files fixed, from scratch): 99 mutations, killed 99, survived 0, invalid 0; baseline 83 tests passed.
+run4_99_mutations_0_survived.csv   the final run of the 99-mutation list (tool and test files fixed, from scratch): killed 99, survived 0, invalid 0; baseline 83 tests passed.
+                                   Its run_info (run4_99_mutations_run_info.json) was written with uncommitted files in the tree (dirty true); md5 of the tool files and the test file was the same before and after.
+run5_119_mutations_1_survived.csv  after the ES review (13:40Z): 20 mutations added (2 from ES's list, 3 more of the same two places, 15 for the code-identity proof of the "now" version)
+                                   and 18 tests added (83 -> 101).  Run from a clean committed tree (fade9c1): killed 118, survived 1, invalid 0.
+                                   Survivor: identity_accepts_a_short_id_or_a_name (the 40-hex regex in verify_code_identity removed).  Judged by hand: the next check
+                                   (git rev-parse --verify <id>^{commit} must give back the same text) refuses a short id, HEAD, a branch name and capitals as well, so the mutation changes
+                                   only the error text ("must be a full 40-hex commit id"), not what is accepted or refused.  Not an equal-result mutation for the user of the tool, though: the
+                                   message tells the operator what to do.  A test that checks the message was added (d2af1d1) instead of declaring the mutation equivalent.
+../mutation/mutation_results.csv   final run (from scratch, clean committed tree d2af1d1; its run_info has dirty false): 119 mutations, killed 119, survived 0, invalid 0; baseline 101 tests passed.
 No mutated file was ever written into the repository: every mutation lives in a temporary copy; md5 of the tool files and the test file was the same before and after each run.

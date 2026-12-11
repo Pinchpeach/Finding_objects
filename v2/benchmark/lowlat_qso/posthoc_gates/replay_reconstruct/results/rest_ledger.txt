@@ -11,4 +11,18 @@
 # running total after the entries above: 8 / 100
 #
 # since then (tool and tests, synthetic tables only): no REST call; the tool makes none (a test checks that it imports no network module)
-# running total now: 8 / 100
+# running total after tool and tests: 8 / 100
+#
+# 2026-12-11, after the ES review of f0de1da (13:40Z message): ES allowed at most 4 REST calls to read the pip lines of more CI jobs (the sample for PREREG section 16.4).
+# Plan written before the calls: 4 calls, no separate rate_limit call (it would use one of the four; the x-ratelimit headers of the first answer are the check).
+# What was done (the time of each is the time the answer came):
+9   14:01:52Z  jobs list of run 41240072893 (set B, the 0623fb24 bundle; 10-31 20:41-23:01Z), per_page=100: answered 502 Bad Gateway (counted)
+10  14:02:16Z  the same list again: answered 502 again (counted)
+11  14:02:18Z  the same list with per_page=50 (another URL, a smaller answer): HTTP 200, total_count 201; the 50 jobs of the first page were all skipped jobs of 3-4 s (no pip line in them);
+           the real jobs of this run are on later pages.  X-RateLimit-Remaining after this call: 14997 of 15000.
+#          A 4th call could only have been another page of the list (the list gives no log); the log of a real job would then have been a 5th call, over the limit of 4.
+#          So the plan's "log of the job that started last" and the "sample in between" (run 41190226497) were not made.
+#          Result: no new job log was read.  The pip lines evidence of PREREG section 16.4 is the one job log of entry 4 (facts/ci_packages.txt) plus PyPI release times (below).
+# Not REST and not an astronomy service: 3 plain requests to pypi.org (https://pypi.org/pypi/{pandas,numpy,scipy}/json) for the release times: facts/pypi_release_times.txt.
+# Not REST: git fetch / git cat-file against validation-data (git transport): the fetch-mechanics test of ONE code blob (era stage 5 file a9fc2f92..., 36,754 bytes) through recon_io.BlobStore, twice.
+# running total now: 11 / 100
