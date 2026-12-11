@@ -507,6 +507,8 @@ def test_aggregate_single_and_cross_carry_no_id_and_count_replay_mismatches():
     # (comparing the replay with the own labels instead would count rows a and b, so this data tells the two columns apart)
     assert (c["n"], c["n_label_differs_from_own_actual"], c["n_label_equals_other_arm_actual"], c["n_replay_not_ok"]) == (3, 1, 1, 0)
     assert "benchmark_id" not in D.aggregate_single(single).columns and "benchmark_id" not in D.aggregate_cross(cross).columns
+    empty = D.aggregate_cross(pd.DataFrame())
+    assert empty.empty and list(empty.columns) == D.CROSS_COLUMNS == list(D.aggregate_cross(cross).columns)  # no category (i) pair: header only, the same columns as the filled table
 
 
 def test_write_csv_puts_the_notice_on_the_first_line_and_the_table_reads_back(tmp_path):

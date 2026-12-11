@@ -246,9 +246,12 @@ def cross_rows(P5, X: ArmData, Y: ArmData, ids: list[str], set_name: str) -> pd.
                          "replay_ok": X.ok[ix] & Y.ok[iy]})
 
 
+CROSS_COLUMNS = ["set", "direction", "n", "n_label_differs_from_own_actual", "n_label_equals_other_arm_actual", "n_replay_not_ok"]
+
+
 def aggregate_cross(rows: pd.DataFrame) -> pd.DataFrame:
-    if rows.empty:
-        return pd.DataFrame()
+    if rows.empty:  # no category (i) pair: the table has its header and no row (a file with no header cannot be read back)
+        return pd.DataFrame(columns=CROSS_COLUMNS)
     r = rows.assign(differs_from_x=rows["label"] != rows["label_x"], equals_y=rows["label"] == rows["label_y"])
     return r.groupby(["set", "direction"]).agg(n=("benchmark_id", "size"), n_label_differs_from_own_actual=("differs_from_x", "sum"), n_label_equals_other_arm_actual=("equals_y", "sum"),
                                                n_replay_not_ok=("replay_ok", lambda s: int((~s).sum()))).reset_index()
@@ -324,7 +327,7 @@ def run(a) -> dict:
             t = pd.DataFrame({"branch": arm.decided["branch"].iloc[idx].to_numpy(), "final_class": arm.df["primary_class"].iloc[idx].to_numpy(), "replay_ok": arm.ok[idx]})
             for (b_, c_, ok), n in t.groupby(["branch", "final_class", "replay_ok"]).size().items():
                 bc.append({"set": k, "arm": arm_name, "branch": b_ if ok else "replay_mismatch", "final_class": c_, "n": int(n)})
-    write_csv(pd.DataFrame(bc).groupby(["set", "arm", "branch", "final_class"], as_index=False)["n"].sum(), committed / "branch_counts.csv")
+    write_csv(pd.DataFrame(bc).groupby(["set", "arm", "branch", "final_class"], as_index=False)["n"].sum(), committed / "branch_counts.csv", NOTICE_POSTHOC)
     # pair comparisons
     all_rows, singles, crosses = [], [], []
     for fam, (xn, yn) in PAIRS.items():
