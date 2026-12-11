@@ -141,6 +141,10 @@
 
 도구를 커밋하기 전에 시험 삼아 네 팔을 한 번 돌렸다(라벨 SHA 4/4 같음, 재생 정확). 이 실행의 `run_info`는 dirty였으므로 값으로 쓰지 않았고, 커밋 뒤의 깨끗한 checkout에서 다시 돌렸다. 두 실행의 산출물이 바이트 단위로 같다.
 
+### 5.4 전역 git 설정이 커밋 서명을 요구하는 환경에서 시험 10개가 실패했다 (평가 세션이 찾음)
+
+`test_posthoc_gates.py`의 `make_repo`는 임시 저장소에서 `git commit`을 한다. 전역 설정이 `commit.gpgsign=true`이고 서명 프로그램이 네트워크를 필요로 하는 환경(평가 세션 컨테이너, `unshare -n` 아래)에서는 이 시험 10개가 실패했다(128). 작업 세션 컨테이너에는 같은 전역 설정이 있지만 서명 프로그램이 동작해서 드러나지 않았다. 서명이 실패하는 전역 설정(`GIT_CONFIG_GLOBAL`로 `gpg.program=/bin/false`)을 주면 같은 10개(2개 실패, 8개 오류)가 재현된다. 임시 저장소의 로컬 설정에 `commit.gpgsign=false`를 두는 쪽으로 고쳤다(저장소 로컬 값이 전역 값을 이기고, 환경 변수나 임시 설정 파일에 기대지 않는다). 고친 뒤 같은 전역 설정에서도, `unshare -n` 아래에서도 75개가 모두 통과한다. 도구와 결과표는 바뀌지 않았다. 같은 설정에서 다른 시험 파일도 실패한다(`test_e7b_code_identity.py` 오류 31, `test_e1_derive_probs.py`·`test_m2_collect_workflow.py`·`test_make_our_label.py` 각 1). 이 파일들은 이번 작업 범위 밖이라 고치지 않았고 사실만 적는다.
+
 ## 6. 하지 않은 것과 한계
 
 * **재생이 데이터로 검증된 분기와 아닌 분기.** train 5,848행(네 팔)은 `evidence`, `moving`, `abstain:conf`, `no_evidence`, `conflict`만 택했다. `host`, `member`, `nir`, `bgs`, `sparse`와 `+literature` 표시는 한 행도 택하지 않았다(`branch_counts_all_rows.csv`의 n=0 행). 이 다섯 분기의 재생은 합성 자료 시험으로만 검증했다(분기마다 조건·라벨·상태·신뢰도 확인).
