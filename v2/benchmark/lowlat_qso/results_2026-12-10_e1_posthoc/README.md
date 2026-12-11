@@ -41,6 +41,7 @@ E1의 점수 열 `post`는 `our_prob.csv`의 `p_qso`다(`e1_e3_lists.py` `SCORES
 * STAR 정답 3,333개 전부(train 1,989개 포함)가 `zwarning` = 0, `truth_quality`·`truth_selection` 값이 하나뿐이라 **이 세 열은 별 사이를 가르지 못한다.** 가르는 것은 `subclass`와 `zerr`뿐이다.
 * **`CalciumWD`**(칼슘이 지배하는 백색왜성, DZ형)는 train STAR 1,989개 가운데 **2개**다(백색왜성 계열 전체: WD 19, WDhotter 19, WDcooler 14, WDmagnetic 4, CalciumWD 2, CarbonWD 1; CV 17). SKY000187이 그중 하나다.
 * **`zerr` = −1.0**은 train 전체에서 7개 천체뿐이다(QSO 6, STAR 1, GALAXY 0). **STAR의 1개가 SKY000187**이다. 이 값이 무엇을 뜻하는지(오차를 구하지 않았다는 표지인지 등)는 이 파일만으로 확인하지 못했다.
+  * **사후 표시(평가 세션이 문서에서 확인해 전한 것, 작업 세션은 원문을 열지 않았고 요청 0건):** SDSS spZbest 데이터 모델(`data.sdss.org/datamodel/files/BOSS_SPECTRO_REDUX/RUN2D/PLATE4/RUN1D/spZbest.html`)의 `Z_ERR` 정의는 "Redshift error based upon fit to chi^2 minimum; negative for invalid fit"이고 "Z_ERR = -1 if the best-fit is at the lowest or highest redshift tested for a template"라고 한다. 이를 따르면 SKY000187의 별 템플릿 적합 최소는 시험한 적색편이 범위의 끝에 걸렸다(z = 0.00415 ≈ 1,245 km/s; `zwarning`은 0). 다만 그 페이지는 스스로 "SDSS2 spZbest 데이터 모델의 갱신 요약"이라 밝히므로 원 출처가 아니라 요약이다. 이 사실로 천체를 빼거나 수치를 바꾸지 않았다.
 * SKY002168 `A4V`는 train STAR 18개, SKY003029 `F3/F5V`는 151개에 있는 흔한 하위 분류다. 둘 다 PSF r ≈ 20.6–20.8, 점원 형태, `zwarning` = 0, z ≈ 0이다.
 
 ## 읽기 (서술이고 판정이 아니다)
