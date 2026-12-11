@@ -1,0 +1,60 @@
+{
+ "offline": true,
+ "requests": 0,
+ "coverage": "partial: 24/43 CatGlobe blocks, 6000/10643 positions (56 %), the first positions in benchmark_id text order: sdss_train 1205/5848, desi_external 4795/4795",
+ "finished_blocks": 24,
+ "batch_positions": 250,
+ "positions_covered": 6000,
+ "positions_total": 10643,
+ "per_sample": {
+  "sdss_train": {
+   "covered": 1205,
+   "total": 5848,
+   "with_gaia_source_id": 1115
+  },
+  "desi_external": {
+   "covered": 4795,
+   "total": 4795,
+   "with_gaia_source_id": 1746
+  }
+ },
+ "positions_sha256": "62eab8603a5f6edc73d15872e9d7ae60fedcd0264febff520776b4e92ea6049f",
+ "sorted_by": "benchmark_id (text)",
+ "lists": {
+  "catglobe": {
+   "blocks": 24,
+   "rows_in_blocks": 570,
+   "rows": 569,
+   "cache_key": "6852be811560349d",
+   "catnorth_cut_reading": {
+    "rows": 569,
+    "pass": 564,
+    "fail": 5,
+    "p_missing": 0,
+    "f_missing": 0,
+    "pass_p_only": 564,
+    "pass_f_only": 569,
+    "p_le_min": 5,
+    "p_eq_min": 0,
+    "f_lt_min": 0,
+    "f_eq_min": 0,
+    "f_eq_99": 11,
+    "p_col": "pQSO",
+    "p_op": ">",
+    "p_min": 0.95,
+    "f_col": "logfpm0",
+    "f_op": ">=",
+    "f_min": -4
+   }
+  },
+  "catnorth": {
+   "blocks": 24,
+   "rows_in_blocks": 570,
+   "rows": 569,
+   "cache_key": "3eae99865ca5f7bd"
+  }
+ },
+ "source_run_started_utc": "2026-12-08T13:27:33Z",
+ "source_status": "incomplete",
+ "membership_tool": "list_membership.py (locked; not edited)"
+}

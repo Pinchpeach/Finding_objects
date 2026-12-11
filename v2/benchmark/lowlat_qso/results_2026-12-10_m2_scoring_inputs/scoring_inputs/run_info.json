@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "commit": "21ec0648f104516a5e7c09f30752dbb87ee3d8b6",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T10:27:25Z",
+  "finished_utc": "2026-12-10T10:27:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_coverage_v1.json",
+      "kind": "file",
+      "sha256": "c4884204d3e3789d2fbb7e5cbbdb1b921dbee4f90a2fbb9527fcbf85cc373e14",
+      "size": 171
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/m2_tests_v1.json",
+      "kind": "file",
+      "sha256": "cb776e047d5cd313b935c2b2b7fbeb3b7ca954a2feea5aaa37c4396c7ccf08aa",
+      "size": 330
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+      "kind": "file",
+      "sha256": "ef782f148423bf3c15ddb6831b3ab06e656d60bfc8cf9ec3b1aa1445f74d30ba",
+      "size": 30113
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_zenodo_48521721940.json",
+      "kind": "file",
+      "sha256": "20c8dc66cb535e51322f53a893afa761fa7e4ad871e481c12004121314127860",
+      "size": 4913
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/m2_scoring_inputs.py",
+    "--collect-info",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_main_48070237844.json",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/inputs/collect_info_zenodo_48521721940.json",
+    "--coverage",
+    "v2/benchmark/lowlat_qso/m2_coverage_v1.json",
+    "--tests",
+    "v2/benchmark/lowlat_qso/m2_tests_v1.json",
+    "--out",
+    "v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs"
+  ],
+  "python": "3.13.18",
+  "note": "M2 scoring inputs by rule from the collect_info files (ADDENDUM 2 B4): locked coverage and tests minus the lists without a membership table",
+  "input_runs": [],
+  "extra": {
+    "available_lists": [
+      "catnorth",
+      "catsouth",
+      "quaia",
+      "quaia_g20",
+      "shu_c75"
+    ],
+    "coverage_removed": [
+      "catglobe"
+    ],
+    "tests_kept": [
+      "T1",
+      "T2",
+      "T3"
+    ],
+    "tests_removed": []
+  }
+}

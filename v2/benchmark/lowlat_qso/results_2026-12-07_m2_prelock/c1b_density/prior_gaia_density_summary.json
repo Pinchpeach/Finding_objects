@@ -1,0 +1,51 @@
+{
+  "allowed_split": "train",
+  "train_rows": 5848,
+  "catalog_cut": {
+    "allwise_trd.csv.gz": {
+      "rows_in": 8019,
+      "rows_kept": 4690
+    },
+    "desi_legacy_trd.csv.gz": {
+      "rows_in": 9392,
+      "rows_kept": 5497
+    },
+    "gaia_dr3_trd.csv.gz": {
+      "rows_in": 6388,
+      "rows_kept": 3785
+    },
+    "galex_trd.csv.gz": {
+      "rows_in": 2697,
+      "rows_kept": 1562
+    },
+    "panstarrs1_trd.csv.gz": {
+      "rows_in": 9908,
+      "rows_kept": 5802
+    },
+    "twomass_trd.csv.gz": {
+      "rows_in": 2971,
+      "rows_kept": 1764
+    }
+  },
+  "prereg_commit": null,
+  "density": {
+    "stage4_has_ra": false,
+    "stage4_has_dec": false,
+    "stage4_has_gaia_dr3__phot_g_mean_mag": true,
+    "rows": 5848,
+    "rho_measured": 0,
+    "rho_not_measured": 5848,
+    "rho_ref_deg2": 5000.0,
+    "rho_min_median_p99_max_deg2": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "c1b_equal_1": 0,
+    "c1b_below_1": 0,
+    "c1b_nan": 5848,
+    "position_latitude_factor_below_1_rows": 309,
+    "position_magellanic_factor_below_1_rows": 0
+  }
+}
