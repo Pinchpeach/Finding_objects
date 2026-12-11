@@ -30,6 +30,7 @@ V2 = Path(__file__).resolve().parents[2]
 REPO = V2.parent
 GATES = V2 / "benchmark" / "lowlat_qso" / "posthoc_gates"
 sys.path.insert(0, str(GATES))
+sys.path.insert(0, str(GATES / "sky_facts"))
 sys.path.insert(0, str(V2 / "benchmark" / "lowlat_qso"))
 sys.path.insert(0, str(V2 / "benchmark" / "lowlat_qso" / "c10_forced_wise"))
 sys.path.insert(0, str(V2 / "benchmark"))
@@ -37,6 +38,7 @@ import posthoc_capture_shim as SHIM  # noqa: E402
 import posthoc_decompose as D  # noqa: E402
 import posthoc_regen as R  # noqa: E402
 import posthoc_replay as RP  # noqa: E402
+import field_stratum_wise as SW  # noqa: E402
 
 DOC = GATES / "PREREG_POSTHOC_GATES_2026-12-11.md"
 STAGE5 = V2 / "Preprocess" / "05_likelihood_vectors.py"
@@ -1068,3 +1070,83 @@ def test_committed_results_all_rows_branch_table_adds_up_and_names_the_branches_
     # the arm records agree with the sets: C10 D takes the same branch counts as C13 D (the same stored label)
     d10, d13 = t[t["arm"] == "C10_D"].drop(columns="arm").reset_index(drop=True), t[t["arm"] == "C13_D"].drop(columns="arm").reset_index(drop=True)
     assert d10.equals(d13)
+
+
+# ---- sky_facts/field_stratum_wise.py: the Gaia-less, |b| >= 20, LS PSF stratum split by "has an AllWISE row"
+
+NGP_RA, NGP_DEC = 192.85948, 27.12825
+LSN = "DESI Legacy Surveys DR10"
+
+
+def _stratum_table():
+    """Hand-made rows. b = 90 - (angular distance from the north galactic pole); on the pole's meridian that is dec shifted by the distance."""
+    def row(cats, dec, ra=NGP_RA, typ="PSF", f1=10.0, f2=10.0, i1=1.0, i2=1.0, w1=np.nan, w2=np.nan):
+        return {"catalogs": cats, "ra": ra, "dec": dec, "desi_legacy_surveys_dr10__type": typ, "desi_legacy_surveys_dr10__maskbits": 0,
+                "desi_legacy_surveys_dr10__flux_w1": f1, "desi_legacy_surveys_dr10__flux_w2": f2,
+                "desi_legacy_surveys_dr10__flux_ivar_w1": i1, "desi_legacy_surveys_dr10__flux_ivar_w2": i2, "allwise__W1mag": w1, "allwise__W2mag": w2}
+    rows = [
+        row(LSN, 80.0),                                           # 0 stratum, absent, S/N 10: filled, both bands usable
+        row(LSN + "|AllWISE", 80.0, w1=18.0),                     # 1 stratum, present (token and a magnitude)
+        row(LSN, 80.0, f1=1.0, f2=1.0),                           # 2 stratum, absent, S/N 1 < 5: below the listing threshold
+        row(LSN, 80.0, f1=np.nan, f2=np.nan),                     # 3 stratum, absent, no forced photometry
+        row(LSN + "|Gaia DR3", 80.0),                             # 4 has Gaia: not in the stratum
+        row(LSN, -28.9, ra=266.4),                                # 5 |b| ~ 0: not in the stratum
+        row(LSN, 80.0, typ="REX"),                                # 6 not PSF
+        row("Pan-STARRS1 DR2 MeanObject", 80.0),                  # 7 PSF and Gaia-less but no LS token: only in the "without LS token" count
+        row(LSN, 80.0, w2=17.0),                                  # 8 stratum, present by a magnitude although the tag has no AllWISE
+        row(LSN, 80.0, f2=np.nan),                                # 9 stratum, absent, one usable band, S/N 10 in it: filled
+        row(LSN + "|AllWISE", 80.0),                              # 10 stratum, present by the tag alone
+        row(LSN, NGP_DEC - 70.1),                                 # 11 |b| = 19.9: not in the stratum
+        row(LSN, NGP_DEC - 69.9),                                 # 12 |b| = 20.1: in the stratum, absent, filled
+        row(LSN, -NGP_DEC, ra=NGP_RA - 180.0),                    # 13 b = -90: |b| counts; stratum, absent, filled
+        row(LSN, 80.0, i1=0.0, i2=0.0),                           # 14 stratum, absent, a flux but ivar 0: no usable band
+    ]
+    return pd.DataFrame(rows)
+
+
+def test_stratum_wise_counts_on_a_hand_made_table():
+    r = SW.stratum_counts(_stratum_table(), "toy")
+    assert r["n_rows"] == 15 and r["n_stratum"] == 10 and r["n_stratum_without_ls_token"] == 11
+    assert r["n_present"] == 3 and r["n_absent"] == 7 and r["n_present"] + r["n_absent"] == r["n_stratum"]
+    assert (r["absent_reason__filled"], r["absent_reason__snr_below_listing_threshold"], r["absent_reason__no_ls_forced_photometry"]) == (4, 1, 2)
+    assert r["absent_reason__other"] == 0 and r["absent_reason__no_ls_columns_in_table"] == 0
+    assert (r["absent_ls_ok_both"], r["absent_ls_ok_one"], r["absent_ls_ok_none"]) == (4, 1, 2)
+    assert list(r) == SW.FIELDS
+
+
+def test_stratum_wise_reason_without_the_forced_photometry_columns_is_named_apart():
+    d = _stratum_table().drop(columns=[c for c in _stratum_table().columns if "flux" in c])
+    r = SW.stratum_counts(d, "toy_no_flux")
+    assert r["n_stratum"] == 10 and r["n_absent"] == 7 and r["absent_reason__no_ls_columns_in_table"] == 7
+    assert r["absent_reason__filled"] == 0 and r["absent_ls_ok_none"] == 7 and r["absent_reason__other"] == 0
+
+
+def test_stratum_wise_a_table_without_the_ls_type_column_has_an_empty_stratum():
+    d = _stratum_table().drop(columns=["desi_legacy_surveys_dr10__type"])
+    r = SW.stratum_counts(d, "toy_no_type")
+    assert r["n_stratum"] == 0 and r["n_present"] == 0 and r["n_absent"] == 0 and r["n_stratum_without_ls_token"] == 0
+
+
+def test_stratum_wise_reads_no_classification_column_and_the_bytes_reader_ignores_extra_columns():
+    assert all(not c.startswith(("classified", "label", "prob", "p_", "fused")) for c in SW.COLUMNS)
+    d = _stratum_table()
+    d["classified_label"] = "QSO"
+    d["classified_confidence"] = 0.9
+    raw = gzip.compress(d.to_csv(index=False).encode())
+    a, b = SW.stratum_counts_from_bytes(raw, "toy"), SW.stratum_counts(_stratum_table(), "toy")
+    assert a == b
+
+
+def test_stratum_wise_total_of_the_committed_table_is_the_stratum_of_the_facts_table():
+    facts = pd.read_csv(GATES / "sky_facts" / "per_field_facts.csv")
+    path = GATES / "sky_facts" / "per_field_stratum_wise.csv"
+    if not path.exists():
+        pytest.skip("the stratum table is not committed yet")
+    t = pd.read_csv(path)
+    assert list(t.columns) == SW.FIELDS and sorted(t["field"]) == sorted(facts["field"])
+    m = facts.set_index("field")["n_gaialess_tok_highb_ls_PSF"]
+    assert (t.set_index("field")["n_stratum"] == m.reindex(t["field"]).to_numpy()).all()
+    assert (t["n_present"] + t["n_absent"] == t["n_stratum"]).all()
+    reasons = t[[c for c in t.columns if c.startswith("absent_reason__")]].sum(axis=1)
+    assert (reasons == t["n_absent"]).all()
+    assert (t[["absent_ls_ok_both", "absent_ls_ok_one", "absent_ls_ok_none"]].sum(axis=1) == t["n_absent"]).all()
