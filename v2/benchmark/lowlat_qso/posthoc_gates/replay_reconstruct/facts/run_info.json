@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "commit": "f6656585b00dd6ded6f6e8dcf6f0997fcc3225e3",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T10:05:51Z",
+  "finished_utc": "2026-12-11T10:05:54Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/vd.git",
+      "kind": "directory",
+      "sha256": "3515d2d24f8c936589c469a3d46464cc24948f594149a83c2e9253df85f3db45",
+      "n_files": 29,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/tree_recursive.json",
+      "kind": "file",
+      "sha256": "e3bdd0e694a62131fe9cc3af7247bf626c372be2fc97426f616d9ebfebd12400",
+      "size": 2516832
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/runs_list.json",
+      "kind": "file",
+      "sha256": "ca1cf0016bce168193c50d55658d9ffa21e5f556269b043fe2d90c3f3ecd5447",
+      "size": 65041
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/runs_list_b.json",
+      "kind": "file",
+      "sha256": "5f95a0e1779d8f0fe86f11358ef8436dab85ab2d55eb06a9a6e3e45418595bf3",
+      "size": 52174
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/era_tree/v2/Preprocess",
+      "kind": "directory",
+      "sha256": "6bc1c1775dea2916723aea56b27f9f9d5466017c72e84b7562dbc1abb4dc64ed",
+      "n_files": 41,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "v2/Preprocess",
+      "kind": "directory",
+      "sha256": "b5ea6923768443304ec9190da91221e5fdc8ca51b750c973df6bdf3cf90e8dc7",
+      "n_files": 468,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts",
+      "kind": "directory",
+      "sha256": "3c3cb62868d9b0007fdc69dc07c050f5ac6a3bbea788a96bea68577f8da40756",
+      "n_files": 17,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts_probe.py",
+    "--git-dir",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/vd.git",
+    "--tree-json",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/tree_recursive.json",
+    "--runs-a",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/runs_list.json",
+    "--runs-b",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/runs_list_b.json",
+    "--era-dir",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/era_tree/v2/Preprocess",
+    "--now-dir",
+    "v2/Preprocess",
+    "--replay-facts",
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/facts_rerun"
+  ],
+  "python": "3.13.18",
+  "note": "facts_probe: structural facts for the offline reconstruction test (history, trees, workflow runs, static column names); no stored value is opened",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/vd.git",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/era_tree/v2/Preprocess",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "v2/Preprocess",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}

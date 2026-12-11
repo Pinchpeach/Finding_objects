@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Structural facts for the offline reconstruction test (no stored value is opened).
+
+Reads only: the commit/tree history of ``validation-data`` (a bare repository fetched with
+``git fetch --filter=blob:none``), the recursive tree listing of the snapshot commit (blob ids and sizes),
+the workflow-run lists of the two independent-field workflows, and the static column names that the Stage 5
+code of a given tree reads.  Writes the CSV files of ``facts/``.
+
+    facts_probe.py --git-dir vd.git --tree-json tree_recursive.json --runs-a runs_a.json --runs-b runs_b.json \
+                   --era-dir era_tree/v2/Preprocess --now-dir v2/Preprocess --out facts/
+
+``--git-dir`` is used with ``git log`` / ``rev-parse`` / ``ls-tree`` only (tree objects, never a blob), so a
+blob:none clone needs no further download.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import collections
+import csv
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2]))  # v2/benchmark: run_info
+import run_info as RI  # noqa: E402
+
+SETS = ("independent_fields", "independent_fields_b")
+KINDS = ("objects_blind_evidence.csv.gz", "objects_evidence.csv.gz", "objects_blind.csv.gz", "objects.csv.gz", "qso_options_blind.csv.gz")
+STAGE5_FILES = (
+    "05_likelihood_vectors.py", "qso_options.py", "nir_star.py", "bgs_galaxy.py", "sparse_priors.py", "table_io.py",
+    "ls_gbm.py", "fusion_weights.json", "fusion_weights_gbm.npz", "ls_gbm_model.npz",
+)
+NOW_FILES = STAGE5_FILES + (
+    "faint_class_prior.py", "agn_host.py", "lowlat_qso.py", "class_prior.py", "ls_bands.py", "gaia_assumptions.py", "coarse_gbm.py",
+)
+COLUMN_LITERAL = re.compile(r"[A-Za-z0-9_]+__[A-Za-z0-9_]+")
+NAMED = {"ra", "dec", "catalogs", "evidence_json", "host_elliptical_radius", "object_id"}
+NAMED_RE = re.compile(r"(ls_|std_|wise_|prior_|gal_|n_)[a-z0-9_]+")
+
+
+def git(git_dir, *a):
+    return subprocess.run(["git", "--git-dir", str(git_dir), *a], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def last_data_commits(git_dir):
+    """(set, field, kind) -> (commit, date, first parent) of the last commit that added or modified the file."""
+    log = git(git_dir, "log", "--no-renames", "--name-status", "--format=C %H %cI %P", "validation-data", "--",
+              "v2/benchmark/independent_fields", "v2/benchmark/independent_fields_b")
+    last, cur = {}, None
+    for line in log.splitlines():
+        if line.startswith("C "):
+            parts = line.split(" ")
+            cur = (parts[1], parts[2], parts[3] if len(parts) > 3 else "")
+        elif line.strip() and cur:
+            st, path = line.split("\t", 1)
+            m = re.match(r"v2/benchmark/(independent_fields|independent_fields_b)/([^/]+)/([^/]+)$", path)
+            if m and m.group(3) in KINDS and st in ("A", "M"):
+                last.setdefault((m.group(1), m.group(2), m.group(3)), cur)
+    return last
+
+
+def write(path, header, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def static_columns(src_dir, files):
+    """Column-like string constants (docstrings excluded) of the Stage 5 modules: {name: sorted files}.  A LOWER bound of what the code reads."""
+    out = collections.defaultdict(set)
+    for name in files:
+        p = Path(src_dir) / name
+        if not p.exists() or p.suffix != ".py":
+            continue
+        tree = ast.parse(p.read_text())
+        docs = set()
+        for n in ast.walk(tree):
+            body = getattr(n, "body", None)
+            if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and body and isinstance(body[0], ast.Expr):
+                v = getattr(body[0], "value", None)
+                if isinstance(v, ast.Constant) and isinstance(v.value, str):
+                    docs.add(id(v))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs:
+                s = n.value
+                if COLUMN_LITERAL.fullmatch(s) or s in NAMED or NAMED_RE.fullmatch(s):
+                    out[s].add(name)
+            elif isinstance(n, ast.JoinedStr):
+                s = "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in n.values)
+                if "__" in s:
+                    out["f:" + s].add(name)
+    return out
+
+
+def stored_counts(replay_facts_dir):
+    """{(set, column): n fields of objects_blind that have the column} from the committed column inventory of replay_facts/."""
+    counts = {}
+    for s in SETS:
+        p = Path(replay_facts_dir) / s / "columns_by_kind.csv"
+        for r in csv.DictReader(open(p)):
+            if r["kind"] == "objects_blind":
+                counts[(s, r["column"])] = int(r["n_fields_with_column"])
+    return counts
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--git-dir", required=True)
+    ap.add_argument("--tree-json", required=True)
+    ap.add_argument("--runs-a", required=True)
+    ap.add_argument("--runs-b", required=True)
+    ap.add_argument("--era-dir", required=True)
+    ap.add_argument("--now-dir", required=True)
+    ap.add_argument("--replay-facts", required=True, help="posthoc_gates/replay_facts (column inventory of the stored files)")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    t0 = RI.start()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    last = last_data_commits(a.git_dir)
+    fields = sorted({(s, f) for s, f, _ in last})
+    rows, trees = [], {}
+    for s, f in fields:
+        kinds = {k: last[(s, f, k)] for k in KINDS if (s, f, k) in last}
+        commits = {c[0] for c in kinds.values()}
+        h, d, par = kinds.get("objects_blind.csv.gz") or next(iter(kinds.values()))
+        if par not in trees:
+            trees[par] = git(a.git_dir, "rev-parse", f"{par}:v2/Preprocess")
+        rows.append((s, f, h, d, par, trees[par], len(commits)))
+    write(out / "code_versions.csv", ["set", "field", "data_commit", "commit_date_utc", "parent_commit", "preprocess_tree_at_parent", "n_distinct_data_commits_of_the_files"], rows)
+
+    era = sorted(set(trees.values()))
+    rows = []
+    for t in era:
+        for name in STAGE5_FILES:
+            try:
+                oid = git(a.git_dir, "rev-parse", f"{t}:{name}")
+            except subprocess.CalledProcessError:
+                oid = "MISSING"
+            rows.append((t, name, oid))
+        sub = git(a.git_dir, "ls-tree", t)
+        rows.append((t, "(all entries except tests/)", __import__("hashlib").sha1("\n".join(l for l in sub.splitlines() if not l.endswith("\ttests")).encode()).hexdigest()))
+    write(out / "era_stage5_files.csv", ["preprocess_tree", "file", "blob_or_digest"], rows)
+
+    rows = []
+    for wf, p in (("v2_independent_truth.yml", a.runs_a), ("v2_independent_truth_b.yml", a.runs_b)):
+        for r in sorted(json.load(open(p))["workflow_runs"], key=lambda r: r["created_at"]):
+            try:
+                t = git(a.git_dir, "rev-parse", f"{r['head_sha']}:v2/Preprocess")
+            except subprocess.CalledProcessError:
+                t = "n/a"
+            rows.append((wf, r["id"], r["created_at"], r["updated_at"], r["head_sha"], t, r["conclusion"]))
+    write(out / "ci_runs.csv", ["workflow", "run_id", "created_at", "updated_at", "head_sha", "preprocess_tree_at_head", "conclusion"], rows)
+
+    tree = json.load(open(a.tree_json))
+    rows = []
+    for e in tree["tree"]:
+        m = re.match(r"v2/benchmark/(independent_fields|independent_fields_b)/([^/]+)/([^/]+)$", e["path"])
+        if e["type"] == "blob" and m and m.group(3) in KINDS:
+            rows.append((m.group(1), m.group(2), m.group(3), e["sha"], e["size"]))
+    write(out / "input_blobs.csv", ["set", "field", "file", "blob_oid", "size_bytes"], sorted(rows))
+
+    counts = stored_counts(a.replay_facts)
+    for tag, d, files in (("era", a.era_dir, STAGE5_FILES), ("now", a.now_dir, NOW_FILES)):
+        cols = static_columns(d, files)
+        rows = []
+        for c in sorted(cols):
+            if c.startswith("f:"):
+                rows.append((c, "", "", ";".join(sorted(cols[c]))))
+            else:
+                rows.append((c, counts.get(("independent_fields", c), 0), counts.get(("independent_fields_b", c), 0), ";".join(sorted(cols[c]))))
+        write(out / f"static_columns_{tag}.csv", ["column_or_f_string", "objects_blind_fields_A_of_200", "objects_blind_fields_B_of_200", "read_in_files"], rows)
+
+    RI.write_args(a, ("git_dir", "tree_json", "runs_a", "runs_b", "era_dir", "now_dir", "replay_facts"), t0=t0,
+                  note="facts_probe: structural facts for the offline reconstruction test (history, trees, workflow runs, static column names); no stored value is opened")
+
+
+if __name__ == "__main__":
+    main()
