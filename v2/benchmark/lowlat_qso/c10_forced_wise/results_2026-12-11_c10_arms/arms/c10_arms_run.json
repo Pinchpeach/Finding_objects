@@ -1,0 +1,132 @@
+{
+ "status": "complete",
+ "prereg_commit": "d9c3da00a04bde9ebf5b162729cce35668b90c29",
+ "order": [
+  "D",
+  "F1",
+  "F0",
+  "D2"
+ ],
+ "arms": {
+  "D": {
+   "folder": "arm_D",
+   "wise_fill_arm": "D",
+   "v2_vars_dropped": [],
+   "wall_s": 60.299,
+   "label_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+   "label_rows": 5848,
+   "log_fill": {
+    "fusion": null,
+    "gbm": null
+   }
+  },
+  "F1": {
+   "folder": "arm_F1",
+   "wise_fill_arm": "F1",
+   "v2_vars_dropped": [],
+   "wall_s": 59.25,
+   "label_sha256": "6f65747caea72cd51c1d27aef448caeb8612b91b147270d2b34797e2a8f50934",
+   "label_rows": 5848,
+   "log_fill": {
+    "fusion": {
+     "arm": "F1",
+     "rows": 5848,
+     "no_allwise_row": 1158,
+     "filled": 794,
+     "reasons": {
+      "filled": 794,
+      "snr_below_listing_threshold": 259,
+      "no_ls_forced_photometry": 105
+     },
+     "artifact_masked": 48,
+     "band_withheld": {
+      "W1": 2,
+      "W2": 141
+     }
+    },
+    "gbm": {
+     "arm": "F1",
+     "rows": 5848,
+     "no_allwise_row": 1158,
+     "filled": 794,
+     "reasons": {
+      "filled": 794,
+      "snr_below_listing_threshold": 259,
+      "no_ls_forced_photometry": 105
+     },
+     "artifact_masked": 48,
+     "band_withheld": {
+      "W1": 2,
+      "W2": 141
+     }
+    }
+   }
+  },
+  "F0": {
+   "folder": "arm_F0",
+   "wise_fill_arm": "F0",
+   "v2_vars_dropped": [],
+   "wall_s": 58.4,
+   "label_sha256": "26c3023a34acb6afb8e3b3b74f9cf7f95c0ac1d815da2b1a5e3c0636d3ae6f7a",
+   "label_rows": 5848,
+   "log_fill": {
+    "fusion": {
+     "arm": "F0",
+     "rows": 5848,
+     "no_allwise_row": 1158,
+     "filled": 862,
+     "reasons": {
+      "filled": 862,
+      "a_band_has_no_positive_flux_or_ivar": 191,
+      "no_ls_forced_photometry": 105
+     },
+     "artifact_masked": 46,
+     "band_withheld": {
+      "W1": 0,
+      "W2": 0
+     }
+    },
+    "gbm": {
+     "arm": "F0",
+     "rows": 5848,
+     "no_allwise_row": 1158,
+     "filled": 862,
+     "reasons": {
+      "filled": 862,
+      "a_band_has_no_positive_flux_or_ivar": 191,
+      "no_ls_forced_photometry": 105
+     },
+     "artifact_masked": 46,
+     "band_withheld": {
+      "W1": 0,
+      "W2": 0
+     }
+    }
+   }
+  },
+  "D2": {
+   "folder": "arm_D2",
+   "wise_fill_arm": "D",
+   "v2_vars_dropped": [],
+   "wall_s": 61.435,
+   "label_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+   "label_rows": 5848,
+   "log_fill": {
+    "fusion": null,
+    "gbm": null
+   }
+  }
+ },
+ "h2": {
+  "sha256_equal": true,
+  "d_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "stored_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "expected_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "rows_equal": 5848,
+  "rows_total": 5848,
+  "passed": true
+ },
+ "d2_same_as_d": true,
+ "stored_label": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c10_arms/v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+ "make_our_label_sha256": "6de38918ef9c218173f8d917f92bd4ce71abf3451712f23b6564248c30645424"
+}

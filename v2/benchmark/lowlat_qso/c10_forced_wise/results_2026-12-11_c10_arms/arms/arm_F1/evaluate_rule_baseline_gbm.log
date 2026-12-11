@@ -1,0 +1,51 @@
+[wise_fill] arm=F1 rows=5848 no_allwise_row=1158 filled=794 reasons={'filled': 794, 'snr_below_listing_threshold': 259, 'no_ls_forced_photometry': 105} artifact_masked=48 band_withheld={'W1': 2, 'W2': 141}
+[OK] required_features=79 objects=5848 -> /tmp/tmpg8ay2t14/features.csv
+[OK] rules=35 objects=5848 -> /tmp/tmpg8ay2t14/evidence.csv
+[OK] 5848 sources -> /tmp/tmpg8ay2t14/likelihood.csv; field prior estimate {'STAR': 0.345, 'GALAXY': 0.336, 'QSO': 0.319} (not applied)
+primary_class  STAR  GALAXY   QSO  UNKNOWN
+truth_class                               
+STAR           1966      10     2       11
+GALAXY           12    1893    15       10
+QSO             112      87  1720       10
+{
+  "test_rows": 5848,
+  "classified_rows": 5817,
+  "abstention_rate": 0.005300957592339284,
+  "accuracy_all_unknown_wrong": 0.9540013679890561,
+  "accuracy_when_classified": 0.9590854392298436,
+  "macro_f1_when_classified": 0.9585912734872223,
+  "confusion": {
+    "STAR": {
+      "STAR": 1966,
+      "GALAXY": 10,
+      "QSO": 2,
+      "UNKNOWN": 11
+    },
+    "GALAXY": {
+      "STAR": 12,
+      "GALAXY": 1893,
+      "QSO": 15,
+      "UNKNOWN": 10
+    },
+    "QSO": {
+      "STAR": 112,
+      "GALAXY": 87,
+      "QSO": 1720,
+      "UNKNOWN": 10
+    }
+  },
+  "per_class_recall_all": {
+    "STAR": 0.9884364002011061,
+    "GALAXY": 0.9808290155440414,
+    "QSO": 0.8916537065837221
+  },
+  "per_class_precision": {
+    "STAR": 0.9406698564593301,
+    "GALAXY": 0.9512562814070352,
+    "QSO": 0.9902130109383995
+  }
+}
+
+--- stderr ---
+/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c10_arms/v2/benchmark/evaluate_rule_baseline.py:167: DtypeWarning: Columns (0: legacy_astrometry_query_status, 1: desi_legacy_surveys_dr10__legacy_astrometry_query_status, 2: Lib, 3: TYC2, 4: gaia_dr3__Lib, 5: gaia_dr3__TYC2, 6: Name, 7: Cat, 8: CV, 9: groupid, 10: groupidd, 11: groupTot, 12: OName, 13: galex_ais__Name, 14: galex_ais__Cat, 15: galex_ais__CV, 16: galex_ais__groupid, 17: galex_ais__groupidd, 18: galex_ais__groupTot, 19: galex_ais__OName, 20: Cflg, 21: 2mass_psc__Cflg, 22: secondary_class, 23: secondary_class_reason) have mixed types. Specify dtype option on import or set low_memory=False.
+  pred = pd.read_csv(p5)
