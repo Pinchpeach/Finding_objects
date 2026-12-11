@@ -15,7 +15,11 @@ Design (why this shape):
   boundaries (b - c = 25 at n = 497) are exact there.  The two sentences and the head verdict come from the six-row table of section 4.3 and nothing else.
 * The tool refuses to score (writes ``score_refused.json``, no table) when the wrapper's H2 did not pass, when the label file is not the one the wrapper hashed, when the population it
   rebuilds is not the one counted before any value (``counts_before_values/c10_counts.json``: n_P = 497 ...), or when the fill counts it computes with the pipeline's own function
-  differ from the ``[wise_fill]`` line of the arm's run log (lock 4.1: "다르면 값을 판정에 쓰지 않는다").
+  differ from the ``[wise_fill]`` line of the arm's run log (lock 4.1: "다르면 값을 판정에 쓰지 않는다"), or when D2 (the default arm run again at the end) differs from D in any of the five label / status
+  columns for any of the train objects (``PREREG_C10_LOCK_ADDENDUM_1_2026-12-11.md``: no verdict sentence, no F1 / F0 table, only the facts of the D - D2 difference go to ``score_refused.json``).
+* H1 (lock 4.5: "0이 아니면 판정하지 않고 원인을 찾는다"): when a fill arm changes a label of an object with stored AllWISE values or of a "no row, not filled" object, ``score`` writes no head verdict and no two sentences
+  (``withhold_verdict``): the text names the groups, columns and counts instead.  The descriptive tables are still written.  When D2 = D, the largest absolute differences of the four confidence / margin
+  columns are described in ``report.txt`` and ``main_question.json`` (never a condition: bit identity of probabilities is not required).  A depth column that is not bit-for-bit equal is marked unused in ``report.txt``.
 * The fill is computed with ``WF.apply`` of the SAME module object stage 3 loads (``03_extract_features.WF``), on the table stage 3 reads (``wide`` of the cut tables written to a CSV and read
   back with stage 3's ``TABLE_IO``): "same function, same input" of lock 4.1.
 
@@ -72,10 +76,17 @@ BIN_SCOPES = ("main_cell", "highb")
 BIN_AXES = ("z_fine", "r_coarse", "morph")
 MORPH_ORDER = ("PSF", "extended", "none")
 NEW_GROUPS = (("P", "QSO"), ("main_cell", "QSO"), ("main_cell", "STAR"), ("main_cell", "GALAXY"))  # new QSO labels (b) and new false labels, for the maskbits and fracflux columns
+H1_ZERO_GROUPS = ("stored_allwise_values", "no_row_not_filled")  # lock 4.5: label changes expected to be 0 in these two states of the object
+D2_DIFF_COLUMNS = (*LABELS, *STATUSES)  # ADDENDUM 1 of the lock: D2 "differs" from D when any of these five columns differs for any train object
+D2_NUMERIC_COLUMNS = ("fusion_confidence", "fusion_margin", "gbm_confidence", "gbm_margin")  # ADDENDUM 1: only the largest absolute difference is described (no bit identity required)
 
 
 class ScoreRefused(RuntimeError):
-    """A condition of the lock is not met: no table is written and the value is not used for a verdict."""
+    """A condition of the lock is not met: no table is written and the value is not used for a verdict.  ``facts``: the facts that go into ``score_refused.json`` next to the message."""
+
+    def __init__(self, message: str, facts: dict | None = None):
+        super().__init__(message)
+        self.facts = facts or {}
 
 
 # ---- the verdict (lock 4.3) ------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -212,6 +223,41 @@ def h1_table(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def h1_failures(h1: pd.DataFrame) -> list[dict]:
+    """The rows of the H1 table that lock 4.5 expects to be 0 and are not: a label change in an object with stored AllWISE values or in a "no row, not filled" object, for either fill arm."""
+    bad = h1[h1["group"].isin(H1_ZERO_GROUPS) & (h1["n_changed"] > 0)]
+    return [dict(arm=str(r.arm), group=str(r.group), column=str(r.column), n=int(r.n), n_changed=int(r.n_changed)) for r in bad.itertuples()]
+
+
+def withhold_verdict(main: dict, failures: list[dict]) -> dict:
+    """H1 failed (lock 4.5: "0이 아니면 판정하지 않고 원인을 찾는다"): the head verdict, the two words and the two sentences are not written; the text names the failing groups and columns.
+    The counts of the question (a, b, c, d, the interval, p) stay in the record as numbers (they are also in the paired table, which is written as description)."""
+    where = "; ".join(f"{f['arm']} {f['group']}/{f['column']}: {f['n_changed']}/{f['n']}" for f in failures)
+    out = dict(main)
+    out.update(completeness=None, safety=None, head=None, sentence_1=None, sentence_2=None, verdict_withheld=True, h1_failures=failures,
+               text=f"H1 실패: 판정하지 않음 — {where}. 원인을 찾는다(잠금 §4.5); 서술 표는 아래 파일에 있다.")
+    return out
+
+
+def d2_vs_d(frame: pd.DataFrame) -> dict:
+    """ADDENDUM 1 of the lock: D2 (the default arm run again at the end) against D over all train objects.  ``different`` = any of the five label / status columns differs for any object (a missing
+    value on both sides is not a difference).  The largest absolute difference of the four confidence / margin columns is only described; where the two files are byte-identical it is 0."""
+    any_diff = pd.Series(False, index=frame.index)
+    by_col = {}
+    for col in D2_DIFF_COLUMNS:
+        x, y = frame[f"D__{col}"].astype(object), frame[f"D2__{col}"].astype(object)
+        changed = ~((x == y) | (x.isna() & y.isna()))
+        by_col[col] = int(changed.sum())
+        any_diff |= changed
+    max_abs, mismatch = {}, {}
+    for col in D2_NUMERIC_COLUMNS:
+        x, y = (pd.to_numeric(frame[f"{arm}__{col}"], errors="coerce").to_numpy(float) for arm in ("D", "D2"))
+        both = np.isfinite(x) & np.isfinite(y)
+        max_abs[col] = float(np.abs(x[both] - y[both]).max()) if both.any() else 0.0
+        mismatch[col] = int((np.isfinite(x) != np.isfinite(y)).sum())  # finite on one side only: counted, not part of the maximum
+    return dict(n=int(len(frame)), different=bool(any_diff.any()), n_objects_different=int(any_diff.sum()), n_different_by_column=by_col, max_abs_diff=max_abs, n_finite_mismatch=mismatch)
+
+
 def fill_table(frame: pd.DataFrame, masks: dict) -> pd.DataFrame:
     """Per arm, scope and truth class: objects per ``wise_fill_reason`` ("" = has AllWISE values); the "no row" total and the filled count."""
     rows = []
@@ -304,7 +350,11 @@ def score(frame: pd.DataFrame, reports: dict) -> dict:
     """All tables of the lock from one table (see the module docstring for its columns).  ``reports``: the ``wise_fill.apply`` report per fill arm (counts only)."""
     masks, pop = masks_of(frame)
     depth, depth_check = depth_table(frame, masks)
-    return dict(population=pop, main=main_question(frame, masks), paired=paired_table(frame, masks), h1=h1_table(frame), fill=fill_table(frame, masks), maskbits=maskbits_table(frame, masks),
+    h1 = h1_table(frame)
+    failures = h1_failures(h1)
+    main = main_question(frame, masks)
+    main = withhold_verdict(main, failures) if failures else dict(main, verdict_withheld=False, h1_failures=[])
+    return dict(population=pop, main=main, paired=paired_table(frame, masks), h1=h1, fill=fill_table(frame, masks), maskbits=maskbits_table(frame, masks),
                 fracflux=fracflux_table(frame, masks), depth=depth, depth_check=depth_check)
 
 
@@ -355,12 +405,15 @@ def build_frame(truth_path: Path, manifest_path: Path, root: Path, arms_dir: Pat
         joined[f"{arm}__w1mag"] = filled["allwise__W1mag"] if "allwise__W1mag" in filled.columns else pd.Series(np.nan, index=df.index)
     frame = frame.merge(pd.DataFrame(joined), on="benchmark_id", how="left", validate="one_to_one")
     shas = {}
-    for arm in ARMS:
+    for arm in (*ARMS, "D2"):  # D2 = the default arm run again at the end (ADDENDUM 1: compared with D; never scored as an arm)
         lab, sha = O.load_label(arms_dir / f"arm_{arm}" / "our_label.csv", frame)
         if sha != summary["arms"][arm]["label_sha256"]:
             raise ScoreRefused(f"arm {arm}: the label file is not the one the wrapper hashed")
         shas[arm] = sha
-        cols = ["benchmark_id", *LABELS, *STATUSES]
+        cols = ["benchmark_id", *LABELS, *STATUSES, *(D2_NUMERIC_COLUMNS if arm in ("D", "D2") else ())]
+        missing = [c for c in cols if c not in lab.columns]
+        if missing:
+            raise ScoreRefused(f"arm {arm}: the label table has no column {missing}")
         frame = frame.merge(lab[cols].rename(columns={c: f"{arm}__{c}" for c in cols[1:]}), on="benchmark_id", how="left", validate="one_to_one")
     return frame, reports, shas
 
@@ -372,6 +425,8 @@ def check_summary(summary: dict) -> None:
     h2 = summary.get("h2", {})
     if not h2.get("passed"):
         raise ScoreRefused("H2 did not pass: the D arm does not reproduce the stored label L; no arm value is used")
+    if "D2" not in summary.get("arms", {}):
+        raise ScoreRefused("the arm run has no D2 (the default arm run again): the check of ADDENDUM 1 cannot be made")
     for arm in FILL_ARMS:
         a = summary["arms"][arm]
         if a["wise_fill_arm"] != arm:
@@ -383,6 +438,7 @@ def check_summary(summary: dict) -> None:
 
 def render_report(res: dict, summary: dict, checks: dict) -> str:
     m = res["main"]
+    d2 = checks["d2_vs_d"]
     lines = ["C10 (AllWISE W1·W2 채움, 팔 F1 대 D): 주 질문 — 숫자와 두 문장 (판정은 연구 방향·평가 세션)", "", m["text"], "",
              f"P = {res['population']['n_population']}개 ({res['population']['population']}); 짝 수: 둘 다 QSO a={m['a']}, F1만 b={m['b']}, D만 c={m['c']}, 둘 다 아님 d={m['d']}.",
              f"주 칸 오판 (F1 − D): STAR 새 {m['false_labels_main_cell']['STAR']['new']} / 없어짐 {m['false_labels_main_cell']['STAR']['gone']} (n={m['false_labels_main_cell']['STAR']['n']}, 순차이 "
@@ -391,7 +447,10 @@ def render_report(res: dict, summary: dict, checks: dict) -> str:
              f"H2: D 라벨 SHA-256 {'= L' if summary['h2']['sha256_equal'] else '≠ L'} ({summary['h2']['rows_equal']}/{summary['h2']['rows_total']}행 같음).",
              "H1: " + ", ".join(f"{r.arm} {r.group}/{r.column}: {r.n_changed}/{r.n}" for r in res["h1"].itertuples() if r.group != "filled"),
              f"채움 수: " + ", ".join(f"{arm} {reports['filled']}" for arm, reports in checks["reports"].items()),
-             f"깊이 열 일관성: W1 밴드 켜진 {res['depth_check']['n_w1_band_on']}개 비트 단위 일치={res['depth_check']['bit_equal']}, 꺼진 {res['depth_check']['n_w1_band_withheld']}개 (보고 {checks['reports']['F1']['band_withheld']['W1']}).", ""]
+             f"깊이 열 일관성: W1 밴드 켜진 {res['depth_check']['n_w1_band_on']}개 비트 단위 일치={res['depth_check']['bit_equal']}, 꺼진 {res['depth_check']['n_w1_band_withheld']}개 (보고 {checks['reports']['F1']['band_withheld']['W1']}).",
+             ("깊이 열 사용 안 함: 비트 단위 일치가 아니다(잠금 §4.4-8). depth_w1.csv는 판정에도 서술에도 쓰지 않는다." if not res["depth_check"]["bit_equal"] else "깊이 열 사용함(비트 단위 일치)."),
+             f"D2 대 D (ADDENDUM 1): 다섯 열(라벨·상태) {'모두 같음' if not d2['different'] else '다름'} (train {d2['n']}개); 파일 SHA-256 {'같음' if d2['sha256_equal'] else '다름'} (d2_same_as_d={summary.get('d2_same_as_d')}); "
+             "최대 절대 차이 " + ", ".join(f"{k} {v:.3g}" for k, v in d2["max_abs_diff"].items()) + "; 한쪽만 유한한 천체 " + ", ".join(f"{k} {v}" for k, v in d2["n_finite_mismatch"].items()) + ".", ""]
     return "\n".join(lines)
 
 
@@ -404,6 +463,12 @@ def run(truth_path: Path, manifest_path: Path, root: Path, arms_dir: Path, count
         check_summary(summary)
         with tempfile.TemporaryDirectory(prefix="c10_score_", dir=out) as td:
             frame, reports, shas = build_frame(truth_path, manifest_path, root, arms_dir, summary, Path(td))
+        d2 = d2_vs_d(frame)
+        d2["sha256_equal"] = bool(shas["D2"] == shas["D"])
+        if d2["different"]:  # ADDENDUM 1 of the lock: no verdict sentence, no F1 / F0 table, not even as description; only the facts of the difference
+            cols = ", ".join(f"{c} {n}" for c, n in d2["n_different_by_column"].items() if n)
+            raise ScoreRefused(f"D2 (the default arm run again) differs from D in {d2['n_objects_different']} of {d2['n']} train objects ({cols}); no verdict and no F1/F0 value is written (ADDENDUM 1 of the lock)",
+                               facts=dict(d2_vs_d=d2))
         masks, pop = masks_of(frame)
         check_counted_population(pop, json.loads(counts_json.read_text())["main_population"])
         for arm in FILL_ARMS:
@@ -412,10 +477,11 @@ def run(truth_path: Path, manifest_path: Path, root: Path, arms_dir: Path, count
                 if diff:
                     raise ScoreRefused(f"arm {arm}: the fill counts computed here differ from the {model} run log in {diff}; the value is not used for a verdict")
     except ScoreRefused as exc:
-        (out / "score_refused.json").write_text(json.dumps({"refused": str(exc)}, ensure_ascii=False, indent=1) + "\n")
-        RI.write(out, inputs=[truth_path, manifest_path, root, arms_dir, counts_json], t0=t0, status="failed", note=f"C10 scoring refused: {exc}", extra={"prereg_commit": summary.get("prereg_commit")})
+        (out / "score_refused.json").write_text(json.dumps({"refused": str(exc), **exc.facts}, ensure_ascii=False, indent=1) + "\n")
+        RI.write(out, inputs=[truth_path, manifest_path, root, arms_dir, counts_json], t0=t0, status="failed", note=f"C10 scoring refused: {exc}", extra={"prereg_commit": summary.get("prereg_commit"), **exc.facts})
         raise
     res = score(frame, reports)
+    res["d2_vs_d"] = res["main"]["d2_vs_d"] = d2  # D2 = D in the five label / status columns here (else refused above): the four confidence / margin differences are described, no verdict word
     if arms_dir.resolve() != (out / "arms").resolve():  # the arms' work area is outside v2/ (c10_run_arms.py); the finished label tables, logs and the run record belong with the scores
         shutil.copytree(arms_dir, out / "arms", dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     res["paired"].to_csv(out / "paired_counts.csv", index=False)
@@ -428,7 +494,8 @@ def run(truth_path: Path, manifest_path: Path, root: Path, arms_dir: Path, count
     pd.DataFrame(timing).to_csv(out / "timing.csv", index=False)
     (out / "main_question.json").write_text(json.dumps(res["main"], ensure_ascii=False, indent=1) + "\n")
     (out / "main_question.txt").write_text(res["main"]["text"] + "\n")
-    checks = dict(reports=reports, depth_check=res["depth_check"], label_sha256=shas, population=res["population"], prereg_commit=summary["prereg_commit"], h2=summary["h2"])
+    checks = dict(reports=reports, depth_check=res["depth_check"], depth_column_used=bool(res["depth_check"]["bit_equal"]), d2_vs_d=d2, label_sha256=shas, population=res["population"],
+                  prereg_commit=summary["prereg_commit"], h2=summary["h2"])
     (out / "score_info.json").write_text(json.dumps(checks, ensure_ascii=False, indent=1, default=str) + "\n")
     (out / "report.txt").write_text(render_report(res, summary, checks))
     RI.write(out, inputs=[truth_path, manifest_path, root, arms_dir, counts_json], t0=t0, note="C10 scoring of the three arms (PREREG_C10_LOCK_2026-12-10.md section 4); no request, no refit",

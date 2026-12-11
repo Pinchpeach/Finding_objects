@@ -480,7 +480,7 @@ def test_the_morphology_groups_of_the_depth_table_add_up_to_all_filled():
 def good_summary():
     def arm(a):
         return dict(wise_fill_arm=a, log_fill={"fusion": {"arm": a}, "gbm": {"arm": a}})
-    return dict(status="complete", h2=dict(passed=True), arms={"D": dict(wise_fill_arm="D"), "F1": arm("F1"), "F0": arm("F0")})
+    return dict(status="complete", h2=dict(passed=True), arms={"D": dict(wise_fill_arm="D"), "F1": arm("F1"), "F0": arm("F0"), "D2": dict(wise_fill_arm="D")})
 
 
 def test_the_summary_check_accepts_a_complete_run_and_names_each_refusal():
@@ -494,6 +494,7 @@ def test_the_summary_check_accepts_a_complete_run_and_names_each_refusal():
     for arm in ("F1", "F0"):
         for model in ("fusion", "gbm"):
             s = good_summary(); s["arms"][arm]["log_fill"][model] = None; cases.append((s, f"no \\[wise_fill\\] line in the {model}"))
+    s = good_summary(); del s["arms"]["D2"]; cases.append((s, "no D2"))
     for s, text in cases:
         with pytest.raises(S.ScoreRefused, match=text):
             S.check_summary(s)
@@ -652,7 +653,7 @@ def test_the_stored_files_give_the_plain_loop_main_question_and_every_output_fil
     assert (out / "arms" / "arm_F1" / "our_label.csv").exists() and (out / "arms" / "c10_arms_run.json").exists()  # the arms are copied next to the scores
     assert (out / "main_question.txt").read_text().startswith("머리 판정: ")
     info = json.loads((out / "score_info.json").read_text())
-    assert info["prereg_commit"] == "f" * 40 and set(info["label_sha256"]) == {"D", "F1", "F0"} and info["depth_check"]["bit_equal"] is True
+    assert info["prereg_commit"] == "f" * 40 and set(info["label_sha256"]) == {"D", "F1", "F0", "D2"} and info["depth_check"]["bit_equal"] is True
 
 
 def test_the_fill_counts_the_tool_computes_equal_the_plain_loop_reading_of_the_lock(tmp_path):
@@ -732,7 +733,8 @@ def _refused(tmp_path, tweak, text):
     with pytest.raises(S.ScoreRefused, match=text):
         _run(tmp_path, tweak=tweak)
     out = tmp_path / "scores"
-    assert json.loads((out / "score_refused.json").read_text())["refused"]
+    refused = json.loads((out / "score_refused.json").read_text())
+    assert refused["refused"] and set(refused) == {"refused"}  # only the D2 refusal carries facts next to the message
     assert not (out / "paired_counts.csv").exists() and not (out / "main_question.txt").exists()  # no table, no verdict
     assert json.loads((out / "run_info.json").read_text())["status"] == "failed"
 
@@ -795,7 +797,7 @@ def test_the_command_line_runs_and_prints_the_two_sentences(tmp_path, capsys):
 def test_the_run_record_names_the_arms_as_the_code_reads_them_and_the_lock(tmp_path):
     res, out, main = _run(tmp_path)
     r = json.loads((out / "run_info.json").read_text())
-    assert r["extra"]["wise_fill_arm"] == {"F1": "F1", "F0": "F0"} and r["extra"]["prereg_commit"] == "f" * 40 and set(r["extra"]["label_sha256"]) == {"D", "F1", "F0"}
+    assert r["extra"]["wise_fill_arm"] == {"F1": "F1", "F0": "F0"} and r["extra"]["prereg_commit"] == "f" * 40 and set(r["extra"]["label_sha256"]) == {"D", "F1", "F0", "D2"}
     assert r["extra"]["wise_fill_report"]["F1"]["filled"] == _oracle_report("F1")["filled"] and r["status"] == "ok"
     assert any(i for i in r["inputs"] if str(i.get("path", "")).endswith("arms")) or r["input_runs"] is not None
 
@@ -804,3 +806,222 @@ def test_a_list_path_is_refused_like_in_the_other_tools(tmp_path):
     sky, arms, counts, main = _synthetic(tmp_path)
     with pytest.raises(ValueError, match="M2 list material"):
         S.run(sky / "truth.csv", sky / "manifest.csv", sky / "catalog_features", arms, counts, tmp_path / "membership_out")
+
+
+# ---- H1 failure writes no verdict (lock 4.5) ---------------------------------------------------------------------------------------------------------------------------------------------
+def test_h1_failures_are_the_nonzero_rows_of_the_two_groups_that_must_be_zero(frame):
+    assert S.h1_failures(S.h1_table(frame)) == []  # label changes in filled objects are expected, not failures
+    bad = S.h1_failures(S.h1_table(make_frame(break_h1=True)))
+    assert {(f["arm"], f["group"], f["column"], f["n_changed"]) for f in bad} == {("F1", "stored_allwise_values", "fusion_class", 1), ("F1", "stored_allwise_values", "gbm_status", 1)}
+    assert all(f["n"] > 0 for f in bad)
+
+
+def test_a_label_change_in_a_no_row_not_filled_object_of_the_other_arm_fails_h1_too():
+    df = make_frame()
+    i = int(df.index[df["F0__reason"] == S.WF.REASON_NO_PHOTOMETRY][0])
+    df.loc[i, "F0__gbm_class"] = "QSO" if df.loc[i, "D__gbm_class"] != "QSO" else "STAR"
+    bad = S.h1_failures(S.h1_table(df))
+    assert [(f["arm"], f["group"], f["column"], f["n_changed"]) for f in bad] == [("F0", "no_row_not_filled", "gbm_class", 1)]
+
+
+def test_a_failed_h1_writes_no_head_no_words_and_no_sentences_but_keeps_the_numbers_and_the_tables(frame):
+    ok = S.score(frame, {})["main"]
+    assert ok["verdict_withheld"] is False and ok["h1_failures"] == [] and ok["head"] and ok["sentence_1"] and ok["sentence_2"] and ok["text"].startswith("머리 판정: ")
+    res = S.score(make_frame(break_h1=True), {})
+    m = res["main"]
+    assert m["verdict_withheld"] is True
+    assert m["head"] is None and m["completeness"] is None and m["safety"] is None and m["sentence_1"] is None and m["sentence_2"] is None
+    assert m["text"].startswith("H1 실패: 판정하지 않음") and "F1 stored_allwise_values/fusion_class: 1/" in m["text"] and "F1 stored_allwise_values/gbm_status: 1/" in m["text"]
+    assert "머리 판정" not in m["text"] and "① 완전도" not in m["text"] and "② 안전" not in m["text"]
+    assert [f["column"] for f in m["h1_failures"]] == ["fusion_class", "gbm_status"]
+    assert all(k in m for k in ("a", "b", "c", "d", "n", "p", "diff_pp", "star_new", "galaxy_new")) and m["n"] == ok["n"]  # the numbers stay in the record
+    assert len(res["paired"]) == len(S.score(frame, {})["paired"]) > 0 and len(res["h1"]) > 0  # the descriptive tables are still made
+
+
+def edit_label(tmp_path, summary, name, edit):
+    """Change one arm's label file in a synthetic run and keep its recorded SHA-256 and the wrapper's summary consistent (the change is then a result, not a corrupted file)."""
+    folder = tmp_path / "arms" / f"arm_{name}"
+    lab = pd.read_csv(folder / "our_label.csv", dtype={"benchmark_id": str})
+    edit(lab)
+    lab.to_csv(folder / "our_label.csv", index=False)
+    sha = hashlib.sha256((folder / "our_label.csv").read_bytes()).hexdigest()
+    (folder / "our_label.sha256").write_text(f"{sha}  our_label.csv\n")
+    summary["arms"][name]["label_sha256"] = sha
+
+
+def test_a_label_that_moves_without_a_fill_gives_h1_failure_text_and_descriptive_files_on_the_stored_files(tmp_path):
+    def tweak(s, c):  # object 0 has stored AllWISE values (not a no-row object) and is not filled: F1 must not move it
+        edit_label(tmp_path, s, "F1", lambda lab: lab.__setitem__("fusion_class", lab["fusion_class"].where(lab["benchmark_id"] != "SKY000000", "QSO")))
+
+    res, out, main = _run(tmp_path, tweak=tweak)
+    text = (out / "main_question.txt").read_text()
+    assert text.startswith("H1 실패: 판정하지 않음") and "F1 stored_allwise_values/fusion_class: 1/" in text and "머리 판정" not in text
+    m = json.loads((out / "main_question.json").read_text())
+    assert m["verdict_withheld"] is True and m["head"] is None and m["sentence_1"] is None and [f["arm"] for f in m["h1_failures"]] == ["F1"]
+    for name in ("paired_counts.csv", "h1_label_changes.csv", "fill_counts.csv", "maskbits_new.csv", "fracflux_r.csv", "depth_w1.csv", "report.txt"):
+        assert (out / name).exists(), name
+    assert "H1 실패: 판정하지 않음" in (out / "report.txt").read_text()
+
+
+def test_the_command_line_prints_the_h1_failure_instead_of_the_two_sentences(tmp_path, capsys):
+    def tweak(s, c):
+        edit_label(tmp_path, s, "F0", lambda lab: lab.__setitem__("gbm_class", lab["gbm_class"].where(lab["benchmark_id"] != "SKY000000", "QSO")))
+
+    sky, arms, counts, main = _synthetic(tmp_path, tweak=tweak)
+    assert S.main(["--truth", str(sky / "truth.csv"), "--manifest", str(sky / "manifest.csv"), "--catalog-root", str(sky / "catalog_features"), "--arms-dir", str(arms), "--counts-json", str(counts),
+                   "--out", str(tmp_path / "scores")]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("H1 실패: 판정하지 않음") and "F0 stored_allwise_values/gbm_class: 1/" in text and "① 완전도" not in text
+
+
+# ---- D2 against D (ADDENDUM 1 of the lock) -----------------------------------------------------------------------------------------------------------------------------------------------
+def d2_frame(n=12):
+    """D and D2 label columns only (no scope column: the comparison is over all train objects)."""
+    rng = np.random.default_rng(3)
+    df = pd.DataFrame(dict(benchmark_id=[f"SKY{i:06d}" for i in range(n)]))
+    for k, col in enumerate(S.D2_DIFF_COLUMNS):
+        vals = [("QSO", "STAR", "GALAXY", "UNKNOWN")[(i + k) % 4] for i in range(n)]
+        df[f"D__{col}"], df[f"D2__{col}"] = vals, list(vals)
+    for col in S.D2_NUMERIC_COLUMNS:
+        v = rng.uniform(0.2, 0.9, n)
+        df[f"D__{col}"], df[f"D2__{col}"] = v, v.copy()
+    return df
+
+
+def test_the_d2_columns_are_the_five_label_columns_and_the_four_numbers_of_the_addendum():
+    assert set(S.D2_DIFF_COLUMNS) == {"fusion_class", "fusion_status", "fusion_argmax_class", "gbm_class", "gbm_status"} and len(S.D2_DIFF_COLUMNS) == 5
+    assert set(S.D2_NUMERIC_COLUMNS) == {"fusion_confidence", "fusion_margin", "gbm_confidence", "gbm_margin"} and len(S.D2_NUMERIC_COLUMNS) == 4
+
+
+def test_identical_d2_and_d_labels_are_not_different_and_every_maximum_is_zero():
+    d2 = S.d2_vs_d(d2_frame())
+    assert d2["different"] is False and d2["n_objects_different"] == 0 and d2["n"] == 12
+    assert set(d2["n_different_by_column"]) == set(S.D2_DIFF_COLUMNS) and not any(d2["n_different_by_column"].values())
+    assert d2["max_abs_diff"] == {c: 0.0 for c in S.D2_NUMERIC_COLUMNS} and d2["n_finite_mismatch"] == {c: 0 for c in S.D2_NUMERIC_COLUMNS}
+
+
+@pytest.mark.parametrize("col", S.D2_DIFF_COLUMNS)
+def test_one_object_with_one_of_the_five_columns_different_makes_d2_different(col):
+    df = d2_frame()
+    df.loc[7, f"D2__{col}"] = "CHANGED"
+    d2 = S.d2_vs_d(df)
+    assert d2["different"] is True and d2["n_objects_different"] == 1
+    assert d2["n_different_by_column"] == {c: (1 if c == col else 0) for c in S.D2_DIFF_COLUMNS}
+
+
+def test_the_objects_are_counted_once_and_every_object_of_the_table_counts_not_only_the_main_cell():
+    df = d2_frame()
+    df["highb"], df["g_none"] = False, False  # outside every scope: still compared (the addendum says "train 5,848 전부", not the main cell)
+    df.loc[3, "D2__gbm_class"] = "X"
+    df.loc[3, "D2__fusion_class"] = "X"
+    df.loc[9, "D2__gbm_status"] = "X"
+    d2 = S.d2_vs_d(df)
+    assert d2["n_objects_different"] == 2 and d2["n_different_by_column"]["gbm_class"] == 1 and d2["n_different_by_column"]["fusion_class"] == 1 and d2["n_different_by_column"]["gbm_status"] == 1
+
+
+def test_a_missing_value_on_both_sides_is_the_same_and_on_one_side_is_different():
+    df = d2_frame()
+    df["D__fusion_argmax_class"] = df["D2__fusion_argmax_class"] = None
+    assert S.d2_vs_d(df)["different"] is False
+    df.loc[4, "D2__fusion_argmax_class"] = "QSO"
+    d2 = S.d2_vs_d(df)
+    assert d2["different"] is True and d2["n_different_by_column"]["fusion_argmax_class"] == 1
+
+
+def test_confidence_and_margin_differences_are_described_by_their_largest_absolute_value_and_never_make_d2_different():
+    df = d2_frame()
+    df.loc[2, "D2__fusion_confidence"] = df.loc[2, "D__fusion_confidence"] + 0.25
+    df.loc[5, "D2__fusion_confidence"] = df.loc[5, "D__fusion_confidence"] - 0.4  # larger, negative: the absolute value counts
+    df.loc[8, "D2__gbm_margin"] = df.loc[8, "D__gbm_margin"] + 1e-12
+    d2 = S.d2_vs_d(df)
+    assert d2["different"] is False and d2["n_objects_different"] == 0
+    assert d2["max_abs_diff"]["fusion_confidence"] == pytest.approx(0.4, abs=1e-12) and d2["max_abs_diff"]["gbm_margin"] == pytest.approx(1e-12, abs=1e-15)
+    assert d2["max_abs_diff"]["fusion_margin"] == 0.0 and d2["max_abs_diff"]["gbm_confidence"] == 0.0
+
+
+def test_a_number_finite_on_one_side_only_is_counted_apart_and_not_in_the_maximum():
+    df = d2_frame()
+    df.loc[1, "D__gbm_confidence"] = np.nan
+    d2 = S.d2_vs_d(df)
+    assert d2["n_finite_mismatch"]["gbm_confidence"] == 1 and d2["max_abs_diff"]["gbm_confidence"] == 0.0 and d2["different"] is False
+    df.loc[1, "D2__gbm_confidence"] = np.nan  # NaN on both sides: not a mismatch
+    assert S.d2_vs_d(df)["n_finite_mismatch"]["gbm_confidence"] == 0
+
+
+def test_the_refusal_carries_facts_next_to_its_message_and_other_refusals_carry_none():
+    assert S.ScoreRefused("x").facts == {} and S.ScoreRefused("x", facts={"a": 1}).facts == {"a": 1} and str(S.ScoreRefused("x", facts={"a": 1})) == "x"
+
+
+def _d2_refused(tmp_path, edit):
+    def tweak(s, c):
+        edit_label(tmp_path, s, "D2", edit)
+
+    with pytest.raises(S.ScoreRefused, match="D2 .* differs from D in"):
+        _run(tmp_path, tweak=tweak)
+    out = tmp_path / "scores"
+    return out, json.loads((out / "score_refused.json").read_text())
+
+
+@pytest.mark.parametrize("col", S.D2_DIFF_COLUMNS)
+def test_a_d2_that_differs_in_one_object_outside_the_main_cell_is_refused_with_the_facts_only(tmp_path, col):
+    out, refused = _d2_refused(tmp_path, lambda lab: lab.__setitem__(col, lab[col].where(lab["benchmark_id"] != "SKY000007", "CHANGED")))  # object 7 is not in the main cell
+    assert set(refused) == {"refused", "d2_vs_d"} and "1 of 90 train objects" in refused["refused"]
+    f = refused["d2_vs_d"]
+    assert f["different"] is True and f["n_objects_different"] == 1 and f["n"] == NS and f["n_different_by_column"][col] == 1 and sum(f["n_different_by_column"].values()) == 1
+    assert sorted(p.name for p in out.iterdir()) == ["run_info.json", "score_refused.json"]  # no table, no verdict, no arms copy: nothing of F1 or F0 is written
+    assert json.loads((out / "run_info.json").read_text())["status"] == "failed"
+
+
+def test_a_d2_that_differs_in_the_confidence_only_is_scored_and_its_largest_difference_is_written(tmp_path):
+    def tweak(s, c):
+        def edit(lab):
+            lab.loc[lab["benchmark_id"] == "SKY000003", "fusion_confidence"] = 0.7  # 0.9 -> 0.7
+            lab.loc[lab["benchmark_id"] == "SKY000004", "fusion_confidence"] = 0.6  # 0.9 -> 0.6 (the larger one)
+            lab.loc[lab["benchmark_id"] == "SKY000005", "gbm_margin"] = 0.4  # 0.5 -> 0.4
+
+        edit_label(tmp_path, s, "D2", edit)
+
+    res, out, main = _run(tmp_path, tweak=tweak)
+    m = json.loads((out / "main_question.json").read_text())
+    d2 = m["d2_vs_d"]
+    assert d2["different"] is False and d2["sha256_equal"] is False and d2["n_objects_different"] == 0
+    assert d2["max_abs_diff"]["fusion_confidence"] == pytest.approx(0.3) and d2["max_abs_diff"]["gbm_margin"] == pytest.approx(0.1)
+    assert d2["max_abs_diff"]["fusion_margin"] == 0.0 and d2["max_abs_diff"]["gbm_confidence"] == 0.0
+    assert (out / "main_question.txt").read_text().startswith("머리 판정: ") and m["verdict_withheld"] is False  # D2 = D in the five columns: the verdict goes ahead
+    report = (out / "report.txt").read_text()
+    assert "D2 대 D" in report and "최대 절대 차이 fusion_confidence 0.3" in report and "파일 SHA-256 다름" in report and "모두 같음" in report
+
+
+def test_only_d_and_d2_need_the_four_probability_columns_the_fill_arms_are_scored_without_them(tmp_path):
+    def tweak(s, c):
+        for arm in ("F1", "F0"):  # the fill arms are scored by label and status only; a table without the four numeric columns is still a complete arm
+            edit_label(tmp_path, s, arm, lambda lab: lab.drop(columns=list(S.D2_NUMERIC_COLUMNS), inplace=True))
+
+    res, out, main = _run(tmp_path, tweak=tweak)
+    assert res["main"]["verdict_withheld"] is False and (out / "main_question.txt").read_text().startswith("머리 판정: ")
+    with pytest.raises(S.ScoreRefused, match="no column"):  # but D and D2 do: the ADDENDUM 1 description is made from them
+        _run(tmp_path / "again", tweak=lambda s, c: edit_label(tmp_path / "again", s, "D2", lambda lab: lab.drop(columns=["gbm_margin"], inplace=True)))
+
+
+def test_a_byte_identical_d2_has_every_maximum_zero_and_the_same_sha(tmp_path):
+    res, out, main = _run(tmp_path)
+    d2 = json.loads((out / "main_question.json").read_text())["d2_vs_d"]
+    assert d2["sha256_equal"] is True and d2["different"] is False and set(d2["max_abs_diff"].values()) == {0.0}
+    assert res["d2_vs_d"] == d2 and "파일 SHA-256 같음" in (out / "report.txt").read_text()
+    assert json.loads((out / "score_info.json").read_text())["d2_vs_d"] == d2
+
+
+def test_a_summary_without_a_d2_is_refused_before_any_table(tmp_path):
+    _refused(tmp_path, lambda s, c: s["arms"].pop("D2"), "no D2")
+
+
+# ---- the depth column marked unused in the report ----------------------------------------------------------------------------------------------------------------------------------------
+def test_the_report_marks_the_depth_column_unused_when_it_is_not_bit_for_bit_and_used_when_it_is(tmp_path, monkeypatch):
+    res, out, main = _run(tmp_path / "ok")
+    assert "깊이 열 사용함" in (out / "report.txt").read_text() and json.loads((out / "score_info.json").read_text())["depth_column_used"] is True
+    original = S.w1_vega
+    monkeypatch.setattr(S, "w1_vega", lambda flux: original(flux) + 1e-12)
+    res, out, main = _run(tmp_path / "off")
+    report = (out / "report.txt").read_text()
+    assert "깊이 열 사용 안 함" in report and "깊이 열 사용함" not in report and json.loads((out / "score_info.json").read_text())["depth_column_used"] is False
+    assert res["depth_check"]["bit_equal"] is False and (out / "main_question.txt").read_text().startswith("머리 판정: ")  # unrelated to the verdict

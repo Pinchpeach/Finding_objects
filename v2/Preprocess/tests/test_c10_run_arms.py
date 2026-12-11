@@ -524,15 +524,40 @@ def test_the_real_child_runner_passes_the_environment_and_a_child_cannot_open_a_
     assert seen["arm"] == "F1" and seen["v2"] == ["V2_WISE_FILL"] and seen["refused"] is True
 
 
+def guarded_runner(tmp_path, script):
+    """The real ``subprocess_runner`` with the stand-in script instead of make_our_label.py and the socket guard of ``GUARD_SITECUSTOMIZE`` on the child's ``PYTHONPATH``: a test that starts a
+    child process must start it under the guard (the stand-in itself tries one connection to a documentation address, which the guard refuses)."""
+    guard = tmp_path / "guard"
+    guard.mkdir(exist_ok=True)
+    (guard / "sitecustomize.py").write_text(GUARD_SITECUSTOMIZE)
+
+    def runner(cmd, env):
+        return R.subprocess_runner([cmd[0], str(script), *cmd[3:]], {**env, "PYTHONPATH": str(guard)})
+
+    return runner
+
+
 def test_the_real_child_runner_returns_a_non_zero_exit_code_and_run_arms_stops_on_it(tmp_path, stored, monkeypatch):
     script = tmp_path / "stand_in.py"
     script.write_text(STAND_IN)
     monkeypatch.setenv("STAND_IN_EXIT", "4")
-
-    def runner(cmd, env):  # the real subprocess_runner, but the stand-in script instead of make_our_label.py
-        return R.subprocess_runner([cmd[0], str(script), *cmd[3:]], env)
-
     with pytest.raises(R.RunStopped, match="exited with 4"):
-        go(tmp_path, stored, runner)
-    assert (tmp_path / "out" / "arm_D" / "seen.json").exists()  # the first arm started, nothing after it
+        go(tmp_path, stored, guarded_runner(tmp_path, script))
+    seen = json.loads((tmp_path / "out" / "arm_D" / "seen.json").read_text())  # the first arm started, nothing after it
+    assert seen["refused"] is True  # its one attempted connection was refused by the guard, not by a network
     assert not (tmp_path / "out" / "arm_F1").exists()
+
+
+def test_every_test_that_starts_a_real_child_process_puts_the_socket_guard_on_its_path():
+    """A mechanical form of the rule "a test that starts a child process runs it under the socket guard": every test function of this file that calls the real ``subprocess_runner`` mentions the guard."""
+    src = Path(__file__).read_text()
+    tree = ast.parse(src)
+    users = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_") and node.name != "test_every_test_that_starts_a_real_child_process_puts_the_socket_guard_on_its_path":
+            body = ast.get_source_segment(src, node) or ""
+            if "R.subprocess_runner(" in body or "guarded_runner(" in body:
+                users.append((node.name, "guard" in body and ("PYTHONPATH" in body or "guarded_runner(" in body)))
+    assert users and all(ok for _, ok in users), users
+    names = {n for n, _ in users}
+    assert {"test_the_real_child_runner_passes_the_environment_and_a_child_cannot_open_a_connection", "test_the_real_child_runner_returns_a_non_zero_exit_code_and_run_arms_stops_on_it"} <= names
