@@ -419,12 +419,112 @@ def test_check_changes_since_lock_anchors_every_pattern_at_both_ends_and_does_no
             R.check_changes_since_lock([path])
 
 
-def test_the_network_check_names_only_the_loop_back_and_returns_sorted_names():
-    for names in (["lo", "lo1"], ["local"], ["lo0"], ["lo", "lo.1"]):
-        with pytest.raises(R.RunStopped, match="unshare -n"):
-            R.require_isolated_network(lambda p, names=names: names)
-    assert R.network_interfaces(lambda p: ["b", "a", "lo"]) == ["a", "b", "lo"]
-    assert R.require_isolated_network(lambda p: ["lo"]) == ["lo"]
+NET_DEV_HEADER = (
+    "Inter-|   Receive                                                |  Transmit\n"
+    " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n"
+)
+COUNTERS = "  141363     181    0    0    0     0          0         0   141363     181    0    0    0     0       0          0"
+
+
+def net_dev(names) -> str:
+    """A ``/proc/net/dev`` text in the kernel's layout (the right-aligned name, a colon, the counters)."""
+    return NET_DEV_HEADER + "".join(f"{n:>6}:{COUNTERS}\n" for n in names)
+
+
+def test_the_parser_reads_the_names_of_a_proc_net_dev_text_sorted():
+    assert R.parse_net_dev(net_dev(["lo"])) == ["lo"]
+    assert R.parse_net_dev(net_dev(["lo", "ifb0", "ifb1", "eth0"])) == ["eth0", "ifb0", "ifb1", "lo"]  # the kernel lists them in the order of creation, and the tool returns them sorted
+    assert R.network_interfaces(lambda: net_dev(["b", "a", "lo"])) == ["a", "b", "lo"]
+    assert R.parse_net_dev(NET_DEV_HEADER) == []  # a namespace without any interface
+    # the layout varies a little: no space after the colon, a tab, a blank last line, Windows line ends
+    text = NET_DEV_HEADER + "  eth0:1234 5 6\n\tlo: 1 2 3\n\n"
+    assert R.parse_net_dev(text) == ["eth0", "lo"]
+    assert R.parse_net_dev(net_dev(["lo", "eth0"]).replace("\n", "\r\n")) == ["eth0", "lo"]
+
+
+def test_only_the_exact_name_lo_passes_and_the_other_names_are_listed_in_the_refusal():
+    assert R.require_isolated_network(lambda: net_dev(["lo"])) == ["lo"]
+    assert R.require_isolated_network(lambda: NET_DEV_HEADER) == []
+    for names in (["lo", "lo1"], ["local"], ["lo0"], ["lo", "lo.1"], ["eth0"], ["lo", "eth0"], ["docker0", "lo", "wlan0"]):
+        with pytest.raises(R.RunStopped, match="unshare -n") as err:
+            R.require_isolated_network(lambda names=names: net_dev(names))
+        assert f"network interfaces {sorted(n for n in names if n != 'lo')} exist" in str(err.value)  # the refusal lists every interface that is not the loop-back, and only those
+    with pytest.raises(R.RunStopped, match="unshare -n"):  # a line without a name is not the loop-back
+        R.require_isolated_network(lambda: NET_DEV_HEADER + ":" + COUNTERS + "\n")
+
+
+@pytest.mark.parametrize("text", [
+    "",
+    "Inter-|   Receive |  Transmit\n",
+    "Receive and Transmit without the first line\n face |bytes\n    lo:" + COUNTERS + "\n",
+    "Inter-|   Receive |  Transmit\nbytes packets\n    lo:" + COUNTERS + "\n",
+    NET_DEV_HEADER + "    lo " + COUNTERS + "\n",
+    NET_DEV_HEADER + "    lo:" + COUNTERS + "\nsomething that is not a counter line\n",
+])
+def test_a_text_that_is_not_the_layout_of_proc_net_dev_is_not_read_as_no_interface(text):
+    with pytest.raises(R.RunStopped, match="cannot be checked"):
+        R.parse_net_dev(text)
+    with pytest.raises(R.RunStopped, match="cannot be checked"):
+        R.require_isolated_network(lambda: text)
+
+
+def test_an_unreadable_proc_net_dev_stops_the_run():
+    for exc in (FileNotFoundError("gone"), PermissionError("no"), UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")):
+        def broken(exc=exc):
+            raise exc
+
+        with pytest.raises(R.RunStopped, match="cannot be checked"):
+            R.require_isolated_network(broken)
+
+
+def test_the_default_reader_opens_the_file_of_this_process_and_follows_it(tmp_path, monkeypatch):
+    assert R.PROC_NET_DEV == "/proc/self/net/dev"  # not /sys/class/net: sysfs shows the namespace of its mount, which `unshare -n` does not change
+    fake = tmp_path / "dev"
+    fake.write_text(net_dev(["lo", "eth9"]))
+    monkeypatch.setattr(R, "PROC_NET_DEV", str(fake))
+    assert R.network_interfaces() == ["eth9", "lo"]
+    with pytest.raises(R.RunStopped, match="eth9"):
+        R.require_isolated_network()
+    monkeypatch.setattr(R, "PROC_NET_DEV", str(tmp_path / "missing"))
+    with pytest.raises(R.RunStopped, match="cannot be checked"):
+        R.require_isolated_network()
+
+
+def unshare_unavailable() -> str | None:
+    """None when ``unshare -n`` can be started here, else the reason (the tests that need it skip and say why)."""
+    try:
+        r = subprocess.run(["unshare", "-n", "true"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"`unshare -n true` could not be started: {exc}"
+    return None if r.returncode == 0 else f"`unshare -n true` exited {r.returncode}: {r.stderr.strip()[:100]}"
+
+
+def test_the_real_read_path_sees_only_the_loop_back_inside_unshare_n():
+    """The path the run takes, not a fake: a child process in a fresh network namespace calls the real ``require_isolated_network``.  (A first version read ``/sys/class/net`` and refused every real
+    run, because sysfs lists the interfaces of the namespace it was mounted in: this test is what that version lacked.)  The kernel's own answer (``socket.if_nameindex``, in the test, not in the tool) is
+    recorded next to it, so that "the child was not isolated" and "the tool read the wrong file" fail with different outputs."""
+    why = unshare_unavailable()
+    if why:
+        pytest.skip(why)
+    code = ("import json, socket, sys\n"
+            "sys.path[:0] = sys.argv[1:4]\n"
+            "import c13_run_arms as R\n"
+            "print(json.dumps({'kernel': sorted(n for _, n in socket.if_nameindex()), 'tool': R.require_isolated_network()}))\n")
+    r = subprocess.run(["unshare", "-n", sys.executable, "-B", "-c", code, str(C13), str(V2 / "benchmark" / "lowlat_qso"), str(V2 / "benchmark")], capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0, r.stderr[-600:]
+    assert json.loads(r.stdout.strip().splitlines()[-1]) == {"kernel": ["lo"], "tool": ["lo"]}
+
+
+def test_the_real_read_path_refuses_where_this_process_has_other_interfaces():
+    names = R.network_interfaces()  # the real file of this process
+    assert names == sorted(names) and all(isinstance(n, str) for n in names)
+    extra = [n for n in names if n != "lo"]
+    if not extra:
+        pytest.skip(f"this process is already in a namespace with only the loop-back ({names})")
+    with pytest.raises(R.RunStopped, match="unshare -n") as err:
+        R.require_isolated_network()
+    for n in extra:
+        assert n in str(err.value)
 
 
 def test_a_failing_hash_object_stops_the_run_and_names_the_file(monkeypatch):
@@ -508,20 +608,6 @@ def test_a_failing_git_diff_stops_the_run(monkeypatch):
         R.changes_since_lock("abc")
 
 
-def test_the_run_refuses_to_start_unless_the_only_network_interface_is_the_loop_back():
-    assert R.require_isolated_network(lambda p: ["lo"]) == ["lo"]
-    assert R.require_isolated_network(lambda p: []) == []
-    for names in (["lo", "eth0"], ["eth0"], ["docker0", "lo", "wlan0"]):
-        with pytest.raises(R.RunStopped, match="unshare -n"):
-            R.require_isolated_network(lambda p, names=names: names)
-
-    def unreadable(path):
-        raise FileNotFoundError(path)
-
-    with pytest.raises(R.RunStopped, match="cannot be checked"):
-        R.require_isolated_network(unreadable)
-
-
 def test_out_inside_the_repository_is_refused(tmp_path):
     with pytest.raises(R.RunStopped, match="inside v2/"):
         R.ensure_out_outside_repo(V2 / "benchmark" / "scratch_c13")
@@ -558,7 +644,7 @@ def test_the_run_records_what_each_arm_read_keeps_the_logs_and_saves_the_table_r
 @pytest.fixture
 def mainenv(tmp_path, monkeypatch):
     monkeypatch.setattr(R.M, "require_lock", lambda c: R.LOCK_COMMIT)
-    monkeypatch.setattr(R, "network_interfaces", lambda listdir=os.listdir: ["lo"])
+    monkeypatch.setattr(R, "network_interfaces", lambda read=None: ["lo"])
     monkeypatch.setattr(R, "check_pinned_blobs", lambda blob_of=None: {"v2/x": "abc"})
     monkeypatch.setattr(R, "changes_since_lock", lambda lock, git_diff=None: ["v2/benchmark/lowlat_qso/c13_upper_limits/c13_run_arms.py"])
     for n in ("truth.csv", "manifest.csv"):
@@ -582,7 +668,7 @@ def test_main_refuses_a_lock_commit_that_is_not_the_one_the_evaluation_session_f
 
 
 def test_main_refuses_to_start_with_a_network_interface_and_runs_nothing(mainenv, monkeypatch):
-    monkeypatch.setattr(R, "network_interfaces", lambda listdir=os.listdir: ["eth0", "lo"])
+    monkeypatch.setattr(R, "network_interfaces", lambda read=None: ["eth0", "lo"])
     called = []
     monkeypatch.setattr(R, "run_arms", lambda *a, **k: called.append(1))
     with pytest.raises(R.RunStopped, match="unshare -n"):

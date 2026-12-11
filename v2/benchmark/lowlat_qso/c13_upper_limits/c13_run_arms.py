@@ -13,7 +13,7 @@ Design (why this shape):
   gets the same command and the same environment twice and only ``--catalog-root`` changes.  No arm variable exists in this tool.
 * Every inherited ``V2_*`` variable is dropped from the child's environment (the names are recorded): both arms are made with the defaults of the checkout.
 * The runner REFUSES to start outside a network namespace without interfaces (``unshare -n``): lock 4.1 makes H3 ("0 requests") an execution fact, and an unprotected D that reproduces L would not
-  show that the pipeline needs no network.  The check reads ``/sys/class/net`` (only ``lo`` allowed); it is a refusal, not a recommendation.
+  show that the pipeline needs no network.  The check reads ``/proc/self/net/dev`` (only ``lo`` allowed; NOT ``/sys/class/net``, which lists the namespace of the sysfs mount and still shows the outer interfaces inside ``unshare -n``); it is a refusal, not a recommendation.
 * The variant tables are made BY THIS RUN (the table tool's ``run``, in a folder of ``--out``), not taken from a folder somebody made earlier: the run then owns its input, and the six SHA-256 of both
   folders and the SHA-256 of ``upper_limit_rows.csv`` are compared with the values the lock pinned (constants below; a test compares the constants with the lock document and with the real stored
   tables).  A table that differs stops the run before any label exists.
@@ -103,16 +103,40 @@ def file_sha256(path: Path) -> str:
 
 
 # ---- conditions checked before the first label --------------------------------------------------------------------------------------------------------------------------------------
-def network_interfaces(listdir=os.listdir) -> list[str]:
+PROC_NET_DEV = "/proc/self/net/dev"  # the interfaces of the network namespace of THIS process (``/sys/class/net`` shows the namespace of the sysfs MOUNT, which ``unshare -n`` does not change)
+
+
+def _read_proc_net_dev() -> str:
+    return Path(PROC_NET_DEV).read_text(encoding="utf-8")
+
+
+def parse_net_dev(text: str) -> list[str]:
+    """Interface names of a ``/proc/net/dev`` text, sorted.  The two header lines are checked, and a line that is not ``name: counters`` stops the run: a format that is not recognised is not read as "no interface"."""
+    lines = text.splitlines()
+    if len(lines) < 2 or not lines[0].lstrip().startswith("Inter-") or "face" not in lines[1]:
+        raise RunStopped(f"{PROC_NET_DEV} has no recognised header (first lines {lines[:2]!r}): the network namespace cannot be checked")
+    names = []
+    for line in lines[2:]:
+        if not line.strip():
+            continue
+        if ":" not in line:
+            raise RunStopped(f"{PROC_NET_DEV} has a line that is not 'name: counters' ({line!r}): the network namespace cannot be checked")
+        names.append(line.split(":", 1)[0].strip())
+    return sorted(names)
+
+
+def network_interfaces(read=None) -> list[str]:
+    """The interface names of this process's network namespace (read from ``/proc/self/net/dev``; ``read`` is the thing that returns the text, for the tests of the parser)."""
     try:
-        return sorted(listdir("/sys/class/net"))
-    except OSError as exc:
-        raise RunStopped(f"cannot read /sys/class/net ({exc}): the network namespace cannot be checked") from exc
+        text = (read or _read_proc_net_dev)()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise RunStopped(f"cannot read {PROC_NET_DEV} ({exc}): the network namespace cannot be checked") from exc
+    return parse_net_dev(text)
 
 
-def require_isolated_network(listdir=os.listdir) -> list[str]:
+def require_isolated_network(read=None) -> list[str]:
     """Lock 4.1: D and U run under ``unshare -n``.  Only the loop-back interface may exist; any other interface stops the run.  Returns the interface names (they are recorded)."""
-    names = network_interfaces(listdir)
+    names = network_interfaces(read)
     extra = [n for n in names if n != "lo"]
     if extra:
         raise RunStopped(f"network interfaces {extra} exist: D and U run under `unshare -n` (lock 4.1), so that 'no request' is a fact of the run and not a declaration")
