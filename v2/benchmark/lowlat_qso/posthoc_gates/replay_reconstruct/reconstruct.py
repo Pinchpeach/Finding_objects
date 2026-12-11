@@ -2,6 +2,7 @@
 """Offline reconstruction test (PREREG_RECONSTRUCTION_2026-12-11.md): driver and tables.  0 astronomy requests, 0 GitHub REST calls.
 
     reconstruct.py controls  --version era --pre-dir DIR --git-dir vd.git --input-blobs facts/input_blobs.csv --code-versions facts/code_versions.csv --scratch DIR --cache DIR
+    reconstruct.py controls  --version now --pre-dir DIR --now-commit <40-hex> ...   (the current version = v2/Preprocess of origin/main AT THE TIME OF THE RUN; see below)
     reconstruct.py fields    (same arguments; needs the controls of that version to have passed, or --full-path)
     reconstruct.py aggregate --version era --cache DIR --input-blobs ... --code-versions ... --out DIR
     reconstruct.py fields ... --dump-p DIR           (D3: also keep the step-1 P of arm N, per field, in DIR; once per environment, empty cache)
@@ -94,9 +95,29 @@ def done_field(store, dest: Path):
     store.cleanup()
 
 
+def code_identity(a):
+    """``now``: which code is run, proven from the bytes of ``--pre-dir`` (its git tree id must be the ``v2/Preprocess`` of ``--now-commit``) and written to
+    ``<cache>/now/code_identity.json`` (a cache that already holds another identity is refused: counters of two code trees must not be summed).  ``era``: nothing
+    here -- its trees come per field from ``code_versions.csv`` -- and ``--now-commit`` is refused."""
+    if a.version == "era":
+        if a.now_commit:
+            raise L.ReconError("--now-commit is for --version now only")
+        return None
+    if not a.now_commit:
+        raise L.ReconError("--version now needs --now-commit: the full commit id of origin/main at the time of the run (`git fetch origin main; git rev-parse origin/main`)")
+    ident = L.verify_code_identity(a.pre_dir, a.now_commit, a.repo)
+    path = Path(a.cache) / a.version / "code_identity.json"
+    if path.exists() and json.loads(path.read_text()) != ident:
+        raise L.ReconError(f"{path} holds another code identity ({json.loads(path.read_text())}); use an empty cache for this commit")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(ident, indent=1) + "\n")
+    return ident
+
+
 # ------------------------------------------------------------------------------------------------------------ controls
 def cmd_controls(a):
     L.assert_clean_env()
+    code_identity(a)
     version = L.Version(a.version, a.pre_dir)
     blobs = IO.read_input_blobs(a.input_blobs)
     store = IO.BlobStore(a.git_dir, a.scratch)
@@ -130,6 +151,7 @@ def cmd_controls(a):
 # --------------------------------------------------------------------------------------------------------------- fields
 def cmd_fields(a):
     L.assert_clean_env()
+    ident = code_identity(a)
     version = L.Version(a.version, a.pre_dir)
     blobs = IO.read_input_blobs(a.input_blobs)
     cv = {(r["set"], r["field"]): r for r in csv.DictReader(open(a.code_versions))}
@@ -187,7 +209,7 @@ def cmd_fields(a):
         if dump_dir is not None:
             (dump_dir / f"{field_tag(key)}.done").write_text(",".join(sorted(saved)) + "\n")
         cp.parent.mkdir(parents=True, exist_ok=True)
-        cp.write_text(json.dumps({"set": SET_LABEL[key[0]], "field": key[1], "version": a.version, "preprocess_tree": cv[key]["preprocess_tree_at_parent"], **mode,
+        cp.write_text(json.dumps({"set": SET_LABEL[key[0]], "field": key[1], "version": a.version, "preprocess_tree": ident["preprocess_tree"] if ident else cv[key]["preprocess_tree_at_parent"], **mode,
                                   "blind": acc_json(res["blind"]), "full": acc_json(res["full"]), "cross": acc_json(res["cross"]),
                                   "recorder": res["recorder"], "info": res["info"]}, default=str))
         last = key
@@ -308,6 +330,15 @@ def cmd_aggregate(a):
     blobs = IO.read_input_blobs(a.input_blobs)
     t0 = RI.start()
     recs = load_cache(a.cache, a.version, blobs)  # raises when a field is missing
+    ident = None
+    if a.version == "now":  # the code that was run is written down once per cache; every field must carry its tree
+        ipath = Path(a.cache) / a.version / "code_identity.json"
+        if not ipath.exists():
+            raise L.ReconError(f"{ipath} is missing: this cache was not made by a run that proved its code; no table is written")
+        ident = json.loads(ipath.read_text())
+        wrong = sorted({r["preprocess_tree"] for r in recs} - {ident["preprocess_tree"]})
+        if wrong:
+            raise L.ReconError(f"fields were run on other code trees than {ident['preprocess_tree']}: {wrong}; no table is written")
     cells = merge_cells(recs)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -321,6 +352,8 @@ def cmd_aggregate(a):
         shutil.copy(ctrl, out / f"control_{a.version}.csv")
     extra = {"version": a.version, "n_fields": len(recs), "arms": recs[0]["arms"], "speed_path": recs[0]["fast"], "preprocess_trees": sorted({r["preprocess_tree"] for r in recs}),
              "density_copies": density_copy_sets(recs), "n_density_copy_sets": len(density_copy_sets(recs))}
+    if ident:
+        extra["code_commit"], extra["code_preprocess_tree"] = ident["commit"], ident["preprocess_tree"]
     RI.write(out, inputs=[a.input_blobs], t0=t0, note=f"reconstruction test tables ({a.version})", extra=extra)
     print("written:", out)
     return 0
@@ -379,6 +412,8 @@ def main(argv=None):
             s.add_argument("--pre-dir", type=Path, required=True)
             s.add_argument("--git-dir", type=Path, required=True)
             s.add_argument("--scratch", type=Path, required=True)
+            s.add_argument("--now-commit", help="--version now: full id of the commit whose v2/Preprocess is --pre-dir (origin/main at the time of the run)")
+            s.add_argument("--repo", type=Path, default=HERE, help="a path inside the git repository that has --now-commit (default: the repository of this tool)")
         if name == "fields":
             s.add_argument("--code-versions", type=Path, required=True)
             s.add_argument("--full-path", action="store_true", help="whole-table path for every field (slow; the fallback when the controls differ)")

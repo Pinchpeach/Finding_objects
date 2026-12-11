@@ -31,6 +31,8 @@ import io
 import itertools
 import os
 import re
+import subprocess
+import tempfile
 import types
 import warnings
 from pathlib import Path
@@ -499,6 +501,50 @@ def assert_clean_env():
     bad = sorted(k for k in os.environ if k.startswith("V2_"))
     if bad:
         raise ReconError(f"V2_* variables set: {bad}")
+
+
+# ------------------------------------------------------------------------------------------------- the identity of the code that is run
+def _git(args, *, cwd=None, git_dir=None, work_tree=None) -> str:
+    """One git command, text out; a failure is a ``ReconError`` (never a silent empty answer).  ``autocrlf`` is off so the bytes of a file are what is hashed."""
+    cmd = ["git", "-c", "core.autocrlf=false", "-c", "core.safecrlf=false"]
+    if git_dir is not None:
+        cmd.append(f"--git-dir={git_dir}")
+    if work_tree is not None:
+        cmd.append(f"--work-tree={work_tree}")
+    r = subprocess.run(cmd + list(args), cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ReconError(f"git {' '.join(args)}: {r.stderr.strip()[:300]}")
+    return r.stdout.strip()
+
+
+def tree_id_of_dir(path, git_dir=None) -> str:
+    """The git tree id the files of ``path`` have, found from their bytes (``__pycache__`` and ``*.pyc`` left out, a ``.gitignore`` inside is overridden).
+
+    Why from the bytes: the run says which code it ran by what is in the directory, not by where the directory was said to come from.  Objects are written into
+    a throw-away bare repository unless ``git_dir`` is given (the synthetic tests give one to build a commit from the same bytes)."""
+    path = Path(path).resolve()
+    with tempfile.TemporaryDirectory() as td:
+        gd = Path(git_dir) if git_dir is not None else Path(td) / "g"
+        if git_dir is None:
+            _git(["init", "-q", "--bare", str(gd)])
+        _git(["add", "-A", "-f", "--", ".", ":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc"], cwd=path, git_dir=gd, work_tree=path)
+        return _git(["write-tree"], cwd=path, git_dir=gd, work_tree=path)
+
+
+def verify_code_identity(pre_dir, commit: str, repo) -> dict:
+    """``pre_dir`` must hold exactly the ``v2/Preprocess`` of ``commit`` (looked up in ``repo``, which must have the commit).  Returns the commit and the tree.
+
+    A full 40-hex commit id is required: a branch name moves (the "current" version is ``origin/main`` AT THE TIME OF THE RUN, so the operator writes the id of that
+    moment down), and the check is on bytes: a file edited, added or missing in ``pre_dir`` gives another tree id and the run stops."""
+    if not re.fullmatch(r"[0-9a-f]{40}", str(commit)):
+        raise ReconError(f"--now-commit must be a full 40-hex commit id, got {commit!r}")
+    if _git(["rev-parse", "--verify", f"{commit}^{{commit}}"], cwd=repo) != commit:
+        raise ReconError(f"{commit} is not a commit id of {repo}")
+    want = _git(["rev-parse", "--verify", f"{commit}:v2/Preprocess"], cwd=repo)
+    got = tree_id_of_dir(pre_dir)
+    if got != want:
+        raise ReconError(f"{pre_dir} is not v2/Preprocess of commit {commit}: its files give tree {got}, the commit has {want}")
+    return {"commit": commit, "preprocess_tree": want}
 
 
 def r_chain_readers(pre_dir) -> list:

@@ -155,6 +155,22 @@ M("words_c12_phrase_without_step1_mismatch", FLD, "        if ok2 and ok3 and no
 M("words_given_to_the_current_code", FLD, "    if not era:\n        return out", "    if False:\n        return out", "the current-code version gets a reading word")
 M("words_ignore_step3", FLD, 'out["word"] = "재생 가능" if (ok2 and ok3) else "부분 재생"', 'out["word"] = "재생 가능" if ok2 else "부분 재생"',
   "the cell word ignores step 3")
+# added after the evaluation session's review of f0de1da (its own five mutations: three were killed, these two survived; marked "ES 검토" in `why`); the three
+# "작업 세션 보탬" lines are the neighbours of the same two code lines (the other terms of the condition), added so the new tests are measured on the whole line
+M("words_c12_phrase_without_step3_match", FLD, "        if ok2 and ok3 and not ok1:", "        if ok2 and not ok1:",
+  "ES 검토: the 'C12류' phrase is given when steps 1 and 3 differ and step 2 matches (step 3 is not asked)")
+M("ne3_label_and_status_joined_by_or", FLD, 'S["stor"]["primary_class"]) & L.same_str(N["stor"]["classification_status"],',
+  'S["stor"]["primary_class"]) | L.same_str(N["stor"]["classification_status"],',
+  "ES 검토: N != S3 at step 3 needs the label AND the status to differ (a row that differs in only one of them is not counted)")
+M("words_c12_phrase_without_step2_match", FLD, "        if ok2 and ok3 and not ok1:", "        if ok3 and not ok1:",
+  "작업 세션 보탬: the 'C12류' phrase is given when step 2 differs (step 2 is not asked)")
+M("ne3_ignores_the_status", FLD, 'ne3 = ~(L.same_str(N["stor"]["primary_class"], S["stor"]["primary_class"]) & L.same_str(N["stor"]["classification_status"],\n'
+  '                                                                                                    S["stor"]["classification_status"])) & paired',
+  'ne3 = ~L.same_str(N["stor"]["primary_class"], S["stor"]["primary_class"]) & paired', "작업 세션 보탬: a status-only difference between N and S3 is not counted at step 3")
+M("ne3_ignores_the_label", FLD, 'ne3 = ~(L.same_str(N["stor"]["primary_class"], S["stor"]["primary_class"]) & L.same_str(N["stor"]["classification_status"],\n'
+  '                                                                                                    S["stor"]["classification_status"])) & paired',
+  'ne3 = ~L.same_str(N["stor"]["classification_status"], S["stor"]["classification_status"]) & paired',
+  "작업 세션 보탬: a label-only difference between N and S3 is not counted at step 3")
 M("parent_flag_counts_the_string_nan", FLD, ' & (s.astype(str).str.lower() != "nan")', "", "the text 'nan' counts as a parent id")
 M("xray_prefix_list_loses_erosita", FLD, 'XRAY_PREFIXES = ("chandra_csc_2_0", "xmm_4xmm_dr13", "erosita_erass1")', 'XRAY_PREFIXES = ("chandra_csc_2_0", "xmm_4xmm_dr13")',
   "eROSITA is not an X-ray catalogue")
@@ -198,6 +214,30 @@ M("current_version_gets_words_in_tables", DRV, '        w = F.words(dict(acc.c),
   '        w = F.words(dict(acc.c), era=True, blind=(kind == "blind"))', "words are attached to the current-code version")
 M("full_run_arms_include_O", DRV, 'arms_full=tuple(x for x in a.arms.split(",") if x != "O"),', 'arms_full=tuple(a.arms.split(",")),',
   "arm O is run on the full-run evidence (which has no base_class r)")
+
+# ------------------------------------------------------------------ which code is run (added after the ES review of f0de1da: "now" = origin/main at the run)
+M("identity_tree_not_compared", LIB, "    if got != want:\n        raise ReconError(f\"{pre_dir} is not v2/Preprocess of commit", "    if False:\n        raise ReconError(f\"{pre_dir} is not v2/Preprocess of commit",
+  "the bytes of the directory are not compared with the commit's v2/Preprocess")
+M("identity_accepts_a_short_id_or_a_name", LIB, "    if not re.fullmatch(r\"[0-9a-f]{40}\", str(commit)):", "    if False:", "a branch name or a short id is taken for the commit")
+M("identity_accepts_a_tag_object", LIB, "    if _git([\"rev-parse\", \"--verify\", f\"{commit}^{{commit}}\"], cwd=repo) != commit:", "    if False:",
+  "the id of an annotated tag (which peels to a commit) is taken for the commit id")
+M("identity_hash_includes_bytecode", LIB, ", \":(exclude,glob)**/__pycache__/**\", \":(exclude,glob)**/*.pyc\"]", "]", "__pycache__ and .pyc files change the tree id")
+M("identity_hash_includes_stray_pyc", LIB, ", \":(exclude,glob)**/*.pyc\"]", "]", "a stray .pyc file outside a __pycache__ folder changes the tree id")
+M("identity_hash_obeys_gitignore", LIB, "[\"add\", \"-A\", \"-f\", \"--\", \".\",", "[\"add\", \"-A\", \"--\", \".\",", "a .gitignore inside the directory hides files from the hash")
+M("identity_hash_ignores_the_mode_of_files", LIB, 'cmd = ["git", "-c", "core.autocrlf=false", "-c", "core.safecrlf=false"]',
+  'cmd = ["git", "-c", "core.autocrlf=false", "-c", "core.safecrlf=false", "-c", "core.fileMode=false"]', "the executable bit is not part of the hash")
+M("driver_era_accepts_now_commit", DRV, '        if a.now_commit:\n            raise L.ReconError("--now-commit is for --version now only")', "        if False:\n            raise L.ReconError(\"--now-commit is for --version now only\")",
+  "an era run with a --now-commit is taken (the commit would be recorded for code it does not name)")
+M("driver_now_run_without_proof", DRV, "    ident = L.verify_code_identity(a.pre_dir, a.now_commit, a.repo)", "    ident = {\"commit\": a.now_commit, \"preprocess_tree\": \"0\" * 40}",
+  "the commit is written down without comparing the directory with it")
+M("driver_other_identity_in_cache_accepted", DRV, "    if path.exists() and json.loads(path.read_text()) != ident:", "    if False:", "counters of two code trees are summed into one cache")
+M("driver_controls_do_not_prove_the_code", DRV, "    L.assert_clean_env()\n    code_identity(a)\n", "    L.assert_clean_env()\n", "the controls run on code that has not been proven")
+M("driver_fields_record_the_era_tree_for_now", DRV, 'ident["preprocess_tree"] if ident else cv[key]["preprocess_tree_at_parent"]', 'cv[key]["preprocess_tree_at_parent"]',
+  "a field of the current version carries the tree name of the era table")
+M("aggregate_without_code_identity_accepted", DRV, "        if not ipath.exists():\n            raise L.ReconError", "        if False:\n            raise L.ReconError",
+  "a current-version table is written for a cache that never proved its code")
+M("aggregate_does_not_check_field_trees", DRV, "        if wrong:\n            raise L.ReconError", "        if False:\n            raise L.ReconError", "fields of other code are summed with the proven code")
+M("run_info_without_code_commit", DRV, "    if ident:\n        extra[\"code_commit\"]", "    if False:\n        extra[\"code_commit\"]", "the run_info of a current-version table does not name the commit")
 
 # ----------------------------------------------------------------------------------------------- D3: the same code in two environments
 M("d3_dump_is_the_stored_run", RUN, 'dump("blind" if blind else "full", F._P(runs["N"]["real"], L.PT_COLS))', 'dump("blind" if blind else "full", F._P(runs["N"]["stored"], L.PT_COLS))',

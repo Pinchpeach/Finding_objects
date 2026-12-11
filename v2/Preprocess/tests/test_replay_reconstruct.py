@@ -751,6 +751,20 @@ def test_words_rules():
     assert F.words({"n_rows": 0}, era=True, blind=True)["word"] == ""
 
 
+@pytest.mark.parametrize("m1, m2, m3", [(a, b, c) for a in (0, 2) for b in (0, 1) for c in (0, 4)])
+def test_the_c12_phrase_is_given_only_when_steps_2_and_3_match_and_step_1_does_not(m1, m2, m3):
+    """The whole 2 x 2 x 2 table of (step 1, 2, 3 mismatches), so no condition of the phrase can be dropped unseen (the ES review of f0de1da found that
+    "ok2 and not ok1" -- step 3 not asked -- passed the tests: the case step 1 and step 3 mismatch while step 2 matches had no row)."""
+    c = {"n_rows": 10, "tag.s1.mismatch": m1, "tag.s2.mismatch": m2, "tag.s3.mismatch": m3}
+    ok1, ok2, ok3 = m1 == 0, m2 == 0, m3 == 0
+    w = F.words(c, era=True, blind=True)
+    assert w["word_2"] == ("재생 가능" if ok2 else "부분 재생") and w["word_3"] == ("재생 가능" if ok3 else "부분 재생")
+    assert w["word"] == ("재생 가능" if (ok2 and ok3) else "부분 재생")
+    assert w["word_1"] == ("C12류에는 지장 없음" if (ok2 and ok3 and not ok1) else ""), (ok1, ok2, ok3)
+    f = F.words(c, era=True, blind=False)  # full-run cell: no step 3 word, so never the phrase
+    assert f["word_1"] == "" and f["word_3"] == "(말 없음)" and f["word"] == "②에서 " + ("재생 가능" if ok2 else "부분 재생")
+
+
 # ------------------------------------------------------------------------------------------------------------ F. the readers
 def test_exact_float_kwargs_is_measured_and_really_bit_exact_in_this_pandas():
     kw = L.exact_float_kwargs()
@@ -933,12 +947,28 @@ def make_synthetic_validation_data(V, work, tmp_path, n_per_set=5):
     return clone, ib, cv
 
 
+def make_code_repo(pre_dir, tmp_path, name="coderepo.git", message="synthetic"):
+    """A synthetic bare repository with ONE commit whose ``v2/Preprocess`` has exactly the bytes of ``pre_dir`` (how the driver is shown which code it runs).
+    Returns (repo, commit id, tree id of the ``v2/Preprocess`` subtree)."""
+    repo = tmp_path / name
+    git("init", "-q", "--bare", str(repo))
+    tree = L.tree_id_of_dir(pre_dir, git_dir=repo)
+    env = {"GIT_INDEX_FILE": str(tmp_path / f"{name}.idx")}
+    wt = ["--git-dir", str(repo), "--work-tree", str(tmp_path)]  # read-tree and write-tree want a work tree to exist even in a bare repository (nothing is read from it)
+    git(*wt, "read-tree", "--prefix=v2/Preprocess/", tree, env=env)
+    top = git(*wt, "write-tree", env=env)
+    commit = git("--git-dir", str(repo), "commit-tree", top, "-m", message, env=env)
+    return repo, commit, tree
+
+
 @pytest.fixture(scope="module")
 def driven(V, work, tmp_path_factory):
     tmp = tmp_path_factory.mktemp("driver")
     clone, ib, cv = make_synthetic_validation_data(V, work, tmp)
-    common = ["--version", "now", "--cache", str(tmp / "cache"), "--input-blobs", str(ib), "--pre-dir", str(PRE), "--git-dir", str(clone), "--scratch", str(tmp / "scratch")]
-    return {"tmp": tmp, "clone": clone, "ib": ib, "cv": cv, "common": common}
+    repo, commit, tree = make_code_repo(PRE, tmp)  # the code the driver runs is proven to be this commit's v2/Preprocess
+    common = ["--version", "now", "--cache", str(tmp / "cache"), "--input-blobs", str(ib), "--pre-dir", str(PRE), "--git-dir", str(clone), "--scratch", str(tmp / "scratch"),
+              "--now-commit", commit, "--repo", str(repo)]
+    return {"tmp": tmp, "clone": clone, "ib": ib, "cv": cv, "common": common, "repo": repo, "commit": commit, "tree": tree}
 
 
 def test_driver_controls_then_fields_then_aggregate_end_to_end(driven, monkeypatch):
@@ -1059,7 +1089,7 @@ def test_disk_stop_halts_the_run_and_reports_no_table(V, driven, monkeypatch):
     (cache2 / "now" / "speed_path_ok.txt").write_text("1\n")
     with pytest.raises(IO.DiskStop):
         RC.main(["fields", *args, "--code-versions", str(cv), "--arms", "N"])
-    assert not list((cache2 / "now").glob("*.json"))  # not a single field finished, nothing to report
+    assert not list((cache2 / "now").glob("[AB]__*.json"))  # not a single field finished, nothing to report (code_identity.json is not a field)
     with pytest.raises(L.ReconError, match="incomplete"):
         RC.main(["aggregate", "--version", "now", "--cache", str(cache2), "--input-blobs", str(d["ib"]), "--out", str(tmp / "out_disk")])
     assert not (tmp / "out_disk").exists()
@@ -1166,6 +1196,49 @@ def test_a_row_without_a_partner_never_counts_as_same_even_when_its_values_agree
     assert acc.c["x.n"] == 3 and acc.c["x.paired"] == 2 and acc.c["x.same_rows"] == 2
 
 
+def _n_vs_s3(n, *, label_differs, status_differs, touch, target, stored_primary=None):
+    """compare_kind on hand-made frames where the arms N and S3 hold the SAME P (so step 2 sees no difference) and differ only in the label and/or the status."""
+    P, PT = np.full((n, 3), 0.25), np.full((n, 3), 0.5)
+    fn = _cmp_frame(P, PT, ["STAR"] * n)
+    fs = _cmp_frame(P, PT, np.where(label_differs, "GALAXY", "STAR"))
+    fs["classification_status"] = np.where(status_differs, "UNKNOWN", "CLASSIFIED")
+    target = np.asarray(target, object)
+    return F.compare_kind(n=n, paired=np.ones(n, bool), stored_PT=PT, stored_P=P, runs={"N": {"real": fn, "stored": fn}, "S3": {"real": fs, "stored": fs}},
+                          touch=np.asarray(touch, bool), target=target, stored_primary=target if stored_primary is None else np.asarray(stored_primary, object),
+                          stored_status=np.array(["CLASSIFIED"] * n, object), stored_basis=np.array(["evidence"] * n, object), parent=np.zeros(n, bool),
+                          xray=np.zeros(n, bool)).c
+
+
+@pytest.mark.parametrize("label_differs, status_differs", [(False, False), (True, False), (False, True), (True, True)])
+def test_a_row_where_n_and_s3_differ_only_in_the_label_or_only_in_the_status_is_a_step_3_difference(label_differs, status_differs):
+    """The step 3 N != S3 count (PREREG 8: the label OR the status differs) and its eight-cell table.  The ES review of f0de1da found that joining the two
+    sames by `|` instead of `&` passed: no row differed in only one of the two."""
+    n = 2  # one row that touches the r chain, one that does not; both carry the same difference
+    c = _n_vs_s3(n, label_differs=[label_differs] * n, status_differs=[status_differs] * n, touch=[True, False], target=["STAR"] * n)
+    differs = label_differs or status_differs
+    assert c["ne_s3.s2"] == 0  # the P columns are equal: only step 3 sees it
+    assert c["ne_s3.s3"] == (n if differs else 0)
+    key = "ne_s3" if differs else "eq_s3"
+    assert c[f"cell8.s3.touch.{key}.eq_stored"] == 1 and c[f"cell8.s3.notouch.{key}.eq_stored"] == 1
+    assert sum(v for k, v in c.items() if k.startswith("cell8.s3.")) == n  # every row sits in exactly one of the eight cells
+
+
+def test_the_step_3_n_s3_difference_fills_the_eight_cells_and_the_tag_of_the_rows_the_stored_run_gets_wrong():
+    n = 8
+    touch = [True] * 4 + [False] * 4
+    label_differs = [False, True, False, True] * 2  # per group of four: nothing / label only / status only / both
+    status_differs = [False, False, True, True] * 2
+    target = np.array(["STAR"] * n, object)
+    target[[1, 2]] = "GALAXY"  # N's stored label misses the target exactly on the label-only row 1 and the status-only row 2
+    c = _n_vs_s3(n, label_differs=label_differs, status_differs=status_differs, touch=touch, target=target, stored_primary=["STAR"] * n)
+    assert c["ne_s3.s2"] == 0 and c["ne_s3.s3"] == 6  # label only, status only and both, in both halves
+    assert c["cell8.s3.touch.eq_s3.eq_stored"] == 1 and c["cell8.s3.touch.eq_s3.ne_stored"] == 0
+    assert c["cell8.s3.touch.ne_s3.eq_stored"] == 1 and c["cell8.s3.touch.ne_s3.ne_stored"] == 2
+    assert c["cell8.s3.notouch.eq_s3.eq_stored"] == 1 and c["cell8.s3.notouch.eq_s3.ne_stored"] == 0
+    assert c["cell8.s3.notouch.ne_s3.eq_stored"] == 3 and c["cell8.s3.notouch.ne_s3.ne_stored"] == 0
+    assert c["tag.s3.mismatch"] == 2 and c["tag.s3.tag.ne_s3_s3"] == 2 and c["tag.s3.tag.ne_s3"] == 2 and c["tag.s3.tag.ne_s3_s2"] == 0
+
+
 def test_tag_counts_tallies_the_basis_values_of_the_mismatched_rows_only():
     acc = F.Acc()
     F.tag_counts(acc, "t", np.array([True, False, True, False]), {"flag": np.array([True, True, False, False])}, np.array(["a", "b", np.nan, "b"], object))
@@ -1231,8 +1304,138 @@ def test_the_era_version_expects_three_density_copies_and_the_current_tree_has_e
     common = list(d["common"])
     common[common.index("--version") + 1] = "era"
     common[common.index("--cache") + 1] = str(cache)
+    del common[common.index("--now-commit"):common.index("--now-commit") + 2]  # the era version refuses a --now-commit (next test)
     assert RC.main(["controls", *common]) == 0  # the era rule (3 copies) holds for the current tree, which also has three
     assert (cache / "era" / "speed_path_ok.txt").read_text().strip() == "1"
+
+
+# ----------------------------------------------------------------------- J. which code is run (the ES review of f0de1da: "now" = origin/main at the run)
+def _small_code_dir(tmp_path, name="pre"):
+    d = tmp_path / name
+    (d / "sub").mkdir(parents=True)
+    (d / "a.py").write_text("x = 1\n")
+    (d / "sub" / "b.json").write_text("{}\n")
+    return d
+
+
+def test_the_tree_id_of_a_directory_is_the_git_tree_id_of_its_bytes_and_bytecode_is_not_code(tmp_path):
+    d = _small_code_dir(tmp_path)
+    (d / ".gitignore").write_text("a.py\n")  # a .gitignore inside the directory must not hide a file from the hash
+    ref = tmp_path / "ref"
+    shutil.copytree(d, ref)
+    git("init", "-q", cwd=ref)
+    git("add", "-A", "-f", cwd=ref)
+    want = git("write-tree", cwd=ref)
+    (d / "__pycache__").mkdir()
+    (d / "__pycache__" / "a.cpython-313.pyc").write_bytes(b"\0\1")
+    (d / "sub" / "__pycache__").mkdir()
+    (d / "sub" / "__pycache__" / "b.cpython-313.pyc").write_bytes(b"\2")
+    (d / "sub" / "stray.pyc").write_bytes(b"\3")
+    assert L.tree_id_of_dir(d) == want
+    assert L.tree_id_of_dir(d) == want  # and nothing was left behind in the directory (the hash does not write into it)
+    assert sorted(p.name for p in d.iterdir()) == [".gitignore", "__pycache__", "a.py", "sub"]
+    (d / "a.py").write_text("x = 2\n")  # one byte
+    assert L.tree_id_of_dir(d) != want
+    (d / "a.py").write_text("x = 1\n")
+    assert L.tree_id_of_dir(d) == want
+    (d / "extra.py").write_text("")  # one more file
+    assert L.tree_id_of_dir(d) != want
+    (d / "extra.py").unlink()
+    (d / "sub" / "b.json").unlink()  # one file less
+    assert L.tree_id_of_dir(d) != want
+    (d / "sub" / "b.json").write_text("{}\n")
+    assert L.tree_id_of_dir(d) == want
+    os.chmod(d / "a.py", 0o755)  # the executable bit is part of a git tree
+    assert L.tree_id_of_dir(d) != want
+
+
+def test_a_code_identity_is_proven_from_the_bytes_and_a_wrong_directory_or_commit_id_is_refused(tmp_path):
+    d = _small_code_dir(tmp_path)
+    repo, commit, tree = make_code_repo(d, tmp_path)
+    assert L.verify_code_identity(d, commit, repo) == {"commit": commit, "preprocess_tree": tree}
+    (d / "a.py").write_text("x = 2\n")  # an edited file is not the code of that commit
+    with pytest.raises(L.ReconError, match="not v2/Preprocess of commit"):
+        L.verify_code_identity(d, commit, repo)
+    (d / "a.py").write_text("x = 1\n")
+    (d / "extra.py").write_text("")  # neither is a directory with one more file
+    with pytest.raises(L.ReconError, match="not v2/Preprocess of commit"):
+        L.verify_code_identity(d, commit, repo)
+    (d / "extra.py").unlink()
+    assert L.verify_code_identity(d, commit, repo)["preprocess_tree"] == tree
+    git("--git-dir", str(repo), "tag", "-a", "-m", "a tag object", "t1", commit)
+    tag_object = git("--git-dir", str(repo), "rev-parse", "refs/tags/t1")  # an annotated tag has an id of its own that peels to the commit
+    assert tag_object != commit and git("--git-dir", str(repo), "rev-parse", f"{tag_object}^{{commit}}") == commit
+    for bad in (commit[:12], "HEAD", "main", commit.upper(), "0" * 40, tree, tag_object):  # short id, names that move, capitals, an absent id, a tree id, a tag
+        with pytest.raises(L.ReconError):
+            L.verify_code_identity(d, bad, repo)
+    other = _small_code_dir(tmp_path, "pre_other")
+    (other / "a.py").write_text("x = 3\n")
+    with pytest.raises(L.ReconError, match="not v2/Preprocess of commit"):  # a real commit, but of other code
+        L.verify_code_identity(other, commit, repo)
+
+
+def test_the_driver_writes_down_which_code_it_ran_in_the_cache_the_fields_and_the_run_info(driven_cache):
+    dc = driven_cache
+    assert json.loads((dc["cache"] / "now" / "code_identity.json").read_text()) == {"commit": dc["commit"], "preprocess_tree": dc["tree"]}
+    rec = json.loads((dc["cache"] / "now" / "A__fld_00.json").read_text())
+    assert rec["preprocess_tree"] == dc["tree"] != "t" * 40  # the tree that was run, not the one the (era) code_versions table names
+    out = dc["tmp"] / "out_identity"
+    assert _aggregate(dc, dc["cache"], out) == 0
+    extra = json.load(open(out / "run_info.json"))["extra"]
+    assert extra["code_commit"] == dc["commit"] and extra["code_preprocess_tree"] == dc["tree"] and extra["preprocess_trees"] == [dc["tree"]]
+    assert {r["preprocess_tree"] for r in csv.DictReader(open(out / "fields_now.csv"))} == {dc["tree"][:12]}
+
+
+def test_the_driver_refuses_a_now_run_without_a_proven_commit_and_an_era_run_with_one(driven, tmp_path):
+    d = driven
+
+    def args(cache, drop_commit=False, **over):
+        a = [x if x != str(d["tmp"] / "cache") else str(cache) for x in d["common"]]
+        if drop_commit:
+            del a[a.index("--now-commit"):a.index("--now-commit") + 2]
+        for k, v in over.items():
+            a[a.index(k) + 1] = v
+        return a
+
+    c1 = tmp_path / "c1"
+    with pytest.raises(L.ReconError, match="needs --now-commit"):
+        RC.main(["controls", *args(c1, drop_commit=True)])
+    with pytest.raises(L.ReconError, match="needs --now-commit"):
+        RC.main(["fields", *args(c1, drop_commit=True), "--code-versions", str(d["cv"]), "--arms", "N", "--full-path"])
+    with pytest.raises(L.ReconError):  # an id that the repository does not have
+        RC.main(["controls", *args(c1, **{"--now-commit": "1" * 40})])
+    other = _small_code_dir(tmp_path)  # right commit, other directory: it is not that commit's code
+    with pytest.raises(L.ReconError, match="not v2/Preprocess of commit"):
+        RC.main(["controls", *args(c1, **{"--pre-dir": str(other)})])
+    assert not (c1 / "now").exists() or not list((c1 / "now").iterdir())  # nothing was written for a run that was not proven
+    with pytest.raises(L.ReconError, match="for --version now only"):
+        RC.main(["controls", *args(tmp_path / "c2", **{"--version": "era"})])
+    c3 = tmp_path / "c3"  # a cache that holds the identity of other code is not written into
+    (c3 / "now").mkdir(parents=True)
+    old = {"commit": "2" * 40, "preprocess_tree": "3" * 40}
+    (c3 / "now" / "code_identity.json").write_text(json.dumps(old))
+    with pytest.raises(L.ReconError, match="another code identity"):
+        RC.main(["controls", *args(c3)])
+    assert json.loads((c3 / "now" / "code_identity.json").read_text()) == old
+
+
+def test_aggregate_refuses_a_now_cache_without_a_code_identity_or_with_fields_of_other_code(driven_cache):
+    dc = driven_cache
+    cache, _ = _copy_cache(dc, "cache_noident")
+    (cache / "now" / "code_identity.json").unlink()
+    out = dc["tmp"] / "out_noident"
+    with pytest.raises(L.ReconError, match="code_identity.json is missing"):
+        _aggregate(dc, cache, out)
+    assert not out.exists()
+    cache, _ = _copy_cache(dc, "cache_othertree")
+    f = cache / "now" / "B__fld_02.json"
+    rec = json.loads(f.read_text())
+    rec["preprocess_tree"] = "9" * 40
+    f.write_text(json.dumps(rec))
+    out = dc["tmp"] / "out_othertree"
+    with pytest.raises(L.ReconError, match="other code trees"):
+        _aggregate(dc, cache, out)
+    assert not out.exists()
 
 
 def test_arm_o_is_requested_for_the_blind_evidence_only(V, work, world, driven, monkeypatch):
@@ -1337,7 +1540,9 @@ def test_the_dump_run_leaves_an_environment_record_a_marker_per_field_and_the_co
     assert env["version"] == "now" and env["python"] == platform.python_version() and env["numpy"] == np.__version__ and env["pandas"] == pd.__version__ and env["scipy"] == scipy.__version__
     assert len(list(base.glob("*.done"))) == 10 and len(list(base.glob("*.npy"))) == 20
     assert {p.read_text().strip() for p in base.glob("*.done")} == {"blind,full"}
-    for p in sorted((dumped["cache_d3"] / "now").glob("*.json")):  # keeping the P of arm N changes no counter of the run
+    records = sorted((dumped["cache_d3"] / "now").glob("[AB]__*.json"))
+    assert len(records) == 10
+    for p in records:  # keeping the P of arm N changes no counter of the run (field records only)
         a, b = json.loads(p.read_text()), json.loads((driven_cache["cache"] / "now" / p.name).read_text())
         for k in ("blind", "full", "cross", "arms", "fast"):
             assert a[k] == b[k], (p.name, k)
