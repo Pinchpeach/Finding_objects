@@ -1365,7 +1365,11 @@ def test_a_code_identity_is_proven_from_the_bytes_and_a_wrong_directory_or_commi
     git("--git-dir", str(repo), "tag", "-a", "-m", "a tag object", "t1", commit)
     tag_object = git("--git-dir", str(repo), "rev-parse", "refs/tags/t1")  # an annotated tag has an id of its own that peels to the commit
     assert tag_object != commit and git("--git-dir", str(repo), "rev-parse", f"{tag_object}^{{commit}}") == commit
-    for bad in (commit[:12], "HEAD", "main", commit.upper(), "0" * 40, tree, tag_object):  # short id, names that move, capitals, an absent id, a tree id, a tag
+    # a short id, a name that moves, capitals: refused with the instruction to give the full id (the next check would refuse them too, but without saying what to do)
+    for bad in (commit[:12], "HEAD", "main", commit.upper()):
+        with pytest.raises(L.ReconError, match="full 40-hex commit id"):
+            L.verify_code_identity(d, bad, repo)
+    for bad in ("0" * 40, tree, tag_object):  # an id the repository does not have, a tree id, an annotated tag's id
         with pytest.raises(L.ReconError):
             L.verify_code_identity(d, bad, repo)
     other = _small_code_dir(tmp_path, "pre_other")
