@@ -808,34 +808,62 @@ def test_a_list_path_is_refused_like_in_the_other_tools(tmp_path):
         S.run(sky / "truth.csv", sky / "manifest.csv", sky / "catalog_features", arms, counts, tmp_path / "membership_out")
 
 
-# ---- H1 failure writes no verdict (lock 4.5) ---------------------------------------------------------------------------------------------------------------------------------------------
-def test_h1_failures_are_the_nonzero_rows_of_the_two_groups_that_must_be_zero(frame):
-    assert S.h1_failures(S.h1_table(frame)) == []  # label changes in filled objects are expected, not failures
-    bad = S.h1_failures(S.h1_table(make_frame(break_h1=True)))
-    assert {(f["arm"], f["group"], f["column"], f["n_changed"]) for f in bad} == {("F1", "stored_allwise_values", "fusion_class", 1), ("F1", "stored_allwise_values", "gbm_status", 1)}
-    assert all(f["n"] > 0 for f in bad)
+# ---- H1 failure is a refusal with the facts only (lock 4.5 and ADDENDUM 2) --------------------------------------------------------------------------------------------------------------
+def test_the_h1_facts_of_a_clean_table_are_sixteen_zero_counts_and_no_objects(frame):
+    facts = S.h1_refusal_facts(frame)
+    assert set(facts) == {"by_column", "objects"} and facts["objects"] == [] and len(facts["by_column"]) == 2 * 2 * 4
+    assert {(r["arm"], r["group"], r["column"]) for r in facts["by_column"]} == {(a, g, c) for a in S.FILL_ARMS for g in S.H1_ZERO_GROUPS for c in S.H1_COLUMNS}
+    assert all(set(r) == {"arm", "group", "column", "n_changed"} and r["n_changed"] == 0 for r in facts["by_column"])  # no group size: it would give the number of filled objects
+    S.check_h1(frame)  # nothing raised: label changes in the filled objects are expected, not failures
 
 
-def test_a_label_change_in_a_no_row_not_filled_object_of_the_other_arm_fails_h1_too():
+def test_the_h1_facts_name_the_changed_object_with_the_d_label_and_the_arm_label():
+    df = make_frame(break_h1=True)
+    i = int(df.index[(df["F1__reason"] == "") & (df["D__fusion_class"] != "QSO") & (df["F1__fusion_class"] == "QSO")][0])
+    facts = S.h1_refusal_facts(df)
+    assert {(r["arm"], r["group"], r["column"]): r["n_changed"] for r in facts["by_column"] if r["n_changed"]} == {("F1", "stored_allwise_values", "fusion_class"): 1, ("F1", "stored_allwise_values", "gbm_status"): 1}
+    assert facts["objects"] == [dict(arm="F1", group="stored_allwise_values", column="fusion_class", benchmark_id=f"SKY{i:06d}", d_value=df.loc[i, "D__fusion_class"], arm_value="QSO"),
+                                dict(arm="F1", group="stored_allwise_values", column="gbm_status", benchmark_id=f"SKY{i:06d}", d_value="CLASSIFIED", arm_value="ABSTAIN")]
+
+
+def test_a_label_change_in_a_no_row_not_filled_object_of_the_other_arm_is_listed_in_its_own_group_and_arm():
     df = make_frame()
     i = int(df.index[df["F0__reason"] == S.WF.REASON_NO_PHOTOMETRY][0])
     df.loc[i, "F0__gbm_class"] = "QSO" if df.loc[i, "D__gbm_class"] != "QSO" else "STAR"
-    bad = S.h1_failures(S.h1_table(df))
-    assert [(f["arm"], f["group"], f["column"], f["n_changed"]) for f in bad] == [("F0", "no_row_not_filled", "gbm_class", 1)]
+    facts = S.h1_refusal_facts(df)
+    assert [(r["arm"], r["group"], r["column"], r["n_changed"]) for r in facts["by_column"] if r["n_changed"]] == [("F0", "no_row_not_filled", "gbm_class", 1)]
+    assert [(o["arm"], o["group"], o["column"], o["benchmark_id"], o["d_value"]) for o in facts["objects"]] == [("F0", "no_row_not_filled", "gbm_class", f"SKY{i:06d}", df.loc[i, "D__gbm_class"])]
+    assert facts["objects"][0]["arm_value"] == df.loc[i, "F0__gbm_class"] != df.loc[i, "D__gbm_class"]
 
 
-def test_a_failed_h1_writes_no_head_no_words_and_no_sentences_but_keeps_the_numbers_and_the_tables(frame):
-    ok = S.score(frame, {})["main"]
-    assert ok["verdict_withheld"] is False and ok["h1_failures"] == [] and ok["head"] and ok["sentence_1"] and ok["sentence_2"] and ok["text"].startswith("머리 판정: ")
-    res = S.score(make_frame(break_h1=True), {})
-    m = res["main"]
-    assert m["verdict_withheld"] is True
-    assert m["head"] is None and m["completeness"] is None and m["safety"] is None and m["sentence_1"] is None and m["sentence_2"] is None
-    assert m["text"].startswith("H1 실패: 판정하지 않음") and "F1 stored_allwise_values/fusion_class: 1/" in m["text"] and "F1 stored_allwise_values/gbm_status: 1/" in m["text"]
-    assert "머리 판정" not in m["text"] and "① 완전도" not in m["text"] and "② 안전" not in m["text"]
-    assert [f["column"] for f in m["h1_failures"]] == ["fusion_class", "gbm_status"]
-    assert all(k in m for k in ("a", "b", "c", "d", "n", "p", "diff_pp", "star_new", "galaxy_new")) and m["n"] == ok["n"]  # the numbers stay in the record
-    assert len(res["paired"]) == len(S.score(frame, {})["paired"]) > 0 and len(res["h1"]) > 0  # the descriptive tables are still made
+def test_the_objects_of_the_h1_facts_are_sorted_by_id_and_a_missing_label_is_none_not_nan():
+    df = make_frame()
+    rows = list(df.index[df["F1__reason"] == ""][:3])[::-1]  # three stored-value objects, changed in reverse order of the table
+    for i in rows:
+        df.loc[i, "F1__fusion_class"] = "CHANGED"
+    df.loc[rows[0], "D__fusion_class"] = None  # missing on the D side only: a change in F1 (F0 is made missing too, so that it is not a second change), shown as null
+    df.loc[rows[0], "F0__fusion_class"] = None
+    facts = S.h1_refusal_facts(df.iloc[::-1])  # the table itself in reverse order: only a sort of the ids makes the file independent of the row order
+    ids = [o["benchmark_id"] for o in facts["objects"]]
+    assert ids == sorted(ids) and len(ids) == 3 and {o["arm"] for o in facts["objects"]} == {"F1"}
+    assert [o["d_value"] for o in facts["objects"]].count(None) == 1 and json.loads(json.dumps(facts, allow_nan=False)) == facts  # strict JSON: no NaN anywhere
+
+
+def test_a_failed_h1_is_a_refusal_with_the_facts_and_never_a_verdict_or_a_table():
+    with pytest.raises(S.ScoreRefused, match=r"H1 failed: .*F1 stored_allwise_values/fusion_class: 1; F1 stored_allwise_values/gbm_status: 1\)") as err:
+        S.check_h1(make_frame(break_h1=True))
+    assert set(err.value.facts) == {"h1"} and err.value.facts["h1"] == S.h1_refusal_facts(make_frame(break_h1=True))
+    with pytest.raises(S.ScoreRefused, match="H1 failed"):  # score() itself refuses before it computes anything from the arms
+        S.score(make_frame(break_h1=True), {})
+    text = json.dumps(err.value.facts)
+    for forbidden in ('"filled"', '"n"', '"a"', '"b"', '"c"', '"p"', "머리 판정", "완전도"):  # no filled-side number, no a/b/c/d/p, no sentence
+        assert forbidden not in text and forbidden not in str(err.value)
+
+
+def test_a_clean_table_is_scored_and_the_main_question_has_no_withholding_fields(frame):
+    m = S.score(frame, {})["main"]
+    assert m["head"] and m["sentence_1"] and m["sentence_2"] and m["text"].startswith("머리 판정: ")
+    assert "verdict_withheld" not in m and "h1_failures" not in m  # the withholding path is gone: H1 failure is a refusal
 
 
 def edit_label(tmp_path, summary, name, edit):
@@ -849,29 +877,66 @@ def edit_label(tmp_path, summary, name, edit):
     summary["arms"][name]["label_sha256"] = sha
 
 
-def test_a_label_that_moves_without_a_fill_gives_h1_failure_text_and_descriptive_files_on_the_stored_files(tmp_path):
-    def tweak(s, c):  # object 0 has stored AllWISE values (not a no-row object) and is not filled: F1 must not move it
-        edit_label(tmp_path, s, "F1", lambda lab: lab.__setitem__("fusion_class", lab["fusion_class"].where(lab["benchmark_id"] != "SKY000000", "QSO")))
+def _h1_refused(tmp_path, arm, col, text):
+    """A synthetic run where ``arm`` moves object SKY000000 (stored AllWISE values, not filled) in column ``col``; returns the refusal and the output folder."""
+    def tweak(s, c):
+        edit_label(tmp_path, s, arm, lambda lab: lab.__setitem__(col, lab[col].where(lab["benchmark_id"] != "SKY000000", text)))
 
-    res, out, main = _run(tmp_path, tweak=tweak)
-    text = (out / "main_question.txt").read_text()
-    assert text.startswith("H1 실패: 판정하지 않음") and "F1 stored_allwise_values/fusion_class: 1/" in text and "머리 판정" not in text
-    m = json.loads((out / "main_question.json").read_text())
-    assert m["verdict_withheld"] is True and m["head"] is None and m["sentence_1"] is None and [f["arm"] for f in m["h1_failures"]] == ["F1"]
-    for name in ("paired_counts.csv", "h1_label_changes.csv", "fill_counts.csv", "maskbits_new.csv", "fracflux_r.csv", "depth_w1.csv", "report.txt"):
-        assert (out / name).exists(), name
-    assert "H1 실패: 판정하지 않음" in (out / "report.txt").read_text()
+    with pytest.raises(S.ScoreRefused, match="H1 failed"):
+        _run(tmp_path, tweak=tweak)
+    out = tmp_path / "scores"
+    return out, json.loads((out / "score_refused.json").read_text())
 
 
-def test_the_command_line_prints_the_h1_failure_instead_of_the_two_sentences(tmp_path, capsys):
+@pytest.mark.parametrize("arm, col", [("F1", "fusion_class"), ("F1", "gbm_class"), ("F0", "fusion_status"), ("F0", "gbm_status")])
+def test_a_label_that_moves_without_a_fill_is_refused_with_the_facts_only_on_the_stored_files(tmp_path, arm, col):
+    out, refused = _h1_refused(tmp_path, arm, col, "CHANGED")
+    assert set(refused) == {"refused", "h1"} and "H1 failed" in refused["refused"] and f"{arm} stored_allwise_values/{col}: 1" in refused["refused"]
+    d_value = pd.read_csv(tmp_path / "arms" / "arm_D" / "our_label.csv", dtype={"benchmark_id": str}).set_index("benchmark_id").loc["SKY000000", col]
+    assert [(o["arm"], o["group"], o["column"], o["benchmark_id"], o["d_value"], o["arm_value"]) for o in refused["h1"]["objects"]] == [(arm, "stored_allwise_values", col, "SKY000000", d_value, "CHANGED")]
+    assert sum(r["n_changed"] for r in refused["h1"]["by_column"]) == 1 and len(refused["h1"]["by_column"]) == 16
+    assert sorted(p.name for p in out.iterdir()) == ["run_info.json", "score_refused.json"]  # no table, no verdict, no arms copy: nothing of the filled objects is written
+    info = json.loads((out / "run_info.json").read_text())
+    assert info["status"] == "failed" and "H1 failed" in info["note"]
+    assert info["extra"]["h1"] == refused["h1"]  # the failed run record carries the same facts as the refusal file, and nothing of the filled objects
+    facts = json.dumps(refused["h1"]).replace("no_row_not_filled", "")  # the facts, not the message (the message says that no number of the filled objects is written)
+    for forbidden in ("filled", "paired", "머리 판정", "① 완전도", "main_question"):  # the filled group, the paired counts and the sentences are not in the facts
+        assert forbidden not in facts, forbidden
+    assert "머리 판정" not in refused["refused"] and "완전도" not in refused["refused"]
+
+
+def test_an_h1_defect_in_a_no_row_not_filled_object_is_refused_too_on_the_stored_files(tmp_path):
+    no_row_not_filled = next(i for i in range(NS) if _no_row(i) and _fills(i, "F1")[0] != S.WF.REASON_FILLED)  # an object F1 does not fill
+
+    def tweak(s, c):
+        edit_label(tmp_path, s, "F1", lambda lab: lab.__setitem__("fusion_class", lab["fusion_class"].where(lab["benchmark_id"] != f"SKY{no_row_not_filled:06d}", "CHANGED")))
+
+    with pytest.raises(S.ScoreRefused, match="F1 no_row_not_filled/fusion_class: 1"):
+        _run(tmp_path, tweak=tweak)
+    refused = json.loads((tmp_path / "scores" / "score_refused.json").read_text())
+    assert [(o["arm"], o["group"], o["benchmark_id"]) for o in refused["h1"]["objects"]] == [("F1", "no_row_not_filled", f"SKY{no_row_not_filled:06d}")]
+    assert sorted(p.name for p in (tmp_path / "scores").iterdir()) == ["run_info.json", "score_refused.json"]
+
+
+def test_the_command_line_raises_the_h1_refusal_and_prints_neither_sentence_nor_number(tmp_path, capsys):
     def tweak(s, c):
         edit_label(tmp_path, s, "F0", lambda lab: lab.__setitem__("gbm_class", lab["gbm_class"].where(lab["benchmark_id"] != "SKY000000", "QSO")))
 
     sky, arms, counts, main = _synthetic(tmp_path, tweak=tweak)
-    assert S.main(["--truth", str(sky / "truth.csv"), "--manifest", str(sky / "manifest.csv"), "--catalog-root", str(sky / "catalog_features"), "--arms-dir", str(arms), "--counts-json", str(counts),
-                   "--out", str(tmp_path / "scores")]) == 0
-    text = capsys.readouterr().out
-    assert text.startswith("H1 실패: 판정하지 않음") and "F0 stored_allwise_values/gbm_class: 1/" in text and "① 완전도" not in text
+    with pytest.raises(S.ScoreRefused, match="F0 stored_allwise_values/gbm_class: 1"):
+        S.main(["--truth", str(sky / "truth.csv"), "--manifest", str(sky / "manifest.csv"), "--catalog-root", str(sky / "catalog_features"), "--arms-dir", str(arms), "--counts-json", str(counts),
+                "--out", str(tmp_path / "scores")])
+    assert capsys.readouterr().out == "" and not (tmp_path / "scores" / "main_question.txt").exists()
+
+
+def test_an_h1_defect_and_a_d2_difference_together_give_the_d2_refusal_first(tmp_path):
+    def tweak(s, c):
+        edit_label(tmp_path, s, "F1", lambda lab: lab.__setitem__("fusion_class", lab["fusion_class"].where(lab["benchmark_id"] != "SKY000000", "QSO")))
+        edit_label(tmp_path, s, "D2", lambda lab: lab.__setitem__("gbm_class", lab["gbm_class"].where(lab["benchmark_id"] != "SKY000007", "CHANGED")))
+
+    with pytest.raises(S.ScoreRefused, match="D2 .* differs from D in"):
+        _run(tmp_path, tweak=tweak)
+    assert set(json.loads((tmp_path / "scores" / "score_refused.json").read_text())) == {"refused", "d2_vs_d"}  # ADDENDUM 1 first: only the D - D2 facts are written
 
 
 # ---- D2 against D (ADDENDUM 1 of the lock) -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -948,6 +1013,30 @@ def test_a_number_finite_on_one_side_only_is_counted_apart_and_not_in_the_maximu
     assert S.d2_vs_d(df)["n_finite_mismatch"]["gbm_confidence"] == 0
 
 
+def test_d2_lists_the_objects_that_differ_by_column_with_the_d_and_d2_values_only():
+    df = d2_frame()
+    for arm in ("F1", "F0"):  # fill-arm columns exist in the real table; their values must never reach the D - D2 facts
+        for col in S.D2_DIFF_COLUMNS:
+            df[f"{arm}__{col}"] = f"{arm}-SECRET"
+    df.loc[3, "D2__gbm_class"] = "X"
+    df.loc[3, "D2__fusion_class"] = "Y"
+    df.loc[9, "D2__gbm_class"] = None  # missing on one side: a difference, shown as null
+    d2 = S.d2_vs_d(df)
+    assert d2["different_objects"]["gbm_class"] == [dict(benchmark_id="SKY000003", D=df.loc[3, "D__gbm_class"], D2="X"), dict(benchmark_id="SKY000009", D=df.loc[9, "D__gbm_class"], D2=None)]
+    assert d2["different_objects"]["fusion_class"] == [dict(benchmark_id="SKY000003", D=df.loc[3, "D__fusion_class"], D2="Y")]
+    assert all(d2["different_objects"][c] == [] for c in ("fusion_status", "fusion_argmax_class", "gbm_status"))
+    assert {c: len(v) for c, v in d2["different_objects"].items()} == d2["n_different_by_column"]  # the lists and the counts say the same
+    assert "SECRET" not in json.dumps(d2, allow_nan=False)
+
+
+def test_the_d2_object_lists_are_sorted_by_id_whatever_the_table_order():
+    df = d2_frame()
+    for i in (10, 2, 7):
+        df.loc[i, "D2__fusion_class"] = "Z"
+    ids = [o["benchmark_id"] for o in S.d2_vs_d(df.iloc[::-1].reset_index(drop=True))["different_objects"]["fusion_class"]]
+    assert ids == ["SKY000002", "SKY000007", "SKY000010"]
+
+
 def test_the_refusal_carries_facts_next_to_its_message_and_other_refusals_carry_none():
     assert S.ScoreRefused("x").facts == {} and S.ScoreRefused("x", facts={"a": 1}).facts == {"a": 1} and str(S.ScoreRefused("x", facts={"a": 1})) == "x"
 
@@ -968,6 +1057,9 @@ def test_a_d2_that_differs_in_one_object_outside_the_main_cell_is_refused_with_t
     assert set(refused) == {"refused", "d2_vs_d"} and "1 of 90 train objects" in refused["refused"]
     f = refused["d2_vs_d"]
     assert f["different"] is True and f["n_objects_different"] == 1 and f["n"] == NS and f["n_different_by_column"][col] == 1 and sum(f["n_different_by_column"].values()) == 1
+    d_value = pd.read_csv(tmp_path / "arms" / "arm_D" / "our_label.csv", dtype={"benchmark_id": str}).set_index("benchmark_id").loc["SKY000007", col]
+    assert f["different_objects"][col] == [dict(benchmark_id="SKY000007", D=d_value, D2="CHANGED")]  # the ids and the two default-arm values, per column
+    assert all(v == [] for c, v in f["different_objects"].items() if c != col) and set(f["different_objects"]) == set(S.D2_DIFF_COLUMNS)
     assert sorted(p.name for p in out.iterdir()) == ["run_info.json", "score_refused.json"]  # no table, no verdict, no arms copy: nothing of F1 or F0 is written
     assert json.loads((out / "run_info.json").read_text())["status"] == "failed"
 
@@ -987,7 +1079,8 @@ def test_a_d2_that_differs_in_the_confidence_only_is_scored_and_its_largest_diff
     assert d2["different"] is False and d2["sha256_equal"] is False and d2["n_objects_different"] == 0
     assert d2["max_abs_diff"]["fusion_confidence"] == pytest.approx(0.3) and d2["max_abs_diff"]["gbm_margin"] == pytest.approx(0.1)
     assert d2["max_abs_diff"]["fusion_margin"] == 0.0 and d2["max_abs_diff"]["gbm_confidence"] == 0.0
-    assert (out / "main_question.txt").read_text().startswith("머리 판정: ") and m["verdict_withheld"] is False  # D2 = D in the five columns: the verdict goes ahead
+    assert (out / "main_question.txt").read_text().startswith("머리 판정: ")  # D2 = D in the five columns: the verdict goes ahead
+    assert d2["different_objects"] == {c: [] for c in S.D2_DIFF_COLUMNS}  # nothing differs: the lists are empty
     report = (out / "report.txt").read_text()
     assert "D2 대 D" in report and "최대 절대 차이 fusion_confidence 0.3" in report and "파일 SHA-256 다름" in report and "모두 같음" in report
 
@@ -998,7 +1091,7 @@ def test_only_d_and_d2_need_the_four_probability_columns_the_fill_arms_are_score
             edit_label(tmp_path, s, arm, lambda lab: lab.drop(columns=list(S.D2_NUMERIC_COLUMNS), inplace=True))
 
     res, out, main = _run(tmp_path, tweak=tweak)
-    assert res["main"]["verdict_withheld"] is False and (out / "main_question.txt").read_text().startswith("머리 판정: ")
+    assert (out / "main_question.txt").read_text().startswith("머리 판정: ")
     with pytest.raises(S.ScoreRefused, match="no column"):  # but D and D2 do: the ADDENDUM 1 description is made from them
         _run(tmp_path / "again", tweak=lambda s, c: edit_label(tmp_path / "again", s, "D2", lambda lab: lab.drop(columns=["gbm_margin"], inplace=True)))
 

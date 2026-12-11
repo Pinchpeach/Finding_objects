@@ -17,9 +17,12 @@ Design (why this shape):
   rebuilds is not the one counted before any value (``counts_before_values/c10_counts.json``: n_P = 497 ...), or when the fill counts it computes with the pipeline's own function
   differ from the ``[wise_fill]`` line of the arm's run log (lock 4.1: "다르면 값을 판정에 쓰지 않는다"), or when D2 (the default arm run again at the end) differs from D in any of the five label / status
   columns for any of the train objects (``PREREG_C10_LOCK_ADDENDUM_1_2026-12-11.md``: no verdict sentence, no F1 / F0 table, only the facts of the D - D2 difference go to ``score_refused.json``).
-* H1 (lock 4.5: "0이 아니면 판정하지 않고 원인을 찾는다"): when a fill arm changes a label of an object with stored AllWISE values or of a "no row, not filled" object, ``score`` writes no head verdict and no two sentences
-  (``withhold_verdict``): the text names the groups, columns and counts instead.  The descriptive tables are still written.  When D2 = D, the largest absolute differences of the four confidence / margin
-  columns are described in ``report.txt`` and ``main_question.json`` (never a condition: bit identity of probabilities is not required).  A depth column that is not bit-for-bit equal is marked unused in ``report.txt``.
+* H1 (lock 4.5: "0이 아니면 판정하지 않고 원인을 찾는다"; ADDENDUM 2 of the lock): when a fill arm changes a label or status of an object with stored AllWISE values or of a "no row, not filled" object, the tool takes
+  the SAME refusal path as a D2 that differs from D: ``score_refused.json`` holds the facts of the defect only (per arm / group / column the number of changed objects, and the id, the D label and the arm label of every changed
+  object), no head verdict, no sentence, no table, no count of the filled objects, nothing of the descriptive tables, and the arms folder is not copied.  The size of the "no row, not filled" group is left out too
+  (it would give the number of filled objects).  When D2 = D, the largest absolute differences of the four confidence / margin columns are described in ``report.txt`` and ``main_question.json`` (never a condition:
+  bit identity of probabilities is not required); when D2 differs, ``d2_vs_d`` lists the objects (column, id, D value, D2 value: values of the default arm only).  A depth column that is not bit-for-bit equal is marked
+  unused in ``report.txt``.
 * The fill is computed with ``WF.apply`` of the SAME module object stage 3 loads (``03_extract_features.WF``), on the table stage 3 reads (``wide`` of the cut tables written to a CSV and read
   back with stage 3's ``TABLE_IO``): "same function, same input" of lock 4.1.
 
@@ -77,6 +80,7 @@ BIN_AXES = ("z_fine", "r_coarse", "morph")
 MORPH_ORDER = ("PSF", "extended", "none")
 NEW_GROUPS = (("P", "QSO"), ("main_cell", "QSO"), ("main_cell", "STAR"), ("main_cell", "GALAXY"))  # new QSO labels (b) and new false labels, for the maskbits and fracflux columns
 H1_ZERO_GROUPS = ("stored_allwise_values", "no_row_not_filled")  # lock 4.5: label changes expected to be 0 in these two states of the object
+H1_COLUMNS = (*LABELS[:1], STATUSES[0], LABELS[2], STATUSES[1])  # fusion_class, fusion_status, gbm_class, gbm_status: the columns of the H1 table
 D2_DIFF_COLUMNS = (*LABELS, *STATUSES)  # ADDENDUM 1 of the lock: D2 "differs" from D when any of these five columns differs for any train object
 D2_NUMERIC_COLUMNS = ("fusion_confidence", "fusion_margin", "gbm_confidence", "gbm_margin")  # ADDENDUM 1: only the largest absolute difference is described (no bit identity required)
 
@@ -209,53 +213,82 @@ def main_question(frame: pd.DataFrame, masks: dict) -> dict:
     return out
 
 
+def _changed(x: pd.Series, y: pd.Series) -> pd.Series:
+    """True where the two label columns differ; a missing value on both sides is the same (H1 and D2 share this rule)."""
+    x, y = x.astype(object), y.astype(object)
+    return ~((x == y) | (x.isna() & y.isna()))
+
+
+def _text(value):
+    """A label value for JSON: a missing value is ``None``, anything else its string."""
+    return None if pd.isna(value) else str(value)
+
+
+def h1_groups(frame: pd.DataFrame, arm: str) -> dict[str, pd.Series]:
+    """The three states of an object in a fill arm: stored AllWISE values ("" = no fill needed) / no row and not filled / filled."""
+    reason = frame[f"{arm}__reason"].fillna("").astype(str)
+    return {"stored_allwise_values": reason == "", "no_row_not_filled": ~reason.isin(["", WF.REASON_FILLED]), "filled": reason == WF.REASON_FILLED}
+
+
 def h1_table(frame: pd.DataFrame) -> pd.DataFrame:
-    """H1 (lock 4.5): label changes against D, by the object's state in the fill: stored AllWISE values ("") / no row, not filled / filled.  Expected 0 in the first two."""
+    """H1 (lock 4.5): label changes against D, by the object's state in the fill: stored AllWISE values ("") / no row, not filled / filled.  Expected 0 in the first two.  Written only when H1 holds
+    (``check_h1`` refuses otherwise), so the "filled" rows are never written next to a failure."""
     rows = []
     for arm in FILL_ARMS:
-        reason = frame[f"{arm}__reason"].fillna("").astype(str)
-        groups = {"stored_allwise_values": reason == "", "no_row_not_filled": ~reason.isin(["", WF.REASON_FILLED]), "filled": reason == WF.REASON_FILLED}
-        for gname, g in groups.items():
-            for col in (*LABELS[:1], STATUSES[0], LABELS[2], STATUSES[1]):
-                x, y = frame.loc[g, f"D__{col}"].astype(object), frame.loc[g, f"{arm}__{col}"].astype(object)
-                changed = ~((x == y) | (x.isna() & y.isna()))
+        for gname, g in h1_groups(frame, arm).items():
+            for col in H1_COLUMNS:
+                changed = _changed(frame.loc[g, f"D__{col}"], frame.loc[g, f"{arm}__{col}"])
                 rows.append(dict(arm=arm, group=gname, column=col, n=int(g.sum()), n_changed=int(changed.sum())))
     return pd.DataFrame(rows)
 
 
-def h1_failures(h1: pd.DataFrame) -> list[dict]:
-    """The rows of the H1 table that lock 4.5 expects to be 0 and are not: a label change in an object with stored AllWISE values or in a "no row, not filled" object, for either fill arm."""
-    bad = h1[h1["group"].isin(H1_ZERO_GROUPS) & (h1["n_changed"] > 0)]
-    return [dict(arm=str(r.arm), group=str(r.group), column=str(r.column), n=int(r.n), n_changed=int(r.n_changed)) for r in bad.itertuples()]
+def h1_refusal_facts(frame: pd.DataFrame) -> dict:
+    """ADDENDUM 2 of the lock: the facts of an H1 defect and nothing else.  ``by_column``: per fill arm, per group that must be 0 and per column, the number of changed objects (zeros included; no group
+    size, no number of the filled objects).  ``objects``: every changed object with its id and the D label and the arm label of that column.  Sorted, so that two runs write the same file."""
+    by_column, objects = [], []
+    for arm in FILL_ARMS:
+        groups = h1_groups(frame, arm)
+        for gname in H1_ZERO_GROUPS:
+            g = groups[gname]
+            for col in H1_COLUMNS:
+                changed = _changed(frame.loc[g, f"D__{col}"], frame.loc[g, f"{arm}__{col}"])
+                by_column.append(dict(arm=arm, group=gname, column=col, n_changed=int(changed.sum())))
+                hit = frame.loc[g][changed.to_numpy(bool)]
+                for i, d_value, arm_value in sorted(zip(hit["benchmark_id"].astype(str), hit[f"D__{col}"], hit[f"{arm}__{col}"]), key=lambda t: t[0]):
+                    objects.append(dict(arm=arm, group=gname, column=col, benchmark_id=i, d_value=_text(d_value), arm_value=_text(arm_value)))
+    return dict(by_column=by_column, objects=objects)
 
 
-def withhold_verdict(main: dict, failures: list[dict]) -> dict:
-    """H1 failed (lock 4.5: "0이 아니면 판정하지 않고 원인을 찾는다"): the head verdict, the two words and the two sentences are not written; the text names the failing groups and columns.
-    The counts of the question (a, b, c, d, the interval, p) stay in the record as numbers (they are also in the paired table, which is written as description)."""
-    where = "; ".join(f"{f['arm']} {f['group']}/{f['column']}: {f['n_changed']}/{f['n']}" for f in failures)
-    out = dict(main)
-    out.update(completeness=None, safety=None, head=None, sentence_1=None, sentence_2=None, verdict_withheld=True, h1_failures=failures,
-               text=f"H1 실패: 판정하지 않음 — {where}. 원인을 찾는다(잠금 §4.5); 서술 표는 아래 파일에 있다.")
-    return out
+def check_h1(frame: pd.DataFrame) -> None:
+    """H1 (lock 4.5, ADDENDUM 2): a label or status change in an object with stored AllWISE values or in a "no row, not filled" object is a defect: the scoring is refused like a D2 that differs from D.
+    The refusal carries ``h1_refusal_facts`` only."""
+    facts = h1_refusal_facts(frame)
+    bad = [r for r in facts["by_column"] if r["n_changed"] > 0]
+    if bad:
+        where = "; ".join(f"{r['arm']} {r['group']}/{r['column']}: {r['n_changed']}" for r in bad)
+        raise ScoreRefused(f"H1 failed: a fill arm changed a label or status of an object with stored AllWISE values or of a 'no row, not filled' object ({where}); no verdict, no table and no number of "
+                           "the filled objects is written (ADDENDUM 2 of the lock)", facts=dict(h1=facts))
 
 
 def d2_vs_d(frame: pd.DataFrame) -> dict:
     """ADDENDUM 1 of the lock: D2 (the default arm run again at the end) against D over all train objects.  ``different`` = any of the five label / status columns differs for any object (a missing
-    value on both sides is not a difference).  The largest absolute difference of the four confidence / margin columns is only described; where the two files are byte-identical it is 0."""
+    value on both sides is not a difference); ``different_objects`` lists them per column (ADDENDUM 2: id, D value, D2 value).  The largest absolute difference of the four confidence / margin columns is only described; where the two files are byte-identical it is 0."""
     any_diff = pd.Series(False, index=frame.index)
-    by_col = {}
+    by_col, objects = {}, {}
+    ids = frame["benchmark_id"].astype(str)
     for col in D2_DIFF_COLUMNS:
-        x, y = frame[f"D__{col}"].astype(object), frame[f"D2__{col}"].astype(object)
-        changed = ~((x == y) | (x.isna() & y.isna()))
+        changed = _changed(frame[f"D__{col}"], frame[f"D2__{col}"])
         by_col[col] = int(changed.sum())
         any_diff |= changed
+        hit = changed.to_numpy(bool)  # the objects that differ, by column: id, D value, D2 value (the two default runs only; no fill-arm value)
+        objects[col] = [dict(benchmark_id=i, D=_text(a), D2=_text(b)) for i, a, b in sorted(zip(ids[hit], frame.loc[hit, f"D__{col}"], frame.loc[hit, f"D2__{col}"]), key=lambda t: t[0])]
     max_abs, mismatch = {}, {}
     for col in D2_NUMERIC_COLUMNS:
         x, y = (pd.to_numeric(frame[f"{arm}__{col}"], errors="coerce").to_numpy(float) for arm in ("D", "D2"))
         both = np.isfinite(x) & np.isfinite(y)
         max_abs[col] = float(np.abs(x[both] - y[both]).max()) if both.any() else 0.0
         mismatch[col] = int((np.isfinite(x) != np.isfinite(y)).sum())  # finite on one side only: counted, not part of the maximum
-    return dict(n=int(len(frame)), different=bool(any_diff.any()), n_objects_different=int(any_diff.sum()), n_different_by_column=by_col, max_abs_diff=max_abs, n_finite_mismatch=mismatch)
+    return dict(n=int(len(frame)), different=bool(any_diff.any()), n_objects_different=int(any_diff.sum()), n_different_by_column=by_col, different_objects=objects, max_abs_diff=max_abs, n_finite_mismatch=mismatch)
 
 
 def fill_table(frame: pd.DataFrame, masks: dict) -> pd.DataFrame:
@@ -347,14 +380,12 @@ def depth_table(frame: pd.DataFrame, masks: dict) -> tuple[pd.DataFrame, dict]:
 
 
 def score(frame: pd.DataFrame, reports: dict) -> dict:
-    """All tables of the lock from one table (see the module docstring for its columns).  ``reports``: the ``wise_fill.apply`` report per fill arm (counts only)."""
+    """All tables of the lock from one table (see the module docstring for its columns).  ``reports``: the ``wise_fill.apply`` report per fill arm (counts only).  An H1 defect is refused before anything
+    is computed from the arms (``check_h1``)."""
+    check_h1(frame)
     masks, pop = masks_of(frame)
     depth, depth_check = depth_table(frame, masks)
-    h1 = h1_table(frame)
-    failures = h1_failures(h1)
-    main = main_question(frame, masks)
-    main = withhold_verdict(main, failures) if failures else dict(main, verdict_withheld=False, h1_failures=[])
-    return dict(population=pop, main=main, paired=paired_table(frame, masks), h1=h1, fill=fill_table(frame, masks), maskbits=maskbits_table(frame, masks),
+    return dict(population=pop, main=main_question(frame, masks), paired=paired_table(frame, masks), h1=h1_table(frame), fill=fill_table(frame, masks), maskbits=maskbits_table(frame, masks),
                 fracflux=fracflux_table(frame, masks), depth=depth, depth_check=depth_check)
 
 
@@ -476,6 +507,7 @@ def run(truth_path: Path, manifest_path: Path, root: Path, arms_dir: Path, count
                 diff = compare_report_to_log(reports[arm], summary["arms"][arm]["log_fill"][model])
                 if diff:
                     raise ScoreRefused(f"arm {arm}: the fill counts computed here differ from the {model} run log in {diff}; the value is not used for a verdict")
+        check_h1(frame)  # ADDENDUM 2 of the lock: the same refusal path as D2; after the fill-count check, which says that the groups of the H1 table are the ones the run log describes
     except ScoreRefused as exc:
         (out / "score_refused.json").write_text(json.dumps({"refused": str(exc), **exc.facts}, ensure_ascii=False, indent=1) + "\n")
         RI.write(out, inputs=[truth_path, manifest_path, root, arms_dir, counts_json], t0=t0, status="failed", note=f"C10 scoring refused: {exc}", extra={"prereg_commit": summary.get("prereg_commit"), **exc.facts})
