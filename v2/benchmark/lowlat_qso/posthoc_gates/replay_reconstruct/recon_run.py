@@ -32,15 +32,23 @@ class FieldInputs:
     qopt: pd.DataFrame | None
 
 
+REF_COLS = ("ra", "dec", "gaia_dr3__phot_g_mean_mag")
+
+
 def ref_tables(blind_light: pd.DataFrame, qopt: pd.DataFrame | None) -> tuple:
     """Density reference tables: lower = the stored ``objects_blind`` rows; upper = those + the rows only in ``qso_options_blind`` (their G taken as
-    finite; the position is theirs).  The original run's table lies between (its Gaia magnitudes are not stored for those rows)."""
-    cols = ["ra", "dec", "gaia_dr3__phot_g_mean_mag"]
-    lo = blind_light[cols].reset_index(drop=True)
+    finite; the position is theirs).  The original run's table lies between (its Gaia magnitudes are not stored for those rows).
+
+    A column the stored table does not have reads as NaN, as the code under test reads it (``qso_options._col``): the field ``bngp_207m05`` of the real
+    data has no ``gaia_dr3__*`` column at all (found in the values stage; ``test_ref_tables_*``).  Without a stored G column no row counts as a Gaia source,
+    so the extra rows of the upper table get G = NaN too (not 0.0) and the upper table gives the lower table's density."""
+    cols = list(REF_COLS)
+    lo = blind_light.reindex(columns=cols).reset_index(drop=True)
     if qopt is None or "ra" not in qopt.columns:
         return lo, lo, 0
     extra = qopt[~qopt["object_id"].isin(set(blind_light["object_id"]))]
-    hi = pd.concat([lo, pd.DataFrame({"ra": extra["ra"].to_numpy(float), "dec": extra["dec"].to_numpy(float), "gaia_dr3__phot_g_mean_mag": 0.0})], ignore_index=True)
+    g_extra = 0.0 if REF_COLS[2] in blind_light.columns else np.nan
+    hi = pd.concat([lo, pd.DataFrame({"ra": extra["ra"].to_numpy(float), "dec": extra["dec"].to_numpy(float), REF_COLS[2]: g_extra})], ignore_index=True)
     return lo, hi, len(extra)
 
 
@@ -153,6 +161,7 @@ def process_field(version: L.Version, inp: FieldInputs, workdir, *, expected_cop
     rec = L.Recorder()
     lo, hi, n_extra = ref_tables(inp.blind_light, inp.qopt)
     out = {"blind": F.Acc(), "full": F.Acc(), "cross": F.Acc(), "info": {"n_qopt_only_rows": n_extra}}
+    absent = {f"ref.absent.{c}": int(c not in inp.blind_light.columns) for c in REF_COLS}  # 1 = the stored table has no such column (read as NaN)
     if inp.ev_blind is not None and len(inp.ev_blind):
         acc, info = kind_counters(version, base=inp.blind_rows, ev=inp.ev_blind, qopt=inp.qopt, ref=lo, ref_hi=hi, arms=arms_blind, workdir=workdir, blind=True,
                                   labels=inp.blind_light, recorder=rec, expected_copies=expected_copies, fast=fast, dump=dump)
@@ -163,6 +172,8 @@ def process_field(version: L.Version, inp: FieldInputs, workdir, *, expected_cop
         acc, info = kind_counters(version, base=inp.objects, ev=inp.ev_full, qopt=inp.qopt, ref=lo, ref_hi=hi if fast else None, arms=arms_full, workdir=workdir, blind=False,
                                   labels=inp.objects, recorder=rec, expected_copies=expected_copies, fast=True, dump=dump)
         out["full"], out["info"]["full"] = acc, info
+    for k, v in absent.items():
+        out["blind"].add(k, v)
     ev_ids = inp.ev_blind["object_id"] if inp.ev_blind is not None else []
     out["cross"] = F.cross_tables(inp.blind_light, inp.qopt, ev_ids)
     out["recorder"] = rec.rows()

@@ -239,6 +239,16 @@ M("aggregate_without_code_identity_accepted", DRV, "        if not ipath.exists(
 M("aggregate_does_not_check_field_trees", DRV, "        if wrong:\n            raise L.ReconError", "        if False:\n            raise L.ReconError", "fields of other code are summed with the proven code")
 M("run_info_without_code_commit", DRV, "    if ident:\n        extra[\"code_commit\"]", "    if False:\n        extra[\"code_commit\"]", "the run_info of a current-version table does not name the commit")
 
+# ------------------------------------------------ found in the values stage (field bngp_207m05 has no gaia_dr3__* column): the reference table reads an absent column as NaN
+M("ref_tables_index_stored_columns_directly", RUN, "    lo = blind_light.reindex(columns=cols).reset_index(drop=True)", "    lo = blind_light[cols].reset_index(drop=True)",
+  "작업 세션 보탬: 실제 값 실행에서 발견 — 저장된 표에 없는 열(Gaia G)을 NaN으로 읽지 않고 KeyError로 멈춘다")
+M("ref_tables_extra_rows_are_gaia_sources_without_a_g_column", RUN, "    g_extra = 0.0 if REF_COLS[2] in blind_light.columns else np.nan", "    g_extra = 0.0",
+  "작업 세션 보탬: 실제 값 실행에서 발견 — G 열이 없는 필드의 위쪽 기준표가 qso_options 전용 행을 Gaia 원천(G=0.0)으로 센다")
+M("absent_column_counter_not_written", RUN, '        out["blind"].add(k, v)', '        out["blind"].add(k, 0)',
+  "작업 세션 보탬: 실제 값 실행에서 발견 — 저장된 표에 열이 없는 필드가 집계에서 보이지 않는다")
+M("absent_column_counter_inverted", RUN, "int(c not in inp.blind_light.columns) for c in REF_COLS", "int(c in inp.blind_light.columns) for c in REF_COLS",
+  "작업 세션 보탬: 실제 값 실행에서 발견 — 열 없음 표지가 거꾸로 센다")
+
 # ----------------------------------------------------------------------------------------------- D3: the same code in two environments
 M("d3_dump_is_the_stored_run", RUN, 'dump("blind" if blind else "full", F._P(runs["N"]["real"], L.PT_COLS))', 'dump("blind" if blind else "full", F._P(runs["N"]["stored"], L.PT_COLS))',
   "the dump holds the run with the stored P injected, not the code's own step-1 P")

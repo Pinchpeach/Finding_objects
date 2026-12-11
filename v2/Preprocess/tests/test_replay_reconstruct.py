@@ -74,9 +74,10 @@ def items_for(rng, keys, n_items):
     return out
 
 
-def crowded_field(seed=0, n_a=400, n_b=600, n_far=300, ev_a=10, ev_b=10, ev_far=6, empty_a=4):
+def crowded_field(seed=0, n_a=400, n_b=600, n_far=300, ev_a=10, ev_b=10, ev_far=6, empty_a=4, gaia=True):
     """A field with a very dense cluster A (density prior 0.002: ``gaia_point_star`` crowded; BGS not covered), a moderately dense cluster B (covered) and a
-    sparse rest F.  Only 26 rows carry evidence: the density of an evidence-only table is nothing like the density of the field."""
+    sparse rest F.  Only 26 rows carry evidence: the density of an evidence-only table is nothing like the density of the field.
+    ``gaia=False``: the table has no ``gaia_dr3__*`` column at all (the real field ``bngp_207m05`` has none); the evidence rows are the same ones."""
     rng = np.random.default_rng(seed)
     keys = rule_keys()
     parts = []
@@ -104,7 +105,7 @@ def crowded_field(seed=0, n_a=400, n_b=600, n_far=300, ev_a=10, ev_b=10, ev_far=
     sel = np.concatenate([pick("A", ev_a), pick("B", ev_b), pick("F", ev_far)])
     ev = pd.DataFrame({"object_id": df.object_id.to_numpy()[sel]})
     ev["evidence_json"] = ["[]" if (df.region[i] == "A" and j < empty_a) else json.dumps(items_for(rng, keys, int(rng.integers(1, 4)))) for j, i in enumerate(sel)]
-    return df.drop(columns=["region"]), ev
+    return df.drop(columns=["region"] + ([] if gaia else ["gaia_dr3__phot_g_mean_mag"])), ev
 
 
 class World:
@@ -131,7 +132,7 @@ def make_world(V, work, seed=0, **kw):
     ids = list(dict.fromkeys(ids))
     obj = base[base.object_id.isin(ids)].reset_index(drop=True)
     to, pos_o, _ = L.build_table(obj, ev)
-    ref = base[["ra", "dec", "gaia_dr3__phot_g_mean_mag"]]
+    ref = base.reindex(columns=["ra", "dec", "gaia_dr3__phot_g_mean_mag"])
     fo, _ = L.run_stage5(V, to, work, density_ref=ref)
     w.objects = obj.copy()
     for c in ("primary_class", "classification_status", "classification_basis"):
@@ -485,7 +486,7 @@ def full_and_fast(V, work, world, skip=()):
     t, pos, _ = L.build_table(world.base, world.ev_blind)
     full, _ = L.run_stage5(V, t, work)
     tf = t.iloc[pos].reset_index(drop=True)
-    ref = world.base[["ra", "dec", "gaia_dr3__phot_g_mean_mag"]]
+    ref = world.base.reindex(columns=["ra", "dec", "gaia_dr3__phot_g_mean_mag"])
     fast, info = L.run_stage5(V, tf, work, density_ref=ref, expected_copies=3, skip_density=skip)
     return full.iloc[pos].reset_index(drop=True), fast, info
 
@@ -543,6 +544,100 @@ def test_density_values_bracket_upper_reference_is_never_less_dense(V, world):
     fin = np.isfinite(d_lo) & np.isfinite(d_hi)
     assert fin.any() and (d_hi[fin] >= d_lo[fin]).all() or (d_hi[fin] <= d_lo[fin]).all()  # monotone in one direction (era: prior, now: rho)
     assert (~L.same_bits(d_lo, d_hi)).any()  # cluster A rows see the 50 extra neighbours
+
+
+G_COL = "gaia_dr3__phot_g_mean_mag"
+
+
+def tiny_tables(with_g=True):
+    light = pd.DataFrame({"object_id": ["a", "b", "c"], "ra": [1.0, 2.0, 3.0], "dec": [4.0, 5.0, 6.0]})
+    if with_g:
+        light[G_COL] = [10.0, np.nan, 12.5]
+    qopt = pd.DataFrame({"object_id": ["a", "b", "c", "x", "y"], "ra": [1.0, 2.0, 3.0, 7.0, 8.0], "dec": [4.0, 5.0, 6.0, 9.0, 10.0]})
+    return light, qopt
+
+
+@pytest.mark.parametrize("missing", ["ra", "dec", G_COL])
+def test_ref_tables_read_a_column_the_stored_table_lacks_as_nan(missing):
+    """Found in the values stage (field ``bngp_207m05``: no ``gaia_dr3__*`` column): the first version indexed ``blind_light[cols]`` and raised KeyError.  The code under
+    test reads an absent column as NaN (``qso_options._col``), so the reference table does too."""
+    light, qopt = tiny_tables()
+    light = light.drop(columns=[missing])
+    lo, hi, n_extra = R.ref_tables(light, qopt)
+    assert list(lo.columns) == ["ra", "dec", G_COL] and list(hi.columns) == ["ra", "dec", G_COL]
+    assert len(lo) == 3 and len(hi) == 5 and n_extra == 2
+    assert lo[missing].isna().all() and hi[missing].iloc[:3].isna().all()  # the rows only in qso_options bring their own position
+    if missing == G_COL:
+        assert hi[missing].isna().all()
+    for c in {"ra", "dec", G_COL} - {missing}:
+        assert L.same_bits(lo[c].to_numpy(float), light[c].to_numpy(float)).all()
+
+
+def test_ref_tables_without_a_stored_g_column_the_extra_rows_are_no_gaia_source():
+    """No stored G column: no row of the original table was a Gaia source, so the rows only in ``qso_options_blind`` must not become one either (G = NaN, not the 0.0
+    that stands for 'finite' when G is stored): the upper table is the lower table plus position-only rows."""
+    light, qopt = tiny_tables()
+    lo, hi, n_extra = R.ref_tables(light.drop(columns=[G_COL]), qopt)
+    assert n_extra == 2 and hi[G_COL].isna().all() and lo[G_COL].isna().all()
+    assert hi["ra"].tolist()[-2:] == [7.0, 8.0] and hi["dec"].tolist()[-2:] == [9.0, 10.0]
+    lo2, hi2, n2 = R.ref_tables(light, qopt)  # with a stored G column the extras are counted as finite (the upper table of section 9)
+    assert n2 == 2 and hi2[G_COL].tolist()[-2:] == [0.0, 0.0] and hi2[G_COL].tolist()[:3][0] == 10.0 and np.isnan(hi2[G_COL].tolist()[1])
+
+
+def test_ref_tables_with_every_column_are_the_same_bits_as_before_the_fix(world):
+    """A field that has all three columns must give what ``blind_light[cols]`` gave (the 290 fields done before the defect were not re-run)."""
+    light = world.stored[[c for c in F.LIGHT_COLS if c in world.stored.columns]]
+    for qopt in (None, world.qopt, world.qopt.drop(columns=["ra"])):
+        lo, hi, n_extra = R.ref_tables(light, qopt)
+        old_lo = light[["ra", "dec", G_COL]].reset_index(drop=True)
+        pd.testing.assert_frame_equal(lo, old_lo, check_exact=True)
+        assert n_extra == 0 and len(hi) == len(lo)
+        for c in lo.columns:
+            assert L.same_bits(hi[c].to_numpy(float), lo[c].to_numpy(float)).all()
+    q = world.qopt.iloc[:5].assign(object_id=[f"new{i}" for i in range(5)])
+    lo, hi, n_extra = R.ref_tables(light, pd.concat([world.qopt, q], ignore_index=True))
+    assert n_extra == 5 and hi[G_COL].to_numpy()[-5:].tolist() == [0.0] * 5 and hi[G_COL].dtype == lo[G_COL].dtype
+
+
+@pytest.fixture(scope="module")
+def world_no_gaia(V, work):
+    return make_world(V, work, seed=5, gaia=False)
+
+
+def test_a_field_without_any_gaia_column_is_processed_on_both_paths_with_a_nan_density(V, work, world_no_gaia, tmp_path):
+    """The real field that stopped the first run: no ``gaia_dr3__*`` column in ``objects_blind`` (so no density: ``density_prior`` gives NaN when it finds <= KNN Gaia
+    sources).  The whole counting path (reading from files, speed path, full-table path, density bracket) runs and the speed path equals the full-table path."""
+    w = world_no_gaia
+    assert not any(c.startswith("gaia_dr3__") for c in w.base.columns) and not any(c.startswith("gaia_dr3__") for c in w.stored.columns)
+    inp = inputs_of(w)
+    assert G_COL not in inp.blind_light.columns
+    res = R.process_field(V, inp, work, expected_copies=3, fast=True)
+    c = res["blind"].c
+    n = len(w.ev_blind)
+    assert c["ref.absent." + G_COL] == 1 and c["ref.absent.ra"] == 0 and c["ref.absent.dec"] == 0
+    assert c["arm.N.s2.same_rows"] == n and c["arm.N.s1.same_rows"] == n  # self-consistent: the stored world is what the code gives with a NaN density
+    assert c["dens.rows_differ"] == 0  # the upper table adds positions only: no Gaia source, no density
+    lo, hi, _ = R.ref_tables(inp.blind_light, inp.qopt)
+    t, pos, _ = L.build_table(w.base, w.ev_blind)
+    d = R.density_values(V, t.iloc[pos], lo)
+    assert np.isnan(d).all() and L.same_bits(d, R.density_values(V, t.iloc[pos], hi)).all()
+    # speed path against the full table path, and the same field read from files
+    full, fast, _ = full_and_fast(V, work, w)
+    assert_same_outputs(fast, full)
+    inp_f = IO.read_field(V, write_world(w, tmp_path / "f"), fast=False)
+    assert len(inp_f.blind_rows) == len(w.stored) and G_COL not in inp_f.blind_light.columns
+    res_f = R.process_field(V, inp_f, work, expected_copies=3, fast=False, arms_blind=("N", "S3"), arms_full=("N", "S3"))
+    for k, v in c.items():
+        if k.startswith(("arm.N.", "arm.S3.", "cell8", "ne_s3", "touch", "tag.", "ref.absent.")):
+            assert res_f["blind"].c[k] == v, k
+    acc = R.control_compare(V, inp_f, work, expected_copies=3)
+    assert acc.c["control.rows_any_diff"] == 0 and acc.c["control.n_rows"] == n
+
+
+def test_the_absent_column_counters_are_zero_for_a_field_that_has_every_column(field):
+    c = field["blind"].c
+    assert [c["ref.absent." + k] for k in ("ra", "dec", G_COL)] == [0, 0, 0]
+    assert all(k in c for k in ("ref.absent.ra", "ref.absent.dec", "ref.absent." + G_COL))
 
 
 # ------------------------------------------------------------------------------------------------------ E. field counting
