@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "commit": "fa0a3f3743c2c183b3d64a65340e723014fbd9c1",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_WISE_FILL": "D"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-11T07:29:43Z",
+  "finished_utc": "2026-12-11T07:29:43Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ph_wt_c10/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ph_wt_c10/v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/lowlat_qso/posthoc_gates/posthoc_regen.py",
+    "--arm",
+    "C10_D",
+    "--worktree",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ph_wt_c10",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C10_D"
+  ],
+  "python": "3.13.18",
+  "note": "posthoc_regen C10_D: label regenerated from a clean checkout of efc3bd47044b9613035eae0ac4457e784fb376f7; stage-5 table captured in scratch; label SHA-256 equals the stored one: True",
+  "input_runs": [],
+  "extra": {
+    "commit": "efc3bd47044b9613035eae0ac4457e784fb376f7",
+    "prereg": "d9c3da00a04bde9ebf5b162729cce35668b90c29",
+    "expected_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+    "got_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+    "label_equals_stored": true,
+    "status": "complete"
+  }
+}

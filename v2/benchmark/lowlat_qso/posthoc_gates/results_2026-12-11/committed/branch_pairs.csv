@@ -1,0 +1,9 @@
+# Post hoc: made after the C10 / C13 values were known; no number, verdict or threshold of those runs is changed.
+set,pair,branch_pair,final_label,n
+S1,C10_D|C10_F1,abstain:conf->evidence,different,9
+S1,C10_D|C10_F1,evidence->abstain:conf,different,5
+S1a,C10_D|C10_F1,abstain:conf->evidence,different,7
+S1p,C10_D|C10_F1,abstain:conf->evidence,different,2
+S1p,C10_D|C10_F1,evidence->abstain:conf,different,5
+S2,C10_D|C10_F1,abstain:conf->evidence,different,7
+S4,C10_D|C10_F1,evidence->abstain:conf,different,2

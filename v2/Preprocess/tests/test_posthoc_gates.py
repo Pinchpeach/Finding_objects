@@ -975,3 +975,96 @@ def test_the_branch_names_are_the_ones_of_the_document(real_slice):
     text = DOC.read_text()
     for b in allowed:
         assert b in text
+
+
+# ---- the committed results (results_2026-12-11/) ------------------------------------------------------------------------------------------------------------------------------------
+RESULTS = GATES / "results_2026-12-11"
+SET_SIZES = {"S1": 67, "S1a": 26, "S1p": 47, "S2": 27, "S6": 2, "S5": 8}
+PAIR_UNION = {**SET_SIZES, "S3": 4, "S4": 10}  # S3: the same four ids in both arms; S4: D's 8 and F1's 10 together
+C13_EIGHT = {"SKY007116", "SKY008122", "SKY008324", "SKY008437", "SKY008687", "SKY008825", "SKY003332", "SKY004989"}
+
+
+def result_csv(name: str) -> pd.DataFrame:
+    return pd.read_csv(RESULTS / "committed" / name, comment="#", dtype={"benchmark_id": str})
+
+
+def test_committed_results_every_table_says_it_is_post_hoc_and_only_the_c13_table_has_ids():
+    files = sorted((RESULTS / "committed").glob("*.csv"))
+    assert {f.name for f in files} == {"boundary_ii.csv", "branch_counts.csv", "branch_counts_all_rows.csv", "branch_pairs.csv", "c13_eight.csv", "counterfactual_cross.csv", "counterfactual_single.csv",
+                                       "differing_factors.csv", "factor_activity.csv", "pair_classes.csv", "replay_agreement.csv", "set_sizes.csv"}
+    for f in files:
+        first = f.read_text().splitlines()[0]
+        assert first.startswith("# ") and "Post hoc" in first, f.name
+        assert ("benchmark_id" in pd.read_csv(f, comment="#", nrows=0).columns) == (f.name == "c13_eight.csv"), f.name
+    for f in ("counterfactual_single.csv", "counterfactual_cross.csv"):
+        assert "does not say why a label is what it is" in (RESULTS / "committed" / f).read_text().splitlines()[0]
+    assert set(result_csv("c13_eight.csv")["benchmark_id"]) == C13_EIGHT and len(result_csv("c13_eight.csv")) == 16
+
+
+def test_committed_results_sha_check_and_arm_records_equal_the_constants_of_the_arms():
+    sha = {x["arm"]: x for x in json.loads((RESULTS / "committed" / "sha_check.json").read_text())}
+    assert set(sha) == set(R.ARMS)
+    for name, spec in R.ARMS.items():
+        assert sha[name]["equal"] is True and sha[name]["expected"] == sha[name]["got"] == spec["expected"] and sha[name]["commit"] == spec["commit"]
+        rec = json.loads((RESULTS / "arms" / f"regen_{name}.json").read_text())
+        assert rec["status"] == "complete" and rec["label_equals_stored"] is True and rec["got_sha256"] == spec["expected"] and rec["label_rows"] == 5848
+        assert rec["worktree_before"]["clean"] is True and rec["worktree_after"]["clean"] is True and rec["worktree_after"]["head"] == spec["commit"]
+        info = json.loads((RESULTS / "arms" / f"run_info_{name}.json").read_text())
+        assert info["dirty"] is False and info["status"] == "ok"
+    assert json.loads((RESULTS / "run_info_decompose.json").read_text())["dirty"] is False
+
+
+def test_committed_results_sets_have_the_known_sizes_and_the_tables_add_up_to_them():
+    sizes = result_csv("set_sizes.csv")
+    assert sizes["equal_to_known"].all() and len(sizes) == 10
+    n = {(r["set"], r["arm"] if isinstance(r["arm"], str) else ""): int(r["n"]) for _, r in sizes.iterrows()}
+    assert {k: v for k, v in n.items() if k[1] == ""} == {(k, ""): v for k, v in SET_SIZES.items()}
+    assert (n[("S3", "C10_D")], n[("S3", "C10_F1")], n[("S4", "C10_D")], n[("S4", "C10_F1")]) == (4, 4, 8, 10)
+    for _, r in result_csv("branch_counts.csv").groupby(["set", "arm"], as_index=False)["n"].sum().iterrows():
+        assert r["n"] == (n[(r["set"], r["arm"])] if (r["set"], r["arm"]) in n else n[(r["set"], "")]), (r["set"], r["arm"])
+    pairs = result_csv("pair_classes.csv").groupby("set")["n"].sum().to_dict()
+    assert pairs == PAIR_UNION
+    pc = result_csv("pair_classes.csv")
+    iii = pc[pc["category"] == "iii"].groupby("set")["n"].sum().to_dict()
+    assert result_csv("branch_pairs.csv").groupby("set")["n"].sum().to_dict() == iii  # every (iii) object has one branch-name pair
+
+
+def test_committed_results_replay_equals_stage5_on_every_row_of_every_arm():
+    ag = result_csv("replay_agreement.csv").set_index("arm")
+    assert list(ag.index) == list(R.ARMS) and (ag["rows"] == 5848).all()
+    equal_cols = [c for c in ag.columns if c.endswith("_equal") or "equal__" in c and "f4_times_f6" not in c]
+    assert len(equal_cols) >= 15 and (ag[equal_cols] == 5848).all().all()
+    assert ag["decision_replay_exact"].all() and (ag["rows_with_any_decision_difference"] == 0).all()
+    assert ((ag["qveto_equal__f4_times_f6"] <= 5848) & (ag["qveto_equal__f4_times_f6"] >= 5848 - 40)).all() and (ag["qveto_max_abs_diff__f4_times_f6"] < 1e-15).all()
+    assert (ag["ll_held_true"] == 0).all() and (ag["ll_held_column_nonempty"] == 0).all()
+
+
+def test_committed_results_the_zero_variant_reproduces_every_label_and_no_replay_row_is_off():
+    c = result_csv("counterfactual_single.csv")
+    assert (c["n_replay_not_ok"] == 0).all()
+    none = c[c["variant"] == "none"]
+    assert len(none) > 0 and (none["n_final_qso"] == 0).all() and (none["n_label_differs_from_actual"] == 0).all()
+    assert set(c["variant"]) == set(D.CF_VARIANTS)
+    cross, pc = result_csv("counterfactual_cross.csv"), result_csv("pair_classes.csv")
+    assert list(cross.columns) == D.CROSS_COLUMNS and (len(cross) > 0) == bool((pc["category"] == "i").any())
+    assert set(pc["category"]) <= {"i", "ii", "iii"} and result_csv("differing_factors.csv").empty == (not (pc["category"] == "i").any())
+
+
+def test_committed_results_factor_activity_and_the_arm_tables_are_the_ones_the_report_quotes():
+    fa = result_csv("factor_activity.csv").set_index("arm")
+    assert list(fa.index) == list(R.ARMS) and (fa["rows"] == 5848).all()
+    assert (fa[["F2_position_not_1", "F2_gaia_density_given", "F3_qmag_nan", "F6_flag_rows", "F9_faint_star_given", "F9_faint_galaxy_given"]] == 0).all().all()
+    assert (fa["F3_qmag_below_1"] == 5829).all() and (fa["F4_flag_rows"] == 405).all() and (fa["F3_qmag_max"] == 1.0).all()
+
+
+def test_committed_results_all_rows_branch_table_adds_up_and_names_the_branches_the_data_never_took():
+    t = result_csv("branch_counts_all_rows.csv")
+    assert list(t.groupby("arm")["n"].sum().index) == list(R.ARMS) and (t.groupby("arm")["n"].sum() == 5848).all() and (t["n_replay_not_ok"] == 0).all()
+    for arm, g in t.groupby("arm"):
+        never = set(g.loc[g["n"] == 0, "branch"])
+        taken = set(g.loc[g["n"] > 0, "branch"])
+        assert never == {"host", "member", "nir", "bgs", "sparse"} and taken == {"abstain:conf", "conflict", "evidence", "moving", "no_evidence"}, arm
+        assert not any("literature" in b for b in g["branch"]), arm
+    # the arm records agree with the sets: C10 D takes the same branch counts as C13 D (the same stored label)
+    d10, d13 = t[t["arm"] == "C10_D"].drop(columns="arm").reset_index(drop=True), t[t["arm"] == "C13_D"].drop(columns="arm").reset_index(drop=True)
+    assert d10.equals(d13)

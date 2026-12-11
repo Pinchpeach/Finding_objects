@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "commit": "b8c892d06b1f1990b80c1ee68fc4179870daa9ac",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T07:54:52Z",
+  "finished_utc": "2026-12-11T07:55:15Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/posthoc_gates/posthoc_decompose.py",
+    "--preprocess-dir",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/ph_wt_c10/v2/Preprocess",
+    "--truth",
+    "v2/benchmark/sdss_sky/truth.csv",
+    "--manifest",
+    "v2/benchmark/sdss_sky/manifest.csv",
+    "--catalog-root",
+    "v2/benchmark/sdss_sky/catalog_features",
+    "--arm-dir",
+    "C10_D=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C10_D",
+    "--arm-dir",
+    "C10_F1=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C10_F1",
+    "--arm-dir",
+    "C13_D=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C13_D",
+    "--arm-dir",
+    "C13_U=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C13_U",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/decomp4"
+  ],
+  "python": "3.13.18",
+  "note": "posthoc_decompose: final branch and prior factors of the cell sets, post hoc; no label, number or threshold is changed",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ],
+  "extra": {
+    "sets": {
+      "S1": 67,
+      "S1a": 26,
+      "S1p": 47,
+      "S2": 27,
+      "S6": 2,
+      "S5": 8
+    },
+    "agreement": {
+      "C10_D": true,
+      "C10_F1": true,
+      "C13_D": true,
+      "C13_U": true
+    }
+  }
+}

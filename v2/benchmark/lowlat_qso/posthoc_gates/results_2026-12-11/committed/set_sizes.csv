@@ -1,0 +1,12 @@
+# Post hoc: made after the C10 / C13 values were known; no number, verdict or threshold of those runs is changed.
+set,arm,n,known_from_stored_labels,equal_to_known
+S1,,67,67,True
+S1a,,26,26,True
+S1p,,47,47,True
+S2,,27,27,True
+S6,,2,2,True
+S5,,8,8,True
+S3,C10_D,4,4,True
+S3,C10_F1,4,4,True
+S4,C10_D,8,8,True
+S4,C10_F1,10,10,True

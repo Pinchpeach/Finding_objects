@@ -1,0 +1,34 @@
+{
+ "arm": "C13_D",
+ "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+ "prereg": "047ab7519bcbd863135b0d055198d4700b0562d2",
+ "wise_fill": null,
+ "expected_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+ "status": "complete",
+ "worktree_before": {
+  "head": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+  "clean": true
+ },
+ "tables_source": {
+  "allwise_trd.csv.gz": "651847a929f00b2b9fb7fb1598daf6228a2137152cbf60164f7b8e26035007bd",
+  "desi_legacy_trd.csv.gz": "b4bc20d044bff40d36431d0aaf03558a993e6729da2329ff5c1aa5098f23e257",
+  "gaia_dr3_trd.csv.gz": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+  "galex_trd.csv.gz": "3cc54973080ff17d6b6471bd31b35396112504ed4e53f605f125d95c4d6508cd",
+  "panstarrs1_trd.csv.gz": "4a35095b7e2e3c7053dfd066e8a8ff27a97e6d2a92837e26d9108a083936b939",
+  "twomass_trd.csv.gz": "57547d0b2879db33a42a07dba2181cb696a8879752e10dd03c9d6668ab1f54a8"
+ },
+ "wall_s": 60.584,
+ "make_our_label_rc": 0,
+ "got_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+ "label_equals_stored": true,
+ "label_rows": 5848,
+ "captured": {
+  "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C13_D/captured/likelihood_fusion.csv.gz",
+  "bytes": 13830057,
+  "sha256": "4029a5a19d949f993ccd3666f01ee1674905e5bd54e8802ad2fc1617ebeefd7b"
+ },
+ "worktree_after": {
+  "head": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+  "clean": true
+ }
+}
