@@ -1,0 +1,9 @@
+arm,scope,truth_class,n_new,bit8_only,bit9_only,both,any_bit
+F1,P,QSO,27,0,0,0,0
+F1,main_cell,QSO,28,0,0,0,0
+F1,main_cell,STAR,0,0,0,0,0
+F1,main_cell,GALAXY,0,0,0,0,0
+F0,P,QSO,30,0,0,0,0
+F0,main_cell,QSO,31,0,0,0,0
+F0,main_cell,STAR,0,0,0,0,0
+F0,main_cell,GALAXY,0,0,0,0,0
