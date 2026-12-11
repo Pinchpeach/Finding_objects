@@ -1,7 +1,7 @@
 # 사후 분석 기준 (값 전): 최종 분기와 사전 요인의 분해 — C10 P·주 칸, C13 8개
 
 * **사후(post-hoc) 분석이다.** 판정·문턱·채택·"원인" 판단이 없다. 숫자와 이름만 쓴다.
-* 상태: **기준 문서, 값 전.** 작성 2026-12-11(작업 세션). 평가 세션(ES)이 확인하기 전에는 예측표를 만들지 않는다.
+* 상태: **기준 문서 2판, 값 전.** 작성 2026-12-11(작업 세션). 1판 c3c90c25를 평가 세션(ES)이 코드와 대조해 네 곳을 고치라고 전했고(§12), 2판을 커밋한 뒤에는 ES 확인을 기다리지 않고 진행해도 된다고 전했다. 2판 커밋 전에는 예측표를 만들지 않았고 객체별 값을 열지 않았다.
 * 출처: 평가 세션이 전한 요청과 조건(연구 세션 요청 포함). 사전 등록이 아니다(C10·C13 값이 이미 나온 뒤의 분석이다).
 * 코드 줄 번호는 아래 blob 기준이며, C10 팔 실행 커밋 `efc3bd47044b9613035eae0ac4457e784fb376f7`과 C13 팔 실행 커밋 `e0ca87a2d5137fc871fedfd536c4934cd52c038f`에서 같다(`git rev-parse <커밋>:<경로>`로 확인).
 
@@ -38,7 +38,7 @@
 
 ## 2. 순서와 확인 지점
 
-1. 이 문서 커밋 → 해시를 ES에 알림 → **ES 확인**. 확인 전에는 예측표를 만들지 않고 값을 열지 않는다.
+1. 이 문서(2판) 커밋 → 해시를 ES에 알림. ES가 2판 커밋 뒤에는 확인을 기다리지 말고 진행해도 된다고 했으므로, 커밋 뒤에 도구를 만들고 예측표를 만든다. ES는 diff를 결과와 함께 본다.
 2. 도구와 시험을 만든다(캡처 래퍼, 집계 도구, 합성 시험). 값을 연 뒤에는 도구를 고치지 않는다. 고쳐야 하면 고친 사실과 이유를 보고서에 적는다.
 3. 네 팔의 예측표를 다시 만들고 SHA를 검사한다(조건 3). 불일치면 정지.
 4. 분류와 집계(아래 §4–§9).
@@ -84,12 +84,13 @@ P = `p_star/galaxy/qso_training_prior`(`fuse_many` 출력, L642; GBM 대체 L643
 | 6 | `no_evidence` | `used`=0 | L830 | status = NO_EVIDENCE |
 | 7 | `moving` 움직임 | `moving` | L833 | **열로 나오지 않는다**(status CLASSIFIED, basis `evidence`, 라벨 STAR, conf = max(Q_STAR, 0.99), margin = max(0, conf − 다른 클래스 최댓값)). 05의 `decisive_gate`(L412)·`_decisive_motion`(L383)를 캡처 표에 호출해 재계산 |
 | 8 | `conflict` 충돌 | `conflict` ∧ (¬model ∨ conf < `CONFLICT_RESOLVED_P` 0.99) | L844 | status = CONFLICT |
-| 9 | `abstain` 기권 | conf < `min_conf` ∨ margin < `min_margin` ∨ (top = QSO ∧ (conf < `qmin` ∨ `qfaint` ∨ `ll_i`)) | L847 | status = LOW_CONFIDENCE. 세부 어느 조건인지는 `likelihood_*`에서 conf·margin을 다시 계산해 `conf<min_conf` / `margin<min_margin` / `QSO·hold`(= `lowlat_qso_hold` 열이 비어 있지 않음)로 나눈다. 둘 이상 겹치면 겹친 이름 전부를 적는다. `min_conf`·`min_margin`은 `fusion_weights.json`(0.5, 0.0; L620–623). `qmin`(c3b)·`qfaint`(c8)는 기본 꺼짐(`V2_QSO_OPTIONS` 비어 있음) |
+| 9 | `abstain` 기권 | conf < `min_conf` ∨ margin < `min_margin` ∨ (top = QSO ∧ (conf < `qmin` ∨ `qfaint` ∨ `ll_i`)) | L847 | status = LOW_CONFIDENCE. 세부 어느 조건인지는 `likelihood_*`에서 conf·margin을 다시 계산해 `conf<min_conf` / `margin<min_margin` / `QSO·hold`(= 아래 재계산한 `ll_i`가 참)로 나눈다. 둘 이상 겹치면 겹친 이름 전부를 적는다. `min_conf`·`min_margin`은 `fusion_weights.json`(0.5, 0.0; L620–623). `qmin`(c3b)·`qfaint`(c8)는 기본 꺼짐(`V2_QSO_OPTIONS` 비어 있음). **`ll_i`는 열에서 읽지 않는다**: `lowlat_qso_hold` 열은 `LOWLAT.held_readings`(`lowlat_qso.py` L234; L979)가 "라벨 UNKNOWN ∧ LOW_CONFIDENCE ∧ best 후보 QSO"인 행에만 사유를 남긴 것이라 결정에 쓰인 `ll_held`와 정의가 같다는 보장이 없다. 아래 재계산 목록에 따른다 |
 | 10 | `evidence` 증거 분기 (label = top) | 위가 모두 아님 | L850 | status = CLASSIFIED, basis = `evidence`. unified 층(기본)에서는 `FAINT.apply`(L853–858)가 돌지 않는다 |
 
 * `literature` 문헌 전용(L909–912)은 **라벨을 바꾸지 않고** status만 `LITERATURE_LABEL`(L85), basis를 `LITERATURE_BASIS`로 바꾼다. 분기 이름 쌍에서는 원래 분기 + `+literature` 표시로 적는다.
 * `primary_without_catalog`(L871–907)는 11열 라벨에 들어가지 않는다. 분기가 아니다.
-* 파생 변수 중 열로 나오지 않는 것: `used`, `conflict`, `star_conflict`, `moving`, `in_host`(status로는 보임), `nir_pi`, F4·F6의 분리, `settled`. **처리**: 05의 같은 모듈 함수(`fuse_many`(L287), `_strong_classes`(L209), `_decisive_motion`, `decisive_gate`, `qso_options.*`)를 캡처 표에 호출해 다시 계산한다. 재계산이 열과 같은지(F4×F6 = `prior_qso_veto` 정확 일치; 재계산한 분기·라벨·상태 = 실제 값)를 **모든 행에서** 센다. 어긋나는 행은 수를 보고하고 그 행의 분류를 "재계산 불일치"로 둔다.
+* `ll_i` 재계산(결정에 쓰인 `ll_held`, 05 L731–741): `LOWLAT.hold_details(df)`(`lowlat_qso.py` L202)를 캡처 표에 부르고, `LOWLAT.spectro_keep()`이면 `exempt_spectroscopic(…, [_spectroscopic_qso(items)…])`(L178; 05 L427), `LOWLAT.lit_keep()`이면 `exempt_literature(…, [_literature_qso(items)…])`(L190; 05 L435)를, `QSO_OPT.rless_hold_on()`이면 `QSO_OPT.rless_hold_details(df)`와 05 L736–739의 결합 식을 그대로 적용한다. `items`는 캡처 표의 `evidence_json`에서 05의 같은 읽기 코드로 만든다. 환경은 재생성과 같은 `env -i`(`V2_*` 없음)라 기본값(`surveys2,lit_keep`)이 적용된다. `ll_held_meas`(L741–745 `lowlat_raw`; 결정이 아니라 `primary_without_catalog`에만 쓰임)는 쓰지 않는다. 재계산한 `ll_held`가 열 `lowlat_qso_hold`의 비어 있지 않음과 일치하는지는 정의가 달라 어긋날 수 있으므로 **`replay_agreement.csv`에 따로 센다**(어긋남은 오류가 아니라 정의 차이의 수; 결정에는 재계산 값을 쓴다).
+* 파생 변수 중 열로 나오지 않는 것: `used`, `conflict`, `star_conflict`, `moving`, `in_host`(status로는 보임), `nir_pi`, F4·F6의 분리, `settled`, `ll_i`. **처리**: 05의 같은 모듈 함수(`fuse_many`(L287), `_strong_classes`(L209), `_decisive_motion`, `decisive_gate`, `qso_options.*`)를 캡처 표에 호출해 다시 계산한다. 재계산이 열과 같은지(F4×F6 = `prior_qso_veto` 정확 일치; 재계산한 분기·라벨·상태 = 실제 값)를 **모든 행에서** 센다. 어긋나는 행은 수를 보고하고 그 행의 분류를 "재계산 불일치"로 둔다.
 
 ## 6. 두 팔 비교 규칙 (C10 D↔F1, C13 D↔U)
 
@@ -97,8 +98,15 @@ P = `p_star/galaxy/qso_training_prior`(`fuse_many` 출력, L642; GBM 대체 L643
 
 * **(iii) 결정 분기가 다르다**: 분기 이름 쌍(예: `evidence→abstain:conf`)을 적는다.
 * **(i) 분기는 같고 사전 요인 중 하나라도 다르다**: 다른 요인 이름을 모두 적는다.
-* **(ii) 분기와 사전 요인이 모두 같다**: P의 비가 같은 사전 아래 경계를 넘은 것으로 센다(위 §6 전체의 정의이지 원인 판단이 아니다). 이 객체들은 두 팔의 `p_qso/p_c`(c = 그 팔의 최종 라벨 클래스, 최종이 UNKNOWN이면 Q의 top 클래스)와 그 사전 아래 쌍별 경계값 `b_c = (Q_c/P_c) / (Q_qso/P_qso)`를 적는다(`Q_qso/Q_c = (P_qso/P_c)·(Q_qso/P_qso)/(Q_c/P_c)`이므로 `p_qso/p_c = b_c`에서 두 클래스의 Q가 같아진다; 행 정규화는 비에서 상쇄되고 `faint_split`은 QSO 질량을 그대로 둔다). 기권 분기면 두 팔의 conf·margin과 기존 상수 `min_conf`·`min_margin`도 같이 적는다(새 문턱 없음).
+* **(ii) 분기와 사전 요인이 모두 같다**: 두 팔의 P(사전 전 확률)가 다른 것이 남는 차이다. 이 객체들은 두 팔 각각의 `p_qso/p_star`, `p_qso/p_galaxy`와 그 팔 자신의 쌍별 경계값 `b_star`, `b_galaxy`를 적는다. 정의는 §6.1.
+* **최종 라벨 축**: (iii)/(i)/(ii) 어느 쪽이든 객체마다 두 팔의 최종 라벨(`fusion_class`, UNKNOWN 포함)이 **같은지 다른지**를 같이 적고, `pair_classes`를 (iii)/(i)/(ii) × 다름/같음으로 센다. "P의 비가 경계를 넘었다"는 읽기는 **(ii) ∧ 다름**에만 붙인다. 최종 라벨이 같은 객체에서는 넘은 경계가 없다(예: S1의 67개 중 F1에서도 비QSO로 남은 41개; 셀 집합의 정의로 미리 알려진 사실이며 ES가 짚었다).
 * "같다"는 **값이 정확히 같음**이다(양쪽 NaN은 같음). **허용 오차를 두지 않는다.** 같은 코드에서 결정적으로 나오는 값이기 때문이다. 정확 일치가 깨지는 것이 부동소수점 잡음뿐이면 그 사실을 따로 보고하고 기준은 바꾸지 않는다.
+
+### 6.1 쌍별 경계값 `b_c`의 정의와 읽는 한계
+
+* 행 정규화는 같은 행의 두 클래스 비에서 상쇄된다. 그래서 `Q_qso/Q_c = (P_qso/P_c) · (r_qso/r_c)`, `r_k := Q_k/P_k`로 쓰고 `b_c := r_c/r_qso = (Q_c/P_c)/(Q_qso/P_qso)`로 정의한다(c = STAR, GALAXY; 두 값을 모두 적는다).
+* `faint_split`(`class_prior.py` L73)은 QSO 질량을 그대로 두지만 STAR·GALAXY 질량 `s`를 `odds = (Q_G/max(Q_S, ε))·(F_G/F_S)`로 다시 나눈다: `Q_S' = s − s·odds/(1+odds)`. 그래서 `r_S`, `r_G`는 상수가 아니라 **그 팔 자신의 `P_S:P_G`**에 따라 달라진다. `b_c`는 **그 팔 자신의 `P_S:P_G`에서의 유효 경계**이며, `p_qso/p_c = b_c`에서 두 클래스의 Q가 같아진다는 말도 `P_S:P_G`를 고정할 때만 성립한다.
+* 따라서 **두 팔의 `b_c`를 따로 적는다.** 사전 요인 열(F2, F3, F4, F6, F9의 두 열)이 두 팔에서 같아도 두 팔의 `b_c`는 다를 수 있다(`P_S:P_G`가 다르면 STAR·GALAXY의 유효 인자가 달라진다). 이 차이는 사전 요인의 차이가 아니라 같은 요인이 다른 P에 곱해진 결과로 읽는다.
 
 ## 7. 반사실 (서술만; 원인 귀속이 아니다)
 
@@ -106,7 +114,7 @@ P = `p_star/galaxy/qso_training_prior`(`fuse_many` 출력, L642; GBM 대체 L643
 
 * **검증 먼저**: 요인을 그대로 둔 재생이 **모든 행·네 팔**에서 실제 라벨·상태·분기를 정확히 재현하는지 센다(행 수와 어긋난 수를 표로). 어긋나면 어긋난 객체를 반사실에서 빼고 수를 적는다. 재생이 전체에서 어긋나면 반사실은 "Q의 top 클래스"까지만 보고한다(최종 라벨은 보고하지 않는다).
 * **(a) 단일 요인 반사실**(ES 요청 라): 막힌 집합(`argmax QSO ∧ 최종 비QSO`)의 각 객체에서 F2, F3, F4, F6 중 **하나만 1로** 둔 재생의 최종 라벨이 QSO가 되는지, 그리고 넷을 모두 1로 둔 것도 센다. 요인별·분기별 수로 적는다. 이 표는 "그 요인이 원인이다"를 뜻하지 않는다(요인들이 곱으로 겹쳐 있고, 한 요인을 1로 두는 것은 실제로 일어난 적 없는 입력이다). 이 문장을 표 머리에 붙인다.
-* **(b) 교차 사전 반사실**(ES 조건 3, (i)에만): 이 팔의 P에 **다른 팔의** 사전 요인 벡터를 곱한 재생의 최종 라벨이 (1) 이 팔의 실제 라벨과 달라지는지, (2) 다른 팔의 실제 라벨과 같아지는지를 센다. 표로만 적는다.
+* **(b) 교차 사전 반사실**(ES 조건 3, (i)에만): 이 팔의 P에 **다른 팔의 사전 요인 값**(F2·F3·F4·F6와 F9의 `prior_faint_star`, `prior_faint_galaxy`; `b_c`나 `r_c`가 아니다)을 넣고, 곱·정규화·`faint_split`은 05의 함수로 다시 한 재생의 최종 라벨이 (1) 이 팔의 실제 라벨과 달라지는지, (2) 다른 팔의 실제 라벨과 같아지는지를 센다. 표로만 적는다.
 * C13 8개: 객체별로 D·U의 `p_QSO`, `p_STAR`, `p_GALAXY`(= P), 사전 요인 벡터, Q, `p_QSO/p_STAR`와 그 사전 아래 경계값, 요인이 두 팔에서 같은지(§6의 판정).
 
 ## 8. 셀 집합 (값 전에 고정)
@@ -125,13 +133,14 @@ P·주 칸의 정의는 `c10_score_arms.masks_of`를 그대로 부른다(주 칸
 ## 9. 산출 표 (커밋; 이름과 수만)
 
 1. `sha_check.json`: 네 팔의 저장 SHA, 다시 만든 SHA, 같은지.
-2. `replay_agreement.csv`: 팔별 행 수, 재계산한 F4×F6 = 열, 재생한 라벨·상태·분기 = 실제인 행 수와 어긋난 수.
+2. `replay_agreement.csv`: 팔별 행 수, 재계산한 F4×F6 = 열, 재계산한 `ll_held`와 열 `lowlat_qso_hold`(비어 있지 않음)가 같은 행 수와 다른 행 수(따로), 재생한 라벨·상태·분기 = 실제인 행 수와 어긋난 수.
 3. `branch_counts.csv`: (집합, 팔)별 최종 분기 × 최종 클래스의 수.
-4. `pair_classes.csv`: (집합, 팔 쌍)별 (iii)의 분기 이름 쌍 수, (i)의 다른 요인 이름 집합별 수, (ii)의 수.
+4. `pair_classes.csv`: (집합, 팔 쌍)별 (iii)/(i)/(ii) × 두 팔의 최종 라벨 같음/다름의 수, (iii)의 분기 이름 쌍 수, (i)의 다른 요인 이름 집합별 수.
 5. `counterfactual_single.csv`, `counterfactual_cross.csv`: §7 (a), (b). 머리에 "원인 귀속이 아니다" 문장.
 6. `c13_eight.csv`: §7 마지막 항목(객체별, 두 팔).
-7. `boundary_ii.csv`: (ii) 객체의 `p_qso/p_star`(또는 galaxy)와 경계값 요약(객체별 값은 scratch; 커밋은 분위수 없이 개수·최솟값·최댓값만).
-8. 보고서: 설계 이유, 시험·변이 시험 수치, 한계, 사후 표지. 판정 문장 없음.
+7. `boundary_ii.csv`: (ii) 객체의 두 팔 각각의 `p_qso/p_star`, `p_qso/p_galaxy`, `b_star`, `b_galaxy` 요약, 최종 라벨 같음/다름별(객체별 값은 scratch; 커밋은 분위수 없이 개수·최솟값·최댓값만).
+8. `run_info.json`: 결과 디렉터리를 쓰는 새 도구는 `v2/benchmark/run_info.py`로 남긴다(커밋·dirty, `V2_*`, 코드가 실제로 읽은 유효값, 입력 SHA-256; CLAUDE.md 2.62.6, `test_run_info.py`가 연결 안 된 새 `--out` 도구를 실패로 잡는다). 이 분석의 도구(캡처 래퍼·집계 도구)를 연결하고 시험으로 확인한다.
+9. 보고서: 설계 이유, 시험·변이 시험 수치, 한계, 사후 표지. 판정 문장 없음.
 
 ## 10. 하지 않는 것
 
@@ -143,3 +152,12 @@ P·주 칸의 정의는 `c10_score_arms.masks_of`를 그대로 부른다(주 칸
 * 재생은 05의 결정 흐름을 다시 쓴 것이다. §7의 검증이 통과해야 반사실을 읽는다. 통과 범위는 이 네 팔의 5,848×4행이다.
 * 반사실은 한 요인을 1로 두는 입력이 실제로 존재하지 않았다는 점에서 인과 주장이 아니다.
 * 팔은 벤치마크 경로(저장 표)에서만 만들어졌다. 영역 경로에서는 다른 분기 변수(`catalogs` 이름 등)가 쓰일 수 있다(하늘 비교 사실 확인 (라) 참고).
+
+## 12. 2판에서 고친 것 (ES가 1판 c3c90c25를 대조해 전한 네 가지; 값 전)
+
+1. §6: (ii)를 "경계를 넘었다"로 읽는 범위를 (ii) ∧ 최종 라벨 다름으로 좁히고 `pair_classes`에 최종 라벨 같음/다름 축을 더했다.
+2. §6.1: `b_c`가 `faint_split` 때문에 그 팔 자신의 `P_S:P_G`에서의 유효 경계임을 적고, 두 팔의 `b_c`를 따로 적는다(§7 (b)의 곱하는 대상은 사전 요인 값이다).
+3. §5: `ll_i`를 `lowlat_qso_hold` 열이 아니라 `hold_details` + 면제 함수 + `rless_hold_details`로 다시 계산하고, 열과의 일치를 `replay_agreement`에 따로 센다.
+4. §9: `run_info.json`을 산출 목록에 넣었다.
+
+ES가 확인한 것(변경 없음): blob 일곱 개가 두 커밋에서 같음, 05의 줄 번호, 분기 열 개의 조건, 래퍼 방식과 버린 대안, S6 포함.
