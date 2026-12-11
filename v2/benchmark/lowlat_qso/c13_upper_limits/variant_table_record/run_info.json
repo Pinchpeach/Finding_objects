@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "commit": "386ba23b07eb52ab935ae26532d879f9ce58c6d5",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T02:21:51Z",
+  "finished_utc": "2026-12-11T02:21:53Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "lowlat_qso/c13_upper_limits/c13_make_upper_limit_table.py",
+    "--catalog-root",
+    "sdss_sky/catalog_features",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13/utable_lock"
+  ],
+  "python": "3.13.18",
+  "note": "C13 arm U table: qph U bands of W1 and W2 turned into missing (DEFINITION_C13_UPPER_LIMITS_2026-12-10.md sec. 2-3); no label, no request",
+  "input_runs": [
+    {
+      "path": "sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}

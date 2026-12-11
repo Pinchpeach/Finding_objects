@@ -1,0 +1,118 @@
+{
+ "gbm_input_columns_differing": {
+  "w2": 166,
+  "wise_w1_w2_color": 167,
+  "wise_w2_w3_color": 1
+ },
+ "h4_table": {
+  "cells_changed_per_column": {
+   "W1mag": 1,
+   "W2mag": 292,
+   "e_W1mag": 0,
+   "e_W2mag": 0
+  },
+  "n_cells_changed": 293,
+  "n_rows": 8019,
+  "n_rows_upper_limit": {
+   "W1": 1,
+   "W2": 292
+  },
+  "n_rows_upper_limit_both": 0,
+  "n_rows_upper_limit_either": 293,
+  "ok": true
+ },
+ "n_train": 5848,
+ "opened": "no label table, no arm output; the stored benchmark files and the truth table only; stage 3 (features) on the D and U tables",
+ "optical_catalog_names_of_sparse_priors": [
+  "Gaia DR3",
+  "DESI Legacy Surveys DR10",
+  "Pan-STARRS1 DR2 MeanObject",
+  "SDSS DR18 PhotoObj"
+ ],
+ "scopes": {
+  "P": {
+   "QSO": 497
+  },
+  "all": {
+   "GALAXY": 1930,
+   "QSO": 1929,
+   "STAR": 1989
+  },
+  "g_none_highb": {
+   "GALAXY": 1296,
+   "QSO": 598,
+   "STAR": 147
+  },
+  "highb": {
+   "GALAXY": 1915,
+   "QSO": 1904,
+   "STAR": 1720
+  }
+ },
+ "stage3_columns_differing": {
+  "W1mag": 1,
+  "W2mag": 166,
+  "allwise__W1mag": 1,
+  "allwise__W2mag": 166,
+  "rule_feature_coverage": 167,
+  "wise_w1_w2_color": 167,
+  "wise_w2_w3_color": 1
+ },
+ "stored_table": {
+  "W1": {
+   "n_not_upper_with_snr_below_2": 0,
+   "n_upper": 1,
+   "n_upper_with_empty_e_mag": 1,
+   "n_upper_with_empty_mag": 0,
+   "n_upper_with_snr_above_2": 0,
+   "n_upper_with_snr_below_2": 1,
+   "n_upper_with_snr_exactly_2_0": 0
+  },
+  "W2": {
+   "n_not_upper_with_snr_below_2": 0,
+   "n_upper": 292,
+   "n_upper_with_empty_e_mag": 292,
+   "n_upper_with_empty_mag": 0,
+   "n_upper_with_snr_above_2": 0,
+   "n_upper_with_snr_below_2": 284,
+   "n_upper_with_snr_exactly_2_0": 8
+  },
+  "letters_seen": [
+   "A",
+   "B",
+   "C",
+   "U",
+   "X",
+   "Z"
+  ],
+  "n_ids": 8019,
+  "n_rows": 8019,
+  "n_upper_both": 0,
+  "n_upper_either": 293
+ },
+ "table_has_xray_columns": [],
+ "u_rows_in_train_by_band": {
+  "W1": 1,
+  "W2": 166
+ },
+ "u_rows_seen_in_stage3_table": {
+  "W1": 1,
+  "W2": 166
+ },
+ "wide_catalog_tags": [
+  "2MASS PSC",
+  "AllWISE",
+  "DESI Legacy",
+  "GALEX AIS",
+  "Gaia DR3",
+  "Pan-STARRS1"
+ ],
+ "wide_columns_differing": [
+  "W1mag",
+  "W2mag",
+  "allwise__W1mag",
+  "allwise__W2mag"
+ ],
+ "wide_has_position_columns": [],
+ "wide_objects_differing": 167
+}
