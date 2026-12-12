@@ -80,6 +80,27 @@ def flag(row, key):
 
 _ABSENT = object()
 
+# The C10 fill (``Preprocess/wise_fill.py``, opt-in ``V2_WISE_FILL``) runs at the top of stage 3, after stage 2 made the harmonised ``std_mag__wise_*`` from the AllWISE columns.
+# For an object with no AllWISE row it writes W1 / W2 (Vega) into ``allwise__W1mag`` / ``allwise__W2mag`` and marks the row ``wise_photometry_source = LS_FORCED_UNWISE_FILL``;
+# the harmonised column of that row stays empty.  The Classifier readers of W1 / W2 read the harmonised column and, when it is present but empty, stop ("a missing value stays
+# missing", as ``subclass._mag``), so they never saw the fill.  ``filled_wise_vega`` is the one place that reads it, and only for a row the fill marked: every other row, and the
+# default run (no marker column at all), gets exactly what it got before.  The two constants are the ones ``wise_fill.SOURCE_COLUMN`` / ``SOURCE_VALUE`` write (a test pins them;
+# this module cannot import Preprocess/, the Classifier files are loaded by path on their own).
+WISE_FILL_SOURCE_COLUMN = "wise_photometry_source"
+WISE_FILL_SOURCE = "LS_FORCED_UNWISE_FILL"
+WISE_FILL_BANDS = (1, 2)  # the bands the fill writes; it never writes W3 / W4
+
+
+def filled_wise_vega(row, band):
+    """The Vega magnitude the C10 fill wrote for ``band`` (1 / 2, or "w1" / "w2"), or None.
+
+    None unless the row is marked as filled and the AllWISE column holds a magnitude in the range the harmonised column accepts (0 < m < 40, ``units._magcol``)."""
+    b = str(band).strip().lower().lstrip("w")
+    if not b.isdigit() or int(b) not in WISE_FILL_BANDS or text(row, WISE_FILL_SOURCE_COLUMN) != WISE_FILL_SOURCE:
+        return None
+    v = num(row, f"allwise__W{int(b)}mag")
+    return v if v is not None and 0 < v < 40 else None
+
 
 def axis_result(axis, label, confidence, status, evidence, subtype=_ABSENT):
     """One axis result with the keys axis, label, [subtype,] confidence,

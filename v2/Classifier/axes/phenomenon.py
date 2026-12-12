@@ -244,7 +244,8 @@ PN_MODELS = (
 def _vega(row, band):
     if band in _WISE_AB:
         v = _num(row, f"std_mag__wise_{band}")
-        return None if v is None else v - _WISE_AB[band]
+        # a row the C10 fill wrote (V2_WISE_FILL) has W1 / W2 in allwise__W?mag only: ROW.filled_wise_vega is None for every other row, so nothing else changes
+        return ROW.filled_wise_vega(row, band) if v is None else v - _WISE_AB[band]
     v = _num(row, f"std_mag__2mass_{band}")
     return None if v is None else v - _TMASS_AB[band]
 
