@@ -292,8 +292,9 @@ def _cache_key(positions_sha: str, cfg: dict, name: str) -> str:
 
 
 def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, counter, requests_before, block_fn=vizier_block, sleep=time.sleep, wait=30.0, resume=False, cap=None, margin=0):
-    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record).  ``cap``: the request cap of this run (default: the config's); ``margin``: a block is not started when
-    ``margin`` or fewer requests are left (a block can count several requests: every mirror attempt is one)."""
+    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record).  ``cap``: the request cap of this run (default: the config's); ``margin``: a block is not started, and a
+    failed block is not asked a second time, when ``margin`` or fewer requests are left (an attempt can count several requests: every mirror attempt is one).  So, as long as one attempt counts at most
+    ``margin`` requests, the requests used never pass ``cap`` whatever the services do."""
     spec, radius, bsz = cfg["vizier"][name], float(cfg["query_radius_arcsec"]), int(cfg["batch_positions"])
     cap = int(cfg["request_cap"]) if cap is None else int(cap)
     d = cache_dir / name
@@ -323,8 +324,12 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
             blocks.append(rec)
             continue
         for attempt in (1, 2):
-            if requests_before + counter.n >= cap:
-                rec["attempts"].append({"attempt": attempt, "error": f"request cap {cap} reached ({requests_before + counter.n} requests used): nothing more is asked"})
+            used = requests_before + counter.n
+            if used >= cap:
+                rec["attempts"].append({"attempt": attempt, "error": f"request cap {cap} reached ({used} requests used): nothing more is asked"})
+                break
+            if attempt > 1 and margin and used + margin >= cap:  # the margin holds before EVERY attempt, not only the first: the retry of a block can count several requests too (every mirror attempt is one)
+                rec["attempts"].append({"attempt": attempt, "error": f"retry not started: {cap - used} request(s) left of the cap {cap}, an attempt may count up to {margin}"})
                 break
             t0 = time.monotonic()
             try:
@@ -344,7 +349,7 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
                 got = None  # an answer that was refused is not an answer
                 rec["attempts"].append({"attempt": attempt, "seconds": round(time.monotonic() - t0, 1), "error": f"{type(exc).__name__}: {exc}"[:300]})
                 print(f"[m2_collect] {name} block {b} attempt {attempt} failed: {rec['attempts'][-1]['error']}", flush=True)
-                if attempt == 1 and requests_before + counter.n < cap:
+                if attempt == 1 and requests_before + counter.n < cap and not (margin and requests_before + counter.n + margin >= cap):  # no waiting for a retry that the loop will refuse
                     sleep(wait)
         if got is None:
             rec["status"] = "missing"

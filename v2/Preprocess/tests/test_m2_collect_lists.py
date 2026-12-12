@@ -1412,6 +1412,59 @@ def test_the_margin_keeps_a_block_that_counts_several_requests_inside_the_cap_an
     assert w1.counter.n <= cap and st["lists"]["catnorth"]["block_records"][0]["requests"] == 3  # the per-block count is recorded: it is what the margin has to cover
 
 
+def test_a_failed_block_is_not_asked_again_when_fewer_requests_are_left_than_the_margin(tmp_path):
+    """The retry of a block is an attempt like the first: it can count several requests (every mirror attempt is one), so the margin has to hold before it too.  Without that, a block that failed
+    with 6 of 8 requests used asks again and counts 3 more: 9 of 8."""
+    fail_every_block_once = {"catnorth": (lambda ra, dec: True, 1)}
+    w0 = World(tmp_path / "no", block_requests=3, fail_blocks=fail_every_block_once)
+    _run(w0, tmp_path / "no", request_cap=8, block_margin=0, requests_before=3)
+    assert 3 + w0.counter.n > 8  # no margin: the retry starts at 6 used and counts 3, the cap is passed (the reason for the margin)
+    slept = []
+    w1 = World(tmp_path / "yes", block_requests=3, fail_blocks=fail_every_block_once)
+    st = _run(w1, tmp_path / "yes", request_cap=8, block_margin=3, requests_before=3, sleep=slept.append, wait=30.0)
+    assert 3 + w1.counter.n <= 8 and len(w1.block_calls) == 1  # one VizieR attempt (3 requests) was made; at 6 used with a margin of 3 the retry is not started (the Zenodo part then takes the last 2 of the 8)
+    first = st["lists"]["catnorth"]["block_records"][0]
+    assert first["status"] == "missing" and first["requests"] == 3 and len(first["attempts"]) == 2
+    assert first["attempts"][0]["error"].startswith("ConnectionError") and first["attempts"][1]["error"].startswith("retry not started") and "cap 8" in first["attempts"][1]["error"]
+    assert slept == []  # and the run does not wait 30 s for a retry that is refused
+
+
+def _fake_list(tmp_path, per_attempt, fail_attempts, cap):
+    """``collect_vizier_list`` with a service that counts ``per_attempt`` requests on EVERY attempt (the mirrors) and fails the first ``fail_attempts`` attempts of each block."""
+    cfg = {"query_radius_arcsec": 5.0, "batch_positions": 1, "request_cap": cap, "vizier": {"catnorth": CONFIG["vizier"]["catnorth"]}}
+    positions = pd.DataFrame({"ra": [10.0, 20.0, 30.0], "dec": [1.0, 2.0, 3.0]})
+    counter, tried = TQ.RequestCounter(), {}
+
+    def block_fn(table, ra, dec, radius):
+        counter.n += per_attempt
+        k = float(ra[0])
+        tried[k] = tried.get(k, 0) + 1
+        if tried[k] <= fail_attempts:
+            raise ConnectionError("simulated outage on every mirror")
+        return pd.DataFrame()
+
+    return cfg, positions, counter, block_fn
+
+
+def test_the_requests_never_pass_the_cap_whatever_the_mirrors_and_failures_do(tmp_path):
+    """Every combination of cap, requests already used, margin, requests per attempt (up to the margin), and failures per block (none, one, both attempts): the total stays inside the cap, and
+    nothing at all is asked when no whole attempt fits.  (The premise of the margin: one attempt counts at most ``margin`` requests.)"""
+    n_runs = 0
+    for cap in range(4, 13):
+        for before in range(0, cap + 3):
+            for margin in (1, 2, 3, 6):
+                for per_attempt in range(1, margin + 1):
+                    for fails in (0, 1, 2):
+                        cfg, positions, counter, block_fn = _fake_list(tmp_path, per_attempt, fails, cap)
+                        MC.collect_vizier_list("catnorth", cfg, positions, "sha", tmp_path / "cache", counter, before, block_fn=block_fn, sleep=lambda s: None, cap=cap, margin=margin)
+                        n_runs += 1
+                        if before + margin >= cap:
+                            assert counter.n == 0, (cap, before, margin, per_attempt, fails)  # not even a first attempt fits
+                        else:
+                            assert before + counter.n <= cap, (cap, before, margin, per_attempt, fails, counter.n)
+    assert n_runs > 3000
+
+
 def test_the_default_margin_is_six_and_the_default_run_uses_it(tmp_path):
     import inspect
 
