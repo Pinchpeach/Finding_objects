@@ -157,7 +157,7 @@ def test_rate_table_hand_counted(monkeypatch):
     r = _row(t, comparator="our_x", denominator="b", class_group="QSO", g_stratum="all", b_stratum="all")
     assert (r.n, r.k, r.rate, r.metric) == (6, 4, pytest.approx(4 / 6), "completeness") and not r.small_cell
     r = _row(t, comparator="lst", denominator="b", class_group="QSO", g_stratum="all", b_stratum="all")
-    assert (r.n, r.k) == (6, 3)  # (b): every QSO is the denominator, an object outside the list's window counts as missed
+    assert (r.n, r.k) == (6, 3)  # (b): every QSO is the denominator; Q4 and Q5 lie outside the list's window and are not members here, so they are missed.  A MEMBER outside the window is counted as a member: see test_a_member_outside_the_window_counts_as_a_member_in_denominator_b
     r = _row(t, comparator="lst", denominator="a", class_group="QSO", g_stratum="all", b_stratum="all")
     assert (r.n, r.k) == (4, 3)  # (a): Q0 Q1 Q2 Q3 are in the window
     r = _row(t, comparator="lst", denominator="a", class_group="QSO", g_stratum="20-21", b_stratum="all")
@@ -202,6 +202,39 @@ def test_paired_table_hand_counted(monkeypatch):
     r = _row(t, denominator="b", class_group="NONQSO", g_stratum="all", b_stratum="all")
     assert (r.both, r.a_only, r.b_only, r.neither) == (0, 2, 1, 3)  # S1, G2 ours only; S2 list only
     assert (t.groupby(["denominator", "class_group", "g_stratum", "b_stratum"]).size() == 1).all()
+
+
+def test_a_member_outside_the_window_counts_as_a_member_in_denominator_b(monkeypatch):
+    """The reading the scorer implements (and the stored M2 tables carry): in denominator ``b`` the membership is NOT multiplied by the coverage window, so a list member that lies outside the window
+    is a member there; in denominator ``a`` it is not in the cell at all.  The pre-registration sentence "outside = missed" and this reading differ only for such a member.  This test pins the reading
+    (the rate and the paired tables are unchanged by the stage that wrote it); a change of the reading must change this test and say so."""
+    monkeypatch.setattr(S, "MIN_CELL", 1)
+    f = _frame()
+    cov_list = f["g"].notna() & (f["g"] < 20.5)  # Q4 (G 20.7), Q5 (no G), S2 (20.8), G2 (no G) lie outside the window
+    lst = _flags(f, {"Q0", "Q4", "S2"})  # Q4 is a QSO outside the window, S2 a STAR outside the window
+    ours = _flags(f, {"Q0", "Q1", "Q3", "Q4", "S1", "G2"})
+    t = S.rate_table(f, {"our_x": ours, "lst": lst}, {"our_x": pd.Series(True, index=f.index), "lst": cov_list})
+    r = _row(t, comparator="lst", denominator="b", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.n, r.k) == (6, 2)  # Q0 and Q4: the member outside the window counts
+    r = _row(t, comparator="lst", denominator="a", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.n, r.k) == (4, 1)  # Q0 only: Q4 is not in the cell of (a) (Q0 Q1 Q2 Q3 are in the window)
+    r = _row(t, comparator="lst", denominator="b", class_group="QSO", g_stratum="20-21", b_stratum="all")
+    assert (r.n, r.k) == (2, 1)  # Q3, Q4: Q4 is the member
+    r = _row(t, comparator="lst", denominator="a", class_group="QSO", g_stratum="20-21", b_stratum="all")
+    assert (r.n, r.k) == (1, 0)  # Q3 only
+    r = _row(t, comparator="lst", denominator="b", class_group="QSO", g_stratum="20.5-21", b_stratum="lowb")
+    assert (r.n, r.k) == (1, 1)  # Q4 alone in its cell, and a member
+    r = _row(t, comparator="lst", denominator="a", class_group="QSO", g_stratum="20.5-21", b_stratum="lowb")
+    assert (r.n, r.k) == (0, 0)  # (a) holds nothing of the cell: it lies outside the window
+    # (a) is a sub-count of (b) in every cell: the window only removes objects from the denominator, it never removes a member from (b)
+    sub = t[t["comparator"] == "lst"].pivot_table(index=["class_group", "g_stratum", "b_stratum"], columns="denominator", values=["n", "k"], aggfunc="sum")
+    assert (sub["n"]["a"] <= sub["n"]["b"]).all() and (sub["k"]["a"] <= sub["k"]["b"]).all()
+    assert sub.loc[("QSO", "all", "all"), ("k", "b")] - sub.loc[("QSO", "all", "all"), ("k", "a")] == 1  # exactly the one member outside the window
+    p = S.paired_table(f, "our_x", "lst", {"our_x": ours, "lst": lst}, {"lst": cov_list})
+    r = _row(p, denominator="b", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.both, r.a_only, r.b_only, r.neither) == (2, 2, 0, 2)  # Q0 and Q4 both; Q1, Q3 ours only; Q2, Q5 neither
+    r = _row(p, denominator="a", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.both, r.a_only, r.b_only, r.neither) == (1, 2, 0, 1)  # Q4 and Q5 are outside the window
 
 
 # ---------------------------------------------------------------- inputs and guards
@@ -267,6 +300,75 @@ def test_our_flags_counts_missing_as_not_qso():
     assert miss["our_fusion_missing"] == 4 and not m["our_fusion"].iloc[:3].any()
     with pytest.raises(ValueError, match="not in the table"):
         S.our_flags(f, our, {"x": "nope"})
+
+
+# ---- R4: an id that occurs twice among the rows the scorer reads stops the run (the earlier versions kept the first row without a word)
+def _again(df, ids, **changes):
+    """``df`` plus a second row for each id in ``ids`` (a copy; ``changes`` makes the copy disagree with the first row)."""
+    return pd.concat([df, df[df["benchmark_id"].isin(ids)].assign(**changes)], ignore_index=True)
+
+
+def test_a_duplicate_train_id_stops_build_frame_in_every_table():
+    manifest, truth, gaia, _ = _world()
+    train = manifest[manifest["split"] == "train"]["benchmark_id"].tolist()
+    in_gaia = gaia[gaia["benchmark_id"].isin(train)]["benchmark_id"].iloc[0]
+    with pytest.raises(ValueError, match=r"truth\.csv: 1 id\(s\) occur more than once \(2 rows\), for example \['%s'\]" % train[0]):
+        S.build_frame(manifest, _again(truth, [train[0]]), gaia)
+    with pytest.raises(ValueError, match=r"truth\.csv"):  # a copy that DISAGREES: the old code silently took the first row
+        S.build_frame(manifest, _again(truth, [train[1]], truth_class="QSO"), gaia)
+    with pytest.raises(ValueError, match="the Gaia feature table"):
+        S.build_frame(manifest, truth, _again(gaia, [in_gaia]))
+    with pytest.raises(ValueError, match="the Gaia feature table"):
+        S.build_frame(manifest, truth, _again(gaia, [in_gaia], PQSO=0.99))
+    with pytest.raises(ValueError, match=r"manifest\.csv"):  # a train row twice would double the object in the frame
+        S.build_frame(_again(manifest, [train[2]]), truth, gaia)
+    with pytest.raises(ValueError, match=r"manifest\.csv"):  # the same id as a train row and as a test row
+        S.build_frame(_again(manifest, [train[3]], split="test"), truth, gaia)
+
+
+def test_a_duplicate_of_an_object_that_is_not_scored_is_not_looked_at():
+    """Only the rows of the train objects are read; a duplicate elsewhere cannot change the answer, so it does not stop the run."""
+    manifest, truth, gaia, our = _world()
+    base = S.build_frame(manifest, truth, gaia)
+    train = set(base["benchmark_id"])
+    other = [i for i in manifest["benchmark_id"] if i not in train][0]
+    other_gaia = [i for i in gaia["benchmark_id"] if i not in train]
+    assert other_gaia  # the fixture has Gaia rows of non-train objects
+    pd.testing.assert_frame_equal(S.build_frame(manifest, _again(truth, [other], truth_class="QSO"), gaia), base)
+    pd.testing.assert_frame_equal(S.build_frame(manifest, truth, _again(gaia, [other_gaia[0]], PQSO=0.99)), base)
+    pd.testing.assert_frame_equal(S.build_frame(_again(manifest, [other]), truth, gaia), base)
+    cols = {"fusion": "fusion_class"}
+    twice = _again(our, [other], fusion_class="QSO")
+    m1, i1 = S.our_flags(base, our, cols)
+    m2, i2 = S.our_flags(base, twice, cols)
+    pd.testing.assert_series_equal(m1["our_fusion"], m2["our_fusion"])
+    assert i1 == i2
+    pd.testing.assert_frame_equal(S.abstain_table(base, our, cols), S.abstain_table(base, twice, cols))
+
+
+def test_a_duplicate_id_in_our_label_stops_our_flags_and_abstain_table():
+    manifest, truth, gaia, our = _world()
+    f = S.build_frame(manifest, truth, gaia)
+    one = f["benchmark_id"].iloc[0]
+    for dup in (_again(our, [one]), _again(our, [one], fusion_class="QSO")):  # a copy that agrees, and one that disagrees
+        with pytest.raises(ValueError, match=r"our-label table: 1 id\(s\) occur more than once"):
+            S.our_flags(f, dup, {"fusion": "fusion_class"})
+        with pytest.raises(ValueError, match="our-label table"):
+            S.abstain_table(f, dup, {"fusion": "fusion_class"})
+
+
+def test_a_duplicate_id_stops_the_command_and_writes_no_table(tmp_path):
+    manifest, truth, gaia, our = _world()
+    f = S.build_frame(manifest, truth, gaia)
+    rng = np.random.default_rng(6)
+    tables = {"quaia": _membership(f["benchmark_id"], rng)}
+    one = f["benchmark_id"].iloc[0]
+    p = _run(tmp_path, manifest, _again(truth, [one]), gaia, our, tables, {})
+    assert p.returncode != 0 and "truth.csv" in p.stderr and "occur more than once" in p.stderr
+    assert not (tmp_path / "out").exists()  # nothing was made: the frame is built before the output folder
+    p = _run(tmp_path, manifest, truth, gaia, _again(our, [one]), tables, {})
+    assert p.returncode != 0 and "our-label table" in p.stderr and "occur more than once" in p.stderr
+    assert not list((tmp_path / "out").glob("m2_*"))  # the folder exists, but no table was written
 
 
 # ---------------------------------------------------------------- the command

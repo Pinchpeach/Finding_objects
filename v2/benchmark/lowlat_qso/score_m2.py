@@ -15,7 +15,7 @@ whoever owns it.  The coverage file has no defaults: a list without an entry get
 
 Per comparator (our labels, ``gaia_dsc`` = DSC-Combmod argmax is quasar (ties = no), ``gaia_dsc_p50`` = ``PQSO >= 0.5``, ``gaia_qsocand`` = the Gaia ``QSO`` flag, each list):
 completeness of the spectroscopic QSOs and false-positive rate of the STARs, the GALAXYs and both together, by Gaia G bin x |b| stratum, with the Clopper-Pearson interval, under two denominators:
-(a) the objects the comparator can see (its coverage), (b) every object of the stratum (outside the coverage = missed).  A cell with fewer than ``MIN_CELL`` objects in its denominator
+(a) the objects the comparator can see (its coverage), (b) every object of the stratum (an object outside the coverage is a member when the list's membership table says so and missed when it does not: the coverage window is not multiplied into the membership).  A cell with fewer than ``MIN_CELL`` objects in its denominator
 shows the counts only: no rate, no interval, no test.  Our label against each other comparator on the SAME objects: the 2x2 table, the exact two-sided McNemar p, the difference with
 Newcombe's paired Wilson interval and the exact conditional (binomial) interval of the share of the discordant pairs that favour ours.  No purity is computed: the sample is class balanced, not the sky.
 """
@@ -174,8 +174,9 @@ def _small(n: int) -> bool:
 
 
 def rate_table(frame: pd.DataFrame, member: dict[str, pd.Series], covered: dict[str, pd.Series | None]) -> pd.DataFrame:
-    """One row per (comparator, denominator, class group, G stratum, |b| stratum): objects, members, rate, Wilson interval, small-cell mark.
-    Denominator ``a`` = objects in the comparator's coverage (no row where no coverage is defined), ``b`` = every object of the stratum."""
+    """One row per (comparator, denominator, class group, G stratum, |b| stratum): objects, members, rate, Clopper-Pearson (exact) interval, small-cell mark.
+    Denominator ``a`` = objects in the comparator's coverage (no row where no coverage is defined), ``b`` = every object of the stratum; ``k`` is the number of members in the cell,
+    and in ``b`` a member outside the comparator's coverage still counts as a member."""
     rows = []
     st, cm = strata(frame), class_masks(frame)
     for name, mem in member.items():
@@ -197,7 +198,7 @@ def rate_table(frame: pd.DataFrame, member: dict[str, pd.Series], covered: dict[
 
 def paired_table(frame: pd.DataFrame, a: str, b: str, member: dict[str, pd.Series], covered: dict[str, pd.Series | None]) -> pd.DataFrame:
     """Comparator ``a`` (ours) against ``b`` on the same objects: the 2x2 table, exact McNemar p and the Newcombe interval of rate_a - rate_b.
-    Denominator ``a``: the objects ``b`` can see (ours is defined everywhere); ``b``: every object of the stratum."""
+    Denominator ``a``: the objects ``b`` can see (ours is defined everywhere); ``b``: every object of the stratum (a member of ``b`` outside its coverage is a member in the 2x2 table)."""
     rows = []
     st, cm = strata(frame), class_masks(frame)
     for den in ("a", "b"):
@@ -282,7 +283,7 @@ def agreement_table(frame: pd.DataFrame, memberships: dict[str, pd.DataFrame]) -
 
 def abstain_table(frame: pd.DataFrame, our: pd.DataFrame, cols: dict[str, str]) -> pd.DataFrame:
     """Objects our label did not classify (``UNKNOWN``) or has no row for, by (label, truth class, G stratum, |b| stratum): an abstention is not a QSO, and is counted here."""
-    o = our.assign(benchmark_id=our["benchmark_id"].astype(str)).drop_duplicates("benchmark_id").set_index("benchmark_id")
+    o = _our_rows(frame, our)
     rows, st = [], strata(frame)
     for name, col in cols.items():
         v = frame["benchmark_id"].map(o[col])
@@ -311,14 +312,28 @@ def missed_inputs_table(frame: pd.DataFrame, member: dict[str, pd.Series], lists
     return pd.DataFrame(rows)
 
 
+def reject_duplicate_ids(ids: pd.Series, what: str) -> None:
+    """Stop when an id occurs more than once among ``ids`` (the rows of a table that the caller is going to read).  Keeping "the first row" would be a silent choice between rows that may differ."""
+    d = ids[ids.duplicated(keep=False)]
+    if len(d):
+        raise ValueError(f"{what}: {d.nunique()} id(s) occur more than once ({len(d)} rows), for example {sorted(set(d))[:3]}; the scorer does not choose between rows")
+
+
 def build_frame(manifest: pd.DataFrame, truth: pd.DataFrame, gaia: pd.DataFrame) -> pd.DataFrame:
-    """The train objects, one row each, in ``benchmark_id`` order (the answer cannot depend on the file order)."""
+    """The train objects, one row each, in ``benchmark_id`` order (the answer cannot depend on the file order).  An id that occurs twice among the rows of the train objects (in the manifest, the
+    truth table or the Gaia table) stops the run: the earlier versions kept the first row without a word.  Rows of other objects are never read, so a duplicate there is not looked at."""
     train = manifest[manifest["split"].astype(str) == "train"]["benchmark_id"].astype(str)
+    ids = set(train)
+    m_ids = manifest["benchmark_id"].astype(str)
+    reject_duplicate_ids(m_ids[m_ids.isin(ids)], "manifest.csv")
     t = truth.assign(benchmark_id=truth["benchmark_id"].astype(str))
-    t = t[t["benchmark_id"].isin(set(train))].drop_duplicates("benchmark_id")
+    t = t[t["benchmark_id"].isin(ids)]
+    reject_duplicate_ids(t["benchmark_id"], "truth.csv")
     if len(t) != train.nunique():
         raise ValueError(f"truth.csv lacks {train.nunique() - len(t)} of the {train.nunique()} train objects")
-    g = gaia.assign(benchmark_id=gaia["benchmark_id"].astype(str)).drop_duplicates("benchmark_id")
+    g = gaia.assign(benchmark_id=gaia["benchmark_id"].astype(str))
+    g = g[g["benchmark_id"].isin(ids)]
+    reject_duplicate_ids(g["benchmark_id"], "the Gaia feature table")
     g = g[["benchmark_id", "phot_g_mean_mag", "PQSO", "PGal", "PSS", "QSO", "pmra", "pmdec"]].assign(has_gaia_row=True)
     flags = [c for c in ("has_gaia_dr3", "has_allwise", "has_panstarrs1") if c in manifest.columns]
     f = t[["benchmark_id", "truth_class", "gal_b", "dec"]].merge(g, on="benchmark_id", how="left").merge(manifest[["benchmark_id", *flags]].astype({"benchmark_id": str}), on="benchmark_id", how="left")
@@ -329,9 +344,17 @@ def build_frame(manifest: pd.DataFrame, truth: pd.DataFrame, gaia: pd.DataFrame)
     return f
 
 
+def _our_rows(frame: pd.DataFrame, our: pd.DataFrame) -> pd.DataFrame:
+    """The rows of our label table that belong to the objects of ``frame``, indexed by id.  An id twice among them stops the run (the earlier versions kept the first row without a word)."""
+    ids = our["benchmark_id"].astype(str)
+    mine = ids.isin(set(frame["benchmark_id"]))
+    reject_duplicate_ids(ids[mine], "our-label table")
+    return our[mine].assign(benchmark_id=ids[mine].to_numpy()).set_index("benchmark_id")
+
+
 def our_flags(frame: pd.DataFrame, our: pd.DataFrame, cols: dict[str, str]) -> tuple[dict[str, pd.Series], dict[str, int]]:
-    """``our_<name>`` = the class in ``cols[name]`` is QSO.  An object without a row or without a class counts as not QSO (counted)."""
-    o = our.assign(benchmark_id=our["benchmark_id"].astype(str)).drop_duplicates("benchmark_id").set_index("benchmark_id")
+    """``our_<name>`` = the class in ``cols[name]`` is QSO.  An object without a row or without a class counts as not QSO (counted).  An id twice in the label table stops the run."""
+    o = _our_rows(frame, our)
     member, missing = {}, {}
     for name, col in cols.items():
         if col not in o.columns:
