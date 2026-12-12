@@ -1,7 +1,7 @@
 """``benchmark/lowlat_qso/posthoc_gates/`` (PREREG_POSTHOC_GATES_2026-12-11.md): the capture shim, the arm regeneration driver, the stage-5 replay and the decomposition tables.
 
 What is pinned: the constants of the four arms equal the stored label hashes / lock commits / run records; the stage-5 blob of the criteria document equals the file of the checkout and of both arm
-commits; the driver's guards (network namespace without interface, no ``V2_*`` variable, clean checkout at the arm's commit, output outside the checkout, the SHA-256 comparison, the restore of
+commits; the seven locked files are the same blob at both arm commits and in the document's table, and at HEAD either the same or a change registered by hand (CHANGED_AFTER_ANALYSIS); the driver's guards (network namespace without interface, no ``V2_*`` variable, clean checkout at the arm's commit, output outside the checkout, the SHA-256 comparison, the restore of
 ``make_our_label.BENCH``, ``sys.argv`` and ``V2_WISE_FILL``); the shim copies the stage-5 output of the ``fusion`` run only and refuses to import itself; the pair classification (iii / i / ii, NaN equal to
 NaN, float noise reported apart); the cell-set definitions on a hand-made table; the aggregation functions and that the committed aggregates carry no object id; and, on a real 300-row slice of the train
 rows, that the replay equals stage 5 on every row and that "no factor changed" gives back the actual Q.  No test opens a connection (sockets are blocked at the interpreter level) and none reads a test row.
@@ -15,6 +15,7 @@ import errno
 import gzip
 import hashlib
 import json
+import re
 import socket
 import subprocess
 import sys
@@ -97,14 +98,164 @@ def test_the_stage5_blob_of_the_document_is_the_file_here_and_at_both_arm_commit
         assert git(REPO, "rev-parse", f"{commit}:v2/Preprocess/05_likelihood_vectors.py") == D.STAGE5_BLOB
 
 
-def test_the_locked_files_are_not_modified():
-    """The files the criteria document pins (make_our_label, the evaluator, the stage files the replay imports) have the blobs they had at the arm commits."""
-    for rel in ("v2/benchmark/lowlat_qso/make_our_label.py", "v2/benchmark/evaluate_rule_baseline.py", "v2/Preprocess/05_likelihood_vectors.py", "v2/Preprocess/class_prior.py",
-                "v2/Preprocess/faint_class_prior.py", "v2/Preprocess/lowlat_qso.py", "v2/Preprocess/qso_options.py"):
-        here = git(REPO, "rev-parse", f"HEAD:{rel}")
-        for commit in {s["commit"] for s in R.ARMS.values()}:
-            if commit_exists(commit):
-                assert git(REPO, "rev-parse", f"{commit}:{rel}") == here, rel
+LOCKED_FILES = ("v2/benchmark/lowlat_qso/make_our_label.py", "v2/benchmark/evaluate_rule_baseline.py", "v2/Preprocess/05_likelihood_vectors.py", "v2/Preprocess/class_prior.py",
+                "v2/Preprocess/faint_class_prior.py", "v2/Preprocess/lowlat_qso.py", "v2/Preprocess/qso_options.py")
+# The files of LOCKED_FILES that were changed after the post-hoc analysis was done (its results are committed in results_2026-12-11).  The replay is forced to a clean worktree at an arm's commit
+# (criteria document section 1 condition 2, posthoc_regen.check_worktree), so the blob at HEAD is not what reproduces those results; the invariant the replay relies on is that the two arm commits and the
+# blob table of the document agree (locked_file_problems, first two checks).  A change after the analysis must be written down here by hand, with the full blob it ends in and a one-line reason with
+# the commit; a file that differs from the arm commits and is not listed with exactly the blob at HEAD fails the test.  The friction when the next locked file is edited is intended.
+# Decision of the evaluation session, 2026-12-12 (task O2); the criteria document and its result folder are not edited.
+CHANGED_AFTER_ANALYSIS = {
+    "v2/benchmark/evaluate_rule_baseline.py": ("94102183309e71dee5e840016c70f820391facd0", "O2: the catalogs column uses the collectors' catalog names, ea78790"),
+}
+
+
+def doc_blobs(text: str) -> dict[str, str]:
+    """{path: blob} of the blob table at the head of the criteria document (a row is ``| `v2/...` (note) | `<40 hex>` |``)."""
+    return {m.group(1): m.group(2) for m in re.finditer(r"^\|\s*`(v2/[^`]+)`[^|]*\|\s*`([0-9a-f]{40})`\s*\|", text, re.M)}
+
+
+def locked_file_problems(rels, commits, blob_at, head_blob, doc, changed) -> list[str]:
+    """What is wrong with the locked files: ``blob_at(commit, path)`` and ``head_blob(path)`` are injected (git rev-parse in the real test), ``doc`` is the document's blob table,
+    ``changed`` the registered changes.  Per path: (1) the arm commits agree with each other, (2) the document's table, where it has the path, equals them, (3) HEAD equals them or the path is
+    registered in ``changed`` with exactly the blob at HEAD."""
+    problems = []
+    for rel in rels:
+        at = {c: blob_at(c, rel) for c in commits}
+        if len(set(at.values())) != 1:
+            problems.append(f"{rel}: the arm commits differ from each other: {at}")
+        ref = at[commits[0]]
+        if rel in doc and doc[rel] != ref:
+            problems.append(f"{rel}: the blob table of the criteria document ({doc[rel]}) differs from the arm commits ({ref})")
+        head = head_blob(rel)
+        if head == ref:
+            continue
+        if rel not in changed:
+            problems.append(f"{rel}: changed after the analysis ({ref} -> {head}) and not registered in CHANGED_AFTER_ANALYSIS")
+        elif changed[rel][0] != head:
+            problems.append(f"{rel}: registered as {changed[rel][0]} but the blob at HEAD is {head}")
+    return problems
+
+
+def locked_file_problems_in_repo(repo, rels, commits, doc, changed) -> list[str]:
+    """locked_file_problems with the blobs read by ``git rev-parse`` in ``repo`` (``HEAD:<path>`` for the checkout, ``<commit>:<path>`` for an arm commit)."""
+    return locked_file_problems(rels, commits, lambda c, rel: git(repo, "rev-parse", f"{c}:{rel}"), lambda rel: git(repo, "rev-parse", f"HEAD:{rel}"), doc, changed)
+
+
+def registry_problems(changed, rels) -> list[str]:
+    """What is wrong with the registered changes: a path that is not a locked file, a blob that is not a full 40-character hex id, a reason that is empty or on more than one line."""
+    problems = []
+    for rel, (blob, reason) in changed.items():
+        if rel not in rels:
+            problems.append(f"{rel}: not one of the locked files")
+        if not re.fullmatch(r"[0-9a-f]{40}", blob):
+            problems.append(f"{rel}: the blob {blob!r} is not a full 40-character hex id")
+        if not reason.strip() or "\n" in reason:
+            problems.append(f"{rel}: the reason must be one non-empty line")
+    return problems
+
+
+def test_the_locked_files_equal_the_arm_commits_unless_the_change_is_registered():
+    """The seven files the criteria document pins: the arm commits agree with each other and with the document's table, and HEAD is the same blob or a registered change."""
+    commits = [c for c in sorted({s["commit"] for s in R.ARMS.values()}) if commit_exists(c)]
+    if not commits:
+        pytest.skip("the arm commits are not in this clone")
+    assert locked_file_problems_in_repo(REPO, LOCKED_FILES, commits, doc_blobs(DOC.read_text()), CHANGED_AFTER_ANALYSIS) == []
+
+
+def test_the_registered_changes_are_well_formed_and_the_document_table_is_the_list_of_locked_files():
+    assert registry_problems(CHANGED_AFTER_ANALYSIS, LOCKED_FILES) == []
+    table = doc_blobs(DOC.read_text())
+    assert set(LOCKED_FILES) == set(table)  # a table the parser no longer reads would switch the second check off silently; a locked file without a row, or a row without a file, is a change of the lock
+
+
+# The blobs below are made-up; git is injected, so the checks of locked_file_problems run on hand-made cases.
+A1, A2, NEW, OTHER = "a1" * 20, "a2" * 20, "ee" * 20, "dd" * 20
+PATH = "v2/Preprocess/qso_options.py"
+
+
+def _problems(arm_blobs, head, doc, changed):
+    commits = list(arm_blobs)
+    return locked_file_problems([PATH], commits, lambda c, rel: arm_blobs[c], lambda rel: head, doc, changed)
+
+
+def test_locked_files_unchanged_pass():
+    assert _problems({"c1": A1, "c2": A1}, A1, {PATH: A1}, {}) == []
+
+
+def test_locked_file_changed_and_not_registered_fails():
+    out = _problems({"c1": A1, "c2": A1}, NEW, {PATH: A1}, {})
+    assert len(out) == 1 and "not registered" in out[0] and PATH in out[0]
+    out = _problems({"c1": A1, "c2": A1}, NEW, {PATH: A1}, {"v2/Preprocess/class_prior.py": (NEW, "another file")})
+    assert len(out) == 1 and "not registered" in out[0]
+
+
+def test_locked_file_registered_with_another_blob_fails():
+    out = _problems({"c1": A1, "c2": A1}, NEW, {PATH: A1}, {PATH: (OTHER, "an older edit")})
+    assert len(out) == 1 and OTHER in out[0] and NEW in out[0]
+
+
+def test_locked_file_registered_with_exactly_the_blob_at_head_passes():
+    assert _problems({"c1": A1, "c2": A1}, NEW, {PATH: A1}, {PATH: (NEW, "the edit")}) == []
+
+
+def test_arm_commits_that_differ_from_each_other_fail_even_if_head_equals_one_of_them():
+    out = _problems({"c1": A1, "c2": A2}, A1, {}, {})
+    assert len(out) == 1 and "differ from each other" in out[0]
+    out = _problems({"c1": A1, "c2": A2}, NEW, {}, {PATH: (NEW, "the edit")})
+    assert len(out) == 1 and "differ from each other" in out[0]  # a registration does not cover a broken arm pair
+
+
+def test_a_document_table_that_differs_from_the_arm_commits_fails_and_a_missing_row_does_not():
+    out = _problems({"c1": A1, "c2": A1}, A1, {PATH: A2}, {})
+    assert len(out) == 1 and "criteria document" in out[0]
+    assert _problems({"c1": A1, "c2": A1}, A1, {}, {}) == []
+
+
+def test_each_locked_file_is_checked_on_its_own():
+    blobs = {"v2/a.py": (A1, A1), "v2/b.py": (A1, NEW)}  # (arm blob, head blob)
+    out = locked_file_problems(list(blobs), ["c1", "c2"], lambda c, rel: blobs[rel][0], lambda rel: blobs[rel][1], {}, {"v2/a.py": (NEW, "x")})
+    assert len(out) == 1 and out[0].startswith("v2/b.py")
+
+
+def test_registry_problems():
+    ok = {PATH: (NEW, "the edit, abc1234")}
+    assert registry_problems(ok, [PATH]) == [] and registry_problems({}, [PATH]) == []
+    assert "not one of the locked files" in registry_problems({"v2/other.py": (NEW, "x")}, [PATH])[0]
+    assert "40-character" in registry_problems({PATH: (NEW[:39], "x")}, [PATH])[0]  # a short blob
+    assert "40-character" in registry_problems({PATH: (NEW.upper(), "x")}, [PATH])[0]  # git prints lower case
+    assert "one non-empty line" in registry_problems({PATH: (NEW, " ")}, [PATH])[0]
+    assert "one non-empty line" in registry_problems({PATH: (NEW, "a\nb")}, [PATH])[0]
+
+
+def test_the_blobs_are_read_with_git_at_head_and_at_the_arm_commits(tmp_path):
+    """A throw-away repository: the arm commit holds the file, a later commit changes it; the checkout (HEAD) is read for the first and the arm commit for the second blob."""
+
+    def run(*args):
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+    run("init", "-q")
+    f = tmp_path / "v2" / "x.py"
+    f.parent.mkdir()
+    f.write_text("a = 1\n")
+    run("add", "-A")
+    run("commit", "-q", "-m", "arm")
+    arm = run("rev-parse", "HEAD")
+    arm_blob = run("rev-parse", "HEAD:v2/x.py")
+    assert locked_file_problems_in_repo(tmp_path, ["v2/x.py"], [arm], {"v2/x.py": arm_blob}, {}) == []
+    f.write_text("a = 2\n")
+    run("commit", "-q", "-am", "edit after the analysis")
+    head_blob = run("rev-parse", "HEAD:v2/x.py")
+    assert head_blob != arm_blob
+    out = locked_file_problems_in_repo(tmp_path, ["v2/x.py"], [arm], {"v2/x.py": arm_blob}, {})
+    assert len(out) == 1 and "not registered" in out[0] and head_blob in out[0] and arm_blob in out[0]
+    assert locked_file_problems_in_repo(tmp_path, ["v2/x.py"], [arm], {"v2/x.py": arm_blob}, {"v2/x.py": (head_blob, "the edit")}) == []
+    assert "registered as" in locked_file_problems_in_repo(tmp_path, ["v2/x.py"], [arm], {"v2/x.py": arm_blob}, {"v2/x.py": (arm_blob, "the old blob")})[0]
+
+
+def test_doc_blobs_reads_the_table_rows_with_a_note_after_the_path():
+    text = "| 파일 | blob |\n|---|---|\n| `v2/Preprocess/05_likelihood_vectors.py` (이하 05) | `" + A1 + "` |\n| `v2/x.py` | `" + A2 + "` |\n| `v2/short.py` | `abc` |\n"
+    assert doc_blobs(text) == {"v2/Preprocess/05_likelihood_vectors.py": A1, "v2/x.py": A2}
 
 
 # ---- guards of the driver ----------------------------------------------------------------------------------------------------------------------------------------------------
