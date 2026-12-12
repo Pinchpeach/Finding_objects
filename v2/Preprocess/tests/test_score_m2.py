@@ -600,3 +600,212 @@ def test_command_scores_the_fusion_stage_label_as_a_third_comparator(tmp_path):
     assert info["our_fusion_argmax_missing"] == 2 and info["our_fusion_missing"] == 0
     whole = abstain[(abstain["label"] == "our_fusion_argmax") & (abstain["g_stratum"] == "all") & (abstain["b_stratum"] == "all")]  # the strata overlap: the whole sample is the one that adds up
     assert whole[whole["state"] == "missing"]["n"].sum() == 2 and whole[whole["state"] == "unknown"]["n"].sum() == 0  # no abstention in the fusion-stage label
+
+
+# ---------------------------------------------------------------- stage 4: mid-p, Wilson beside CP, the literal reading of denominator (b); new columns only at the right end
+OLD_RATES = ["comparator", "denominator", "class_group", "metric", "g_stratum", "b_stratum", "n", "k", "rate", "lo", "hi", "small_cell"]
+OLD_PAIRED = ["a", "b", "denominator", "class_group", "metric", "g_stratum", "b_stratum", "n", "both", "a_only", "b_only", "neither", "rate_a", "rate_b", "diff", "diff_lo", "diff_hi", "disc_share_a",
+              "disc_lo", "disc_hi", "mcnemar_p", "small_cell"]
+OLD_TESTS = ["id", "a", "b", "denominator", "g_stratum", "b_stratum", "n_qso", "a_only", "b_only", "rate_a", "rate_b", "diff", "diff_lo", "diff_hi", "mcnemar_p", "in_family", "star_n", "star_diff",
+             "star_lo", "star_hi", "star_a_only", "star_b_only", "star_unit_pp", "galaxy_n", "galaxy_diff", "galaxy_lo", "galaxy_hi", "galaxy_a_only", "galaxy_b_only", "galaxy_unit_pp", "holm_p"]
+NEW_RATES = ["wilson_lo", "wilson_hi", "k_literal", "rate_literal", "lo_literal", "hi_literal", "wilson_lo_literal", "wilson_hi_literal"]
+NEW_PAIRED = ["mcnemar_midp", "disc_wilson_lo", "disc_wilson_hi", "both_literal", "a_only_literal", "b_only_literal", "neither_literal", "rate_b_literal", "diff_literal", "diff_lo_literal",
+              "diff_hi_literal", "mcnemar_p_literal", "mcnemar_midp_literal"]
+NEW_TESTS = ["mcnemar_midp", "holm_midp"]
+
+
+def test_mcnemar_midp_hand_counted():
+    """b = 27, c = 2: n = 29, k = 2.  Exact two-sided p = 2 * (C(29,0) + C(29,1) + C(29,2)) / 2^29 = 2 * 436 / 2^29; mid-p = 2 * (C(29,0) + C(29,1)) / 2^29 + C(29,2) / 2^29 = 466 / 2^29."""
+    assert S.exact_mcnemar(27, 2) == pytest.approx(2 * 436 / 2**29, rel=1e-12)
+    assert S.mcnemar_midp(27, 2) == pytest.approx(466 / 2**29, rel=1e-12) and S.mcnemar_midp(2, 27) == S.mcnemar_midp(27, 2)
+    assert S.mcnemar_midp(3, 7) == pytest.approx(232 / 1024)  # n = 10, k = 3: 2 * 56/1024 + 120/1024 (the exact p of the same counts is 352/1024 = 0.34375)
+    assert S.mcnemar_midp(3, 0) == pytest.approx(0.125) and S.mcnemar_midp(0, 3) == pytest.approx(0.125)  # k = 0: only the point probability 2^-3
+    assert S.mcnemar_midp(0, 0) == 1.0 and S.mcnemar_midp(5, 5) == 1.0 and S.mcnemar_midp(1, 1) == 1.0  # no discordant pair, and a tie: 1, not above 1
+    assert S.mcnemar_midp(60, 0) == pytest.approx(2.0**-60, rel=1e-12) and S.mcnemar_midp(60, 0) > 0  # a tiny p keeps its digits (a "1 - sf" form would read 0 or 1e-17 noise)
+    for b in range(0, 40):  # the mid-p value is never above the exact one, and never above 1
+        for c in range(0, 40):
+            assert 0.0 <= S.mcnemar_midp(b, c) <= S.exact_mcnemar(b, c) + 1e-15 <= 1.0 + 1e-15
+
+
+def test_wilson_known_values_by_hand_and_by_root_finding():
+    """5 of 10: centre (0.5 + 1.959964^2 / 20) / (1 + 1.959964^2 / 10) = 0.5, half-width 1.959964 * sqrt(0.025 + 0.009604) / 1.38416 = 0.26341, so (0.2366, 0.7634).  The second value (the roots
+    of the score equation, found numerically below) does not use the closed form of ``wilson``."""
+    from scipy.optimize import brentq
+
+    lo, hi = S.wilson(5, 10)
+    assert (round(lo, 4), round(hi, 4)) == (0.2366, 0.7634)
+    k, n = 81, 263  # Newcombe (1998) Table I, the first proportion: 0.2553 to 0.3662
+
+    def score(p):
+        return (k / n - p) ** 2 - S.Z95**2 * p * (1 - p) / n
+
+    root_lo, root_hi = brentq(score, 1e-9, k / n), brentq(score, k / n, 1 - 1e-9)
+    assert S.wilson(k, n) == pytest.approx((root_lo, root_hi), abs=1e-9) and (round(root_lo, 4), round(root_hi, 4)) == (0.2553, 0.3662)
+
+
+def test_p_as_text_keeps_the_digits_of_a_tiny_p():
+    t = S.p_as_text(pd.DataFrame({"p": [8.679926395416257e-07, 1.0, NAN, 0.12214, 9.94e-19], "q": [0.5] * 5}), ["p"])
+    assert t["p"].tolist() == ["8.67993e-07", "1.0", "", "0.12214", "9.94e-19"] and t["q"].tolist() == [0.5] * 5  # other columns are not touched
+    assert [float(v) for v in t["p"] if v] == pytest.approx([8.679926395416257e-07, 1.0, 0.12214, 9.94e-19], rel=1e-5)
+
+
+def _b27_c2_world():
+    """100 spectroscopic QSOs in one cell (G 20-20.5, |b| high): 50 found by both, 27 by ours only, 2 by the list only, 21 by neither (b = 27, c = 2 as the discordant pairs)."""
+    f = pd.DataFrame({"benchmark_id": [f"Q{i:03d}" for i in range(100)], "truth_class": "QSO", "gal_b": 45.0, "dec": 10.0, "g": 20.2})
+    f["g_bin"] = S.g_bin(f["g"])
+    ours = pd.Series([True] * 77 + [False] * 23, index=f.index)  # 50 both + 27 ours only
+    lst = pd.Series([True] * 50 + [False] * 27 + [True] * 2 + [False] * 21, index=f.index)
+    return f, {"our_x": ours, "lst": lst}
+
+
+def test_paired_and_tests_tables_carry_the_hand_counted_midp():
+    f, member = _b27_c2_world()
+    cov = {"lst": pd.Series(True, index=f.index)}
+    p = S.paired_table(f, "our_x", "lst", member, cov)
+    r = _row(p, denominator="a", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.both, r.a_only, r.b_only, r.neither) == (50, 27, 2, 21)
+    assert r.mcnemar_p == pytest.approx(872 / 2**29, rel=1e-12) and r.mcnemar_midp == pytest.approx(466 / 2**29, rel=1e-12)
+    assert (r.disc_wilson_lo, r.disc_wilson_hi) == pytest.approx(S.wilson(27, 29)) and (r.disc_lo, r.disc_hi) == pytest.approx(S.clopper_pearson(27, 29))
+    assert r.disc_wilson_lo > r.disc_lo and r.disc_wilson_hi < r.disc_hi  # the score interval lies inside the exact one here
+    t = S.tests_table(p, [{"id": "T", "a": "our_x", "b": "lst", "g": "all", "b_stratum": "all", "denominator": "a"}]).iloc[0]
+    assert t.in_family and t.mcnemar_midp == pytest.approx(466 / 2**29, rel=1e-12) and t.holm_midp == pytest.approx(466 / 2**29, rel=1e-12)  # a family of one: Holm leaves the p
+    assert t.holm_p == pytest.approx(872 / 2**29, rel=1e-12)  # the decision column is the exact one, as before
+
+
+def test_tests_table_midp_family_is_the_family_of_the_exact_p():
+    f, member = _big_world(n_star=70)
+    cov = {"our_x": pd.Series(True, index=f.index), "lst": pd.Series(True, index=f.index)}
+    paired = S.paired_table(f, "our_x", "lst", member, cov)
+    tests = [{"id": "T1", "a": "our_x", "b": "lst", "g": "20-20.5", "b_stratum": "highb", "denominator": "a"},
+             {"id": "T2", "a": "our_x", "b": "lst", "g": "20-20.5", "b_stratum": "lowb", "denominator": "a"},  # an empty cell: not in the family
+             {"id": "T3", "a": "our_x", "b": "lst", "g": "20-21", "b_stratum": "highb", "denominator": "b"}]
+    t = S.tests_table(paired, tests)
+    assert list(t.columns)[-2:] == NEW_TESTS and list(t.columns)[:len(OLD_TESTS)] == OLD_TESTS and len(t.columns) == len(OLD_TESTS) + 2
+    t = t.set_index("id")
+    assert t.loc["T1", "mcnemar_midp"] == pytest.approx(S.mcnemar_midp(int(t.loc["T1", "a_only"]), int(t.loc["T1", "b_only"]))) and t.loc["T1", "mcnemar_midp"] <= t.loc["T1", "mcnemar_p"]
+    assert t.loc["T1", "holm_midp"] == pytest.approx(min(1.0, 2 * t.loc["T1", "mcnemar_midp"])) and np.isnan(t.loc["T2", "holm_midp"]) and np.isnan(t.loc["T2", "holm_p"])
+    assert t.loc["T1", "holm_p"] == pytest.approx(min(1.0, 2 * t.loc["T1", "mcnemar_p"]))  # unchanged
+
+
+def test_new_columns_stand_at_the_right_end_of_every_table():
+    f = _frame()
+    ours = _flags(f, {"Q0", "Q1", "Q3", "Q4", "S1", "G2"})
+    lst = _flags(f, {"Q0", "Q2", "Q3", "S2"})
+    cov = f["g"].notna() & (f["g"] < 20.5)
+    rates = S.rate_table(f, {"our_x": ours, "lst": lst}, {"our_x": pd.Series(True, index=f.index), "lst": cov})
+    paired = S.paired_table(f, "our_x", "lst", {"our_x": ours, "lst": lst}, {"lst": cov})
+    assert list(rates.columns) == OLD_RATES + NEW_RATES
+    assert list(paired.columns) == OLD_PAIRED + NEW_PAIRED
+
+
+def test_literal_reading_of_denominator_b_in_the_rate_table(monkeypatch):
+    """Pre-registration section 2 read to the letter: in (b) a list member outside the coverage window is missed.  The window of the list is G < 20.5 (Q4 20.7, Q5 none, S2 20.8, G2 none are outside)."""
+    monkeypatch.setattr(S, "MIN_CELL", 1)
+    f = _frame()
+    cov = f["g"].notna() & (f["g"] < 20.5)
+    lst = _flags(f, {"Q0", "Q4", "S2"})  # Q4 (a QSO) and S2 (a STAR) are members outside the window
+    ours = _flags(f, {"Q0", "Q1", "Q3", "Q4", "S1", "G2"})
+    t = S.rate_table(f, {"our_x": ours, "lst": lst}, {"our_x": pd.Series(True, index=f.index), "lst": cov})
+    r = _row(t, comparator="lst", denominator="b", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.n, r.k, r.k_literal) == (6, 2, 1) and r.rate_literal == pytest.approx(1 / 6) and r.rate == pytest.approx(2 / 6)  # Q0 counts, Q4 does not
+    assert (r.lo_literal, r.hi_literal) == pytest.approx(S.clopper_pearson(1, 6)) and (r.wilson_lo_literal, r.wilson_hi_literal) == pytest.approx(S.wilson(1, 6))
+    assert (r.lo, r.hi) == pytest.approx(S.clopper_pearson(2, 6)) and (r.wilson_lo, r.wilson_hi) == pytest.approx(S.wilson(2, 6))  # the plain columns keep the stored reading
+    r = _row(t, comparator="lst", denominator="b", class_group="STAR", g_stratum="20.5-21", b_stratum="highb")
+    assert (r.n, r.k, r.k_literal) == (1, 1, 0)  # S2 alone in its cell, a member outside the window: a member of the stored reading, missed in the literal one
+    r = _row(t, comparator="lst", denominator="b", class_group="QSO", g_stratum="20-21", b_stratum="all")
+    assert (r.n, r.k, r.k_literal) == (2, 1, 0)  # Q3 (inside, not a member), Q4 (outside, a member)
+    # denominator (a): the cell holds only objects inside the window, so the two readings are the same
+    a = t[t["denominator"] == "a"]
+    assert (a["k"] == a["k_literal"]).all()
+    pd.testing.assert_series_equal(a["rate"], a["rate_literal"], check_names=False)
+    pd.testing.assert_series_equal(a["lo"], a["lo_literal"], check_names=False)
+    pd.testing.assert_series_equal(a["wilson_hi"], a["wilson_hi_literal"], check_names=False)
+    # our label has no window; and the literal count never exceeds the plain one
+    o = t[t["comparator"] == "our_x"]
+    assert (o["k"] == o["k_literal"]).all() and (t["k_literal"] <= t["k"]).all()
+    # a list without a coverage entry has no window to be outside of
+    t2 = S.rate_table(f, {"lst": lst}, {})
+    assert (t2["k"] == t2["k_literal"]).all() and set(t2["denominator"]) == {"b"}
+    # the cells that differ are exactly the ones that hold a member outside the window
+    diff = t[t["k"] != t["k_literal"]]
+    assert set(diff["comparator"]) == {"lst"} and set(diff["denominator"]) == {"b"} and set(diff["class_group"]) <= {"QSO", "STAR", "NONQSO"}
+
+
+def test_literal_reading_of_denominator_b_in_the_paired_table(monkeypatch):
+    monkeypatch.setattr(S, "MIN_CELL", 1)
+    f = _frame()
+    cov = f["g"].notna() & (f["g"] < 20.5)
+    lst = _flags(f, {"Q0", "Q4", "S2"})
+    ours = _flags(f, {"Q0", "Q1", "Q3", "Q4", "S1", "G2"})
+    p = S.paired_table(f, "our_x", "lst", {"our_x": ours, "lst": lst}, {"lst": cov})
+    r = _row(p, denominator="b", class_group="QSO", g_stratum="all", b_stratum="all")
+    assert (r.both, r.a_only, r.b_only, r.neither) == (2, 2, 0, 2)  # the stored reading: Q0 and Q4 are both
+    assert (r.both_literal, r.a_only_literal, r.b_only_literal, r.neither_literal) == (1, 3, 0, 2)  # Q4 is outside the window: ours only
+    assert r.rate_a == pytest.approx(4 / 6) and r.rate_b == pytest.approx(2 / 6) and r.rate_b_literal == pytest.approx(1 / 6) and r.diff_literal == pytest.approx(0.5)
+    assert (r.diff_literal, r.diff_lo_literal, r.diff_hi_literal) == pytest.approx(S.newcombe_paired(1, 3, 0, 2))
+    assert r.mcnemar_p == S.exact_mcnemar(2, 0) and r.mcnemar_p_literal == pytest.approx(2 * 0.5**3) and r.mcnemar_midp_literal == pytest.approx(0.5**3)
+    assert r.mcnemar_midp == S.mcnemar_midp(2, 0) and r.mcnemar_midp == pytest.approx(0.25)
+    r = _row(p, denominator="b", class_group="STAR", g_stratum="20.5-21", b_stratum="highb")  # S2: ours no, list yes outside the window
+    assert (r.both, r.a_only, r.b_only, r.neither) == (0, 0, 1, 0) and (r.both_literal, r.a_only_literal, r.b_only_literal, r.neither_literal) == (0, 0, 0, 1)
+    # denominator (a) and the counts always add up
+    a = p[p["denominator"] == "a"]
+    for c in ("both", "a_only", "b_only", "neither"):
+        assert (a[c] == a[f"{c}_literal"]).all()
+    assert (p["both_literal"] + p["a_only_literal"] + p["b_only_literal"] + p["neither_literal"] == p["n"]).all()
+    assert (p["both_literal"] + p["a_only_literal"] == p["both"] + p["a_only"]).all()  # ours is the same in both readings
+    # a list without a window: the two readings are the same
+    q = S.paired_table(f, "our_x", "lst", {"our_x": ours, "lst": lst}, {})
+    for c in ("both", "a_only", "b_only", "neither"):
+        assert (q[c] == q[f"{c}_literal"]).all()
+
+
+def test_small_cells_hide_the_new_values_too(monkeypatch):
+    f = _frame()  # 12 objects: every cell is below the limit of 30
+    member = {"our_x": _flags(f, {"Q0", "Q1", "S1"}), "lst": _flags(f, {"Q0", "Q2", "S2"})}
+    cov = f["g"].notna() & (f["g"] < 20.5)
+    r = S.rate_table(f, member, {"our_x": pd.Series(True, index=f.index), "lst": cov})
+    assert r[["wilson_lo", "wilson_hi", "rate_literal", "lo_literal", "hi_literal", "wilson_lo_literal", "wilson_hi_literal"]].isna().all().all() and (r["k_literal"] >= 0).all()  # the count stays, nothing else
+    p = S.paired_table(f, "our_x", "lst", member, {"lst": cov})
+    assert p[["mcnemar_midp", "disc_wilson_lo", "disc_wilson_hi", "rate_b_literal", "diff_literal", "diff_lo_literal", "diff_hi_literal", "mcnemar_p_literal", "mcnemar_midp_literal"]].isna().all().all()
+    assert (p["both_literal"] + p["a_only_literal"] + p["b_only_literal"] + p["neither_literal"] == p["n"]).all()
+
+
+def test_command_writes_the_new_columns_after_the_old_ones(tmp_path):
+    manifest, truth, gaia, our = _world()
+    f = S.build_frame(manifest, truth, gaia)
+    tables = {"quaia": _membership(f["benchmark_id"], np.random.default_rng(3))}
+    tests = [{"id": "T1", "a": "our_fusion", "b": "quaia", "g": "all", "b_stratum": "all", "denominator": "b"}]
+    (tmp_path / "tests.json").write_text(json.dumps(tests))
+    p = _run(tmp_path, manifest, truth, gaia, our, tables, {"quaia": {"g_max": 20.5, "dec_min": -30}}, extra=["--tests", str(tmp_path / "tests.json")])
+    assert p.returncode == 0, p.stderr
+    out = tmp_path / "out"
+    for name, old, new in (("m2_rates.csv", OLD_RATES, NEW_RATES), ("m2_paired.csv", OLD_PAIRED, NEW_PAIRED), ("m2_tests.csv", OLD_TESTS, NEW_TESTS)):
+        header = (out / name).read_text().split("\n")[0]
+        assert header == ",".join(old + new), name
+    for name in ("m2_agreement.csv", "m2_abstain.csv", "m2_missed_inputs.csv", "m2_class_counts.csv"):  # the tables that did not change
+        assert (out / name).exists()
+    assert "k_literal" not in (out / "m2_abstain.csv").read_text().split("\n")[0]
+
+
+def test_command_writes_a_tiny_p_with_its_digits_and_leaves_the_decision_columns_in_their_old_format(tmp_path):
+    """The command, on the hand-counted b = 27, c = 2 cell: the new p columns read 8.67993e-07 (a ``%.6f`` would print 0.000001), the decision columns keep the stored ``%.6f`` format (0.000002)."""
+    f, member = _b27_c2_world()
+    ids = list(f["benchmark_id"])
+    manifest = pd.DataFrame({"benchmark_id": ids, "truth_class": "QSO", "ra": 10.0, "dec": 10.0, "split": "train"})
+    truth = manifest[["benchmark_id", "truth_class", "dec"]].assign(gal_b=45.0)
+    gaia = pd.DataFrame({"benchmark_id": ids, "phot_g_mean_mag": 20.2, "PQSO": 0.1, "PGal": 0.5, "PSS": 0.4, "QSO": 0, "pmra": 0.0, "pmdec": 0.0})
+    our = pd.DataFrame({"benchmark_id": ids, "fusion_class": np.where(member["our_x"], "QSO", "STAR"), "gbm_class": "STAR"})
+    table = pd.DataFrame({"benchmark_id": ids, "status": np.where(member["lst"], "member", "not_member"), "sep_arcsec": np.nan, "n_within": 0, "list_row": -1})
+    (tmp_path / "tests.json").write_text(json.dumps([{"id": "T1", "a": "our_fusion", "b": "lst", "g": "20-20.5", "b_stratum": "highb", "denominator": "a"}]))
+    p = _run(tmp_path, manifest, truth, gaia, our, {"lst": table}, {"lst": {"g_max": 20.5}}, extra=["--tests", str(tmp_path / "tests.json")])
+    assert p.returncode == 0, p.stderr
+    out = tmp_path / "out"
+    t = pd.read_csv(out / "m2_tests.csv", dtype=str, keep_default_na=False).iloc[0]
+    assert (t["mcnemar_midp"], t["holm_midp"]) == ("8.67993e-07", "8.67993e-07") and (t["mcnemar_p"], t["holm_p"]) == ("0.000002", "0.000002") and t["in_family"] == "True"
+    q = pd.read_csv(out / "m2_paired.csv", dtype=str, keep_default_na=False)
+    q = q[(q["a"] == "our_fusion") & (q["b"] == "lst") & (q["denominator"] == "a") & (q["class_group"] == "QSO") & (q["g_stratum"] == "20-20.5") & (q["b_stratum"] == "highb")].iloc[0]
+    assert (q["a_only"], q["b_only"], q["mcnemar_p"], q["mcnemar_midp"], q["mcnemar_p_literal"], q["mcnemar_midp_literal"]) == ("27", "2", "0.000002", "8.67993e-07", "1.62423e-06", "8.67993e-07")
+    assert (float(q["disc_wilson_lo"]), float(q["disc_wilson_hi"])) == pytest.approx(S.wilson(27, 29), abs=1e-6)  # %.6f like the other interval columns
+    # a cell that is too small for a test: empty text, not "nan"
+    s = pd.read_csv(out / "m2_paired.csv", dtype=str, keep_default_na=False)
+    assert (s["mcnemar_midp"] == "").any() and not s["mcnemar_midp"].str.contains("nan").any()

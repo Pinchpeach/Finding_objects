@@ -18,6 +18,16 @@ completeness of the spectroscopic QSOs and false-positive rate of the STARs, the
 (a) the objects the comparator can see (its coverage), (b) every object of the stratum (an object outside the coverage is a member when the list's membership table says so and missed when it does not: the coverage window is not multiplied into the membership).  A cell with fewer than ``MIN_CELL`` objects in its denominator
 shows the counts only: no rate, no interval, no test.  Our label against each other comparator on the SAME objects: the 2x2 table, the exact two-sided McNemar p, the difference with
 Newcombe's paired Wilson interval and the exact conditional (binomial) interval of the share of the discordant pairs that favour ours.  No purity is computed: the sample is class balanced, not the sky.
+
+Columns added at the right end of ``m2_rates.csv``, ``m2_paired.csv`` and ``m2_tests.csv`` (stage 4 of the M2 tool fixes; every older column and its order are unchanged, so each line of a new table starts with the
+same line of the old table, see ``m2_prefix_check.py``):
+  * ``wilson_lo``/``wilson_hi`` (rates) and ``disc_wilson_lo``/``disc_wilson_hi`` (paired): the Wilson score interval beside the exact one (Agresti & Coull 1998, Am. Stat. 52, 119: the exact interval is conservative; Brown, Cai & DasGupta 2001, Stat. Sci. 16, 101: Wilson is recommended for small n);
+    Newcombe's paired interval stays method 10.  ``mcnemar_midp`` (paired, tests) and ``holm_midp`` (tests): the two-sided mid-p McNemar value (Fagerland, Lydersen & Laake 2013, BMC Med. Res. Methodol. 13, 91: the exact conditional test
+    performs poorly, the mid-p test performs well; here mid-p = exact p - P(X = k) with k the smaller discordant count) and its Holm value over the same family as ``holm_p``.  The decision columns (``mcnemar_p``, ``holm_p``) are not touched.
+  * ``*_literal`` (rates, paired): POST HOC (after the scoring of ``results_2026-12-10_m2_scored``; not part of the pre-registration), on the literal reading of pre-registration section 2 "an object outside the coverage is missed": in the
+    denominator (b) a list member that lies outside the coverage window counts as missed (list-side flag = member AND in window).  The columns without the suffix keep the reading the stored tables were
+    written with (a member outside the window is a member).  The two readings differ in denominator (b) only, and only for a member outside the window; in denominator (a) every ``*_literal`` column equals its plain twin.
+  * the four p-value columns ``mcnemar_midp``, ``mcnemar_p_literal``, ``mcnemar_midp_literal``, ``holm_midp`` are written with six significant digits (``%.6g``), not ``%.6f``: a p of 1e-18 must not read 0.
 """
 
 from __future__ import annotations
@@ -85,6 +95,18 @@ def exact_mcnemar(b: int, c: int) -> float:
 
     n = b + c
     return 1.0 if n == 0 else float(binomtest(min(b, c), n, 0.5).pvalue)
+
+
+def mcnemar_midp(b: int, c: int) -> float:
+    """Two-sided mid-p McNemar value from the two discordant counts: twice the binomial (p = 1/2) tail BELOW the smaller count plus the point probability of that count (the exact test counts the point
+    probability twice).  Written with the cdf below ``k`` so that a p of 1e-18 keeps its digits (1 - sf would lose them).  No discordant pair: 1."""
+    from scipy.stats import binom
+
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    return float(min(1.0, 2.0 * binom.cdf(k - 1, n, 0.5) + binom.pmf(k, n, 0.5)))
 
 
 def newcombe_paired(both: int, a_only: int, b_only: int, neither: int, z: float = Z95) -> tuple[float, float, float]:
@@ -176,9 +198,12 @@ def _small(n: int) -> bool:
 def rate_table(frame: pd.DataFrame, member: dict[str, pd.Series], covered: dict[str, pd.Series | None]) -> pd.DataFrame:
     """One row per (comparator, denominator, class group, G stratum, |b| stratum): objects, members, rate, Clopper-Pearson (exact) interval, small-cell mark.
     Denominator ``a`` = objects in the comparator's coverage (no row where no coverage is defined), ``b`` = every object of the stratum; ``k`` is the number of members in the cell,
-    and in ``b`` a member outside the comparator's coverage still counts as a member."""
+    and in ``b`` a member outside the comparator's coverage still counts as a member.  The columns after ``small_cell`` are the stage-4 additions: the Wilson interval beside the exact one, and the
+    ``*_literal`` columns (post hoc) that read ``b`` the other way: a member outside the coverage window is missed (``k_literal`` = members in the cell AND in the window; the same as ``k`` in ``a``, and for a
+    comparator without a coverage entry)."""
     rows = []
     st, cm = strata(frame), class_masks(frame)
+    nan = float("nan")
     for name, mem in member.items():
         for den in ("a", "b"):
             cov = covered.get(name)
@@ -189,18 +214,30 @@ def rate_table(frame: pd.DataFrame, member: dict[str, pd.Series], covered: dict[
                     m = gm & sm & (cov if den == "a" else True)
                     n = int(m.sum())
                     k = int((m & mem).sum())
+                    k_lit = k if cov is None else int((m & mem & cov).sum())
                     small = _small(n)
-                    lo, hi = (float("nan"), float("nan")) if small else clopper_pearson(k, n)
+                    lo, hi = (nan, nan) if small else clopper_pearson(k, n)
+                    wlo, whi = (nan, nan) if small else wilson(k, n)
+                    if small:
+                        r_lit, lo_lit, hi_lit, wlo_lit, whi_lit = nan, nan, nan, nan, nan
+                    elif k_lit == k:
+                        r_lit, lo_lit, hi_lit, wlo_lit, whi_lit = k / n, lo, hi, wlo, whi
+                    else:
+                        r_lit, (lo_lit, hi_lit), (wlo_lit, whi_lit) = k_lit / n, clopper_pearson(k_lit, n), wilson(k_lit, n)
                     rows.append(dict(comparator=name, denominator=den, class_group=grp, metric="completeness" if grp == "QSO" else "false_positive", g_stratum=g, b_stratum=b, n=n, k=k,
-                                     rate=float("nan") if small else k / n, lo=lo, hi=hi, small_cell=small))
+                                     rate=nan if small else k / n, lo=lo, hi=hi, small_cell=small, wilson_lo=wlo, wilson_hi=whi, k_literal=k_lit, rate_literal=r_lit, lo_literal=lo_lit, hi_literal=hi_lit,
+                                     wilson_lo_literal=wlo_lit, wilson_hi_literal=whi_lit))
     return pd.DataFrame(rows)
 
 
 def paired_table(frame: pd.DataFrame, a: str, b: str, member: dict[str, pd.Series], covered: dict[str, pd.Series | None]) -> pd.DataFrame:
     """Comparator ``a`` (ours) against ``b`` on the same objects: the 2x2 table, exact McNemar p and the Newcombe interval of rate_a - rate_b.
-    Denominator ``a``: the objects ``b`` can see (ours is defined everywhere); ``b``: every object of the stratum (a member of ``b`` outside its coverage is a member in the 2x2 table)."""
+    Denominator ``a``: the objects ``b`` can see (ours is defined everywhere); ``b``: every object of the stratum (a member of ``b`` outside its coverage is a member in the 2x2 table).
+    The columns after ``small_cell`` are the stage-4 additions: the mid-p McNemar value, the Wilson interval of the discordant share, and the ``*_literal`` columns (post hoc) with the list side
+    read as member AND in the coverage window (a member outside the window is missed); ours is unchanged, so ``rate_a`` has no literal twin.  In denominator ``a`` every literal column equals its twin."""
     rows = []
     st, cm = strata(frame), class_masks(frame)
+    nan = float("nan")
     for den in ("a", "b"):
         cov = covered.get(b)
         if den == "a" and cov is None:
@@ -212,13 +249,21 @@ def paired_table(frame: pd.DataFrame, a: str, b: str, member: dict[str, pd.Serie
                 both, ao, bo = int((x & y).sum()), int((x & ~y).sum()), int((~x & y).sum())
                 neither = int(m.sum()) - both - ao - bo
                 n = int(m.sum())
+                y_lit = y if cov is None else y & cov[m]
+                both_l, ao_l, bo_l = int((x & y_lit).sum()), int((x & ~y_lit).sum()), int((~x & y_lit).sum())
+                neither_l = n - both_l - ao_l - bo_l
                 small = _small(n)
-                nan = float("nan")
                 d, lo, hi = (nan, nan, nan) if small else newcombe_paired(both, ao, bo, neither)
+                d_l, lo_l, hi_l = (nan, nan, nan) if small else newcombe_paired(both_l, ao_l, bo_l, neither_l)
                 share, slo, shi = (nan, nan, nan) if small or ao + bo == 0 else (ao / (ao + bo), *clopper_pearson(ao, ao + bo))
+                swlo, swhi = (nan, nan) if small or ao + bo == 0 else wilson(ao, ao + bo)
                 rows.append(dict(a=a, b=b, denominator=den, class_group=grp, metric="completeness" if grp == "QSO" else "false_positive", g_stratum=g, b_stratum=bs, n=n, both=both, a_only=ao,
                                  b_only=bo, neither=neither, rate_a=nan if small else (both + ao) / n, rate_b=nan if small else (both + bo) / n, diff=d, diff_lo=lo, diff_hi=hi,
-                                 disc_share_a=share, disc_lo=slo, disc_hi=shi, mcnemar_p=nan if small else exact_mcnemar(ao, bo), small_cell=small))
+                                 disc_share_a=share, disc_lo=slo, disc_hi=shi, mcnemar_p=nan if small else exact_mcnemar(ao, bo), small_cell=small,
+                                 mcnemar_midp=nan if small else mcnemar_midp(ao, bo), disc_wilson_lo=swlo, disc_wilson_hi=swhi,
+                                 both_literal=both_l, a_only_literal=ao_l, b_only_literal=bo_l, neither_literal=neither_l, rate_b_literal=nan if small else (both_l + bo_l) / n,
+                                 diff_literal=d_l, diff_lo_literal=lo_l, diff_hi_literal=hi_l,
+                                 mcnemar_p_literal=nan if small else exact_mcnemar(ao_l, bo_l), mcnemar_midp_literal=nan if small else mcnemar_midp(ao_l, bo_l)))
     return pd.DataFrame(rows)
 
 
@@ -237,8 +282,9 @@ def counts_table(frame: pd.DataFrame, covered: dict[str, pd.Series]) -> pd.DataF
 
 def tests_table(paired: pd.DataFrame, tests: list[dict], min_qso: int = MIN_QSO_TEST) -> pd.DataFrame:
     """The numbers of the pre-registered tests (each ``{id, a, b, g, b_stratum, denominator}``): completeness difference with its intervals and exact McNemar p, Holm p over the tests that
-    hold at least ``min_qso`` spectroscopic QSOs (the others are descriptive), and the false-positive differences of STAR and GALAXY in the SAME cell.  No verdict: the rule is not applied here."""
-    rows = []
+    hold at least ``min_qso`` spectroscopic QSOs (the others are descriptive), and the false-positive differences of STAR and GALAXY in the SAME cell.  No verdict: the rule is not applied here.
+    ``mcnemar_midp`` and ``holm_midp`` (Holm over the same family) are the last two columns."""
+    rows, midp = [], []
     key = ["a", "b", "denominator", "g_stratum", "b_stratum"]
     for t in tests:
         want = dict(a=t["a"], b=t["b"], denominator=t["denominator"], g_stratum=t["g"], b_stratum=t["b_stratum"])
@@ -259,12 +305,37 @@ def tests_table(paired: pd.DataFrame, tests: list[dict], min_qso: int = MIN_QSO_
                          star_unit_pp=100.0 / star.n if star.n else np.nan,
                          galaxy_n=int(gal.n), galaxy_diff=gal["diff"], galaxy_lo=gal.diff_lo, galaxy_hi=gal.diff_hi, galaxy_a_only=int(gal.a_only), galaxy_b_only=int(gal.b_only),
                          galaxy_unit_pp=100.0 / gal.n if gal.n else np.nan))
+        midp.append(q.mcnemar_midp)
     out = pd.DataFrame(rows)
     out["holm_p"] = np.nan
     fam = out["in_family"]
     if fam.any():
         out.loc[fam, "holm_p"] = holm_adjust(out.loc[fam, "mcnemar_p"])
+    # stage-4 additions, after ``holm_p`` (the decision columns above are not touched): the mid-p value of the same cell and its Holm value over the same family
+    out["mcnemar_midp"] = midp
+    out["holm_midp"] = np.nan
+    if fam.any():
+        out.loc[fam, "holm_midp"] = holm_adjust(out.loc[fam, "mcnemar_midp"])
     assert not out.duplicated(["id"]).any(), "duplicate test ids"
+    return out
+
+
+P_STRING_COLS = {"paired": ("mcnemar_midp", "mcnemar_p_literal", "mcnemar_midp_literal"), "tests": ("mcnemar_midp", "holm_midp")}
+
+
+def p_as_text(df: pd.DataFrame, cols) -> pd.DataFrame:
+    """A copy of ``df`` whose p-value columns ``cols`` are text with six significant digits (empty where missing): ``float_format="%.6f"`` would print a p of 1e-18 as 0.000000.  Only the stage-4
+    columns go through here; the older p columns keep their format (the stored tables must not change)."""
+    out = df.copy()
+
+    def one(v):
+        if pd.isna(v):
+            return ""
+        t = f"{float(v):.6g}"
+        return t if any(ch in t for ch in ".e") else t + ".0"
+
+    for c in cols:
+        out[c] = [one(v) for v in out[c]]
     return out
 
 
@@ -433,9 +504,9 @@ def main() -> int:
             raise ValueError(f"coverage entry {k!r} names no comparator")
     rate_table(frame, member, covered).to_csv(a.out / "m2_rates.csv", index=False, float_format="%.6f")
     paired = pd.concat([paired_table(frame, o, b, member, covered) for o in ours for b in member if b != o and not b.startswith("our_")], ignore_index=True)
-    paired.to_csv(a.out / "m2_paired.csv", index=False, float_format="%.6f")
+    p_as_text(paired, P_STRING_COLS["paired"]).to_csv(a.out / "m2_paired.csv", index=False, float_format="%.6f")
     if a.tests is not None:
-        tests_table(paired, json.loads(a.tests.read_text())).to_csv(a.out / "m2_tests.csv", index=False, float_format="%.6f")
+        p_as_text(tests_table(paired, json.loads(a.tests.read_text())), P_STRING_COLS["tests"]).to_csv(a.out / "m2_tests.csv", index=False, float_format="%.6f")
     agreement_table(frame, tables).to_csv(a.out / "m2_agreement.csv", index=False)
     abstain_table(frame, our, cols).to_csv(a.out / "m2_abstain.csv", index=False)
     missed_inputs_table(frame, member, list(tables)).to_csv(a.out / "m2_missed_inputs.csv", index=False)
