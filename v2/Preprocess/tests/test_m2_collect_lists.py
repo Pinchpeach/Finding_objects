@@ -1045,6 +1045,108 @@ def test_a_block_whose_answer_lacks_the_configured_columns_stops_the_run(tmp_pat
         _run(w, tmp_path, config=cfg)
 
 
+# ---- zero-row blocks and the status check (R6 / O1, 2026-12-12) ---------------------------------------------------------------------------------------------------------------------
+def _collect_run(w, tmp, **kw):
+    return MC.run(w.config, tmp / "out", tmp / "work", get=w.get, block_fn=w.block_fn, sample_dirs=w.sample_dirs, expected=EXPECTED, counter=w.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, block_margin=0, **kw)
+
+
+def test_the_collection_record_has_the_zero_row_blocks_of_every_list_and_the_astroquery_version(tmp_path):
+    import vizier_status as VS
+
+    st = _collect_run(World(tmp_path / "a"), tmp_path)
+    assert st["astroquery_version"] == VS.astroquery_version()
+    counted = 0
+    for name, info in st["lists"].items():
+        if "block_records" not in info:
+            continue  # a Zenodo list
+        zero = [r["block"] for r in info["block_records"] if r["status"] == "ok" and r["rows"] == 0]
+        assert info["zero_row_blocks"] == zero and info["zero_row_block_count"] == len(zero) and st["zero_row_blocks"][name] == len(zero)
+        counted += len(zero)
+    assert counted > 0, "the synthetic sky must have a block without a row, or this test says nothing"
+    assert set(st["zero_row_blocks"]) == {n for n, i in st["lists"].items() if "block_records" in i}
+
+
+def test_a_block_that_came_back_with_no_row_is_not_a_failure_and_a_block_that_failed_is_not_a_zero_row_block(tmp_path):
+    w = World(tmp_path / "a", fail_blocks={"catsouth": _fail_block_with(_sky_positions()[0][0], 2)})
+    st = _collect_run(w, tmp_path)
+    south = st["lists"]["catsouth"]
+    assert south["missing_blocks"] and not set(south["missing_blocks"]) & set(south["zero_row_blocks"])  # a block that failed twice is missing, never "answered with no row"
+    ok_empty = [r for r in st["lists"]["catnorth"]["block_records"] if r["status"] == "ok" and r["rows"] == 0]
+    assert all(r["attempts"][-1]["error"] is None for r in ok_empty)  # answered, without an error: the empty answer of a service that said nothing was wrong
+
+
+def test_the_block_files_say_that_the_answer_was_status_checked_and_with_which_astroquery(tmp_path):
+    import vizier_status as VS
+
+    _collect_run(World(tmp_path / "a"), tmp_path)
+    metas = [json.loads(p.read_text()) for p in (tmp_path / "out" / "vizier_cache").rglob("*.json")]
+    assert metas and all(m["status_check"] == MC.STATUS_CHECK and m["astroquery"] == VS.astroquery_version() for m in metas)
+
+
+def test_a_resumed_run_asks_a_zero_row_block_of_the_older_code_again_and_keeps_every_other_block(tmp_path):
+    st = _collect_run(World(tmp_path / "a"), tmp_path)
+    zero = [(n, i["zero_row_blocks"][0]) for n, i in st["lists"].items() if i.get("zero_row_blocks")]
+    assert zero
+    name, b = zero[0]
+    meta = tmp_path / "out" / "vizier_cache" / name / f"{b:04d}.json"
+    old = json.loads(meta.read_text())
+    old.pop("status_check")
+    old.pop("astroquery")  # what the code before this change wrote
+    meta.write_text(json.dumps(old))
+    n_zero_checked = sum(len(i["zero_row_blocks"]) for i in st["lists"].values() if "zero_row_blocks" in i) - 1
+    w2 = World(tmp_path / "b")
+    st2 = MC.run(w2.config, tmp_path / "out", tmp_path / "work2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True, block_margin=0)
+    assert [c[0] for c in w2.block_calls] == [name] and len(w2.block_calls) == 1  # only that block was asked again
+    assert st2["lists"][name]["zero_row_blocks"] == st["lists"][name]["zero_row_blocks"]  # still no row: the answer is the same, and it is now a checked one
+    assert sum(len(i["zero_row_blocks"]) for i in st2["lists"].values() if "zero_row_blocks" in i) == n_zero_checked + 1
+    again = json.loads(meta.read_text())
+    assert again["status_check"] == MC.STATUS_CHECK
+    w3 = World(tmp_path / "c")  # the third run finds everything checked
+    MC.run(w3.config, tmp_path / "out", tmp_path / "work3", get=w3.get, block_fn=w3.block_fn, sample_dirs=w3.sample_dirs, expected=EXPECTED, counter=w3.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True, block_margin=0)
+    assert w3.block_calls == []
+
+
+def test_a_zero_row_block_with_another_marker_than_the_present_one_is_asked_again(tmp_path):
+    # the marker is a version: when the check changes, STATUS_CHECK changes and the zero-row blocks written under the earlier check are asked again
+    st = _collect_run(World(tmp_path / "a"), tmp_path)
+    zero = [(n, i["zero_row_blocks"][0]) for n, i in st["lists"].items() if i.get("zero_row_blocks")]
+    name, b = zero[0]
+    meta = tmp_path / "out" / "vizier_cache" / name / f"{b:04d}.json"
+    old = json.loads(meta.read_text())
+    old["status_check"] = "v0"
+    meta.write_text(json.dumps(old))
+    w2 = World(tmp_path / "b")
+    MC.run(w2.config, tmp_path / "out", tmp_path / "work2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True, block_margin=0)
+    assert [c[0] for c in w2.block_calls] == [name] and len(w2.block_calls) == 1
+
+
+def test_a_block_with_rows_of_the_older_code_is_taken_over_as_before(tmp_path):
+    st = _collect_run(World(tmp_path / "a"), tmp_path)
+    for p in (tmp_path / "out" / "vizier_cache").rglob("*.json"):
+        m = json.loads(p.read_text())
+        if m["rows"]:
+            m.pop("status_check"), m.pop("astroquery")
+            p.write_text(json.dumps(m))
+    w2 = World(tmp_path / "b")
+    MC.run(w2.config, tmp_path / "out", tmp_path / "work2", get=w2.get, block_fn=w2.block_fn, sample_dirs=w2.sample_dirs, expected=EXPECTED, counter=w2.counter, sleep=lambda s: None, wait=0.0, membership_fn=_no_membership, resume=True, block_margin=0)
+    zero_blocks = sum(len(i["zero_row_blocks"]) for i in st["lists"].values() if "zero_row_blocks" in i)
+    assert len(w2.block_calls) == 0 and zero_blocks > 0  # the blocks with rows are not asked again; the zero-row blocks were checked by this code
+
+
+def test_an_error_answer_of_the_service_fails_the_block_with_the_servers_sentence_it_is_not_a_zero_row_block(tmp_path, monkeypatch):
+    from astroquery.vizier import VizierClass
+
+    err = '<?xml version="1.0"?><VOTABLE><INFO name="Error" value="The database is not currently reachable."/><INFO name="QUERY_STATUS" value="ERROR">x</INFO></VOTABLE>'
+    monkeypatch.setattr(VizierClass, "_request", lambda self, *a, **k: type("R", (), {"content": err.encode(), "status_code": 200})())
+    w = World(tmp_path / "a")
+    positions, _ = MC.build_samples(w.sample_dirs, EXPECTED)
+    counter = TQ.RequestCounter()
+    rows, info = MC.collect_vizier_list("catnorth", w.config, positions, "sha", tmp_path / "cache", counter, 0, block_fn=MC.vizier_block, sleep=lambda s: None, wait=0.0)
+    assert rows is None and info["blocks_ok"] == 0 and info["zero_row_block_count"] == 0 and len(info["missing_blocks"]) == info["blocks"]
+    first = info["block_records"][0]["attempts"]
+    assert len(first) == 2 and all("VizierServerError" in a["error"] and "not currently reachable" in a["error"] for a in first)  # asked twice, the sentence is kept
+
+
 # ---- the command ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def test_main_exit_codes_and_run_info(tmp_path, monkeypatch):
     import throttle
@@ -1065,6 +1167,9 @@ def test_main_exit_codes_and_run_info(tmp_path, monkeypatch):
     assert MC.main(["--config", str(cfg_path), "--out", str(tmp_path / "o1"), "--work", str(tmp_path / "k1"), "--requests-before", "0", "--wait", "0"]) == 0
     info = json.loads((tmp_path / "o1" / "run_info.json").read_text())
     assert info["status"] == "ok" and info["extra"]["requests_total"] == 20 and info["extra"]["cap"] == 200 and info["extra"]["missing"] == []
+    import vizier_status as VS
+
+    assert info["extra"]["astroquery_version"] == VS.astroquery_version() and set(info["extra"]["zero_row_blocks"]) == set(MC.VIZIER_LISTS)  # R6: the version and the zero-row blocks are in the run record
     w2 = World(tmp_path / "bad", zenodo_down=True)
     monkeypatch.setattr(MC, "run", patched(w2))
     assert MC.main(["--config", str(_write_config(tmp_path / "cfg2.json", w2.config)), "--out", str(tmp_path / "o2"), "--work", str(tmp_path / "k2"), "--wait", "0"]) == 1

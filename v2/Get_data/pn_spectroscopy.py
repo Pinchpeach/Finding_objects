@@ -27,7 +27,7 @@ LINE_MAP = {
 
 
 def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
-    from astroquery.vizier import Vizier
+    from vizier_status import new_vizier
 
     main = vizier_cone(MAIN, ra, dec, radius_arcmin)
     if main is None or main.empty:
@@ -49,7 +49,7 @@ def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
         rec = {"catalog_object_id": png, "object_name": "PNG " + png, "ra": raval.loc[idx], "dec": decval.loc[idx]}
         records.append(rec)
         try:
-            detail = Vizier(columns=["**"], row_limit=-1).query_constraints(
+            detail = new_vizier(columns=["**"], row_limit=-1).query_constraints(
                 catalog=INTENS, PNG=png, cache=False
             )  # _catalog_utils.vizier_query
         except Exception as exc:

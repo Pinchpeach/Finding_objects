@@ -24,6 +24,7 @@ if str(GET_DATA) not in sys.path:
 import archive_cache  # noqa: E402  (local cache / mirror of collector results, 2.9.1)
 import footprint  # noqa: E402  (documented survey edges, 2.54.0)
 import throttle  # noqa: E402
+import vizier_status  # noqa: E402  (astroquery version for the log line; VizieR status check, 2026-12-12)
 
 throttle.install()  # 3-5 s before every archive request (2.33.0)
 
@@ -426,6 +427,7 @@ def collect_all(
     started = time.monotonic()
     write_search(out_dir, ra, dec, radius_arcmin)
     _disable_astroquery_cache()
+    print(f"[controller] astroquery {vizier_status.astroquery_version()}", flush=True)  # how a VizieR error answer reads depends on it (O1); a record only
     pruned = archive_cache.prune({n: GET_DATA / f"{n}.py" for n in COLLECTORS})
     if any(pruned.values()):
         print(f"[cache] pruned {pruned}", flush=True)

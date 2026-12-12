@@ -12,6 +12,8 @@
 
 실제 본 수집(`m2_collect_48070237844`)이 요청 170건 + 앞선 31건 = **201건으로 상한 200을 1건 넘겨** 끝났다(이 실행의 `collect_info`에는 `block_margin`이 기록되지 않았고 두 번째 시도를 한 블록은 0개였다). 그 1건이 이 결함 때문이라고 단정하지는 않는다. 두 번째 시도를 한 블록이 없었기 때문이다. 다만 같은 종류의 구멍이 코드에 있었다는 것은 시험으로 확인했다(§1.4).
 
+M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게 서술한다: 블록 기록의 시도는 110블록 모두 1회였고(재시도 0), 도구는 시도 **시작 전에만** 상한을 확인하므로 한 시도 안의 미러 대체가 상한을 넘길 수 있다(✔코드; 미러 대체는 ✗추정). 따라서 **그 1건은 재시도가 아니라 첫 시도 안의 초과**이고, 그 경로는 R3(두 번째 시도 앞의 검사)가 닫는 곳이 아니다. 그 경로는 블록 시작 여유(`BLOCK_START_MARGIN` = 6)가 막는다(한 시도가 6건 이하인 한; §1.3 대안 4, 아래 한계). R3는 같은 종류의 구멍이 두 번째 시도에도 있었던 것을 닫는다.
+
 ### 1.2 어떻게 고쳤나
 
 * 두 번째 시도 앞에도 같은 여유 검사를 둔다: `attempt > 1 and margin and used + margin >= cap`이면 재시도를 시작하지 않고 `retry not started: …` 기록을 남긴다.
@@ -50,3 +52,75 @@
 
 * 바뀐 파일은 `m2_collect_lists.py`와 그 시험뿐이다. 분류기·파이프라인 단계 파일은 하나도 바뀌지 않았으므로 기본 라벨(훈련 5,848개)은 바뀔 수 없다(`make_our_label`은 돌리지 않았다).
 * `m2_collect_lists.py`는 C13 잠금 §1의 pinned blob 표에 들어 있지 않다(들어 있는 것은 `score_m2.py` 등 채점 쪽).
+
+## 2단계 — O1·O4·R6: 서버 오류와 빈 답을 가른다 (`Get_data/`, `m2_collect_lists.py`)
+
+이 단계는 **작업 가지에서만** 고쳤다. `Get_data/`는 E7b 잠금의 코드 신원 경로 안이라 이 가지의 코드는 잠긴 C\*(`d6de991d…`)와 다르다(§2.8). 새 천문 서비스 요청은 0건이다(장부 295/1,400 그대로, 시험은 가짜 응답으로만 돌렸다).
+
+### 2.1 무엇이 문제였나
+
+* **O1 (VizieR 서버 오류가 "행 0개"로 읽힌다)**: VizieR는 질의를 처리하지 못할 때도 HTTP 200으로 VOTable을 돌려주고, 그 안에 `<INFO name="QUERY_STATUS" value="ERROR">`와 서버의 문장(`<INFO name="Error" value="…"/>`)을 담는다(모양은 astroquery 시험 파일 `no_server_error.xml`). astroquery 0.4.11은 이 상태를 읽지 않는다: 표가 없으니 "행 0개"로 읽거나, 표가 있으면 그 표를 그대로 돌려준다. 0.4.12는 읽고 예외를 내지만 서버 문장을 쓰기 전에 질의의 캐시 파일을 지우려 한다(`vizier/core.py`의 `_raise_error_on_server_error`). 2.60.0부터 이 저장소는 `cache=False`로 묻기 때문에 지울 파일이 없어 `FileNotFoundError`가 나고 서버 문장이 사라진다. 어느 쪽이든 원인 문장을 잃거나 오류가 빈 답이 된다. 이 저장소가 쓰는 판은 `constraints.txt`의 `astroquery<0.4.13`이고 이 컨테이너에는 0.4.12가 있다. 저장된 세트 B 산출물은 0.4.11로 받았다(E7b 0파 보고서의 "astroquery 판 한계" 문단). M2 본 수집 기록에는 판이 적혀 있지 않다(그래서 R6에서 기록하게 했다).
+* **O4 (Gaia 질의가 실패했는데 "빈 원뿔"로 저장된다)**: `gaia_dr3.fetch`는 ESA TAP이 실패하면 VizieR의 DR3 사본으로 대체한다. 사본에도 행이 없으면 빈 표가 돌아왔고, 컨트롤러는 이를 상태 `empty`로 저장했다(하루 캐시, 수집 실패 기록 없음). 하늘에 Gaia 원천이 정말 없는 것과 "ESA가 답하지 못했고 사본은 비었다"가 같은 모양이 된다. 실제 사례가 세트 B `bngp_207m05`이다(Gaia 행 0).
+* **R6 (M2 수집이 0행 블록을 성공으로 저장한다)**: `collect_vizier_list`는 블록이 0행이어도 `status="ok"`로 저장했고, 몇 개 블록이 0행이었는지, 어느 astroquery로 받았는지를 남기지 않았다. 위 O1이 0.4.11에서는 오류를 0행으로 만들므로, 0행 블록은 "진짜 빈 하늘"과 "읽히지 않은 서버 오류"를 구별할 수 없는 상태로 저장되어 있었다. 저장된 M2 본 수집(48070237844)의 0행 블록은 CatNorth 20, CatSouth 24, CatGlobe 12(CatGlobe은 43블록 중 24블록만 성공)로 합계 56개다.
+
+### 2.2 어떻게 고쳤나
+
+* **새 파일 `Get_data/vizier_status.py`**: `server_error(content)`가 VOTable 바이트에서 `QUERY_STATUS`가 `ERROR`인지 읽고 서버 문장을 돌려준다. `new_vizier(**kw)`는 astroquery의 `Vizier`를 만든 뒤 그 객체의 클래스만 `_parse_result`를 가로채는 하위 클래스로 바꾼다. 답이 `ERROR`이면 `VizierServerError`(서버 문장을 담음)를 내고, 그 밖의 답은 astroquery에 그대로 넘긴다. 그래서 정상 답에서 돌려주는 표와 "표 없음"은 이전과 같다. 판에 상관없이 같은 오류 문장이 나온다.
+* `_catalog_utils.vizier_query`(VizieR로 묻는 수집기들의 공용 경로)와 `pn_spectroscopy`의 직접 질의가 `new_vizier`를 쓴다. 오류는 이미 있는 실패 경로(수집기 예외 → 상태 `error`, `--retry-failed` 대상)로 간다.
+* **`gaia_dr3.fetch`**: TAP이 실패했고 사본이 **행이 없으면** `EmptyNotConfirmed`를 낸다("ESA TAP이 실패했고 사본에도 행이 없어 이 원뿔이 비었다고 확인되지 않았다"; 원래 예외를 `__cause__`로 달았다). 컨트롤러에서 상태는 `error`가 되어 `failed_collectors`에 들고 `--retry-failed`가 다시 받으며, 빈 결과 캐시에 들어가지 않는다. 세 경우로 갈린다: (a) TAP이 답했고 행이 없다 → `empty`(바뀌지 않음), (b) TAP이 실패했고 사본에 행이 있다 → `ok` + `gaia_base_query_status = vizier_fallback`(= 기존 `alternative`, 바뀌지 않음), (c) TAP이 실패했고 사본에도 행이 없다 → `error`(새로 고침). 사용자가 사본을 **고른** 경우(`V2_GAIA_SOURCE=vizier`)와 제품 지도가 없는 릴리스(DR4 준비 경로)는 `CopyRequested`로 표시해 (c)에서 제외한다: ESA가 실패한 것이 아니므로 사본이 비었다는 답이 그대로 답이다.
+* **M2 수집기(R6)**: 블록 기록과 `collect_info.json`에 (i) 0행 블록 목록·개수(`zero_row_blocks`, `zero_row_block_count`; 목록별로 모아 `state["zero_row_blocks"]`와 `run_info.json`의 `extra`에도 들어감), (ii) `astroquery.__version__`(`astroquery_version`; 블록 파일에는 `astroquery`와 상태 확인 표지 `status_check = "v1"`)을 남긴다. 이어받기(`--resume`)에서 **0행 블록은 표지가 있을 때만** 그대로 쓰고, 표지가 없는(= 이 변경 전 코드가 쓴) 0행 블록은 다시 묻는다. 행이 있는 블록은 표지 없이도 그대로 쓴다(행이 있으면 오류가 아니었다는 증거다).
+* `controller.collect_all`은 시작할 때 `[controller] astroquery <판>` 한 줄을 찍는다(기록만).
+
+### 2.3 실패와 빈 답을 가르는 기준 (R6, 코드보다 먼저 정한 것)
+
+* **실패**: (1) 답이 없다(연결·시간 초과·HTTP 오류), (2) 답이 VOTable이 아니다, (3) 답의 `QUERY_STATUS`가 `ERROR`이다(대소문자 무관; 최상위든 리소스 안이든), (4) 열이나 id를 읽을 수 없다(호출하는 쪽의 기존 점검). 실패는 블록이 `missing`이거나 수집기가 `error`이다.
+* **빈 답(정당한 0행)**: 답이 파싱되었고, `QUERY_STATUS`가 `ERROR`가 아니고, 표 행이 없다. 서비스가 이상이 없다고 말했으므로 이 원뿔·블록에는 행이 없다.
+* 0행 블록은 그 자체로 실패가 아니다(저장된 M2 본 수집에서 답한 블록 110개 중 56개, 약 절반이 0행이다: 후보 목록이 하늘에 드문드문 있으므로 정상이다). 이 기준이 말하지 못하는 것: 서비스가 `QUERY_STATUS=OK`로 답하면서 사실은 빈 표를 내는 경우(미러가 그 카탈로그를 갖고 있지 않은 경우 등)는 기준으로 가려내지 못한다. 그쪽은 목록 전체 행 수(`m2_test_queries.py`가 본 수집 전에 `COUNT(*)`로 세어 둔 것)와 수집된 행 수를 견주는 무결성 점검(`m2_integrity_counts.py`)의 몫이다.
+* 읽는 것은 `QUERY_STATUS`뿐이다(astroquery 0.4.12도 이것만 읽는다). `Error` INFO가 있는데 상태가 다르거나 없는 답은 형식을 알 수 없어 실패로 치지 않는다. 그런 답을 실패로 만들면 정상일 수 있는 답이 재시도로 바뀐다. 한계로 둔다.
+
+### 2.4 왜 이렇게 고쳤나 (설계 이유, 버린 대안)
+
+* **자체 검사를 astroquery 앞에 둔다**: 같은 코드가 0.4.11과 0.4.12 모두에서 같은 오류와 같은 문장을 낸다. 판에 따라 동작이 달라지는 것이 이 결함의 원인이므로, 판에 기대지 않는 것이 유일하게 판 독립적인 방법이다.
+* **대안 1, astroquery를 0.4.12로 올린다(또는 `constraints.txt`로 고정한다)**: `cache=False`와 맞물려 서버 문장을 잃는다(위 2.1). 게다가 저장된 산출물(0.4.11)과 새 수집을 같은 코드로 읽을 수 없다.
+* **대안 2, astroquery의 `_raise_error_on_server_error`를 몽키패치한다**: 모듈 전체가 바뀐다. 이 저장소의 시험들이 이미 `astroquery.vizier.Vizier`를 대체해서 쓰는데(`test_m2_collect_lists`, `test_request_counts`, `test_gaia_release_table`), 전역 패치는 그 방식과 섞이면 어느 쪽이 적용되는지 알기 어렵다. 우리가 만든 객체에만 걸리는 하위 클래스를 택했다. 시험 대체물(가짜 `Vizier`)은 그대로 통과한다(`isinstance(obj, VizierClass)`일 때만 클래스를 바꾼다).
+* **대안 3, 답을 astropy로 한 번 더 완전히 읽는다**: 모든 답을 두 번 파싱한다. 값이 싼 관문을 두었다: 답에 `QUERY_STATUS`와 `error`라는 글자가 둘 다 없으면 파싱하지 않는다. 비용 측정(이 컨테이너, 합성 VOTable, `error`라는 글자가 칸에 들어 있어 전체를 읽어야 하는 최악의 경우): 100행 0.5 ms, 20,000행(1.6 MB) 42 ms, 200,000행(16 MB) 435 ms. `QUERY_STATUS`가 없는 답은 0.95 ms(20,000행)·8.7 ms(200,000행). 요청 한 번이 초 단위이므로 비용은 무시할 만하다. 표 행(`TR`)은 읽는 즉시 비워서 메모리를 늘리지 않는다.
+* **O4 대안 A, `_vizier_fallback`이 빈 결과에서 예외를 낸다**: 이 함수는 `compare_gaia_copy_columns.py` 등 다른 호출자도 쓰고, "사본에 행이 없다"는 사실만으로는 오류인지 아닌지 알 수 없다(그건 `fetch`가 TAP이 실패했는지 아는 자리에서만 정해진다). 판단을 `fetch`에 둔다.
+* **O4 대안 B, 상태를 `alternative`로 두고 빈 표를 돌려준다**: `alternative`는 "다른 경로가 답했다"는 뜻이다. 빈 사본은 답이 아니다. 또 빈 표는 `empty` 캐시(하루)로 들어가 같은 하루 동안 다시 묻지 않는다.
+* **O4 대안 C, TAP을 한 번 더 묻는다**: 요청 수가 늘고, `_tap`에 이미 재시도가 있다. 실패의 뜻을 바꾸는 것이 문제이지 재시도 횟수가 문제가 아니다.
+* **R6 대안, 0행 블록을 실패로 보고 다시 묻는다**: 정당한 0행이 위처럼 약 절반이라 요청이 그만큼 늘고 상한(200)을 압박한다. 기록하고 기준으로 가르는 쪽을 택했다. 표지가 없는 옛 0행 블록만 다시 묻는 것이 최소한이다.
+* 성능·정확도 영향: 정상 경로의 결과(받는 표, 행)는 같다. 달라지는 것은 (a) 서버가 `ERROR`로 답한 경우의 상태(빈 답 → 실패), (b) TAP 실패 + 사본 비어 있음의 상태(`empty` → `error`), (c) M2 이어받기에서 표지 없는 0행 블록의 재질의, 이 세 가지뿐이다.
+
+### 2.5 요청 수와 캐시 키 (평가 세션 질문에 대한 답)
+
+* **정상 경로의 요청 수는 같다.** 올라갈 수 있는 곳은 세 군데다: (1) `--retry-failed`가 이제 (c) 경우의 원뿔(TAP 실패 + 사본 비어 있음)을 다시 받는다. 원뿔당 Gaia 수집 한 번(그 안의 재시도 규칙은 그대로)이고, 이전에는 `empty`로 저장되어 다시 받지 않던 것이다. (2) M2 이어받기가 표지 없는 0행 블록을 다시 묻는다. 한 블록은 시도 최대 2번이고 한 시도는 미러 수만큼(`margin` 6 이내) 요청을 쓰며, 1단계의 여유 검사가 그대로 적용된다. 저장된 M2 본 수집 기록에는 0행 블록 56개가 있으므로 **그 수집을 이어받는다면 최대 56블록**이 다시 물린다(그 수집은 끝난 것이라 이어받을 계획은 없다). 표지가 있는 새 블록은 이어받아도 다시 묻지 않는다(시험 있음). (3) VizieR가 `ERROR`로 답하면 그 질의는 이제 실패로 처리되어 기존 실패 경로가 적용된다(M2는 블록당 최대 2번 시도, 수집기는 상태 `error`로 기록되어 `--retry-failed`의 대상). 이전에는 오류가 빈 답으로 읽혀 다시 묻지 않았다.
+* **수집 결과 캐시 키(`archive_cache._code_hash`)는 바뀐다**: 이 해시는 수집기 폴더의 모든 `*.py`를 합쳐 만든다. `Get_data/`에 파일이 하나 늘고(`vizier_status.py`) 네 파일이 바뀌었으므로 모든 수집기의 캐시 폴더 이름이 한 번 바뀐다(처음 한 번은 캐시가 비어 있어 모든 질의가 다시 나간다; 이전 폴더는 `prune`이 지운다). 이것은 이 저장소의 설계(코드가 바뀌면 캐시를 믿지 않는다)에서 오는 것이고 결과를 바꾸지 않는다. M2 블록 캐시 키(`_cache_key`: 위치 해시, 표, id, 반경, 묶음 크기)는 바뀌지 않았다.
+
+### 2.6 시험 (가짜 응답만, 변이 시험 포함)
+
+* 새 시험 파일 둘, 시험 추가 하나:
+  * `Preprocess/tests/test_vizier_status.py` **17개**: 읽기(이름공간이 있는 모양·없는 모양, 문장 없음, 대소문자·300자 자름, 오류가 아닌 답, 잘린 답, 리소스 안의 INFO, 20,000행 표), 관문(상태가 없는 답은 파싱하지 않음), 클라이언트(0.4.11 동작을 `_raise_error_on_server_error`를 비워 흉내 낸 경우와 0.4.12의 경우 모두 서버 문장을 담은 `VizierServerError`), 시험 대체물 통과, `vizier_cone` 끝에서 끝까지(오류 → 예외, 행 → 표, 빈 답 → `None`), `pn_spectroscopy`의 `error:VizierServerError` 상태.
+  * `Preprocess/tests/test_gaia_empty_not_confirmed.py` **8개**: TAP 정상 + 빈 답 → `empty`이고 `failed_collectors`에 없음, TAP 실패 + 사본 행 있음 → `ok` + `alternative`, TAP 실패 + 사본 빈 답 → `error`(메시지에 `EmptyNotConfirmed`, `failed_collectors == ["gaia_dr3"]`, 출력 CSV 없음), TAP 실패 + 사본 실패 → `error`, 오류는 캐시되지 않음, 사본을 고른 경우와 제품 지도 없는 릴리스는 빈 답 허용, `__cause__`가 TAP 예외.
+  * `Preprocess/tests/test_m2_collect_lists.py` **7개 추가**(구역 "zero-row blocks and the status check"): 기록에 0행 블록과 판, 0행은 실패가 아님·실패한 블록은 0행이 아님, 블록 파일의 표지, 표지 없는 0행 블록만 다시 묻기, 다른 표지(`v0`)도 다시 묻기, 옛 코드의 행 있는 블록은 그대로 쓰기, `ERROR` 답이 서버 문장과 함께 블록을 실패시킴. 기존 `test_main_exit_codes_and_run_info`는 `astroquery_version`과 `zero_row_blocks` 단언을 더했다.
+* **이빨 확인(옛 코드로 바꿔 끼움)**: `gaia_dr3.py`를 HEAD 판으로 바꾸면 8개 중 3개가 실패한다(빈 사본 → `error`, 캐시 안 됨, `__cause__`). 나머지 5개는 바뀌지 않아야 하는 동작이라 옛 코드에서도 통과한다. 바꾼 뒤 파일을 되돌렸고 md5가 같음을 확인했다.
+* **변이 시험**(변이는 한 번에 하나, 파일은 매번 복원하고 md5 확인, 변이한 파일은 커밋하지 않음):
+  * `vizier_status.py` 11개 변이: **10개 잡힘, 1개 생존**. 처음에는 2개가 살아남았다(값싼 관문 줄, `TR` 비우기). 관문 줄은 관문이 실제로 파싱을 건너뛰는지 보는 시험을 추가해 잡았다(관문 줄의 변형 하나를 더 넣어 둘 다 잡힘을 확인). 남은 1개(`TR`을 읽는 즉시 비우는 줄을 지움)는 메모리만 바꾸고 출력은 같은 동등 변이다.
+  * `m2_collect_lists.py` 15개 변이: 12개는 처음에 잡혔다. 살아남은 3개 중 2개는 시험 선택에서 해당 시험이 빠졌거나(옛 코드의 행 있는 블록) 표지 값의 버전 성격(`v0`)을 보는 시험이 없었던 것이어서, 시험 하나를 더하고 선택을 고쳐 **둘 다 잡혔다**. 남은 1개(`r["status"] == "ok" and` 삭제)는 실패한 블록 기록에 `rows`가 없어 결과가 같은 동등 변이다. 합계 14개 잡힘, 1개 동등.
+  * `gaia_dr3.py` 9개 변이: 8개 잡힘, 1개 생존(`EmptyNotConfirmed`의 부모를 `RuntimeError`에서 `Exception`으로 바꾼 것)은 어디서도 `RuntimeError`로 잡지 않아 결과가 같은 동등 변이다. `from exc`를 지운 변이는 처음에 첫 번째 `) from exc` 자리(다른 raise)에 적용되어 "생존"으로 나왔는데, 변이 위치를 해당 raise로 좁히면 `__cause__` 시험이 잡는다.
+
+### 2.7 동일성과 전체 시험
+
+* **coarse 벤치마크(저장된 특징만, 네트워크 없음)**: CLAUDE.md의 두 명령(`validate_catalog_truth.py` → `evaluate_rule_baseline.py`)을 1단계 커밋(9d8e0b7, `git archive`로 푼 사본)과 이 단계의 작업 트리에서 각각 돌려 출력 파일 7개(`ready/` 5개, `eval/` 2개)를 바이트로 비교했다: **7개 모두 같다**. 해시: `benchmark_manifest.csv` `472b2a1e…`, `rule_baseline_metrics.json` `b528cb29…`, `rule_baseline_test_predictions.csv` `a58cdc8d…`. CHANGELOG 2.67.0이 main 기준으로 적은 값과도 같다.
+* **기본 라벨(sdss_sky train 5,848개)**: 이 단계의 코드와 시험만 담은 로컬 커밋(최종 커밋에서 보고서 한 파일만 더해졌고 코드·시험 파일은 바이트가 같다)의 깨끗한 worktree(`git worktree add --detach`, `v2/` 변경 없음)에서 2026-12-08의 명령 그대로(`make_our_label.py --models fusion gbm --prereg-commit fda5135f…`, `V2_*` 환경변수 없음) 다시 만들었다. 외부망은 막았다(`unshare -n`, 루프백만 켬). 결과 `our_label.csv`는 **5,848행이고 커밋된 `results_2026-12-08_m2_label/our_label.csv`와 바이트가 같다**(SHA-256 `e9ede0e2…`, `cmp` 통과). `make_our_label_info.json`의 `train_rows`·`label_rows`도 같다(5,848). 한 가지 알아둘 것: 그 도구가 기록하는 `Preprocess/` 파일 해시 40개 중 4개(`03_extract_features.py`, `05_likelihood_vectors.py`, `qso_options.py`, `wise_fill.py`)는 2026-12-08 실행과 다르다. 이 4개는 2aebc29와 9d8e0b7 사이의 커밋 셋이 바꾼 것이다(`git log 2aebc29..9d8e0b7`): `35aa358`(E7b K 스위치 `V2_C1B`, 기본 켜짐, 기본 출력 바이트 동일 시험 있음), `d6de991`(E7b 코드 C\*: 요청 상한·진단 스위치·run_info 탐침), `dc4026d`(C10 `V2_WISE_FILL`, 기본 꺼짐, 꺼진 상태의 출력이 바이트 동일하다고 그 커밋이 적음). **이번 단계는 `Preprocess/`의 비시험 파일을 하나도 바꾸지 않았다**(`git diff 9d8e0b7 HEAD -- v2/Preprocess ':!v2/Preprocess/tests'`가 비어 있음). 그럼에도 라벨이 같다는 것은 그 변경들이 기본값에서 라벨을 바꾸지 않았다는 뜻이고, 이번 실행이 그것을 처음 보여 준다(1단계는 파일이 안 바뀐 것만으로 "바뀔 수 없다"고 적었다).
+* **전체 시험(CLAUDE.md의 명령, 한 번에)**: `cd v2 && python -m pytest -q -p no:cacheprovider Preprocess/tests Classifier/tests app/tests`를 "루프백만 켜고 외부는 막은 네트워크 공간(`unshare -n` + 루프백 켜기) + 서명을 끈 임시 git 설정(`GIT_CONFIG_GLOBAL`, 저장소 설정은 그대로)"에서 **한 번에** 돌렸다. 커밋에 들어가지 않는 파일(분광 도구와 그 시험, 이 세션의 다른 작업)은 시험 동안 작업 트리 밖에 두었다. 결과: **3,909 passed, 1 skipped, 실패 0, 오류 0**(1,145 s, 한 번의 실행). 1단계 때 합쳐 센 값(3,877 passed + 1 skipped)보다 32개 많고, 이는 이 단계의 새 시험 32개(17 + 8 + 7)와 같다. 건너뜀 1개는 이전과 같은 항목이다. 도우미(`lo_up_exec.py`)와 임시 git 설정은 저장소에 넣지 않았다(시험 실행 환경일 뿐 도구가 아니다).
+
+### 2.8 E7b 잠금과의 관계, 건드리지 않은 것, 한계
+
+* **E7b C\* 신원**: `python v2/benchmark/e7b_code_identity.py --cstar d6de991dd12038608a70f648a085b163a998b7c3`는 이 가지에서 **실패하는 것이 정상이다**. 이 가지는 1단계 시점(9d8e0b7)에 이미 C\*와 `Preprocess/03_extract_features.py`·`Preprocess/wise_fill.py`(C10 WISE 채움 코드) 두 파일이 다르고, 이번 단계가 `Get_data/`의 파일 5개(새 파일 1 + 수정 4)를 더한다. 이 변경은 병합된 적이 없고 병합 여부는 사용자가 정한다(병합한다면 C\*\* 재잠금이 필요하다). E7b 수집은 C\* 코드 그대로 돌아야 하므로 이 가지에서 돌리지 않는다. E7b 잠금 문서·도구·결과 폴더는 건드리지 않았다.
+* **E7b 쪽의 같은 구멍**: C\* 코드는 VizieR 오류를 0행으로 읽고 Gaia 실패를 빈 원뿔로 저장한다. E7b 잠금은 이를 바깥 점검("Gaia DR3 행 ≥ 1")으로 막는 설계이므로 코드 쪽 고침은 C\*에 들어가지 않는다(`bngp_207m05` 재수집은 보류 중인 별개 작업).
+* **일부러 손대지 않은 것**: `Get_data/probe_vizier_form.py`, `probe_vizier_batch.py`(`get_query_payload=True`로 요청만 만들고 답을 읽지 않는다), `check_gaia_release.py`(`Vizier.find_catalogs`로 카탈로그 목록을 본다): E7b 진단·잠금 도구다. PS1의 머리글만 있는 표(`ps1_query_status`가 있어 설계상 `alternative`)와 `desi_legacy`(`_query_with_retries`가 실패하면 예외)는 이미 구별되어 있어 바꾸지 않았다. **진실 표 빌더와 `m2_test_queries.py`는 아직 `Vizier(...)`를 직접 만든다**(`Classifier/build_*`, `benchmark/build_*`, `collect_catalog_truth.py`, `m2_test_queries.py` 등 30곳 남짓; `grep -rn "Vizier(" v2 --include=*.py`). 사용자 지시의 범위가 "`Get_data/` 수집 코드"라 이번에 넣지 않았고, 같은 `new_vizier`로 바꾸는 것은 한 줄씩이다. 필요하면 별도 단계로 한다.
+* **한계**: (1) 읽는 것은 `QUERY_STATUS`뿐이다(2.3). (2) 서비스가 `OK`로 답하며 빈 표를 내는 경우는 기준으로 가려내지 못한다. (3) 0행 블록은 기록하되 판정하지 않는다: 0행 개수는 질의 시점의 상태이지 하늘의 사실이 아니다. (4) 옛 0행 블록(이 변경 전에 저장된 것)은 표지가 없어 이어받기에서 다시 물린다. (5) 버전 한계: 저장된 0.4.11 산출물이 오류를 0행으로 읽었는지는 이 단계로 알 수 없다(기록이 없다). 새 수집부터 판이 기록된다.
+
+### 2.9 1단계에 대해 평가 세션이 요청한 기록
+
+* **한계 추가(1단계 §1.3 대안 4와 같은 말)**: margin 6은 관측된 최대치다. 그보다 많이 세는 시도가 나오면 보장이 깨진다.
+* **다음 main 병합 때 다듬을 것(한 줄)**: CHANGELOG 2.68.0 한계 ②의 "같은 기제"는 ADDENDUM 2의 서술(첫 시도 안의 미러 대체 초과)을 가리키므로 틀리지 않았다(평가 세션 확인). 병합할 때 "201/200은 R3가 닫는 두 번째 시도가 아니라 첫 시도 안의 초과이고 R3가 원인은 아니다"를 한 줄로 덧붙이는 정도로 충분하다. 지금은 병합하지 않으므로 CHANGELOG를 건드리지 않았다.
