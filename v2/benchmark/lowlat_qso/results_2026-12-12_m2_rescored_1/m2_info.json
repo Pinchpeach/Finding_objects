@@ -1,0 +1,48 @@
+{
+ "comparators": [
+  "catnorth",
+  "catnorth@0.5",
+  "catnorth@2",
+  "catnorth_allrows",
+  "catsouth",
+  "gaia_dsc",
+  "gaia_dsc_p50",
+  "gaia_qsocand",
+  "our_fusion",
+  "our_fusion_argmax",
+  "our_gbm",
+  "quaia",
+  "quaia@0.5",
+  "quaia@2",
+  "quaia_g20",
+  "quaia_g20@0.5",
+  "quaia_g20@2",
+  "shu_c75",
+  "shu_c75@0.5",
+  "shu_c75@2"
+ ],
+ "dsc_argmax_vs_p50_differ": 8,
+ "min_cell": 30,
+ "min_qso_test": 100,
+ "n_by_class": {
+  "GALAXY": 1930,
+  "QSO": 1929,
+  "STAR": 1989
+ },
+ "n_g_bin": {
+  "19-20": 854,
+  "20-20.5": 547,
+  "20.5-21": 618,
+  "<19": 1394,
+  ">=21": 371,
+  "none": 2064
+ },
+ "n_g_none": 2064,
+ "n_no_gaia_row": 2063,
+ "n_objects": 5848,
+ "n_star_pm_above_limit": 36,
+ "our_fusion_argmax_missing": 0,
+ "our_fusion_missing": 0,
+ "our_gbm_missing": 0,
+ "pm_limit_mas_per_yr": 62.5
+}

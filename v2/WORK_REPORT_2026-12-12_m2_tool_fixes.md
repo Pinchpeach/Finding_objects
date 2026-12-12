@@ -160,3 +160,35 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 * **이빨 확인(옛 `score_m2.py`로 바꿔 끼움)**: 새 시험 5개 중 **3개가 실패**한다(훈련 객체 중복, 우리 라벨 중복, 명령). 나머지 2개(R2 시험, "쓰이지 않는 객체의 중복")는 옛 코드에서도 통과한다. 둘은 바뀌지 않아야 하는 동작을 못 박는 시험이기 때문이다(R2는 이 단계가 읽는 법을 바꾸지 않는다는 것, 다른 하나는 옛 코드도 쓰이지 않는 행에는 걸리지 않았다는 것). 바꿔 끼운 뒤 새 파일로 되돌렸고 md5가 같음을 확인했다.
 * **변이 시험(한 번에 하나, 파일 복원·md5 확인, 변이한 파일은 커밋하지 않음)**: `score_m2.py` 14개 변이(`keep=False`→`"first"`, `len(d)`의 문턱, 매니페스트·truth·Gaia·우리 라벨 검사 각각 삭제, 매니페스트 검사를 "모든 행"으로 넓힘, truth·Gaia·우리 라벨의 "훈련 객체만" 제한을 옛 `drop_duplicates`나 `notna()`로 되돌림, `our_flags`·`abstain_table`을 옛 한 줄로 되돌림, (b)의 `k`에 창을 곱함(R1을 고친 모양), `len(t) != train.nunique()` 판 바꿈) **모두 걸렸다**(14/14; 처음에 변이 하나의 문자열이 코드와 달라 "찾지 못함"으로 나와 맞춰 다시 돌렸다).
 * **이 변경에 닿는 다른 시험**: `test_m2_order_check`·`test_m2_scoring_inputs`·`test_m2_partial_catglobe`·`test_e1_e3_lists`·`test_our_side_experiments`·`test_c10_*`·`test_c13_*` **532 passed**(다른 도구가 `score_m2`의 함수를 부른다).
+
+### 3.5 다시 채점 (같은 입력, 깨끗한 트리, 외부망 차단)
+
+* **무엇을 했나**: 옛 채점(`results_2026-12-10_m2_scored`)의 명령에서 `--out`만 바꾼 `results_2026-12-12_m2_rescored_1/command.sh`를 커밋 `705ec1d`의 깨끗한 트리(`run_info.json`: `dirty` false, 0개 파일)에서 `unshare -n`으로 한 번 돌렸다(종료 코드 0, 8초, `stderr` 비어 있음). 옛 폴더는 건드리지 않았다.
+* **결과**: 표 7개(`m2_tests`·`m2_rates`·`m2_paired`·`m2_agreement`·`m2_abstain`·`m2_missed_inputs`·`m2_class_counts`)와 `m2_info.json`, `stdout.txt`가 옛 폴더의 것과 `cmp`로 **바이트까지 같다**. 입력 20개의 SHA-256도 같다(`run_info.json`의 `inputs`). SHA-256 표와 줄 수는 새 폴더의 README에 있다.
+* **새 폴더를 따로 만든 이유**: 옛 폴더는 잠긴 결과이므로 그 위에 덮어쓰지 않았다. 같은 이름으로 쓰면 "옛 결과가 새 코드로 만든 것"이 되어 비교의 의미가 사라진다. 이름의 `_1`은 이 폴더가 3단계 다시 채점이라는 표시이고, 4단계(열 덧붙이기)의 결과는 다른 폴더가 된다.
+* **`run_info.json`의 다른 점**: `effective`에 키 4개가 더 있다(`LS_BANDS`, `C1B`, `HTTP_CAP`, `GAIA_RELEASE`; 모두 기본값). 옛 실행 뒤 커밋 `d6de991`이 `run_info.py`의 탐침을 늘렸기 때문이고, 3단계는 `run_info.py`를 바꾸지 않았다(`git log a3c8cc3..HEAD -- v2/benchmark/run_info.py`는 그 한 커밋뿐이다).
+* **R4의 새 검사가 실제 입력에서 본 것**: 훈련 객체(5,848개) 기준 매니페스트·truth·우리 라벨은 5,848행, Gaia는 3,785행이고 중복 아이디가 모두 0이다(전체 행 기준으로도 매니페스트·truth 9,999행, Gaia 6,388행, 우리 라벨 5,848행에서 0). 그래서 "결과가 같다"는 이 입력에서 새 검사가 한 번도 멈추지 않았다는 뜻이기도 하다. 멈추는 동작은 합성 자료의 시험(§3.4)으로만 보인다.
+
+### 3.6 다른 도구를 저장된 입력으로 다시 돌린 비교
+
+`score_m2.py`를 가져다 쓰는 도구는 다섯 개다(`c10_score_arms`·`c13_score_arms`·`e1_e3_lists`·`our_side_experiments`·`our_side_wise_counts`). 앞의 셋은 평가 세션이 정한 비교 대상이고, 넷째는 `build_frame`을 부르는 도구라서 덧붙여 돌렸다. 다섯째(`our_side_wise_counts`)는 상수 `MIN_CELL`만 읽으므로(`grep`으로 확인) 다시 돌리지 않았다. 같은 깨끗한 트리(`705ec1d`)에서 저장된 입력으로 다시 돌려 커밋된 결과와 비교했다. 모두 `unshare -n`, 쓰기는 스크래치 폴더에만, 종료 코드 0, `stderr` 0바이트(앞의 넷 합쳐 31초).
+
+| 도구 | 비교한 파일 | 같음 | 다름 | 비고 |
+|---|---|---|---|---|
+| `score_m2.py` (대조) | 8 | 8 | 0 | §3.5와 같은 결과 |
+| `c10_score_arms.py` | 36 | 36 | 0 | 42개 중 `run_info.json` 6개는 이름만 본다 |
+| `c13_score_arms.py` | 27 | 27 | 0 | 32개 중 `run_info.json` 5개는 이름만 본다 |
+| `e1_e3_lists.py` (`--prereg-commit 5805c34`) | 7 | 7 | 0 | 8개 중 `run_info.json` 1개는 이름만 본다 |
+| `our_side_experiments.py` (`build_frame`을 부른다) | 12 | 12 | 0 | 13개 중 `run_info.json` 1개는 이름만 본다; 비교 대상은 `results_2026-12-08_ourside/values/` |
+
+* **E1·E3는 깨끗한 트리에서만 돌아간다**: `e1_e3_lists.py`는 `make_our_label.require_lock`을 부르고, 그 함수는 `v2/`에 커밋되지 않은 변경이 하나라도 있으면(`git status --porcelain -- v2`; 추적되지 않는 새 폴더도 센다) 멈춘다("the value must come from a clean checkout"). 그래서 이 비교는 코드 커밋(`705ec1d`) 뒤에, 새 결과 폴더를 **스크래치로 잠시 옮겨 둔 채** 돌렸고 끝난 뒤 제자리로 돌렸다(바이트 변화 없음). 고친 코드를 커밋하기 전, 트리가 더러울 때 먼저 돌렸더니 이 도구만 멈춘 이유가 이것이다(중복 아이디 때문이 아니다).
+* **비교 스크립트의 결함을 하나 고쳤다**: 비교 스크립트가 도구가 파일을 0개 썼을 때도 "ALL IDENTICAL"을 출력했다(위의 E1·E3가 더러운 트리에서 멈췄을 때 그랬다). 0개를 실패로 세도록 고쳤고, 위 표는 고친 스크립트의 출력이다. 이 스크립트는 저장소에 넣지 않았다(스크래치).
+* **`run_info.json`은 이름만 본다**: 커밋·시각·`effective` 키가 실행마다 다르므로 바이트 비교 대상이 아니다. 나머지(표·판정 문장·README·`stdout`)는 모두 비교했다.
+* 비교하지 않은 것: 커밋된 결과 폴더에 있지만 이 도구가 쓰지 않는 파일(손으로 쓴 README, `command.sh` 등)과 수집·라벨·팔 실행(`make_our_label.py`, `c10_run_arms.py`, `c13_run_arms.py`). 팔 실행은 요청이 들어가는 단계라서 다시 돌리지 않았고 다시 돌릴 이유도 없다(이 단계는 채점 도구만 바꿨다).
+* 이 비교가 보이는 것: 고친 `score_m2.py`가 이 저장소의 **저장된 입력**에서 네 도구의 결과를 하나도 바꾸지 않는다. `exact_mcnemar`·`newcombe_paired`·`build_frame`·`g_bin`·`strata`·`coverage_mask`·`clopper_pearson`·`wilson`·`holm_adjust`의 출력은 바꾸지 않았다(R4의 중복 정지 한 가지가 예외이고 이 입력에는 중복이 없다). 이 함수들의 합성 시험도 모두 그대로 통과한다(§3.4, 기존 32개 포함).
+
+### 3.7 C13 잠금 §1의 blob 표와의 관계, 한계
+
+* **사실**: C13 실행기(`c13_run_arms.py`)의 `PINNED_BLOBS`는 `score_m2.py`를 blob `d0dfa076…`으로 못 박고 있다. 고친 파일의 blob은 `bb9cb06273737d6db244af1e4d686cc1b8068d51`이다. 네트워크도 팔 실행도 없이 `check_pinned_blobs()`(`git hash-object`만 부른다)를 불러 보면 열일곱 파일 중 **이 파일 하나만** 어긋나고 `RunStopped: a pinned file is not the one of the lock … the value is not made, the lock is corrected and made again`로 멈춘다. 이 멈춤은 의도한 동작이다(잠금 §1: 다른 blob이면 실행하지 않는다). 이 단계는 C13 팔 실행을 하지 않았고, C13 잠금 문서·결과 폴더는 건드리지 않았다. 앞으로 C13 값 단계를 다시 돌려야 한다면 잠금을 고쳐 다시 만들어야 한다. 그 결정은 사용자의 몫이다. `c13_score_arms.py`(채점 단계)는 이 검사를 부르지 않으며 위 비교에서 결과가 같았다.
+* **다른 잠금과의 관계**: 이 단계의 코드 변경 파일은 `score_m2.py`, `test_score_m2.py`와 이 보고서뿐이다(`git show --stat 705ec1d`). E7b 잠금의 C\*(`d6de991…`)와 현재 HEAD 사이에서 `v2/`(시험 제외)에서 달라진 파일 목록(`git diff --name-only d6de991 HEAD -- v2 pyproject.toml ':!v2/Preprocess/tests'`)에는 `score_m2.py`가 들어 있다. 같은 목록에는 이 작업과 상관없는 파일이 수백 개 있고(C10·C13·E1·사후 점검의 결과와 도구), `Get_data/` 5개와 `m2_collect_lists.py`는 1·2단계에서 바뀐 것이다. 3단계가 새로 더한 종류의 차이는 아니고, E7b 수집 코드(`e7b_*`)를 바꾸지 않았으며 어느 `e7b_*` 도구도 `score_m2`를 부르지 않는다(`grep`). 그 목록을 어떻게 읽을지는 E7b 잠금의 몫이다.
+* **한계**: (1) R4의 멈춤은 합성 자료로만 시험되었고 실제 입력에서는 한 번도 일어나지 않았다. (2) R2는 R1의 읽기(분모 (b)에서 창 밖 목록 소속을 소속으로 센다)를 **바꾸지 않고 못 박기만** 했다. 그 읽기가 옳은지 보여 주는 열은 4단계에서 덧붙인다. (3) 매니페스트 중복 검사는 요청에 없던 추가다(§3.3, 빼도 된다). (4) 새 결과 폴더는 옛 폴더를 대체하지 않는다. 그 폴더의 값을 인용하는 문서는 이 단계에서 고치지 않았다(값이 같다).

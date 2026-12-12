@@ -1,0 +1,99 @@
+list,group,n,n_missed
+catnorth,all QSO,1929,850
+catnorth,has_gaia_dr3=True,1320,241
+catnorth,has_gaia_dr3=False,609,609
+catnorth,has_allwise=True,1542,536
+catnorth,has_allwise=False,387,314
+catnorth,has_panstarrs1=True,1919,841
+catnorth,has_panstarrs1=False,10,9
+catnorth@0.5,all QSO,1929,853
+catnorth@0.5,has_gaia_dr3=True,1320,244
+catnorth@0.5,has_gaia_dr3=False,609,609
+catnorth@0.5,has_allwise=True,1542,539
+catnorth@0.5,has_allwise=False,387,314
+catnorth@0.5,has_panstarrs1=True,1919,844
+catnorth@0.5,has_panstarrs1=False,10,9
+catnorth@2,all QSO,1929,850
+catnorth@2,has_gaia_dr3=True,1320,241
+catnorth@2,has_gaia_dr3=False,609,609
+catnorth@2,has_allwise=True,1542,536
+catnorth@2,has_allwise=False,387,314
+catnorth@2,has_panstarrs1=True,1919,841
+catnorth@2,has_panstarrs1=False,10,9
+catnorth_allrows,all QSO,1929,840
+catnorth_allrows,has_gaia_dr3=True,1320,231
+catnorth_allrows,has_gaia_dr3=False,609,609
+catnorth_allrows,has_allwise=True,1542,526
+catnorth_allrows,has_allwise=False,387,314
+catnorth_allrows,has_panstarrs1=True,1919,831
+catnorth_allrows,has_panstarrs1=False,10,9
+catsouth,all QSO,1929,1639
+catsouth,has_gaia_dr3=True,1320,1030
+catsouth,has_gaia_dr3=False,609,609
+catsouth,has_allwise=True,1542,1264
+catsouth,has_allwise=False,387,375
+catsouth,has_panstarrs1=True,1919,1629
+catsouth,has_panstarrs1=False,10,10
+quaia,all QSO,1929,1060
+quaia,has_gaia_dr3=True,1320,451
+quaia,has_gaia_dr3=False,609,609
+quaia,has_allwise=True,1542,712
+quaia,has_allwise=False,387,348
+quaia,has_panstarrs1=True,1919,1051
+quaia,has_panstarrs1=False,10,9
+quaia@0.5,all QSO,1929,1063
+quaia@0.5,has_gaia_dr3=True,1320,454
+quaia@0.5,has_gaia_dr3=False,609,609
+quaia@0.5,has_allwise=True,1542,715
+quaia@0.5,has_allwise=False,387,348
+quaia@0.5,has_panstarrs1=True,1919,1054
+quaia@0.5,has_panstarrs1=False,10,9
+quaia@2,all QSO,1929,1060
+quaia@2,has_gaia_dr3=True,1320,451
+quaia@2,has_gaia_dr3=False,609,609
+quaia@2,has_allwise=True,1542,712
+quaia@2,has_allwise=False,387,348
+quaia@2,has_panstarrs1=True,1919,1051
+quaia@2,has_panstarrs1=False,10,9
+quaia_g20,all QSO,1929,1330
+quaia_g20,has_gaia_dr3=True,1320,721
+quaia_g20,has_gaia_dr3=False,609,609
+quaia_g20,has_allwise=True,1542,959
+quaia_g20,has_allwise=False,387,371
+quaia_g20,has_panstarrs1=True,1919,1321
+quaia_g20,has_panstarrs1=False,10,9
+quaia_g20@0.5,all QSO,1929,1332
+quaia_g20@0.5,has_gaia_dr3=True,1320,723
+quaia_g20@0.5,has_gaia_dr3=False,609,609
+quaia_g20@0.5,has_allwise=True,1542,961
+quaia_g20@0.5,has_allwise=False,387,371
+quaia_g20@0.5,has_panstarrs1=True,1919,1323
+quaia_g20@0.5,has_panstarrs1=False,10,9
+quaia_g20@2,all QSO,1929,1330
+quaia_g20@2,has_gaia_dr3=True,1320,721
+quaia_g20@2,has_gaia_dr3=False,609,609
+quaia_g20@2,has_allwise=True,1542,959
+quaia_g20@2,has_allwise=False,387,371
+quaia_g20@2,has_panstarrs1=True,1919,1321
+quaia_g20@2,has_panstarrs1=False,10,9
+shu_c75,all QSO,1929,739
+shu_c75,has_gaia_dr3=True,1320,132
+shu_c75,has_gaia_dr3=False,609,607
+shu_c75,has_allwise=True,1542,440
+shu_c75,has_allwise=False,387,299
+shu_c75,has_panstarrs1=True,1919,730
+shu_c75,has_panstarrs1=False,10,9
+shu_c75@0.5,all QSO,1929,742
+shu_c75@0.5,has_gaia_dr3=True,1320,135
+shu_c75@0.5,has_gaia_dr3=False,609,607
+shu_c75@0.5,has_allwise=True,1542,443
+shu_c75@0.5,has_allwise=False,387,299
+shu_c75@0.5,has_panstarrs1=True,1919,733
+shu_c75@0.5,has_panstarrs1=False,10,9
+shu_c75@2,all QSO,1929,739
+shu_c75@2,has_gaia_dr3=True,1320,132
+shu_c75@2,has_gaia_dr3=False,609,607
+shu_c75@2,has_allwise=True,1542,440
+shu_c75@2,has_allwise=False,387,299
+shu_c75@2,has_panstarrs1=True,1919,730
+shu_c75@2,has_panstarrs1=False,10,9
