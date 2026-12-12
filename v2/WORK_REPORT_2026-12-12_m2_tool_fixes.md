@@ -2,7 +2,7 @@
 
 * 이 보고서는 연구 방향 세션(RS)이 낸 결함 11건(R1–R6, O1–O4, V1)을 평가 세션(ES)의 조건에 맞춰 **단계마다 하나씩** 고치는 기록이다. 단계가 끝날 때마다 아래에 절을 더한다. 지금은 **1단계(R3)**, **2단계(O1·O4·R6)**, **3단계(R2·R4·R5)**, **4단계(R1)**, **5단계(O2)** 가 있다.
 * 새 천문 서비스 요청 0건(장부 295/1,400 그대로). 시험은 가짜 응답으로만 돌렸고 전체 시험은 외부망을 막은 환경(`unshare -n`)에서 돌렸다(루프백 문제와 재실행은 §1.5).
-* 잠긴 문서(M2·C10·C13·E1·E3 잠금 문서, 결과 폴더, C13 잠금 §1의 blob 표)는 건드리지 않았다. 다만 잠금 문서가 blob으로 고정한 코드 파일은 3·4단계(`score_m2.py`)와 5단계(`evaluate_rule_baseline.py`)에서 고쳐졌고, 5단계의 것은 전체 시험의 잠금 점검 하나를 실패시킨다(§5.5·§5.7). main 병합과 PR은 하지 않는다(사용자 결정).
+* 잠긴 문서(M2·C10·C13·E1·E3 잠금 문서, 결과 폴더, C13 잠금 §1의 blob 표)는 건드리지 않았다. 다만 잠금 문서가 blob으로 고정한 코드 파일은 3·4단계(`score_m2.py`)와 5단계(`evaluate_rule_baseline.py`)에서 고쳐졌고, 5단계의 것이 전체 시험의 잠금 점검 하나를 실패시켰고, 평가 세션(ES)의 결정으로 그 시험만 고쳐 해소했다(§5.5·§5.7·§5.10). main 병합과 PR은 하지 않는다(사용자 결정).
 
 ## 1단계 — R3: 두 번째 시도도 상한을 지킨다 (`m2_collect_lists.py`)
 
@@ -276,7 +276,7 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 
 ## 5단계 — O2: 벤치마크의 `catalogs` 열이 수집기의 카탈로그 이름을 쓴다 (`evaluate_rule_baseline.py`)
 
-이 단계는 벤치마크 경로가 쓰는 `catalogs` 열의 이름을 수집기가 쓰는 이름으로 맞춘다. 읽는 쪽(`Preprocess/`·`Classifier/`·`app/`)은 한 줄도 고치지 않았다. 새 천문 서비스 요청은 0건이다(장부 295/1,400 그대로, 측정은 모두 `unshare -n`). 커밋은 둘이다: 코드·시험 `ea78790`과, 깨끗한 트리에서 전후를 잰 결과 폴더 `benchmark/lowlat_qso/results_2026-12-12_o2_catalog_names/`와 이 절.
+이 단계는 벤치마크 경로가 쓰는 `catalogs` 열의 이름을 수집기가 쓰는 이름으로 맞춘다. 읽는 쪽(`Preprocess/`·`Classifier/`·`app/`)은 한 줄도 고치지 않았다. 새 천문 서비스 요청은 0건이다(장부 295/1,400 그대로, 측정은 모두 `unshare -n`). 커밋은 셋이다: 코드·시험 `ea78790`, 깨끗한 트리에서 전후를 잰 결과 폴더 `benchmark/lowlat_qso/results_2026-12-12_o2_catalog_names/`와 이 절(`b4ee1c4`), 그리고 사후 점검 잠금 시험의 변경 `afeedab`(§5.10).
 
 ### 5.1 무엇이 문제였나
 
@@ -337,7 +337,7 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 * **이빨 확인(옛 `evaluate_rule_baseline.py`로 바꿔 끼움)**: 15개 중 **6개 실패**, 9개 통과. 통과하는 9개는 "기본 스위치에서는 같다"와 "읽는 쪽의 이름이 `CATALOG_NAME`에 있다"처럼 새 코드와 옛 코드가 모두 만족해야 하는 시험이다. 최종 코드로 되돌린 뒤 md5(88a4fb11…)가 같음을 확인했고 변이한 파일은 커밋하지 않았다.
 * **변이 시험(한 번에 하나, 파일 복원·md5 확인)**: 처음 15개 변이 가운데 **하나가 살아남았다**(`2MASS PSC` → `2MASS`). 시험 (1)이 "그 이름이 어느 수집기에든 `"…"` 리터럴로 있다"를 보았고 `"2MASS"`가 열 이름 후보로도 나오기 때문이다. 시험을 "`Get_data/<키>.py`의 `CATALOG` 상수와 같다"로 강화했고(Gaia는 `SLOT_CATALOG`까지 따라간다), 다시 돌려 **20개 변이 모두 걸렸다**(14개 이름 표 값 바꾸기, 열쇠 `cat`로 바꾸기, 구분자 빼기, `pre.prefix(cat)`로 바꾸기, `np.isin`의 부정, 선행 `|` 남기기, 이름 첫 단어만 쓰기).
 * **이 변경에 닿는 다른 시험**: `evaluate_rule_baseline`을 읽어 들이는 시험 파일 7개(`test_benchmark_catalog_names`, `test_c10_run_arms`, `test_c13_make_upper_limit_table`, `test_e1_derive_probs`, `test_e1_stage5_capture`, `test_make_our_label`, `test_posthoc_gates`) **225 passed**.
-* **전체 시험**(CLAUDE.md 명령, 루프백만 열고 서명 없는 임시 git 설정, 커밋 `ea78790`의 깨끗한 트리에서 한 번): **1건 실패, 4,121 통과, 1 건너뜀**(22분 19초). 새 시험 15개는 모두 통과했고, 실패한 것은 이미 있던 시험 하나다: `Preprocess/tests/test_posthoc_gates.py::test_the_locked_files_are_not_modified`(`AssertionError: v2/benchmark/evaluate_rule_baseline.py`, 기대 `0b08537b…`, 실제 `94102183…`). 이 단계의 변경이 잠긴 파일의 blob을 바꿔서 생긴 실패이고, 원인과 처리는 §5.7 첫 항목에 쓴다. 앞 단계의 통과 수 4,107에 새 시험 15개를 더하면 4,122이고, 그 가운데 4,121이 통과했다.
+* **전체 시험**(CLAUDE.md 명령, 루프백만 열고 서명 없는 임시 git 설정, 커밋 `ea78790`의 깨끗한 트리에서 한 번): **1건 실패, 4,121 통과, 1 건너뜀**(22분 19초). 새 시험 15개는 모두 통과했고, 실패한 것은 이미 있던 시험 하나다: `Preprocess/tests/test_posthoc_gates.py::test_the_locked_files_are_not_modified`(`AssertionError: v2/benchmark/evaluate_rule_baseline.py`, 기대 `0b08537b…`, 실제 `94102183…`). 이 단계의 변경이 잠긴 파일의 blob을 바꿔서 생긴 실패이고, 원인은 §5.7 첫 항목에, ES가 정한 처리와 시험을 고친 뒤 다시 돌린 전체 시험(실패 0)은 §5.10에 쓴다. 앞 단계의 통과 수 4,107에 새 시험 15개를 더하면 4,122이고, 그 가운데 4,121이 통과했다.
 * **앞서 돌린 "관련 시험 7개 225 통과"는 이 실패를 못 봤다.** 그 실행은 커밋 전이었고, 이 시험은 작업 트리가 아니라 `git rev-parse HEAD:<경로>`로 blob을 읽는다. 변경을 커밋한 뒤에야 `HEAD`의 blob이 바뀌어 실패가 드러났다. 관련 시험을 고르는 방법(`evaluate_rule_baseline`을 읽어 들이는 파일)으로는 "이 파일의 blob을 고정하는 시험"이 들어오지 않는다.
 
 ### 5.6 전후 비교 (같은 입력, 깨끗한 트리, 외부망 차단)
@@ -364,7 +364,7 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 
 ### 5.7 다른 도구와 잠금에 미치는 영향
 
-* **사후 점검 잠금(`PREREG_POSTHOC_GATES_2026-12-11.md`)과 어긋난다.** 이 문서 §0의 blob 표(11행)는 `v2/benchmark/evaluate_rule_baseline.py`를 `0b08537b23177e92e34726451b452cac2d2054f9`로 고정하고, `test_the_locked_files_are_not_modified`는 `HEAD`의 blob이 두 팔 실행 커밋(C10 `efc3bd47…`, C13 `e0ca87a2…`)의 blob과 같은지 본다(일곱 파일: `make_our_label.py`, `evaluate_rule_baseline.py`, `05_likelihood_vectors.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`). 이 단계가 `evaluate_rule_baseline.py`를 고쳤으므로 그 시험이 실패한다. 문서 §10은 "코드 수정(05, `evaluate_rule_baseline`, `make_our_label`, `wise_fill` 등 잠긴 파일)"을 하지 않는 일로 적었다. **시험도 잠금 문서도 고치지 않았다.** 잠금을 풀거나 시험의 기대를 바꾸는 일은 이 단계의 범위 밖이고 ES·RS(필요하면 사용자)의 결정이다. 이 잠금이 보호하는 것은 사후 점검의 재생이고, 문서 §1 조건 2는 재생을 **팔 실행 때와 같은 고정 커밋의 깨끗한 worktree**에서 돌린다고 적었다. 따라서 `HEAD`의 평가기가 바뀌어도 그 재생 자체는 고정 커밋의 코드를 쓴다(문서의 문장을 읽은 것이고, 재생을 새로 돌려 확인하지는 않았다). 이 파일을 고치지 않고 O2를 풀 길은 없다: `catalogs` 토큰은 `wide()`가 쓰고, 읽는 쪽 `qso_options.py`·`lowlat_qso.py`는 같은 시험의 고정 목록에 있다. 선택지(판단은 하지 않았다): (가) 이 변경을 두고 사후 점검 잠금의 기대 blob·시험을 ES·RS가 정한 방식으로 고친다, (나) 이 단계의 코드 변경을 되돌리고 O2를 "잠금과 충돌, 미해결"로 기록한다, (다) 그 밖의 방식.
+* **사후 점검 잠금(`PREREG_POSTHOC_GATES_2026-12-11.md`)과 어긋난다.** 이 문서 머리의 blob 표(11행)는 `v2/benchmark/evaluate_rule_baseline.py`를 `0b08537b23177e92e34726451b452cac2d2054f9`로 고정하고, `test_the_locked_files_are_not_modified`는 `HEAD`의 blob이 두 팔 실행 커밋(C10 `efc3bd47…`, C13 `e0ca87a2…`)의 blob과 같은지 본다(일곱 파일: `make_our_label.py`, `evaluate_rule_baseline.py`, `05_likelihood_vectors.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`). 이 단계가 `evaluate_rule_baseline.py`를 고쳤으므로 그 시험이 실패한다. 문서 §10은 "코드 수정(05, `evaluate_rule_baseline`, `make_our_label`, `wise_fill` 등 잠긴 파일)"을 하지 않는 일로 적었다. **시험도 잠금 문서도 고치지 않았다.** 잠금을 풀거나 시험의 기대를 바꾸는 일은 이 단계의 범위 밖이고 ES·RS(필요하면 사용자)의 결정이다. 이 잠금이 보호하는 것은 사후 점검의 재생이고, 문서 §1 조건 2는 재생을 **팔 실행 때와 같은 고정 커밋의 깨끗한 worktree**에서 돌린다고 적었다. 따라서 `HEAD`의 평가기가 바뀌어도 그 재생 자체는 고정 커밋의 코드를 쓴다(문서의 문장을 읽은 것이고, 재생을 새로 돌려 확인하지는 않았다). 이 파일을 고치지 않고 O2를 풀 길은 없다: `catalogs` 토큰은 `wide()`가 쓰고, 읽는 쪽 `qso_options.py`·`lowlat_qso.py`는 같은 시험의 고정 목록에 있다. 선택지(판단은 하지 않았다): (가) 이 변경을 두고 사후 점검 잠금의 기대 blob·시험을 ES·RS가 정한 방식으로 고친다, (나) 이 단계의 코드 변경을 되돌리고 O2를 "잠금과 충돌, 미해결"로 기록한다, (다) 그 밖의 방식. **ES가 (가)로 정했다(§5.10).**
 * **C13 잠금 §1의 blob 표에서 어긋나는 파일이 둘이 되었다.** `v2/benchmark/evaluate_rule_baseline.py`가 `0b08537b` → `94102183`(이번 단계), `v2/benchmark/lowlat_qso/score_m2.py`가 `d0dfa076` → `1657e25e`(3·4단계부터). 아래 항목은 이어서 쓴다.
 * **C13 값 실행의 점검.** 위 표(17개 파일)에서 `c13_run_arms.check_pinned_blobs`는 다르면 값 실행을 멈추므로 C13 값 실행은 잠금을 고쳐 다시 만들 때까지 못 돈다. 잠금을 다시 만들지는 사용자의 결정이라 하지 않았다. 점검은 `git hash-object`와 `PINNED_BLOBS`를 읽기만 했다(값 실행 없음). C10은 `wise_fill.py`와 `03_extract_features.py`만 고정하므로 이 단계에 영향이 없다.
 * **C13 세기 도구의 한 열이 새 커밋에서 다시 세면 달라진다.** `c13_count_upper_limits.py:128–131`의 `f_u_w2_and_only_ir_by_tag`는 `catalogs`를 `sparse_priors.OPTICAL`의 이름과 비교한다. 저장된 값(`counts_before_values/consumer_counts.csv` 10행: 11, 12, 13, 18)은 짧은 이름 아래에서 센 것이고, 같은 도구를 새 커밋에서 스크래치로 돌리면 10행이 모두 0이 된다(같은 표의 다른 행, `u_counts`, `u_colour_split`, `stage3_differing_columns`는 바이트까지 같고 `c13_counts.json`은 `wide_catalog_tags` 서술만 다르다). 저장된 폴더와 도구는 건드리지 않았다. 값의 뜻은 "W2가 상한값(U)이고 AllWISE 행만 있다고 태그가 말하는 객체 수"인데, 11–18개는 Legacy Surveys 또는 PS1 행이 있는데도 짧은 이름 탓에 "AllWISE만"으로 세어진 객체였다(`f_wise_only_galaxy_output` 같은 규칙 출력의 행은 같다).
@@ -397,6 +397,21 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 * 발동 수는 **규칙이 걸리는 객체 수**다. 걸린 객체의 라벨이 실제로 바뀌는지는 이 단계에서 재지 않았다(조건). `hold_rless_ls`가 걸리는 객체는 하늘 세트의 보정 분할 1개이고 학습·시험 분할에는 0개다.
 * 프로브와 열 단위 비교는 저장소의 두 입력 세트(`sdss_sky`, `truth_data`)에 대한 것이다. 영역 경로의 영향은 세지 않았다(처음부터 긴 이름이었다).
 * 벤치마크의 `catalogs` 토큰 순서는 카탈로그 파일 순서이고 영역 경로는 정렬된 순서다. 읽는 쪽이 순서를 보지 않아 영향이 없으나 두 표의 바이트는 같지 않다.
-* **CLAUDE.md 전체 시험이 이 커밋에서 빨갛다**(1건 실패, §5.5·§5.7): 사후 점검 잠금이 `evaluate_rule_baseline.py`의 blob을 고정하기 때문이다. 이 단계에서 풀지 않았고 ES·RS의 결정을 기다린다. 이 상태로는 작업 가지를 main에 병합할 수 없다(병합은 어차피 사용자 결정이다).
+* **`ea78790`·`b4ee1c4` 시점의 전체 시험은 1건 실패였다**(§5.5·§5.7). 사후 점검 잠금이 `evaluate_rule_baseline.py`의 blob을 고정했기 때문이고, ES의 결정으로 시험만 고친 `afeedab`부터 전체 시험이 실패 0이다(§5.10). 사용자에게 알리고 사용자가 다르게 정하면 따르기로 했다는 ES의 단서가 남아 있다.
 * **C13 잠금의 blob 어긋남이 둘이 되었다**(§5.7). 다시 만들지 않았다.
 * 시험의 합성 표는 `wide()` 단위의 사실을 못 박는다. 실제 벤치마크 표에서의 기본 동일성은 §5.6의 실행이 확인한다(시험으로는 못 박지 못한다: 벤치마크 입력이 커서 시험 집합에 넣지 않았다).
+
+### 5.10 사후 점검 잠금 시험의 변경 (ES 결정, 별도 커밋 `afeedab`)
+
+5.5·5.7에 쓴 시험 실패(`test_posthoc_gates.py::test_the_locked_files_are_not_modified`)에 대해 평가 세션(ES)이 5단계 확인과 함께 (가)로 정했다. 아래 이유는 ES가 전한 것이고, 나는 문서의 해당 문장을 읽어 대조했다(재생을 새로 돌려 확인하지는 않았다).
+
+* **결정**: 5단계의 변경은 유지한다. 사후 점검 기준 문서(`PREREG_POSTHOC_GATES_2026-12-11.md`)와 그 결과 폴더(`results_2026-12-11/`)는 고치지 않는다. 시험만 고친다.
+* **이유(ES)**: 그 사후 분석은 끝났고 결과가 커밋되어 있다. 문서 §1 조건 2와 `posthoc_regen.check_worktree`는 재생을 **팔 실행 커밋의 깨끗한 worktree**로 강제하고, `posthoc_replay`도 검사 대상 checkout의 05를 읽는다. 그래서 `HEAD`의 blob은 그 결과를 다시 만드는 데 쓰이지 않는다. 문서 머리의 blob 표는 "줄 번호는 아래 blob 기준"이라고 적었고, §10의 "코드 수정 안 함"은 그 분석을 하는 동안의 범위이지 결함 수정을 영구히 막는 말이 아니다. 이 판단은 그 조건을 낸 ES가 한 것이고, 사용자에게 알려 사용자가 다르게 정하면 따른다.
+* **시험이 이제 보는 것**(일곱 파일마다): (1) 두 팔 실행 커밋의 blob이 서로 같다, (2) 문서 머리의 blob 표에 그 파일 행이 있으면 그 blob과 같다, (3) `HEAD`의 blob이 팔 커밋의 것과 같거나, 시험 안 상수 `CHANGED_AFTER_ANALYSIS`에 **그 경로와 `HEAD`의 blob 40자 전체**가 한 줄 이유(와 커밋)와 함께 올라 있다. (1)·(2)는 재생이 기대는 불변식이라 그대로 두고 강화한 것이고, (3)이 옛 "HEAD가 팔 커밋과 같다"를 대신한다. 등록 항목은 하나다: `v2/benchmark/evaluate_rule_baseline.py` → `94102183309e71dee5e840016c70f820391facd0` ("O2: catalogs 열이 수집기 카탈로그 이름을 쓴다, ea78790").
+* **왜 이렇게 짰나**: 점검 논리를 git을 주입받는 순수 함수(`locked_file_problems`: 경로·팔 커밋·blob 읽기 함수·문서 표·등록 목록을 받아 문제 목록을 돌려준다)로 빼고, 진짜 저장소를 읽는 것은 얇은 덮개(`locked_file_problems_in_repo`)로 했다. 그러면 "등록 안 된 변경", "다른 blob이 등록됨", "팔 커밋끼리 다름", "문서 표와 다름"을 가짜 blob으로 직접 만들어 실패하는지 볼 수 있다. 등록 목록은 **다음에 잠긴 파일을 고칠 때마다 손으로 고쳐야 하게** 일부러 마찰을 남겼다(ES 지시). 등록은 블롭 전체 40자와 완전 일치만 받는다(접두 일치는 다음 수정을 가린다).
+* **버린 대안**: (a) 시험을 지운다: 두 팔 커밋이 같다는 불변식과 문서 표 일치까지 사라진다. (b) "`HEAD`가 다르면 건너뜀"으로 푼다: 앞으로의 어떤 수정도 조용히 통과한다. (c) 문서의 blob 표를 새 blob으로 고친다: 잠금 문서를 고치는 일이고, 표가 "분석 때의 blob"이라는 뜻을 잃는다. (d) `xfail`로 표시한다: 빨강이 눈에 띄지 않고 이유가 코드에 안 남는다.
+* **시험**: 옛 시험 하나(`test_the_locked_files_are_not_modified`)를 지우고 12개를 넣었다: 실제 저장소를 읽는 시험 둘(위 (1)–(3), 등록 목록의 모양·문서 표 = 잠금 파일 목록), 가짜 git으로 만든 합성 시험 여덟(변경 없음 통과 / 등록 안 된 변경 실패 / 다른 blob 등록 실패 / 같은 blob 등록 통과 / 팔 커밋끼리 다름 실패(등록이 이를 덮지 못함) / 문서 표와 다름 실패·행이 없으면 통과 / 파일마다 따로 점검 / 등록 목록의 모양), 임시 저장소에서 실제 `git rev-parse`를 읽는 시험 하나(`HEAD`와 팔 커밋을 바꿔 읽지 않는다는 것을 못 박는다), 문서 표 읽기 시험 하나. 같은 파일 96개 통과.
+* **전체 시험**(CLAUDE.md 명령, 루프백만 열고 서명 없는 임시 git 설정, 커밋 `afeedab`의 깨끗한 트리에서 한 번): **4,133 통과, 1 건너뜀, 실패 0**(22분 5초). 앞 실행의 4,121 통과에 새 시험 12개가 더해진 값이다(옛 시험 하나는 지웠다).
+* **변이 시험**(한 번에 하나, 파일 복원·md5 확인, 커밋하지 않음): 26개 중 **23개가 걸렸다**(논리의 부등호·`continue`·`rel in doc`·`commits[0]`·경로 루프·정규식·등록 blob 한 글자·`HEAD` 읽기와 팔 커밋 읽기 바꿔치기·등록 점검 분기들). 남은 셋은 현재 자료에서 결과가 같다: 문서 표 비교의 `==`를 `<=`로 바꾸기(표와 잠금 목록이 지금은 정확히 같아서), 팔 커밋이 저장소에 없으면 건너뛰는 줄 지우기(이 환경에는 커밋이 있어서), 등록 점검 `assert`를 `assert True`로 바꾸기(지금 등록 항목이 모양이 맞아서). 표 비교의 `<=` 변이는 그 비교를 함수로 빼 합성 시험을 더하면 잡을 수 있으나 하지 않았다(지금 자료에서 결과가 같고, 이 단언은 표가 앞으로 달라질 때를 지키는 것이다). 변이 도구가 `"\n"`이 든 줄을 못 찾아 "NOT FOUND"가 난 둘은 줄 일부만 바꾸는 변이 셋으로 바꿔 돌렸다(모두 걸림).
+* **영향**: 이 커밋은 시험 파일 하나만 바꾼다. 평가기·잠금 문서·결과 폴더·기본 라벨은 이전 단계와 같다. 병합 때 CHANGELOG에 "사후 점검 잠금 시험이 `HEAD` 동일성 대신 '등록된 변경만 허용'으로 바뀜"을 적는다(지금 CHANGELOG는 고치지 않는다).
+* **다음 단계에 알릴 것**: 6단계(O3)가 일곱 파일(`05_likelihood_vectors.py`, `evaluate_rule_baseline.py`, `make_our_label.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`)을 고치면 `CHANGED_AFTER_ANALYSIS`에 등록하는 것까지가 그 단계의 일이다(ES 지시). 별개로 `test_the_stage5_blob_of_the_document_is_the_file_here_and_at_both_arm_commits`는 05의 blob을 `posthoc_decompose.STAGE5_BLOB`(문서의 값)과 직접 비교하므로, 05를 고치면 이 시험은 등록과 상관없이 실패한다(이번 변경은 이 시험을 건드리지 않았다).
