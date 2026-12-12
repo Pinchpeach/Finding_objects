@@ -1,0 +1,23 @@
+python v2/benchmark/lowlat_qso/score_m2.py \
+  --manifest v2/benchmark/sdss_sky/manifest.csv \
+  --truth v2/benchmark/sdss_sky/truth.csv \
+  --gaia v2/benchmark/sdss_sky/catalog_features/gaia_dr3_trd.csv.gz \
+  --our-label v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv \
+  --our-cols fusion=fusion_class gbm=gbm_class fusion_argmax=fusion_argmax_class \
+  --coverage v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_coverage_scoring.json \
+  --tests v2/benchmark/lowlat_qso/results_2026-12-10_m2_scoring_inputs/scoring_inputs/m2_tests_scoring.json \
+  --membership catnorth=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth.csv.gz \
+  --membership catnorth@0.5=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@0.5.csv.gz \
+  --membership catnorth@2=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth@2.csv.gz \
+  --membership catnorth_allrows=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catnorth_allrows.csv.gz \
+  --membership catsouth=v2/benchmark/lowlat_qso/m2_collect_48070237844/membership_sdss_train/membership_catsouth.csv.gz \
+  --membership quaia=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia.csv.gz \
+  --membership quaia@0.5=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@0.5.csv.gz \
+  --membership quaia@2=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia@2.csv.gz \
+  --membership quaia_g20=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20.csv.gz \
+  --membership quaia_g20@0.5=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@0.5.csv.gz \
+  --membership quaia_g20@2=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_quaia_g20@2.csv.gz \
+  --membership shu_c75=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75.csv.gz \
+  --membership shu_c75@0.5=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@0.5.csv.gz \
+  --membership shu_c75@2=v2/benchmark/lowlat_qso/m2_collect_48521721940/membership_sdss_train/membership_shu_c75@2.csv.gz \
+  --out v2/benchmark/lowlat_qso/results_2026-12-12_m2_rescored_2

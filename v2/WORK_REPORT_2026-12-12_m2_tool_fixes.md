@@ -234,3 +234,42 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 * **이빨 확인(옛 `score_m2.py`로 바꿔 끼움)**: 새 시험 11개 중 **10개가 실패**한다. 통과하는 하나는 `test_wilson_known_values_by_hand_and_by_root_finding`이다: 새 열이 쓰는 기존 함수 `wilson`이 바뀌지 않았으므로 옛 코드에서도 맞아야 하는 시험(새 열이 의존하는 값을 못 박는 시험)이다. 최종 코드로 바꿔 끼운 시험을 한 번 더 돌린 결과이고, 되돌린 뒤 md5가 같음을 확인했다.
 * **변이 시험(한 번에 하나, 파일 복원·md5 확인, 변이한 파일은 커밋하지 않음)**: `score_m2.py` 32개 변이(mid-p 식의 항·`k−1`·`max`↔`min`·1 상한·n=0 반환, `k_literal` 계산 두 가지, literal의 구간·Wilson에 `k` 대신 쓰기, Wilson에 `k_literal` 쓰기, `y_lit`의 창 곱하기, `disc_wilson`의 인자 바꾸기, `mcnemar_midp`·`_p_literal`·`_midp_literal`의 입력 바꾸기, `diff_literal`·`rate_b_literal`·`neither_l`·네 칸 순서, tests의 mid-p·Holm mid-p의 원천 바꾸기, `p_as_text`의 서식·`.0` 붙임·빈 칸 처리, 두 `to_csv` 호출에서 `p_as_text` 빼기, `P_STRING_COLS`에서 열 빼기) **모두 걸렸다**(32/32). `m2_prefix_check.py` 12개 변이는 처음에 둘이 살아남았다(`n_new <= n_old`→`<`, 빈 표 검사 `if False`): 앞은 줄 접두 검사가 같은 일을 하므로 문구를 확인하는 시험을, 뒤는 빈 표 시험을 더해 **12/12**가 걸렸다. (변이 시험은 독스트링 문구를 마지막으로 다듬기 전에 돌렸다. 그 뒤 바뀐 것은 독스트링 글자뿐이고 `score_m2`·`m2_order_check` 시험을 다시 돌려 통과했다.)
 * **이 변경에 닿는 다른 시험**: `test_m2_order_check`·`test_m2_scoring_inputs`·`test_m2_partial_catglobe`·`test_e1_e3_lists`·`test_our_side_*`·`test_c10_*`·`test_c13_*`·`test_run_info` 등 관련 시험 파일 20개 **891 passed, 1 skipped**(`test_run_info`의 "`--out`이 있는 도구는 `run_info`를 쓰거나 대기 목록에 있어야 한다"를 포함. `m2_prefix_check.py`는 `--out` 인자가 없으므로 해당하지 않는다).
+
+### 4.5 다시 채점 (같은 입력, 깨끗한 트리, 외부망 차단)
+
+* **무엇을 했나**: `results_2026-12-12_m2_rescored_1/command.sh`에서 `--out`만 바꾼 `results_2026-12-12_m2_rescored_2/command.sh`를 커밋 `b4814dd`(푸시한 코드 커밋)의 깨끗한 트리(`run_info.json`: `dirty` false, 0개 파일)에서 `unshare -n`으로 한 번 돌렸다(종료 코드 0, 12초, `stderr` 비어 있음, 입력 20개의 SHA-256이 `_rescored_1`과 같다). 옛 폴더와 `_rescored_1`은 건드리지 않았다. 폴더의 `README.md`가 새 열의 정의와 "사후(post hoc), 사전 등록 §2 문자 읽기" 표시, 비교 결과와 SHA-256 표를 담는다.
+* **줄 접두 검사(평가 세션 조건 2)**: `python v2/benchmark/lowlat_qso/m2_prefix_check.py --old-dir results_2026-12-10_m2_scored --new-dir results_2026-12-12_m2_rescored_2` → **3 of 3 table(s) pass**, 종료 코드 0(`_rescored_1`과 비교해도 같다).
+
+  | 표 | 줄 수 | 열 | 옛 줄로 시작하는 줄 |
+  |---|---|---|---|
+  | `m2_rates.csv` | 4,105 → 4,105 | 12 → 20 | 4,105 / 4,105 |
+  | `m2_paired.csv` | 10,369 → 10,369 | 22 → 35 | 10,369 / 10,369 |
+  | `m2_tests.csv` | 4 → 4 | 31 → 33 | 4 / 4 |
+
+  나머지 `m2_agreement`·`m2_abstain`·`m2_missed_inputs`·`m2_class_counts`·`m2_info.json`·`stdout`은 옛 폴더와 `cmp`로 바이트까지 같다.
+* **값 확인(조건 4)**: `m2_tests.csv`의 mid-p는 T1 0.122078, T2 9.93646e−19, T3 4.19342e−05(기대값 0.1221, 9.94e−19, 4.19e−5와 같다), Holm mid-p는 0.122078, 2.98094e−18, 8.38683e−05(기대값 0.122, 3.0e−18, 8.4e−5와 같다). 판정 열(`mcnemar_p`, `holm_p`)은 줄 접두 검사에서 옛 값과 같다: T1 0.168638/0.168638, T2 0.000000/0.000000, T3 0.000069/0.000138. 판정 문구("C2를 이어 간다")는 이 도구의 어느 표에도 없다(도구는 판정하지 않는다; `m2_tests.csv`에 `verdict` 열이 없음을 시험이 확인한다).
+* **글자 그대로 읽은 k**: `m2_rates.csv`에서 `k != k_literal`인 행은 **24개**이고, 코드를 쓰기 전에 스크래치에서 만든 예측표의 24칸과 키까지 같다(그 표는 저장소에 넣지 않았다)(분모 (b), QSO, CatNorth 계열 3개와 Shu C75 계열 3개 × 4칸). `k_literal > k`인 행은 0, 분모 (a)에서 다른 행은 0이다. 원인 객체는 목록 소속이면서 창 밖인 QSO 3개다(CatNorth 1개 SKY008121, Shu C75 2개 SKY007207·SKY008401). 예: 우리 `fusion` 대 `catnorth` 전체 QSO 칸(분모 (b), n = 1,929)의 `(both, a_only, b_only, neither)`가 저장된 읽기 `(1034, 606, 45, 244)`에서 글자 그대로의 읽기 `(1033, 607, 45, 244)`로 바뀌고 `diff`가 0.290824에서 0.291343으로 바뀐다. `m2_paired.csv`에서 개수가 다른 행은 72개(여섯 비교기 × 우리 라벨 3개 × 4칸)이고 모두 분모 (b)이다. 이 값들은 숫자일 뿐이고 어느 읽기가 맞는지는 이 단계가 정하지 않는다.
+* **Wilson**: 큰 칸 2,618행에서 새 열에 빈 값 0, 작은 칸 1,486행에서 비율·구간 열은 모두 빈 칸이고 개수 열(`k_literal`)만 있다. 예: 우리 `fusion`, 분모 (b), QSO, 전체 칸(n = 1,929, k = 1,640)에서 CP 0.833465–0.865826, Wilson 0.83356–0.865411.
+* **왜 새 폴더인가**: 3단계 §3.5와 같다(잠긴 결과 위에 쓰지 않는다). `_2`는 4단계의 폴더이고 `_1`(3단계, 옛 표와 바이트 동일)과 달리 표 세 개의 열이 늘어난다.
+
+### 4.6 다른 도구를 저장된 입력으로 다시 돌린 비교 (조건 7)
+
+같은 깨끗한 트리(`b4814dd`)에서, 새 결과 폴더를 스크래치로 잠시 옮겨 둔 채(§3.6의 E1·E3 사정과 같다: `make_our_label.require_lock`이 커밋되지 않은 `v2/` 변경이 있으면 멈춘다) 모두 `unshare -n`으로 돌렸다. 끝난 뒤 새 폴더를 제자리로 옮기고 12개 파일의 SHA-256이 그대로임을 확인했다.
+
+| 도구 | 비교한 파일 | 같음 | 다름 | 비고 |
+|---|---|---|---|---|
+| `score_m2.py` (대조) | 8 | 5(옛 폴더와) / 8(`_rescored_2`와) | 3(옛 폴더와) / 0(`_rescored_2`와) | 다른 3개는 새 열이 붙은 표 세 개(예상)이고 `_rescored_2`와는 바이트까지 같다 |
+| `c10_score_arms.py` | 36 | 36 | 0 | `run_info.json`은 이름만 본다 |
+| `c13_score_arms.py` | 27 | 27 | 0 | 〃 |
+| `e1_e3_lists.py` (`--prereg-commit 5805c34`) | 7 | 7 | 0 | 옛 폴더의 `m2_paired.csv`·`m2_rates.csv`를 열 이름으로 읽는다 |
+| `our_side_experiments.py` | 12 | 12 | 0 | 비교 대상은 `results_2026-12-08_ourside/values/` |
+
+* 공용 함수(`exact_mcnemar`·`newcombe_paired`·`clopper_pearson`·`wilson`·`holm_adjust`·`build_frame`·`list_flags`·`our_flags`·`coverage_mask`·`gaia_flags`·`strata`)의 출력이 바뀌면 멈추고 알리라는 조건이었는데, 바뀐 것이 없다(세 도구 모두 바이트까지 같다). `rate_table`·`paired_table`·`tests_table`은 `score_m2.py` 안에서만 쓰인다(`grep`).
+* `m2_prefix_check.py`는 이 도구들이 부르지 않는다.
+
+### 4.7 한계
+
+* **`_literal`은 사후 열이다.** 사전 등록 §2의 문자 읽기를 이 값으로 대체하지 않았고, 어느 읽기가 맞는지, 판정에 영향을 주는지는 이 단계가 정하지 않는다(숫자만).
+* **mid-p는 판정 열이 아니다.** 정확 p 옆에 놓은 값이다. 정확 검정은 보수적이라는 문헌 근거(§4.2)로 덧붙였고, 규칙이 바뀌었다는 뜻이 아니다. 판정 규칙의 주인은 RS·평가 세션이다.
+* 줄 접두 검사는 **새 표가 옛 표의 덧붙임인지**만 본다. 새 열의 값이 옳은지는 합성 시험(§4.4)과 손으로 센 값(b = 27, c = 2)이 본다. 실제 입력에서 새 열의 값은 위 §4.5의 확인(기대값 6개, 예상 24칸, 짝 표의 네 칸 합 = n, `k_literal ≤ k ≤ n`)으로만 확인했다.
+* 새 결과 폴더는 옛 폴더를 대체하지 않는다. 옛 열을 인용하는 문서는 이 단계에서 고치지 않았다(값이 같다).
