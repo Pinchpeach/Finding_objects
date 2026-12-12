@@ -1,8 +1,8 @@
 # 작업 보고서 2026-12-12 (M2 채점·수집 도구 결함 11건 고치기): 단계별 기록
 
-* 이 보고서는 연구 방향 세션(RS)이 낸 결함 11건(R1–R6, O1–O4, V1)을 평가 세션(ES)의 조건에 맞춰 **단계마다 하나씩** 고치는 기록이다. 단계가 끝날 때마다 아래에 절을 더한다. 지금은 **1단계(R3)**, **2단계(O1·O4·R6)**, **3단계(R2·R4·R5)** 가 있다.
+* 이 보고서는 연구 방향 세션(RS)이 낸 결함 11건(R1–R6, O1–O4, V1)을 평가 세션(ES)의 조건에 맞춰 **단계마다 하나씩** 고치는 기록이다. 단계가 끝날 때마다 아래에 절을 더한다. 지금은 **1단계(R3)**, **2단계(O1·O4·R6)**, **3단계(R2·R4·R5)**, **4단계(R1)**, **5단계(O2)** 가 있다.
 * 새 천문 서비스 요청 0건(장부 295/1,400 그대로). 시험은 가짜 응답으로만 돌렸고 전체 시험은 외부망을 막은 환경(`unshare -n`)에서 돌렸다(루프백 문제와 재실행은 §1.5).
-* 잠긴 문서(M2·C10·C13·E1·E3 잠금 문서, 결과 폴더, C13 잠금 §1의 blob 표)는 건드리지 않았다. main 병합과 PR은 하지 않는다(사용자 결정).
+* 잠긴 문서(M2·C10·C13·E1·E3 잠금 문서, 결과 폴더, C13 잠금 §1의 blob 표)는 건드리지 않았다. 다만 잠금 문서가 blob으로 고정한 코드 파일은 3·4단계(`score_m2.py`)와 5단계(`evaluate_rule_baseline.py`)에서 고쳐졌고, 5단계의 것은 전체 시험의 잠금 점검 하나를 실패시킨다(§5.5·§5.7). main 병합과 PR은 하지 않는다(사용자 결정).
 
 ## 1단계 — R3: 두 번째 시도도 상한을 지킨다 (`m2_collect_lists.py`)
 
@@ -273,3 +273,130 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 * **mid-p는 판정 열이 아니다.** 정확 p 옆에 놓은 값이다. 정확 검정은 보수적이라는 문헌 근거(§4.2)로 덧붙였고, 규칙이 바뀌었다는 뜻이 아니다. 판정 규칙의 주인은 RS·평가 세션이다.
 * 줄 접두 검사는 **새 표가 옛 표의 덧붙임인지**만 본다. 새 열의 값이 옳은지는 합성 시험(§4.4)과 손으로 센 값(b = 27, c = 2)이 본다. 실제 입력에서 새 열의 값은 위 §4.5의 확인(기대값 6개, 예상 24칸, 짝 표의 네 칸 합 = n, `k_literal ≤ k ≤ n`)으로만 확인했다.
 * 새 결과 폴더는 옛 폴더를 대체하지 않는다. 옛 열을 인용하는 문서는 이 단계에서 고치지 않았다(값이 같다).
+
+## 5단계 — O2: 벤치마크의 `catalogs` 열이 수집기의 카탈로그 이름을 쓴다 (`evaluate_rule_baseline.py`)
+
+이 단계는 벤치마크 경로가 쓰는 `catalogs` 열의 이름을 수집기가 쓰는 이름으로 맞춘다. 읽는 쪽(`Preprocess/`·`Classifier/`·`app/`)은 한 줄도 고치지 않았다. 새 천문 서비스 요청은 0건이다(장부 295/1,400 그대로, 측정은 모두 `unshare -n`). 커밋은 둘이다: 코드·시험 `ea78790`과, 깨끗한 트리에서 전후를 잰 결과 폴더 `benchmark/lowlat_qso/results_2026-12-12_o2_catalog_names/`와 이 절.
+
+### 5.1 무엇이 문제였나
+
+* `evaluate_rule_baseline.py`에는 이름 표가 둘이었다. `CATALOG_NAME`은 수집기(`Get_data/<이름>.py`의 `CATALOG`)와 같은 긴 이름이고 단계 2의 `<카탈로그>__<열>` 접두를 만든다. `DISPLAY`는 `catalogs` 열의 토큰을 정했다. 14개 가운데 다섯이 달랐다:
+
+  | 카탈로그 파일 | 수집기 이름(`CATALOG_NAME`) | 옛 `catalogs` 토큰(`DISPLAY`) |
+  |---|---|---|
+  | `desi_legacy` | `DESI Legacy Surveys DR10` | `DESI Legacy` |
+  | `panstarrs1` | `Pan-STARRS1 DR2 MeanObject` | `Pan-STARRS1` |
+  | `chandra` | `Chandra CSC 2.0` | `Chandra` |
+  | `xmm` | `XMM 4XMM-DR13` | `XMM` |
+  | `erosita` | `eROSITA eRASS1` | `eROSITA` |
+
+  나머지 아홉(`Gaia DR3`, `AllWISE`, `2MASS PSC`, `GALEX AIS`, `FIRST`, `NVSS`, `LoTSS DR2`, `VLASS`, `ZTF light curves`)은 두 표가 같았다.
+* 읽는 쪽은 긴 이름을 정확히(또는 부분 문자열로) 비교한다. 그래서 벤치마크 경로에서 이름에 기대는 규칙은 맞는 이름을 한 번도 못 만났다. 영향이 닿는 것은 세 곳이다. **`hold_rless_ls`**(`qso_options.rless_hold_details`가 `catalogs`에 `ls_bands.LS_CATALOG`가 들어 있는지 본다), **`zonly_independent`**(`lowlat_qso.n_surveys`가 z만 있는 Legacy Surveys 행을 세지 않으려고 `LS_CATALOG`를 집합에서 뺀다), **`sparse_priors.wise_only_galaxy`의 "광학 조사 없음" 절반**(`OPTICAL`의 이름 넷). 앞의 둘은 선택형이라 기본에서 꺼져 있고, 셋째는 위치(|b| ≥ 20°) 열이 없는 벤치마크에서 출력이 언제나 거짓이다(`sky_facts/README.md`, C13 잠금 §2.5가 이미 적은 사실).
+* 이 단계의 조건(평가 세션): 벤치마크 쪽에서 고치고, 기본 라벨(학습 5,848)과 거친 벤치마크 두 명령은 바이트까지 같아야 하며(다르면 멈추고 알린다), 이름을 읽는 곳을 `Classifier/`까지 조사한 목록을 먼저 내고, 선택형 규칙 둘의 벤치마크 발동 수를 전후로 센다.
+
+### 5.2 `catalogs`를 읽는 곳 전수 (조사 목록)
+
+읽기 전용 조사(`rg`로 이름·`catalogs`를 읽는 줄을 모았고, 줄 번호는 `bc184f2`에서 다시 확인했다). 열은 "벤치마크 경로"에서 이 줄이 `wide()`의 `catalogs`를 실제로 읽는지, 읽는다면 이름 불일치가 영향을 주었는지다.
+
+| 구분 | 위치 | 읽는 이름과 방식 | 벤치마크 경로 | 영향(고치기 전) |
+|---|---|---|---|---|
+| 단계 3 | `03_extract_features.py:223–357` `hascat(name)` | `Gaia DR3`·`Pan-STARRS1`·`AllWISE`·`2MASS PSC`·`GALEX AIS`·`SDSS DR18 spectroscopy`·`DESI DR1 spectroscopy`·`LAMOST DR catalog`·`SDSS DR18 PhotoObj`·`NED`·`SIMBAD`, 부분 문자열 | 읽는다 | 없음. 이름이 짧든 길든 부분 문자열이 맞는다(`Pan-STARRS1`) 또는 두 표가 같다. 3단계 표의 열 해시가 같다(§5.6) |
+| 단계 4 | `04_build_evidence.py:178`(열 통과), `:718` `SGA-2020` | 통과 / 정확 비교 | 읽는다 | 없음. `SGA-2020`은 벤치마크에 없는 카탈로그 |
+| 단계 4 | `lowlat_qso.py:246–262` `wise_rule_allowed`(`wise_second`: `names <= {"AllWISE"}`) | `AllWISE`, 집합 비교 | 읽지만 `ra`·`dec`가 없으면 항상 참 | 없음 |
+| 단계 5 | `05_likelihood_vectors.py:737` → `qso_options.py:311–330` `rless_hold_details` | `LS_CATALOG`(`hold_rless_ls`일 때만), 부분 문자열 | 읽는다 | **`hold_rless_ls`가 걸릴 객체가 하나도 안 잡혔다** (선택형) |
+| 단계 5 | `05_likelihood_vectors.py:767–768` `MEMBER_CATALOG` | `MYStIX MPCM` | 읽는다 | 없음. 벤치마크에 없는 카탈로그 |
+| 단계 5 | `lowlat_qso.py:60–68` `ANNOTATION`·`SURVEY_OF`, `:139–153` `n_surveys` | 주석 카탈로그 8개, 별칭 4개, `zonly_independent`일 때 `LS_CATALOG` 제외 | 읽는다. 소비자(`hold_details`, `:202–226`)는 `low_latitude`가 참인 행만 보는데 벤치마크에는 위치가 없다 | **`zonly_independent`의 `n_surveys` 변화가 안 잡혔다**(선택형). 라벨에는 닿지 않는다 |
+| 단계 5 | `sparse_priors.py:55`, `:63–`, `:85–101` `OPTICAL`·`wise_only_galaxy`·`gaia_point_star` | `Gaia DR3`·`DESI Legacy Surveys DR10`·`Pan-STARRS1 DR2 MeanObject`·`SDSS DR18 PhotoObj`, `AllWISE` | 읽는다. `wise_only_galaxy`는 `|b| ≥ 20°`를 위치에서 읽는다 | "광학 없음"이 부풀려졌으나 위치가 없어 출력은 언제나 거짓(전후 같음) |
+| 단계 5 | `wise_fill.py:117`(C10 선택형) | `AllWISE` | 읽는다 | 없음 |
+| 정의 | `ls_bands.py:57` `LS_CATALOG` | `DESI Legacy Surveys DR10` | — | 위 읽는 쪽이 비교하는 값 |
+| 단계 1·2 (영역 경로 전용) | `01_source_association.py:50,57`(`TARGET_IMAGING`·`IMAGING_TARGETS`)와 주석·전파 집합, `02_integrate_objects.py:115,243–280`(`SGA-2020`, `catalogs` 만들기), `association_model.py:45–87,239–240,323–518`(긴 이름 프로필) | 정확 비교 | 벤치마크는 단계 1·2를 지나지 않는다 | 해당 없음(처음부터 긴 이름) |
+| 단계 5 뒤 최상위 모듈 (영역 경로 전용) | `detection_quality.py:27–28,62,125,141–162`(`flag_ls_z_only`: `zonly_independent`의 (b), `catalogs`가 `{LS, AllWISE}`의 부분집합인지), `host_groups.py:292,351–352,381,661`, `object_position.py:45–60`, `radio_sources.py:97`, `summary.py:72`, `catalog_coverage.py:55–66`, `designations.py:33–34` | 정확 비교·집합 | `wide()`가 거기까지 가지 않는다 | 해당 없음 |
+| `Classifier/` | `branches/qso.py:8–9`(`RADIO_CATALOGS`·`XRAY_CATALOGS`; 사용 `:31,33`), `subclass.py:104`(`XRAY_CATALOGS`; 사용 `:900,1801,2025,2028`), `unknown_reason.py:46,62,67,116`, `solar_system.py:33–34`(`PS1`·`SDSS`), `literature.py:27–29,175`, `axes/extragalactic.py:31`(`Roma-BZCAT`), `axes/compact.py:95`(`ATNF Pulsar Catalog`), `axes/physical.py:195`(`Suh 2021 AGB Catalog`), `axes/phenomenon.py:115`(`Acker PN Spectroscopy`) | 정확 비교·집합·부분 문자열, 긴 이름 | 영역 표(단계 2 출력)를 읽는다. 벤치마크의 `wide()` 표는 이 코드에 닿지 않는다 | 해당 없음 |
+| `app/` | `qt_models.py:29,53,64–66,310,319`(문헌 전용 판별), `qt_widgets.py:773`(표시) | 쪼개기·표시 | 영역 표 | 해당 없음 |
+| 벤치마크 도구 | `wide()`를 쓰는 도구 18개(`build_color_reference`, `check_intent`, `compare_external_classifiers`, `compare_qso_options`, `fit_fusion_weights`, `natural_purity`, `partial_data_compare`, `server_fill/server_fill_dependence`, `lowlat_qso/{make_our_label, e1_derive_probs, e1_stage5_capture, ls_bands_coarse}`, `lowlat_qso/posthoc_gates/{posthoc_capture_shim, posthoc_regen}`, `lowlat_qso/c10_forced_wise/{c10_counts_before_values, c10_score_arms}`, `lowlat_qso/c13_upper_limits/{c13_count_upper_limits, c13_run_arms, c13_score_arms}`). 이 가운데 `ls_bands_coarse`를 비롯해 `ls_bands_variants`·`dissect_rless_labels`·`ls_bands_aux_tables`는 `evaluate_rule_baseline.py`를 하위 프로세스로 돌리거나 그 출력을 읽어 `hold_rless_ls`·`zonly_independent`를 이름 불일치 아래에서 쟀다 | 대부분 이름을 비교하지 않는다(읽어서 확인) | — | **`c13_count_upper_limits.py:128–131`의 `f_u_w2_and_only_ir_by_tag`만 `sparse.OPTICAL`로 이름을 읽어 결과 값을 만든다**(§5.7). `field_facts.py:32` `n_short_name_tokens`는 보고용이고 새로 만든 표에서는 0이 된다. `score_lowlat_qso.py:369–371`은 영역 표의 `catalogs`를 부분 문자열(`"Gaia DR3" in cats`)로 읽는다 |
+
+정리하면 **벤치마크 경로에서 이름 불일치가 걸린 곳은 `qso_options.rless_hold_details`(`hold_rless_ls`), `lowlat_qso.n_surveys`(`zonly_independent`), `sparse_priors.wise_only_galaxy`(이름 절반)** 셋이고, 앞의 둘은 선택형이며 셋째는 위치가 없어 출력이 같다. `Classifier/`와 `app/`는 영역 표만 읽는다. 기본 스위치에서는 이름을 읽는 줄이 결과에 닿지 않는다는 것을 §5.6의 열 단위 비교가 확인한다.
+
+### 5.3 어떻게 고쳤나
+
+`evaluate_rule_baseline.py`에서 `DISPLAY` 표(스무 줄)를 지우고, `wide()`의 `catalogs` 토큰을 `CATALOG_NAME.get(cat, cat)`로 바꿨다(단계 2 접두를 만드는 그 표). `CATALOG_NAME` 위의 주석에 바꾼 이유와 읽는 쪽 목록, 이름의 출처(`Get_data/<수집기>.py`의 `CATALOG`)를 적었다. 표에 없는 카탈로그 파일은 이전과 같이 파일 이름 키가 그대로 토큰이 된다(`DISPLAY.get(cat, cat)`의 동작과 같다). 바뀐 줄은 11줄 추가·20줄 삭제다.
+
+### 5.4 왜 이렇게 고쳤나 (설계 이유, 버린 대안)
+
+* **표 하나로 합친다**: 결함의 뿌리는 "같은 카탈로그의 이름을 적는 표가 둘"이었다는 것이다. `CATALOG_NAME`은 이미 단계 2의 열 접두와 수집기 상수에 맞아 있었으므로, `DISPLAY`를 지우면 "벤치마크가 영역 경로와 같은 이름을 쓴다"가 구조로 보장된다. 다음에 카탈로그를 더해도 한 곳만 고치면 된다.
+* **버린 대안 1, 읽는 쪽에 별칭을 넣는다**(`sparse_priors`·`ls_bands`·`lowlat_qso`·`qso_options`가 짧은 이름도 받는다): 평가 세션의 조건(벤치마크 쪽에서 고친다)과 어긋나고, 잠긴 파이프라인 파일(C10·C13 잠금이 blob을 고정한다) 네 개를 건드리며, 읽는 곳이 새로 생길 때마다 같은 결함이 다시 생긴다. 영역 경로는 처음부터 긴 이름이라 별칭이 필요 없다.
+* **버린 대안 2, `DISPLAY`를 두고 값만 긴 이름으로 바꾼다**: 이름은 "표시용"인데 실제로는 규칙이 비교하는 열쇠가 되므로 이름이 거짓말을 하고, 두 표가 다시 갈라질 수 있다.
+* **버린 대안 3, 토큰을 단계 2처럼 정렬한다**: 읽는 쪽은 `split("|")`·`str.contains`·집합으로만 읽어 순서를 보지 않는다. 정렬은 바이트가 달라질 이유만 늘리고 얻는 것이 없다(벤치마크의 순서는 카탈로그 파일 순서이고 영역 경로는 정렬이다. §5.8).
+* **버린 대안 4, 실행할 때 이름이 맞는지 검사한다(`assert`)**: 같은 일을 시험(§5.5)이 하고, 실행 경로에 비용이 없다.
+* **기본 라벨이 같다는 것을 증명으로 남긴다**: 기본 스위치는 이름을 읽지 않는다는 목록(§5.2)만으로는 부족하므로 전후의 표를 열마다 비교했다(§5.6). 다른 열이 하나라도 생기면 멈추고 알리는 조건이었다.
+* 성능·정확도 영향: 정확도는 라벨 바이트가 같으므로 변화 0이다. 속도는 사전 조회 하나가 같은 횟수 있을 뿐이고 `DISPLAY`를 만드는 스무 줄이 없어진 것 외에 연산이 같다. 시간을 따로 재지 않았다(측정할 만한 차이가 없다).
+
+### 5.5 시험 (합성 자료만, 변이 시험 포함)
+
+* 새 시험 파일 `Preprocess/tests/test_benchmark_catalog_names.py`: **15개**. (1) `CATALOG_NAME`의 이름이 `Get_data/<키>.py`의 `CATALOG`와 같다(Gaia는 `gaia_release.SLOT_CATALOG`), (2) `wide()`가 14개 카탈로그에 대해 수집기 이름을 쓰고 짧은 이름 다섯은 어디에도 쓰지 않는다, 표에 없는 카탈로그 파일은 파일 이름 키를 쓴다, (3) 읽는 쪽의 이름(`sparse_priors.OPTICAL`, `ls_bands.LS_CATALOG`, `Classifier`의 전파·X선 튜플, `solar_system.PS1`)을 소스에서 `ast`로 읽어 모두 `wide()`가 쓰는 이름에 들어 있다(벤치마크에 표가 없는 `SDSS DR18 PhotoObj`만 제외), (4) 네 객체의 합성 표(A: Legacy Surveys z만 + AllWISE, B: r 있는 Legacy Surveys + PS1, C: r이 없는 Legacy Surveys만, D: AllWISE만)에서 `hold_rless_ls`는 A·C만 잡고 `hold_rless`는 D도 잡으며 옛 짧은 이름이면 아무도 못 잡는다, `zonly_independent`는 A의 `n_surveys`만 2에서 1로 줄인다(옛 이름이면 안 줄었다), (5) 기본 스위치에서는 옛 이름과 새 이름의 `n_surveys`·`rless_hold_details`·`gaia_point_star`·`wise_only_galaxy`·저위도 `hold_details`(`surveys2`)가 같다, (6) 위치(|b| = 56°)가 있는 표에서 `wise_only_galaxy`는 새 이름이면 A에서 거짓, 옛 이름이면 참(부풀려짐), (7) 시험이 쓰는 스위치 이름이 `ls_bands.OPTIONS`에 있다.
+* **이빨 확인(옛 `evaluate_rule_baseline.py`로 바꿔 끼움)**: 15개 중 **6개 실패**, 9개 통과. 통과하는 9개는 "기본 스위치에서는 같다"와 "읽는 쪽의 이름이 `CATALOG_NAME`에 있다"처럼 새 코드와 옛 코드가 모두 만족해야 하는 시험이다. 최종 코드로 되돌린 뒤 md5(88a4fb11…)가 같음을 확인했고 변이한 파일은 커밋하지 않았다.
+* **변이 시험(한 번에 하나, 파일 복원·md5 확인)**: 처음 15개 변이 가운데 **하나가 살아남았다**(`2MASS PSC` → `2MASS`). 시험 (1)이 "그 이름이 어느 수집기에든 `"…"` 리터럴로 있다"를 보았고 `"2MASS"`가 열 이름 후보로도 나오기 때문이다. 시험을 "`Get_data/<키>.py`의 `CATALOG` 상수와 같다"로 강화했고(Gaia는 `SLOT_CATALOG`까지 따라간다), 다시 돌려 **20개 변이 모두 걸렸다**(14개 이름 표 값 바꾸기, 열쇠 `cat`로 바꾸기, 구분자 빼기, `pre.prefix(cat)`로 바꾸기, `np.isin`의 부정, 선행 `|` 남기기, 이름 첫 단어만 쓰기).
+* **이 변경에 닿는 다른 시험**: `evaluate_rule_baseline`을 읽어 들이는 시험 파일 7개(`test_benchmark_catalog_names`, `test_c10_run_arms`, `test_c13_make_upper_limit_table`, `test_e1_derive_probs`, `test_e1_stage5_capture`, `test_make_our_label`, `test_posthoc_gates`) **225 passed**.
+* **전체 시험**(CLAUDE.md 명령, 루프백만 열고 서명 없는 임시 git 설정, 커밋 `ea78790`의 깨끗한 트리에서 한 번): **1건 실패, 4,121 통과, 1 건너뜀**(22분 19초). 새 시험 15개는 모두 통과했고, 실패한 것은 이미 있던 시험 하나다: `Preprocess/tests/test_posthoc_gates.py::test_the_locked_files_are_not_modified`(`AssertionError: v2/benchmark/evaluate_rule_baseline.py`, 기대 `0b08537b…`, 실제 `94102183…`). 이 단계의 변경이 잠긴 파일의 blob을 바꿔서 생긴 실패이고, 원인과 처리는 §5.7 첫 항목에 쓴다. 앞 단계의 통과 수 4,107에 새 시험 15개를 더하면 4,122이고, 그 가운데 4,121이 통과했다.
+* **앞서 돌린 "관련 시험 7개 225 통과"는 이 실패를 못 봤다.** 그 실행은 커밋 전이었고, 이 시험은 작업 트리가 아니라 `git rev-parse HEAD:<경로>`로 blob을 읽는다. 변경을 커밋한 뒤에야 `HEAD`의 blob이 바뀌어 실패가 드러났다. 관련 시험을 고르는 방법(`evaluate_rule_baseline`을 읽어 들이는 파일)으로는 "이 파일의 blob을 고정하는 시험"이 들어오지 않는다.
+
+### 5.6 전후 비교 (같은 입력, 깨끗한 트리, 외부망 차단)
+
+바꾸기 전은 `bc184f2`, 바꾼 뒤는 `ea78790`이고 두 번 모두 `git status`가 비어 있었다. 결과 파일은 `results_2026-12-12_o2_catalog_names/`(README에 정의와 재현 방법).
+
+* **거친 벤치마크 두 명령과 M2 기본 라벨(조건 1)**: `ready/`(5개), `eval/`(2개)의 모든 파일, `our_label.csv`가 **바이트까지 같다**. `our_label.csv`의 SHA-256은 `e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c`이고 저장소에 커밋된 `results_2026-12-08_m2_label/our_label.csv`와 같다(학습 5,848개). 하늘 벤치마크 전체(`sky_all/`, 2개 파일)도 같다. 표준 출력·표준 오류·로그 6개는 임시 폴더의 무작위 이름과 pandas 경고 문구 속의 소스 줄 번호(167 → 158, `DISPLAY` 표가 지워져 파일이 9줄 줄었다)만 달랐고 그 두 가지를 같은 글자로 바꾸면 모두 같다. 평가 세션이 "다르면 멈추고 알린다"고 한 조건에 해당하는 결과 파일의 차이는 없다.
+* **표 열 단위**(`tables_dump`: 두 입력 세트 × 단계 2·3·4·5의 모든 열의 SHA-256): 비교한 열 15,638개 가운데 다른 열은 **`catalogs` 하나**(8개 표에 하나씩)다. 기본 스위치에서 이름을 읽는 줄이 결과에 닿지 않는다는 §5.2의 읽기를 실험이 뒷받침한다.
+* **선택형 규칙의 발동 수**(평가 세션 요청: 라벨 변화가 아니라 발동 수. 단계 4 표, 기본 스위치에서 규칙의 함수를 직접 부른 값. 정의는 결과 폴더의 `o2_probe.py.txt`):
+
+  | 항목 | `sdss_sky` 9,999 전 → 후 (보정/시험/학습) | `truth_data` 9,999 전 → 후 |
+  |---|---|---|
+  | `catalogs`의 Legacy Surveys 긴 이름 토큰 행 / 옛 짧은 토큰 행 | 0 → 9,392 / 9,392 → 0 | 0 → 9,946 / 9,946 → 0 |
+  | Pan-STARRS1 긴 이름 토큰 행 / 짧은 토큰 행 | 0 → 9,908 / 9,908 → 0 | 0 → 9,937 / 9,937 → 0 |
+  | **`hold_rless_ls`가 걸리는 객체** | **0 → 1** (보정 1, 시험 0, 학습 0) | 0 → 0 |
+  | 참고: `hold_rless`(모든 객체)가 걸리는 객체 = 어느 조사에도 r이 없는 객체 | 38 → 38 (16/6/16) | 12 → 12 (0/1/11) |
+  | r이 없고 Legacy Surveys 행이 있는 객체(긴 이름 토큰으로) | 0 → 1 | 0 → 0 |
+  | **`zonly_independent`에서 `n_surveys`가 줄어드는 객체**(Legacy Surveys 행이 z뿐) | **0 → 41** (2/26/13) | 0 → 0 |
+  | 그 `n_surveys`를 읽는 저위도 문(`low_latitude`)이 참인 행 | 0 → 0 (위치 열이 없다) | 0 → 0 |
+  | AllWISE 행이 있고 `OPTICAL`의 이름이 하나도 없는 객체 | 2,772 → 8 | 1,178 → 3 |
+  | `sparse_priors.wise_only_galaxy`가 참인 행 | 0 → 0 | 0 → 0 |
+
+  읽는 법: 이름이 맞게 되어 `hold_rless_ls`는 하늘 세트에서 객체 1개에 걸린다(보정 분할). `zonly_independent`는 41개 객체의 조사 수를 줄이지만, 그 수를 읽는 저위도 문이 벤치마크에서는 한 행도 참이 아니라 라벨에 닿지 않는다. 두 선택형 규칙을 켠 라벨 변화는 이 단계에서 재지 않았다(조건).
+
+### 5.7 다른 도구와 잠금에 미치는 영향
+
+* **사후 점검 잠금(`PREREG_POSTHOC_GATES_2026-12-11.md`)과 어긋난다.** 이 문서 §0의 blob 표(11행)는 `v2/benchmark/evaluate_rule_baseline.py`를 `0b08537b23177e92e34726451b452cac2d2054f9`로 고정하고, `test_the_locked_files_are_not_modified`는 `HEAD`의 blob이 두 팔 실행 커밋(C10 `efc3bd47…`, C13 `e0ca87a2…`)의 blob과 같은지 본다(일곱 파일: `make_our_label.py`, `evaluate_rule_baseline.py`, `05_likelihood_vectors.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`). 이 단계가 `evaluate_rule_baseline.py`를 고쳤으므로 그 시험이 실패한다. 문서 §10은 "코드 수정(05, `evaluate_rule_baseline`, `make_our_label`, `wise_fill` 등 잠긴 파일)"을 하지 않는 일로 적었다. **시험도 잠금 문서도 고치지 않았다.** 잠금을 풀거나 시험의 기대를 바꾸는 일은 이 단계의 범위 밖이고 ES·RS(필요하면 사용자)의 결정이다. 이 잠금이 보호하는 것은 사후 점검의 재생이고, 문서 §1 조건 2는 재생을 **팔 실행 때와 같은 고정 커밋의 깨끗한 worktree**에서 돌린다고 적었다. 따라서 `HEAD`의 평가기가 바뀌어도 그 재생 자체는 고정 커밋의 코드를 쓴다(문서의 문장을 읽은 것이고, 재생을 새로 돌려 확인하지는 않았다). 이 파일을 고치지 않고 O2를 풀 길은 없다: `catalogs` 토큰은 `wide()`가 쓰고, 읽는 쪽 `qso_options.py`·`lowlat_qso.py`는 같은 시험의 고정 목록에 있다. 선택지(판단은 하지 않았다): (가) 이 변경을 두고 사후 점검 잠금의 기대 blob·시험을 ES·RS가 정한 방식으로 고친다, (나) 이 단계의 코드 변경을 되돌리고 O2를 "잠금과 충돌, 미해결"로 기록한다, (다) 그 밖의 방식.
+* **C13 잠금 §1의 blob 표에서 어긋나는 파일이 둘이 되었다.** `v2/benchmark/evaluate_rule_baseline.py`가 `0b08537b` → `94102183`(이번 단계), `v2/benchmark/lowlat_qso/score_m2.py`가 `d0dfa076` → `1657e25e`(3·4단계부터). 아래 항목은 이어서 쓴다.
+* **C13 값 실행의 점검.** 위 표(17개 파일)에서 `c13_run_arms.check_pinned_blobs`는 다르면 값 실행을 멈추므로 C13 값 실행은 잠금을 고쳐 다시 만들 때까지 못 돈다. 잠금을 다시 만들지는 사용자의 결정이라 하지 않았다. 점검은 `git hash-object`와 `PINNED_BLOBS`를 읽기만 했다(값 실행 없음). C10은 `wise_fill.py`와 `03_extract_features.py`만 고정하므로 이 단계에 영향이 없다.
+* **C13 세기 도구의 한 열이 새 커밋에서 다시 세면 달라진다.** `c13_count_upper_limits.py:128–131`의 `f_u_w2_and_only_ir_by_tag`는 `catalogs`를 `sparse_priors.OPTICAL`의 이름과 비교한다. 저장된 값(`counts_before_values/consumer_counts.csv` 10행: 11, 12, 13, 18)은 짧은 이름 아래에서 센 것이고, 같은 도구를 새 커밋에서 스크래치로 돌리면 10행이 모두 0이 된다(같은 표의 다른 행, `u_counts`, `u_colour_split`, `stage3_differing_columns`는 바이트까지 같고 `c13_counts.json`은 `wide_catalog_tags` 서술만 다르다). 저장된 폴더와 도구는 건드리지 않았다. 값의 뜻은 "W2가 상한값(U)이고 AllWISE 행만 있다고 태그가 말하는 객체 수"인데, 11–18개는 Legacy Surveys 또는 PS1 행이 있는데도 짧은 이름 탓에 "AllWISE만"으로 세어진 객체였다(`f_wise_only_galaxy_output` 같은 규칙 출력의 행은 같다).
+* **과거 "변화 0" 결과**: `ls_bands_coarse.py`·`ls_bands_variants.py`·`dissect_rless_labels.py`가 `hold_rless_ls`·`zonly_independent`를 벤치마크에서 돌려 왔다. 그 결과는 이름이 안 맞는 상태에서 나왔다. 평가 세션 조건에 따라 이 단계에서 다시 재지 않았다.
+* `field_facts.py:32`의 `n_short_name_tokens`는 새로 만든 표에서는 0이다(옛 표에서는 짧은 이름이 있었다). 보고용이고 판정에는 쓰이지 않는다.
+
+### 5.8 V1에 대해: 벤치마크 경로에서 무엇이 빠져 있어 꺼지는가 (7단계는 시작하지 않았다)
+
+연구 방향 세션이 5단계 조사에 함께 적으라고 한 목록이다. 아래는 벤치마크 경로(`wide()` → 단계 3·4·5)에서 프로브가 잰 값과 소스를 읽은 사실이고, 고치는 일은 하지 않았다. RS가 말한 "사전 다섯 가운데 둘"이 정확히 어느 다섯인지는 이 단계에서 정하지 않았고, 아래는 벤치마크에서 꺼지거나 켜지는 사전·가드를 다 적은 것이다.
+
+* **빠진 것**: `ra`·`dec`가 `DROP`에 들어 있고 `wide()`가 `benchmark_id` 한 열에서 시작해서, 단계 4 표에 **위치 열이 하나도 없다**(프로브 `position_columns_in_stage4_table = []`).
+* **그래서 꺼지는 것**(위치를 읽는 곳, 행 수는 단계 4 표 9,999행 중):
+
+  | 사전·가드 | 위치를 읽는 곳 | 벤치마크에서 | 비고 |
+  |---|---|---|---|
+  | c1b 밀도 사전 | `qso_options.density_prior`·`local_density` | 값이 나온 행 0 | 위치 외에 같은 영역의 Gaia 원천 집합이 필요해 오프라인으로는 재 수 없다 |
+  | 위도 인자 | `latitude_factor` | 1보다 작아지는 행 0 | |
+  | 마젤란운 인자 | `magellanic_factor` | 1보다 작아지는 행 0 | |
+  | 어두운 별:은하 사전 | `faint_class_prior.star_galaxy_factors`(`abs_b`) | 적용되는(유한한) 행 0 | 적용 불가는 NaN으로 돌아온다 |
+  | BGS 은하 시험 | `galaxy_test`(`density_prior` 필요) | 참인 행 0 | |
+  | `wise_only_galaxy` | `|b| ≥ 20°` | 참인 행 0 | §5.2 |
+  | 저위도 라벨 보류 | `lowlat_qso.low_latitude` | 참인 행 0 | `surveys2`·`pm` 등이 닿지 못한다 |
+  | 별 사전(`gaia_point_star`) | 시차·`G`(위치 아님) | **켜짐**: 전체 해(시차) 분기 `sdss_sky` 2,308행·`truth_data` 4,380행, 밀집장 분기 0 | 벤치마크에서 값이 나는 사전은 이것 하나 |
+  | `wise_rule_allowed`(`wise_footprint`·`wise_second`) | `ra`·`dec`가 없으면 항상 참 | 걸리지 않음 | |
+
+* **앞선 기록**: 같은 사실이 `PREREG_M2_SCORING` §3.1·한계 12, C13 잠금 §2.3·§2.5, `posthoc_gates/sky_facts/README.md`에 이미 있다. 이 목록은 그것을 한 표로 모으고 프로브 수를 더한 것이다. 위치를 `wide()`에 싣는 것이 7단계(V1)이고, 이 단계는 이름만 고쳤다.
+
+### 5.9 한계
+
+* 발동 수는 **규칙이 걸리는 객체 수**다. 걸린 객체의 라벨이 실제로 바뀌는지는 이 단계에서 재지 않았다(조건). `hold_rless_ls`가 걸리는 객체는 하늘 세트의 보정 분할 1개이고 학습·시험 분할에는 0개다.
+* 프로브와 열 단위 비교는 저장소의 두 입력 세트(`sdss_sky`, `truth_data`)에 대한 것이다. 영역 경로의 영향은 세지 않았다(처음부터 긴 이름이었다).
+* 벤치마크의 `catalogs` 토큰 순서는 카탈로그 파일 순서이고 영역 경로는 정렬된 순서다. 읽는 쪽이 순서를 보지 않아 영향이 없으나 두 표의 바이트는 같지 않다.
+* **CLAUDE.md 전체 시험이 이 커밋에서 빨갛다**(1건 실패, §5.5·§5.7): 사후 점검 잠금이 `evaluate_rule_baseline.py`의 blob을 고정하기 때문이다. 이 단계에서 풀지 않았고 ES·RS의 결정을 기다린다. 이 상태로는 작업 가지를 main에 병합할 수 없다(병합은 어차피 사용자 결정이다).
+* **C13 잠금의 blob 어긋남이 둘이 되었다**(§5.7). 다시 만들지 않았다.
+* 시험의 합성 표는 `wide()` 단위의 사실을 못 박는다. 실제 벤치마크 표에서의 기본 동일성은 §5.6의 실행이 확인한다(시험으로는 못 박지 못한다: 벤치마크 입력이 커서 시험 집합에 넣지 않았다).
