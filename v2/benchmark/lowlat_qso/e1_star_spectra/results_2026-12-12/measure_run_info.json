@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "commit": "dd4584159f7f5cb3867e48242ebb9eefc1a4e87b",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-12T04:23:19Z",
+  "finished_utc": "2026-12-12T04:23:20Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/spec-7166-56602-0109.fits",
+      "kind": "file",
+      "sha256": "b81c72c1afd45e15b7b6aec4dd351fc41072b7a6c755388e77a59ec0b3f3cf8b",
+      "size": 218880
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/spec-9139-58038-0378.fits",
+      "kind": "file",
+      "sha256": "f4f251a996d216b8ab09a47e9240de6060439987701de0cb05882fcd21f63161",
+      "size": 216000
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/specobjall_boxes.csv",
+      "kind": "file",
+      "sha256": "2339feeafe913c0bbf7db81076e686b7e17cb4f49ff0ef7f27ac34fcb9afbbf7",
+      "size": 166004
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/e1_star_spectra/measure_spectra.py",
+    "--truth",
+    "v2/benchmark/sdss_sky/truth.csv",
+    "--object",
+    "SKY000187=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/spec-7166-56602-0109.fits",
+    "--object",
+    "SKY002168=/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/spec-9139-58038-0378.fits",
+    "--sql-csv",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/specobjall_boxes.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_measure"
+  ],
+  "python": "3.13.18",
+  "note": "E1 star spectra (PREREG_E1_STAR_SPECTRA, 5th edition): measurements of files already on disk; no request",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/spec-7166-56602-0109.fits",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/run_info.json",
+      "via": "folder of the file",
+      "sha256": "3620d65e407010f3253fb4657613039627fea5df63bdb323af89c2b2c3f85ecc",
+      "commit": "dd4584159f7f5cb3867e48242ebb9eefc1a4e87b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/spec-9139-58038-0378.fits",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/run_info.json",
+      "via": "folder of the file",
+      "sha256": "3620d65e407010f3253fb4657613039627fea5df63bdb323af89c2b2c3f85ecc",
+      "commit": "dd4584159f7f5cb3867e48242ebb9eefc1a4e87b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/specobjall_boxes.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run/run_info.json",
+      "via": "folder of the file",
+      "sha256": "3620d65e407010f3253fb4657613039627fea5df63bdb323af89c2b2c3f85ecc",
+      "commit": "dd4584159f7f5cb3867e48242ebb9eefc1a4e87b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

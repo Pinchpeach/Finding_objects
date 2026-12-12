@@ -1,0 +1,4 @@
+#1 file0 dr17  ok           status=200 redirects=0 bytes=218880 counted=True
+#2 file1 dr17  ok           status=200 redirects=0 bytes=216000 counted=True
+#3 sql   dr18  ok           status=200 redirects=0 bytes=166004 counted=True
+state=done: 3 requests made  (counted requests: 3 of 3)

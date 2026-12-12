@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "commit": "dd4584159f7f5cb3867e48242ebb9eefc1a4e87b",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-12T04:23:10Z",
+  "finished_utc": "2026-12-12T04:23:12Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/e1_star_spectra/fetch_spectra.py",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e1_spectra_run"
+  ],
+  "python": "3.13.18",
+  "note": "E1 star spectra (PREREG_E1_STAR_SPECTRA, 5th edition): the requests of section 3",
+  "input_runs": [],
+  "extra": {
+    "counted_requests": 3,
+    "attempts": 3,
+    "state": "done",
+    "new_requests_this_run": 2
+  }
+}
