@@ -1,8 +1,8 @@
 # 작업 보고서 2026-12-12 (M2 채점·수집 도구 결함 11건 고치기): 단계별 기록
 
-* 이 보고서는 연구 방향 세션(RS)이 낸 결함 11건(R1–R6, O1–O4, V1)을 평가 세션(ES)의 조건에 맞춰 **단계마다 하나씩** 고치는 기록이다. 단계가 끝날 때마다 아래에 절을 더한다. 지금은 **1단계(R3)**, **2단계(O1·O4·R6)**, **3단계(R2·R4·R5)**, **4단계(R1)**, **5단계(O2)** 가 있다.
+* 이 보고서는 연구 방향 세션(RS)이 낸 결함 11건(R1–R6, O1–O4, V1)을 평가 세션(ES)의 조건에 맞춰 **단계마다 하나씩** 고치는 기록이다. 단계가 끝날 때마다 아래에 절을 더한다. 지금은 **1단계(R3)**, **2단계(O1·O4·R6)**, **3단계(R2·R4·R5)**, **4단계(R1)**, **5단계(O2)**, **6단계(O3)** 가 있다.
 * 새 천문 서비스 요청 0건(장부 295/1,400 그대로). 시험은 가짜 응답으로만 돌렸고 전체 시험은 외부망을 막은 환경(`unshare -n`)에서 돌렸다(루프백 문제와 재실행은 §1.5).
-* 잠긴 문서(M2·C10·C13·E1·E3 잠금 문서, 결과 폴더, C13 잠금 §1의 blob 표)는 건드리지 않았다. 다만 잠금 문서가 blob으로 고정한 코드 파일은 3·4단계(`score_m2.py`)와 5단계(`evaluate_rule_baseline.py`)에서 고쳐졌고, 5단계의 것이 전체 시험의 잠금 점검 하나를 실패시켰고, 평가 세션(ES)의 결정으로 그 시험만 고쳐 해소했다(§5.5·§5.7·§5.10). main 병합과 PR은 하지 않는다(사용자 결정).
+* 잠긴 문서(M2·C10·C13·E1·E3 잠금 문서, 결과 폴더, C13 잠금 §1의 blob 표)는 건드리지 않았다. 다만 잠금 문서가 blob으로 고정한 코드 파일은 3·4단계(`score_m2.py`)와 5단계(`evaluate_rule_baseline.py`)에서 고쳐졌고, 5단계의 것이 전체 시험의 잠금 점검 하나를 실패시켰고, 평가 세션(ES)의 결정으로 그 시험만 고쳐 해소했다(§5.5·§5.7·§5.10). 6단계는 잠긴 파일과 C10 잠금 파일을 고치지 않았다(§6.7). main 병합과 PR은 하지 않는다(사용자 결정).
 
 ## 1단계 — R3: 두 번째 시도도 상한을 지킨다 (`m2_collect_lists.py`)
 
@@ -415,3 +415,109 @@ M2 ADDENDUM 2(`PREREG_M2_SCORING_2026-12-07.md` 327행)는 이 1건을 이렇게
 * **변이 시험**(한 번에 하나, 파일 복원·md5 확인, 커밋하지 않음): 26개 중 **23개가 걸렸다**(논리의 부등호·`continue`·`rel in doc`·`commits[0]`·경로 루프·정규식·등록 blob 한 글자·`HEAD` 읽기와 팔 커밋 읽기 바꿔치기·등록 점검 분기들). 남은 셋은 현재 자료에서 결과가 같다: 문서 표 비교의 `==`를 `<=`로 바꾸기(표와 잠금 목록이 지금은 정확히 같아서), 팔 커밋이 저장소에 없으면 건너뛰는 줄 지우기(이 환경에는 커밋이 있어서), 등록 점검 `assert`를 `assert True`로 바꾸기(지금 등록 항목이 모양이 맞아서). 표 비교의 `<=` 변이는 그 비교를 함수로 빼 합성 시험을 더하면 잡을 수 있으나 하지 않았다(지금 자료에서 결과가 같고, 이 단언은 표가 앞으로 달라질 때를 지키는 것이다). 변이 도구가 `"\n"`이 든 줄을 못 찾아 "NOT FOUND"가 난 둘은 줄 일부만 바꾸는 변이 셋으로 바꿔 돌렸다(모두 걸림).
 * **영향**: 이 커밋은 시험 파일 하나만 바꾼다. 평가기·잠금 문서·결과 폴더·기본 라벨은 이전 단계와 같다. 병합 때 CHANGELOG에 "사후 점검 잠금 시험이 `HEAD` 동일성 대신 '등록된 변경만 허용'으로 바뀜"을 적는다(지금 CHANGELOG는 고치지 않는다).
 * **다음 단계에 알릴 것**: 6단계(O3)가 일곱 파일(`05_likelihood_vectors.py`, `evaluate_rule_baseline.py`, `make_our_label.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`)을 고치면 `CHANGED_AFTER_ANALYSIS`에 등록하는 것까지가 그 단계의 일이다(ES 지시). 별개로 `test_the_stage5_blob_of_the_document_is_the_file_here_and_at_both_arm_commits`는 05의 blob을 `posthoc_decompose.STAGE5_BLOB`(문서의 값)과 직접 비교하므로, 05를 고치면 이 시험은 등록과 상관없이 실패한다(이번 변경은 이 시험을 건드리지 않았다).
+
+## 6단계 — O3: C10 채움(F1)의 W1·W2가 영역 경로의 분류기 읽기에 닿는다 (`Classifier/_rowutil.py`, `Classifier/subclass.py`, `Classifier/axes/phenomenon.py`)
+
+이 절은 코드 커밋 `9d6729e`, 결과 폴더 커밋, 이 보고서 커밋 세 부분이고, 전체 시험 기록은 §6.5의 끝에 적었다(커밋 메시지만 고치기 전의 이름은 `2b39473`이었다). 새 천문 서비스 요청 0건(장부 295/1,400 그대로).
+
+### 6.1 무엇이 문제였나
+
+C10 채움(`Preprocess/wise_fill.py`, 켜는 법 `V2_WISE_FILL=F1`)은 단계 3의 맨 앞에서 AllWISE 행이 없는 천체의 `allwise__W1mag`·`allwise__W2mag`(와 그 오차, S/N, 위치)를 Legacy Surveys DR10의 unWISE 강제 측광으로 채우고, 그 행에 `wise_photometry_source = LS_FORCED_UNWISE_FILL`이라는 표지를 단다. `catalogs`와 단계 2가 만든 조화 열 `std_mag__wise_w1…w4`는 건드리지 않는다. 단계 2는 채움보다 앞에서 돌기 때문에 채운 행의 `std_mag__wise_w1`, `…_w2`는 열은 있고 값은 비어 있다.
+
+영역 경로(`pipeline.py --raw-dir`)에서 이 값을 읽는 분류기 코드 둘이 조화 열을 **먼저** 읽고, 열이 있는데 비었으면 "결측은 결측"이라고 멈추었다(`subclass._wise_vega`, `phenomenon._vega`; `subclass._mag`도 같은 규칙이다). 그래서 F1을 켜도 단계 3–5(`coarse_gbm.py`, `qso_options.py`, `sparse_priors.py`는 `allwise__W?mag`를 직접 읽는다)에는 채움이 닿았지만 `Classifier/`의 세부 분류에는 닿지 않았다. 이 한계는 C10 잠금 §3.4(86–88행)와 C10 작업 보고서(`WORK_REPORT_2026-12-10_c10_wise_fill.md` 101행 5번)가 이미 적어 둔 것이다. 벤치마크 경로(`wide()` → 단계 3–5)는 `Classifier/`를 지나지 않으므로 이 한계와 무관하고, 그래서 C10의 벤치마크 값(`results_2026-12-11_c10_arms`)은 이번 수정으로 바뀌지 않는다.
+
+### 6.2 채움 W1·W2를 읽는 곳 전수 (조사 목록)
+
+`std_mag__wise*`, `std_magerr__wise*`, `allwise__W?mag`, `allwise__e_W?mag`를 문자열로 읽는 `*.py`를 시험·벤치마크 밖에서 모두 찾았다(`grep`). 읽는 곳과 채움 행(W1·W2만 있고 W3·W4는 없다)에서 일어나는 일:
+
+| 읽는 곳 | 무엇을 쓰나 | 채움 행에서 | 이번 수정 |
+|---|---|---|---|
+| `subclass._wise_vega` ← `star_tags`의 `IR_EXCESS`(Koenig+2012: W1−W2, W2−W3, W3 오차) | W1·W2·**W3** | W3가 없어 걸리지 않는다 | 읽기는 바뀌지만 결과 같음 |
+| `subclass._wise_vega` ← `agb_features`(AGB 화학 광도 모형의 입력 `w12`, `kw3`, `w34`) | W1−W2는 W1·W2만, 나머지는 W3·W4 | 입력이 W1−W2까지인 모형만 새로 입력을 얻는다 | **바뀜** |
+| `subclass._wise_vega` ← `galaxy_activity`의 `WISE_STERN12`(Stern+2012: W1−W2 ≥ 0.8, W2 ≤ 15.05; 채움이 쓴 `allwise__snr1/2` ≥ 10 관문) | W1·W2 | 걸릴 수 있다(관문은 채움의 S/N을 읽는다) | **바뀜** |
+| 같은 함수의 W2−W3 규칙(`WISE_W23_*`) | W3 | W3가 없어 걸리지 않는다 | 결과 같음 |
+| `subclass._wise_vega` ← `qso_tags`의 `OBSCURED`(Hickox+2007: R − W2 > 6.1) | W2 | 걸릴 수 있다(S/N 관문 없음; 한계 §6.8) | **바뀜** |
+| `phenomenon._vega` ← `pn_ir_colours` 모형 M2(H−W2, J−H; Akras+2019) | W2, 2MASS J·H | 걸릴 수 있다(coarse STAR·UNKNOWN만 검사) | 읽기가 바뀜 |
+| 같은 함수의 모형 M1(W1−W4), M3(Ks−W3) | W4, W3 | 걸리지 않는다 | 결과 같음 |
+| `sparse_priors.wise_only_galaxy` | `allwise__W2mag`를 **먼저** 읽고 조화 열은 대체 | 채움을 이미 본다. 게다가 `catalogs`에 AllWISE가 있어야 하고 W3가 필요해 채움 행은 대상이 아니다 | 건드리지 않음 (C10 잠금 §3.4가 이 읽기도 "채움을 못 본다"는 목록에 적었으나 `allwise__W2mag`를 먼저 읽으므로 사실이 아니다) |
+| `coarse_gbm.py:72`, `qso_options.py:344`, `02_integrate_objects.py:84–95`, `wise_fill.py` | `allwise__W?mag` 직접 | 이미 채움을 본다(단계 3–5) | 건드리지 않음 |
+| `app/` | WISE 열을 읽지 않는다(`object_colour._mag_block`은 ps1·sdss만) | — | — |
+
+### 6.3 어떻게 고쳤나
+
+* `Classifier/_rowutil.py`에 `filled_wise_vega(row, band)`를 두었다. 행이 `wise_photometry_source == "LS_FORCED_UNWISE_FILL"`이고 `band`가 1 또는 2(`"w1"`, `"W2"`, `" w1 "`도 받는다)이며 `allwise__W{band}mag`가 0 < m < 40이면 그 Vega 등급을, 아니면 `None`을 돌려준다. 범위는 조화 열이 받는 값의 범위(`units._magcol`)와 같다.
+* `subclass._wise_vega`와 `phenomenon._vega`는 조화 열이 **비어 있을 때에만** 이 도우미를 부른다. 조화 열에 값이 있으면 그 값이 이긴다(AllWISE 행이 있는 천체는 전과 똑같다). 조화 열이 아예 없는 표(합성·압축 표)의 `allwise__W?mag` 대체 읽기도 그대로다.
+* 표지 열이 없는 표(기본 실행)에서는 도우미가 항상 `None`이라 두 읽기의 반환값은 전과 같다 — 기본 동작이 무관하다는 것을 "표지 열이 없다"는 한 가지 조건으로 보장한다.
+* 상수 셋(`wise_photometry_source`, `LS_FORCED_UNWISE_FILL`, 채우는 밴드 `(1, 2)`)은 `Preprocess/wise_fill.py`의 `SOURCE_COLUMN`·`SOURCE_VALUE`와 같아야 한다. `Classifier/` 파일은 `Preprocess/`를 가져오지 않고(경로로 따로 읽힌다) 그래서 문자열을 한 번 더 적었다. 시험이 두 모듈을 실제로 읽어 같음을 못 박는다.
+
+### 6.4 왜 이렇게 고쳤나 (설계 이유, 버린 대안)
+
+* **고른 것 — 분류기 쪽에서 표지가 달린 행만 읽는다.** 채움은 "AllWISE 행이 없는 천체"에만 일어나고 표지가 그 사실을 이미 적는다. 읽는 쪽이 표지를 보면 "이 값은 AllWISE가 아니라 LS 강제 측광이다"를 코드에서 숨기지 않고 말한다. 표지 열이 없으면 아무것도 달라지지 않으므로 기본값 불변이 조건 하나("열이 없다")로 증명된다.
+* 버린 대안 A, **채움 쪽(`wise_fill.py`·`03_extract_features.py`)에서 `std_mag__wise_*`도 채운다**: 가장 자연스러워 보이지만 두 파일은 C10 잠금(`c10_run_arms.py`의 `PINNED_BLOBS` d9c6191e / d589b5f5)이 blob으로 고정했고 C13 잠금 §1도 같은 blob을 쓴다. 고치면 C10·C13 값 실행이 멈추고(`check_pinned_blobs`), 시험 `test_c10_run_arms.py::test_the_two_pinned_files_of_the_lock_are_the_ones_in_this_checkout`이 실패한다. 4단계(`score_m2.py`)와 5단계(`evaluate_rule_baseline.py`)에서 겪은 잠금 충돌을 또 만든다. 게다가 조화 열은 AB 등급이라 단계 2의 변환식을 단계 3 안에서 다시 써야 하고(규칙 두 벌), 그 열에 LS 값이 섞이면 아래 대안 C의 `units.consistency` 문제가 같이 생긴다.
+* 버린 대안 B, **읽기마다 "조화 열이 비면 `allwise__W?mag`로 대체"**: 표지 없이도 AllWISE 행의 "단계 2가 값을 버린" 경우(0 < m < 40 밖의 값, 오류 값)까지 raw 값을 되살린다. 그 경우는 "결측은 결측"으로 일부러 버린 것이다. 기본 라벨이 바뀌지 않는다는 것을 동치 논증으로만 보일 수 있고, 표지가 없으니 읽는 쪽이 값의 출처를 모른다.
+* 버린 대안 C, **`Classifier/01_prepare_input.py`(단계 6)가 입력 표에서 `std_mag__wise_*`를 채운다**: 기본 경로에서 분류기 입력 표의 내용을 바꾸는 코드가 생기고(표지가 없어도 코드가 지나간다), 채운 값이 AllWISE 측정값과 같은 열에 섞인다. 그 열은 `units.consistency`가 `std_mag__ls_w1`과 비교하는 "AllWISE" 쪽이다(`W1 LS-AllWISE`, `W2 LS-AllWISE`). 채움 행의 LS 강제 측광을 그 열에 넣으면 LS를 LS와 비교하는 순환이 된다(이 함수를 부르는 코드는 지금 저장소에 없다(`grep`). 그래도 열의 뜻을 흐리는 것은 같다).
+* 버린 대안 D, **단계 2(`02_integrate_objects.py` / `units.harmonize`)에서 채움 뒤에 다시 조화**: 채움이 단계 3 맨 앞이라 단계 2가 먼저 돈다는 순서 자체를 바꿔야 한다(잠금 문서가 정한 위치). 단계 3–5 코드도 지나가야 한다.
+* **건드리지 않은 것**: 잠금 일곱 파일(`05_likelihood_vectors.py`, `evaluate_rule_baseline.py`, `make_our_label.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`)과 C10 잠금 파일 둘, C13 잠금 §1이 고정한 blob 전부, C10·C13 도구와 결과 폴더. 그래서 `CHANGED_AFTER_ANALYSIS`에 등록할 것이 없고, `05` 쪽 시험(`test_the_stage5_blob_of_the_document_is_the_file_here_and_at_both_arm_commits`)과 `posthoc_decompose`가 읽는 것도 그대로다.
+
+### 6.5 시험 (합성 자료와 실제 `wise_fill.apply`, 변이 시험 포함)
+
+* 새 시험 파일 `Classifier/tests/test_wise_fill_reaches_classifier.py`: **32개**. (1) 표지 상수 셋이 `Preprocess/wise_fill.py`의 `SOURCE_COLUMN`·`SOURCE_VALUE`와 같고 채우는 밴드가 (1, 2)다(두 모듈을 실제로 읽어 비교), (2) 도우미가 표지 달린 행의 밴드 철자 `1`, `2`, `"1"`, `"w1"`, `"W1"`, `" w1 "`, `" W2"`에서 채운 Vega 등급을 돌려준다, (3) 표지가 없는 행(표지 열이 없거나 값이 `None`·빈 문자열·`"nan"`·`"AllWISE"`·`"LS_FORCED_UNWISE_FILL_X"`·소문자 `"ls_forced_unwise_fill"`; 빈 딕셔너리)은 `allwise__W1mag`가 차 있어도 `None`이고, 표지는 다른 글자 칸처럼 앞뒤 공백·줄바꿈을 떼어 읽으며 NaN은 결측이다, 채운 값이 NaN·0·−1·40·99·1e9·글자·`None`이면 그 밴드만 결측이고 다른 밴드는 읽힌다(조화 열이 받는 범위 0 < m < 40), 3·4밴드와 `0`·`"x"`·`None` 밴드는 `None`이다, (4) `pandas.Series` 행도 읽는다, (5) `subclass._wise_vega`는 표지 없는 행에서 전과 같은 값을 돌려주고, 표지 달린 행의 조화 열에 값이 있으면 그 값이 이긴다, (6) 채움 행에서 `galaxy_activity`의 `WISE_STERN12`는 표지가 있을 때만 걸리고(기본 표에서는 안 걸린다), `phenomenon._vega`와 `pn_ir_colours`의 모형 M2도 표지가 있을 때만 걸린다, (7) 5행짜리 합성 표에 실제 `wise_fill.apply(df, "F1")`을 돌린 결과(표지·`allwise__W1mag`·`allwise__W2mag`가 채워진 행)를 두 읽기가 읽어 채운 값을 얻고, 기본 팔 D는 표를 그대로 돌려줘 읽기가 바뀌지 않는다.
+* **이빨 확인(고치기 전 코드 사본에 새 시험 파일만 넣음)**: 32개 중 **28개 실패**, 4개 통과. 통과하는 4개는 "표지 없는 행·기본 팔에서는 전과 같다"를 못 박는 시험이다(옛 코드와 새 코드가 모두 만족해야 하는 것). 고친 코드에서는 32개 모두 통과한다.
+* **변이 시험(한 번에 하나, 파일 복원·md5 확인, 커밋하지 않음)**: `_rowutil.filled_wise_vega` 19개(표지 열 이름·값 바꾸기 2, 채우는 밴드 집합에 3을 더하거나 W1만 남기기 2, 밴드 철자 정규화에서 `.strip()`·`.lower()`·`lstrip("w")` 각각 빼기 3, `isdigit` 점검 빼기 1, 밴드 집합 점검 빼기 1, 표지 점검 빼기·빈 문자열 비교로 바꾸기 2, 읽는 열을 W1로 고정하거나 오타 내기 2, 범위 경계 `0 <= v`·`v <= 40`·하한 빼기·상한 빼기·상한 100 5, `v is not None` 점검 빼기 1), `subclass._wise_vega` 7개, `phenomenon._vega` 4개, 모두 30개. 처음에 **하나가 살아남았다**: 밴드 철자 정규화에서 `.strip()`을 뺀 변이. 시험이 `1`, `"1"`, `"w1"`, `"W1"`만 넣었기 때문이다. 공백이 낀 철자 둘(`" w1 "`, `" W2"`)을 시험에 더했고, 그 과정에서 **내 시험의 기대값 식이 틀렸던 것**도 드러났다(기대 밴드를 `.strip()` 없이 만들어 공백 철자에서 거짓 실패가 났다). 기대값을 `str(band).strip().lower().lstrip("w")`로 고쳐 다시 돌려 30개가 모두 걸렸다. 변이를 되돌린 뒤 세 파일의 md5가 커밋된 것과 같음을 확인했다.
+* **같은 디렉터리의 다른 시험**: `Classifier/tests` 전체가 고친 코드에서 통과한다(시험 2개를 더하기 전의 한 번의 실행: 184 통과).
+* **전체 시험**(CLAUDE.md 명령, 루프백만 열고 서명 없는 임시 git 설정, (실행 전, 아래에서 채움)의 깨끗한 트리에서 한 번): (실행 전, 아래에서 채움)
+
+### 6.6 전후 비교 (같은 입력, 깨끗한 트리, 외부망 차단)
+
+바꾸기 전은 `be05161`, 바꾼 뒤는 `9d6729e`이다. 벤치마크 경로의 측정은 커밋 메시지만 고치기 전의 `2b39473`에서 돌렸고 트리가 같다(`5f355c0a…`, 두 번 모두 `git status`가 비어 있었다). 결과 파일은 `results_2026-12-12_o3_wise_fill_reaches_classifier/`(README에 정의·재현·한계).
+
+**벤치마크 경로 (ES 조건: 바이트까지 같아야 한다).** 아래가 모두 같았다(`gates_compare.csv` 17개 항목, 여섯 명령 모두 종료 코드 0, 합쳐 256 s).
+
+| 항목 | SHA-256(앞 12자) | 기준 |
+|---|---|---|
+| 기본 라벨 `our_label.csv` (학습 5,848개) | `e9ede0e21538…` | 5단계(O2) 후 값 = 저장된 `results_2026-12-08_m2_label/our_label.csv` |
+| C10 D팔 라벨 (`V2_WISE_FILL=D`) | `e9ede0e21538…` | 저장된 `c10_arms/arms/arm_D/our_label.sha256` |
+| C10 F1팔 라벨 (`V2_WISE_FILL=F1`) | `6f65747caea7…` | 저장된 `c10_arms/arms/arm_F1/our_label.sha256` |
+| `ready/benchmark_manifest.csv` | `472b2a1e808e…` | O2 후 값 |
+| `eval/rule_baseline_metrics.json` | `b528cb29c867…` | O2 후 값 |
+| `eval/rule_baseline_test_predictions.csv` | `a58cdc8d3894…` | O2 후 값 |
+| `sky_all/` 지표·예측 | `849459c1…` / `4d79d7b8…` | O2 후 값 |
+
+이 결과는 §6.1이 말한 구조(벤치마크 경로는 `Classifier/`를 지나지 않는다)를 실험으로 확인한 것이다. F1 라벨이 이번 수정 전과 바이트까지 같다는 것은 C10 결과(`results_2026-12-11_c10_arms`)가 이번 수정으로 바뀌지 않는다는 뜻이다.
+
+**영역 경로 (깊은 COSMOS 26개 영역, r = 6′, `pipeline.py --raw-dir`를 끝까지).** 영역마다 전·후 트리 × 기본 팔·F1 팔의 네 번, 모두 104번을 돌려 최종 `classified_objects.csv`를 칸 단위(글자 그대로)로 비교했다. 출력은 252,823행, 표지 열이 있는 F1 팔의 열이 기본 팔보다 3개 많다(`wise_photometry_source`, `wise_fill_artifact`, `wise_fill_reason`).
+
+* **기본 팔: 26개 영역 모두 전후 SHA-256이 같다.** 달라진 행 0, 달라진 칸 0.
+* **F1 팔: 채움 단계의 출력은 전후가 같다**(`[wise_fill]` 보고 줄 26개 모두 같음; 채워진 행 31,866 / AllWISE 행이 없는 241,280, 출력의 표지 달린 행 31,866).
+* **F1 팔에서 달라지는 라벨 수 (RS 요청: 세기만)**: 달라진 행 **589개**(출력의 0.23%, 표지 달린 행의 1.85%; 영역마다 12–38개). 달라진 칸은 `subclass`로 시작하는 8개 열뿐이고 `primary_class`·확률·`high_confidence`는 전부 같다. **달라진 행은 전부 표지가 달린 행이다**(표지 없는 행 0).
+
+  | 이전 → 이후 | 규칙 | 1차 분류 | 행 |
+  |---|---|---|---|
+  | (빈 값) → `Obscured (red) quasar candidate` | `HICKOX07` | QSO | 527 |
+  | `subclass` 그대로, 태그 `obscured (red) quasar candidate` 추가 | `PHOT_Z_KNN` 37, `XRAY` 9 | QSO | 46 |
+  | 은하 하위 분류 → `Agn host …`(원래 값 13, 빈 값 3) | `WISE_STERN12` | GALAXY | 16 |
+
+  `subclass` 값이 바뀌는 행은 543개다(527 + 16). 표지 달린 행의 1차 분류별로 보면 QSO 736개 중 573개, GALAXY 27,201개 중 16개, STAR 3,479개와 UNKNOWN 450개는 0개가 달라졌다. 달라진 589행의 채운 W2(Vega) 등급은 14.0–17.9(중앙값 16.8), W2 S/N은 2.8–85.6(중앙값 7.5; 5 미만 30행, 10 미만 420행), 채움의 maskbits 표지가 선 행은 10개다.
+* **채움 자체의 효과는 이번 수정과 따로다**: F1 팔과 기본 팔의 `primary_class`가 다른 행은 1,200개이고 전 트리에서도 같다. `subclass*` 열을 뺀 모든 열의 차이 수가 전·후 트리에서 같으므로 이번 수정이 더한 것은 `subclass*` 8개 열의 차이뿐이다.
+* **시간**: 영역당 `pipeline.py` 실행 시간 중앙값(3 작업 동시): 기본 팔 101.4 s → 98.8 s, F1 팔 99.8 s → 97.5 s. 잡음 안이다. 기본 경로에서 새로 도는 코드는 `_wise_vega`·`_vega`가 조화 열 값이 비었을 때 `filled_wise_vega`를 한 번 부르는 것뿐이고(표지 열이 없으면 `None`을 즉시 돌려준다), 값이 있는 행은 전과 같은 줄을 지난다.
+
+### 6.7 잠금과 다른 도구에 미치는 영향 (사실)
+
+* **일곱 잠긴 파일을 하나도 고치지 않았다**(`05_likelihood_vectors.py`, `evaluate_rule_baseline.py`, `make_our_label.py`, `class_prior.py`, `faint_class_prior.py`, `lowlat_qso.py`, `qso_options.py`). `git diff --stat be05161 9d6729e`는 네 파일뿐이다(`Classifier/_rowutil.py`, `Classifier/subclass.py`, `Classifier/axes/phenomenon.py`, 새 시험 파일). 그래서 `CHANGED_AFTER_ANALYSIS`(`test_posthoc_gates.py`)에 등록할 것이 없고, 05의 blob을 문서의 값과 비교하는 시험과 `posthoc_decompose`가 읽는 것도 그대로다.
+* **C10 잠금 파일 둘(`Preprocess/wise_fill.py`, `Preprocess/03_extract_features.py`)을 건드리지 않았다.** `git rev-parse HEAD:<경로>`의 blob 앞 8자가 `d9c6191e`, `d589b5f5`로 잠금(`c10_run_arms.PINNED_BLOBS`)과 같다. 그러므로 C10 값 실행은 멈추지 않는다(`check_pinned_blobs`). 시험 `test_c10_run_arms.py::test_the_two_pinned_files_of_the_lock_are_the_ones_in_this_checkout`도 전과 같다.
+* **C13 잠금 §1의 blob 표(17개 파일)**: 이번 단계가 고친 파일은 그 안에 없다. 어긋나는 파일은 §5.7에 적은 둘(`evaluate_rule_baseline.py`, `score_m2.py`) 그대로이고, 그래서 C13 값 실행이 `check_pinned_blobs`에서 멈추는 상태도 전과 같다. 다시 잠그는 일은 사용자의 결정이라 하지 않았다.
+* **C10 잠금 문서 §3.4(86–88행)와 C10 작업 보고서 101행 5번**은 "영역 경로의 단계 2가 만드는 `std_mag__wise_*`와 그것을 읽는 `subclass.py:159`, `phenomenon.py:246`, `sparse_priors.py:95–96`의 대체 읽기는 채움을 보지 못한다"고 적었다. 앞의 둘은 이번 수정이 해소했다. 셋째(`sparse_priors.wise_only_galaxy`)는 `allwise__W2mag`를 **먼저** 읽고 조화 열은 대체로만 쓰므로 그 문장은 사실이 아니었다(§6.2 표). 잠금 문서와 이전 보고서는 고치지 않았다.
+* **C10·C13 코드는 이 가지에만 있고 리뷰 가지·main에는 병합하지 않았다**(병합은 사용자의 결정). 이번 수정은 기본 동작과 무관하므로(§6.3) 병합 순서에 영향이 없다. 병합할 때 CHANGELOG에 "F1을 켠 영역 경로의 `subclass*` 열이 채운 W1·W2를 읽는다(기본 꺼짐)"를 적는다(지금 CHANGELOG는 고치지 않는다).
+* **앱(`app/`)**은 WISE 열을 읽지 않으므로 영향이 없다.
+* **새 천문 서비스 요청 0건**(장부 295/1,400 그대로).
+
+### 6.8 한계
+
+* **정답과 맞춰 본 정확도는 재지 않았다.** 이 단계는 "달라지는 라벨의 수"(RS 요청)만 센다. 새로 붙는 `Obscured (red) quasar candidate`(527개)와 `Agn host …`(16개)가 맞는지는 이 측정이 말하지 않는다.
+* **표본은 깊은 COSMOS 26개 영역(r = 6′)뿐이다.** 다른 하늘·은위도·채움 깊이에서의 개수는 재지 않았다.
+* **`HICKOX07`에는 S/N 문턱이 없다.** 규칙 `R − W2 > 6.1`(Hickox+2007)은 원래 IRAC [4.5] 등급으로 보정된 것이고 기존 규칙이 W2로 대신한다. 채움의 W2는 밴드마다 S/N ≥ 2인 값이라(목록의 S/N은 W1 또는 W2가 5 이상) 같은 규칙이 AllWISE 값보다 1–2등급 어두운 값에도 걸린다. 달라진 `HICKOX07` 527행의 W2 S/N은 2.8–45.6(중앙값 7.2)이고 그 가운데 30행이 5 미만이다. 이 규칙의 문턱을 바꾸지는 않았다(바꾸려면 근거 조사가 먼저다).
+* **채움의 maskbits 표지(`wise_fill_artifact`)를 읽는 쪽은 아무도 쓰지 않는다**(AllWISE의 `cc_flags`를 쓰지 않는 것과 같다; C10 잠금 §3.3이 색 경로는 관문이 없다고 적었다). 달라진 589행 가운데 10행이 표지 1.0이다.
+* **`WISE_STERN12`**는 채움의 S/N ≥ 10 관문(`allwise__snr1/2`)을 읽는다. S/N이 낮은 채움 행은 걸리지 않는다. 다른 밴드의 색 규칙(W2−W3 등)은 채움 행에 W3·W4가 없어 걸리지 않는다.
+* **내 비교 코드의 버그**: `field_ab.py.txt`의 `compare()`가 maskbits 표지 열(1.0/0.0 실수)을 글자 `"true"`/`"1"`과 비교해 표지 수를 모두 0으로 센 값이 처음 요약에 들어갔고, 달라진 행의 표지 수가 "0"으로 잘못 나왔다. 요약에서 그 두 열을 빼고 키 행 파일에서 다시 센 값(10)을 썼다(결과 폴더 README 한계에 같은 설명).
+* **전·후 비교는 영역마다 한 번씩 돌린 것이다.** 같은 트리를 두 번 돌려 흔들림이 없음을 보이지는 않았다. 기본 팔 26개 영역이 바이트까지 같다는 것이 결정적 출력의 증거다.
+* **시험은 합성 표와 5행 합성 표에 돌린 실제 `wise_fill.apply`다.** 실제 영역 표에서의 효과는 §6.6의 실행이 확인하며 시험으로 못 박지는 못한다(입력이 커서 시험 집합에 넣지 않았다).
