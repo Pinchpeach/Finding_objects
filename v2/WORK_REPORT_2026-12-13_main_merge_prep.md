@@ -81,8 +81,8 @@
 * **이 보고서의 동일성 증거는 기본 팔에 대한 것이다.** 스위치를 켠 팔(`V2_WISE_FILL=F1`, `V2_C1B` 끔, `V2_HTTP_CAP`)은 병합과 무관하게 해당 단계 보고서가 다룬다.
 * **수집 경로의 새 동작(O1·O4의 서버 오류 처리)은 영역 경로 측정에서 돌지 않았다**(요청 0건 원칙). `test_vizier_status.py` 등 시험으로만 확인했다. 앱에서 O4의 오류는 "Gaia 실패" 경고로 보인다(CHANGELOG 한계 (4)).
 * **캐시 폴더 이름이 한 번 바뀐다**(`archive_cache._code_hash`가 `Get_data/*.py`로 만들어짐): 병합 뒤 첫 수집이 느리다(CHANGELOG 한계 (1)). 결과는 같다.
-* **새 워크플로 둘(`v2_e7b_stage4.yml`, `v2_e7b_vizier_diag.yml`)이 main에 들어온다.** 둘 다 `workflow_dispatch`이고 main에서 실행하면 첫 단계에서 거절한다(코드가 검토된 가지에서만 돌도록). `v2_e7b_vizier_diag.yml`의 push 트리거는 가지 `claude/code-review-7ox8zn`의 `v2/benchmark/RUN_E7B_VIZIER_DIAG` 파일에만 반응하며 그 파일은 존재하지 않는다. 병합이 요청을 만들지 않는다.
+* **새 워크플로 둘(`v2_e7b_stage4.yml`, `v2_e7b_vizier_diag.yml`)이 main에 들어온다.** 둘 다 `workflow_dispatch`이고 main에서 실행하면 첫 단계에서 거절한다(코드가 검토된 가지에서만 돌도록). `v2_e7b_vizier_diag.yml`의 push 트리거는 가지 `claude/code-review-7ox8zn`의 `v2/benchmark/RUN_E7B_VIZIER_DIAG` 파일에만 반응하며 그 파일은 존재하지 않는다. 병합이 요청을 만들지 않는다. E7b 수집은 main이 아니라 코드가 검토된 가지에서 `workflow_dispatch`로 돌리고, 산출물은 `validation-data` 가지에만 커밋된다(잠금 코드 C*와의 신원 검사가 통과하는 코드에서만; 이 가지에서는 C*와 달라 통과하지 않는다).
 * **O1은 `Get_data/` 밖의 약 30곳의 직접 `Vizier(` 호출에는 적용되지 않았다.** 같은 서버 오류가 거기서는 여전히 빈 답으로 읽힐 수 있다(CHANGELOG 한계 (6)).
-* **C10 잠금 문서 86–88행**의 `sparse_priors` 문장이 사실이 아니다(O3 6단계 §6.7). 잠금 문서는 고치지 않았다.
+* **C10 잠금 문서 86–88행**의 `sparse_priors` 문장이 사실이 아니다(O3 6단계 §6.7: 그 함수는 `allwise__W2mag`를 먼저 읽는다). 그러나 채움은 `catalogs`를 바꾸지 않으므로(`Preprocess/wise_fill.py` 33–36행) `wise_only_galaxy`는 채움 행에서 어느 경로로도 참이 될 수 없다. 이 문장의 오류가 C10 수치·판정이나 영역 경로 F1 효과에 기여하는 것은 0이다. 잠금 문서는 고치지 않았다.
 * **평가 세션의 기록 권고 중 아직 코드에 반영하지 않은 것**: `%.6g` 반올림, 아주 작은 p의 부동소수 하한, `mcnemar_midp` 독스트링 문구. `score_m2.py`를 다음에 고칠 때 함께 고친다(결과는 바뀌지 않는다).
 * **FITS 2개는 SDSS 공개 자료**이며 이 저장소에 데이터 규모의 원자료를 넣지 않는다는 CLAUDE.md의 취지(233 MB 수집 원자료는 `validation-data`에만)와 충돌하지 않는 크기(435 KB)다. 사용자가 정한 예외로 §3에 적었다.
