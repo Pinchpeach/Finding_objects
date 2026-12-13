@@ -30,6 +30,7 @@
 | `fetch_stdout_request1.txt`, `fetch_stdout_requests2_3.txt` | 조회 두 호출의 표준 출력 |
 | `specobjall_boxes.csv` | 요청 3의 답 원본(`#Table1` 줄 + 열 머리글 + 데이터 2행) |
 | `measurements.json`, `verdicts.csv`, `measure_run_info.json`, `measure_stdout.txt` | 측정 출력 |
-| `fits_files.csv` | 받은 FITS의 크기·SHA-256(**FITS 파일 자체는 저장소에 없다**) |
+| `fits_files.csv` | 받은 FITS의 크기·SHA-256 |
+| `fits/spec-7166-56602-0109.fits`, `fits/spec-9139-58038-0378.fits` | 요청 1·2로 받은 lite FITS 원본(218,880 B + 216,000 B = 약 0.43 MB). 2026-12-13에 사용자 결정("Fits 파일은 저장해둬", 작업 세션에 직접 확인)으로 커밋했다 |
 | `command.sh` | 실행한 명령(경로 두 곳은 자리표시) |
-- FITS 두 개(각 약 0.2 MB)를 저장소에 넣을지는 사용자에게 묻는 중이며(평가 세션), 답이 오기 전에는 커밋하지 않는다. 파일은 컨테이너의 작업 폴더에 있고 위 SHA-256으로 확인할 수 있다.
+- **FITS 커밋 경위(2026-12-13)**: 조회 당시(2026-12-12)에는 FITS를 저장소 밖 폴더에 두고 크기·SHA-256만 커밋했다(위 요청 절). 사용자가 2026-12-13에 저장을 정해, 그 폴더의 파일을 **바이트 그대로 복사**해 `fits/`에 넣었다. **다시 받지 않았다**(새 요청 0건): 복사본의 크기와 SHA-256이 `fits_files.csv`와 같음을 커밋 전에 확인했고, `Preprocess/tests/test_e1_committed_fits.py`가 같은 점검을 매번 한다. `measure_spectra.py`의 측정 출력(`measurements.json` 등)은 이 파일들로 만든 것이며 다시 계산하지 않았다.
