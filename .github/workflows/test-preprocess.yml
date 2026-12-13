@@ -25,7 +25,8 @@ env:
 jobs:
   preprocess:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 2.68.0: 10 -> 20 min (user approved 2026-12-11): runs 48649371319 and 48673533141 (2026-12-10) were cancelled at 10 min; the two runs before took 9 min 9 s (48574475967) and 9 min 25 s (48521721903)
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
