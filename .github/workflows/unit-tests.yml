@@ -41,6 +41,13 @@ jobs:
       QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 2.69.0: the history, without the file contents.  The lock and post-hoc integrity tests read it (test_c13_run_arms: the lock commit is an ancestor of HEAD and its document names the hash of the edition;
+          # test_posthoc_gates: the locked files equal the arm commits).  A depth-1 checkout has none of those commits, so four tests skipped and assert_no_skips.py failed the run.
+          # filter blob:none fetches every commit and tree but no blob (all refs: 4.5 MB, 1 s, measured on a clone; the repository is about 7 GB with its blobs); a blob that `git show` asks for is fetched when it is read.
+          # fetch-depth 1 with only the lock commit fetched is not enough: `git merge-base --is-ancestor` needs the chain between them (a lazily fetched commit alone made that test fail, not skip).
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -52,6 +59,11 @@ jobs:
         # v2/app/requirements.txt = PySide6, pandas, numpy, scipy, requests, astropy, astroquery, pyvo; the rest is what the three test folders import
         # (scikit-learn: Classifier; reportlab / python-pptx / pypdf: the overview and deck tests of Preprocess run instead of skipping)
         run: python -m pip install --upgrade pip && python -m pip install -r v2/app/requirements.txt pytest scikit-learn reportlab python-pptx pypdf
+      - name: Allow the user namespace the C13 read-path test starts (AppArmor)
+        # test_the_real_read_path_sees_only_the_loop_back_inside_unshare_n runs the real network-isolation check in a child process that `unshare` puts in a new network namespace.  The runner user is not root,
+        # so `unshare -n` is refused and the test tries `unshare -rn` (a user namespace first); since Ubuntu 23.10 AppArmor refuses that namespace to an ordinary user while
+        # kernel.apparmor_restrict_unprivileged_userns is 1, and the test skipped (assert_no_skips.py failed the run).  A runner image without the key is no error here: the test then runs without it or skips loudly.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "kernel.apparmor_restrict_unprivileged_userns is not available on this runner"
       - name: Qt starts (fail here, not as 17 skipped tests)
         run: python -c "from PySide6.QtWidgets import QApplication; QApplication([]); print('Qt offscreen ok')"
       - name: Tests (the command of CLAUDE.md)

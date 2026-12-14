@@ -490,29 +490,115 @@ def test_the_default_reader_opens_the_file_of_this_process_and_follows_it(tmp_pa
         R.require_isolated_network()
 
 
+# 2.69.0: `unshare -n` needs CAP_SYS_ADMIN, which a CI runner user does not have (the GitHub runner is not root).  `unshare -rn` first creates a user namespace (the user is root inside it) and then the
+# network namespace, which an ordinary user may do where the kernel allows unprivileged user namespaces.  Both give the child the same thing, a network namespace that has only the loop-back
+# interface, so the test below asserts the same answer with either.  The order is the strict one first: as root `-n` works and `-rn` is never tried.
+UNSHARE_NET_PREFIXES = (["unshare", "-n"], ["unshare", "-rn"])
+
+
+def unshare_net_prefix() -> tuple[list[str] | None, str]:
+    """(the first of ``unshare -n`` and ``unshare -rn`` that can start a child here, "") or (None, why neither can)."""
+    reasons = []
+    for prefix in UNSHARE_NET_PREFIXES:
+        name = " ".join(prefix)
+        try:
+            r = subprocess.run([*prefix, "true"], capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            reasons.append(f"`{name} true` could not be started: {exc}")
+            continue
+        if r.returncode == 0:
+            return list(prefix), ""
+        reasons.append(f"`{name} true` exited {r.returncode}: {r.stderr.strip()[:100]}")
+    return None, "; ".join(reasons)
+
+
 def unshare_unavailable() -> str | None:
-    """None when ``unshare -n`` can be started here, else the reason (the tests that need it skip and say why)."""
-    try:
-        r = subprocess.run(["unshare", "-n", "true"], capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return f"`unshare -n true` could not be started: {exc}"
-    return None if r.returncode == 0 else f"`unshare -n true` exited {r.returncode}: {r.stderr.strip()[:100]}"
+    """None when a child can be started in a new network namespace here (``unshare -n``, else ``unshare -rn``), else the reason (the tests that need it skip and say why)."""
+    prefix, why = unshare_net_prefix()
+    return None if prefix else why
 
 
 def test_the_real_read_path_sees_only_the_loop_back_inside_unshare_n():
     """The path the run takes, not a fake: a child process in a fresh network namespace calls the real ``require_isolated_network``.  (A first version read ``/sys/class/net`` and refused every real
     run, because sysfs lists the interfaces of the namespace it was mounted in: this test is what that version lacked.)  The kernel's own answer (``socket.if_nameindex``, in the test, not in the tool) is
     recorded next to it, so that "the child was not isolated" and "the tool read the wrong file" fail with different outputs."""
-    why = unshare_unavailable()
-    if why:
+    prefix, why = unshare_net_prefix()
+    if prefix is None:
         pytest.skip(why)
     code = ("import json, socket, sys\n"
             "sys.path[:0] = sys.argv[1:4]\n"
             "import c13_run_arms as R\n"
             "print(json.dumps({'kernel': sorted(n for _, n in socket.if_nameindex()), 'tool': R.require_isolated_network()}))\n")
-    r = subprocess.run(["unshare", "-n", sys.executable, "-B", "-c", code, str(C13), str(V2 / "benchmark" / "lowlat_qso"), str(V2 / "benchmark")], capture_output=True, text=True, timeout=180)
+    r = subprocess.run([*prefix, sys.executable, "-B", "-c", code, str(C13), str(V2 / "benchmark" / "lowlat_qso"), str(V2 / "benchmark")], capture_output=True, text=True, timeout=180)
     assert r.returncode == 0, r.stderr[-600:]
     assert json.loads(r.stdout.strip().splitlines()[-1]) == {"kernel": ["lo"], "tool": ["lo"]}
+
+
+def _fake_unshare_run(monkeypatch, outcomes: dict[str, object]):
+    """Replace ``subprocess.run`` for the ``unshare`` probes only: ``outcomes`` maps "unshare -n" / "unshare -rn" to a return code or an exception to raise; the calls are returned in order."""
+    calls: list[str] = []
+
+    def fake(cmd, *a, **kw):
+        name = " ".join(cmd[:-1])  # the probe is [*prefix, "true"]
+        calls.append(name)
+        out = outcomes[name]
+        if isinstance(out, BaseException):
+            raise out
+        return subprocess.CompletedProcess(cmd, out, "", "Operation not permitted" if out else "")
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    return calls
+
+
+def test_unshare_n_is_used_when_it_works_and_unshare_rn_is_not_tried(monkeypatch):
+    calls = _fake_unshare_run(monkeypatch, {"unshare -n": 0, "unshare -rn": 0})
+    assert unshare_net_prefix() == (["unshare", "-n"], "")
+    assert calls == ["unshare -n"]
+    assert unshare_unavailable() is None
+
+
+def test_unshare_rn_is_tried_when_unshare_n_is_refused_as_on_a_runner_without_root(monkeypatch):
+    calls = _fake_unshare_run(monkeypatch, {"unshare -n": 1, "unshare -rn": 0})
+    assert unshare_net_prefix() == (["unshare", "-rn"], "")
+    assert calls == ["unshare -n", "unshare -rn"]
+    assert unshare_unavailable() is None  # the test is not skipped: that is the point of the fallback
+
+
+def test_unshare_rn_is_tried_when_unshare_n_cannot_be_started_at_all(monkeypatch):
+    _fake_unshare_run(monkeypatch, {"unshare -n": OSError("no such file"), "unshare -rn": 0})
+    assert unshare_net_prefix() == (["unshare", "-rn"], "")
+
+
+def test_the_skip_reason_names_both_attempts_when_neither_unshare_works(monkeypatch):
+    calls = _fake_unshare_run(monkeypatch, {"unshare -n": 1, "unshare -rn": 1})
+    prefix, why = unshare_net_prefix()
+    assert prefix is None and calls == ["unshare -n", "unshare -rn"]
+    assert "`unshare -n true` exited 1" in why and "`unshare -rn true` exited 1" in why
+    assert unshare_unavailable() == why
+
+
+def test_a_timeout_of_the_probe_is_a_reason_not_a_crash(monkeypatch):
+    _fake_unshare_run(monkeypatch, {"unshare -n": subprocess.TimeoutExpired(["unshare"], 30), "unshare -rn": 1})
+    prefix, why = unshare_net_prefix()
+    assert prefix is None and "`unshare -n true` could not be started" in why and "`unshare -rn true` exited 1" in why
+
+
+def test_the_two_prefixes_are_the_strict_one_first_and_both_make_a_new_network_namespace():
+    assert UNSHARE_NET_PREFIXES == (["unshare", "-n"], ["unshare", "-rn"])
+
+
+def test_the_read_path_test_starts_its_child_with_the_prefix_that_worked(monkeypatch):
+    """Without this the fallback is only half there: the probe could pick ``unshare -rn`` and the test still start its child with a hard-coded ``unshare -n``, which a runner user is refused."""
+    issued = []
+
+    def fake(cmd, *a, **kw):
+        issued.append(list(cmd))
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"kernel": ["lo"], "tool": ["lo"]}) + "\n", "")
+
+    monkeypatch.setattr(sys.modules[__name__], "unshare_net_prefix", lambda: (["unshare", "-rn"], ""))
+    monkeypatch.setattr(subprocess, "run", fake)
+    test_the_real_read_path_sees_only_the_loop_back_inside_unshare_n()
+    assert len(issued) == 1 and issued[0][:5] == ["unshare", "-rn", sys.executable, "-B", "-c"], issued
 
 
 def test_the_real_read_path_refuses_where_this_process_has_other_interfaces():

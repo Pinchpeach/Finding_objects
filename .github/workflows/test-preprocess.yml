@@ -31,7 +31,7 @@ jobs:
     # 2.69.0: two jobs at once, `shard` 0 and 1.  After the merge of the M2 / E7b / C10 / C13 work the folder has 3,899 tests in 168 files (26.8 min of test time on the development machine);
     # run 49115064574 (branch ccr-68f28268-l0opfu, 2026-12-13) had passed 3,456 of them after 16.7 min when the 20 min limit cancelled it, so one job cannot finish.  A file belongs to the shard
     # sha256(its name) % 2 (.github/scripts/shard_tests.py: no table of times to keep up to date, a new file is assigned by its name); v2/Preprocess/tests/test_ci_shards.py keeps the split whole
-    # (every file in exactly one shard, no shard empty, matrix and --of agree).  The limit stays 20 min per job; expected 12.8 / 14.0 min of test time on the development machine, about 10 / 11 min on the runner.
+    # (every file in exactly one shard, no shard empty, matrix and --of agree).  The limit stays 20 min per job; 12.8 / 14.0 min of test time on the development machine, measured on the runner (run 49194435588): 10.3 / 12.4 min of tests, 11.2 / 13.2 min per job.
     # The alternative, 20 -> 30 min with one job, was not taken: it ends at about 21 min (estimate) with no room for the next 3,000 tests and gives the slowest feedback.
     strategy:
       fail-fast: false
@@ -40,6 +40,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # 2.69.0: the history, without the file contents.  The lock and post-hoc integrity tests read it (test_c13_run_arms: the lock commit is an ancestor of HEAD and its document names the hash of the edition;
+          # test_posthoc_gates: the locked files equal the arm commits).  A depth-1 checkout has none of those commits, so four tests skipped and assert_no_skips.py failed the run.
+          # filter blob:none fetches every commit and tree but no blob (all refs: 4.5 MB, 1 s, measured on a clone; the repository is about 7 GB with its blobs); a blob that `git show` asks for is fetched when it is read.
+          # fetch-depth 1 with only the lock commit fetched is not enough: `git merge-base --is-ancestor` needs the chain between them (a lazily fetched commit alone made that test fail, not skip).
+          fetch-depth: 0
+          filter: blob:none
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -48,6 +55,11 @@ jobs:
         # reportlab / python-pptx / pypdf: the overview and deck tests run instead of skipping (2.60.4)
         # scikit-learn / joblib: test_frozen_split.py (2.62.15) loads the star / WD training scripts, which import them at the top (failed with ModuleNotFoundError on 2.62.15)
         run: python -m pip install --upgrade pip pandas numpy scipy pytest requests astropy astroquery reportlab python-pptx pypdf scikit-learn joblib
+      - name: Allow the user namespace the C13 read-path test starts (AppArmor)
+        # test_the_real_read_path_sees_only_the_loop_back_inside_unshare_n runs the real network-isolation check in a child process that `unshare` puts in a new network namespace.  The runner user is not root,
+        # so `unshare -n` is refused and the test tries `unshare -rn` (a user namespace first); since Ubuntu 23.10 AppArmor refuses that namespace to an ordinary user while
+        # kernel.apparmor_restrict_unprivileged_userns is 1, and the test skipped (assert_no_skips.py failed the run).  A runner image without the key is no error here: the test then runs without it or skips loudly.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "kernel.apparmor_restrict_unprivileged_userns is not available on this runner"
       - name: Unit and smoke tests (shard ${{ matrix.shard }} of 2)
         # the selection goes into a variable first: a failing `$(...)` inside the pytest command line is ignored, pytest would get no file and collect everything under the working directory;
         # an assignment whose `$(...)` fails stops this step (bash -e), and the script exits non-zero for an empty shard
