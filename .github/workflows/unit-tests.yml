@@ -6,7 +6,9 @@ name: Unit tests
 # tests folders the same set; assert_no_skips.py turns a skipped test (no Qt on the runner) and a folder that collected nothing into a failure.
 
 # 2.62.5: no path filter on pull_request, so every PR gets this check.  A required check that a path filter skips never reports, and GitHub then
-# blocks the PR ("Expected -- Waiting for status to be reported").  Cost: one 2-3 minute run per PR push.  The main push keeps its filter
+# blocks the PR ("Expected -- Waiting for status to be reported").  Cost: one run per PR push -- 7 min 26 s on main at 2.68.0 (run 48901171075, measured), and about 23 min after the 2.69.0 merge
+# (estimate, not measured: 27.2 min of test time of the three folders on the development machine x 0.78, the ratio of the Preprocess run 49115064574 (16.7 min on the runner for its first 3,456 tests, 21.3 min of local time for them), plus the Qt install; the limit below is 30 min).
+# Branch pushes do not start this workflow (pull_request and main only), so the first real number comes with the pull request.  The main push keeps its filter
 # (a required check is not read there, and the data commits of the collection workflows need no test run).
 on:
   workflow_dispatch:

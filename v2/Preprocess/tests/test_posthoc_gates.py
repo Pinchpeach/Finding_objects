@@ -14,6 +14,7 @@ import dataclasses
 import errno
 import gzip
 import hashlib
+import io
 import json
 import re
 import socket
@@ -1037,12 +1038,30 @@ def test_the_replay_equals_stage5_on_every_row_of_the_slice(real_slice):
     assert a["qveto_max_abs_diff__f4_times_f6"] < 1e-15  # the column is qf / qmag; the product of the two vetoes differs by float noise only
 
 
+def _default_csv_parser_is_exact() -> bool:
+    """Measured, not assumed (the same probe as ``recon_lib.exact_float_kwargs``): does this pandas return, for every decimal text, the double it was written from
+    without ``float_precision``?  pandas 3.0.x does not (one ulp off for about a third of random doubles); pandas 3.1 does and deprecates the argument."""
+    rng = np.random.default_rng(20261211)
+    x = np.concatenate([rng.random(20000) * 10.0 ** rng.integers(-30, 30, 20000), rng.random(20000)])
+    got = pd.read_csv(io.StringIO("x\n" + "\n".join(repr(float(v)) for v in x) + "\n"))["x"].to_numpy()
+    return bool((got.view(np.int64) == x.view(np.int64)).all())
+
+
 def test_the_default_pandas_reader_is_not_exact_and_the_round_trip_reader_is(real_slice):
-    """Why the captured table is read with ``float_precision="round_trip"``: with the default parser P / Q / confidence differ from the replay in the last digit."""
+    """Why the captured table is read with ``float_precision="round_trip"``: with the default parser of pandas 3.0.x, P / Q / confidence differ from the replay in the last digit.
+
+    pandas 3.1 parses exactly by default (CI installs the newest pandas below the ``constraints.txt`` bound), so the premise is measured first.  Where the default parser is
+    not exact the slice must show the difference (the argument is justified); where it is exact the two readers must agree bit for bit (nothing to justify, nothing lost).
+    """
     default = pd.read_csv(real_slice.path, low_memory=False, dtype={c: str for c in ("benchmark_id",) if c in real_slice.df})
     exact = real_slice.df
     cols = [c for c in ("p_star_training_prior", "likelihood_qso", "primary_confidence") if c in exact]
-    assert any((default[c].to_numpy(float) != exact[c].to_numpy(float)).any() for c in cols)  # not guaranteed for every slice, but it is for this one; see the report
+    assert cols
+    differ = [bool((default[c].to_numpy(float).view(np.int64) != exact[c].to_numpy(float).view(np.int64)).any()) for c in cols]
+    if _default_csv_parser_is_exact():
+        assert not any(differ), dict(zip(cols, differ))  # pandas >= 3.1: the default reader is the exact one
+    else:
+        assert any(differ)  # not guaranteed for every slice, but it is for this one; see the report
     prep = RP.prepare(exact, real_slice.P5)
     assert (prep.P == exact[["p_star_training_prior", "p_galaxy_training_prior", "p_qso_training_prior"]].to_numpy(float)).all()
 
