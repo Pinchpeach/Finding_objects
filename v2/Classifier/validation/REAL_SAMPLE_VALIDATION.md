@@ -4,8 +4,8 @@ SIMBAD supplies only validation coordinates/reference type; no SIMBAD row enters
 Transient event rows are associated in a separate entity layer from persistent hosts.
 
 - requested samples: **9**
-- successfully executed: **9/9**
-- blind exact-axis matches: **9/9 (100.0%)**
+- successfully executed: **7/9**
+- blind exact-axis matches: **7/7 (100.0%)**
 
 | sample | axis | expected | blind | status | sep_arcsec |
 |---|---|---|---|---|---:|
@@ -14,9 +14,9 @@ Transient event rows are associated in a separate entity layer from persistent h
 | delta Cep | variability | CEPHEID | CEPHEID | GAIA_DR3_VARIABLE_CANDIDATE | 0.239 |
 | Mira | physical | AGB | AGB | SUH2021_AGB_CATALOG_MATCH | 1.885 |
 | PSR B0531+21 | compact | PULSAR | PULSAR | ATNF_CATALOG_MATCH | 0.197 |
-| M 57 | phenomenon | PN | PN | HASH_PN_CATALOG_MATCH | 0.291 |
+| M 57 | phenomenon | PN | ERROR | NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds') |  |
 | SN 2018fhw | phenomenon | SN | SN | ASASSN_SUPERNOVA_EVENT_MATCH | 2.531 |
-| SN 2011fe | phenomenon | SN | SN | ASIAGO_SUPERNOVA_EVENT_MATCH | 0.886 |
+| SN 2011fe | phenomenon | SN | ERROR | NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds') |  |
 | 3C 273 | extragalactic | AGN | AGN | GAIA_DR3_AGN_CANDIDATE | 0.002 |
 
 ## Scientific measurements and association diagnostics
@@ -53,9 +53,9 @@ Transient event rows are associated in a separate entity layer from persistent h
 
 ### M 57
 
-- measured fields: {"ra": 283.39615, "dec": 33.02917, "ref_epoch": 2000.0, "anchor_catalog": "HASH PN Catalog", "entity_kind": "persistent_source"}
-- collectors: [{"collector": "hash_pn", "status": "ok", "rows": 1, "error": ""}, {"collector": "pn_spectroscopy", "status": "ok", "rows": 1, "error": ""}]
-- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.2911284177445165, "catalogs": "HASH PN Catalog", "entity_kind": "persistent_source", "anchor_catalog": "HASH PN Catalog", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "PN"}, {"object_id": "OBJ000002", "sep_arcsec": 9.297463093749375, "catalogs": "Acker PN Spectroscopy", "entity_kind": "persistent_source", "anchor_catalog": "Acker PN Spectroscopy", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "PN"}]
+- measured fields: {}
+- collectors: []
+- candidates: []
 
 ### SN 2018fhw
 
@@ -65,9 +65,9 @@ Transient event rows are associated in a separate entity layer from persistent h
 
 ### SN 2011fe
 
-- measured fields: {"ra": 210.77420833333332, "dec": 54.27372222222222, "ref_epoch": 2000.0, "anchor_catalog": "Asiago Supernova Catalog", "entity_kind": "transient_event", "sn_subtype": "Ia"}
-- collectors: [{"collector": "asiago_supernova", "status": "ok", "rows": 1, "error": ""}]
-- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.885606880440357, "catalogs": "Asiago Supernova Catalog", "entity_kind": "transient_event", "anchor_catalog": "Asiago Supernova Catalog", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "SN"}]
+- measured fields: {}
+- collectors: []
+- candidates: []
 
 ### 3C 273
 
