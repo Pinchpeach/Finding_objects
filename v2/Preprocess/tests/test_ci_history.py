@@ -28,6 +28,10 @@ def _steps(workflow: str) -> list[dict]:
     return doc["jobs"][WORKFLOWS[workflow]]["steps"]
 
 
+def _job(workflow: str) -> dict:
+    return yaml.safe_load((REPO / ".github" / "workflows" / workflow).read_text(encoding="utf-8"))["jobs"][WORKFLOWS[workflow]]
+
+
 def _index(steps: list[dict], pred) -> int:
     hits = [i for i, s in enumerate(steps) if pred(s)]
     assert len(hits) == 1, f"expected exactly one such step, found {len(hits)}"
@@ -75,7 +79,10 @@ def test_assert_no_skips_is_not_loosened_in_the_unit_tests_workflow():
     steps = _steps("unit-tests.yml")
     step = steps[_index(steps, lambda s: "assert_no_skips.py" in str(s.get("run", "")))]
     run = step["run"]
-    assert "--require Preprocess.tests Classifier.tests app.tests" in run
+    # 2.69.0: two shards; the folders each one must have run come from its matrix entry (test_ci_test_set.py checks them against what the shard runs and against CLAUDE.md)
+    assert "--require ${{ matrix.require }}" in run
+    include = {e["shard"]: set(e["require"].split()) for e in _job("unit-tests.yml")["strategy"]["matrix"]["include"]}
+    assert include[0] == {"Preprocess.tests", "Classifier.tests", "app.tests"} and include[1] == {"Preprocess.tests"}
     # no allow-list, no ignore, no "|| true": a skipped test fails the run
     for forbidden in ("--allow", "--ignore", "--skip", "|| true", "|| echo"):
         assert forbidden not in run, f"{forbidden!r} in the assert_no_skips step"
@@ -86,7 +93,15 @@ def test_assert_no_skips_is_not_loosened_in_the_unit_tests_workflow():
 def test_the_tests_step_of_unit_tests_writes_the_report_that_assert_no_skips_reads():
     steps = _steps("unit-tests.yml")
     run = steps[_index(steps, _runs_pytest)]["run"]
-    assert "-rs" in run and "--junitxml=../unit-tests.xml" in run  # the reasons of a skip are in the log, the report is the file the next step reads
+    assert "-rs" in run  # the reasons of a skip are in the log
+    # the report is the file the next step reads and the step after it uploads; one file per shard (the shards run on two machines, but the artifact of v4 is named per job)
+    assert "--junitxml=../unit-tests-${{ matrix.shard }}.xml" in run
+    check = steps[_index(steps, lambda s: "assert_no_skips.py" in str(s.get("run", "")))]["run"]
+    assert "assert_no_skips.py unit-tests-${{ matrix.shard }}.xml " in check
+    upload = steps[_index(steps, lambda s: str(s.get("uses", "")).startswith("actions/upload-artifact@"))]
+    assert upload["with"]["path"] == "unit-tests-${{ matrix.shard }}.xml"
+    assert "${{ matrix.shard }}" in upload["with"]["name"], "two jobs uploading one artifact name: upload-artifact v4 refuses the second"
+    assert upload.get("if") == "always()"  # a failed shard keeps its report for the person who reads the run
 
 
 def test_the_skip_reasons_this_fixes_are_still_the_ones_the_tests_give():

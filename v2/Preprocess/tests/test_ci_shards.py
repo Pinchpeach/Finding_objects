@@ -5,6 +5,9 @@
 (it runs twice), an empty shard (``pytest`` with no file collects everything under the working directory), a matrix and an ``--of`` that disagree (``--of 3`` with two jobs drops a
 third of the files), and the pipeline or the upload running in both jobs (``upload-artifact`` v4 refuses the second upload of one name).  Each of these is one test here, on a made-up
 list of names and on the real folder; the balance of the two shards is not tested (it is a speed matter, measured in CHANGELOG 2.69.0, and a test would fail for a slow file).
+
+``unit-tests.yml`` splits the same folder the same way (the last section: job key ``tests``, ``working-directory: v2``, so the script and the folder are given relative to v2) because one job
+there was cancelled by its 30 min limit on the pull request (run 49765591954).  Which folders each of its shards runs and requires is ``test_ci_test_set.py``'s business.
 """
 
 import importlib.util
@@ -20,6 +23,8 @@ import yaml
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / ".github" / "scripts" / "shard_tests.py"
 WORKFLOW = REPO / ".github" / "workflows" / "test-preprocess.yml"
+UNIT = REPO / ".github" / "workflows" / "unit-tests.yml"
+V2 = REPO / "v2"
 FOLDER = REPO / "v2" / "Preprocess" / "tests"
 
 # loaded as a module object and used through attributes: ``from ... import list_test_files``-style names that start with ``test_`` would be collected as tests
@@ -151,3 +156,68 @@ def test_the_script_is_in_the_push_paths_of_the_workflow():
     on = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     on = on.get("on", on.get(True))
     assert ".github/scripts/shard_tests.py" in on["push"]["paths"]
+
+
+# ------------------------------------------------------------------------------------------------------------ unit-tests.yml: the same split, from v2
+def _unit_job() -> dict:
+    return yaml.safe_load(UNIT.read_text(encoding="utf-8"))["jobs"]["tests"]
+
+
+def _unit_tests_step() -> dict:
+    hits = [s for s in _unit_job()["steps"] if str(s.get("name", "")).startswith("Tests (the command of CLAUDE.md)")]
+    assert len(hits) == 1
+    return hits[0]
+
+
+def test_unit_tests_matrix_lists_every_shard_and_the_command_asks_for_that_many():
+    job = _unit_job()
+    shards = job["strategy"]["matrix"]["shard"]
+    assert shards == list(range(len(shards))) and len(shards) >= 2
+    assert job["strategy"]["fail-fast"] is False  # one failing shard must not hide the result of the other
+    step = _unit_tests_step()
+    run = step["run"]
+    assert re.findall(r"--of (\d+)", run) == [str(len(shards))]
+    assert re.findall(r"--shard (\$\{\{ matrix\.shard \}\})", run) == ["${{ matrix.shard }}"]
+    # the assignment form (a failing `$(...)` inside the pytest line is ignored under bash -e, and pytest would then run only the other folders as if all were well)
+    assert re.search(r"^\s*files=\$\(python \.\./\.github/scripts/shard_tests\.py ", run, re.M)
+    pytest_line = re.search(r"^\s*python -m pytest[^\n]*", run, re.M).group(0)
+    assert "$(" not in pytest_line and "$files" in pytest_line
+    assert run.index("files=$(") < run.index("python -m pytest")
+    assert step["working-directory"] == "v2"
+    assert job["timeout-minutes"] <= 30  # the limit that cancelled the single job; the answer to it is the split, not a higher limit
+
+
+def test_the_unit_tests_command_runs_from_v2_and_prints_every_file_once():
+    """The command of the workflow as it is written (script and folder relative to v2), run the way the runner runs it: every file of the folder in exactly one shard, each path real from v2."""
+    run = _unit_tests_step()["run"]
+    m = re.search(r"files=\$\(python (\S+shard_tests\.py) --shard \$\{\{ matrix\.shard \}\} --of (\d+) (\S+?)\)", run)
+    assert m, run
+    script, of, folder = m.group(1), int(m.group(2)), m.group(3)
+    printed = []
+    for k in range(of):
+        r = subprocess.run([sys.executable, script, "--shard", str(k), "--of", str(of), folder], cwd=V2, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        files = r.stdout.split()
+        assert files and all((V2 / f).is_file() and f.startswith(folder + "/") for f in files)
+        printed.append(files)
+    flat = [f for files in printed for f in files]
+    assert sorted(flat) == sorted(f"{folder}/{n}" for n in SHARD.list_test_files(FOLDER)) and len(flat) == len(set(flat))
+
+
+def test_the_unit_tests_split_is_the_one_of_the_preprocess_workflow():
+    """Both workflows hand the same files to the same shard number (the sha256 rule of the one script); a different ``--of`` in one of them would be a second, unrelated split."""
+    a = re.search(r"--of (\d+)", _unit_tests_step()["run"]).group(1)
+    b = re.search(r"--of (\d+)", _step("Unit and smoke tests")["run"]).group(1)
+    assert a == b
+
+
+def test_the_script_is_in_the_push_paths_of_the_unit_tests_workflow():
+    on = yaml.safe_load(UNIT.read_text(encoding="utf-8"))
+    on = on.get("on", on.get(True))
+    assert ".github/scripts/shard_tests.py" in on["push"]["paths"]
+    assert "pull_request" in on  # no path filter there (test_ci_test_set.py): every pull request runs both shards
+
+
+def test_the_unit_tests_workflow_has_the_one_matrix_job():
+    """The job key stays ``tests`` (GitHub names the matrix jobs 'tests (0)' and 'tests (1)'); a second job beside it would run the tests twice."""
+    assert list(yaml.safe_load(UNIT.read_text(encoding="utf-8"))["jobs"]) == ["tests"]
