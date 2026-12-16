@@ -1,0 +1,34 @@
+[
+ {
+  "arm": "C10_D",
+  "expected": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "got": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "equal": true,
+  "regen_status": "complete",
+  "commit": "efc3bd47044b9613035eae0ac4457e784fb376f7"
+ },
+ {
+  "arm": "C10_F1",
+  "expected": "6f65747caea72cd51c1d27aef448caeb8612b91b147270d2b34797e2a8f50934",
+  "got": "6f65747caea72cd51c1d27aef448caeb8612b91b147270d2b34797e2a8f50934",
+  "equal": true,
+  "regen_status": "complete",
+  "commit": "efc3bd47044b9613035eae0ac4457e784fb376f7"
+ },
+ {
+  "arm": "C13_D",
+  "expected": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "got": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+  "equal": true,
+  "regen_status": "complete",
+  "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f"
+ },
+ {
+  "arm": "C13_U",
+  "expected": "4f5fb4477bf1dc24bb6620666a51629478f4e0ec4379728b8544ecda8cb18e7a",
+  "got": "4f5fb4477bf1dc24bb6620666a51629478f4e0ec4379728b8544ecda8cb18e7a",
+  "equal": true,
+  "regen_status": "complete",
+  "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f"
+ }
+]

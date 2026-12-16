@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T05:38:11Z",
+  "finished_utc": "2026-12-11T05:38:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out",
+      "kind": "directory",
+      "sha256": "01f0e3b9afb6f97bf725429afeeea6137b840085a409052c8eda83d9977caca2",
+      "n_files": 26,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/counts_before_values",
+      "kind": "directory",
+      "sha256": "70180043a5379de5533b5fbb4ada47c5569bf42734b7cdac28f1eeee33052fad",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/c13_score_arms.py",
+    "--truth",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/truth.csv",
+    "--manifest",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/manifest.csv",
+    "--catalog-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+    "--arms-dir",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/results_2026-12-11"
+  ],
+  "python": "3.13.18",
+  "note": "C13 scoring of the arms D and U (PREREG_C13_LOCK_2026-12-11.md section 4.3 / 4.4): counts and tables only, no judgement; no request, no refit",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out/run_info.json",
+      "via": "directory",
+      "sha256": "753b8f05d137fb490be1957ab93c48d5de7d894b785126c8d8f045d69ae2423f",
+      "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/counts_before_values",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/counts_before_values/run_info.json",
+      "via": "directory",
+      "sha256": "62a6024f65339a1b2769d2cd0f82f8141ad161556cfddd858cb44fa6f4f3dc1d",
+      "commit": "386ba23b07eb52ab935ae26532d879f9ce58c6d5",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "prereg_commit": "047ab7519bcbd863135b0d055198d4700b0562d2",
+    "label_sha256": {
+      "D": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "U": "4f5fb4477bf1dc24bb6620666a51629478f4e0ec4379728b8544ecda8cb18e7a"
+    },
+    "firing_counts": {
+      "cells_changed": 293,
+      "cells_by_column": {
+        "W1mag": 1,
+        "e_W1mag": 0,
+        "W2mag": 292,
+        "e_W2mag": 0
+      },
+      "input_changed_train": 167
+    }
+  }
+}

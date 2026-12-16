@@ -1,0 +1,10 @@
+status,subset,x,n_fields,rho,boot_lo95,boot_hi95,boot_median,n_boot,n_undefined,frac_below_minus_0.6,seed
+pre-registered,all fields,D_qso,19,-0.729711,-0.870612,-0.401323,-0.732204,10000,0,0.8373,20261208
+pre-registered,ls_frac >= 0.6,D_qso,16,-0.765491,-0.886708,-0.437444,-0.762257,10000,6,0.889234,20261208
+pre-registered,|b| >= 20 deg,D_qso,11,-0.827788,-0.931883,-0.512989,-0.805629,10000,14,0.939415,20261208
+pre-registered,|b| < 20 deg,D_qso,8,-0.342914,-0.813125,0.270295,-0.34744,10000,1060,0.15302,20261208
+post hoc,z_AB defined (n_rless_deep > 0): D_qso,D_qso,8,-0.714286,-1,0.111111,-0.707317,10000,0,0.6691,20261208
+post hoc,all fields: D_qso_all (no depth limit),D_qso_all,19,-0.95255,-0.990687,-0.819844,-0.946313,10000,0,1,20261208
+post hoc,all fields: D_qso_rless_all (no depth limit),D_qso_rless_all,19,-0.92039,-0.982661,-0.75082,-0.912213,10000,0,0.9988,20261208
+post hoc,|b| >= 20 deg: D_qso_all,D_qso_all,11,-0.909091,-1,-0.539171,-0.916667,10000,0,0.9509,20261208
+post hoc,|b| < 20 deg: D_qso_all,D_qso_all,8,-0.850315,-1,-0.316406,-0.90007,10000,0,0.9108,20261208

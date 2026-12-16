@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "commit": "2edf311926a1f900ab4d0b1e1f4ab844a40edb0c",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T14:06:10Z",
+  "finished_utc": "2026-12-08T14:06:14Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_ls_bands.csv",
+      "kind": "file",
+      "sha256": "871fabd7eb0e15a33b9bf7d1b922aafc4e7ef20614fb0e351d61bca4868f12ae",
+      "size": 10958
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_263p09/field.json",
+      "kind": "file",
+      "sha256": "8e34e063d470e2c3847c21c58767f3a8ab75e7d90e1c384e6be5df01020a8b65",
+      "size": 765
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_263p09/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b9981fa3690f3b301376d7fa6a5fcc6580902261eae579f5b7fe5b32aa786546",
+      "size": 4119893
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_326p28/field.json",
+      "kind": "file",
+      "sha256": "cd33b1086f1feeffa5804520ec9c18b99a994a8ff2ee7a1bd70c903cb7e1a2ad",
+      "size": 777
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_326p28/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "3ec63223e1abae6fca4d931ac5c5dc818ecf26879ee2cec95544867f30c89817",
+      "size": 3945983
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_329p31/field.json",
+      "kind": "file",
+      "sha256": "8c4219b95ab8ad6aaf53138f9f29e73d59cad25df8f59478dc1cfd3791481e66",
+      "size": 738
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_329p31/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7da75e8fb5ff6cea98ca313622fe50f975231ab961ee8e5f54de2be1a267d9ef",
+      "size": 1279645
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bs82_300p01/field.json",
+      "kind": "file",
+      "sha256": "f0fa3851bacb697af9ec7d76aab2a656b09e3846e157b233db1bc84b14bf3f55",
+      "size": 631
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bs82_300p01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "f7222d67c46a44b894c36cb013c1b281e431ef05d9e057ca734875387d2d6c77",
+      "size": 3125205
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bs82_304m01/field.json",
+      "kind": "file",
+      "sha256": "ba9d6b92baea887b92dc5920516ce5c93ab30fe486cc8950783e6b4da6103724",
+      "size": 655
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bs82_304m01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "af4a0aee622203695f3f7bf7544d3ff38b5f06c139a8c9d1f4a095d1d8dbaf02",
+      "size": 3813114
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_332m28/field.json",
+      "kind": "file",
+      "sha256": "d859feca11d0523c9af2f421ef8f58303120b57994c0a43453ad8be62a781007",
+      "size": 601
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_332m28/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "41ed96e45d1c9a6d9c939dac21a1d2322e9463203acf6e25bfdffc7f6927cdd2",
+      "size": 2166872
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_333m24/field.json",
+      "kind": "file",
+      "sha256": "40043abaaa4084a81ca59c91c2553bf6fd535705d6532c4a33060d5da2cc20e0",
+      "size": 602
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_333m24/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b35d5560cf7f221f4172138fb47a88b9190635f5e05487da756346b9577912d8",
+      "size": 2127493
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_337m36/field.json",
+      "kind": "file",
+      "sha256": "afc856848391198b9d4922572c81d35f882670332f241b16c094e26fcd891b31",
+      "size": 565
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_337m36/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "d8d07b99a3d058492dba56c189921d3453d4088aa2047429364c3f1e090ee787",
+      "size": 1533714
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_342m34/field.json",
+      "kind": "file",
+      "sha256": "bf4dc3419991b1fcef44edbba430b9f5cc7003a6cc3b641052f0e18e18f6ac21",
+      "size": 565
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_342m34/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b8c1b5227601be9e518c26249f155ef39767be7c9b580e801251d2bc6cb9173b",
+      "size": 1561993
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_343m25/field.json",
+      "kind": "file",
+      "sha256": "d015145d9c29cf8af21368b2b7ad6c31bab87e7a100d93a5c833b4ea862c6dfb",
+      "size": 603
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_343m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "cdca9dc65cd276d05d3344c7b9ed1a59b4a422de9ab5a430ff192bd64d941b10",
+      "size": 2248000
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_345m29/field.json",
+      "kind": "file",
+      "sha256": "325eb74631ef52d8753a7a909db3339f85ddb13934521699e0ee9c060db9f45f",
+      "size": 589
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_345m29/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "05fa417328ff665597d3cdd1d66b7ee91a4f3d00a8554293f5da9f4e37348262",
+      "size": 2479830
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_354m25/field.json",
+      "kind": "file",
+      "sha256": "3668a1f98df829832bf386f2d3810546b675491f371d2286be9dce7e3393987b",
+      "size": 570
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_354m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "733ea73f0724503db0a7b7a3fd094bdc01d796dc7954f0988468c5b0106e19a0",
+      "size": 2440813
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsth_300m27/field.json",
+      "kind": "file",
+      "sha256": "89f8735c6dd48154cfff5162e2fdf041cfbe59881a19f6b1735a30d0b5ceee7d",
+      "size": 615
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsth_300m27/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "175216c25dd3c318a7f320c1c584139c595da0184b9223bb841b1dcdcb2dcf26",
+      "size": 4155074
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsth_302m32/field.json",
+      "kind": "file",
+      "sha256": "d8f5ee476accc965cd4c441be0478e8bddce20cd627a82ba51270dcb29072ebe",
+      "size": 582
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsth_302m32/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "99c74d815df6d6e439478a59a3e6b6f8fb61f669243d72a927e220125239f802",
+      "size": 1847524
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_m10/field.json",
+      "kind": "file",
+      "sha256": "bee047424c94916444c41cd1c241e2cc3dfc759108af797f301137907c739f16",
+      "size": 740
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_m10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "fad3827fb230a86b7777781854ae60d64d60f1ffce13ad3f1f12ca6e7910c20b",
+      "size": 6145196
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_ngc2808/field.json",
+      "kind": "file",
+      "sha256": "18354be7350726c602badc9a9cb7ed31ba22c6117f4e25ab819ee58daa7bd8a6",
+      "size": 615
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_ngc2808/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7e9671ee3edd3a275bc145acd6c0f5ea1eb82ea38338f9aa7f12fd9c36fe3e10",
+      "size": 4008797
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_ngc6362/field.json",
+      "kind": "file",
+      "sha256": "982511f3d4293104ac8da2713ecb01a3264e7d1a88a40eba533c36fab1e56f71",
+      "size": 588
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_ngc6362/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b44887b918137378fdbe6f259aef632da4e9121c8c07f6c760dd8131274e22af",
+      "size": 3006388
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/oc_m48/field.json",
+      "kind": "file",
+      "sha256": "722af435e543922f09174e3603e7edd61ebab1157675501d243f651103e493ea",
+      "size": 642
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/oc_m48/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "2a8bfb8865f66c81e5a717925d6a44575f5601c7057d5db3b6520a5c4d95072c",
+      "size": 1870080
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/sfr_chaii/field.json",
+      "kind": "file",
+      "sha256": "0c6381d57f00b38e3b8c30ffe60f7d3acbda1d5f666ccb1f2242a978cc0faad4",
+      "size": 566
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/sfr_chaii/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "aa7fae5b807372382b64f5f394314f1589351036753a2a0834cc54924ee61268",
+      "size": 1174691
+    }
+  ],
+  "argv": [
+    "benchmark/e7b_rless_fields.py",
+    "--fields-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b",
+    "--ls-bands",
+    "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_ls_bands.csv",
+    "--out",
+    "benchmark/independent_fields_b_scores/e7b_rless_baseline"
+  ],
+  "python": "3.13.18",
+  "note": "E7b: stored default-arm labels in the set-B fields without LS r: matched-depth QSO density, LS type, 1 arcsec neighbours, z bins, Spearman rho with the Gaia density",
+  "input_runs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_ls_bands.csv",
+      "run_info": "benchmark/independent_fields_b_scores/e7_value_free_checks/run_info.json",
+      "via": "folder of the file",
+      "sha256": "207a2605c78591166f539a4d8daa067f29230c8901dce1633f600685a4061281",
+      "commit": "96b54a728459c08d1e711fa029240b07bfc97a77",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "n_fields": 19
+  },
+  "previous": [
+    {
+      "commit": "426eca50c7d7419814a474404e76bbb262f65662",
+      "dirty": false,
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "started_utc": "2026-12-08T13:55:33Z",
+      "finished_utc": "2026-12-08T13:55:37Z",
+      "status": "ok",
+      "note": "E7b: stored default-arm labels in the set-B fields without LS r: matched-depth QSO density, LS type, 1 arcsec neighbours, z bins, Spearman rho with the Gaia density"
+    }
+  ],
+  "mixed": true
+}

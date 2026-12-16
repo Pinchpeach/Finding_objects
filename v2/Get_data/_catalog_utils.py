@@ -21,15 +21,17 @@ def empty_frame(*extra) -> pd.DataFrame:
 
 def vizier_query(catalog: str, ra: float, dec: float, radius_arcmin: float, columns=("**",)):
     """VizieR cone search of ``catalog`` with every row (``row_limit=-1``); the TableList."""
-    from astroquery.vizier import Vizier
+    from vizier_status import new_vizier
     from astropy.coordinates import SkyCoord
     import astropy.units as u
 
+    # new_vizier (2026-12-12, O1): VizieR's QUERY_STATUS=ERROR answer raises with the server's sentence whatever the astroquery version
+    # (0.4.11 read it as "no rows", 0.4.12 lost the sentence behind a FileNotFoundError when cache=False); nothing else about the answer changes.
     # cache=False (2.60.0 review): astroquery's Vizier.query_region passes cache=True explicitly, which overrides
     # the global switch controller._disable_astroquery_cache() sets (2.19.0), so every VizieR answer -- also a
     # mirror's answer without the table (2026-11-07) -- was replayed for 7 days from ~/.cache/astropy, outside
     # archive_cache's rules (code hash, partial results, short life of fallbacks) and even with V2_CACHE=0.
-    return Vizier(columns=list(columns), row_limit=-1).query_region(
+    return new_vizier(columns=list(columns), row_limit=-1).query_region(
         SkyCoord(float(ra) * u.deg, float(dec) * u.deg, frame="icrs"),
         radius=float(radius_arcmin) * u.arcmin,
         catalog=catalog,
@@ -38,7 +40,8 @@ def vizier_query(catalog: str, ra: float, dec: float, radius_arcmin: float, colu
 
 
 def vizier_cone(catalog: str, ra: float, dec: float, radius_arcmin: float, columns=("**",)):
-    """First table of :func:`vizier_query` as a DataFrame, or None when VizieR returns nothing."""
+    """First table of :func:`vizier_query` as a DataFrame, or None when VizieR answered and had no row (an answer with QUERY_STATUS=ERROR raises
+    ``vizier_status.VizierServerError``; it is not "no row")."""
     tables = vizier_query(catalog, ra, dec, radius_arcmin, columns)
     return tables[0].to_pandas() if tables else None
 

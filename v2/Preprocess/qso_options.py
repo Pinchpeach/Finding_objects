@@ -402,6 +402,25 @@ def rho_ref(df) -> float:
     return _GA.for_values(df[col] if col in df else None).density_reference_deg2
 
 
+def c1b_enabled(env=None) -> bool:
+    """Diagnostic switch ``V2_C1B`` for the c1b prior of Stage 5 (default ``on``: nothing changes).
+
+    ``off`` (also ``0``, ``false``, ``no``) makes Stage 5 skip the local stellar-density factor and use the latitude and Magellanic factors alone, the
+    prior that c1b replaced in 2.39.0.
+
+    DIAGNOSTIC ONLY.  It exists for the counterfactual arm K of the E7b stage-4 pre-registration (the H1 counterfactual of
+    ``REPORT_M2_POSTVERDICT_2026-12-09.md`` sections 6.2-6.6: what the r-less fields' labels would be without c1b); it is NOT a candidate for a
+    default and must not become one on the strength of that measurement (the pre-registration says what the arm can and cannot show).  It changes only the
+    Stage 5 position factor: ``density_prior`` itself (also used by ``bgs_galaxy`` and ``sparse_priors`` as a Gaia *coverage* test) is untouched.
+    Anything else than the names above is an error, so a typo cannot silently run the default."""
+    raw = str((os.environ if env is None else env).get("V2_C1B", "on")).strip().lower()
+    if raw in ("", "on", "1", "true", "yes"):
+        return True
+    if raw in ("off", "0", "false", "no"):
+        return False
+    raise ValueError(f"V2_C1B={raw!r}: use on or off")
+
+
 def density_prior(df, rho=None) -> np.ndarray:
     """c1b: min(1, rho_ref / local Gaia density) from the 10th Gaia neighbour;
     NaN where it cannot be measured (no position, <= KNN Gaia sources in the search)."""

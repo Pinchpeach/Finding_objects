@@ -25,6 +25,7 @@ TABLE_IO = _load("v2_table_io", _V2 / "Preprocess" / "table_io.py")
 # SIMBAD otype hierarchy (catalog_confidence_simbad_type); loaded once, not per run().
 OTYPES = _load("v2_simbad_otypes_s3", _V2 / "Classifier" / "simbad_otypes.py")
 GA = _load("v2_gaia_assumptions", _V2 / "Preprocess" / "gaia_assumptions.py")  # Gaia release constants (2.60.6)
+WF = _load("v2_wise_fill", _V2 / "Preprocess" / "wise_fill.py")  # C10 experiment: W1/W2 from the LS forced photometry where AllWISE has no row (opt-in V2_WISE_FILL; default unchanged)
 
 
 def safe_div(a, b):
@@ -35,6 +36,10 @@ def safe_div(a, b):
 
 def run(objects: Path, rules_path: Path, out: Path) -> Path:
     df = TABLE_IO.read_table(objects)
+    df, fill = WF.apply(df)  # the default arm returns ``df`` itself, untouched
+    if fill is not None:
+        print(f"[wise_fill] arm={fill['arm']} rows={fill['rows']} no_allwise_row={fill['no_allwise_row']} filled={fill['filled']} reasons={fill['reasons']} "
+              f"artifact_masked={fill['artifact_masked']} band_withheld={fill['band_withheld']}" + (f" note={fill['note']}" if fill.get("note") else ""))
     rules = pd.read_csv(rules_path, keep_default_na=False)
     required = set()
     for cell in rules["feature_columns"]:
@@ -264,7 +269,11 @@ def run(objects: Path, rules_path: Path, out: Path) -> Path:
         if wise("ccf"):
             cc = df[wise("ccf")].fillna("").astype(str).str.replace(".0", "", regex=False).str.zfill(4)
             q = q.where(cc.str[:2].eq("00"), 0.0)
-        conf["catalog_confidence_allwise"] = q.where(hascat("AllWISE"))
+        # A row the C10 fill wrote has no "AllWISE" in ``catalogs``; it gets the same index (S/N part from the forced photometry), 0 where it touches a WISE bright-star mask.
+        filled = WF.filled_rows(df)
+        if filled.any():
+            q = WF.gate_artifacts(q, df)
+        conf["catalog_confidence_allwise"] = q.where(hascat("AllWISE") | filled)
 
     # 2MASS PSC: ph_qual grades A-D are valid detections of decreasing quality;
     # cc_flg!=000 marks potentially biased/contaminated measurements.

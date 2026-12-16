@@ -1,0 +1,31 @@
+U 팔의 발동 수: 바뀐 칸 293 (W1 1, W2 292), 입력이 바뀐 train 천체 167. 라벨 변화는 이 수와 함께 읽는다(잠금 §4.3-10).
+
+H2: D 라벨 SHA-256 = L (5848/5848행 같음).
+H1: 입력이 같은 5681개 × 다섯 열(fusion_class, fusion_status, fusion_argmax_class, gbm_class, gbm_status) 라벨·상태 변화 fusion_class 0, fusion_status 0, fusion_argmax_class 0, gbm_class 0, gbm_status 0.
+상한 확인: 라벨이 바뀐 수 ≤ 입력이 바뀐 수 모든 칸 True; P의 완전도 차이 최대치 11/497 = 2.21 %p.
+
+[fusion_class] 입력이 바뀐 천체, 범위·정답 등급별 (입력이 바뀐 수 / 라벨이 바뀐 수 / D만 QSO c / U만 QSO b / 둘 다 QSO a / 둘 다 아님 d)
+  all           QSO     입력   30  라벨   6  c   6  b   0  a  18  d   6
+  all           STAR    입력  119  라벨   1  c   0  b   0  a   0  d 119
+  all           GALAXY  입력   18  라벨   1  c   0  b   0  a   0  d  18
+  highb         QSO     입력   30  라벨   6  c   6  b   0  a  18  d   6
+  highb         STAR    입력  112  라벨   1  c   0  b   0  a   0  d 112
+  highb         GALAXY  입력   18  라벨   1  c   0  b   0  a   0  d  18
+  g_none_highb  QSO     입력   13  라벨   1  c   1  b   0  a   9  d   3
+  g_none_highb  STAR    입력   12  라벨   1  c   0  b   0  a   0  d  12
+  g_none_highb  GALAXY  입력   18  라벨   1  c   0  b   0  a   0  d  18
+  P             QSO     입력   11  라벨   1  c   1  b   0  a   9  d   1
+
+[gbm_class] 입력이 바뀐 천체, 범위·정답 등급별 (입력이 바뀐 수 / 라벨이 바뀐 수 / D만 QSO c / U만 QSO b / 둘 다 QSO a / 둘 다 아님 d)
+  all           QSO     입력   30  라벨   3  c   1  b   2  a  22  d   5
+  all           STAR    입력  119  라벨   0  c   0  b   0  a   0  d 119
+  all           GALAXY  입력   18  라벨   0  c   0  b   0  a   0  d  18
+  highb         QSO     입력   30  라벨   3  c   1  b   2  a  22  d   5
+  highb         STAR    입력  112  라벨   0  c   0  b   0  a   0  d 112
+  highb         GALAXY  입력   18  라벨   0  c   0  b   0  a   0  d  18
+  g_none_highb  QSO     입력   13  라벨   0  c   0  b   0  a  10  d   3
+  g_none_highb  STAR    입력   12  라벨   0  c   0  b   0  a   0  d  12
+  g_none_highb  GALAXY  입력   18  라벨   0  c   0  b   0  a   0  d  18
+  P             QSO     입력   11  라벨   0  c   0  b   0  a  10  d   1
+
+label SHA-256: D e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c, U 4f5fb4477bf1dc24bb6620666a51629478f4e0ec4379728b8544ecda8cb18e7a

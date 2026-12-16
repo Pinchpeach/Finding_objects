@@ -1,0 +1,4 @@
+benchmark_id,truth_class,d_label,u_label,u_band,d_colour_bin,highb,g_none_highb,P
+SKY008122,QSO,QSO,STAR,w2_only,colour_ge_0.8,True,False,False
+SKY008437,QSO,STAR,QSO,w2_only,colour_ge_0.8,True,False,False
+SKY008669,QSO,STAR,QSO,w2_only,colour_lt_0.8,True,False,False

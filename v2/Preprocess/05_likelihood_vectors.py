@@ -604,6 +604,16 @@ def magellanic_factor(df: pd.DataFrame, systemic=None) -> np.ndarray:
     return np.maximum(f, 1e-6)
 
 
+def position_prior(df: pd.DataFrame, rho=None) -> np.ndarray:
+    """The GALAXY / QSO position factor of Stage 5: c1b (``min(1, rho_ref / rho)`` from the Gaia density at the object) where it can be measured, the
+    latitude and Magellanic factors elsewhere.  ``V2_C1B=off`` (diagnostic, default on; ``qso_options.c1b_enabled``) skips c1b and uses the second
+    kind everywhere -- the prior of 2.38.0 and before.  Kept as one function so that the default output can be shown to be unchanged by a test."""
+    dens = QSO_OPT.density_prior(df, rho)
+    if not QSO_OPT.c1b_enabled():
+        dens = np.full(len(df), np.nan)
+    return np.where(np.isfinite(dens), dens, latitude_factor(df) * magellanic_factor(df))
+
+
 def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=False, options=None):
     opts = QSO_OPT.parse(options)
     model = load_model(model_path)
@@ -683,8 +693,7 @@ def run(evidence, out, model_path=MODEL_PATH, min_confidence=None, field_prior=F
     # cannot be measured (small searches, < 11 Gaia sources) the latitude and
     # Magellanic priors above are used.
     rho = QSO_OPT.local_density(df)
-    dens = QSO_OPT.density_prior(df, rho)
-    lat = np.where(np.isfinite(dens), dens, latitude_factor(df) * magellanic_factor(df))
+    lat = position_prior(df, rho)
     Q[:, [CLASSES.index("GALAXY"), CLASSES.index("QSO")]] *= lat[:, None]
     qf = np.ones(len(df))
     # Magnitude prior on the QSO odds (2.40.0): the fusion was trained with

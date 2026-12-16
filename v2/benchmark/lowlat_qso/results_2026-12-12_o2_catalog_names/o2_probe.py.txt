@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""O2 probe (scratch, not committed as is): the name-dependent quantities of the benchmark path (stages 3-4 only; no label is made, no truth class is read).
+
+usage (repository root, network off):  python o2_probe.py --ready READY_DIR --out OUT.json
+
+For each benchmark input set (sdss_sky: truth + manifest of the repository; truth_data: ground_truth.csv + the manifest that ``validate_catalog_truth.py`` wrote into READY_DIR)
+it builds the stage-4 table exactly as ``make_our_label.stage4_table`` does (``evaluate_rule_baseline.wide`` -> 03 -> 04) and counts, per split:
+  * the ``catalogs`` tag: rows with the long / short Legacy Surveys, Pan-STARRS1 names (exact token), rows with AllWISE and no ``sparse_priors.OPTICAL`` name
+  * ``hold_rless_ls`` (V2_LS_BANDS=hold_rless_ls): rows where the rule's condition holds (``qso_options.rless_hold_details`` non-empty); ``hold_rless`` for reference
+  * ``zonly_independent`` (V2_LS_BANDS=zonly_independent): rows with z-only Legacy Surveys imaging, rows where ``lowlat_qso.n_surveys`` changes with the switch, rows the label
+    consumer of ``n_surveys`` could act on (``lowlat_qso.low_latitude``)
+  * the priors of stage 5: how many rows each prior leaves neutral in this path (position priors: c1b, latitude, Magellanic; sparse priors; faint prior; BGS)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO = Path.cwd()
+V2 = REPO / "v2"
+sys.path.insert(0, str(V2 / "benchmark"))
+import evaluate_rule_baseline as E  # noqa: E402
+
+LS_LONG, LS_SHORT = "DESI Legacy Surveys DR10", "DESI Legacy"
+PS1_LONG, PS1_SHORT = "Pan-STARRS1 DR2 MeanObject", "Pan-STARRS1"
+SETS = {
+    "sdss_sky": ("v2/benchmark/sdss_sky/truth.csv", "v2/benchmark/sdss_sky/catalog_features", "v2/benchmark/sdss_sky/manifest.csv"),
+    "truth_data": ("v2/benchmark/truth_data/ground_truth.csv", "v2/benchmark/catalog_features", None),
+}
+
+
+def stage4(truth: pd.DataFrame, root: Path, work: Path):
+    E.pre = E.load_script("02_integrate_objects.py")
+    raw = E.wide(truth, E.read_catalogs(root))
+    s3, s4 = E.load_script("03_extract_features.py"), E.load_script("04_build_evidence.py")
+    p0, p3, p4 = work / "objects.csv", work / "features.csv", work / "evidence.csv"
+    raw.to_csv(p0, index=False)
+    s3.run(p0, E.PRE / "classification_rules.csv", p3)
+    s4.run(p3, E.PRE / "classification_rules.csv", p4)
+    return raw, pd.read_csv(p4, low_memory=False)
+
+
+def token_rows(cats: pd.Series, name: str) -> np.ndarray:
+    return cats.map(lambda s: name in s.split("|")).to_numpy(bool)
+
+
+def counts(df: pd.DataFrame, mods) -> dict:
+    LB, QO, LL, SP, S5 = mods
+    cats = df["catalogs"].fillna("").astype(str)
+    out: dict = {"rows": int(len(df))}
+    ls_long, ls_short = token_rows(cats, LS_LONG), token_rows(cats, LS_SHORT)
+    out["tag_ls_long"], out["tag_ls_short"] = int(ls_long.sum()), int(ls_short.sum())
+    out["tag_ps1_long"], out["tag_ps1_short"] = int(token_rows(cats, PS1_LONG).sum()), int(token_rows(cats, PS1_SHORT).sum())
+    aw = token_rows(cats, "AllWISE")
+    optical = np.zeros(len(df), bool)
+    for c in SP.OPTICAL:
+        optical |= token_rows(cats, c)
+    out["tag_allwise"] = int(aw.sum())
+    out["tag_allwise_and_no_OPTICAL_name"] = int((aw & ~optical).sum())  # the name-dependent half of sparse_priors.wise_only_galaxy
+    out["tag_gaia_dr3"] = int(token_rows(cats, "Gaia DR3").sum())
+
+    saved = os.environ.get("V2_LS_BANDS")
+    try:
+        os.environ["V2_LS_BANDS"] = ""
+        r_missing = ~np.isfinite(QO.r_chain(df, clean=True)) & ~LB.observed(df, "r")
+        out["r_not_measured_any_survey"] = int(r_missing.sum())
+        out["r_not_measured_and_ls_long_tag"] = int((r_missing & ls_long).sum())
+        out["r_not_measured_and_ls_short_tag"] = int((r_missing & ls_short).sum())
+        os.environ["V2_LS_BANDS"] = "hold_rless_ls"
+        out["fires_hold_rless_ls"] = int(sum(1 for w in QO.rless_hold_details(df) if w))
+        os.environ["V2_LS_BANDS"] = "hold_rless"
+        out["fires_hold_rless_all_objects_reference"] = int(sum(1 for w in QO.rless_hold_details(df) if w))
+        os.environ["V2_LS_BANDS"] = ""
+        zo = LB.z_only(df)
+        out["ls_z_only_rows"] = int(zo.sum())
+        out["ls_z_only_rows_with_ls_long_tag"] = int((zo & ls_long).sum())
+        base = LL.n_surveys(df["catalogs"], df)
+        os.environ["V2_LS_BANDS"] = "zonly_independent"
+        sw = LL.n_surveys(df["catalogs"], df)
+        out["fires_zonly_independent_n_surveys_changes"] = int((sw != base).sum())
+        out["n_surveys_consumer_gate_low_latitude_rows"] = int(LL.low_latitude(df).sum())
+    finally:
+        if saved is None:
+            os.environ.pop("V2_LS_BANDS", None)
+        else:
+            os.environ["V2_LS_BANDS"] = saved
+
+    # stage-5 priors: rows each one leaves neutral in this path
+    pri: dict = {}
+    pri["position_columns_in_stage4_table"] = [c for c in ("ra", "dec") if c in df.columns]
+    dens = QO.density_prior(df)
+    pri["c1b_density_prior_measured_rows"] = int(np.isfinite(dens).sum())
+    pri["latitude_factor_below_1_rows"] = int((S5.latitude_factor(df) < 1).sum())
+    pri["magellanic_factor_below_1_rows"] = int((S5.magellanic_factor(df) < 1).sum())
+    gps = SP.gaia_point_star(df)
+    pri["sparse_gaia_point_star_true_rows"] = int(gps.sum())
+    pri["sparse_gaia_point_star_true_by_full_solution_branch"] = int((gps & np.isfinite(SP._col(df, "gaia_dr3__parallax"))).sum())
+    pri["sparse_gaia_point_star_true_by_crowded_field_branch_only"] = int((gps & ~np.isfinite(SP._col(df, "gaia_dr3__parallax"))).sum())
+    pri["sparse_wise_only_galaxy_true_rows"] = int(SP.wise_only_galaxy(df).sum())
+    try:
+        fp = np.asarray(S5.FAINT.star_galaxy_factors(df), float)
+        pri["faint_star_galaxy_prior_applies_rows"] = int(np.isfinite(fp).all(axis=1).sum()) if fp.ndim == 2 and len(fp) else 0  # NaN = the prior does not apply
+    except Exception as e:  # noqa: BLE001 -- recorded, not hidden
+        pri["faint_star_galaxy_prior_applies_rows"] = f"error: {type(e).__name__}: {e}"
+    try:
+        pri["bgs_galaxy_test_true_rows"] = int(np.asarray(S5.BGS.galaxy_test(df)).astype(bool).sum())
+    except Exception as e:  # noqa: BLE001
+        pri["bgs_galaxy_test_true_rows"] = f"error: {type(e).__name__}: {e}"
+    out["stage5_priors_in_benchmark_path"] = pri
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ready", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    mods = (E.load_script("ls_bands.py"), E.load_script("qso_options.py"), E.load_script("lowlat_qso.py"), E.load_script("sparse_priors.py"), E.load_script("05_likelihood_vectors.py"))
+    res: dict = {}
+    for name, (truth_p, root_p, man_p) in SETS.items():
+        truth = pd.read_csv(REPO / truth_p, dtype={"benchmark_id": str})
+        man = pd.read_csv(REPO / man_p if man_p else a.ready / "benchmark_manifest.csv", dtype={"benchmark_id": str})
+        with tempfile.TemporaryDirectory() as td:
+            raw, df = stage4(truth, REPO / root_p, Path(td))
+        if len(df) != len(truth) or not (df["benchmark_id"].astype(str).to_numpy() == truth["benchmark_id"].to_numpy()).all():
+            raise SystemExit(f"{name}: the stage-4 table does not keep the truth row order")
+        split = truth[["benchmark_id"]].merge(man[["benchmark_id", "split"]], on="benchmark_id", how="left")["split"].fillna("none").to_numpy()
+        res[name] = {"all": counts(df, mods)}
+        for s in sorted(set(split)):
+            res[name][f"split={s}"] = counts(df[split == s].reset_index(drop=True), mods)
+        res[name]["raw_catalogs_tag_distinct_tokens"] = sorted({t for s in raw["catalogs"].fillna("").astype(str) for t in s.split("|") if t})
+    a.out.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({k: v["all"] for k, v in res.items()}, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

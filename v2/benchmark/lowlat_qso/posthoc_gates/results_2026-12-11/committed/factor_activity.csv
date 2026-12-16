@@ -1,0 +1,6 @@
+# Post hoc: made after the C10 / C13 values were known; no number, verdict or threshold of those runs is changed.
+arm,rows,F2_position_not_1,F2_gaia_density_given,F3_qmag_nan,F3_qmag_below_1,F3_qmag_min,F3_qmag_max,F4_flag_rows,F6_flag_rows,F9_faint_star_given,F9_faint_galaxy_given
+C10_D,5848,0,0,0,5829,0.03742967654790162,1.0,405,0,0,0
+C10_F1,5848,0,0,0,5829,0.03742967654790162,1.0,405,0,0,0
+C13_D,5848,0,0,0,5829,0.03742967654790162,1.0,405,0,0,0
+C13_U,5848,0,0,0,5829,0.03742967654790162,1.0,405,0,0,0

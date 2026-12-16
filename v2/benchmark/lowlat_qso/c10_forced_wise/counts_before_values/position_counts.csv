@@ -1,0 +1,7 @@
+scope,truth_class,n,n_no_position,n_removed_by_r90_sky,n_within_30deg_of_galactic_centre,n_abs_b_le_10_by_position,n_abs_b_below_lowlat_limit_by_position
+g_none_highb,QSO,598,0,0,0,0,0
+g_none_highb,STAR,147,0,0,0,0,0
+g_none_highb,GALAXY,1296,0,0,0,0,0
+highb,QSO,1904,0,0,0,0,0
+highb,STAR,1720,0,0,0,0,0
+highb,GALAXY,1915,0,0,0,0,0

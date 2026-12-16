@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "commit": "96b54a728459c08d1e711fa029240b07bfc97a77",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T13:43:55Z",
+  "finished_utc": "2026-12-08T13:45:00Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA",
+      "kind": "directory",
+      "sha256": "4a2a4ca2c27e1d5698de474be6ef156226215a38776bcd5e19b28730cbe834f5",
+      "n_files": 200,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setB",
+      "kind": "directory",
+      "sha256": "e76f95e04c7e679b393f2cef3f2cd929644d489bd8186eaff66fe242d82f9552",
+      "n_files": 393,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features/desi_legacy_trd.csv.gz",
+      "kind": "file",
+      "sha256": "b4bc20d044bff40d36431d0aaf03558a993e6729da2329ff5c1aa5098f23e257",
+      "size": 1900732
+    }
+  ],
+  "argv": [
+    "v2/benchmark/e7_value_free_checks.py",
+    "--set-a",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA",
+    "--set-b",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setB",
+    "--sdss-sky",
+    "v2/benchmark/sdss_sky",
+    "--out",
+    "v2/benchmark/independent_fields_b_scores/e7_value_free_checks"
+  ],
+  "python": "3.13.18",
+  "note": "E7 value-free checks: LS r-less fractions of set A/B, stored evidence rows of set B, sdss_sky train r-less counts (no truth class read)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setB",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+n_fields,quantity,total
+200,n_rows,3423455
+200,n_stratum,772393
+200,n_stratum_without_ls_token,772393
+200,n_present,42545
+200,n_absent,729848
+200,absent_ls_ok_both,729093
+200,absent_ls_ok_one,0
+200,absent_ls_ok_none,755
+200,absent_reason__filled,108647
+200,absent_reason__snr_below_listing_threshold,620446
+200,absent_reason__no_ls_forced_photometry,755
+200,absent_reason__no_ls_columns_in_table,0
+200,absent_reason__other,0

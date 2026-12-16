@@ -1,0 +1,24 @@
+{
+ "effective": {
+  "AMBIG_FIX": [
+   "nearest",
+   "same"
+  ],
+  "ANNOT_ASSOC": [],
+  "C1B": false,
+  "GAIA_RELEASE": "DR3",
+  "HTTP_CAP": null,
+  "LOWLAT_QSO": [
+   "lit_keep",
+   "surveys2"
+  ],
+  "LOWLAT_QSO_ABSB": 20.0,
+  "LS_BANDS": [],
+  "POSERR_NATIVE": [],
+  "POSERR_UNITS": "fixed",
+  "SPEC_Z": [
+   "ned",
+   "warnings"
+  ]
+ }
+}

@@ -112,6 +112,27 @@ try:
     out["LOWLAT_QSO_ABSB"] = ll.max_abs_b()
 except Exception as exc:
     out["lowlat_qso"] = "not readable: " + type(exc).__name__
+try:
+    import ls_bands as lb
+    out["LS_BANDS"] = sorted(lb.options())
+except Exception as exc:
+    out["ls_bands"] = "not readable: " + type(exc).__name__
+try:
+    import qso_options as qo
+    out["C1B"] = qo.c1b_enabled()
+except Exception as exc:
+    out["c1b"] = "not readable: " + type(exc).__name__
+try:
+    sys.path.insert(0, sys.argv[2])
+    import throttle
+    out["HTTP_CAP"] = throttle.request_cap()
+except Exception as exc:
+    out["http_cap"] = "not readable: " + type(exc).__name__
+try:
+    import gaia_release as gr
+    out["GAIA_RELEASE"] = gr.current().name
+except Exception as exc:
+    out["gaia_release"] = "not readable: " + type(exc).__name__
 print(json.dumps(out))
 """
 
@@ -120,7 +141,7 @@ def effective_switches(env: dict | None = None) -> dict:
     """What the code READS in environment ``env`` (default: this process's), defaults included.  Read by a fresh interpreter, so it is the value a pipeline started
     with that environment gets, whatever this process imported before.  A tool that starts pipelines with its own environment passes that environment."""
     try:
-        r = subprocess.run([sys.executable, "-c", _PROBE, str(V2 / "Preprocess")], env=dict(os.environ if env is None else env), capture_output=True, text=True, timeout=120)
+        r = subprocess.run([sys.executable, "-c", _PROBE, str(V2 / "Preprocess"), str(V2 / "Get_data")], env=dict(os.environ if env is None else env), capture_output=True, text=True, timeout=120)
         return json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 and r.stdout.strip() else {"probe": f"failed: {r.stderr.strip()[-200:]}"}
     except Exception as exc:  # a missing dependency must not stop the measurement from being recorded
         return {"probe": f"failed: {type(exc).__name__}"}

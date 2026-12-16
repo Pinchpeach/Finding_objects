@@ -1,0 +1,151 @@
+"""O3 field-path measurement driver (offline; 0 requests).
+
+For each stored deep-COSMOS region (26) run the whole ``pipeline.py --raw-dir`` four times:
+  tree  = before (be05161, git archive) | after (2b39473, the repo checkout)
+  arm   = default (V2_WISE_FILL unset)  | F1
+keep only a gzipped ``classified_objects.csv`` + its SHA-256 + the stage-3 wise_fill report line + stage timings, delete the work folder.
+
+usage (network blocked by the caller):  python field_ab.py OUTDIR [--workers 2] [--only N,N,...]
+"""
+import argparse, gzip, hashlib, json, os, re, shutil, subprocess, sys, time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+SC = Path("/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad")
+DEEP = SC / "deep26"
+TREES = {"before": SC / "o3" / "before_tree" / "v2", "after": Path("/home/user/Finding_objects/v2")}
+ARMS = ("default", "F1")
+
+
+def one_run(job):
+    region, tree, arm, out = job
+    out = Path(out)
+    key = f"{tree}_{arm}"
+    dst = out / region / key
+    done = dst / "done.json"
+    if done.exists():
+        return region, key, "cached"
+    if dst.exists():
+        shutil.rmtree(dst)
+    work = dst / "work"
+    work.mkdir(parents=True)
+    f = json.loads((DEEP / region / "field.json").read_text())
+    raw = next((DEEP / region / "raw").iterdir())
+    env = {k: v for k, v in os.environ.items() if not k.startswith("V2_")}
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["V2_CACHE"] = "0"
+    if arm != "default":
+        env["V2_WISE_FILL"] = arm
+    cmd = [sys.executable, str(TREES[tree] / "pipeline.py"), "--raw-dir", str(raw), "--ra", str(f["ra"]), "--dec", str(f["dec"]), "--radius", str(f["radius_arcmin"]), "--work", str(work)]
+    t = time.monotonic()
+    p = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=str(TREES[tree]))
+    secs = time.monotonic() - t
+    (dst / "run.log").write_text(p.stdout + "\n--- stderr ---\n" + p.stderr)
+    info = {"region": region, "tree": tree, "arm": arm, "returncode": p.returncode, "seconds": round(secs, 1), "argv": cmd[2:]}
+    cl = work / "classified_objects.csv"
+    if p.returncode == 0 and cl.exists():
+        raw_bytes = cl.read_bytes()
+        info["classified_sha256"] = hashlib.sha256(raw_bytes).hexdigest()
+        info["classified_bytes"] = len(raw_bytes)
+        with gzip.open(dst / "classified_objects.csv.gz", "wb", compresslevel=6) as g:
+            g.write(raw_bytes)
+        m = re.search(r"\[wise_fill\] .*", p.stdout)
+        info["wise_fill_line"] = m.group(0) if m else None
+        ps = work / "pipeline_summary.csv"
+        if ps.exists():
+            shutil.copy(ps, dst / "pipeline_summary.csv")
+    shutil.rmtree(work)
+    done.write_text(json.dumps(info, indent=1))
+    return region, key, info["returncode"]
+
+
+def compare(out, region):
+    """per-region comparison of the four classified tables (text-exact, cell by cell); keeps only counts and the F1 before/after differing rows."""
+    import pandas as pd
+
+    def load(key):
+        return pd.read_csv(Path(out) / region / key / "classified_objects.csv.gz", dtype=str, keep_default_na=False, low_memory=False)
+
+    t = {f"{tr}_{arm}": load(f"{tr}_{arm}") for tr in TREES for arm in ARMS}
+    res = {"region": region}
+    ref = t["after_default"]
+    key = ref.columns[0]
+    res["key_column"] = key
+    res["rows"] = {k: len(v) for k, v in t.items()}
+    res["columns"] = {k: len(v.columns) for k, v in t.items()}
+    pairs = {
+        "default_before_vs_after": ("before_default", "after_default"),
+        "F1_before_vs_after": ("before_F1", "after_F1"),
+        "after_F1_vs_default": ("after_default", "after_F1"),
+        "before_F1_vs_default": ("before_default", "before_F1"),
+    }
+    for name, (a, b) in pairs.items():
+        A, B = t[a], t[b]
+        r = {"same_columns": list(A.columns) == list(B.columns), "same_rows": len(A) == len(B), "same_keys": bool((A[key].values == B[key].values).all()) if len(A) == len(B) else None}
+        cols = [c for c in A.columns if c in B.columns]
+        if r["same_rows"] and r["same_keys"]:
+            diff = pd.DataFrame({c: (A[c].values != B[c].values) for c in cols})
+            r["rows_with_any_difference"] = int(diff.any(axis=1).sum())
+            r["cells_differing_by_column"] = {c: int(diff[c].sum()) for c in cols if diff[c].any()}
+            if name == "F1_before_vs_after":
+                # the change of the readers may touch only the rows the fill marked: count the changed rows that carry / do not carry the marker, and keep the 1st-class label for context
+                rows = diff.any(axis=1).values
+                mk = (B["wise_photometry_source"] == "LS_FORCED_UNWISE_FILL").values if "wise_photometry_source" in B.columns else (rows & False)
+                r["changed_rows_marked"] = int((rows & mk).sum())
+                r["changed_rows_unmarked"] = int((rows & ~mk).sum())
+                r["changed_rows_by_primary_class"] = {k: int(v) for k, v in B.loc[rows, "primary_class"].value_counts().items()} if rows.any() else {}
+                r["marked_rows_total"] = int(mk.sum())
+                if "wise_fill_artifact" in B.columns:
+                    art = B["wise_fill_artifact"].astype(str).str.lower().isin(["true", "1"]).values
+                    r["marked_rows_artifact_flag"] = int((mk & art).sum())
+                    r["changed_rows_artifact_flag"] = int((rows & art).sum())
+                r["marked_rows_by_primary_class"] = {k: int(v) for k, v in B.loc[mk, "primary_class"].value_counts().items()} if mk.any() else {}
+                if rows.any():
+                    dcols = [c for c in cols if diff[c].any()]
+                    ctx_cols = [key, "primary_class", "wise_photometry_source"] + [c for c in ("wise_fill_artifact", "wise_fill_reason", "allwise__W1mag", "allwise__W2mag", "allwise__snr1", "allwise__snr2") if c in B.columns]
+                    ctx = B.loc[rows, ctx_cols].reset_index(drop=True)
+                    keep = pd.concat([ctx, A.loc[rows, dcols].add_suffix("__before").reset_index(drop=True), B.loc[rows, dcols].add_suffix("__after").reset_index(drop=True)], axis=1)
+                    keep.to_csv(Path(out) / region / "F1_before_vs_after_rows.csv.gz", index=False)
+        r["classified_sha256_equal"] = None
+        res[name] = r
+    sha = {k: json.loads((Path(out) / region / k / "done.json").read_text()).get("classified_sha256") for k in t}
+    res["sha256"] = sha
+    res["default_sha256_equal_before_after"] = sha["before_default"] == sha["after_default"]
+    res["F1_sha256_equal_before_after"] = sha["before_F1"] == sha["after_F1"]
+    for name in pairs:
+        res[name].pop("classified_sha256_equal", None)
+    # how many rows carry the fill marker in the output (F1 arms) and in the default arms
+    m = "wise_photometry_source"
+    res["marker_rows"] = {k: (int((v[m] == "LS_FORCED_UNWISE_FILL").sum()) if m in v.columns else None) for k, v in t.items()}
+    (Path(out) / region / "comparison.json").write_text(json.dumps(res, indent=1))
+    for k in t:
+        (Path(out) / region / k / "classified_objects.csv.gz").unlink()
+    return res
+
+
+def region_job(args):
+    region, out = args
+    for tr in TREES:
+        for arm in ARMS:
+            one_run((region, tr, arm, out))
+    cj = Path(out) / region / "comparison.json"
+    if not cj.exists():
+        compare(out, region)
+    return region
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--only", default="")
+    a = ap.parse_args()
+    regions = sorted((d.name for d in DEEP.iterdir() if d.name.startswith("deep_cosmos_")), key=lambda s: int(s.rsplit("_", 1)[1]))
+    if a.only:
+        want = {f"deep_cosmos_{n}" for n in a.only.split(",")}
+        regions = [r for r in regions if r in want]
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    t0 = time.monotonic()
+    with ProcessPoolExecutor(a.workers) as ex:
+        for region in ex.map(region_job, [(r, a.out) for r in regions]):
+            print(f"{time.monotonic() - t0:7.0f}s {region} done", flush=True)

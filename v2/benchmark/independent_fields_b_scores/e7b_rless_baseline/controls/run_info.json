@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "commit": "53e97e3a838a147b2719c63efdaa6d42b55deb1e",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T14:08:03Z",
+  "finished_utc": "2026-12-08T14:08:03Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_ls_bands.csv",
+      "kind": "file",
+      "sha256": "871fabd7eb0e15a33b9bf7d1b922aafc4e7ef20614fb0e351d61bca4868f12ae",
+      "size": 10958
+    },
+    {
+      "path": "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_field_pools.csv",
+      "kind": "file",
+      "sha256": "c84a75ae7f34b018a16cfed2197675620a1960e7c72c86ff121c82d06c6bec8b",
+      "size": 3319
+    },
+    {
+      "path": "benchmark/independent_fields_b_scores/qso_field_density/field_qso_density.csv",
+      "kind": "file",
+      "sha256": "b229bba1a43d00484c2f679297e8849e345392c3b509d17bccf4d7d4d00e8962",
+      "size": 31165
+    }
+  ],
+  "argv": [
+    "benchmark/e7b_select_controls.py",
+    "--ls-bands",
+    "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_ls_bands.csv",
+    "--pools",
+    "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_field_pools.csv",
+    "--e5",
+    "benchmark/independent_fields_b_scores/qso_field_density/field_qso_density.csv",
+    "--out",
+    "benchmark/independent_fields_b_scores/e7b_rless_baseline/controls"
+  ],
+  "python": "3.13.18",
+  "note": "E7b: r-less set-B fields paired with r-bearing controls of the same pool and latitude (rule v1)",
+  "input_runs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_ls_bands.csv",
+      "run_info": "benchmark/independent_fields_b_scores/e7_value_free_checks/run_info.json",
+      "via": "folder of the file",
+      "sha256": "207a2605c78591166f539a4d8daa067f29230c8901dce1633f600685a4061281",
+      "commit": "96b54a728459c08d1e711fa029240b07bfc97a77",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "benchmark/independent_fields_b_scores/e7_value_free_checks/set_b_field_pools.csv",
+      "run_info": "benchmark/independent_fields_b_scores/e7_value_free_checks/run_info.json",
+      "via": "folder of the file",
+      "sha256": "207a2605c78591166f539a4d8daa067f29230c8901dce1633f600685a4061281",
+      "commit": "96b54a728459c08d1e711fa029240b07bfc97a77",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "benchmark/independent_fields_b_scores/qso_field_density/field_qso_density.csv",
+      "run_info": "benchmark/independent_fields_b_scores/qso_field_density/run_info.json",
+      "via": "folder of the file",
+      "sha256": "6229080210ae9acfc7944143234a41fca0730dfa348989bc521df28ca26f7709",
+      "commit": "78ea1d8798ed00f63310542ce61fc243b8881074",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "n_targets": 10
+  }
+}

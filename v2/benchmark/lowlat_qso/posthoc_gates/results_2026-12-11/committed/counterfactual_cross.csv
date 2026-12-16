@@ -1,0 +1,2 @@
+# The rows of this table describe what the replay of stage 5 gives when an input is changed; it does not say why a label is what it is (the factors multiply and overlap; the changed input did not occur in any run). Post hoc.
+set,direction,n,n_label_differs_from_own_actual,n_label_equals_other_arm_actual,n_replay_not_ok

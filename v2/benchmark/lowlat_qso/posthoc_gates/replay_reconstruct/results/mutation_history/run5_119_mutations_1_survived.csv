@@ -1,0 +1,120 @@
+id,registered,file,status,killed_by,seconds,detail,why
+density_copy_QSO_OPT_not_swapped,True,recon_lib.py,killed,test_fast_path_equals_full_table_path_in_a_crowded_field_with_few_evidence_rows,5.6,failed,the Stage 5 copy of qso_options keeps its own density function
+density_copy_BGS_not_swapped,True,recon_lib.py,killed,test_fast_path_equals_full_table_path_in_a_crowded_field_with_few_evidence_rows,5.4,failed,the bgs copy keeps its own density function
+density_copy_SPARSE_not_swapped,True,recon_lib.py,killed,test_fast_path_equals_full_table_path_in_a_crowded_field_with_few_evidence_rows,5.4,failed,the sparse copy keeps its own density function
+recorder_not_inherited_by_partial_tables,True,recon_lib.py,killed,test_recorder_is_inherited_by_copies_and_partial_tables,1.2,failed,copies and partial tables are plain DataFrames: the columns read from them are not recorded
+fuse_injection_omitted,True,recon_lib.py,killed,test_stored_p_is_injected_exactly_used_is_kept_and_csv_keeps_every_bit,3.4,failed,the stored P is never put in: steps 2 and 3 silently run on the code's own P
+bits_become_tolerance,True,recon_lib.py,killed,test_same_bits_nan_equals_nan_and_one_ulp_differs,1.3,failed,bitwise comparison replaced by a relative tolerance of 1e-12
+control_compare_tolerance,True,recon_run.py,killed,test_control_compare_sees_one_ulp_a_label_and_the_stored_run_and_compares_two_different_paths,125.5,failed,the speed-path control compares with a tolerance
+bits_nan_not_equal,False,recon_lib.py,killed,test_same_bits_nan_equals_nan_and_one_ulp_differs,1.4,failed,NaN != NaN: a row with a missing value on both sides counts as different
+recorder_getitem_silent,False,recon_lib.py,killed,test_recorder_notes_getitem_contains_get_and_absent_names,1.1,failed,df[name] is not recorded
+recorder_contains_silent,False,recon_lib.py,killed,test_recorder_notes_getitem_contains_get_and_absent_names,1.0,failed,name in df is not recorded
+recorder_absent_recorded_as_present,False,recon_lib.py,killed,test_recorder_notes_getitem_contains_get_and_absent_names,1.1,failed,a column the table does not have is recorded as present
+recorder_never_activated,False,recon_lib.py,killed,test_dens_bracket_counters_exist_and_the_recorder_saw_the_inputs,14.2,failed,run_stage5 never switches the recorder on
+recorder_frame_not_used,False,recon_lib.py,killed,test_dens_bracket_counters_exist_and_the_recorder_saw_the_inputs,14.4,failed,Stage 5 reads a plain DataFrame
+fuse_injected_on_every_call,False,recon_lib.py,killed,test_fuse_injection_changes_only_the_first_call_keeps_used_and_checks_the_row_count,124.3,failed,the second fusion (without catalogue labels) is injected too
+fuse_used_dropped,False,recon_lib.py,killed,test_a_copy_loaded_during_the_run_stops_the_run_and_every_patch_is_restored,2.6,failed,the original's used-evidence list is dropped
+fuse_length_unchecked,False,recon_lib.py,killed,test_fuse_injection_changes_only_the_first_call_keeps_used_and_checks_the_row_count,128.2,failed,fused rows against stored rows are not checked
+fuse_injected_for_rows_without_stored_p,False,recon_lib.py,killed,test_stored_p_is_injected_exactly_used_is_kept_and_csv_keeps_every_bit,3.3,failed,rows without a stored P get NaN
+fuse_not_restored,False,recon_lib.py,killed,test_run_stage5_restores_every_patch_even_when_the_run_fails,3.9,failed,fuse_many stays patched after the run
+density_query_rows_have_finite_g,False,recon_lib.py,killed,test_fast_path_equals_full_table_path_in_a_crowded_field_with_few_evidence_rows,4.8,failed,the query rows enter the k-d tree
+density_returns_head_not_tail,False,recon_lib.py,killed,test_fast_path_equals_full_table_path_in_a_crowded_field_with_few_evidence_rows,4.7,failed,the density of the reference rows is returned
+tripwire_counts_everything_inside,False,recon_lib.py,killed,test_each_density_copy_matters_in_the_synthetic_field[QSO_OPT],4.9,failed,a tree built outside a wrapper is counted as inside
+tripwire_not_restored,False,recon_lib.py,killed,test_run_stage5_restores_every_patch_even_when_the_run_fails,3.7,failed,cKDTree stays patched
+density_functions_not_restored,False,recon_lib.py,killed,test_a_copy_loaded_during_the_run_stops_the_run_and_every_patch_is_restored,2.9,failed,the density functions stay swapped
+copy_count_rule_off,False,recon_lib.py,killed,test_density_copies_found_and_count_rule,2.3,failed,a different number of copies than expected is accepted
+late_copy_check_off,False,recon_lib.py,killed,test_a_copy_loaded_during_the_run_stops_the_run_and_every_patch_is_restored,3.1,failed,a qso_options copy loaded during the run is not noticed
+copies_scan_every_live_module,False,recon_lib.py,killed,test_two_versions_of_one_tree_in_one_process_do_not_see_each_others_copies,3.1,failed,copies of another Version in the process are counted as this Version's
+copies_no_snapshot_scan,False,recon_lib.py,killed,test_a_copy_held_only_outside_the_stage5_attributes_is_still_found_by_the_load_snapshot,2.9,failed,a copy not reachable by attributes is not found
+copies_no_attribute_walk,False,recon_lib.py,killed,test_density_copies_found_and_count_rule,2.3,failed,copies are only found by the load snapshot (labels change)
+float_parse_probe_unchecked,False,recon_lib.py,killed,test_stored_p_is_injected_exactly_used_is_kept_and_csv_keeps_every_bit,3.3,failed,the first parser option is taken without checking its bits (pandas 3.0 default is one ulp off)
+float_parse_never_stops,False,recon_lib.py,killed,test_exact_float_kwargs_stops_when_no_option_parses_exactly,28.1,failed,no exact parser: carry on with the default
+output_read_with_default_floats,False,recon_lib.py,killed,test_stored_p_is_injected_exactly_used_is_kept_and_csv_keeps_every_bit,3.0,failed,the Stage 5 output CSV is read with the pandas default
+table_keeps_stage5_output_columns,False,recon_lib.py,killed,test_build_table_drops_stage5_outputs_pairs_evidence_and_counts_unpaired,1.2,failed,stored output columns go into Stage 5's input
+unpaired_evidence_rows_paired_with_row_0,False,recon_lib.py,killed,test_build_table_drops_stage5_outputs_pairs_evidence_and_counts_unpaired,1.0,failed,an evidence row without a partner takes row 0
+output_prefix_rule_loses_prior_,False,recon_lib.py,killed,test_build_table_drops_stage5_outputs_pairs_evidence_and_counts_unpaired,0.9,failed,stored prior_* columns stay in the input
+arm_S3_without_sdss,False,recon_lib.py,killed,test_apply_arm_fills_only_what_the_arm_names_and_never_changes_the_input,1.1,failed,S3 fills only two of the three r columns
+arm_O_length_unchecked,False,recon_lib.py,killed,test_apply_arm_fills_only_what_the_arm_names_and_never_changes_the_input,1.0,failed,arm O accepts a wrong number of r values
+env_halt_off,False,recon_lib.py,killed,test_clean_env_halts_on_any_v2_variable,1.1,failed,V2_* variables do not stop the run
+output_rows_unchecked,False,recon_lib.py,killed,test_run_stage5_checks_that_the_output_rows_are_the_input_rows,3.7,failed,Stage 5 output rows are not checked against the input rows
+read_table_patch_not_restored,False,recon_lib.py,killed,test_run_stage5_restores_every_patch_even_when_the_run_fails,3.5,failed,TABLE_IO.read_table stays patched
+tripwire_check_off,False,recon_run.py,killed,test_run_arm_stops_when_a_copy_builds_its_own_tree[QSO_OPT],6.4,failed,a density copy that built its own tree does not stop the run
+touch_axis_inverted,False,recon_run.py,killed,test_filling_r_from_standardised_magnitudes_changes_p_where_the_chain_is_touched,13.6,failed,the 닿음 axis is inverted
+upper_reference_equals_lower,False,recon_run.py,killed,test_density_values_bracket_upper_reference_is_never_less_dense,8.1,failed,the density bracket has no upper end
+speed_path_without_reference_table,False,recon_run.py,killed,test_run_arm_stops_when_a_copy_builds_its_own_tree[QSO_OPT],5.9,failed,the evidence rows alone build the density tree (the crowded-field failure)
+control_ignores_text_columns,False,recon_run.py,killed,test_control_compare_sees_one_ulp_a_label_and_the_stored_run_and_compares_two_different_paths,127.3,failed,"labels are compared as numbers (all NaN, so always equal)"
+control_compares_only_real_run,False,recon_run.py,killed,test_control_compare_sees_one_ulp_a_label_and_the_stored_run_and_compares_two_different_paths,129.7,failed,the control skips the run with the stored P injected
+control_skips_the_label_column,False,recon_run.py,killed,test_control_compare_sees_one_ulp_a_label_and_the_stored_run_and_compares_two_different_paths,128.2,failed,the control does not compare the label
+control_fast_path_uses_the_whole_table,False,recon_run.py,killed,test_control_compare_sees_one_ulp_a_label_and_the_stored_run_and_compares_two_different_paths,144.6,failed,the speed path of the control is the full path (the control compares a path with itself)
+step1_against_the_wrong_columns,False,recon_field.py,killed,test_self_consistent_world_is_reproduced_exactly_in_arm_n,13.8,failed,step 1 is judged against p_* instead of p_*_training_prior
+step2_from_the_real_run,False,recon_field.py,killed,test_one_ulp_in_stored_p_is_a_mismatch_with_the_ulp_diagnostic,19.3,failed,step 2 uses the run without the injection
+step3_from_the_real_run,False,recon_field.py,killed,test_each_step_reads_its_own_run_real_for_step_1_and_end_to_end_stored_for_steps_2_and_3,141.4,failed,step 3 uses the run without the injection
+end_to_end_p_from_the_injected_run,False,recon_field.py,killed,test_each_step_reads_its_own_run_real_for_step_1_and_end_to_end_stored_for_steps_2_and_3,142.1,failed,the end to end run is the injected one
+unpaired_rows_count_as_same,False,recon_field.py,killed,test_a_row_without_a_partner_never_counts_as_same_even_when_its_values_agree,145.0,failed,a row without a partner can match
+cell8_stored_axis_swapped,False,recon_field.py,killed,test_cell8_counts_every_combination_once,32.1,failed,the 8-cell table swaps equal / different to the stored value
+post_rows_include_missing_target,False,recon_field.py,killed,test_step_two_and_three_mismatches_give_partial_words_and_tags,26.1,failed,rows without a base_class count as post-processed
+mismatch_basis_counted_for_all_rows,False,recon_field.py,killed,test_tag_counts_tallies_the_basis_values_of_the_mismatched_rows_only,151.2,failed,"the basis value is tallied for every row, not for the mismatched rows"
+words_c12_phrase_without_step1_mismatch,False,recon_field.py,killed,test_self_consistent_world_is_reproduced_exactly_in_arm_n,14.2,failed,the 'C12류' phrase is given even when step 1 matched
+words_given_to_the_current_code,False,recon_field.py,killed,test_self_consistent_world_is_reproduced_exactly_in_arm_n,16.4,failed,the current-code version gets a reading word
+words_ignore_step3,False,recon_field.py,killed,test_words_rules,33.9,failed,the cell word ignores step 3
+words_c12_phrase_without_step3_match,False,recon_field.py,killed,test_the_c12_phrase_is_given_only_when_steps_2_and_3_match_and_step_1_does_not[2-0-4],32.0,failed,ES 검토: the 'C12류' phrase is given when steps 1 and 3 differ and step 2 matches (step 3 is not asked)
+ne3_label_and_status_joined_by_or,False,recon_field.py,killed,test_a_row_where_n_and_s3_differ_only_in_the_label_or_only_in_the_status_is_a_step_3_difference[True-False],142.7,failed,ES 검토: N != S3 at step 3 needs the label AND the status to differ (a row that differs in only one of them is not counted)
+words_c12_phrase_without_step2_match,False,recon_field.py,killed,test_words_rules,34.0,failed,작업 세션 보탬: the 'C12류' phrase is given when step 2 differs (step 2 is not asked)
+ne3_ignores_the_status,False,recon_field.py,killed,test_a_row_where_n_and_s3_differ_only_in_the_label_or_only_in_the_status_is_a_step_3_difference[False-True],144.0,failed,작업 세션 보탬: a status-only difference between N and S3 is not counted at step 3
+ne3_ignores_the_label,False,recon_field.py,killed,test_a_row_where_n_and_s3_differ_only_in_the_label_or_only_in_the_status_is_a_step_3_difference[True-False],139.5,failed,작업 세션 보탬: a label-only difference between N and S3 is not counted at step 3
+parent_flag_counts_the_string_nan,False,recon_field.py,killed,test_parent_flag_and_class_group,31.9,failed,the text 'nan' counts as a parent id
+xray_prefix_list_loses_erosita,False,recon_field.py,killed,test_catalog_prefix_and_xray_flag_follow_the_era_rule,32.8,failed,eROSITA is not an X-ray catalogue
+catalog_prefix_cut_at_16,False,recon_field.py,killed,test_catalog_prefix_and_xray_flag_follow_the_era_rule,33.9,failed,the era 32-character prefix rule is not followed
+cross_parent_rows_not_split,False,recon_field.py,killed,test_cross_tables_scopes_parents_and_unpaired_rows,32.7,failed,post-processed parent rows are all post-processed rows
+disk_guard_off,False,recon_io.py,killed,test_blob_store_disk_guard_stops_and_reads_nothing,44.6,failed,a full disk does not stop the run
+disk_guard_ignores_the_field_size,False,recon_io.py,killed,test_disk_guard_needs_three_times_the_field_plus_the_margin,160.7,failed,the guard checks only the margin
+pack_cleanup_deletes_nothing,False,recon_io.py,killed,test_blob_store_fetches_reads_and_restores_the_pack_set,43.6,failed,fetched packs stay on the disk
+pack_cleanup_deletes_the_clone_state,False,recon_io.py,killed,test_blob_store_fetches_reads_and_restores_the_pack_set,46.4,failed,the packs of the clone itself are deleted
+no_space_error_not_a_stop,False,recon_io.py,killed,test_a_full_disk_while_writing_a_blob_is_a_disk_stop_and_any_other_error_stays_an_error,155.0,failed,ENOSPC while writing a blob is a plain error
+reader_uses_pandas_default_floats,False,recon_io.py,killed,test_reader_keeps_every_float_bit_of_the_stored_text,30.3,failed,stored files are read with the pandas default float parser
+chunked_read_drops_a_row_per_chunk,False,recon_io.py,killed,test_chunked_blind_read_equals_whole_read,32.5,failed,the chunked read of the evidence rows loses one row per chunk
+qso_options_r_not_read,False,recon_io.py,killed,test_reading_a_field_from_files_gives_the_same_counters_as_the_in_memory_frames,34.8,failed,arm O has no r
+fields_run_without_control_verdict,False,reconstruct.py,killed,test_driver_controls_then_fields_then_aggregate_end_to_end,85.6,failed,the speed path runs without a passed control
+controls_pass_with_differences,False,reconstruct.py,killed,test_the_controls_verdict_needs_rows_compared_and_no_row_different[5-1],133.3,failed,the controls pass although a row differs
+controls_pass_with_zero_rows,False,reconstruct.py,killed,test_the_controls_verdict_needs_rows_compared_and_no_row_different[0-0],137.5,failed,the controls pass without having compared a row
+stale_control_verdict_kept,False,reconstruct.py,killed,test_a_controls_run_that_stops_half_way_removes_the_verdict_of_an_earlier_run,131.8,failed,a half-run controls stage keeps the earlier verdict
+aggregate_writes_a_partial_table,False,reconstruct.py,killed,test_aggregate_refuses_an_incomplete_cache_and_writes_nothing,128.5,failed,tables are written when fields are missing
+cache_arms_mix_not_checked_in_aggregate,False,reconstruct.py,killed,test_aggregate_refuses_a_cache_that_mixes_arms_or_paths,120.5,failed,a cache of mixed arms / paths is summed
+cache_arms_mix_not_checked_in_resume,False,reconstruct.py,killed,test_resuming_a_cache_with_other_arms_or_the_other_path_is_refused,117.4,failed,a resumed run with other arms / path carries on
+field_packs_not_deleted,False,reconstruct.py,killed,test_driver_controls_then_fields_then_aggregate_end_to_end,82.7,failed,packs stay after a field
+field_files_not_deleted,False,reconstruct.py,killed,test_driver_controls_then_fields_then_aggregate_end_to_end,81.6,failed,blob files stay after a field
+control_list_takes_four,False,reconstruct.py,killed,test_control_list_is_the_first_five_of_each_set_by_sorted_names,120.1,failed,only four control fields per set
+control_list_not_sorted,False,reconstruct.py,killed,test_control_list_is_the_first_five_of_each_set_by_sorted_names,130.4,failed,control fields by file order
+era_copy_count_changed,False,reconstruct.py,killed,test_the_era_version_expects_three_density_copies_and_the_current_tree_has_exactly_three,142.7,failed,the registered era copy count is wrong
+disk_stop_swallowed,False,reconstruct.py,killed,test_disk_stop_halts_the_run_and_reports_no_table,133.9,failed,a disk stop does not stop the run
+current_version_gets_words_in_tables,False,reconstruct.py,killed,test_driver_controls_then_fields_then_aggregate_end_to_end,97.7,failed,words are attached to the current-code version
+full_run_arms_include_O,False,reconstruct.py,killed,test_arm_o_is_requested_for_the_blind_evidence_only,144.7,failed,arm O is run on the full-run evidence (which has no base_class r)
+identity_tree_not_compared,False,recon_lib.py,killed,test_a_code_identity_is_proven_from_the_bytes_and_a_wrong_directory_or_commit_id_is_refused,142.5,failed,the bytes of the directory are not compared with the commit's v2/Preprocess
+identity_accepts_a_short_id_or_a_name,False,recon_lib.py,survived,,178.6,101 passed in 178.08s (0:02:58),a branch name or a short id is taken for the commit
+identity_accepts_a_tag_object,False,recon_lib.py,killed,test_a_code_identity_is_proven_from_the_bytes_and_a_wrong_directory_or_commit_id_is_refused,144.5,failed,the id of an annotated tag (which peels to a commit) is taken for the commit id
+identity_hash_includes_bytecode,False,recon_lib.py,killed,test_the_tree_id_of_a_directory_is_the_git_tree_id_of_its_bytes_and_bytecode_is_not_code,153.1,failed,__pycache__ and .pyc files change the tree id
+identity_hash_includes_stray_pyc,False,recon_lib.py,killed,test_the_tree_id_of_a_directory_is_the_git_tree_id_of_its_bytes_and_bytecode_is_not_code,154.1,failed,a stray .pyc file outside a __pycache__ folder changes the tree id
+identity_hash_obeys_gitignore,False,recon_lib.py,killed,test_the_tree_id_of_a_directory_is_the_git_tree_id_of_its_bytes_and_bytecode_is_not_code,147.4,failed,a .gitignore inside the directory hides files from the hash
+identity_hash_ignores_the_mode_of_files,False,recon_lib.py,killed,test_the_tree_id_of_a_directory_is_the_git_tree_id_of_its_bytes_and_bytecode_is_not_code,148.5,failed,the executable bit is not part of the hash
+driver_era_accepts_now_commit,False,reconstruct.py,killed,test_the_driver_refuses_a_now_run_without_a_proven_commit_and_an_era_run_with_one,156.8,failed,an era run with a --now-commit is taken (the commit would be recorded for code it does not name)
+driver_now_run_without_proof,False,reconstruct.py,killed,test_the_driver_writes_down_which_code_it_ran_in_the_cache_the_fields_and_the_run_info,139.0,failed,the commit is written down without comparing the directory with it
+driver_other_identity_in_cache_accepted,False,reconstruct.py,killed,test_the_driver_refuses_a_now_run_without_a_proven_commit_and_an_era_run_with_one,148.7,failed,counters of two code trees are summed into one cache
+driver_controls_do_not_prove_the_code,False,reconstruct.py,killed,test_the_driver_refuses_a_now_run_without_a_proven_commit_and_an_era_run_with_one,146.0,failed,the controls run on code that has not been proven
+driver_fields_record_the_era_tree_for_now,False,reconstruct.py,killed,test_driver_controls_then_fields_then_aggregate_end_to_end,92.8,failed,a field of the current version carries the tree name of the era table
+aggregate_without_code_identity_accepted,False,reconstruct.py,killed,test_aggregate_refuses_a_now_cache_without_a_code_identity_or_with_fields_of_other_code,149.2,failed,a current-version table is written for a cache that never proved its code
+aggregate_does_not_check_field_trees,False,reconstruct.py,killed,test_aggregate_refuses_a_now_cache_without_a_code_identity_or_with_fields_of_other_code,148.4,failed,fields of other code are summed with the proven code
+run_info_without_code_commit,False,reconstruct.py,killed,test_the_driver_writes_down_which_code_it_ran_in_the_cache_the_fields_and_the_run_info,143.9,failed,the run_info of a current-version table does not name the commit
+d3_dump_is_the_stored_run,False,recon_run.py,killed,test_the_p_dump_is_the_codes_own_step_one_p_of_arm_n_and_not_the_stored_one,148.6,failed,"the dump holds the run with the stored P injected, not the code's own step-1 P"
+d3_dump_is_rounded,False,reconstruct.py,killed,test_the_dump_callback_of_the_driver_saves_every_bit_names_files_by_set_field_and_kind_and_lists_the_kinds_it_saved,177.1,failed,the dumped P is rounded
+d3_compare_env_tolerance,False,reconstruct.py,killed,test_two_identical_dumps_compare_equal_and_one_dumped_ulp_is_found,176.7,failed,the two environments are compared with a tolerance
+d3_incomplete_dump_unchecked,False,reconstruct.py,killed,test_the_environment_comparison_refuses_a_dump_that_is_not_a_complete_copy_of_the_other[missing_done-incomplete],175.7,failed,a dump that lacks fields is compared
+d3_kinds_unchecked,False,reconstruct.py,killed,test_the_environment_comparison_refuses_a_dump_that_is_not_a_complete_copy_of_the_other[other_kinds-different,175.9,failed,dumps with other evidence kinds are compared
+d3_shapes_unchecked,False,reconstruct.py,killed,test_the_environment_comparison_refuses_a_dump_that_is_not_a_complete_copy_of_the_other[other_shape-shapes],168.9,failed,dumps with other shapes are compared
+d3_dump_dir_of_another_environment_accepted,False,reconstruct.py,killed,test_the_dump_option_refuses_what_would_give_an_unreliable_comparison,174.3,failed,a dump directory made by another environment is written into
+d3_dump_without_arm_n,False,reconstruct.py,killed,test_the_dump_option_refuses_what_would_give_an_unreliable_comparison,177.4,failed,--dump-p without arm N is accepted (nothing would be dumped)
+d3_cached_field_without_dump_accepted,False,reconstruct.py,killed,test_the_dump_option_refuses_what_would_give_an_unreliable_comparison,182.2,failed,a field cached without a dump is skipped by a dump run
+d3_stale_values_kept,False,reconstruct.py,killed,test_a_field_that_is_run_again_starts_from_a_clean_dump,179.6,failed,the dump files of an earlier attempt at this field are kept
+d3_stale_marker_kept,False,reconstruct.py,killed,test_a_field_that_is_run_again_starts_from_a_clean_dump,168.8,failed,the marker of an earlier attempt is kept
+d3_same_environment_always_true,False,reconstruct.py,killed,test_two_identical_dumps_compare_equal_and_one_dumped_ulp_is_found,160.3,failed,the run_info says the environments are the same
+d3_env_b_recorded_as_a,False,reconstruct.py,killed,test_two_identical_dumps_compare_equal_and_one_dumped_ulp_is_found,155.4,failed,the second environment is not recorded
+d3_env_record_without_scipy_version,False,reconstruct.py,killed,test_the_dump_run_leaves_an_environment_record_a_marker_per_field_and_the_counters_unchanged,154.8,failed,the environment record has no scipy version

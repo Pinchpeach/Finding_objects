@@ -1,0 +1,5 @@
+column,present_in_stored_table,n_train,n_train_with_ls_row,n_finite,n_gt0
+flux_w1,True,5848,5497,5497,5365
+flux_w2,True,5848,5497,5497,5243
+flux_ivar_w1,True,5848,5497,5497,5438
+flux_ivar_w2,True,5848,5497,5497,5438

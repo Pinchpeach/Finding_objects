@@ -55,6 +55,7 @@ sys.path.insert(0, str(V2 / "Get_data"))
 sys.path.insert(0, str(V2 / "benchmark"))
 sys.path.insert(0, str(HERE))
 import cv_folds  # noqa: E402
+import vizier_status as VS  # noqa: E402
 import int_keys  # noqa: E402
 import m2_test_queries as TQ  # noqa: E402
 
@@ -199,11 +200,11 @@ def sha256_file(path: Path, md5=False):
 # --- VizieR ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def vizier_block(table: str, ra, dec, radius_arcsec: float) -> pd.DataFrame:
     """ONE multi-target request: all rows of ``table`` within the radius of any of the positions (every column).  The ids are checked to be exact."""
-    from astroquery.vizier import Vizier
+    from vizier_status import new_vizier  # Get_data/: QUERY_STATUS=ERROR raises with the server's sentence whatever the astroquery version (O1)
     from astropy.coordinates import SkyCoord
     import astropy.units as u
 
-    v = Vizier(columns=["**"], row_limit=-1)
+    v = new_vizier(columns=["**"], row_limit=-1)
     v.TIMEOUT = 300
     res = v.query_region(SkyCoord(np.asarray(ra, float) * u.deg, np.asarray(dec, float) * u.deg), radius=radius_arcsec * u.arcsec, catalog=table)
     if not len(res):
@@ -286,14 +287,18 @@ def check_list_ids(frame: pd.DataFrame, spec: dict, where: str) -> int:
     return int((ids == "").sum())
 
 
+STATUS_CHECK = "v1"  # the marker of a block answer that went through the QUERY_STATUS check of vizier_status.new_vizier (a block written by the older code has none)
+
+
 def _cache_key(positions_sha: str, cfg: dict, name: str) -> str:
     v = cfg["vizier"][name]
     return hashlib.sha256(json.dumps([positions_sha, v["table"], v["id"], cfg["query_radius_arcsec"], cfg["batch_positions"]]).encode()).hexdigest()[:16]
 
 
 def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, counter, requests_before, block_fn=vizier_block, sleep=time.sleep, wait=30.0, resume=False, cap=None, margin=0):
-    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record).  ``cap``: the request cap of this run (default: the config's); ``margin``: a block is not started when
-    ``margin`` or fewer requests are left (a block can count several requests: every mirror attempt is one)."""
+    """All blocks of one list.  Returns (rows DataFrame or None when incomplete, record).  ``cap``: the request cap of this run (default: the config's); ``margin``: a block is not started, and a
+    failed block is not asked a second time, when ``margin`` or fewer requests are left (an attempt can count several requests: every mirror attempt is one).  So, as long as one attempt counts at most
+    ``margin`` requests, the requests used never pass ``cap`` whatever the services do."""
     spec, radius, bsz = cfg["vizier"][name], float(cfg["query_radius_arcsec"]), int(cfg["batch_positions"])
     cap = int(cfg["request_cap"]) if cap is None else int(cap)
     d = cache_dir / name
@@ -307,7 +312,8 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
         rec = {"block": b, "positions": int(len(chunk))}
         if resume and meta_path.exists():
             old = json.loads(meta_path.read_text())
-            if old.get("key") == key and old.get("status") == "ok":
+            # a block with rows proves itself; a block with NO row is taken over only if its answer was status-checked (STATUS_CHECK): an older zero-row block may be a server error that was read as "no rows" (O1/R6)
+            if old.get("key") == key and old.get("status") == "ok" and (old.get("rows") or old.get("status_check") == STATUS_CHECK):
                 rec.update(status="ok", rows=old["rows"], attempts=old.get("attempts", []), reused=True)
                 if old["rows"]:
                     parts.append(pd.read_csv(rows_path, dtype=str, keep_default_na=False))
@@ -323,8 +329,12 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
             blocks.append(rec)
             continue
         for attempt in (1, 2):
-            if requests_before + counter.n >= cap:
-                rec["attempts"].append({"attempt": attempt, "error": f"request cap {cap} reached ({requests_before + counter.n} requests used): nothing more is asked"})
+            used = requests_before + counter.n
+            if used >= cap:
+                rec["attempts"].append({"attempt": attempt, "error": f"request cap {cap} reached ({used} requests used): nothing more is asked"})
+                break
+            if attempt > 1 and margin and used + margin >= cap:  # the margin holds before EVERY attempt, not only the first: the retry of a block can count several requests too (every mirror attempt is one)
+                rec["attempts"].append({"attempt": attempt, "error": f"retry not started: {cap - used} request(s) left of the cap {cap}, an attempt may count up to {margin}"})
                 break
             t0 = time.monotonic()
             try:
@@ -344,7 +354,7 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
                 got = None  # an answer that was refused is not an answer
                 rec["attempts"].append({"attempt": attempt, "seconds": round(time.monotonic() - t0, 1), "error": f"{type(exc).__name__}: {exc}"[:300]})
                 print(f"[m2_collect] {name} block {b} attempt {attempt} failed: {rec['attempts'][-1]['error']}", flush=True)
-                if attempt == 1 and requests_before + counter.n < cap:
+                if attempt == 1 and requests_before + counter.n < cap and not (margin and requests_before + counter.n + margin >= cap):  # no waiting for a retry that the loop will refuse
                     sleep(wait)
         if got is None:
             rec["status"] = "missing"
@@ -354,12 +364,14 @@ def collect_vizier_list(name, cfg, positions, positions_sha, cache_dir: Path, co
                 got = blank_text(got)
                 got.to_csv(rows_path, index=False)
                 parts.append(got)
-            meta_path.write_text(json.dumps({"key": key, "status": "ok", "rows": int(len(got)), "attempts": rec["attempts"]}))
+            meta_path.write_text(json.dumps({"key": key, "status": "ok", "rows": int(len(got)), "attempts": rec["attempts"], "status_check": STATUS_CHECK, "astroquery": VS.astroquery_version()}))
             rec.update(status="ok", rows=int(len(got)))
         rec["requests"] = counter.n - n_before  # what the counter saw for this block (the largest of a run is what ``margin`` has to cover)
         blocks.append(rec)
         print(f"[m2_collect] {name} block {b + 1}/{n_blocks} {rec['status']} (requests so far {requests_before + counter.n})", flush=True)
-    info = {"list": name, "table": spec["table"], "blocks": n_blocks, "blocks_ok": sum(r["status"] == "ok" for r in blocks), "missing_blocks": missing, "block_records": blocks}
+    zero = [r["block"] for r in blocks if r["status"] == "ok" and r.get("rows") == 0]  # answered, status not ERROR, no row (criterion: WORK_REPORT_2026-12-12_m2_tool_fixes.md section 2)
+    info = {"list": name, "table": spec["table"], "blocks": n_blocks, "blocks_ok": sum(r["status"] == "ok" for r in blocks), "missing_blocks": missing, "zero_row_blocks": zero, "zero_row_block_count": len(zero),
+            "block_records": blocks}
     if missing:
         return None, info
     rows = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=[spec["id"], spec["ra"], spec["dec"]])
@@ -673,6 +685,8 @@ def run(cfg: dict, out: Path, work: Path, *, requests_before: int = 0, resume: b
             use_id = list_has_id[name] and samples[sname]["gaia_source_id"].notna().any()
             for radius in (RADII_SCORED if sname == "sdss_train" else (1.0,)) if name not in descriptive else RADII_DESCRIPTIVE:
                 (membership_fn or run_membership)(sample_csv[sname], sname, manifest, slim, name + VARIANT_TAG[radius], use_id, radius, sdir)
+    state["astroquery_version"] = VS.astroquery_version()  # the version decides how a server error used to read (0.4.11: as no rows); recorded for every run (R6/O1)
+    state["zero_row_blocks"] = {n: i["zero_row_block_count"] for n, i in state["lists"].items() if "zero_row_block_count" in i}
     state["requests"] = counter.n
     state["requests_total"] = requests_before + counter.n
     state["cap"] = cap
@@ -715,7 +729,7 @@ def main(argv=None) -> int:
     RI.write(a.out, inputs=[a.config, V2 / "benchmark" / "sdss_sky" / "truth.csv", V2 / "benchmark" / "sdss_sky" / "manifest.csv", V2 / "benchmark" / "desi_external" / "truth.csv"], t0=t0, status=state["status"],
              note="M2 main collection: the published quasar lists matched to the benchmark objects (PREREG_M2_SCORING section 10 steps 4-5)",
              extra={"only": state["only"], "requests": state["requests"], "requests_total": state["requests_total"], "cap": state["cap"], "cap_config": state["cap_config"], "request_cap_override": state["request_cap_override"],
-                    "block_margin": state["block_margin"], "positions_sha256": state["positions_sha256"], "missing": state["missing"], **{k: state[k] for k in zen_all}, **{k: state[k] for k in (*zen, "zenodo_retry_budget", "vizier_requests") if a.only}})
+                    "block_margin": state["block_margin"], "positions_sha256": state["positions_sha256"], "missing": state["missing"], "astroquery_version": state["astroquery_version"], "zero_row_blocks": state["zero_row_blocks"], **{k: state[k] for k in zen_all}, **{k: state[k] for k in (*zen, "zenodo_retry_budget", "vizier_requests") if a.only}})
     return 0 if state["status"] == "ok" else 1
 
 

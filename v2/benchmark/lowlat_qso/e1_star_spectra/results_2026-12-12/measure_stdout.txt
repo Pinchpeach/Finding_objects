@@ -1,0 +1,2 @@
+SKY000187: 분광으로 가릴 수 없음  {'line_group': '검출', 'broad_line_pair': '판단 불가', 'qso_spectrum': '없음'}  notes=['line group: 검출', 'broad-line pair: 판단 불가', 'QSO spectrum: 없음']
+SKY002168: 별 분류가 분광으로 뒷받침됨  {'line_group': '검출', 'broad_line_pair': '없음', 'qso_spectrum': '없음'}  notes=[]

@@ -1,0 +1,31 @@
+# PyPI release times (public package index, https://pypi.org/pypi/<package>/json, read 2026-12-11; 3 requests, no GitHub REST, no astronomy service)
+# Question: which versions does an UNPINNED 'pip install pandas numpy scipy ...' on Python 3.11 resolve during the era CI runs?
+# The runs that made the stored files: 2026-10-30T23:04Z (first A job) ... 2026-10-31T23:01Z (last B job).
+
+pandas: latest on PyPI at reading = 3.1.2
+  2026-09-17T23:20:20Z  3.0.6      requires_python=>=3.11  cp311 wheel=True
+  2026-09-30T13:55:10Z  3.1.0rc0   requires_python=>=3.11  cp311 wheel=True
+  2026-10-22T11:54:48Z  3.1.0      requires_python=>=3.11  cp311 wheel=True
+  2026-11-04T15:05:30Z  3.1.1      requires_python=>=3.11  cp311 wheel=True
+  2026-11-30T17:12:33Z  3.1.2      requires_python=>=3.11  cp311 wheel=True
+
+numpy: latest on PyPI at reading = 2.5.5
+  2026-09-06T16:24:29Z  2.5.3      requires_python=>=3.12  cp311 wheel=False
+  2026-10-10T20:02:40Z  2.5.4      requires_python=>=3.12  cp311 wheel=False
+  2026-11-15T21:30:10Z  2.5.5      requires_python=>=3.12  cp311 wheel=False
+  2026-12-08T10:05:07Z  2.6.0rc1   requires_python=>=3.12  cp311 wheel=False
+
+scipy: latest on PyPI at reading = 1.18.1
+  2026-06-09T16:42:56Z  1.18.0rc2  requires_python=>=3.12  cp311 wheel=False
+  2026-06-19T14:59:45Z  1.18.0     requires_python=>=3.12  cp311 wheel=False
+  2026-08-21T23:23:44Z  1.18.1     requires_python=>=3.12  cp311 wheel=False
+
+# What the one era job log (run 41142213707, job 124358947270, 2026-10-30T23:06Z; facts/ci_packages.txt) installed: pandas-3.1.0, numpy-2.4.6, scipy-1.17.1 (Python 3.11.17)
+
+# the newest releases that Python 3.11 can install (requires_python allows 3.11; the table above lists releases that need Python >= 3.12 for numpy/scipy):
+  numpy  2.4.4      first cp311 wheel uploaded 2026-03-29T13:18:15Z
+  numpy  2.4.5      first cp311 wheel uploaded 2026-05-15T20:22:23Z
+  numpy  2.4.6      first cp311 wheel uploaded 2026-05-18T23:33:13Z
+  scipy  1.17.0rc2  first cp311 wheel uploaded 2025-12-30T20:42:42Z
+  scipy  1.17.0     first cp311 wheel uploaded 2026-01-10T21:24:33Z
+  scipy  1.17.1     first cp311 wheel uploaded 2026-02-23T00:16:00Z

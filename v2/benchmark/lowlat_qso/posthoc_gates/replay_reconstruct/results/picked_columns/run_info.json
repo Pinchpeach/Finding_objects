@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "commit": "bc749332d56cafe3b3726d177b0f87818cb15149",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T20:01:07Z",
+  "finished_utc": "2026-12-11T20:01:08Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts/independent_fields/columns_by_kind.csv",
+      "kind": "file",
+      "sha256": "94aa22d8f6434b1fb58e05febe6a675ed746e879c3fcb02d067ad1cc9983242a",
+      "size": 10866
+    },
+    {
+      "path": "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts/independent_fields_b/columns_by_kind.csv",
+      "kind": "file",
+      "sha256": "f9b9fde70af3a6631b00ea079e745d52f2f1e719e87c147b1a1a342b2008b1aa",
+      "size": 10866
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/picked_columns.py",
+    "--replay-facts",
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_facts",
+    "--out",
+    "/tmp/claude-0/x/pc_out"
+  ],
+  "python": "3.13.18",
+  "note": "columns the reconstruction tool picks by name vs the column inventories",
+  "input_runs": [],
+  "extra": {
+    "n_columns": 25,
+    "not_in_every_file": [
+      "gaia_dr3__phot_g_mean_mag"
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "commit": "bc749332d56cafe3b3726d177b0f87818cb15149",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "association_model": "not readable: ModuleNotFoundError",
+    "spec_z": "not readable: ModuleNotFoundError",
+    "lowlat_qso": "not readable: ModuleNotFoundError",
+    "ls_bands": "not readable: ModuleNotFoundError",
+    "c1b": "not readable: ModuleNotFoundError",
+    "http_cap": "not readable: ModuleNotFoundError",
+    "gaia_release": "not readable: ModuleNotFoundError"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T21:01:14Z",
+  "finished_utc": "2026-12-11T21:01:14Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/x/wt_bc74933/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+      "kind": "file",
+      "sha256": "672c5069476d9702b77bc883fd26ba64ddc2805a0ea0a68dcf45029581ca6555",
+      "size": 201458
+    }
+  ],
+  "argv": [
+    "/tmp/claude-0/x/wt_bc74933/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/reconstruct.py",
+    "compare-env",
+    "--version",
+    "era",
+    "--dump-a",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/dump_a2",
+    "--dump-b",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/dump_b2",
+    "--input-blobs",
+    "/tmp/claude-0/x/wt_bc74933/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/out2/d3"
+  ],
+  "python": "3.13.18",
+  "note": "D3: step-1 P of the same code in two environments (era)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/x/wt_bc74933/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+      "run_info": "/tmp/claude-0/x/wt_bc74933/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/run_info.json",
+      "via": "folder of the file",
+      "sha256": "53d543853fb06952c42b1307a8259978fc28a102b247bc5d221cc36cb5f2d5fa",
+      "commit": "95c8e3e2d13ad1b365ddb554859d6fc1918cd9c7",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "version": "era",
+    "env_a": {
+      "version": "era",
+      "python": "3.13.18",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0",
+      "scipy": "1.17.1"
+    },
+    "env_b": {
+      "version": "era",
+      "python": "3.13.18",
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "scipy": "1.18.1"
+    },
+    "same_environment": false,
+    "n_fields": 400
+  }
+}

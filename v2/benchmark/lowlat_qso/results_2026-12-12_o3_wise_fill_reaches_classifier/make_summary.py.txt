@@ -1,0 +1,103 @@
+"""Collect the per-region comparison.json / done.json written by field_ab.py into the tables of the O3 result folder.
+
+usage: python make_summary.py FIELD_DIR OUT_DIR
+Writes (all text-exact counts, no thresholds):
+  field_runs.csv              one row per region x tree x arm: seconds, return code, rows, columns, SHA-256 of classified_objects.csv, the stage-3 wise_fill report numbers
+  field_compare_rows.csv      one row per region x comparison: rows, rows with any differing cell, columns with a difference
+  field_compare_columns.csv   one row per region x comparison x column: number of differing cells
+  field_F1_changed_rows.csv   the rows whose cells differ between the F1 arm of the old and the new readers (key, columns before/after)
+  field_F1_transitions.csv    the changed rows counted by (subclass before -> after, rule after, primary class)
+  field_summary.json          totals over the regions
+"""
+import csv, gzip, json, re, sys
+from pathlib import Path
+
+field, out = Path(sys.argv[1]), Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+regions = sorted((d for d in field.iterdir() if d.is_dir() and d.name.startswith("deep_cosmos_")), key=lambda d: int(d.name.rsplit("_", 1)[1]))
+FILL = re.compile(r"arm=(\S+) rows=(\d+) no_allwise_row=(\d+) filled=(\d+) reasons=(\{[^}]*\}) artifact_masked=(\d+) band_withheld=(\{[^}]*\})")
+
+runs, crows, ccols, changed = [], [], [], []
+totals = {"regions": 0, "rows_after_F1": 0, "fill_rows_F1": 0, "fill_no_allwise_row_F1": 0, "fill_filled_F1": 0, "fill_artifact_masked_F1": 0, "fill_line_equal_before_after_in_all_regions": True, "marker_rows_after_F1": 0}
+tot_pair = {}
+for r in regions:
+    cj = r / "comparison.json"
+    if not cj.exists():
+        continue
+    c = json.loads(cj.read_text())
+    totals["regions"] += 1
+    for tr in ("before", "after"):
+        for arm in ("default", "F1"):
+            d = json.loads((r / f"{tr}_{arm}" / "done.json").read_text())
+            m = FILL.search(d.get("wise_fill_line") or "")
+            runs.append(dict(region=r.name, tree=tr, arm=arm, returncode=d["returncode"], seconds=d["seconds"], rows=c["rows"][f"{tr}_{arm}"], columns=c["columns"][f"{tr}_{arm}"],
+                             classified_sha256=d.get("classified_sha256"), marker_rows_in_output=c["marker_rows"][f"{tr}_{arm}"],
+                             fill_rows=m.group(2) if m else "", fill_no_allwise_row=m.group(3) if m else "", fill_filled=m.group(4) if m else ""))
+    fl = {}
+    for tr in ("before", "after"):
+        fl[tr] = json.loads((r / f"{tr}_F1" / "done.json").read_text()).get("wise_fill_line")
+    totals["fill_line_equal_before_after_in_all_regions"] = totals["fill_line_equal_before_after_in_all_regions"] and fl["before"] == fl["after"] and fl["after"] is not None
+    mm = FILL.search(fl["after"] or "")
+    if mm:
+        totals["fill_rows_F1"] += int(mm.group(2)); totals["fill_no_allwise_row_F1"] += int(mm.group(3)); totals["fill_filled_F1"] += int(mm.group(4)); totals["fill_artifact_masked_F1"] += int(mm.group(6))
+    totals["rows_after_F1"] += c["rows"]["after_F1"]
+    totals["marker_rows_after_F1"] += c["marker_rows"]["after_F1"] or 0
+    for name in ("default_before_vs_after", "F1_before_vs_after", "after_F1_vs_default", "before_F1_vs_default"):
+        p = c[name]
+        cols = p.get("cells_differing_by_column", {})
+        crows.append(dict(region=r.name, comparison=name, same_columns=p["same_columns"], same_rows=p["same_rows"], same_keys=p["same_keys"], rows=c["rows"]["after_F1"],
+                          rows_with_any_difference=p.get("rows_with_any_difference", ""), columns_with_difference=len(cols),
+                          changed_rows_marked=p.get("changed_rows_marked", ""), changed_rows_unmarked=p.get("changed_rows_unmarked", ""), marked_rows_total=p.get("marked_rows_total", ""),
+                          ))
+        if name == "F1_before_vs_after":
+            for k in ("changed_rows_marked", "changed_rows_unmarked", "marked_rows_total"):
+                totals[k] = totals.get(k, 0) + p.get(k, 0)
+            for k, tk in (("changed_rows_by_primary_class", "changed_rows_by_primary_class"), ("marked_rows_by_primary_class", "marked_rows_by_primary_class")):
+                for cls, n in p.get(k, {}).items():
+                    totals.setdefault(tk, {})[cls] = totals.setdefault(tk, {}).get(cls, 0) + n
+        for col, n in cols.items():
+            ccols.append(dict(region=r.name, comparison=name, column=col, cells_differing=n))
+        t = tot_pair.setdefault(name, {"rows_with_any_difference": 0, "cells_by_column": {}})
+        t["rows_with_any_difference"] += p.get("rows_with_any_difference", 0)
+        for col, n in cols.items():
+            t["cells_by_column"][col] = t["cells_by_column"].get(col, 0) + n
+    totals["default_sha256_equal_in_all_regions"] = totals.get("default_sha256_equal_in_all_regions", True) and c["default_sha256_equal_before_after"]
+    totals["F1_sha256_equal_in_all_regions"] = totals.get("F1_sha256_equal_in_all_regions", True) and c["F1_sha256_equal_before_after"]
+    f = r / "F1_before_vs_after_rows.csv.gz"
+    if f.exists():
+        with gzip.open(f, "rt", newline="") as fh:
+            for row in csv.DictReader(fh):
+                changed.append({"region": r.name, **row})
+
+
+totals["changed_rows_artifact_flag"] = sum(1 for r in changed if str(r.get("wise_fill_artifact", "")).strip() in ("1", "1.0", "True", "true"))
+totals["changed_rows_artifact_flag_0"] = sum(1 for r in changed if str(r.get("wise_fill_artifact", "")).strip() in ("0", "0.0", "False", "false"))
+# NOTE field_ab.compare() parsed the flag as text "true"/"1" and so counted 0 for "1.0": its marked_rows_artifact_flag / changed_rows_artifact_flag are WRONG and are not carried into the tables.
+
+
+def write(name, rows):
+    if not rows:
+        (out / name).write_text("")
+        return
+    keys = list(dict.fromkeys(k for row in rows for k in row))
+    with open(out / name, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
+
+
+from collections import Counter
+tr = Counter()
+for row in changed:
+    tr[(row.get("subclass__before", ""), row.get("subclass__after", ""), row.get("subclass_rule__after", ""), row.get("primary_class", ""))] += 1
+write("field_F1_transitions.csv", [dict(subclass_before=a, subclass_after=b, rule_after=c, primary_class=d, rows=n) for (a, b, c, d), n in sorted(tr.items(), key=lambda kv: -kv[1])])
+totals["rows_with_subclass_change"] = sum(1 for row in changed if row.get("subclass__before", "") != row.get("subclass__after", ""))
+write("field_runs.csv", runs)
+write("field_compare_rows.csv", crows)
+write("field_compare_columns.csv", ccols)
+write("field_F1_changed_rows.csv", changed)
+totals["pairs"] = tot_pair
+(out / "field_summary.json").write_text(json.dumps(totals, indent=1, ensure_ascii=False))
+print(json.dumps({k: v for k, v in totals.items() if k != "pairs"}, ensure_ascii=False))
+for name, t in tot_pair.items():
+    print(name, "rows with any difference:", t["rows_with_any_difference"], "| columns:", len(t["cells_by_column"]))

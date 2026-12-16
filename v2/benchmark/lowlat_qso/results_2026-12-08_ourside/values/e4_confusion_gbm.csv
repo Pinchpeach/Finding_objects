@@ -1,0 +1,13 @@
+label,scope,truth_class,n,n_QSO,n_STAR,n_GALAXY,n_UNKNOWN
+gbm,all,QSO,1929,1697,136,89,7
+gbm,all,STAR,1989,2,1966,10,11
+gbm,all,GALAXY,1930,15,12,1894,9
+gbm,highb,QSO,1904,1680,131,86,7
+gbm,highb,STAR,1720,2,1698,9,11
+gbm,highb,GALAXY,1915,15,11,1880,9
+gbm,g_none,QSO,609,443,78,81,7
+gbm,g_none,STAR,150,0,131,9,10
+gbm,g_none,GALAXY,1305,6,9,1282,8
+gbm,g_none_highb,QSO,598,436,77,78,7
+gbm,g_none_highb,STAR,147,0,129,8,10
+gbm,g_none_highb,GALAXY,1296,6,9,1273,8

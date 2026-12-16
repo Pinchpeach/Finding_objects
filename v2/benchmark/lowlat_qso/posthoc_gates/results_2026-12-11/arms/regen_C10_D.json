@@ -1,0 +1,26 @@
+{
+ "arm": "C10_D",
+ "commit": "efc3bd47044b9613035eae0ac4457e784fb376f7",
+ "prereg": "d9c3da00a04bde9ebf5b162729cce35668b90c29",
+ "wise_fill": "D",
+ "expected_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+ "status": "complete",
+ "worktree_before": {
+  "head": "efc3bd47044b9613035eae0ac4457e784fb376f7",
+  "clean": true
+ },
+ "wall_s": 60.33,
+ "make_our_label_rc": 0,
+ "got_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+ "label_equals_stored": true,
+ "label_rows": 5848,
+ "captured": {
+  "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/post/official/C10_D/captured/likelihood_fusion.csv.gz",
+  "bytes": 13830057,
+  "sha256": "3b9ac90672c74ec6777bb7c661099e6ad90d88a540655e9257125592e11ceb58"
+ },
+ "worktree_after": {
+  "head": "efc3bd47044b9613035eae0ac4457e784fb376f7",
+  "clean": true
+ }
+}

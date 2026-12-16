@@ -1,0 +1,4 @@
+id,a,b,denominator,g_stratum,b_stratum,n_qso,a_only,b_only,rate_a,rate_b,diff,diff_lo,diff_hi,mcnemar_p,in_family,star_n,star_diff,star_lo,star_hi,star_a_only,star_b_only,star_unit_pp,galaxy_n,galaxy_diff,galaxy_lo,galaxy_hi,galaxy_a_only,galaxy_b_only,galaxy_unit_pp,holm_p
+T1,our_fusion,catnorth,a,20-20.5,highb,304,17,9,0.957237,0.930921,0.026316,-0.007817,0.062084,0.168638,True,134,0.000000,-0.031010,0.031010,0,0,0.746269,99,0.000000,-0.037353,0.037353,0,0,1.010101,0.168638
+T2,our_fusion,catnorth,a,20.5-21,highb,319,115,18,0.865204,0.561129,0.304075,0.239743,0.365155,0.000000,True,149,0.013423,-0.013530,0.047616,2,0,0.671141,145,0.000000,-0.025809,0.025809,0,0,0.689655,0.000000
+T3,our_fusion,quaia,a,20-20.5,highb,304,34,8,0.957237,0.871711,0.085526,0.044691,0.129031,0.000069,True,134,0.007463,-0.021075,0.041060,1,0,0.746269,99,0.000000,-0.037353,0.037353,0,0,1.010101,0.000138

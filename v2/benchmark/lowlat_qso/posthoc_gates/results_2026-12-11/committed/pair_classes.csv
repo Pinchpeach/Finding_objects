@@ -1,0 +1,17 @@
+# Post hoc: made after the C10 / C13 values were known; no number, verdict or threshold of those runs is changed.
+set,pair,category,final_label,n
+S1,C10_D|C10_F1,ii,different,19
+S1,C10_D|C10_F1,ii,same,34
+S1,C10_D|C10_F1,iii,different,14
+S1a,C10_D|C10_F1,ii,different,19
+S1a,C10_D|C10_F1,iii,different,7
+S1p,C10_D|C10_F1,ii,different,2
+S1p,C10_D|C10_F1,ii,same,38
+S1p,C10_D|C10_F1,iii,different,7
+S2,C10_D|C10_F1,ii,different,20
+S2,C10_D|C10_F1,iii,different,7
+S3,C10_D|C10_F1,ii,same,4
+S4,C10_D|C10_F1,ii,same,8
+S4,C10_D|C10_F1,iii,different,2
+S5,C13_D|C13_U,ii,different,8
+S6,C10_D|C10_F1,ii,different,2

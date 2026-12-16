@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "commit": "bc749332d56cafe3b3726d177b0f87818cb15149",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T18:39:58Z",
+  "finished_utc": "2026-12-11T19:56:17Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/Preprocess/tests/test_replay_reconstruct.py",
+      "kind": "file",
+      "sha256": "cd08d97edc991656b38e39dd1cc61f2428324bb2e0606e3bf317ae6f19527db5",
+      "size": 115302
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/mutation_check.py",
+    "--run",
+    "--out",
+    "/tmp/claude-0/x/mut_run9/out",
+    "--jobs",
+    "3"
+  ],
+  "python": "3.13.18",
+  "note": "mutation check of the reconstruction tool (synthetic tables)",
+  "input_runs": [],
+  "extra": {
+    "n_mutations": 145,
+    "killed": 145,
+    "survived": 0,
+    "invalid": 0,
+    "baseline": "passed",
+    "tool_md5": {
+      "recon_lib.py": "1a805c013c8e30b0c3498376d58e555c",
+      "recon_field.py": "2ef57dd29a8bd66ffc6c9c580db689e0",
+      "recon_run.py": "2f7bc2527d243ff8fae2423fb2d36467",
+      "recon_io.py": "75301c8322b714cd5fe685e9f81941b0",
+      "reconstruct.py": "e4e70f53edb46ffbf4de2fc748c55fae",
+      "picked_columns.py": "1c0bbccdd3b94c9b4b53a32dd586b45d"
+    },
+    "test_file_md5": "0632b19d5e7f7534401a609dd532756f",
+    "survivors": []
+  }
+}

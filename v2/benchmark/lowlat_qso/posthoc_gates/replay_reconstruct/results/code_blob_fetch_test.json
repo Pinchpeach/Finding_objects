@@ -1,0 +1,34 @@
+{
+ "oid": "a9fc2f92b8f93fb4080eeaaa12fc5cd351a221fd",
+ "present_before": false,
+ "fetch_seconds": 0.75,
+ "present_after_fetch": true,
+ "packs_added": [
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.idx",
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.pack",
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.promisor",
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.rev",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.idx",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.pack",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.promisor",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.rev"
+ ],
+ "bytes": 36754,
+ "git_blob_id_of_file": "a9fc2f92b8f93fb4080eeaaa12fc5cd351a221fd",
+ "id_matches": true,
+ "equals_era_tree_file": true,
+ "packs_unchanged_before_cleanup": false,
+ "packs_removed": [
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.idx",
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.pack",
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.promisor",
+  "pack-029d08823bd8a8eab510ad6ac75c823cfd3ed31e.rev",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.idx",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.pack",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.promisor",
+  "pack-d5d4085aff154563dc5d02c589e6c6e1d88e592d.rev"
+ ],
+ "packs_unchanged_after_cleanup": true,
+ "present_after_cleanup": false,
+ "pack_dir_after": true
+}

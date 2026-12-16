@@ -1,0 +1,2 @@
+file,line,category,expression,source_line
+table_io.py,38,columns,"pd.read_csv(path, nrows=0).columns","head = pd.read_csv(path, nrows=0).columns"

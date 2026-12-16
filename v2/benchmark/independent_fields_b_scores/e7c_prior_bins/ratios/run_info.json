@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "commit": "f447c0360b454e3016f202c7d2d7208ce7c8bf8c",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-08T14:26:43Z",
+  "finished_utc": "2026-12-08T14:26:50Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7c_prior_bins/prior_bin_counts.csv",
+      "kind": "file",
+      "sha256": "fc0ff4daea8efaa86bd7bc4d3b81e9133ae4313e735e577e5dc791863d398048",
+      "size": 4191
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_263p09/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b9981fa3690f3b301376d7fa6a5fcc6580902261eae579f5b7fe5b32aa786546",
+      "size": 4119893
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_326p28/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "3ec63223e1abae6fca4d931ac5c5dc818ecf26879ee2cec95544867f30c89817",
+      "size": 3945983
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/blam_329p31/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7da75e8fb5ff6cea98ca313622fe50f975231ab961ee8e5f54de2be1a267d9ef",
+      "size": 1279645
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bs82_300p01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "f7222d67c46a44b894c36cb013c1b281e431ef05d9e057ca734875387d2d6c77",
+      "size": 3125205
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bs82_304m01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "af4a0aee622203695f3f7bf7544d3ff38b5f06c139a8c9d1f4a095d1d8dbaf02",
+      "size": 3813114
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_332m28/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "41ed96e45d1c9a6d9c939dac21a1d2322e9463203acf6e25bfdffc7f6927cdd2",
+      "size": 2166872
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_333m24/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b35d5560cf7f221f4172138fb47a88b9190635f5e05487da756346b9577912d8",
+      "size": 2127493
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_337m36/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "d8d07b99a3d058492dba56c189921d3453d4088aa2047429364c3f1e090ee787",
+      "size": 1533714
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_342m34/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b8c1b5227601be9e518c26249f155ef39767be7c9b580e801251d2bc6cb9173b",
+      "size": 1561993
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_343m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "cdca9dc65cd276d05d3344c7b9ed1a59b4a422de9ab5a430ff192bd64d941b10",
+      "size": 2248000
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_345m29/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "05fa417328ff665597d3cdd1d66b7ee91a4f3d00a8554293f5da9f4e37348262",
+      "size": 2479830
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsgp_354m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "733ea73f0724503db0a7b7a3fd094bdc01d796dc7954f0988468c5b0106e19a0",
+      "size": 2440813
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsth_300m27/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "175216c25dd3c318a7f320c1c584139c595da0184b9223bb841b1dcdcb2dcf26",
+      "size": 4155074
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/bsth_302m32/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "99c74d815df6d6e439478a59a3e6b6f8fb61f669243d72a927e220125239f802",
+      "size": 1847524
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_m10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "fad3827fb230a86b7777781854ae60d64d60f1ffce13ad3f1f12ca6e7910c20b",
+      "size": 6145196
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_ngc2808/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7e9671ee3edd3a275bc145acd6c0f5ea1eb82ea38338f9aa7f12fd9c36fe3e10",
+      "size": 4008797
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/gc_ngc6362/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b44887b918137378fdbe6f259aef632da4e9121c8c07f6c760dd8131274e22af",
+      "size": 3006388
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/oc_m48/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "2a8bfb8865f66c81e5a717925d6a44575f5601c7057d5db3b6520a5c4d95072c",
+      "size": 1870080
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b/sfr_chaii/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "aa7fae5b807372382b64f5f394314f1589351036753a2a0834cc54924ee61268",
+      "size": 1174691
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_325m35/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "190113fee3de757d4a6cc3b1f36ac27934fcaa02acc9677f6af23b9bda1d3c62",
+      "size": 1529557
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_329m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "25b5ba1fe90fd859d2530a77f21e65192c0b5bfe7745fccb4edf86095df61920",
+      "size": 1877848
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_337m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "ebc878d63c775b14b3e89a27bbaa0e7557562851317cd18f3bb2b6581a663a5b",
+      "size": 2364632
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_340m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "bca32a56ac1cf91171039974654356649b1d6b0e728b11e8c3cb35aa604095eb",
+      "size": 2066818
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_346m36/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "4e61edee2d958a856f5042968aa296bff974a0974cc75f657e784d19adc569b9",
+      "size": 2378607
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_349m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "848248310fcd36838fceeb289ee97a08b30ec6f799bf31cb5d2abcf9ba7d27f6",
+      "size": 2468299
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA/sgp_350m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "1cb27d0282b560d55412dfee46ab99ee6322310e415d76efaad337d021f6f947",
+      "size": 2013093
+    }
+  ],
+  "argv": [
+    "benchmark/e7c_prior_bins.py",
+    "ratios",
+    "--fields-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b",
+    "--set-a-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/e7/setA",
+    "--counts",
+    "benchmark/independent_fields_b_scores/e7c_prior_bins/prior_bin_counts.csv",
+    "--counts-sha256",
+    "fc0ff4daea8efaa86bd7bc4d3b81e9133ae4313e735e577e5dc791863d398048",
+    "--out",
+    "benchmark/independent_fields_b_scores/e7c_prior_bins/ratios"
+  ],
+  "python": "3.13.18",
+  "note": "E7c step 2: QSO share of r-less objects per c1b prior bin (counts list SHA-256 checked)",
+  "input_runs": [
+    {
+      "path": "benchmark/independent_fields_b_scores/e7c_prior_bins/prior_bin_counts.csv",
+      "run_info": "benchmark/independent_fields_b_scores/e7c_prior_bins/run_info.json",
+      "via": "folder of the file",
+      "sha256": "57319a3982b0be45597e4ef8d238dcdbfdbe01f76762045110742d1ffae334e5",
+      "commit": "826faab39af39d024126de81260a49a18406a01b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "counts_sha256": "fc0ff4daea8efaa86bd7bc4d3b81e9133ae4313e735e577e5dc791863d398048",
+    "judgement": "not made"
+  }
+}

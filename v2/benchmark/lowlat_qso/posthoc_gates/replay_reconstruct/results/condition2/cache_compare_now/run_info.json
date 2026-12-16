@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "commit": "bc749332d56cafe3b3726d177b0f87818cb15149",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T20:00:10Z",
+  "finished_utc": "2026-12-11T20:00:10Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+      "kind": "file",
+      "sha256": "672c5069476d9702b77bc883fd26ba64ddc2805a0ea0a68dcf45029581ca6555",
+      "size": 201458
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/reconstruct.py",
+    "compare-cache",
+    "--version",
+    "now",
+    "--old-cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/cache",
+    "--new-cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/cache_re",
+    "--input-blobs",
+    "/home/user/Finding_objects/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+    "--only",
+    "controls",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/out_re/now"
+  ],
+  "python": "3.13.18",
+  "note": "byte comparison of the field files of two caches (now)",
+  "input_runs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/run_info.json",
+      "via": "folder of the file",
+      "sha256": "53d543853fb06952c42b1307a8259978fc28a102b247bc5d221cc36cb5f2d5fa",
+      "commit": "95c8e3e2d13ad1b365ddb554859d6fc1918cd9c7",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "version": "now",
+    "n_compared": 12,
+    "n_same": 2,
+    "only": "controls"
+  }
+}

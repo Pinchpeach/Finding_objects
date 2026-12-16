@@ -1,0 +1,9 @@
+input_set,stage,columns_compared,columns_with_different_sha256
+sdss_sky,stage2_wide,1088,catalogs
+sdss_sky,stage3,1144,catalogs
+sdss_sky,stage4,1147,catalogs
+sdss_sky,stage5,1180,catalogs
+truth_data,stage2_wide,2718,catalogs
+truth_data,stage3,2774,catalogs
+truth_data,stage4,2777,catalogs
+truth_data,stage5,2810,catalogs

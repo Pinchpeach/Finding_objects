@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "commit": "8b5a8fd12dc22a8454343e81845bfdacbfd3c011",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T03:17:54Z",
+  "finished_utc": "2026-12-11T03:18:06Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c10_arms_run",
+      "kind": "directory",
+      "sha256": "9b0b7e162a0325c8a9b9b3be39e07061ca2878bc379d51d050aec3f8c18aaeca",
+      "n_files": 30,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c10_score/v2/benchmark/lowlat_qso/c10_forced_wise/counts_before_values/c10_counts.json",
+      "kind": "file",
+      "sha256": "18a1686b24f9d58c5721e888d6eb5dec42d68aefe5d8eb0ec47fc250ac5a913e",
+      "size": 1375
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/c10_forced_wise/c10_score_arms.py",
+    "--truth",
+    "v2/benchmark/sdss_sky/truth.csv",
+    "--manifest",
+    "v2/benchmark/sdss_sky/manifest.csv",
+    "--catalog-root",
+    "v2/benchmark/sdss_sky/catalog_features",
+    "--arms-dir",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c10_arms_run",
+    "--out",
+    "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms"
+  ],
+  "python": "3.13.18",
+  "note": "C10 scoring of the three arms (PREREG_C10_LOCK_2026-12-10.md section 4); no request, no refit",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c10_arms_run",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c10_arms_run/run_info.json",
+      "via": "directory",
+      "sha256": "acb63d16aba7f220b94375ba1caedee7f8ef8a4d5b62b33e6e486363655f2c36",
+      "commit": "efc3bd47044b9613035eae0ac4457e784fb376f7",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c10_score/v2/benchmark/lowlat_qso/c10_forced_wise/counts_before_values/c10_counts.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c10_score/v2/benchmark/lowlat_qso/c10_forced_wise/counts_before_values/run_info.json",
+      "via": "folder of the file",
+      "sha256": "ff69bdb12ad5a7873d9051dcf364e68756489b823574e6199437bd8ffbf018bc",
+      "commit": "173bfbf735af840407cc317efa9dbc35fe906a99",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "wise_fill_arm": {
+      "F1": "F1",
+      "F0": "F0"
+    },
+    "wise_fill_report": {
+      "F1": {
+        "arm": "F1",
+        "rows": 5848,
+        "no_allwise_row": 1158,
+        "filled": 794,
+        "reasons": {
+          "filled": 794,
+          "snr_below_listing_threshold": 259,
+          "no_ls_forced_photometry": 105
+        },
+        "artifact_masked": 48,
+        "band_withheld": {
+          "W1": 2,
+          "W2": 141
+        }
+      },
+      "F0": {
+        "arm": "F0",
+        "rows": 5848,
+        "no_allwise_row": 1158,
+        "filled": 862,
+        "reasons": {
+          "filled": 862,
+          "a_band_has_no_positive_flux_or_ivar": 191,
+          "no_ls_forced_photometry": 105
+        },
+        "artifact_masked": 46,
+        "band_withheld": {
+          "W1": 0,
+          "W2": 0
+        }
+      }
+    },
+    "prereg_commit": "d9c3da00a04bde9ebf5b162729cce35668b90c29",
+    "label_sha256": {
+      "D": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "F1": "6f65747caea72cd51c1d27aef448caeb8612b91b147270d2b34797e2a8f50934",
+      "F0": "26c3023a34acb6afb8e3b3b74f9cf7f95c0ac1d815da2b1a5e3c0636d3ae6f7a",
+      "D2": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+scope,truth_class,n,n_more_than_one_ls_row,n_type_differs,n_psf_nearest,n_psf_pipeline,n_psf_both,n_psf_nearest_only,n_psf_pipeline_only
+g_none_highb,QSO,598,0,0,497,497,497,0,0
+g_none_highb,STAR,147,0,0,116,116,116,0,0
+g_none_highb,GALAXY,1296,0,0,14,14,14,0,0
+highb,QSO,1904,0,0,1715,1715,1715,0,0
+highb,STAR,1720,0,0,1566,1566,1566,0,0
+highb,GALAXY,1915,0,0,17,17,17,0,0

@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "commit": "10789a127fb3ee474330696d73cd6b8ade408799",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T21:27:21Z",
+  "finished_utc": "2026-12-11T21:27:22Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+      "kind": "file",
+      "sha256": "672c5069476d9702b77bc883fd26ba64ddc2805a0ea0a68dcf45029581ca6555",
+      "size": 201458
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/strip_compare.py",
+    "--version",
+    "era",
+    "--old-cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/cache_d3a",
+    "--new-cache",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/cache_d3a2",
+    "--input-blobs",
+    "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+    "--only",
+    "A__des_060m45,A__gc_47tuc,A__gc_m13,A__gc_m15,A__gc_m2,A__gc_m3,A__gc_m4,A__gc_m5,A__gc_m92,A__gc_ngc288,A__gc_ngc6397,A__gc_ngc6752,A__gc_omegacen,A__kep_291p44,A__lam_000p00,A__lam_000p40,A__lam_000p50,A__lam_009p10,A__lam_014m05,A__lam_015p38,A__lam_018p30,A__lam_020p45,A__lam_035p25,A__lam_045p30,A__lam_048p50,A__lam_054p30,A__lam_060p20,A__lam_063p40,A__lam_070p55,A__lam_072p20,A__lam_084p58,A__lam_090p28,A__lam_090p40,A__lam_100p45,A__lam_100p55,A__lam_108p58,A__lam_112p15,A__lam_112p35,A__lam_115p25,A__lam_126p00,A__lam_126p05,A__lam_130p30,A__lam_135p10,A__lam_140p55,A__lam_153p10,A__lam_156p50,A__lam_160p40,A__lam_161p15,A__lam_162p10,A__lam_171p20,A__lam_180p20,A__lam_180p50,A__lam_189p10,A__lam_198p30,A__lam_200p25,A__lam_203p05,A__lam_210p25,A__lam_216p10,A__lam_240p30,A__lam_250p10,A__lam_252p40,A__lam_261p20,A__lam_261p30,A__lam_264p50,A__lam_273p25,A__lam_279p30,A__lam_322m05,A__lam_330p25,A__lam_342p20,A__lam_343p15,A__lam_351p30,A__lmc_30dor,A__lmc_bar,A__lmc_east,A__lmc_north,A__lmc_south,A__lmc_west,A__mag_bridge,A__ngp_150m01,A__ngp_152m04,A__ngp_156m04,A__ngp_158p02,A__ngp_160m02,A__ngp_163m04,A__ngp_165m01,A__ngp_167m04,A__ngp_170m02,A__ngp_173p02,A__ngp_175m03,A__ngp_177p02,A__ngp_180m04,A__ngp_182p02,A__ngp_185m01,A__ngp_188m04,A__ngp_188p02,A__ngp_191m02,A__ngp_194m04,A__ngp_195p01,A__ngp_202m04,A__ngp_202p02,A__ngp_205m02,A__ngp_208p02,A__ngp_212m04,A__ngp_212p02,A__ngp_216m02,A__ngp_220m01,A__ngp_221m04,A__oc_hyades,A__oc_ic2391,A__oc_m11,A__oc_m35,A__oc_m67,A__oc_ngc188,A__oc_ngc2420,A__oc_ngc2516,A__oc_ngc6791,A__oc_ngc752,A__oc_pleiades,A__oc_praesepe,A__s82_010p00,A__s82_018m01,A__s82_022p00,A__s82_026p00,A__s82_030p00,A__s82_038p00,A__s82_046p00,A__s82_050p01,A__s82_054m01,A__s82_308p01,A__s82_312m01,A__s82_318p00,A__s82_326p00,A__s82_336p01,A__s82_350p00,A__s82_354p00,A__sb_antennae,A__sb_arp220,A__sb_m82,A__sb_m83,A__sb_ngc253,A__sfr_carina,A__sfr_chai,A__sfr_cygob2,A__sfr_ic348,A__sfr_l1495,A__sfr_lambdaori,A__sfr_lupus3,A__sfr_m16,A__sfr_m8,A__sfr_ngc1333,A__sfr_ngc2264,A__sfr_onc,A__sfr_rhooph,A__sgp_000m36,A__sgp_001m25,A__sgp_001m30,A__sgp_005m25,A__sgp_005m29,A__sgp_009m25,A__sgp_013m30,A__sgp_017m25,A__sgp_017m35,A__sgp_020m30,A__sgp_021m24,A__sgp_025m35,A__sgp_028m28,A__sgp_030m33,A__sgp_032m24,A__sgp_040m28,A__sgp_045m25,A__sgp_049m32,A__sgp_050m27,A__sgp_052m24,A__sgp_053m30,A__sgp_053m35,A__sgp_325m25,A__sgp_325m35,A__sgp_329m25,A__sgp_337m25,A__sgp_340m30,A__sgp_346m36,A__sgp_349m25,A__sgp_350m30,A__sgp_356m28,A__smc_bar,A__smc_ne,A__smc_north,A__smc_wing,A__sth_008m50,A__sth_008m60,A__sth_016m45,A__sth_040m65,A__sth_080m50,A__sth_296m60,A__sth_296m65,A__sth_312m45,A__sth_312m50,A__sth_320m40,A__wigz_140p05,A__wigz_330p00,B__blam_002p44,B__blam_003p18,B__blam_003p23,B__blam_006p41,B__blam_008p05,B__blam_008p46,B__blam_010p16,B__blam_015p13,B__blam_020p41,B__blam_022p35,B__blam_024p13,B__blam_025p04,B__blam_028p21,B__blam_034p32,B__blam_037p43,B__blam_039p11,B__blam_044p05,B__blam_050p24,B__blam_057p16,B__blam_064p18,B__blam_065p03,B__blam_074m02,B__blam_075p03,B__blam_082p06,B__blam_090p56,B__blam_099p40,B__blam_120p18,B__blam_128p40,B__blam_131p45,B__blam_132m03,B__blam_138p16,B__blam_138p50,B__blam_144p06,B__blam_148p23,B__blam_158p08,B__blam_165p42,B__blam_168p55,B__blam_170p51,B__blam_175p56,B__blam_189p34,B__blam_195p15,B__blam_197p43,B__blam_207p33,B__blam_208p49,B__blam_210p07,B__blam_213p20,B__blam_221p23,B__blam_221p40,B__blam_224p33,B__blam_229p38,B__blam_241p10,B__blam_241p22,B__blam_246p39,B__blam_249p51,B__blam_252p19,B__blam_252p59,B__blam_253p06,B__blam_253p13,B__blam_258p56,B__blam_263p09,B__blam_266p15,B__blam_268p58,B__blam_270p11,B__blam_273p37,B__blam_276p33,B__blam_277p53,B__blam_280p58,B__blam_288p58,B__blam_294p57,B__blam_298p52,B__blam_311p22,B__blam_323p08,B__blam_326p28,B__blam_329p31,B__blam_334p20,B__blam_335p37,B__blam_340p24,B__blam_344p06,B__blam_345m04,B__blam_353p08,B__blam_354p11,B__bngp_148p03,B__bngp_155p01,B__bngp_160m05,B__bngp_162p01,B__bngp_168p03,B__bngp_172m05,B__bngp_184m05,B__bngp_191p03,B__bngp_198m02",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/replay/run/out2/strip290_d3a"
+  ],
+  "python": "3.13.18",
+  "note": "byte comparison of two caches after the keys 'ref.absent.*' are taken out of the new files (era)",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/input_blobs.csv",
+      "run_info": "v2/benchmark/lowlat_qso/posthoc_gates/replay_reconstruct/facts/run_info.json",
+      "via": "folder of the file",
+      "sha256": "53d543853fb06952c42b1307a8259978fc28a102b247bc5d221cc36cb5f2d5fa",
+      "commit": "95c8e3e2d13ad1b365ddb554859d6fc1918cd9c7",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "version": "era",
+    "prefix": "ref.absent.",
+    "n_compared": 290,
+    "n_same_after_strip": 290,
+    "n_same_before_strip": 0,
+    "only": "A__des_060m45,A__gc_47tuc,A__gc_m13,A__gc_m15,A__gc_m2,A__gc_m3,A__gc_m4,A__gc_m5,A__gc_m92,A__gc_ngc288,A__gc_ngc6397,A__gc_ngc6752,A__gc_omegacen,A__kep_291p44,A__lam_000p00,A__lam_000p40,A__lam_000p50,A__lam_009p10,A__lam_014m05,A__lam_015p38,A__lam_018p30,A__lam_020p45,A__lam_035p25,A__lam_045p30,A__lam_048p50,A__lam_054p30,A__lam_060p20,A__lam_063p40,A__lam_070p55,A__lam_072p20,A__lam_084p58,A__lam_090p28,A__lam_090p40,A__lam_100p45,A__lam_100p55,A__lam_108p58,A__lam_112p15,A__lam_112p35,A__lam_115p25,A__lam_126p00,A__lam_126p05,A__lam_130p30,A__lam_135p10,A__lam_140p55,A__lam_153p10,A__lam_156p50,A__lam_160p40,A__lam_161p15,A__lam_162p10,A__lam_171p20,A__lam_180p20,A__lam_180p50,A__lam_189p10,A__lam_198p30,A__lam_200p25,A__lam_203p05,A__lam_210p25,A__lam_216p10,A__lam_240p30,A__lam_250p10,A__lam_252p40,A__lam_261p20,A__lam_261p30,A__lam_264p50,A__lam_273p25,A__lam_279p30,A__lam_322m05,A__lam_330p25,A__lam_342p20,A__lam_343p15,A__lam_351p30,A__lmc_30dor,A__lmc_bar,A__lmc_east,A__lmc_north,A__lmc_south,A__lmc_west,A__mag_bridge,A__ngp_150m01,A__ngp_152m04,A__ngp_156m04,A__ngp_158p02,A__ngp_160m02,A__ngp_163m04,A__ngp_165m01,A__ngp_167m04,A__ngp_170m02,A__ngp_173p02,A__ngp_175m03,A__ngp_177p02,A__ngp_180m04,A__ngp_182p02,A__ngp_185m01,A__ngp_188m04,A__ngp_188p02,A__ngp_191m02,A__ngp_194m04,A__ngp_195p01,A__ngp_202m04,A__ngp_202p02,A__ngp_205m02,A__ngp_208p02,A__ngp_212m04,A__ngp_212p02,A__ngp_216m02,A__ngp_220m01,A__ngp_221m04,A__oc_hyades,A__oc_ic2391,A__oc_m11,A__oc_m35,A__oc_m67,A__oc_ngc188,A__oc_ngc2420,A__oc_ngc2516,A__oc_ngc6791,A__oc_ngc752,A__oc_pleiades,A__oc_praesepe,A__s82_010p00,A__s82_018m01,A__s82_022p00,A__s82_026p00,A__s82_030p00,A__s82_038p00,A__s82_046p00,A__s82_050p01,A__s82_054m01,A__s82_308p01,A__s82_312m01,A__s82_318p00,A__s82_326p00,A__s82_336p01,A__s82_350p00,A__s82_354p00,A__sb_antennae,A__sb_arp220,A__sb_m82,A__sb_m83,A__sb_ngc253,A__sfr_carina,A__sfr_chai,A__sfr_cygob2,A__sfr_ic348,A__sfr_l1495,A__sfr_lambdaori,A__sfr_lupus3,A__sfr_m16,A__sfr_m8,A__sfr_ngc1333,A__sfr_ngc2264,A__sfr_onc,A__sfr_rhooph,A__sgp_000m36,A__sgp_001m25,A__sgp_001m30,A__sgp_005m25,A__sgp_005m29,A__sgp_009m25,A__sgp_013m30,A__sgp_017m25,A__sgp_017m35,A__sgp_020m30,A__sgp_021m24,A__sgp_025m35,A__sgp_028m28,A__sgp_030m33,A__sgp_032m24,A__sgp_040m28,A__sgp_045m25,A__sgp_049m32,A__sgp_050m27,A__sgp_052m24,A__sgp_053m30,A__sgp_053m35,A__sgp_325m25,A__sgp_325m35,A__sgp_329m25,A__sgp_337m25,A__sgp_340m30,A__sgp_346m36,A__sgp_349m25,A__sgp_350m30,A__sgp_356m28,A__smc_bar,A__smc_ne,A__smc_north,A__smc_wing,A__sth_008m50,A__sth_008m60,A__sth_016m45,A__sth_040m65,A__sth_080m50,A__sth_296m60,A__sth_296m65,A__sth_312m45,A__sth_312m50,A__sth_320m40,A__wigz_140p05,A__wigz_330p00,B__blam_002p44,B__blam_003p18,B__blam_003p23,B__blam_006p41,B__blam_008p05,B__blam_008p46,B__blam_010p16,B__blam_015p13,B__blam_020p41,B__blam_022p35,B__blam_024p13,B__blam_025p04,B__blam_028p21,B__blam_034p32,B__blam_037p43,B__blam_039p11,B__blam_044p05,B__blam_050p24,B__blam_057p16,B__blam_064p18,B__blam_065p03,B__blam_074m02,B__blam_075p03,B__blam_082p06,B__blam_090p56,B__blam_099p40,B__blam_120p18,B__blam_128p40,B__blam_131p45,B__blam_132m03,B__blam_138p16,B__blam_138p50,B__blam_144p06,B__blam_148p23,B__blam_158p08,B__blam_165p42,B__blam_168p55,B__blam_170p51,B__blam_175p56,B__blam_189p34,B__blam_195p15,B__blam_197p43,B__blam_207p33,B__blam_208p49,B__blam_210p07,B__blam_213p20,B__blam_221p23,B__blam_221p40,B__blam_224p33,B__blam_229p38,B__blam_241p10,B__blam_241p22,B__blam_246p39,B__blam_249p51,B__blam_252p19,B__blam_252p59,B__blam_253p06,B__blam_253p13,B__blam_258p56,B__blam_263p09,B__blam_266p15,B__blam_268p58,B__blam_270p11,B__blam_273p37,B__blam_276p33,B__blam_277p53,B__blam_280p58,B__blam_288p58,B__blam_294p57,B__blam_298p52,B__blam_311p22,B__blam_323p08,B__blam_326p28,B__blam_329p31,B__blam_334p20,B__blam_335p37,B__blam_340p24,B__blam_344p06,B__blam_345m04,B__blam_353p08,B__blam_354p11,B__bngp_148p03,B__bngp_155p01,B__bngp_160m05,B__bngp_162p01,B__bngp_168p03,B__bngp_172m05,B__bngp_184m05,B__bngp_191p03,B__bngp_198m02"
+  }
+}

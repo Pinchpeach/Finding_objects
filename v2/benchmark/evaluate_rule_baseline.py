@@ -28,24 +28,14 @@ def f1_score(y, p, labels):
 
 V2 = Path(__file__).resolve().parents[1]
 PRE = V2 / "Preprocess"
-DISPLAY = {
-    "gaia_dr3": "Gaia DR3",
-    "panstarrs1": "Pan-STARRS1",
-    "allwise": "AllWISE",
-    "twomass": "2MASS PSC",
-    "galex": "GALEX AIS",
-    "desi_legacy": "DESI Legacy",
-    "first": "FIRST",
-    "nvss": "NVSS",
-    "lotss": "LoTSS DR2",
-    "vlass": "VLASS",
-    "chandra": "Chandra",
-    "xmm": "XMM",
-    "erosita": "eROSITA",
-    "ztf_lightcurve": "ZTF light curves",
-}
-# Full catalog names as emitted by the Get_data collectors; used for the same
-# ``<catalog>__<field>`` namespace that Stage 2 writes.
+# Full catalog names as emitted by the Get_data collectors.  Two uses, one table:
+#   * the ``<catalog>__<field>`` namespace that Stage 2 writes (``pre.prefix``), and
+#   * the tokens of the ``catalogs`` column (``wide``), exactly as ``02_integrate_objects`` writes them in a field run.
+# The readers of ``catalogs`` compare these names exactly (``sparse_priors.OPTICAL``, ``ls_bands.LS_CATALOG`` for ``hold_rless_ls`` and ``zonly_independent``,
+# ``lowlat_qso.n_surveys``, ``Classifier`` X-ray / radio tuples, ``detection_quality``, ``host_groups``, ``object_position``), so the benchmark has to write the
+# same names.  Before task O2 (2026-12-12) a second table ``DISPLAY`` (short names: "DESI Legacy", "Pan-STARRS1", "Chandra", "XMM", "eROSITA") filled the column; there the Legacy
+# Surveys name never matched, so ``hold_rless_ls`` and ``zonly_independent`` had nothing to fire on and the "optical" test of ``sparse_priors.wise_only_galaxy``
+# saw Gaia only (task O2, WORK_REPORT_2026-12-12_m2_tool_fixes.md section 5).  Source of the names: ``Get_data/<collector>.py`` (a test reads them there).
 CATALOG_NAME = {
     "gaia_dr3": "Gaia DR3",
     "panstarrs1": "Pan-STARRS1 DR2 MeanObject",
@@ -116,14 +106,15 @@ pre = None
 
 def wide(truth, cats):
     x = truth[["benchmark_id"]].copy()
-    # "|"-joined display names of the catalogs that matched each object; the
+    # "|"-joined catalog names (``CATALOG_NAME``: the collectors' names, as stage 2
+    # writes them in a field run) of the catalogs that matched each object; the
     # left merges below keep x's row order, so positions line up.
     ids = x.benchmark_id.astype(str).to_numpy()
     tags = pd.Series("", index=range(len(x)), dtype=object)
     for cat, d in cats.items():
         if d is None or d.empty:
             continue
-        tags[np.isin(ids, d.benchmark_id.astype(str).unique())] += "|" + DISPLAY.get(cat, cat)
+        tags[np.isin(ids, d.benchmark_id.astype(str).unique())] += "|" + CATALOG_NAME.get(cat, cat)
         cols = [c for c in d.columns if c not in DROP]
         q = d[["benchmark_id"] + cols].drop_duplicates("benchmark_id").copy()
         # Keep first occurrence of a raw field name; the existing rule engine expects

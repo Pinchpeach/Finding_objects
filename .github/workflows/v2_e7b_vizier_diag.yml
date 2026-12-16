@@ -1,0 +1,155 @@
+name: v2 E7b VizieR diagnostic (ADDENDUM 2, 22 cells, at most 50 requests, one run)
+
+# Why the nine collectors of wave 0 / method B (twomass, allwise, nvss, tgss, vlass, xmm, chandra, ztf_periodic, galaxy_zoo_desi) ended in "error".  ADDENDUM 2 of the E7b lock (v2/benchmark/independent_fields_b_scores/
+# e7b_rless_stage4/ADDENDUM2_E7B_RLESS_STAGE4_2026-12-10.md; the research-direction session's text, verified by the evaluation session).  The tool is v2/benchmark/e7b_vizier_diag.py (its docstring says what it does and
+# why; v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/README.md lists the design decisions).
+#
+# * AT MOST 50 REQUESTS, IN CODE.  The cap is the constant HARD_CAP of the tool (no input of this workflow can raise it); every cell (one collector asked of ONE mirror at one radius) is a separate process with the real
+#   request counter of Get_data/throttle.py (the cap-th request goes out, the next one ends the process with exit 87), and its cap is what is left of the 50.  The first order is 22 cells (2 controls + the nine, each on cfa
+#   then cds, 12 arcmin); follow-up cells use what is left (only with >= 4 requests left).  The requests count in the 1,400 ledger of the lock: wave 0 used 240 and 8 more went out outside the workflows, so 298 is the most the
+#   ledger holds after this run.  Nothing is classified and no label exists: the product is statuses, row counts, seconds, error sentences, the HTTP outcome of each request and the requests per host, for the field of wave 0
+#   (bsgp_354m25, centre and radius from its stored field.json).
+# * RUN IT ONLY AFTER the evaluation session has verified the tool and the research-direction session has said to run it; the `confirm` input exists so that a dispatch is never an accident.  One run: `--out` must not exist
+#   or be empty (a second run would spend the requests twice); a later diagnostic needs a new, reviewed commit.
+# * TWO WAYS TO START IT, BOTH CONFIRMED THE SAME WAY (evaluation session's B1, 2026-12-10).  A `workflow_dispatch` is only possible for a workflow file that is on the default branch, and this file is not (the dispatch of
+#   wave 0 answered 404 for the same reason; the review session then built two trigger commits by hand).  So the file also starts on a `push` to the review branch `claude/code-review-7ox8zn`, and ONLY when that push
+#   changes the one file `v2/benchmark/RUN_E7B_VIZIER_DIAG`.  The review session commits that file (one line, `confirm=50`) on top of the reviewed commit and removes it after the run.  The job `gate` decides:
+#   a dispatch must carry the confirm input 50; a push must be on that branch and its file must read exactly `confirm=50` (any other content ends the run red, nothing started); a push that
+#   has no such file (the removing commit) ends the gate green with `go=false`, and the job `diag` is then skipped.  Never on main.  The second line of defence stays: `--out` is not empty after a run, so a repeated
+#   trigger stops with exit code 2 before any request.
+# * The code under test is the dispatched commit (`code/`, full history so that C* is an ancestor): the identity check (benchmark/e7b_code_identity.py against C*) is the first step after set-up and the tool runs it again before
+#   every call.  The outputs are committed in `data/` (validation-data) and pushed to the literal branch name `validation-data`; nothing goes to main.  Same concurrency group as the stage-4 collection: never in parallel with a wave.
+# * The pipeline is not run.  The unfiltered logs of the calls stay on the runner; the published logs have every line that names a class or a classification removed (there is none to remove: nothing classifies).
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'type 50 to confirm: this run sends up to 50 requests to the VizieR mirrors (counted in the 1,400 ledger)'
+        required: true
+  push:
+    branches: [claude/code-review-7ox8zn]
+    paths:
+      - v2/benchmark/RUN_E7B_VIZIER_DIAG
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-e7b-stage4
+  cancel-in-progress: false
+
+env:
+  # the stored labels were made with unpinned packages; every pip install of this workflow takes the upper bounds of v2/constraints.txt (v2/DEPENDENCIES.md)
+  PIP_CONSTRAINT: ${{ github.workspace }}/code/v2/constraints.txt
+  CSTAR: d6de991dd12038608a70f648a085b163a998b7c3
+  DIAG_OUT: v2/benchmark/e7b_diag/vizier_bsgp_354m25
+
+jobs:
+  gate:
+    # Decides whether the run may start (no request, no astronomy service is touched here; a push needs its checkout only to read the one-line RUN file).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name == 'push' }}
+      - name: Not on main, and confirmed (a dispatch by the input, a push by the RUN file)
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          echo "go=false" >> "$GITHUB_OUTPUT"
+          if [ "$REF" = "main" ]; then echo "::error::do not run this workflow from main: start it on the reviewed code branch (the outputs go to validation-data)"; exit 1; fi
+          case "$EVENT" in
+            workflow_dispatch)
+              if [ "$CONFIRM" != "50" ]; then echo "::error::the confirm input must be 50"; exit 1; fi ;;
+            push)
+              RUN_FILE=v2/benchmark/RUN_E7B_VIZIER_DIAG
+              if [ "$REF" != "claude/code-review-7ox8zn" ]; then echo "::error::a push starts this workflow only on claude/code-review-7ox8zn"; exit 1; fi
+              if [ ! -f "$RUN_FILE" ]; then
+                echo "::notice::no $RUN_FILE at this commit (the removing commit after a run): nothing started, 0 requests"
+                echo "### E7b VizieR diagnostic: no RUN file at this commit, nothing started, 0 requests sent" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              if [ "$(cat "$RUN_FILE")" != "confirm=50" ]; then echo "::error::$RUN_FILE must read exactly confirm=50 (one line)"; exit 1; fi ;;
+            *) echo "::error::unexpected event $EVENT"; exit 1 ;;
+          esac
+          echo "go=true" >> "$GITHUB_OUTPUT"
+  diag:
+    needs: gate
+    if: ${{ needs.gate.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120   # at most 50 requests (each at most a 60 s read time-out and a 3-5 s pause) in at most about 30 cells (a few seconds of start each); the tool's own call time-out (900 s) always comes first
+    steps:
+      - name: Not on main
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::do not run this workflow from main: start it on the reviewed code branch (the outputs go to validation-data)"; exit 1; fi
+      - uses: actions/checkout@v4
+        with: {path: code, fetch-depth: 0}   # the identity check needs the history (C* must be an ancestor of HEAD)
+      - uses: actions/checkout@v4
+        with: {ref: validation-data, path: data}   # field.json of bsgp_354m25; the diagnostic is committed here
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pandas numpy scipy requests astropy astroquery pyvo
+      - name: Expected values for the cap of this run
+        id: expected
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "code/v2/benchmark")
+          import e7b_collect as E
+          base = json.load(open("code/v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/expected_effective/collect_B.json"))
+          json.dump(E.expected_for(base, 50), open(os.environ["RUNNER_TEMP"] + "/expected_50.json", "w"), indent=1)
+          PY
+      - name: Code identity (first step that can lead to a request; a failure stops this job)
+        id: identity
+        env:
+          V2_HTTP_CAP: "50"
+        run: python code/v2/benchmark/e7b_code_identity.py --cstar "$CSTAR" --expect-effective "$RUNNER_TEMP/expected_50.json" --out-json "$RUNNER_TEMP/code_identity_job.json"
+      - name: Diagnose (22 cells = two controls and the nine collectors, each on cfa and cds, then follow-up cells; at most 50 requests)
+        id: diag
+        continue-on-error: true
+        run: |
+          python -u code/v2/benchmark/e7b_vizier_diag.py --run \
+            --field-json data/v2/benchmark/independent_fields_b/bsgp_354m25/field.json --cstar "$CSTAR" \
+            --expected code/v2/benchmark/independent_fields_b_scores/e7b_rless_stage4/expected_effective/collect_B.json \
+            --scratch "$RUNNER_TEMP/e7b_diag" --out "data/$DIAG_OUT"
+      - name: Say that the identity check failed and no request was sent
+        if: ${{ always() && steps.identity.outcome == 'failure' }}
+        run: |
+          { echo "### E7b VizieR diagnostic: code identity FAILED, 0 requests sent"; echo "The diagnostic did not start. The job's code is not C* (see the failed step above)."; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::code identity failed; the diagnostic did not start and no request was sent"
+      - name: Commit the products to validation-data
+        if: ${{ always() && steps.diag.outcome != 'skipped' }}
+        working-directory: data   # the data checkout: this commit and its push are validation-data's, whatever branch the run was dispatched on
+        run: |
+          if [ ! -d "$DIAG_OUT" ]; then echo "no output folder (nothing to commit)"; exit 0; fi
+          cp "$RUNNER_TEMP/code_identity_job.json" "$DIAG_OUT/code_identity_job.json" 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "$DIAG_OUT"
+          git commit -m "E7b VizieR diagnostic, ADDENDUM 2 (22 cells, at most 50 requests)" || exit 0
+          bash "$GITHUB_WORKSPACE/code/.github/scripts/push_with_retry.sh" validation-data
+      - name: Show the report's headline
+        if: ${{ always() && steps.diag.outcome != 'skipped' }}
+        run: |
+          if [ -f "data/$DIAG_OUT/diag_report.json" ]; then
+            python - <<'PY'
+          import json, os
+          r = json.load(open(os.path.join("data", os.environ["DIAG_OUT"], "diag_report.json")))
+          inv = r["invalid_cells"]
+          print(f"status {r['status']}, {r['sent_total']} of {r['cap_total']} requests counted; invalid cells: {len(inv['first_order'])} in the first order, {len(inv['follow_up'])} follow-up; verification flag: {r['verification']['flag']}")
+          for c in r["cells"]:
+              print(f"  {c['id']}: {c['class']}, {c['requests']} requests")
+          PY
+          fi
+      - name: Fail the job when the tool failed
+        if: ${{ always() && steps.diag.outcome == 'failure' }}
+        run: |
+          echo "::error::the diagnostic failed (identity check or internal error): see diag_report.json in the committed folder"
+          exit 1

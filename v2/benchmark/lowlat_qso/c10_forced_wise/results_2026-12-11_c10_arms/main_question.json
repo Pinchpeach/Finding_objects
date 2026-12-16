@@ -1,0 +1,69 @@
+{
+ "a": 385,
+ "b": 27,
+ "c": 2,
+ "d": 83,
+ "n": 497,
+ "diff_pp": 5.030181086519114,
+ "ci_lo_pp": 2.9288170192903964,
+ "ci_hi_pp": 7.240826787399221,
+ "p": 1.6242265701293945e-06,
+ "star_new": 0,
+ "galaxy_new": 0,
+ "completeness": "조건 충족",
+ "safety": "통과",
+ "head": "올린다",
+ "sentence_1": "① 완전도: 조건 충족 — 팔 D 대비 F1의 QSO 판정 차이 +5.03 %p (b=27, c=2, n=497; 95 % 구간 [+2.93, +7.24] %p; 정확 McNemar p=1.624e-06).",
+ "sentence_2": "② 안전: 통과 — 주 칸 새 오판 STAR 0개(상한 2), GALAXY 0개(상한 3).",
+ "text": "머리 판정: 올린다\n① 완전도: 조건 충족 — 팔 D 대비 F1의 QSO 판정 차이 +5.03 %p (b=27, c=2, n=497; 95 % 구간 [+2.93, +7.24] %p; 정확 McNemar p=1.624e-06).\n② 안전: 통과 — 주 칸 새 오판 STAR 0개(상한 2), GALAXY 0개(상한 3).",
+ "false_labels_main_cell": {
+  "STAR": {
+   "n": 147,
+   "new": 0,
+   "gone": 0,
+   "k_D": 0,
+   "k_F1": 0,
+   "rate_diff_pp": 0.0
+  },
+  "GALAXY": {
+   "n": 1296,
+   "new": 0,
+   "gone": 0,
+   "k_D": 1,
+   "k_F1": 1,
+   "rate_diff_pp": 0.0
+  }
+ },
+ "d2_vs_d": {
+  "n": 5848,
+  "different": false,
+  "n_objects_different": 0,
+  "n_different_by_column": {
+   "fusion_class": 0,
+   "fusion_argmax_class": 0,
+   "gbm_class": 0,
+   "fusion_status": 0,
+   "gbm_status": 0
+  },
+  "different_objects": {
+   "fusion_class": [],
+   "fusion_argmax_class": [],
+   "gbm_class": [],
+   "fusion_status": [],
+   "gbm_status": []
+  },
+  "max_abs_diff": {
+   "fusion_confidence": 0.0,
+   "fusion_margin": 0.0,
+   "gbm_confidence": 0.0,
+   "gbm_margin": 0.0
+  },
+  "n_finite_mismatch": {
+   "fusion_confidence": 0,
+   "fusion_margin": 0,
+   "gbm_confidence": 0,
+   "gbm_margin": 0
+  },
+  "sha256_equal": true
+ }
+}

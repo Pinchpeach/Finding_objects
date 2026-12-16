@@ -74,6 +74,15 @@ class ArchiveDown(RuntimeError):
     """The ESA archive answers with a maintenance page, not data."""
 
 
+class CopyRequested(ArchiveDown):
+    """The VizieR copy is asked on purpose (V2_GAIA_SOURCE=vizier; a release without a product map): the ESA archive did not fail."""
+
+
+class EmptyNotConfirmed(RuntimeError):
+    """The ESA TAP failed and the VizieR copy had no row either: the cone is not known to be empty (O4, 2026-12-12).  A collection status ``error``,
+    so the cone is asked again (``--retry-failed``) instead of being stored as an empty sky."""
+
+
 def archive_down_reason(timeout=(10.0, 15.0)) -> str | None:
     """Why the ESA TAP is known to be down, else None.
 
@@ -516,9 +525,9 @@ def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
     mode = source_mode()  # a bad V2_GAIA_SOURCE raises here, not as a silent fall back
     try:
         if mode == "vizier":
-            raise ArchiveDown("V2_GAIA_SOURCE=vizier: the ESA archive is not asked")
+            raise CopyRequested("V2_GAIA_SOURCE=vizier: the ESA archive is not asked")
         if rel.products is None:  # a release whose tables and columns have not been checked (DR4, 2.60.6)
-            raise ArchiveDown(f"Gaia {rel.name}: no product map yet (check_gaia_release.py), the DR3 copy is used")
+            raise CopyRequested(f"Gaia {rel.name}: no product map yet (check_gaia_release.py), the DR3 copy is used")
         base = rel.products["source"]
         q = (
             f"SELECT {','.join(base.columns)} FROM {_table(rel, base.table)} WHERE 1=CONTAINS(POINT('ICRS',ra,dec),"
@@ -542,6 +551,13 @@ def fetch(ra: float, dec: float, radius_arcmin: float) -> pd.DataFrame:
                 flush=True,
             )
         df = _vizier_fallback(ra, dec, radius_arcmin)
+        if df.empty and not isinstance(exc, CopyRequested):
+            # O4 (2026-12-12): the ESA TAP failed, so "the copy has no row" is not an answer about the sky -- it was stored as an empty cone (status ``empty``, cached a day,
+            # no failure in the coverage record; set B ``bngp_207m05`` has no Gaia row).  Three cases: the TAP answered with no row -> ``empty`` (the code above does not get here);
+            # the TAP failed and the copy has rows -> ``alternative`` (status column ``vizier_fallback``); the TAP failed and the copy has none (or itself failed: it raises) -> an error.
+            raise EmptyNotConfirmed(
+                f"Gaia {rel.name}: the ESA TAP failed ({type(exc).__name__}: {str(exc)[:160]}) and the VizieR DR3 copy answered with no row; the cone is not confirmed empty"
+            ) from exc
         used = RELEASES["DR3"]
         if not df.empty:  # fidelity is keyed on the DR3 source_id the copy carries (2.44.0)
             df = _merge_fidelity(df, time.monotonic() + FALLBACK_FIDELITY_BUDGET_S)

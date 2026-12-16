@@ -1,0 +1,5 @@
+# v2/ 아래 다른 코드 디렉터리의 트리 번호(영역 데이터 커밋의 첫 부모)와 서로 다른 트리 사이의 파일 차이(git diff-tree --name-status -r)
+v2/Get_data: 서로 다른 트리 2개 45f094a398e5(352영역), 33127c10a1fc(48영역)
+  45f094a398e5 대 33127c10a1fc: 1개 파일 다름
+    M	throttle.py
+v2/Classifier: 서로 다른 트리 1개 ca80fc793ebe(400영역)

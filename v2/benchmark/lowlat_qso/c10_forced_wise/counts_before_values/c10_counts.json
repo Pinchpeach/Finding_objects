@@ -1,0 +1,62 @@
+{
+ "h3_columns": {
+  "desi_legacy_surveys_dr10__flux_ivar_w1": {
+   "n_finite": 5497,
+   "n_rows": 5848,
+   "numeric": true,
+   "present": true
+  },
+  "desi_legacy_surveys_dr10__flux_ivar_w2": {
+   "n_finite": 5497,
+   "n_rows": 5848,
+   "numeric": true,
+   "present": true
+  },
+  "desi_legacy_surveys_dr10__flux_w1": {
+   "n_finite": 5497,
+   "n_rows": 5848,
+   "numeric": true,
+   "present": true
+  },
+  "desi_legacy_surveys_dr10__flux_w2": {
+   "n_finite": 5497,
+   "n_rows": 5848,
+   "numeric": true,
+   "present": true
+  },
+  "desi_legacy_surveys_dr10__maskbits": {
+   "n_finite": 5497,
+   "n_rows": 5848,
+   "numeric": true,
+   "present": true
+  }
+ },
+ "h3_table_has_ls_type_column": true,
+ "lowlat_limit_deg": 20.0,
+ "main_population": {
+  "min_n_P_for_psf_population": 200,
+  "n_P": 497,
+  "n_galaxy_main_cell": 1296,
+  "n_population": 497,
+  "n_psf_galaxy_main_cell": 14,
+  "n_psf_star_main_cell": 116,
+  "n_qso_main_cell": 598,
+  "n_star_main_cell": 147,
+  "population": "P"
+ },
+ "n_train": 5848,
+ "opened": "no label table, no arm output; the stored benchmark files and the truth table only",
+ "rule_for_position": "04_build_evidence._r90_sky on the truth ra/dec; lowlat limit = lowlat_qso.max_abs_b()",
+ "scopes": {
+  "g_none_highb": {
+   "GALAXY": 1296,
+   "QSO": 598,
+   "STAR": 147
+  },
+  "highb": {
+   "GALAXY": 1915,
+   "QSO": 1904,
+   "STAR": 1720
+  }
+ }
+}

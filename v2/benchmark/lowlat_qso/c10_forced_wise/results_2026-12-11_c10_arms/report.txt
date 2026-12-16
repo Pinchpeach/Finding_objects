@@ -1,0 +1,15 @@
+C10 (AllWISE W1·W2 채움, 팔 F1 대 D): 주 질문 — 숫자와 두 문장 (판정은 연구 방향·평가 세션)
+
+머리 판정: 올린다
+① 완전도: 조건 충족 — 팔 D 대비 F1의 QSO 판정 차이 +5.03 %p (b=27, c=2, n=497; 95 % 구간 [+2.93, +7.24] %p; 정확 McNemar p=1.624e-06).
+② 안전: 통과 — 주 칸 새 오판 STAR 0개(상한 2), GALAXY 0개(상한 3).
+
+P = 497개 (P); 짝 수: 둘 다 QSO a=385, F1만 b=27, D만 c=2, 둘 다 아님 d=83.
+주 칸 오판 (F1 − D): STAR 새 0 / 없어짐 0 (n=147, 순차이 +0.00 %p); GALAXY 새 0 / 없어짐 0 (n=1296, 순차이 +0.00 %p).
+
+H2: D 라벨 SHA-256 = L (5848/5848행 같음).
+H1: F1 stored_allwise_values/fusion_class: 0/4690, F1 stored_allwise_values/fusion_status: 0/4690, F1 stored_allwise_values/gbm_class: 0/4690, F1 stored_allwise_values/gbm_status: 0/4690, F1 no_row_not_filled/fusion_class: 0/364, F1 no_row_not_filled/fusion_status: 0/364, F1 no_row_not_filled/gbm_class: 0/364, F1 no_row_not_filled/gbm_status: 0/364, F0 stored_allwise_values/fusion_class: 0/4690, F0 stored_allwise_values/fusion_status: 0/4690, F0 stored_allwise_values/gbm_class: 0/4690, F0 stored_allwise_values/gbm_status: 0/4690, F0 no_row_not_filled/fusion_class: 0/296, F0 no_row_not_filled/fusion_status: 0/296, F0 no_row_not_filled/gbm_class: 0/296, F0 no_row_not_filled/gbm_status: 0/296
+채움 수: F1 794, F0 862
+깊이 열 일관성: W1 밴드 켜진 792개 비트 단위 일치=True, 꺼진 2개 (보고 2).
+깊이 열 사용함(비트 단위 일치).
+D2 대 D (ADDENDUM 1): 다섯 열(라벨·상태) 모두 같음 (train 5848개); 파일 SHA-256 같음 (d2_same_as_d=True); 최대 절대 차이 fusion_confidence 0, fusion_margin 0, gbm_confidence 0, gbm_margin 0; 한쪽만 유한한 천체 fusion_confidence 0, fusion_margin 0, gbm_confidence 0, gbm_margin 0.

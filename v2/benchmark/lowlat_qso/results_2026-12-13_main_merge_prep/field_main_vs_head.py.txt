@@ -1,0 +1,65 @@
+"""Default arm only: main (2.68.0, e07b3f0) against the merged work branch (43007c9) on the 26 stored deep-COSMOS regions (offline, 0 requests).
+
+Reuses ``one_run`` of field_ab.py (whole ``pipeline.py --raw-dir``, V2_* removed from the environment, V2_CACHE=0, gzipped classified table + SHA-256 kept).
+usage (network blocked by the caller):  python field_main_vs_head.py OUTDIR [--workers 3] [--only N,N,...]
+"""
+import argparse, json, sys, time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import field_ab as F  # noqa: E402
+
+SC = F.SC
+F.TREES = {"main": SC / "o3" / "main_tree" / "v2", "head": SC / "o3" / "head_tree" / "v2"}
+F.ARMS = ("default",)
+
+
+def compare(out, region):
+    import pandas as pd
+
+    info = {k: json.loads((Path(out) / region / f"{k}_default" / "done.json").read_text()) for k in ("main", "head")}
+    res = {"region": region, "returncode": {k: v["returncode"] for k, v in info.items()}, "seconds": {k: v["seconds"] for k, v in info.items()},
+           "sha256": {k: v.get("classified_sha256") for k, v in info.items()}, "bytes": {k: v.get("classified_bytes") for k, v in info.items()}}
+    res["sha256_equal"] = bool(res["sha256"]["main"]) and res["sha256"]["main"] == res["sha256"]["head"]
+    if not res["sha256_equal"] and all(res["sha256"].values()):
+        A, B = (pd.read_csv(Path(out) / region / f"{k}_default" / "classified_objects.csv.gz", dtype=str, keep_default_na=False, low_memory=False) for k in ("main", "head"))
+        res["rows"] = [len(A), len(B)]
+        res["columns_equal"] = list(A.columns) == list(B.columns)
+        if len(A) == len(B) and res["columns_equal"]:
+            diff = pd.DataFrame({c: (A[c].values != B[c].values) for c in A.columns})
+            res["rows_with_any_difference"] = int(diff.any(axis=1).sum())
+            res["cells_differing_by_column"] = {c: int(diff[c].sum()) for c in A.columns if diff[c].any()}
+        return res  # the gz files stay for inspection
+    for k in ("main", "head"):
+        p = Path(out) / region / f"{k}_default" / "classified_objects.csv.gz"
+        if p.exists():
+            p.unlink()
+    return res
+
+
+def region_job(args):
+    region, out = args
+    for tr in F.TREES:
+        F.one_run((region, tr, "default", out))
+    cj = Path(out) / region / "comparison.json"
+    if not cj.exists():
+        cj.write_text(json.dumps(compare(out, region), indent=1))
+    return region
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--only", default="")
+    a = ap.parse_args()
+    regions = sorted((d.name for d in F.DEEP.iterdir() if d.name.startswith("deep_cosmos_")), key=lambda s: int(s.rsplit("_", 1)[1]))
+    if a.only:
+        want = {f"deep_cosmos_{n}" for n in a.only.split(",")}
+        regions = [r for r in regions if r in want]
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    t0 = time.monotonic()
+    with ProcessPoolExecutor(a.workers) as ex:
+        for region in ex.map(region_job, [(r, a.out) for r in regions]):
+            print(f"{time.monotonic() - t0:7.0f}s {region} done", flush=True)

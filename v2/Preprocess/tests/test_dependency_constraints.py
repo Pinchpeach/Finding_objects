@@ -7,7 +7,9 @@ These tests keep it that way:
 
 * every job that runs ``pip install`` sees ``PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt`` (workflow or job ``env``) and checks the
   repository out at the workspace root before its first ``pip install`` (pip stops on a missing constraints file), unless the workflow is in
-  ``EXEMPT`` with its reason;
+  ``EXEMPT`` with its reason.  The one other layout is a job that needs a second checkout beside the repository (the E7b stage-4 collection: ``code/`` and
+  ``data/`` = validation-data): there the value is ``${{ github.workspace }}/code/v2/constraints.txt`` and the repository is checked out with ``path: code``
+  before the first install.  The value says where the file is, and the checkout that provides it must be there;
 * no workflow repeats a bound inline; an exact pin (a frozen environment) must lie inside the bound;
 * every line of the constraints file is an upper bound, and the canary really installs without it.
 """
@@ -24,6 +26,8 @@ WORKFLOWS = REPO / ".github" / "workflows"
 CONSTRAINTS = REPO / "v2" / "constraints.txt"
 REQUIREMENTS = REPO / "v2" / "app" / "requirements.txt"
 VALUE = "${{ github.workspace }}/v2/constraints.txt"
+CODE_VALUE = "${{ github.workspace }}/code/v2/constraints.txt"  # the repository checked out beside another checkout (v2_e7b_stage4.yml)
+CHECKOUT_PATHS = {VALUE: (None, ".", "./"), CODE_VALUE: ("code",)}  # the `path` of the checkout that carries the file each value names
 
 # Workflows that install without the constraints file, and why.
 EXEMPT = {
@@ -81,12 +85,15 @@ def test_every_pip_install_reads_the_constraints():
             continue
         seen += 1
         value = (job.get("env") or {}).get("PIP_CONSTRAINT", (w.get("env") or {}).get("PIP_CONSTRAINT"))
-        if value != VALUE:
-            bad.append(f"{p.name} job {name}: PIP_CONSTRAINT is {value!r}, not {VALUE}")
+        paths = CHECKOUT_PATHS.get(value)
+        if paths is None:
+            bad.append(f"{p.name} job {name}: PIP_CONSTRAINT is {value!r}, not {VALUE} (or {CODE_VALUE} with the repository checked out in code/)")
+            paths = CHECKOUT_PATHS[VALUE]
         root = next((i for i, s in enumerate(steps) if str(s.get("uses", "")).startswith("actions/checkout")
-                     and (s.get("with") or {}).get("path") in (None, ".", "./")), None)
+                     and (s.get("with") or {}).get("path") in paths), None)
         if root is None or root > first:
-            bad.append(f"{p.name} job {name}: no checkout at the workspace root before the first pip install (pip stops on a missing constraints file)")
+            where = "the workspace root" if paths == CHECKOUT_PATHS[VALUE] else f"path {paths[0]!r}"
+            bad.append(f"{p.name} job {name}: no checkout at {where} before the first pip install (pip stops on a missing constraints file)")
         elif str((steps[root].get("with") or {}).get("ref")) not in ("None", "${{ github.sha }}", "${{ github.ref_name }}", "${{ github.ref }}"):
             bad.append(f"{p.name} job {name}: the root checkout is another ref ({steps[root]['with']['ref']}), which may not carry v2/constraints.txt")
         elif (steps[root].get("with") or {}).get("sparse-checkout") and (steps[root].get("with") or {}).get("sparse-checkout-cone-mode") is False:

@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "commit": "e0ca87a2d5137fc871fedfd536c4934cd52c038f",
+  "branch": "HEAD",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-11T05:35:48Z",
+  "finished_utc": "2026-12-11T05:37:50Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/truth.csv",
+      "kind": "file",
+      "sha256": "3952755fce3e70c6e9bf1ccf6e86f0b2e0dbcc726206e5b8c8dd8a0faea4a6f1",
+      "size": 2166022
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/manifest.csv",
+      "kind": "file",
+      "sha256": "229d66db8cb0df768f5da945be55dd425bc8067825ff5acb7c859c37a664dbe9",
+      "size": 745450
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+      "kind": "directory",
+      "sha256": "b7fb8ca14216cebf11fe0c07bbabe47b6bb4c8373676b3d55d3238490c2fadd9",
+      "n_files": 6,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+      "kind": "file",
+      "sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "size": 726617
+    }
+  ],
+  "argv": [
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/c13_upper_limits/c13_run_arms.py",
+    "--truth",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/truth.csv",
+    "--manifest",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/manifest.csv",
+    "--catalog-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+    "--prereg-commit",
+    "047ab7519bcbd863135b0d055198d4700b0562d2",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/c13_run_out"
+  ],
+  "python": "3.13.18",
+  "note": "C13 arm runner (PREREG_C13_LOCK_2026-12-11.md 4.1): variant tables, D, H2, U; each arm = make_our_label.py with the stored / variant table folder; no request",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/sdss_sky/catalog_features",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/our_label.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_c13_run/v2/benchmark/lowlat_qso/results_2026-12-08_m2_label/run_info.json",
+      "via": "folder of the file",
+      "sha256": "de98f3dcc5f683a0e3d070d5fdbfb87d4bc76486949795a44dfc106c2e0affc1",
+      "commit": "2aebc29d779514b5d29e32879fa902712b575a3d",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_COARSE_MODEL": "fusion"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "prereg_commit": "047ab7519bcbd863135b0d055198d4700b0562d2",
+    "pinned_blobs": {
+      "v2/benchmark/lowlat_qso/c13_upper_limits/DEFINITION_C13_UPPER_LIMITS_2026-12-10.md": "668a79dc516efd490c17ca479aaa6f89db4902e8",
+      "v2/benchmark/lowlat_qso/c13_upper_limits/c13_make_upper_limit_table.py": "b97a3a520a850e0ff32933e6e66b217662ac0aed",
+      "v2/benchmark/lowlat_qso/c13_upper_limits/c13_count_upper_limits.py": "86dfdcd3d2c96deab10b48439d2353234d2444a6",
+      "v2/Preprocess/tests/test_c13_make_upper_limit_table.py": "8036d22099a9e1c8e46697208f3a6d733854fb5c",
+      "v2/Preprocess/tests/test_c13_count_upper_limits.py": "62211af706a57bdcb637d75407a6fcaad3068d7a",
+      "v2/benchmark/lowlat_qso/our_side_experiments.py": "786a05c15f861f4f9f9d8d23dbda31e4e0e5984f",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/c10_counts_before_values.py": "aaec34285549bc1a77f884fe07a84c42697e7b7f",
+      "v2/benchmark/run_info.py": "60afec5aa3700f9af0fc0b9d8b79a47296ceb3d5",
+      "v2/benchmark/lowlat_qso/make_our_label.py": "eb3be6d21db201a3c41c0551cd3f045e4c8ba614",
+      "v2/benchmark/evaluate_rule_baseline.py": "0b08537b23177e92e34726451b452cac2d2054f9",
+      "v2/Preprocess/03_extract_features.py": "d589b5f5ca89f56794cc253334d1098975b768b2",
+      "v2/Preprocess/wise_fill.py": "d9c6191ee6595cc217ea56da6a4390454644f4d8",
+      "v2/Preprocess/04_build_evidence.py": "d0261467101314b320d791adb1f5f5d2a9fdca68",
+      "v2/Preprocess/coarse_gbm.py": "b51fff5f736babee2a2ef67f19e8eaede3ebbdc8",
+      "v2/Preprocess/sparse_priors.py": "f945af2ed7ff7998786393742a8edd5cf33dfc50",
+      "v2/Preprocess/qso_options.py": "0d3bfb1e9cfd3e2404d43ef0dab25f520b94016e",
+      "v2/benchmark/lowlat_qso/score_m2.py": "d0dfa07666b097ea45a0fcacd8b54252439d1822"
+    },
+    "make_our_label_sha256": "6de38918ef9c218173f8d917f92bd4ce71abf3451712f23b6564248c30645424",
+    "network_interfaces": [
+      "lo"
+    ],
+    "files_differing_from_lock": [
+      "v2/WORK_REPORT_2026-12-10_c10_wise_fill.md",
+      "v2/WORK_REPORT_2026-12-11_c13_upper_limit_tools.md",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D/evaluate_rule_baseline_fusion.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D/evaluate_rule_baseline_gbm.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D/make_our_label_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D/our_label.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D/our_label.sha256",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D/run_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D2/evaluate_rule_baseline_fusion.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D2/evaluate_rule_baseline_gbm.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D2/make_our_label_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D2/our_label.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D2/our_label.sha256",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_D2/run_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F0/evaluate_rule_baseline_fusion.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F0/evaluate_rule_baseline_gbm.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F0/make_our_label_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F0/our_label.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F0/our_label.sha256",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F0/run_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F1/evaluate_rule_baseline_fusion.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F1/evaluate_rule_baseline_gbm.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F1/make_our_label_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F1/our_label.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F1/our_label.sha256",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/arm_F1/run_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/c10_arms_run.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/logs/make_our_label_D.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/logs/make_our_label_D2.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/logs/make_our_label_F0.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/logs/make_our_label_F1.log",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/arms/run_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/depth_w1.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/fill_counts.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/fracflux_r.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/h1_label_changes.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/main_question.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/main_question.txt",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/maskbits_new.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/paired_counts.csv",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/report.txt",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/run_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/score_info.json",
+      "v2/benchmark/lowlat_qso/c10_forced_wise/results_2026-12-11_c10_arms/timing.csv",
+      "v2/benchmark/lowlat_qso/c13_upper_limits/c13_run_arms.py",
+      "v2/benchmark/lowlat_qso/c13_upper_limits/c13_score_arms.py"
+    ],
+    "label_sha256": {
+      "D": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "U": "4f5fb4477bf1dc24bb6620666a51629478f4e0ec4379728b8544ecda8cb18e7a"
+    },
+    "h2": {
+      "sha256_equal": true,
+      "d_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "stored_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "expected_sha256": "e9ede0e215386833ff8afcedc385dce4919a71815d59e29f36a40ba51a44b32c",
+      "rows_equal": 5848,
+      "rows_total": 5848,
+      "passed": true
+    },
+    "wall_s": {
+      "D": 59.93,
+      "U": 57.708
+    },
+    "status": "complete",
+    "tables": {
+      "source_sha256": {
+        "allwise_trd.csv.gz": "651847a929f00b2b9fb7fb1598daf6228a2137152cbf60164f7b8e26035007bd",
+        "desi_legacy_trd.csv.gz": "b4bc20d044bff40d36431d0aaf03558a993e6729da2329ff5c1aa5098f23e257",
+        "gaia_dr3_trd.csv.gz": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+        "galex_trd.csv.gz": "3cc54973080ff17d6b6471bd31b35396112504ed4e53f605f125d95c4d6508cd",
+        "panstarrs1_trd.csv.gz": "4a35095b7e2e3c7053dfd066e8a8ff27a97e6d2a92837e26d9108a083936b939",
+        "twomass_trd.csv.gz": "57547d0b2879db33a42a07dba2181cb696a8879752e10dd03c9d6668ab1f54a8"
+      },
+      "variant_sha256": {
+        "allwise_trd.csv.gz": "fe1af52eb0ff1c05fd326f0e7732ecac702799f4c70f1624ff25f75fe4159580",
+        "desi_legacy_trd.csv.gz": "b4bc20d044bff40d36431d0aaf03558a993e6729da2329ff5c1aa5098f23e257",
+        "gaia_dr3_trd.csv.gz": "94427f63c0b77049792fabb4763137cd8c519c52321d05cb3cefe6932496f29b",
+        "galex_trd.csv.gz": "3cc54973080ff17d6b6471bd31b35396112504ed4e53f605f125d95c4d6508cd",
+        "panstarrs1_trd.csv.gz": "4a35095b7e2e3c7053dfd066e8a8ff27a97e6d2a92837e26d9108a083936b939",
+        "twomass_trd.csv.gz": "57547d0b2879db33a42a07dba2181cb696a8879752e10dd03c9d6668ab1f54a8"
+      },
+      "upper_limit_rows_sha256": "4abc3da79a1f023d34a0fc2b128d199cc3eeecd354f80503dd3aba99c1034625",
+      "rows_written": 293
+    },
+    "v2_vars_dropped": {
+      "D": [],
+      "U": []
+    }
+  }
+}

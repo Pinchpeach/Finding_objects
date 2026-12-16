@@ -1,0 +1,7 @@
+# 2026-10-30 independent_truth A 가지 CI 실행(run 41142213707, job 124358947270)의 환경 기록
+# 출처: 그 작업의 로그(GitHub REST, 읽기 전용). 아래는 로그 원문에서 그대로 옮긴 줄이다.
+# 시대 workflow 파일(v2_independent_truth.yml, 자료 커밋의 부모 트리)에는 V2_* 환경 변수 설정이 없다
+# (job 수준 env는 NAME, RA0, DEC0, R, FIXED 다섯 개뿐; grep 'V2_' 결과 0줄).
+2026-10-30T23:06:14.9136149Z Successfully set up CPython (3.11.17)
+2026-10-30T23:06:14.9242427Z ##[group]Run pip install pandas numpy scipy requests astropy astroquery pyvo
+2026-10-30T23:06:33.4709904Z Successfully installed PyYAML-6.0.3 SecretStorage-3.5.0 astropy-8.0.2 astropy-iers-data-0.2026.10.19.0.52.1 astroquery-0.4.11 backports.tarfile-1.2.0 beautifulsoup4-4.15.0 certifi-2026.10.23 cffi-2.1.1 charset_normalizer-3.5.2 cryptography-50.0.2 html5lib-1.1 idna-3.20 importlib_metadata-10.1.0 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 jeepney-0.9.0 keyring-25.7.0 more-itertools-11.2.1 numpy-2.4.6 packaging-26.3 pandas-3.1.0 pycparser-3.12 pyerfa-2.0.1.5 python-dateutil-3.0.0 pyvo-1.9.1 requests-2.34.2 scipy-1.17.1 six-1.17.0 soupsieve-3.0.4 typing-extensions-4.16.0 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1 zipp-4.1.2

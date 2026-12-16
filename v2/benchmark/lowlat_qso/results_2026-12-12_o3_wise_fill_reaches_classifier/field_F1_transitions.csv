@@ -1,0 +1,11 @@
+subclass_before,subclass_after,rule_after,primary_class,rows
+,Obscured (red) quasar candidate,HICKOX07,QSO,527
+Quasar (photometric z < 2.1),Quasar (photometric z < 2.1),PHOT_Z_KNN,QSO,37
+Quasar (X-ray),Quasar (X-ray),XRAY,QSO,6
+Disc galaxy,Agn host disc galaxy,WISE_STERN12,GALAXY,4
+"Disc galaxy (large, resolved)","Agn host disc galaxy (large, resolved)",WISE_STERN12,GALAXY,3
+"Quasar (photometric z < 2.1, X-ray)","Quasar (photometric z < 2.1, X-ray)",XRAY,QSO,3
+,Agn host galaxy,WISE_STERN12,GALAXY,3
+"Early-type galaxy (large, resolved)","Agn host early-type galaxy (large, resolved)",WISE_STERN12,GALAXY,3
+Early-type galaxy,Agn host early-type galaxy,WISE_STERN12,GALAXY,2
+Late-type galaxy,Agn host late-type galaxy,WISE_STERN12,GALAXY,1

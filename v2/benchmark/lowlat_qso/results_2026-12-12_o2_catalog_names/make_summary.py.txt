@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""make_summary.py BEFORE_DIR AFTER_DIR C13_STORED C13_AFTER OUT_DIR : the small tables of the O2 result folder, built from the two gate runs (run_gates.sh), the two per-column hash dumps (tables_dump.py)
+and the two probe files (o2_probe.py).  Reads files only; writes under OUT_DIR.
+
+  gates_compare.csv         per gate file: SHA-256 before / after, same?  (run_info.json by name only; stdout / stderr / logs also after replacing the random temp-dir name and the source line number of a pandas DtypeWarning)
+  column_hash_compare.csv   per input set and stage 2-5: columns compared, columns whose SHA-256 differs
+  probe_diff.csv            every leaf of the probe that differs
+  c13_by_tag_before_after.csv   the ten stored rows of c13_count_upper_limits' ``f_u_w2_and_only_ir_by_tag`` against the same tool run at the new commit (scratch output)
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import hashlib
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+before, after, c13_stored, c13_after, out = (Path(a) for a in sys.argv[1:6])
+out.mkdir(parents=True, exist_ok=True)
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def norm(p: Path) -> bytes:
+    t = p.read_text(errors="replace")
+    t = re.sub(r"/tmp/tmp[A-Za-z0-9_]+/", "/tmp/TMP/", t)
+    t = re.sub(r"evaluate_rule_baseline\.py:\d+: DtypeWarning", "evaluate_rule_baseline.py:LINE: DtypeWarning", t)
+    return t.encode()
+
+
+rows = []
+for d in ("ready", "eval", "sky_all", "label"):
+    names = sorted(str(p.relative_to(before / d)) for p in (before / d).rglob("*") if p.is_file())
+    assert names == sorted(str(p.relative_to(after / d)) for p in (after / d).rglob("*") if p.is_file()), d
+    for n in names:
+        a, b = before / d / n, after / d / n
+        if n.endswith("run_info.json"):
+            ja, jb = json.loads(a.read_text()), json.loads(b.read_text())
+            diff = sorted(k for k in set(ja) | set(jb) if ja.get(k) != jb.get(k))
+            rows.append([f"{d}/{n}", sha(a), sha(b), "by name only", "differs in: " + ", ".join(diff) + " (the output path in argv, the commit, the times)"])
+            continue
+        same = sha(a) == sha(b)
+        note = ""
+        if not same:
+            note = "same after replacing the random temp-dir name and the DtypeWarning source line number" if norm(a) == norm(b) else "DIFFERENT"
+        rows.append([f"{d}/{n}", sha(a), sha(b), "yes" if same else "no", note])
+for g in ("ready", "eval", "label", "sky_all"):
+    for s in ("stdout", "stderr"):
+        a, b = before / f"{g}.{s}", after / f"{g}.{s}"
+        same = sha(a) == sha(b)
+        note = "" if same else ("same after replacing the random temp-dir name and the DtypeWarning source line number" if norm(a) == norm(b) else "DIFFERENT")
+        rows.append([f"{g}.{s}", sha(a), sha(b), "yes" if same else "no", note])
+with open(out / "gates_compare.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["file", "sha256_before", "sha256_after", "identical", "note"])
+    w.writerows(rows)
+
+ta, tb = json.loads((before / "tables.json").read_text()), json.loads((after / "tables.json").read_text())
+rows = []
+for s in ta:
+    assert ta[s]["rows"] == tb[s]["rows"], s
+    for stage in ("stage2_wide", "stage3", "stage4", "stage5"):
+        ha, hb = ta[s][stage], tb[s][stage]
+        cols = set(ha) | set(hb)
+        rows.append([s, stage, len(cols), "|".join(sorted(c for c in cols if ha.get(c) != hb.get(c)))])
+with open(out / "column_hash_compare.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["input_set", "stage", "columns_compared", "columns_with_different_sha256"])
+    w.writerows(rows)
+for tag, p in (("before", before), ("after", after)):
+    with gzip.open(out / f"column_hashes_{tag}.json.gz", "wt") as f:
+        f.write((p / "tables.json").read_text())
+    shutil.copy(p / "probe.json", out / f"probe_{tag}.json")
+    shutil.copy(p / "label" / "run_info.json", out / f"label_run_info_{tag}.json")
+
+
+def flat(d, pre=""):
+    o = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            o.update(flat(v, f"{pre}{k}."))
+        else:
+            o[f"{pre}{k}"] = v
+    return o
+
+
+pa, pb = flat(json.loads((before / "probe.json").read_text())), flat(json.loads((after / "probe.json").read_text()))
+with open(out / "probe_diff.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["leaf", "before", "after"])
+    for k in sorted(set(pa) | set(pb)):
+        if pa.get(k) != pb.get(k):
+            w.writerow([k, json.dumps(pa.get(k)), json.dumps(pb.get(k))])
+
+with open(c13_stored / "consumer_counts.csv") as f:
+    sa = {tuple(r[:3]): r[3] for r in csv.reader(f)}
+with open(c13_after / "consumer_counts.csv") as f:
+    sb = {tuple(r[:3]): r[3] for r in csv.reader(f)}
+with open(out / "c13_by_tag_before_after.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["scope", "truth_class", "consumer", "stored_counts_before_values", "rerun_at_new_commit"])
+    for k in sorted(sa):
+        if sa[k] != sb.get(k):
+            w.writerow([*k, sa[k], sb.get(k)])
+other = sorted(k for k in sa if sa[k] != sb.get(k) and k[2] != "f_u_w2_and_only_ir_by_tag")
+print("rows of consumer_counts that differ and are not the by_tag consumer:", other)
+print("written:", sorted(p.name for p in out.iterdir()))

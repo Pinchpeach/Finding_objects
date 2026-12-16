@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""tables_dump.py --ready READY --out OUT.json : stages 3, 4, 5 of the benchmark path on both input sets with DEFAULT switches; per stage and per column the SHA-256 of the column's CSV text.
+The comparison before / after a fix is then column by column: which column of which stage differs (the ``catalogs`` tag column is expected to; nothing else may)."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+
+REPO = Path.cwd()
+sys.path.insert(0, str(REPO / "v2" / "benchmark"))
+import evaluate_rule_baseline as E  # noqa: E402
+
+SETS = {
+    "sdss_sky": ("v2/benchmark/sdss_sky/truth.csv", "v2/benchmark/sdss_sky/catalog_features"),
+    "truth_data": ("v2/benchmark/truth_data/ground_truth.csv", "v2/benchmark/catalog_features"),
+}
+
+
+def col_hashes(df: pd.DataFrame) -> dict:
+    return {c: hashlib.sha256(df[c].to_csv(index=False).encode()).hexdigest() for c in df.columns}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    res = {}
+    for name, (truth_p, root_p) in SETS.items():
+        truth = pd.read_csv(REPO / truth_p, dtype={"benchmark_id": str})
+        E.pre = E.load_script("02_integrate_objects.py")
+        raw = E.wide(truth, E.read_catalogs(REPO / root_p))
+        s3, s4, s5 = (E.load_script(n) for n in ("03_extract_features.py", "04_build_evidence.py", "05_likelihood_vectors.py"))
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            p0, p3, p4, p5 = (td / n for n in ("objects.csv", "features.csv", "evidence.csv", "likelihood.csv"))
+            raw.to_csv(p0, index=False)
+            s3.run(p0, E.PRE / "classification_rules.csv", p3)
+            s4.run(p3, E.PRE / "classification_rules.csv", p4)
+            s5.run(p4, p5)
+            res[name] = {"rows": len(raw), "stage2_wide": col_hashes(raw)}
+            for tag, p in (("stage3", p3), ("stage4", p4), ("stage5", p5)):
+                res[name][tag] = col_hashes(pd.read_csv(p, low_memory=False))
+    a.out.write_text(json.dumps(res, sort_keys=True) + "\n")
+    print({k: {s: len(v[s]) for s in v if isinstance(v[s], dict)} for k, v in res.items()})
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

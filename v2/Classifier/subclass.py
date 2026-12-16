@@ -155,10 +155,13 @@ WISE_AB = {1: 2.699, 2: 3.339, 3: 5.174, 4: 6.620}  # units.WISE_AB (Jarrett+201
 
 
 def _wise_vega(row, band):
-    """WISE magnitude in the Vega system the WISE colour criteria are defined in."""
+    """WISE magnitude in the Vega system the WISE colour criteria are defined in.
+
+    An empty harmonised column stays empty (stage 2 discarded the value), except for a row the C10 fill wrote (``V2_WISE_FILL``; ``ROW.filled_wise_vega``): the fill runs
+    after stage 2 and puts W1 / W2 into ``allwise__W?mag`` only."""
     v = _num(row, f"std_mag__wise_w{band}")
     if v is not None or f"std_mag__wise_w{band}" in row:
-        return None if v is None else v - WISE_AB[band]
+        return ROW.filled_wise_vega(row, band) if v is None else v - WISE_AB[band]
     v = _num(row, f"allwise__W{band}mag")
     return v if v is not None and 0 < v < 40 else None
 

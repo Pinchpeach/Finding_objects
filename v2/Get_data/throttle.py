@@ -94,6 +94,7 @@ paid again by every query).
 
 from __future__ import annotations
 
+import atexit
 import http.client
 import os
 import random
@@ -164,6 +165,114 @@ def child_name(job: str) -> str:
     return f"{threading.current_thread().name}/{job}"
 
 
+# --- request cap (V2_HTTP_CAP) -----------------------------------------------------------------------------------------------------------------------------------
+# A hard upper bound on the requests ONE PROCESS sends, for a measurement whose request budget is fixed in advance (E7b stage-4 pre-registration: the
+# budget of a field is a number written before the run, and the run must not exceed it).  Counting the ``[http]`` lines afterwards (V2_HTTP_LOG,
+# benchmark/request_counts.py) tells what was spent, not that no more will be: the cap is checked BEFORE a request goes out.
+#
+# What is one request.  Every request the process puts on the wire, each attempt separately: one ``requests.Session.send`` (so a VizieR mirror retry,
+# an existence probe or a confirmation of ``_with_mirrors``, a redirect hop and a request whose connection is refused are one each) and one
+# ``http.client.HTTPConnection.request`` that did not come through ``requests`` (astroquery's Gaia TAP client, urllib).  A request that passes through
+# both layers is counted once, at ``Session.send``.  This is >= the number of ``[http]`` lines (those count one per ``Session.request``; a redirect hop is
+# not a line) and equal to it when nothing redirects.  The pipeline's collectors, truth builders and the M2 tools use no other HTTP path: no
+# ``urllib3.Retry``, no ``HTTPAdapter`` with retries, no httpx/aiohttp (grep of Get_data/, Preprocess/, Classifier/, pipeline.py at the commit that added this).
+#
+# Why the process stops and does not raise.  The collectors catch ``Exception`` per collector and go on, so an exception would let the pipeline finish
+# with silently missing data, and a thread of another collector could still be sending.  Reaching the cap writes the summary line and ends the
+# process (``os._exit``, ``CAP_EXIT_CODE``): the field is then incomplete by definition and nothing partial is produced as if it were whole.  The
+# cap-th request is sent; the (cap+1)-th is not: a field that needs exactly ``cap`` requests completes.
+#
+# Default: unset = no cap and no behaviour change (a counter that reads one environment variable per request).  ``V2_HTTP_CAP`` must be a whole number
+# >= 1 when set; anything else raises at ``install()`` (a mistyped cap must not silently mean "no cap").  ``V2_HTTP_CAP_FILE`` (optional): one JSON line per
+# process is appended at exit or at the stop: ``{pid, cap, sent, stopped, by_host}``.
+CAP_EXIT_CODE = 87
+_cap_state: dict = {"sent": 0, "by_host": {}, "stopped": False}
+_cap_lock = threading.Lock()
+_CAP_FORMAT = re.compile(r"[1-9][0-9]*")
+
+
+def request_cap() -> int | None:
+    """``V2_HTTP_CAP`` as a whole number >= 1; None when unset or empty (no cap).  Anything else is an error."""
+    raw = os.environ.get("V2_HTTP_CAP", "").strip()
+    if not raw:
+        return None
+    if not _CAP_FORMAT.fullmatch(raw):
+        raise ValueError(f"V2_HTTP_CAP={raw!r}: a whole number >= 1, or unset for no cap")
+    return int(raw)
+
+
+def request_count() -> int:
+    """Requests this process has sent under a cap (0 without a cap: nothing is counted then)."""
+    return _cap_state["sent"]
+
+
+def _cap_summary(cap) -> dict:
+    with _cap_lock:
+        return dict(pid=os.getpid(), cap=cap, sent=_cap_state["sent"], stopped=_cap_state["stopped"], by_host=dict(sorted(_cap_state["by_host"].items())))
+
+
+def _cap_write_summary() -> None:
+    """Append this process's line to ``V2_HTTP_CAP_FILE`` (when set).  Never raises: the summary is a record, not a condition of the run."""
+    path = os.environ.get("V2_HTTP_CAP_FILE", "").strip()
+    try:
+        cap = request_cap()
+        if path and cap is not None:
+            import json
+
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(_cap_summary(cap), sort_keys=True) + "\n")
+    except Exception:
+        pass
+
+
+def _cap_stop(cap: int) -> None:
+    """The (cap+1)-th request was asked for: record, say so, end the process.  (Replaced in tests.)"""
+    import sys
+
+    _cap_write_summary()
+    print(f"[http-cap] {cap} requests sent, the next one is not: stopping this process (exit {CAP_EXIT_CODE})", file=sys.stderr, flush=True)
+    sys.stdout.flush()
+    os._exit(CAP_EXIT_CODE)
+
+
+def _count(url_or_host) -> None:
+    """Called right before a request goes out.  Without a cap: nothing.  With one: the cap-th request passes, the next stops the process.
+    ``url_or_host`` names the host in the summary (a URL or a bare host name)."""
+    cap = request_cap()
+    if cap is None:
+        return
+    with _cap_lock:
+        over = _cap_state["sent"] >= cap
+        if over:
+            _cap_state["stopped"] = True
+        else:
+            _cap_state["sent"] += 1
+            host = _host_of(url_or_host)
+            _cap_state["by_host"][host] = _cap_state["by_host"].get(host, 0) + 1
+    if over:
+        _cap_stop(cap)
+
+
+def _host_of(url_or_host) -> str:
+    text = str(url_or_host or "?")
+    if "//" in text:
+        from urllib.parse import urlsplit
+
+        return urlsplit(text).hostname or "?"
+    return text.split("/", 1)[0].split(":", 1)[0] or "?"
+
+
+def _counted_send(send):
+    """``requests.Session.send``: one call is one request on the wire (the first hop and every redirect hop, also one that fails to connect)."""
+
+    def request(self, prepared, *args, **kwargs):
+        _count(getattr(prepared, "url", None))
+        return send(self, prepared, *args, **kwargs)
+
+    request.__wrapped__ = send
+    return request
+
+
 def _paced(send, via_requests: bool = False):
     def request(*args, **kwargs):
         if getattr(_local, "inside", False):  # an outer layer already paused
@@ -186,6 +295,8 @@ def _logged_client(send):
     through ``requests`` (astroquery's Gaia TAP client): those were not in the log before 2.60.0."""
 
     def request(self, method, url, *args, **kwargs):
+        if not getattr(_local, "via_requests", False):
+            _count(getattr(self, "host", None))  # V2_HTTP_CAP; a request through ``requests`` is counted at Session.send
         t0 = time.monotonic()
         try:
             return send(self, method, url, *args, **kwargs)
@@ -754,6 +865,10 @@ def install() -> None:
             return
         import requests
 
+        cap = request_cap()  # a malformed V2_HTTP_CAP stops here, before any request
         requests.Session.request = _paced(_with_mirrors(requests.Session.request), via_requests=True)
+        requests.Session.send = _counted_send(requests.Session.send)
         http.client.HTTPConnection.request = _paced(_logged_client(http.client.HTTPConnection.request))
+        if cap is not None:
+            atexit.register(_cap_write_summary)
         _installed = True

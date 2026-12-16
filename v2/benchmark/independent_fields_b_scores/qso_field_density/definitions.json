@@ -1,0 +1,23 @@
+{
+ "our_qso": "top-level object (parent_object_id empty) with primary_class == QSO in the blind-mode table",
+ "area": "spherical cap 2 pi (1 - cos(radius)) in deg^2",
+ "G_cuts": [
+  20.0,
+  20.5,
+  21.0
+ ],
+ "r_cuts": [
+  21.0,
+  22.0,
+  23.0
+ ],
+ "ls_r": "std_mag__ls_r",
+ "min_ls_coverage": 0.6,
+ "high_latitude_abs_b_deg": [
+  20.0,
+  30.0
+ ],
+ "poisson_interval": "exact (Garwood), coverage 0.6827",
+ "objects_file": "objects_blind.csv.gz",
+ "n_fields": 200
+}

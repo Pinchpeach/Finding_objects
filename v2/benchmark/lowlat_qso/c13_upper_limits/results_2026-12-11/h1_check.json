@@ -1,0 +1,18 @@
+{
+ "passed": true,
+ "n_objects_compared": 5681,
+ "columns": [
+  "fusion_class",
+  "fusion_status",
+  "fusion_argmax_class",
+  "gbm_class",
+  "gbm_status"
+ ],
+ "n_changed": {
+  "fusion_class": 0,
+  "fusion_status": 0,
+  "fusion_argmax_class": 0,
+  "gbm_class": 0,
+  "gbm_status": 0
+ }
+}

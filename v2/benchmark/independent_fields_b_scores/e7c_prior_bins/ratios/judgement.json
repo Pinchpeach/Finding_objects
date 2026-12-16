@@ -1,0 +1,8 @@
+{
+ "n_eligible_grid_fields": 2,
+ "n_hi_above_lo": 2,
+ "fraction": 1.0,
+ "threshold_fraction_exceeded": 0.6666666666666666,
+ "judgement": "not made",
+ "reason": "fewer than 6 grid fields have >= 30 objects in both end bins"
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "commit": "7957a24cf76e2a661200ce7f8fa318564ee2f247",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-10T09:54:31Z",
+  "finished_utc": "2026-12-10T09:54:32Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/fields20.txt",
+      "kind": "file",
+      "sha256": "2b6ad62823818a121e85758052b92e631b812b2265e1c8272457924d8dc49585",
+      "size": 240
+    }
+  ],
+  "argv": [
+    "v2/benchmark/e7b_truth_counts.py",
+    "--root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/v2/benchmark/independent_fields_b",
+    "--fields",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/vd/fields20.txt",
+    "--out",
+    "v2/benchmark/independent_fields_b_scores/e7b_rless_baseline/truth_counts"
+  ],
+  "python": "3.13.18",
+  "note": "spectroscopic truth counts per field; no label table opened; input fields from validation-data (root: independent_fields_b)",
+  "input_runs": []
+}

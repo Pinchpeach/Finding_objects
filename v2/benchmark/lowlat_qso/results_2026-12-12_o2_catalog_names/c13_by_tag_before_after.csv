@@ -1,0 +1,11 @@
+scope,truth_class,consumer,stored_counts_before_values,rerun_at_new_commit
+P,QSO,f_u_w2_and_only_ir_by_tag,11,0
+all,GALAXY,f_u_w2_and_only_ir_by_tag,18,0
+all,QSO,f_u_w2_and_only_ir_by_tag,13,0
+all,STAR,f_u_w2_and_only_ir_by_tag,12,0
+g_none_highb,GALAXY,f_u_w2_and_only_ir_by_tag,18,0
+g_none_highb,QSO,f_u_w2_and_only_ir_by_tag,13,0
+g_none_highb,STAR,f_u_w2_and_only_ir_by_tag,12,0
+highb,GALAXY,f_u_w2_and_only_ir_by_tag,18,0
+highb,QSO,f_u_w2_and_only_ir_by_tag,13,0
+highb,STAR,f_u_w2_and_only_ir_by_tag,12,0
