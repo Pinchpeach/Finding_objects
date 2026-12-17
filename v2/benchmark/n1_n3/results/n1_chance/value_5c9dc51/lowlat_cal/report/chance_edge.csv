@@ -1,0 +1,19 @@
+arm,run,n_cones,n_anchors_all,n_anchors_in_edge
+all cones,real,169,3706,2607
+all cones,sh1_aw_N_tm_S,169,46206,28662
+all cones,sh1_aw_S_tm_N,169,46202,28552
+all cones,sh1_aw_E_tm_W,169,46306,28712
+all cones,sh1_aw_W_tm_E,169,46236,28497
+all cones,sh2_aw_N_tm_S,169,46842,20647
+cones with LS rows,real,17,469,345
+cones with LS rows,sh1_aw_N_tm_S,17,3833,2418
+cones with LS rows,sh1_aw_S_tm_N,17,3810,2321
+cones with LS rows,sh1_aw_E_tm_W,17,3862,2425
+cones with LS rows,sh1_aw_W_tm_E,17,3846,2349
+cones with LS rows,sh2_aw_N_tm_S,17,3884,1739
+cones without LS rows,real,152,3237,2262
+cones without LS rows,sh1_aw_N_tm_S,152,42373,26244
+cones without LS rows,sh1_aw_S_tm_N,152,42392,26231
+cones without LS rows,sh1_aw_E_tm_W,152,42444,26287
+cones without LS rows,sh1_aw_W_tm_E,152,42390,26148
+cones without LS rows,sh2_aw_N_tm_S,152,42958,18908

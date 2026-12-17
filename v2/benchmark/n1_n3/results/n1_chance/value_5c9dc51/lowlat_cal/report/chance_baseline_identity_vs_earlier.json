@@ -1,0 +1,15 @@
+{
+ "identical": true,
+ "n_cones_differing_by_column": {
+  "n_ga": 0,
+  "n_m": 0,
+  "n_m_out": 0,
+  "n_objects": 0,
+  "n_objects_with_m_out": 0
+ },
+ "n_cones_earlier": 169,
+ "n_cones_this": 169,
+ "n_in_both": 169,
+ "n_only_earlier": 0,
+ "n_only_this": 0
+}

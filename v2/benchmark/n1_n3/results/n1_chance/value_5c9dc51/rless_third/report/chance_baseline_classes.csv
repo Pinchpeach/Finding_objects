@@ -1,0 +1,29 @@
+arm,which,primary_class,ls_r_missing,n_objects
+arm A,all independent objects,GALAXY,False,2039
+arm A,all independent objects,GALAXY,True,6726
+arm A,all independent objects,QSO,False,7
+arm A,all independent objects,QSO,True,4412
+arm A,all independent objects,STAR,False,1690
+arm A,all independent objects,STAR,True,51858
+arm A,all independent objects,UNKNOWN,False,10
+arm A,all independent objects,UNKNOWN,True,20288
+arm A,objects holding an M_out pair (no edge rule),GALAXY,False,6
+arm A,objects holding an M_out pair (no edge rule),GALAXY,True,184
+arm A,objects holding an M_out pair (no edge rule),QSO,True,274
+arm A,objects holding an M_out pair (no edge rule),STAR,True,19
+arm A,objects holding an M_out pair (no edge rule),UNKNOWN,True,145
+arm B,all independent objects,GALAXY,False,84405
+arm B,all independent objects,GALAXY,True,928
+arm B,all independent objects,QSO,False,234
+arm B,all independent objects,QSO,True,106
+arm B,all independent objects,STAR,False,27132
+arm B,all independent objects,STAR,True,1403
+arm B,all independent objects,UNKNOWN,False,206
+arm B,all independent objects,UNKNOWN,True,11590
+arm B,objects holding an M_out pair (no edge rule),GALAXY,False,442
+arm B,objects holding an M_out pair (no edge rule),GALAXY,True,2
+arm B,objects holding an M_out pair (no edge rule),QSO,False,5
+arm B,objects holding an M_out pair (no edge rule),QSO,True,7
+arm B,objects holding an M_out pair (no edge rule),STAR,False,1
+arm B,objects holding an M_out pair (no edge rule),STAR,True,1
+arm B,objects holding an M_out pair (no edge rule),UNKNOWN,True,3

@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T16:31:21Z",
+  "finished_utc": "2026-12-17T16:31:34Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/anchors.csv.gz",
+      "kind": "file",
+      "sha256": "0c034023a97bba875101eb5ff01169b0f0d22c2c3f7b6f085fa8d7875426b4a4",
+      "size": 2215995
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/pairs.csv.gz",
+      "kind": "file",
+      "sha256": "99d090ce0a4c3be18413db6a8b4f976315e8d94cd904588422d0034f6573df5c",
+      "size": 522324
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/cones.csv",
+      "kind": "file",
+      "sha256": "75ce74015d30e44a0ab466aa10c7620ca810bbb46eac4adb9c61953c58416006",
+      "size": 30396
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/objects_baseline.csv.gz",
+      "kind": "file",
+      "sha256": "956e36f6eabdc55bb34edcca4fbb18417f50c95ae83a06b21cf1b3203857b24c",
+      "size": 807412
+    },
+    {
+      "path": "results/rless_third/cones.csv",
+      "kind": "file",
+      "sha256": "6d12871c4aff08761ef8e9643979bfd525de2029192621e479a33a6d5497f16d",
+      "size": 16857
+    }
+  ],
+  "argv": [
+    "n1_chance_match.py",
+    "report",
+    "--set",
+    "rless_third",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third",
+    "--earlier-cones",
+    "results/rless_third/cones.csv"
+  ],
+  "python": "3.13.18",
+  "note": "N1 chance match report, set rless_third (cone bootstrap 2000 resamples, seed 20261217); reads the small tables of the run, no pipeline",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/anchors.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e681cdf472c05732dadabacd95747eb29ffab743807b2791b672a08a59393b49",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/pairs.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e681cdf472c05732dadabacd95747eb29ffab743807b2791b672a08a59393b49",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/cones.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e681cdf472c05732dadabacd95747eb29ffab743807b2791b672a08a59393b49",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/objects_baseline.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_chance_rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "e681cdf472c05732dadabacd95747eb29ffab743807b2791b672a08a59393b49",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "results/rless_third/cones.csv",
+      "run_info": "results/rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "a76eaecb756f204475788c212b86bb5d27b3dd8253f1ac677d52a75eadd31281",
+      "commit": "0706aa609e4da49e7886fc31dc276fd84f59ed66",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ]
+}

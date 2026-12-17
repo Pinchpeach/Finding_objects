@@ -1,0 +1,34 @@
+arm,which,primary_class,ls_r_missing,n_objects
+all cones,all independent objects,GALAXY,False,2759
+all cones,all independent objects,GALAXY,True,3677
+all cones,all independent objects,QSO,False,18
+all cones,all independent objects,QSO,True,168
+all cones,all independent objects,STAR,False,3929
+all cones,all independent objects,STAR,True,96076
+all cones,all independent objects,UNKNOWN,False,23
+all cones,all independent objects,UNKNOWN,True,53561
+all cones,objects holding an M_out pair (no edge rule),GALAXY,False,20
+all cones,objects holding an M_out pair (no edge rule),GALAXY,True,7
+all cones,objects holding an M_out pair (no edge rule),QSO,True,2
+all cones,objects holding an M_out pair (no edge rule),STAR,True,3
+all cones,objects holding an M_out pair (no edge rule),UNKNOWN,True,35
+cones with LS rows,all independent objects,GALAXY,False,2759
+cones with LS rows,all independent objects,GALAXY,True,347
+cones with LS rows,all independent objects,QSO,False,18
+cones with LS rows,all independent objects,QSO,True,46
+cones with LS rows,all independent objects,STAR,False,3929
+cones with LS rows,all independent objects,STAR,True,7127
+cones with LS rows,all independent objects,UNKNOWN,False,23
+cones with LS rows,all independent objects,UNKNOWN,True,3498
+cones with LS rows,objects holding an M_out pair (no edge rule),GALAXY,False,20
+cones with LS rows,objects holding an M_out pair (no edge rule),GALAXY,True,3
+cones with LS rows,objects holding an M_out pair (no edge rule),STAR,True,2
+cones with LS rows,objects holding an M_out pair (no edge rule),UNKNOWN,True,5
+cones without LS rows,all independent objects,GALAXY,True,3330
+cones without LS rows,all independent objects,QSO,True,122
+cones without LS rows,all independent objects,STAR,True,88949
+cones without LS rows,all independent objects,UNKNOWN,True,50063
+cones without LS rows,objects holding an M_out pair (no edge rule),GALAXY,True,4
+cones without LS rows,objects holding an M_out pair (no edge rule),QSO,True,2
+cones without LS rows,objects holding an M_out pair (no edge rule),STAR,True,1
+cones without LS rows,objects holding an M_out pair (no edge rule),UNKNOWN,True,30
