@@ -6,8 +6,11 @@ fed with hand-made rows) and the patch of the measurement copy (applied to the r
 
 from __future__ import annotations
 
+import json
 import math
+import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -463,3 +466,252 @@ def test_the_selection_header_line_has_the_cone_count_the_b_range_and_the_area()
     assert line.endswith("area %.3f deg^2 (sum of pi r^2, overlaps not subtracted)" % (3 * math.pi * (4 / 60) ** 2))
     mixed = pd.DataFrame({"name": ["a", "b"], "ra": [0.0, 0.0], "dec": [0.0, 0.0], "r": [3.0, 4.0]})
     assert "radius 3, 4 arcmin" in M.selection_line("s", mixed, "t") and "area %.3f" % (math.pi * ((3 / 60) ** 2 + (4 / 60) ** 2)) in M.selection_line("s", mixed, "t")
+
+
+# ---- the request-0 proof is a record -------------------------------------------------------------------------------------------------------------------------------------------------------------
+STUB_PIPELINE = """import os
+import sys
+
+
+def main():
+    print("ran", sys.argv[1:])
+
+
+def exit_now(code=0):
+    sys.stdout.flush()
+    os._exit(code)
+
+
+if __name__ == "__main__":
+    main()
+    exit_now(0)
+"""
+
+
+def test_the_child_wrapper_leaves_its_cap_line_although_the_pipeline_ends_with_os_exit(tmp_path):
+    v2 = tmp_path / "v2"
+    (v2 / "Get_data").mkdir(parents=True)
+    shutil.copy(V2 / "Get_data" / "throttle.py", v2 / "Get_data" / "throttle.py")
+    (v2 / "pipeline.py").write_text(STUB_PIPELINE)
+    cap = tmp_path / "cap.jsonl"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("V2_")}
+    env.update(V2_HTTP_CAP="1", V2_HTTP_CAP_FILE=str(cap))
+    r = subprocess.run([sys.executable, str(TOOL / "_child_pipeline.py"), str(v2), "--work", "w"], env=env, capture_output=True, text=True)
+    assert r.returncode == 0 and "ran ['--work', 'w']" in r.stdout, r.stderr
+    lines = [json.loads(x) for x in cap.read_text().splitlines()]
+    assert len(lines) == 1 and lines[0]["cap"] == 1 and lines[0]["sent"] == 0 and lines[0]["stopped"] is False  # one line, written although the stub's exit_now is os._exit
+
+
+def _stub_child(tmp_path, body):
+    p = tmp_path / "child.py"
+    p.write_text(body)
+    return p
+
+
+WRITE_LINE = 'import json, os\nopen(os.environ["V2_HTTP_CAP_FILE"], "a").write(json.dumps({"cap": %s, "sent": %s, "stopped": False}) + "\\n")\n'
+
+
+def test_run_pipeline_demands_one_cap_record_with_cap_1_and_sent_0(tmp_path, monkeypatch):
+    cap = tmp_path / "cap.jsonl"
+    run = lambda: M.run_pipeline(tmp_path, tmp_path, 1.0, 2.0, 4.0, tmp_path / "w", cap)  # noqa: E731
+    monkeypatch.setattr(M, "CHILD", _stub_child(tmp_path, WRITE_LINE % (1, 0)))
+    assert run() >= 0 and run() >= 0 and len(M.read_cap_lines(cap)) == 2  # each run adds exactly one line
+    monkeypatch.setattr(M, "CHILD", _stub_child(tmp_path, "pass\n"))
+    with pytest.raises(M.RunStopped, match="proof is missing"):
+        run()  # exit 0 and no line: the absence of a record is not a proof
+    monkeypatch.setattr(M, "CHILD", _stub_child(tmp_path, WRITE_LINE % (1, 1)))
+    with pytest.raises(M.RunStopped, match="not an offline run"):
+        run()  # a request was attempted
+    monkeypatch.setattr(M, "CHILD", _stub_child(tmp_path, WRITE_LINE % (5, 0)))
+    with pytest.raises(M.RunStopped, match="not an offline run"):
+        run()  # the cap was not 1
+    monkeypatch.setattr(M, "CHILD", _stub_child(tmp_path, "import sys\nsys.exit(3)\n"))
+    with pytest.raises(RuntimeError, match="pipeline failed"):
+        run()
+
+
+# ---- the aggregation (the numbers of the reports) -----------------------------------------------------------------------------------------------------------------------------------------------
+def fake_results():
+    """Three cones the way ``measure_base`` returns them, hand-made.  c1 and c3 (|b|<20): the seven objects of the 2MASS table ``objs_table`` (rows 0-3 and 4-6); c2 (|b|>=40): two objects, its first two rows.
+    N3 counterfactual: c1 and c3 had nothing to blank (skipped), c2 was run."""
+    nan = np.nan
+    n3 = L.n3_frame(objs_table())
+    c1 = pd.concat([pd.DataFrame({
+        "object_id": [f"A{i}" for i in range(1, 8)], "cone": "c1", "b_stratum": "|b|<20",
+        "anchor": ["AllWISE", "AllWISE", "2MASS PSC", LS, "AllWISE", LS, "AllWISE"], "has_gaia": [False, True, False, False, False, False, False],
+        "has_m_out": [True, False, True, False, False, False, False], "wise_rule": [True, True, False, False, False, False, False],
+        "ls_type": ["PSF", "none (no LS row)", "none (no LS row)", "REX", "PSF", "PSF", "PSF"], "ls_r_stratum": ["r>=23", "missing", "missing", "r<20", "r<20", "r<20", "r<20"],
+        "primary_class": ["QSO", "STAR", "STAR", "GALAXY", "STAR", "STAR", "STAR"], "catalog_confidence_allwise": [0.5, nan, nan, nan, nan, nan, nan],
+        "is_centre": [True, False, False, False, False, False, False], "n3_cf_changed": False,
+    }), n3], axis=1)
+    c1["in_ga"] = c1.anchor.isin(L.ANCHOR_CATALOGS)
+    n3b = L.n3_frame(objs_table().iloc[:2].reset_index(drop=True))
+    c2 = pd.concat([pd.DataFrame({
+        "object_id": ["B1", "B2"], "cone": "c2", "b_stratum": "|b|>=40", "anchor": ["AllWISE", LS], "has_gaia": [True, False], "has_m_out": [True, False], "wise_rule": [True, False],
+        "ls_type": ["REX", "PSF"], "ls_r_stratum": ["21<=r<22", "r<20"], "primary_class": ["GALAXY", "STAR"], "catalog_confidence_allwise": [0.2, nan], "is_centre": [False, False], "n3_cf_changed": [False, True],
+    }), n3b], axis=1)
+    c2["in_ga"] = c2.anchor.isin(L.ANCHOR_CATALOGS)
+    c3 = c1.iloc[4:].reset_index(drop=True).assign(cone="c3")
+    c1 = c1.iloc[:4].reset_index(drop=True)
+    cone = lambda name, b_strat, n_obj, n_ga, n_gaia, n_m, n_out, n_obj_out, nontop: dict(cone=name, ra=10.0, dec=20.0, l=100.0, b=5.0, b_stratum=b_strat, n_objects=n_obj, n_ga=n_ga, n_ga_with_gaia=n_gaia, n_m=n_m, n_m_out=n_out, n_objects_with_m_out=n_obj_out, n_m_rows_in_non_top_objects=nontop)  # noqa: E731
+    mrow = lambda cone_name, oid, det, cat, anchor, gaia, nsep, out: dict(cone=cone_name, object_id=oid, detection_id=det, catalog=cat, anchor=anchor, has_gaia=gaia, normalized_separation=nsep, match_separation_arcsec=nsep * 0.4, threshold=1.75, out=out)  # noqa: E731
+    m1 = pd.DataFrame([mrow("c1", "A1", "l1", LS, "AllWISE", False, 1.0, False), mrow("c1", "A1", "s1", SDSS, "AllWISE", False, 2.0, True), mrow("c1", "A3", "p3", PS1, "2MASS PSC", False, 2.6, True)])
+    m2 = pd.DataFrame([mrow("c2", "B1", "p9", PS1, "AllWISE", True, 3.0, True)])
+    zero = {"twomass": {b: 0 for b in L.BANDS}, "allwise": {b: 0 for b in L.BANDS}}
+    cf_skipped = dict(skipped=True, n_blanked=zero)
+    cf_ran = dict(skipped=False, n_blanked={"twomass": {"J": 1, "H": 0, "K": 2}, "allwise": {"J": 0, "H": 0, "K": 0}}, align=dict(n_base=2, n_cf=2, n_aligned=2, n_id_moved=0, n_only_base=0, n_only_cf=0),
+                  by_group={g: (1 if g == "subclass" else 0) for g in L.OUTPUT_GROUPS}, columns=pd.DataFrame([dict(column="subclass_tags", n_changed=1, group="subclass")]),
+                  tags=pd.DataFrame([dict(direction="removed", label="RED_CLUMP", n_objects=1)]), trans={c: pd.DataFrame(columns=["column", "old", "new", "n_objects"]) for c in ("primary_class", "subclass_code", "phenomenon_class", "physical_class", "physical_status")})  # fmt: skip
+    cap = lambda: dict(cap=1, sent=0, stopped=False)  # noqa: E731
+    return [dict(cone=cone("c1", "|b|<20", 4, 3, 1, 3, 2, 2, 0), objects=c1, m=m1, n3cf=cf_skipped, caps=[cap()]),
+            dict(cone=cone("c2", "|b|>=40", 2, 1, 1, 1, 1, 1, 0), objects=c2, m=m2, n3cf=cf_ran, caps=[cap(), cap()]),
+            dict(cone=cone("c3", "|b|<20", 3, 2, 0, 0, 0, 0, 0), objects=c3, m=m1.iloc[:0], n3cf=cf_skipped, caps=[cap()])]  # fmt: skip
+
+
+def test_aggregate_writes_the_counts_a_hand_count_gives(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "require_isolated_network", lambda: ["lo"])
+    s = M.aggregate(fake_results(), tmp_path, {"selection_line": "set X: hand-made"})
+    assert (tmp_path / "selection_header.txt").read_text().strip() == "set X: hand-made"
+    assert pd.read_csv(tmp_path / "cones.csv").cone.tolist() == ["c1", "c2", "c3"]
+    n1 = s["n1"]
+    assert n1["n_objects"] == 9 and n1["n_ga"] == 6 and n1["n_m"] == 4 and n1["n_m_out"] == 3 and n1["n_objects_with_m_out"] == 3 and n1["n_with_m_out_and_wise_agn_001"] == 2
+    assert n1["share_ga"] == pytest.approx(6 / 9) and n1["share_m_out"] == pytest.approx(3 / 4) and n1["share_objects_with_m_out"] == pytest.approx(3 / 9)
+    assert n1["report5_centre_objects"] == dict(n=1, n_in_m_out_object=1, n_in_ga=1)
+    r1 = pd.read_csv(tmp_path / "n1_report1_ga_share_by_b.csv").set_index("b_stratum")
+    assert r1.loc["|b|<20", ["n_objects", "n_ga"]].tolist() == [7, 5] and r1.loc["|b|>=40", ["n_objects", "n_ga"]].tolist() == [2, 1] and r1.loc["all", ["n_objects", "n_ga"]].tolist() == [9, 6]
+    r2 = pd.read_csv(tmp_path / "n1_report2_m_and_m_out.csv").set_index("group")
+    assert r2.loc["all", ["n_m", "n_m_out"]].tolist() == [4, 3] and r2.loc["anchor=AllWISE", ["n_m", "n_m_out"]].tolist() == [3, 2] and r2.loc["anchor=2MASS PSC", ["n_m", "n_m_out"]].tolist() == [1, 1]
+    assert r2.loc["with Gaia row, anchor=AllWISE", "n_m"] == 1 and r2.loc["without Gaia row, anchor=AllWISE", "n_m"] == 2
+    # the report-3 tables have the same columns whatever strata the sample has
+    r_cols = ["r<20", "20<=r<21", "21<=r<22", "22<=r<23", "r>=23", "missing"]
+    t = pd.read_csv(tmp_path / "n1_report3_m_out_objects_ls_type_by_r.csv", index_col=0)
+    assert t.columns.tolist() == r_cols and t.loc["PSF", "r>=23"] == 1 and t.loc["none (no LS row)", "missing"] == 1 and t.loc["REX", "21<=r<22"] == 1 and int(t.to_numpy().sum()) == 3
+    tb = pd.read_csv(tmp_path / "n1_report3_m_out_objects_b_by_r.csv", index_col=0)
+    assert tb.columns.tolist() == r_cols and tb.loc["|b|<20", "r>=23"] == 1 and tb.loc["|b|<20", "missing"] == 1 and tb.loc["|b|>=40", "21<=r<22"] == 1
+    r4 = pd.read_csv(tmp_path / "n1_report4_m_out_objects_labels.csv").set_index("primary_class")
+    assert r4.loc["QSO"].tolist() == [1, 1, 1] and r4.loc["STAR"].tolist() == [1, 0, 0] and r4.loc["GALAXY"].tolist() == [1, 1, 1]  # n_objects, n_wise_agn_001, n_cc_allwise_present
+    assert s["n3_faint_rows"] == {"n_psc_rows": 7, "n_psc_j_gt_16": 4, "n_psc_j_gt_16_any_u": 4}
+    assert s["n3"]["n_objects"] == 9 and s["n3"]["n_with_any_2mass_value"] == 9 and s["n3"]["n_T_any"] == 6 and s["n3"]["n_T_psc"] == 4 and s["n3"]["n_T_allwise_path"] == 2
+    assert s["n3"]["report4_centre_objects"] == dict(n=1, n_in_T=0)
+    cf = s["n3_counterfactual"]
+    assert cf["n_cones"] == 3 and cf["n_cones_run"] == 1 and cf["n_cones_skipped_nothing_to_blank"] == 2 and cf["n_blanked_cells"]["twomass:K"] == 2 and cf["n_blanked_cells"]["twomass:J"] == 1
+    assert cf["n_objects_changed_by_group"]["subclass"] == 1 and cf["align"]["n_aligned"] == 2
+    p = s["offline_proof"]
+    assert p["n_cap_records"] == 4 and p["n_pipeline_runs_expected"] == 4 and p["sent_total"] == 0 and p["cap_values"] == [1] and p["any_stopped"] is False  # c1: 1, c2: 2 (baseline + counterfactual), c3: 1
+    assert json.loads((tmp_path / "offline_proof.json").read_text())["n_cap_records"] == 4
+
+
+# ---- the N1 counterfactual pass ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+def n1cf_inputs():
+    """Baseline: O1 (QSO; anchor row a1; M_out rows s1, p1) and O2 (STAR; anchor a2; M_out row s2).  Counterfactual: s1 left O1 and is an object of its own (GALAXY); p1 stays; a1's object is now a STAR;
+    O2 is unchanged; a detection id (s9) of the baseline pairs is not in the counterfactual table at all."""
+    bm = dict(m_out_ids=["O1", "O2", "O3"], anchor_det={"O1": "a1", "O2": "a2", "O3": "a3"}, obj_class={"O1": "QSO", "O2": "STAR", "O3": "STAR"})
+    m = pd.DataFrame([dict(object_id="O1", detection_id="s1", out=True), dict(object_id="O1", detection_id="p1", out=True), dict(object_id="O1", detection_id="l1", out=False),
+                      dict(object_id="O2", detection_id="s2", out=True), dict(object_id="O3", detection_id="s9", out=True)])  # fmt: skip
+    assoc = pd.DataFrame(dict(detection_id=["a1", "p1", "l1", "s1", "a2", "s2", "a3"], object_id=["P1", "P1", "P1", "P2", "P3", "P3", "P4"]))
+    fin = pd.DataFrame(dict(object_id=["P1", "P2", "P3", "P4"], primary_class=["STAR", "GALAXY", "STAR", "STAR"]))
+    return assoc, fin, bm, m
+
+
+def test_the_n1_counterfactual_compares_by_detection_id():
+    assoc, fin, bm, m = n1cf_inputs()
+    r = M.n1cf_compare("c", assoc, fin, bm, m).set_index("object_id")
+    assert r.loc["O1", ["n_m_out", "base_class", "cf_anchor_class", "anchor_label_changed", "n_detached", "n_missing_in_cf", "detached_classes"]].tolist() == [2, "QSO", "STAR", True, 1, 0, "GALAXY"]
+    assert r.loc["O2", ["n_m_out", "anchor_label_changed", "n_detached", "n_missing_in_cf", "detached_classes"]].tolist() == [1, False, 0, 0, ""]  # s2 stayed with a2: not detached, and its class is not listed
+    assert r.loc["O3", ["n_m_out", "n_detached", "n_missing_in_cf", "detached_classes"]].tolist() == [1, 0, 1, ""]  # a row that is not in the counterfactual table is reported apart, not as detached
+    assert r.anchor_found.tolist() == [True, True, True]
+    bm2 = dict(bm, m_out_ids=["O1", "O4"], anchor_det={"O1": "a1"}, obj_class={"O1": "QSO", "O4": "STAR"})  # O4: no anchor detection stored
+    m2 = pd.concat([m, pd.DataFrame([dict(object_id="O4", detection_id="s2", out=True)])], ignore_index=True)
+    r2 = M.n1cf_compare("c", assoc, fin, bm2, m2).set_index("object_id")
+    assert not r2.loc["O4", "anchor_found"] and r2.loc["O4", "cf_anchor_class"] == "" and r2.loc["O1", "anchor_found"]  # not given the class of some other object
+
+
+def fake_n1cf_results(n_runs=2):
+    assoc, fin, bm, m = n1cf_inputs()
+    rows = M.n1cf_compare("c", assoc, fin, bm, m)
+    cap = dict(cap=1, sent=0, stopped=False)
+    return [dict(cone=f"c{i}", rows=rows.assign(cone=f"c{i}"), n_objects_base=5, n_objects_cf=6, caps=[cap]) for i in range(n_runs)]
+
+
+def test_write_n1cf_counts_the_objects_the_rows_and_the_proof(tmp_path):
+    s = M.write_n1cf(fake_n1cf_results(2), tmp_path, {"original_sha256": "x", "patched_sha256": "y"})
+    assert s["n_cones_run"] == 2 and s["n_objects_with_m_out"] == 6 and s["n_anchor_label_changed"] == 2 and s["n_detached_rows"] == 2 and s["n_missing_in_cf"] == 2 and s["n_objects_base"] == 10 and s["n_objects_cf"] == 12
+    assert s["offline"] == dict(n_cap_records=2, n_pipeline_runs_expected=2, sent_total=0, cap_values=[1], any_stopped=False)
+    d = pd.read_csv(tmp_path / "n1_counterfactual_detached_classes.csv").set_index("class_of_detached_optical_object")
+    assert d.loc["GALAXY", "n"] == 2 and len(d) == 1  # only the detached rows' classes
+    t = pd.read_csv(tmp_path / "n1_counterfactual_anchor_label_transitions.csv", index_col=0)
+    assert t.loc["QSO", "STAR"] == 2 and t.loc["STAR", "STAR"] == 4
+    assert json.loads((tmp_path / "n1_counterfactual_summary.json").read_text())["n_cones_run"] == 2
+    assert s["n_anchor_not_found"] == 0
+
+
+def test_the_proofs_add_up_the_requests_that_were_sent(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "require_isolated_network", lambda: ["lo"])
+    res = fake_results()
+    res[0]["caps"] = [dict(cap=1, sent=3, stopped=True)]  # not reachable through run_pipeline (it stops the run); the aggregation still reports it as it is
+    p = M.aggregate(res, tmp_path / "a", {})["offline_proof"]
+    assert p["sent_total"] == 3 and p["any_stopped"] is True
+    r = fake_n1cf_results(2)
+    r[1]["caps"] = [dict(cap=1, sent=2, stopped=False)]
+    assert M.write_n1cf(r, tmp_path / "b", {})["offline"]["sent_total"] == 2
+
+
+def test_write_n1cf_with_no_cone_writes_an_empty_summary(tmp_path):
+    s = M.write_n1cf([], tmp_path, {"original_sha256": "x", "patched_sha256": "y"})
+    assert s["n_cones_run"] == 0 and s["n_objects_with_m_out"] == 0 and s["n_detached_rows"] == 0 and s["offline"]["n_cap_records"] == 0
+
+
+# ---- the control cones of the N1 counterfactual, and the cell comparison -------------------------------------------------------------------------------------------------------------------------
+def test_cell_diff_compares_every_cell_as_text(tmp_path):
+    a, b, c, d = (tmp_path / n for n in ("a.csv", "b.csv", "c.csv", "d.csv"))
+    a.write_text("x,y\n1,\n2.0,z\n")
+    b.write_text("x,y\n1,\n2.0,z\n")
+    c.write_text("x,y\n1,\n2,z\n")  # 2.0 against 2: the same number, not the same cell
+    d.write_text("x,y\n1,\n")
+    same = M.cell_diff(a, b)
+    assert same["identical"] and same["bytes_identical"] and same["n_cells_different"] == 0 and same["columns_with_difference"] == []
+    diff = M.cell_diff(a, c)
+    assert not diff["identical"] and not diff["bytes_identical"] and diff["n_cells_different"] == 1 and diff["columns_with_difference"] == ["x"]
+    short = M.cell_diff(a, d)
+    assert not short["identical"] and short["n_cells_different"] is None
+
+
+def test_the_controls_are_the_first_cones_by_name_without_m_out():
+    maps = {"c3": (dict(m_out_ids=[]), None), "c1": (dict(m_out_ids=["O"]), None), "c2": (dict(m_out_ids=[]), None), "c0": (dict(m_out_ids=[]), None)}
+    assert M.select_controls(maps, 2) == ["c0", "c2"] and M.select_controls(maps, 0) == [] and M.select_controls(maps, 9) == ["c0", "c2", "c3"]
+
+
+def stub_pipeline(monkeypatch, differ_in_patched: bool):
+    """``run_pipeline`` replaced by a function that writes the two tables (the patched copy's table differs in one cell if asked) and one cap line."""
+    def run(v2_root, raw_dir, ra, dec, radius, work, cap_file):
+        work.mkdir(parents=True, exist_ok=True)
+        patched = "v2_cf" in str(v2_root)
+        (work / "classified_objects.csv").write_text("object_id,primary_class\nO1," + ("GALAXY" if patched and differ_in_patched else "STAR") + "\n")
+        (work / "source_association.csv").write_text("detection_id,object_id\nd1,O1\n")
+        with open(cap_file, "a") as f:
+            f.write(json.dumps(dict(cap=1, sent=0, stopped=False)) + "\n")
+        return 0.5
+
+    monkeypatch.setattr(M, "run_pipeline", run)
+    monkeypatch.setattr(M, "find_raw_dir", lambda p: p)
+
+
+def test_a_control_cone_is_identical_when_the_patched_copy_changes_nothing(tmp_path, monkeypatch):
+    stub_pipeline(monkeypatch, differ_in_patched=False)
+    job = dict(name="c0", ra=1.0, dec=2.0, radius=4.0, raw=str(tmp_path), scratch=str(tmp_path / "s"), v2=str(tmp_path / "v2"), v2_cf=str(tmp_path / "v2_cf"))
+    r = M.measure_n1cf_control(job)
+    assert r["identical"] and len(r["caps"]) == 2 and r["tables"]["classified_objects.csv"]["n_cells_different"] == 0
+    stub_pipeline(monkeypatch, differ_in_patched=True)
+    r2 = M.measure_n1cf_control(job)
+    assert not r2["identical"] and r2["tables"]["classified_objects.csv"]["n_cells_different"] == 1 and r2["tables"]["source_association.csv"]["identical"]
+
+
+def test_write_n1cf_reports_the_controls_and_their_runs(tmp_path):
+    cap = dict(cap=1, sent=0, stopped=False)
+    ok = dict(cone="k0", identical=True, caps=[cap, cap], tables={t: dict(n_cells_different=0, identical=True) for t in M.TABLES})
+    bad = dict(cone="k1", identical=False, caps=[cap, cap], tables={"classified_objects.csv": dict(n_cells_different=4, identical=False), "source_association.csv": dict(n_cells_different=None, identical=False)})
+    s = M.write_n1cf(fake_n1cf_results(2), tmp_path / "a", {}, [ok])
+    assert s["controls"]["n"] == 1 and s["controls"]["all_identical"] is True and s["controls"]["n_cells_different"] == 0
+    assert s["offline"]["n_cap_records"] == 4 and s["offline"]["n_pipeline_runs_expected"] == 4  # two counterfactual runs + two runs of the one control
+    s2 = M.write_n1cf(fake_n1cf_results(2), tmp_path / "b", {}, [ok, bad])
+    assert s2["controls"]["all_identical"] is False and s2["controls"]["n_cells_different"] == 4 and s2["controls"]["cones"] == ["k0", "k1"] and s2["offline"]["n_pipeline_runs_expected"] == 6

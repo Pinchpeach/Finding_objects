@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parent.parent
-TOOL_FILES = ["n1n3_lib.py", "n1n3_replay.py", "n1n3_measure.py", "_child_pipeline.py"]
+TOOL_FILES = ["n1n3_lib.py", "n1n3_replay.py", "n1n3_measure.py", "_child_pipeline.py", "identity_check.py"]
 TEST = "Preprocess/tests/test_n1_n3_measure.py"
 
 # (id, file, old text, new text, how many times ``old`` must occur, what the change breaks)
@@ -63,6 +63,30 @@ MUTANTS = [
     ("M36", "n1n3_measure.py", 'ascending=[False, True]', "ascending=[True, True]", 1, "the cone-centre object is the one with fewest members"),
     ("M37", "n1n3_measure.py", 'env = {k: v for k, v in os.environ.items() if not k.startswith("V2_")}', "env = dict(os.environ)", 1, "V2_* variables leak into the pipeline"),
     ("M38", "n1n3_measure.py", 'V2_HTTP_CAP="1"', 'V2_HTTP_CAP="9999"', 1, "the request cap is not 1"),
+    ("M46", "_child_pipeline.py", "throttle._cap_write_summary()  # the line", "pass  # the line", 1, "the pipeline's os._exit skips the cap line again"),
+    ("M47", "n1n3_measure.py", 'rec.get("sent") != 0 or', 'rec.get("sent") is None or', 1, "a run that tried to send requests passes as offline"),
+    ("M48", "n1n3_measure.py", "if len(lines) != n_before + 1:", "if len(lines) < n_before:", 1, "a run without its cap record passes"),
+    ("M50", "n1n3_measure.py", '.reindex(columns=r_cols, fill_value=0)', '.reindex(columns=r_cols[:-1], fill_value=0)', 1, "the report-3 tables lose a fixed column"),
+    ("M51", "n1n3_measure.py", 'n_T_psc=int(obj[["J_u", "H_u", "K_u"]].where(obj[["J_src", "H_src", "K_src"]].to_numpy() == "psc", False).any(axis=1).sum())', 'n_T_psc=int(obj[["J_u", "H_u", "K_u"]].any(axis=1).sum())', 1, "the PSC-path T count is not restricted to PSC-sourced values"),
+    ("M52", "n1n3_measure.py", 'n_runs = int(sum(1 + (0 if x.get("skipped") else 1) for x in cfs))', 'n_runs = len(cfs)', 1, "the expected number of pipeline runs ignores the counterfactual runs"),
+    ("M53", "n1n3_measure.py", 'sent_total=int(sum(c.get("sent", 0) for c in caps))', 'sent_total=0', 2, "the proof's sent total is not summed (both the main and the counterfactual proof)"),
+    ("M58", "n1n3_measure.py", 'detached = [x for x in landed if x is not None and x != a_cf]', 'detached = [x for x in landed if x is not None]', 1, "rows that stayed with the anchor are counted as detached"),
+    ("M59", "n1n3_measure.py", 'n_missing_in_cf=sum(1 for x in landed if x is None)', 'n_missing_in_cf=0', 1, "a row absent from the counterfactual table is not reported"),
+    ("M60", "n1n3_measure.py", 'anchor_label_changed=base_cls != anchor_cls', 'anchor_label_changed=base_cls == anchor_cls', 1, "the anchor-label change inverted"),
+    ("M61", "n1n3_measure.py", 'a_cf = det_cf.get(bm["anchor_det"].get(oid))', 'a_cf = det_cf.get(bm["anchor_det"].get(oid)) or next(iter(det_cf.values()), None)', 1, "a missing anchor detection falls back to some object"),
+    ("M62", "n1n3_measure.py", 'det = rows[rows.n_detached > 0].detached_classes', 'det = rows.detached_classes', 1, "classes of objects with no detached row are listed"),
+    ("M63", "n1n3_measure.py", 'n_pipeline_runs_expected=len(results)', 'n_pipeline_runs_expected=0', 1, "the counterfactual proof expects no runs"),
+    ("M54", "n1n3_measure.py", 'n_objects_with_m_out=int(len(mo))', 'n_objects_with_m_out=int(len(m))', 1, "objects with M_out counted as M_out rows"),
+    ("M55", "n1n3_measure.py", 'rep1.loc[len(rep1)] = ["all", n_obj, int(obj.in_ga.sum())]', 'rep1.loc[len(rep1)] = ["all", n_obj, int(obj.in_ga.sum()) - 1]', 1, "the all-strata row of report 1"),
+    ("M56", "n1n3_measure.py", 'n_with_m_out_and_wise_agn_001=int(mo.wise_rule.sum())', 'n_with_m_out_and_wise_agn_001=int(obj.wise_rule.sum())', 1, "WISE-AGN-001 counted over all objects, not the M_out ones"),
+    ("M57", "n1n3_measure.py", 'n_cones_skipped_nothing_to_blank=len(cfs) - len(ran)', 'n_cones_skipped_nothing_to_blank=len(ran)', 1, "skipped counterfactual cones counted the wrong way"),
+    ("M64", "n1n3_measure.py", 'rec["identical"] = bool(rec["same_columns"] and x.shape == y.shape and rec["n_cells_different"] == 0)', 'rec["identical"] = bool(rec["same_columns"] and x.shape == y.shape)', 1, "two tables of the same shape are called identical whatever their cells"),
+    ("M65", "n1n3_measure.py", 'x = pd.read_csv(a, dtype=str, keep_default_na=False, low_memory=False)', 'x = pd.read_csv(a, low_memory=False)', 1, "the cell comparison reads numbers instead of text"),
+    ("M66", "n1n3_measure.py", 'return sorted(n for n, (bm, _m) in maps.items() if not len(bm["m_out_ids"]))[: max(k, 0)]', 'return sorted(n for n, (bm, _m) in maps.items())[: max(k, 0)]', 1, "a cone with M_out can be a control"),
+    ("M67", "n1n3_measure.py", 'tables = {t: cell_diff(scratch / "B" / t, scratch / "C" / t) for t in TABLES}', 'tables = {t: cell_diff(scratch / "B" / t, scratch / "B" / t) for t in TABLES}', 1, "the control compares the checkout run with itself"),
+    ("M68", "n1n3_measure.py", 'identical=all(r["identical"] for r in tables.values())', 'identical=any(r["identical"] for r in tables.values())', 1, "a control with one table different is called identical"),
+    ("M69", "n1n3_measure.py", 'n_pipeline_runs_expected=len(results) + 2 * len(controls)', 'n_pipeline_runs_expected=len(results) + len(controls)', 1, "the control's two runs are expected as one"),
+    ("M70", "n1n3_measure.py", 'all_identical=all(c["identical"] for c in controls)', 'all_identical=True', 1, "the summary says all controls are identical whatever they are"),
     ("M40", "n1n3_replay.py", '("sub", "agb_features", K_KEYS): ("subclass:1040", "K")', '("sub", "agb_features", K_KEYS): ("subclass:1040", "J")', 1, "line 1040 attributed to band J"),
     ("M41", "n1n3_replay.py", 'any(t.get("tag") == "RED_CLUMP" for t in tags)', 'any(t.get("tag") == "RED_CLUMP2" for t in tags)', 1, "the fired test of line 873"),
     ("M42", "n1n3_replay.py", 'if site == "subclass:1107" and self.ctx == "physical":', 'if site == "subclass:1107" and self.ctx == "never":', 1, "the physical axis' abs_mags call is not its own site"),

@@ -101,12 +101,24 @@ def clean_env(cap_file: Path) -> dict:
     return env
 
 
+def read_cap_lines(cap_file: Path) -> list[dict]:
+    return [json.loads(x) for x in cap_file.read_text().splitlines() if x.strip()] if cap_file.exists() else []
+
+
 def run_pipeline(v2_root: Path, raw_dir: Path, ra: float, dec: float, radius: float, work: Path, cap_file: Path) -> float:
+    """One pipeline run, offline.  It must leave exactly one new line in ``cap_file`` with ``cap`` 1 and ``sent`` 0 (the request-0 proof is a record, not the absence of one): otherwise the tool stops."""
+    n_before = len(read_cap_lines(cap_file))
     t0 = time.time()
     cmd = [sys.executable, str(CHILD), str(v2_root), "--raw-dir", str(raw_dir), "--ra", repr(float(ra)), "--dec", repr(float(dec)), "--radius", f"{radius:g}", "--work", str(work)]
     r = subprocess.run(cmd, env=clean_env(cap_file), capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(f"pipeline failed ({work}): exit {r.returncode}\n{r.stderr[-1500:]}")
+    lines = read_cap_lines(cap_file)
+    if len(lines) != n_before + 1:
+        raise RunStopped(f"the run {work} left {len(lines) - n_before} request-cap records (expected 1): the request-0 proof is missing")
+    rec = lines[-1]
+    if rec.get("cap") != 1 or rec.get("sent") != 0 or rec.get("stopped"):
+        raise RunStopped(f"the run {work} reports cap={rec.get('cap')} sent={rec.get('sent')} stopped={rec.get('stopped')}: not an offline run")
     return time.time() - t0
 
 
@@ -285,7 +297,7 @@ def measure_base(job: dict) -> dict:
         a = a[(a.catalog == a.anchor) & (a.ra == a.object_ra) & (a.dec == a.object_dec)].drop_duplicates("object_id")
         anchor_det = dict(zip(a.object_id, a.detection_id))
     base_map = dict(det_to_obj=dict(zip(assoc.detection_id, assoc.object_id)), obj_class=dict(zip(fin.object_id, fin.primary_class)), top_ids=sorted(top.object_id), m_out_ids=sorted(m_out_ids), anchor_det=anchor_det, n_objects_all=int(len(fin)))
-    caps = [json.loads(x) for x in cap.read_text().splitlines() if x.strip()] if cap.exists() else []
+    caps = read_cap_lines(cap)
     shutil.rmtree(scratch, ignore_errors=True)
     keep_cols = [c for c in o.columns if c not in ("evidence_json", "catalogs") and not c.startswith("2mass_psc__") and not c.startswith("allwise__")]
     return dict(cone=cone, objects=o[keep_cols], m=m.assign(cone=name), n3cf=cfres, base_map=base_map, caps=caps, replay=replay_info)
@@ -306,6 +318,51 @@ def make_cf_copy(dest: Path, src_v2: Path = V2) -> dict:
     return dict(patched_file="Preprocess/01_source_association.py", original_sha256=orig_sha, patched_sha256=hashlib.sha256(target.read_bytes()).hexdigest(), patch_old=CF_OLD, patch_new=CF_NEW)
 
 
+TABLES = ("classified_objects.csv", "source_association.csv")  # the two pipeline outputs the identity checks compare cell by cell
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def cell_diff(a: Path, b: Path) -> dict:
+    """Same shape, same column order, same text in every cell?  Returns a small record (no value of a cell is kept)."""
+    x = pd.read_csv(a, dtype=str, keep_default_na=False, low_memory=False)
+    y = pd.read_csv(b, dtype=str, keep_default_na=False, low_memory=False)
+    rec = dict(shape_a=list(x.shape), shape_b=list(y.shape), same_columns=list(x.columns) == list(y.columns), bytes_identical=sha(a) == sha(b))
+    if rec["same_columns"] and x.shape == y.shape:
+        d = x != y
+        rec["n_cells_different"] = int(d.to_numpy().sum())
+        rec["columns_with_difference"] = [c for c in x.columns if d[c].any()]
+    else:
+        rec["n_cells_different"] = None
+        rec["columns_with_difference"] = None
+    rec["identical"] = bool(rec["same_columns"] and x.shape == y.shape and rec["n_cells_different"] == 0)
+    return rec
+
+
+def n1cf_compare(name: str, assoc: pd.DataFrame, fin: pd.DataFrame, bm: dict, m: pd.DataFrame) -> pd.DataFrame:
+    """One row per independent object that holds at least one pair M_out in the baseline, compared with the counterfactual run by DETECTION id (object ids are run-local).
+
+    ``assoc`` / ``fin`` = the counterfactual run's ``source_association.csv`` / ``classified_objects.csv`` (text); ``bm`` = baseline map (``m_out_ids``, ``anchor_det``: object -> the detection of its anchor row,
+    ``obj_class``: object -> primary class); ``m`` = the baseline pairs M (``object_id``, ``detection_id``, ``out``).
+    Columns: ``base_class``; ``cf_anchor_class`` = class of the counterfactual object that holds the baseline anchor row; ``n_detached`` = M_out rows no longer in that object (in another object);
+    ``anchor_found`` = the baseline anchor detection is in the counterfactual table (if not, every landed row counts as detached and the class of the anchor object is empty); ``n_missing_in_cf`` = M_out rows whose detection id is not in the counterfactual table; ``detached_classes`` = classes of the objects the detached rows ended in (detached rows only)."""
+    cf_class = dict(zip(fin.object_id, fin.primary_class))
+    det_cf = dict(zip(assoc.detection_id, assoc.object_id))
+    rows = []
+    for oid in bm["m_out_ids"]:
+        mo = m[(m.object_id == oid) & m.out]
+        a_cf = det_cf.get(bm["anchor_det"].get(oid))
+        base_cls = bm["obj_class"].get(oid, "")
+        anchor_cls = cf_class.get(a_cf, "")
+        landed = [det_cf.get(d) for d in mo.detection_id]
+        detached = [x for x in landed if x is not None and x != a_cf]
+        rows.append(dict(cone=name, object_id=oid, n_m_out=len(mo), base_class=base_cls, cf_anchor_class=anchor_cls, anchor_found=a_cf is not None, anchor_label_changed=base_cls != anchor_cls,
+                         n_detached=len(detached), n_missing_in_cf=sum(1 for x in landed if x is None), detached_classes=";".join(cf_class.get(x, "") for x in detached)))  # fmt: skip
+    return pd.DataFrame(rows)
+
+
 def measure_n1cf(job: dict) -> dict:
     """Run the patched stage 1 on one cone that has pairs M_out and compare, by detection id, with the baseline map (``job['base_map']``)."""
     name, scratch = job["name"], Path(job["scratch"]) / (job["name"] + "_n1cf")
@@ -316,25 +373,12 @@ def measure_n1cf(job: dict) -> dict:
     t = run_pipeline(Path(job["v2_cf"]), raw_dir, job["ra"], job["dec"], job["radius"], scratch / "C", cap)
     assoc = read_assoc(scratch / "C")
     fin = read_final_str(scratch / "C")
-    cf_class = dict(zip(fin.object_id, fin.primary_class))
-    det_cf = dict(zip(assoc.detection_id, assoc.object_id))
+    rows = n1cf_compare(name, assoc, fin, job["base_map"], job["m"])
     bm = job["base_map"]
-    m = job["m"]
-    rows = []
-    for oid in bm["m_out_ids"]:
-        mo = m[(m.object_id == oid) & m.out]
-        a_det = bm["anchor_det"].get(oid)
-        a_cf = det_cf.get(a_det)
-        base_cls = bm["obj_class"].get(oid, "")
-        anchor_cls = cf_class.get(a_cf, "")
-        detached = [det_cf.get(d) for d in mo.detection_id]
-        det_cls = [cf_class.get(x, "") for x in detached]
-        rows.append(dict(cone=name, object_id=oid, n_m_out=len(mo), base_class=base_cls, cf_anchor_class=anchor_cls, anchor_label_changed=base_cls != anchor_cls,
-                         n_detached=sum(1 for x in detached if x is not None and x != a_cf), detached_classes=";".join(det_cls)))  # fmt: skip
     # objects with no M_out: does the object that holds their anchor row keep its label?
     keep = [o for o in bm["top_ids"] if o not in set(bm["m_out_ids"])]
     # the anchor detections of those objects are not stored (only for M_out objects), so the check is on object counts and on the label mix of all objects
-    return dict(cone=name, rows=pd.DataFrame(rows), n_objects_base=bm["n_objects_all"], n_objects_cf=int(len(fin)), n_top_without_m_out=len(keep), caps=[json.loads(x) for x in cap.read_text().splitlines() if x.strip()] if cap.exists() else [], seconds=t)
+    return dict(cone=name, rows=rows, n_objects_base=bm["n_objects_all"], n_objects_cf=int(len(fin)), n_top_without_m_out=len(keep), caps=read_cap_lines(cap), seconds=t)
 
 
 # ---- aggregation --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -384,8 +428,13 @@ def aggregate(results: list[dict], out: Path, meta: dict) -> dict:
 
     # N1 report 3 / 4 (objects holding at least one M_out)
     mo = obj[obj.has_m_out]
-    pd.crosstab(mo.ls_type, mo.ls_r_stratum).to_csv(out / "n1_report3_m_out_objects_ls_type_by_r.csv")
-    pd.crosstab(mo.b_stratum, mo.ls_r_stratum).to_csv(out / "n1_report3_m_out_objects_b_by_r.csv")
+    r_cols = [name for *_, name in L.LS_R_STRATA] + ["missing"]  # 열을 고정해 두 표본 묶음의 표가 같은 모양이 되게 한다
+
+    def cross_r(rowvar):
+        return pd.crosstab(rowvar, mo.ls_r_stratum).reindex(columns=r_cols, fill_value=0)
+
+    cross_r(mo.ls_type).to_csv(out / "n1_report3_m_out_objects_ls_type_by_r.csv")
+    cross_r(mo.b_stratum).to_csv(out / "n1_report3_m_out_objects_b_by_r.csv")
     rep4 = mo.groupby("primary_class").agg(n_objects=("object_id", "size"), n_wise_agn_001=("wise_rule", "sum"), n_cc_allwise_present=("catalog_confidence_allwise", lambda s: int(s.notna().sum()))).reset_index()
     rep4.to_csv(out / "n1_report4_m_out_objects_labels.csv", index=False)
     cc = mo.catalog_confidence_allwise
@@ -499,6 +548,47 @@ def cmd_run(a) -> int:
     return 0
 
 
+def measure_n1cf_control(job: dict) -> dict:
+    """A control cone (no pair M_out in the baseline): the checkout and the patched measurement copy must give the same cells, because the patched cut can only act on a pair that is out.
+    Runs both on the cone and compares ``TABLES`` cell by cell."""
+    name, scratch = job["name"], Path(job["scratch"]) / (job["name"] + "_n1cf_control")
+    shutil.rmtree(scratch, ignore_errors=True)
+    scratch.mkdir(parents=True)
+    cap = scratch / "cap.jsonl"
+    raw_dir = find_raw_dir(Path(job["raw"]))
+    t_base = run_pipeline(Path(job["v2"]), raw_dir, job["ra"], job["dec"], job["radius"], scratch / "B", cap)
+    t_cf = run_pipeline(Path(job["v2_cf"]), raw_dir, job["ra"], job["dec"], job["radius"], scratch / "C", cap)
+    tables = {t: cell_diff(scratch / "B" / t, scratch / "C" / t) for t in TABLES}
+    caps = read_cap_lines(cap)
+    shutil.rmtree(scratch, ignore_errors=True)
+    return dict(cone=name, tables=tables, identical=all(r["identical"] for r in tables.values()), caps=caps, seconds=dict(base=t_base, cf=t_cf))
+
+
+def write_n1cf(results: list[dict], out: Path, rec: dict, controls: list[dict] | None = None) -> dict:
+    """The tables and the summary of the N1 counterfactual pass (one result per cone that has pairs M_out; ``controls`` = results of ``measure_n1cf_control``)."""
+    controls = controls or []
+    out.mkdir(parents=True, exist_ok=True)
+    rows = pd.concat([r["rows"] for r in results], ignore_index=True) if results else pd.DataFrame()
+    rows.to_csv(out / "n1_counterfactual_objects.csv.gz", index=False)
+    caps = [c for r in results + controls for c in r["caps"]]
+    summary = dict(n_cones_run=len(results), n_objects_with_m_out=int(len(rows)), n_anchor_label_changed=int(rows.anchor_label_changed.sum()) if len(rows) else 0, n_detached_rows=int(rows.n_detached.sum()) if len(rows) else 0,
+                   n_missing_in_cf=int(rows.n_missing_in_cf.sum()) if len(rows) else 0, n_anchor_not_found=int((~rows.anchor_found).sum()) if len(rows) else 0, n_objects_base=int(sum(r["n_objects_base"] for r in results)), n_objects_cf=int(sum(r["n_objects_cf"] for r in results)), patch=rec,
+                   offline=dict(n_cap_records=len(caps), n_pipeline_runs_expected=len(results) + 2 * len(controls), sent_total=int(sum(c.get("sent", 0) for c in caps)), cap_values=sorted({c.get("cap") for c in caps}), any_stopped=any(c.get("stopped") for c in caps)),
+                   controls=dict(n=len(controls), cones=[c["cone"] for c in controls], all_identical=all(c["identical"] for c in controls), n_cells_different=int(sum(r["n_cells_different"] or 0 for c in controls for r in c["tables"].values())),
+                   tables={c["cone"]: c["tables"] for c in controls}))  # fmt: skip
+    if len(rows):
+        pd.crosstab(rows.base_class, rows.cf_anchor_class).to_csv(out / "n1_counterfactual_anchor_label_transitions.csv")
+        det = rows[rows.n_detached > 0].detached_classes.str.split(";").explode()
+        det.value_counts().rename_axis("class_of_detached_optical_object").reset_index(name="n").to_csv(out / "n1_counterfactual_detached_classes.csv", index=False)
+    (out / "n1_counterfactual_summary.json").write_text(L.dumps(summary), encoding="utf-8")
+    return summary
+
+
+def select_controls(maps: dict, k: int) -> list[str]:
+    """The first ``k`` cones (by name) that have no pair M_out in the baseline."""
+    return sorted(n for n, (bm, _m) in maps.items() if not len(bm["m_out_ids"]))[: max(k, 0)]
+
+
 def cmd_n1cf(a) -> int:
     require_isolated_network()
     import pickle
@@ -509,30 +599,24 @@ def cmd_n1cf(a) -> int:
         maps = pickle.load(f)
     regions = load_regions(a.regions, a.radius).set_index("name")
     rec = make_cf_copy(scratch / "v2_n1cf")
-    jobs = [dict(name=n, ra=float(regions.at[n, "ra"]), dec=float(regions.at[n, "dec"]), radius=float(regions.at[n, "r"]), raw=str(Path(a.raw_root) / n), scratch=str(scratch / "cones"), v2_cf=str(scratch / "v2_n1cf"), base_map=bm, m=m)
-            for n, (bm, m) in maps.items() if len(bm["m_out_ids"])]  # fmt: skip
-    results = []
+    common = lambda n: dict(name=n, ra=float(regions.at[n, "ra"]), dec=float(regions.at[n, "dec"]), radius=float(regions.at[n, "r"]), raw=str(Path(a.raw_root) / n), scratch=str(scratch / "cones"), v2_cf=str(scratch / "v2_n1cf"))  # noqa: E731
+    jobs = [dict(common(n), base_map=bm, m=m) for n, (bm, m) in maps.items() if len(bm["m_out_ids"])]
+    control_jobs = [dict(common(n), v2=str(V2)) for n in select_controls(maps, a.controls)]
+    results, controls = [], []
     with cf.ProcessPoolExecutor(max_workers=a.jobs) as pool:
         for i, r in enumerate(pool.map(measure_n1cf, jobs), 1):
             results.append(r)
             if i % 10 == 0 or i == len(jobs):
                 print(f"[{time.strftime('%H:%M:%S')}] {i}/{len(jobs)} cones (N1 counterfactual)", flush=True)
+        controls = list(pool.map(measure_n1cf_control, control_jobs))
     out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    rows = pd.concat([r["rows"] for r in results], ignore_index=True) if results else pd.DataFrame()
-    rows.to_csv(out / "n1_counterfactual_objects.csv.gz", index=False)
-    caps = [c for r in results for c in r["caps"]]
-    summary = dict(n_cones_run=len(results), n_objects_with_m_out=int(len(rows)), n_anchor_label_changed=int(rows.anchor_label_changed.sum()) if len(rows) else 0, n_detached_rows=int(rows.n_detached.sum()) if len(rows) else 0,
-                   n_objects_base=int(sum(r["n_objects_base"] for r in results)), n_objects_cf=int(sum(r["n_objects_cf"] for r in results)), patch=rec, offline=dict(n_cap_records=len(caps), sent_total=int(sum(c.get("sent", 0) for c in caps)), cap_values=sorted({c.get("cap") for c in caps})))  # fmt: skip
-    if len(rows):
-        pd.crosstab(rows.base_class, rows.cf_anchor_class).to_csv(out / "n1_counterfactual_anchor_label_transitions.csv")
-        det = rows[rows.n_detached > 0].detached_classes.str.split(";").explode()
-        det.value_counts().rename_axis("class_of_detached_optical_object").reset_index(name="n").to_csv(out / "n1_counterfactual_detached_classes.csv", index=False)
-    (out / "n1_counterfactual_summary.json").write_text(L.dumps(summary), encoding="utf-8")
+    summary = write_n1cf(results, out, rec, controls)
     RI.write(out, inputs=[a.regions], t0=t0, note=f"N1 counterfactual (measurement copy of v2 with the anchor-side cut), set {a.set}, offline", env={"V2_HTTP_CAP": "1", "PYTHONHASHSEED": "0"}, replace_env=True,
              extra=dict(patch_original_sha256=rec["original_sha256"], patch_patched_sha256=rec["patched_sha256"], n_cones_run=len(results), sent_total=summary["offline"]["sent_total"]))  # fmt: skip
-    print(json.dumps({k: v for k, v in summary.items() if k != "patch"}, default=L.json_default))
-    return 0
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("patch", "controls")}, default=L.json_default))
+    print("controls:", json.dumps({k: v for k, v in summary["controls"].items() if k != "tables"}, default=L.json_default))
+    ok = summary["controls"]["all_identical"] and summary["offline"]["sent_total"] == 0 and summary["offline"]["n_cap_records"] == summary["offline"]["n_pipeline_runs_expected"]
+    return 0 if ok else 1
 
 
 def cmd_ab_n3(a) -> int:
@@ -578,6 +662,8 @@ def main() -> int:
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--scratch", type=Path, required=True)
         p.add_argument("--jobs", type=int, default=4)
+        if name == "n1cf":
+            p.add_argument("--controls", type=int, default=3, help="number of cones WITHOUT any pair M_out run through the patched copy as well and compared cell by cell with the checkout")
         if name == "run":
             p.add_argument("--selection", required=True, help="how the cones of this set were chosen, one sentence from the repository's own description (goes into the first line of the results)")
             p.add_argument("--only", nargs="*")

@@ -1,9 +1,15 @@
-"""Start ``<v2>/pipeline.py`` with the request counter of ``Get_data/throttle.py`` installed, so a run with ``V2_HTTP_CAP=1`` and ``V2_HTTP_CAP_FILE`` writes its own ``{cap, sent}`` line at exit.
+"""Start ``<v2>/pipeline.py`` with the request counter of ``Get_data/throttle.py`` installed, so a run with ``V2_HTTP_CAP=1`` and ``V2_HTTP_CAP_FILE`` leaves its own ``{cap, sent}`` line.
 
     python _child_pipeline.py <v2 root> <pipeline.py arguments...>
 
-``pipeline.py --raw-dir`` never imports the collectors, so nothing would install the counter and the cap file would stay empty: "sent = 0" would be the absence of a record, not a record.
-Installing ``throttle`` here puts a counter on every ``requests.Session.send`` of the process (``requests`` is what the collectors use); the pipeline itself is run unchanged with ``runpy``.
+Two facts about ``pipeline.py`` this has to work around (the same two the E7b runner ``benchmark/e7b_run_pipeline.py`` met, read there and checked here on the first smoke run of this tool, where
+the record was missing):
+
+1. ``pipeline.py --raw-dir`` never imports the collectors, so nothing installs the counter: ``throttle`` is installed here (it counts every ``requests.Session.send`` of the process).
+2. ``pipeline.py`` ends with ``main(); exit_now(0)`` and ``exit_now`` is ``os._exit``: the ``atexit`` hook of ``throttle.install()`` never runs after a successful run.  So the file is run with
+   ``runpy`` under a name other than ``__main__`` (its own tail is not executed), its own ``main()`` is called, the line is written, and then its own ``exit_now(0)`` is called.
+
+The pipeline is run unchanged; only when the counter is installed and when its line is written differ.
 """
 
 import runpy
@@ -14,5 +20,10 @@ sys.path.insert(0, f"{v2}/Get_data")
 import throttle  # noqa: E402
 
 throttle.install()
-sys.argv[0] = f"{v2}/pipeline.py"
-runpy.run_path(sys.argv[0], run_name="__main__")
+pipeline = f"{v2}/pipeline.py"
+sys.path.insert(0, v2)  # as `python pipeline.py ARGS` has it
+sys.argv = [pipeline, *sys.argv[1:]]
+ns = runpy.run_path(pipeline, run_name="n1n3_pipeline")
+ns["main"]()
+throttle._cap_write_summary()  # the line the os._exit of exit_now would skip
+ns["exit_now"](0)

@@ -13,13 +13,10 @@ Writes ``RESULT_DIR/identity_check.json`` and ``RESULT_DIR/run_info.json``.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import shutil
 import sys
 from pathlib import Path
-
-import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -27,27 +24,7 @@ sys.path.insert(0, str(HERE.parent))
 import n1n3_measure as M  # noqa: E402
 import run_info as RI  # noqa: E402
 
-TABLES = ("classified_objects.csv", "source_association.csv")
-
-
-def sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
-
-
-def cell_diff(a: Path, b: Path) -> dict:
-    """Same shape, same column order, same text in every cell?  Returns a small record (no value of a cell is kept)."""
-    x = pd.read_csv(a, dtype=str, keep_default_na=False, low_memory=False)
-    y = pd.read_csv(b, dtype=str, keep_default_na=False, low_memory=False)
-    rec = dict(shape_a=list(x.shape), shape_b=list(y.shape), same_columns=list(x.columns) == list(y.columns), bytes_identical=sha(a) == sha(b))
-    if rec["same_columns"] and x.shape == y.shape:
-        d = x != y
-        rec["n_cells_different"] = int(d.to_numpy().sum())
-        rec["columns_with_difference"] = [c for c in x.columns if d[c].any()]
-    else:
-        rec["n_cells_different"] = None
-        rec["columns_with_difference"] = None
-    rec["identical"] = bool(rec["same_columns"] and x.shape == y.shape and rec["n_cells_different"] == 0)
-    return rec
+TABLES = M.TABLES
 
 
 def make_plain_copy(dest: Path) -> None:
@@ -83,7 +60,7 @@ def main() -> int:
             seconds[tag] = M.run_pipeline(root, raw, float(r.ra), float(r.dec), float(r.r), w / tag, cap)
         rec = dict(seconds=seconds)
         for t in TABLES:
-            rec[t] = dict(determinism_A_vs_B=cell_diff(w / "A" / t, w / "B" / t), identity_A_vs_plain_copy=cell_diff(w / "A" / t, w / "C" / t))
+            rec[t] = dict(determinism_A_vs_B=M.cell_diff(w / "A" / t, w / "B" / t), identity_A_vs_plain_copy=M.cell_diff(w / "A" / t, w / "C" / t))
         caps = [json.loads(x) for x in cap.read_text().splitlines() if x.strip()] if cap.exists() else []
         rec["cap_records"] = len(caps)
         rec["sent"] = int(sum(c.get("sent", 0) for c in caps))
