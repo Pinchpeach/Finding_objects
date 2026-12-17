@@ -174,6 +174,7 @@ def wilson(k: int, n: int, z: float = Z_95) -> tuple[float, float]:
 
 
 QSO_HIGH_Z = 3.5  # the definition splits QSOs at z = 3.5 (z > 3.5 is "high z")
+QSO_VERY_HIGH_Z = 4.5  # desi_fusion table only (research-direction session, 2026-12-17): the DESI extended high-z selection targets g/r-dropouts at z 4.5-5.5, so z > 3.5 is split here
 INDISTINCT_MAX = 3  # definition section 4: a difference of 3 objects or fewer between two cuts is reported as "구분 못 함" (not distinguishable)
 
 
@@ -193,7 +194,15 @@ def class_group(truth_class, z) -> str:
     return f"other:{c or 'none'}"
 
 
-GROUP_ORDER = ("QSO z<=3.5", "QSO z>3.5", "QSO z missing", "STAR", "GALAXY")
+def desi_class_group(truth_class, z) -> str:
+    """The report group of one ``desi_fusion`` object: like ``class_group``, but a QSO above z = 3.5 is split into ``QSO 3.5<z<=4.5`` and ``QSO z>4.5`` (the SDSS table is not split: its z > 4.5 count is tiny)."""
+    g = class_group(truth_class, z)
+    if g != "QSO z>3.5":
+        return g
+    return "QSO z>4.5" if float(z) > QSO_VERY_HIGH_Z else "QSO 3.5<z<=4.5"
+
+
+GROUP_ORDER = ("QSO z<=3.5", "QSO z>3.5", "QSO 3.5<z<=4.5", "QSO z>4.5", "QSO z missing", "STAR", "GALAXY")
 
 
 def order_groups(groups) -> list[str]:
@@ -212,6 +221,26 @@ def pass_table(frame: pd.DataFrame, flags: pd.DataFrame, group: pd.Series) -> pd
             lo, hi = wilson(k, n_in)
             rows.append(dict(group=g, cut=CUT_NAMES[c], n=int(sel.sum()), n_inputs=n_in, n_pass=k, share=(k / n_in if n_in else float("nan")), wilson_lo=lo, wilson_hi=hi))
     return pd.DataFrame(rows)
+
+
+def program_pass_table(program: pd.Series, flags: pd.DataFrame, group: pd.Series) -> pd.DataFrame:
+    """``pass_table`` for every value of ``program`` (the ``desi_program`` of the object; ``missing`` when it has none), with the program as the first column.  Programs in sorted order."""
+    parts = []
+    for prog in sorted(program.astype(str).unique()):
+        sel = (program.astype(str) == prog).to_numpy()
+        t = pass_table(None, flags[sel].reset_index(drop=True), group[sel].reset_index(drop=True))
+        t.insert(0, "desi_program", prog)
+        parts.append(t)
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+
+
+def overlap_count(a: pd.Series, b: pd.Series) -> int:
+    """The number of distinct, non-missing identifiers that are in both ``a`` and ``b`` (text compared; empty text and ``nan`` are not identifiers)."""
+    def ids(s: pd.Series) -> set:
+        t = s.dropna().astype(str).str.strip()
+        return set(t[(t != "") & (t.str.lower() != "nan")])
+
+    return len(ids(a) & ids(b))
 
 
 def switch_table(flags: pd.DataFrame, group: pd.Series, pairs=(("c1", "c2"), ("c2", "c3"))) -> pd.DataFrame:

@@ -283,6 +283,9 @@ def test_forbidden_paths_are_refused(part):
     MM.refuse_forbidden(Path("/x/truth_data/ground_truth.csv"))  # the allowed truth table passes
 
 
+SDSS_OBJID0 = 100000000000000001
+
+
 def _make_bench(tmp_path, n=400, seed=11):
     """A synthetic ground truth + feature files for ``n`` objects with keys chosen so that all three splits occur."""
     rng = np.random.default_rng(seed)
@@ -292,6 +295,7 @@ def _make_bench(tmp_path, n=400, seed=11):
     z = np.where(cls == "QSO", rng.uniform(0.2, 4.5, n), 0.0)
     gt = pd.DataFrame(dict(specobjid=ids, benchmark_id=[f"TRD{i:06d}" for i in range(n)], z=z, truth_class=cls))
     raw = raw_rows(n, seed=seed + 1, hard=False)
+    raw.insert(0, "objID", [SDSS_OBJID0 + i for i in range(n)])  # 18-digit ids that differ by 1: a float cannot tell them apart (2**53 is 9.0e15)
     ps1 = pd.concat([gt[["benchmark_id", "truth_class"]], raw], axis=1)
     ls = pd.concat([gt[["benchmark_id", "truth_class"]], pd.DataFrame(dict(mw_transmission_g=rng.uniform(0.6, 1.0, n)))], axis=1)
     feats = tmp_path / "catalog_features"
@@ -916,3 +920,285 @@ def test_centre_rows_selects_the_rows_within_the_radius_of_the_cone_centre():
     wrap = pd.DataFrame(dict(ra=[359.9999, 0.0003], dec=[0.0, 0.0]))
     assert MM.centre_rows(wrap, 0.0001, 0.0, 1.0).tolist() == [True, True] and MM.centre_rows(wrap, 0.0001, 0.0, 0.5).tolist() == [False, False]  # both are 0.0002 deg = 0.72 arcsec from the centre, one across ra 0
     assert MM.CENTRE_EXCLUDE_ARCSEC == {"lowlat_cal": 1.0}  # this tool's reading of the definition: the literature-quasar cone centre of lowlat_cal is not counted, rless_third has no such centre
+
+
+# ---- added for the 2026-12-17 changes: desi_fusion read apart, the centre radius that is never below its default, the per-scope count of rows without a stage-1 group -----------------------------
+def test_bench_reads_the_ps1_object_id_as_text_and_stops_without_the_column(tmp_path):
+    gt, ps1, ls, split_of, feats = _make_bench(tmp_path)
+    frame, _ = MM.load_bench(tmp_path / "ground_truth.csv", feats)
+    got = dict(zip(frame.benchmark_id, frame.ps1_objid))
+    assert got["TRD000000"] == str(SDSS_OBJID0) and got["TRD000007"] == str(SDSS_OBJID0 + 7) and all(isinstance(v, str) for v in got.values())  # not rounded through float
+    assert len({float(v) for v in got.values()}) < len(got)  # the premise of the test: as floats these ids would collide
+    ps1.drop(columns=["objID"]).to_csv(feats / "panstarrs1_trd.csv.gz", index=False)
+    with pytest.raises(ValueError, match="objID"):
+        MM.load_bench(tmp_path / "ground_truth.csv", feats)
+
+
+def test_desi_class_group_splits_the_high_z_qsos_at_4p5_strictly():
+    g = N.desi_class_group
+    assert [g("QSO", z) for z in (0.5, 3.5, 3.5000001, 4.0, 4.5, 4.5000001, 5.2)] == ["QSO z<=3.5", "QSO z<=3.5", "QSO 3.5<z<=4.5", "QSO 3.5<z<=4.5", "QSO 3.5<z<=4.5", "QSO z>4.5", "QSO z>4.5"]
+    assert g("QSO", float("nan")) == "QSO z missing" and g("QSO", None) == "QSO z missing" and g("QSO", "4.7") == "QSO z>4.5"
+    assert g("STAR", 5.0) == "STAR" and g("GALAXY", 0.1) == "GALAXY" and g("WD", 9.0) == "other:WD" and g(float("nan"), 9.0) == "other:none"  # only QSOs are split
+    assert N.class_group("QSO", 5.2) == "QSO z>3.5"  # the SDSS table keeps its single high-z group
+    got = N.order_groups(["STAR", "QSO z>4.5", "QSO z<=3.5", "QSO 3.5<z<=4.5", "GALAXY", "QSO z missing"])
+    assert got == ["QSO z<=3.5", "QSO 3.5<z<=4.5", "QSO z>4.5", "QSO z missing", "STAR", "GALAXY"]
+    assert N.QSO_VERY_HIGH_Z == 4.5 and N.QSO_HIGH_Z == 3.5
+
+
+def test_overlap_count_counts_distinct_identifiers_in_both_and_ignores_missing_ones():
+    a = pd.Series(["100000000000000001", "100000000000000002", "100000000000000002", None, "", " ", "nan", "NaN"])
+    b = pd.Series(["100000000000000002", "100000000000000003", np.nan, "", "nan", "100000000000000001 ", "NAN", None])
+    assert N.overlap_count(a, b) == 2  # ...01 (b has it with a blank after) and ...02 once; a missing id, blank text and 'nan' text are no identifier
+    assert N.overlap_count(a, pd.Series([], dtype=object)) == 0 and N.overlap_count(pd.Series([], dtype=object), a) == 0
+    assert N.overlap_count(pd.Series([1, 2, 3]), pd.Series(["2", "3", "4"])) == 2  # compared as text
+
+
+def _flags_for(rows, t_g=1.0):
+    p = N.prepare(pd.concat(rows, ignore_index=True))
+    return N.all_flags(p, pd.Series([t_g] * len(p)))
+
+
+def test_program_pass_table_is_the_pass_table_of_every_program_apart():
+    fail, ok = _row_from_colours(0.2, 0.3, 0.1), _row_from_colours(1.3, 0.05, 0.0)
+    fl = _flags_for([ok, fail, ok, ok, fail])
+    grp = pd.Series(["QSO z>4.5", "QSO z>4.5", "STAR", "STAR", "STAR"])
+    prog = pd.Series(["dark", "dark", "bright", "dark", "missing"])
+    t = N.program_pass_table(prog, fl, grp)
+    assert list(t.columns) == ["desi_program", "group", "cut", "n", "n_inputs", "n_pass", "share", "wilson_lo", "wilson_hi"]
+    assert t.index.tolist() == list(range(len(t)))  # one running row number, not one per program
+    assert list(dict.fromkeys(t.desi_program)) == ["bright", "dark", "missing"]  # sorted programs, each with its own groups
+    row = lambda pr, g, c: t[(t.desi_program == pr) & (t.group == g) & (t.cut == c)].iloc[0]  # noqa: E731
+    assert (row("dark", "QSO z>4.5", "ka").n, row("dark", "QSO z>4.5", "ka").n_pass) == (2, 1) and (row("dark", "STAR", "ka").n, row("dark", "STAR", "ka").n_pass) == (1, 1)
+    assert (row("bright", "STAR", "ka").n, row("bright", "STAR", "ka").n_pass) == (1, 1) and (row("missing", "STAR", "da").n, row("missing", "STAR", "da").n_pass) == (1, 0)
+    assert ("bright", "QSO z>4.5") not in set(zip(t.desi_program, t.group))  # a program has no group row for a class it does not have
+    assert N.program_pass_table(pd.Series([], dtype=object), fl.iloc[:0], pd.Series([], dtype=object)).empty
+
+
+DESI_ROWS = [  # (class, z, desi_program, passes?, has a PS1 row?, objID)
+    ("QSO", 4.0, "dark", True, True, SDSS_OBJID0 + 5000),
+    ("QSO", 5.0, "dark", True, True, SDSS_OBJID0 + 5001),
+    ("QSO", 4.5, "bright", False, True, SDSS_OBJID0 + 5002),
+    ("QSO", 4.5000001, "bright", True, True, SDSS_OBJID0 + 5003),
+    ("STAR", 0.0, "bright", False, True, SDSS_OBJID0 + 5004),
+    ("GALAXY", 0.3, None, True, False, None),  # no program, no PS1 row
+    ("QSO", 2.0, "dark", True, True, SDSS_OBJID0 + 5006),
+    ("QSO", float("nan"), "dark", False, True, SDSS_OBJID0 + 5007),
+]
+
+
+def _make_desi(tmp_path, shared_ids=()):
+    """A tiny ``desi_fusion`` directory (``truth.csv`` + ``catalog_features/``): the eight objects of ``DESI_ROWS`` (their PS1 objID replaced by ``shared_ids[k]`` where given)."""
+    d = tmp_path / "desi_fusion"
+    feats = d / "catalog_features"
+    feats.mkdir(parents=True)
+    gt, ps1_rows, ls_rows = [], [], []
+    for k, (cls, z, prog, passes, has_ps1, objid) in enumerate(DESI_ROWS):
+        bid = f"DESI{k:06d}"
+        gt.append(dict(benchmark_id=bid, ra=10.0 + k, dec=1.0, truth_class=cls, truth_subclass="", z=z, r_mag=20.0, r_bin="20-21", desi_targetid=39000000000000000 + k, desi_program=prog, truth_source="DESI", truth_quality="ok"))
+        if has_ps1:
+            row = (_row_from_colours(1.3, 0.05, 0.0) if passes else _row_from_colours(0.2, 0.3, 0.1)).iloc[0].to_dict()
+            ps1_rows.append(dict(benchmark_id=bid, truth_class=cls, objID=shared_ids[k] if k < len(shared_ids) and shared_ids[k] else objid, **row))
+        ls_rows.append(dict(benchmark_id=bid, truth_class=cls, mw_transmission_g=1.0))
+    pd.DataFrame(gt).to_csv(d / "truth.csv", index=False)
+    pd.DataFrame(ps1_rows).to_csv(feats / "panstarrs1_trd.csv.gz", index=False)
+    pd.DataFrame(ls_rows).to_csv(feats / "desi_legacy_trd.csv.gz", index=False)
+    return d
+
+
+def test_load_desi_fusion_reads_every_row_with_the_split_high_z_groups_and_the_program(tmp_path):
+    d = _make_desi(tmp_path)
+    frame, meta = MM.load_desi_fusion(d / "truth.csv", d / "catalog_features")
+    assert len(frame) == 8 and meta["n_rows"] == 8 and meta["n_with_ps1_row"] == 7 and meta["n_with_ls_transmission"] == 8  # no split: every row is read
+    assert frame.group.tolist() == ["QSO 3.5<z<=4.5", "QSO z>4.5", "QSO 3.5<z<=4.5", "QSO z>4.5", "STAR", "GALAXY", "QSO z<=3.5", "QSO z missing"]
+    assert frame.desi_program.tolist() == ["dark", "dark", "bright", "bright", "bright", "missing", "dark", "dark"]  # no program -> 'missing'
+    assert frame.has_ps1.tolist() == [True] * 5 + [False] + [True] * 2 and frame.ps1_objid.iloc[0] == str(SDSS_OBJID0 + 5000) and pd.isna(frame.ps1_objid.iloc[5])
+    assert set(meta["files"]) == {"truth", "panstarrs1_trd", "desi_legacy_trd"} and all(len(v) == 64 for v in meta["files"].values())
+    t = MM.bench_tables(frame)
+    assert set(t) == {"inputs", "passes", "passes_common", "switches", "sensitivities", "by_program"}
+    ps = t["passes"]
+    cell = lambda g, c: ps[(ps.group == g) & (ps.cut == c)].iloc[0]  # noqa: E731
+    assert (cell("QSO z>4.5", "ka").n, cell("QSO z>4.5", "ka").n_inputs, cell("QSO z>4.5", "ka").n_pass) == (2, 2, 2) and (cell("QSO 3.5<z<=4.5", "ka").n, cell("QSO 3.5<z<=4.5", "ka").n_pass) == (2, 1)
+    assert (cell("GALAXY", "ka").n, cell("GALAXY", "ka").n_inputs, cell("GALAXY", "ka").n_pass) == (1, 0, 0) and (cell("QSO z<=3.5", "da").n_pass, cell("QSO z missing", "ka").n_pass) == (1, 0)
+    bp = t["by_program"]
+    sel = lambda pr, g: bp[(bp.desi_program == pr) & (bp.group == g) & (bp.cut == "ka")].iloc[0]  # noqa: E731
+    assert (sel("dark", "QSO z<=3.5").n_pass, sel("bright", "QSO z>4.5").n_pass, sel("bright", "QSO 3.5<z<=4.5").n_pass, sel("missing", "GALAXY").n_inputs) == (1, 1, 0, 0)
+    assert not any("complet" in c.lower() for tab in t.values() for c in tab.columns)  # the pass share is never called a completeness
+
+
+def test_load_desi_fusion_reads_numeric_ids_and_numeric_programs_as_text(tmp_path):
+    d = _make_desi(tmp_path)
+    feats = d / "catalog_features"
+    num = lambda col: col.str.replace("DESI", "").astype(int) + 1  # noqa: E731  DESI000000 -> 1
+    t = pd.read_csv(d / "truth.csv")
+    t["benchmark_id"] = num(t.benchmark_id)
+    t["desi_program"] = t.desi_program.map({"dark": 1, "bright": 2})  # numbers (and a missing one): read as float
+    t.to_csv(d / "truth.csv", index=False)
+    for name in ("panstarrs1_trd.csv.gz", "desi_legacy_trd.csv.gz"):
+        f = pd.read_csv(feats / name)
+        f["benchmark_id"] = num(f.benchmark_id)
+        f.to_csv(feats / name, index=False)
+    frame, meta = MM.load_desi_fusion(d / "truth.csv", feats)
+    assert frame.benchmark_id.tolist() == [str(i) for i in range(1, 9)] and meta["n_with_ps1_row"] == 7  # numeric ids match the feature files' ids as text
+    assert all(isinstance(v, str) for v in frame.desi_program) and frame.desi_program.tolist() == ["1.0", "1.0", "2.0", "2.0", "2.0", "missing", "1.0", "1.0"]
+
+
+def test_load_desi_fusion_reads_only_desi_fusion_paths(tmp_path):
+    for bad in ("desi_external", "confirmation", "pn_truth", "deep_cosmos"):  # the closed data: refused before anything is opened (the paths do not exist)
+        with pytest.raises(MM.Forbidden):
+            MM.load_desi_fusion(Path("/x/desi_fusion") / bad / "truth.csv", Path("/x/desi_fusion/catalog_features"))
+        with pytest.raises(MM.Forbidden):
+            MM.load_desi_fusion(Path("/x/desi_fusion/truth.csv"), Path("/x") / bad / "catalog_features")
+    with pytest.raises(MM.Forbidden, match="desi_fusion"):  # a table that is not desi_fusion (even an allowed one) is not read by this function
+        MM.load_desi_fusion(Path("/x/truth_data/ground_truth.csv"), Path("/x/desi_fusion/catalog_features"))
+    with pytest.raises(MM.Forbidden, match="desi_fusion"):
+        MM.load_desi_fusion(Path("/x/desi_fusion/truth.csv"), Path("/x/catalog_features"))
+    MM.require_desi_fusion("/x/DESI_FUSION/truth.csv")  # the name is compared without case, like the closed names
+
+
+def test_load_desi_fusion_stops_on_a_duplicated_id_a_missing_program_column_and_a_disagreeing_class(tmp_path):
+    d = _make_desi(tmp_path)
+    t = pd.read_csv(d / "truth.csv")
+    t.drop(columns=["desi_program"]).to_csv(d / "truth.csv", index=False)
+    with pytest.raises(ValueError, match="desi_program"):
+        MM.load_desi_fusion(d / "truth.csv", d / "catalog_features")
+    pd.concat([t, t.iloc[[0]]]).to_csv(d / "truth.csv", index=False)
+    with pytest.raises(ValueError, match="not unique"):
+        MM.load_desi_fusion(d / "truth.csv", d / "catalog_features")
+    t.to_csv(d / "truth.csv", index=False)
+    ps1 = pd.read_csv(d / "catalog_features" / "panstarrs1_trd.csv.gz")
+    ps1.loc[0, "truth_class"] = "WD"
+    ps1.to_csv(d / "catalog_features" / "panstarrs1_trd.csv.gz", index=False)
+    with pytest.raises(ValueError, match="truth_class"):
+        MM.load_desi_fusion(d / "truth.csv", d / "catalog_features")
+
+
+def _bench_args(tmp_path, desi=None, out="out"):
+    import argparse
+
+    return argparse.Namespace(truth=str(tmp_path / "ground_truth.csv"), features=str(tmp_path / "catalog_features"), out=str(tmp_path / out), desi_fusion=desi)
+
+
+def test_cmd_bench_writes_the_desi_tables_apart_and_only_the_number_of_shared_objects(tmp_path):
+    gt, ps1, ls, split_of, feats = _make_bench(tmp_path)
+    train = [i for i, sp in enumerate(split_of) if sp == "train"]
+    test = [i for i, sp in enumerate(split_of) if sp == "test"]
+    shared = [SDSS_OBJID0 + train[0], SDSS_OBJID0 + train[1], SDSS_OBJID0 + test[0], None, None, None, None, SDSS_OBJID0 + train[0]]  # two train objects, one TEST object (not loaded: not counted), one train object twice
+    d = _make_desi(tmp_path, shared_ids=shared)
+    assert MM.cmd_bench(_bench_args(tmp_path, desi=str(d))) == 0
+    out = tmp_path / "out"
+    assert sorted(f.name for f in out.iterdir()) == ["bench_inputs.csv", "bench_meta.json", "bench_passes.csv", "bench_passes_common.csv", "bench_sensitivities.csv", "bench_switches.csv", "desi_fusion", "run_info.json"]
+    dd = out / "desi_fusion"
+    assert sorted(f.name for f in dd.iterdir()) == ["DESCRIPTIVE_NOTE.txt", "bench_by_program.csv", "bench_inputs.csv", "bench_meta.json", "bench_passes.csv", "bench_passes_common.csv", "bench_sensitivities.csv", "bench_switches.csv", "overlap.json"]
+    assert json.loads((dd / "overlap.json").read_text())["n_objects_in_both_samples"] == 2 and set(json.loads((dd / "overlap.json").read_text())) == {"n_objects_in_both_samples", "key"}
+    sd, dp = pd.read_csv(out / "bench_passes.csv"), pd.read_csv(dd / "bench_passes.csv")
+    assert set(sd.group) <= {"QSO z<=3.5", "QSO z>3.5", "QSO z missing", "STAR", "GALAXY"} and "QSO z>4.5" in set(dp.group) and "QSO z>4.5" not in set(sd.group)  # the two tables are not pooled
+    assert pd.read_csv(dd / "bench_inputs.csv").n_train.sum() == 8 and pd.read_csv(out / "bench_inputs.csv").n_train.sum() == len(train)
+    note = (dd / "DESCRIPTIVE_NOTE.txt").read_text()
+    assert "descriptive only" in note and "not a completeness" in note and "stratified" in note and "not confirmed" in note and "desi_external is not opened" in note
+    info = json.loads((out / "run_info.json").read_text())
+    assert info["extra"]["n_desi_fusion"] == 8 and any("truth.csv" in str(x) for x in info["inputs"]) and any("desi_fusion" in str(x) for x in info["inputs"])
+    tables = [pd.read_csv(f) for f in sorted(out.glob("bench_*.csv"))] + [pd.read_csv(f) for f in sorted(dd.glob("bench_*.csv"))]
+    assert not any("complet" in c.lower() for t in tables for c in t.columns)
+
+
+def test_cmd_bench_without_the_flag_does_not_read_desi_fusion(tmp_path):
+    gt, ps1, ls, split_of, feats = _make_bench(tmp_path)
+    assert MM.cmd_bench(_bench_args(tmp_path)) == 0
+    out = tmp_path / "out"
+    assert not (out / "desi_fusion").exists() and sorted(f.name for f in out.glob("bench_*.csv")) == ["bench_inputs.csv", "bench_passes.csv", "bench_passes_common.csv", "bench_sensitivities.csv", "bench_switches.csv"]
+    assert "n_desi_fusion" not in json.loads((out / "run_info.json").read_text())["extra"]
+
+
+def test_cmd_bench_refuses_a_closed_desi_directory(tmp_path):
+    gt, ps1, ls, split_of, feats = _make_bench(tmp_path)
+    ext = tmp_path / "desi_external"
+    with pytest.raises(MM.Forbidden):
+        MM.cmd_bench(_bench_args(tmp_path, desi=str(ext)))
+    other = tmp_path / "some_other_table"
+    with pytest.raises(MM.Forbidden, match="desi_fusion"):
+        MM.cmd_bench(_bench_args(tmp_path, desi=str(other)))
+
+
+def test_resolve_centre_exclude_never_goes_below_the_default_of_a_set():
+    r = MM.resolve_centre_exclude
+    assert r("lowlat_cal", None) == 1.0 and r("lowlat_cal", 1.0) == 1.0 and r("lowlat_cal", 2.0) == 2.0 and r("rless_third", None) == 0.0 and r("rless_third", 0.0) == 0.0 and r("rless_third", 1.5) == 1.5
+    for bad in (0.0, 0.5, 0.999999, -1.0):
+        with pytest.raises(MM.Refused, match="below the default"):
+            r("lowlat_cal", bad)
+    with pytest.raises(MM.Refused):
+        r("rless_third", -0.1)
+    assert issubclass(MM.Refused, RuntimeError) and not issubclass(MM.Refused, MM.Forbidden)
+
+
+def test_cmd_fire_stops_before_anything_else_on_lowlat_cal_with_a_radius_below_one_arcsec():
+    import argparse
+
+    for bad in (0.0, 0.5):
+        a = argparse.Namespace(set="lowlat_cal", centre_exclude_arcsec=bad)  # nothing else is needed: the radius is checked first (no network namespace, no files)
+        with pytest.raises(MM.Refused):
+            MM.cmd_fire(a)
+
+
+def test_the_argument_parser_documents_the_default_radius_and_the_desi_flag(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["n9_measure.py", "fire", "--help"])
+    with pytest.raises(SystemExit):
+        MM.main()
+    text = " ".join(capsys.readouterr().out.split())
+    assert "default: 1 for lowlat_cal, 0 for rless_third" in text and "below the default is refused" in text
+    monkeypatch.setattr(sys, "argv", ["n9_measure.py", "bench", "--help"])
+    with pytest.raises(SystemExit):
+        MM.main()
+    assert "desi_external is refused" in " ".join(capsys.readouterr().out.split())
+
+
+def _measure_cone_setup(tmp_path, monkeypatch, omit):
+    """The cone of ``test_measure_cone_links...`` (three rows, the third 1 arcsec from the centre) with a fake stage 1 that leaves the rows of ``omit`` out of its table."""
+    import n1_chance_match as NC
+
+    ps1 = pd.concat([_row_from_colours(1.3, 0.05, 0.0)] * 3, ignore_index=True)
+    ids = ["123456789012345671", "123456789012345672", "123456789012345673"]
+    ps1.insert(0, "dec", [20.1, 20.2, 20.0 + 1.0 / 3600.0])
+    ps1.insert(0, "ra", [10.1, 10.2, 10.0])
+    ps1.insert(0, "objID", ids)
+    ps1.insert(0, "catalog_object_id", ids)
+    raw = tmp_path / "cone1" / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    ps1.to_csv(raw / "panstarrs1_a.csv", index=False)
+    (raw / "search.json").write_text(json.dumps(dict(ra=10.0, dec=20.0, radius_arcmin=4.0)))
+
+    def fake_stage1(v2_root, raw_dir, out_dir, cap_file):
+        Path(out_dir).mkdir(parents=True)
+        pd.DataFrame([(f"O{k}", MM.PS1_LABEL, i) for k, i in enumerate(ids) if k not in omit], columns=["object_id", "catalog", "catalog_object_id"]).to_csv(Path(out_dir) / "source_association.csv", index=False)
+        return 0.5
+
+    monkeypatch.setattr(NC, "run_stage1", fake_stage1)
+    return dict(set="rless_third", name="tA_x", ra=10.0, dec=20.0, radius=4.0, raw=str(tmp_path / "cone1"), scratch=str(tmp_path / "scr"), v2=str(V2))
+
+
+def test_measure_cone_counts_the_rows_without_a_stage1_group_among_the_counted_rows_only(tmp_path, monkeypatch):
+    job = _measure_cone_setup(tmp_path, monkeypatch, omit={1})
+    c = MM.measure_cone(job)["cone"]
+    assert (c["n_ps1_not_in_assoc"], c["n_ps1_not_in_assoc_counted"], c["n_centre_excluded"]) == (1, 1, 0)
+    c = MM.measure_cone({**job, "centre_arcsec": 2.0})["cone"]  # the row 1 arcsec from the centre is left out; the row without a group is still counted
+    assert (c["n_ps1_not_in_assoc"], c["n_ps1_not_in_assoc_counted"], c["n_centre_excluded"]) == (1, 1, 1)
+    job2 = _measure_cone_setup(tmp_path, monkeypatch, omit={2})  # the row that has no group IS the centre row: total 1, counted 0
+    c = MM.measure_cone({**job2, "centre_arcsec": 2.0})["cone"]
+    assert (c["n_ps1_not_in_assoc"], c["n_ps1_not_in_assoc_counted"], c["n_centre_excluded"]) == (1, 0, 1)
+    c = MM.measure_cone(job2)["cone"]  # no exclusion: it is counted
+    assert (c["n_ps1_not_in_assoc"], c["n_ps1_not_in_assoc_counted"], c["n_centre_excluded"]) == (1, 1, 0)
+
+
+def test_count_table_has_the_per_scope_count_of_rows_without_a_stage1_group():
+    cones = pd.DataFrame(dict(cone=["tA_1", "tA_2", "tB_1"], arm=["arm A", "arm A", "arm B"], n_ps1_rows=[10, 20, 5], has_ls_rows=[True, True, True], n_centre_excluded=[0, 0, 0], n_ps1_not_in_assoc_counted=[2, 3, 7]))
+    obj = _objects([("tA_1", (True, True, True, True), True), ("tB_1", (False, False, False, False), False)])
+    t = MM.count_table(obj, cones, "rless_third")
+    fc, e = t["fire_counts"], t["fire_ebv"]
+    assert set(fc[fc.scope == "arm A"].n_ps1_not_in_assoc) == {5} and set(fc[fc.scope == "arm B"].n_ps1_not_in_assoc) == {7}  # summed over the cones of the scope, on every row of the scope
+    assert e.set_index("scope").n_ps1_not_in_assoc.to_dict() == {"arm A": 5, "arm B": 7}
+    cones2 = pd.DataFrame(dict(cone=["a", "b", "c"], arm=["all cones"] * 3, n_ps1_rows=[10, 20, 5], has_ls_rows=[True, False, False], n_centre_excluded=[1, 0, 1], n_ps1_not_in_assoc_counted=[1, 4, 0]))
+    obj2 = _objects([("a", (True, True, True, True), True), ("b", (True, True, False, False), False), ("c", (False, False, False, False), False)])
+    fc2 = MM.count_table(obj2, cones2, "lowlat_cal")["fire_counts"]
+    by = fc2.groupby("scope").n_ps1_not_in_assoc.agg(lambda x: sorted(set(x))).to_dict()
+    assert by == {"all cones": [5], "cones with LS rows (1/3 원뿔)": [1], "cones without LS rows (2/3 원뿔)": [4]}  # the 'da' row of 'all cones' (not evaluated) carries it too
+    old = cones.drop(columns=["n_ps1_not_in_assoc_counted"])  # a result folder of an earlier tool version has no such column: NaN, not a stop
+    assert MM.count_table(obj, old, "rless_third")["fire_counts"].n_ps1_not_in_assoc.isna().all()
