@@ -268,7 +268,7 @@ MUTANTS = [
     ("N195", MEAS, "    refuse_forbidden(a.raw_root)\n    regions = M.load_regions(a.regions, a.radius)\n    regions = regions[regions.name.isin(a.cones)]", "    regions = M.load_regions(a.regions, a.radius)\n    regions = regions[regions.name.isin(a.cones)]", 1, "the check opens a closed raw folder"),
     ("N196", MEAS, "    if len(regions) != len(a.cones):", "    if False:", 1, "a cone that is not in the list is silently left out"),
     ("N197", MEAS, "    M.require_isolated_network()\n    t0 = RI.start()\n    refuse_forbidden(a.raw_root)\n    regions = M.load_regions(a.regions, a.radius)\n    regions = regions[", "    t0 = RI.start()\n    refuse_forbidden(a.raw_root)\n    regions = M.load_regions(a.regions, a.radius)\n    regions = regions[", 1, "the check runs without an isolated network"),
-    ("N198", MEAS, 'CENTRE_EXCLUDE_ARCSEC = {"lowlat_cal": 2.0}', 'CENTRE_EXCLUDE_ARCSEC = {"lowlat_cal": 20.0}', 1, "the cone-centre radius"),
+    ("N198", MEAS, 'CENTRE_EXCLUDE_ARCSEC = {"lowlat_cal": 1.0}', 'CENTRE_EXCLUDE_ARCSEC = {"lowlat_cal": 10.0}', 1, "the cone-centre radius"),
     ("N199", MEAS, "return (sep <= radius_arcsec).fillna(False)", "return (sep < radius_arcsec).fillna(False)", 1, "a row exactly at the radius is not at the centre"),
     ("N200", MEAS, "dra = ((ra - ra0 + 180.0) % 360.0 - 180.0) * np.cos(np.radians(dec0))", "dra = ((ra - ra0 + 180.0) % 360.0 - 180.0)", 1, "the right-ascension offset is not scaled by cos(dec)"),
     ("N201", MEAS, "dra = ((ra - ra0 + 180.0) % 360.0 - 180.0) * np.cos(np.radians(dec0))", "dra = (ra - ra0) * np.cos(np.radians(dec0))", 1, "the right-ascension difference is not wrapped"),

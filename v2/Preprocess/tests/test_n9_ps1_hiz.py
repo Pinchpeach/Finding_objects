@@ -915,4 +915,4 @@ def test_centre_rows_selects_the_rows_within_the_radius_of_the_cone_centre():
     assert MM.centre_rows(ps1.iloc[[0]], ra0, dec0, exact).tolist() == [True] and MM.centre_rows(ps1.iloc[[0]], ra0, dec0, exact * (1 - 1e-9)).tolist() == [False]  # "within" includes the radius itself
     wrap = pd.DataFrame(dict(ra=[359.9999, 0.0003], dec=[0.0, 0.0]))
     assert MM.centre_rows(wrap, 0.0001, 0.0, 1.0).tolist() == [True, True] and MM.centre_rows(wrap, 0.0001, 0.0, 0.5).tolist() == [False, False]  # both are 0.0002 deg = 0.72 arcsec from the centre, one across ra 0
-    assert MM.CENTRE_EXCLUDE_ARCSEC == {"lowlat_cal": 2.0}  # this tool's reading of the definition: the literature-quasar cone centre of lowlat_cal is not counted, rless_third has no such centre
+    assert MM.CENTRE_EXCLUDE_ARCSEC == {"lowlat_cal": 1.0}  # this tool's reading of the definition: the literature-quasar cone centre of lowlat_cal is not counted, rless_third has no such centre

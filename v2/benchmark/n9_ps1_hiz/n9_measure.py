@@ -11,7 +11,7 @@
   columns come from the stored ``catalog_features`` files.  Counts of the four cuts per truth class (QSO split at z = 3.5), the objects that change between cuts, Wilson intervals, the sensitivities.
 * ``fire`` (definition report 4, the replacement of 5th edition): the number of objects each cut fires on in the two stored raw sets, WITHOUT any truth.  Per cone: stage 1 of the pipeline (offline, the checkout's
   code, ``_child_stage1.py``) links each PS1 row to the Legacy Surveys row of its group (E(B-V) for the dereddened cut); the cuts are evaluated on the raw PS1 rows.  Per-cone fire counts are not written (the centre
-  object of a ``lowlat_cal`` cone is a literature quasar: the definition does not count whether it fired).  For that reason the PS1 rows within 2 arcsec of a ``lowlat_cal`` cone centre are left out of every count
+  object of a ``lowlat_cal`` cone is a literature quasar: the definition does not count whether it fired).  For that reason the PS1 rows within 1 arcsec of a ``lowlat_cal`` cone centre are left out of every count
   of that set (``CENTRE_EXCLUDE_ARCSEC``; ``--centre-exclude-arcsec 0`` switches it off; the number left out is reported).  This radius is this tool's reading of the definition, asked of the evaluation session.
 * ``report`` reads the tables ``fire`` kept and writes the counts per scope (``rless_third``: arm A and arm B apart; ``lowlat_cal``: all cones, the cones with LS rows, the cones without).
 * ``check`` = identity checks before any value (definition of the checks: ``OPERATIONAL_DEFINITIONS_N9.md`` section 5).
@@ -51,9 +51,10 @@ PS1_LABEL, LS_LABEL = "Pan-STARRS1 DR2 MeanObject", "DESI Legacy Surveys DR10"  
 PS1_COLS = ["gMeanPSFMag", "rMeanPSFMag", "iMeanPSFMag", "zMeanPSFMag", "rMeanPSFMagErr", "iMeanPSFMagErr", "iMeanKronMag"]  # the raw columns the rule's inputs are built from (03_extract_features.py)
 SET_SCOPES = {"rless_third": (("arm A", "tA_"), ("arm B", "tB_"))}  # name prefixes of the arms of rless_third; never pooled
 # lowlat_cal cones are centred on a literature quasar: the definition does not count whether that object fired (it would read the truth), so the PS1 rows within this radius of the cone centre are left out of every
-# count of that set.  2 arcsec is this tool's reading (PS1 positions are good to ~0.1 arcsec, literature positions to ~1 arcsec).  A field star that close by chance is not negligible: pi*(2")^2 ~ 1e-6 deg^2 at 1e4-1e5
-# sources/deg^2 is ~0.01-0.1 per cone (an unmeasured order-of-magnitude estimate), so the exclusion also drops a few real field rows; the number of rows left out per set is written to the report (n_centre_rows_excluded).  0 = nothing is left out.
-CENTRE_EXCLUDE_ARCSEC = {"lowlat_cal": 2.0}
+# count of that set.  The radius is this tool's reading, taken from the positions alone (no magnitude, flag or truth was read): in the 169 stored cones the nearest raw PS1 row lies within 0.1" of the centre in 128,
+# within 0.1-0.5" in 39 and within 0.5-1" in 2, and in none beyond 1" (the cone centres are PS1-grade positions, not 1" literature positions); 1" holds the centre object of every cone (170 rows in 169 cones) and takes
+# in 35 fewer field rows than 2" would (205).  The exclusion therefore also drops a rare real neighbour inside 1"; the number of rows left out per set is written to the report (n_centre_rows_excluded).  0 = nothing is left out.
+CENTRE_EXCLUDE_ARCSEC = {"lowlat_cal": 1.0}
 
 
 class Forbidden(RuntimeError):
