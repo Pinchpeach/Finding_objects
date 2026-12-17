@@ -1,0 +1,13 @@
+arm,run,n_cones,n_anchors_all,n_anchors_in_edge
+arm A,real,60,4508,3409
+arm A,sh1_aw_N_tm_S,60,4320,3084
+arm A,sh1_aw_S_tm_N,60,4339,3050
+arm A,sh1_aw_E_tm_W,60,4330,3075
+arm A,sh1_aw_W_tm_E,60,4316,3031
+arm A,sh2_aw_N_tm_S,60,4353,2480
+arm B,real,60,4742,3635
+arm B,sh1_aw_N_tm_S,60,4487,3205
+arm B,sh1_aw_S_tm_N,60,4487,3127
+arm B,sh1_aw_E_tm_W,60,4499,3168
+arm B,sh1_aw_W_tm_E,60,4511,3257
+arm B,sh2_aw_N_tm_S,60,4555,2634

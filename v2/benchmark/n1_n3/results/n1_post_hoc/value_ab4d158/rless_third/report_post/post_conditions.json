@@ -1,0 +1,36 @@
+{
+ "premise": {
+  "n_anchor_not_at_position": 0,
+  "n_anchor_rows_not_one": 0,
+  "n_anchors": 156725,
+  "n_id_comparisons": 1200,
+  "n_id_records": 1440,
+  "n_id_records_expected": 1440,
+  "n_id_unequal": 0,
+  "n_mag_missing": 0,
+  "n_mag_row_not_anchor": 0
+ },
+ "reproduction": {
+  "columns_missing_in_new": [],
+  "identical": true,
+  "n_cells_compared": 2520,
+  "n_cells_differing": 0,
+  "n_columns_missing_in_new": 0,
+  "n_only_earlier": 0,
+  "n_only_new": 0,
+  "n_rows_earlier": 168,
+  "n_rows_new": 168
+ },
+ "stop": [],
+ "summary_comparison": {
+  "columns_missing_in_new": [],
+  "identical": true,
+  "n_cells_compared": 1652,
+  "n_cells_differing": 0,
+  "n_columns_missing_in_new": 0,
+  "n_only_earlier": 0,
+  "n_only_new": 0,
+  "n_rows_earlier": 28,
+  "n_rows_new": 28
+ }
+}

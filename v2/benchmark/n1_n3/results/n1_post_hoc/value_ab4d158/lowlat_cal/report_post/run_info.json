@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "commit": "ab4d15853b7460b87b9ea410e2060f2c1f4cc4f5",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T20:21:28Z",
+  "finished_utc": "2026-12-17T20:22:18Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/anchors.csv.gz",
+      "kind": "file",
+      "sha256": "b66c00ebd7b132d8423d342f2d943df07e1640ba9a9c1bc64bc236808d87563b",
+      "size": 7432896
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/pairs.csv.gz",
+      "kind": "file",
+      "sha256": "83a961ce8032873e6a8413f184c3be85cbb01753a8493401d7f0b6d1fcc99129",
+      "size": 82465
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/cones.csv",
+      "kind": "file",
+      "sha256": "0076507413cd11d3d3cf21f35ca5968b9e6fe3d79b1b13ccbddea38e42f9cc76",
+      "size": 38051
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/ir_ids.csv",
+      "kind": "file",
+      "sha256": "724619cdabc8c3bbbb9b5595ba17714661dfafeb4cb51b69e50f72232a9842bf",
+      "size": 199130
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/chance_counts.csv",
+      "kind": "file",
+      "sha256": "96aabb458cedd091edcba509480cc4b3ddeacbb54a3f9aa6a681e767e3c0a1e1",
+      "size": 23878
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/chance_summary.csv",
+      "kind": "file",
+      "sha256": "daae61029df144d63b19b2822b998e8b1de644a7ddf9543e65d3d2b51220ef14",
+      "size": 28537
+    }
+  ],
+  "argv": [
+    "n1_post_hoc.py",
+    "report",
+    "--set",
+    "lowlat_cal",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal",
+    "--n-boot",
+    "2000",
+    "--earlier-counts",
+    "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/chance_counts.csv",
+    "--earlier-summary",
+    "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/chance_summary.csv"
+  ],
+  "python": "3.13.18",
+  "note": "N1 post-hoc sensitivities report, set lowlat_cal (cone bootstrap 2000 resamples, seed 20261217; post hoc); reads the small tables of the run, no pipeline",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/anchors.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/run_info.json",
+      "via": "folder of the file",
+      "sha256": "733a23f84e62950d7037e779e56959499f38945becaa8d8139fb31f392c62110",
+      "commit": "ab4d15853b7460b87b9ea410e2060f2c1f4cc4f5",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/pairs.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/run_info.json",
+      "via": "folder of the file",
+      "sha256": "733a23f84e62950d7037e779e56959499f38945becaa8d8139fb31f392c62110",
+      "commit": "ab4d15853b7460b87b9ea410e2060f2c1f4cc4f5",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/cones.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/run_info.json",
+      "via": "folder of the file",
+      "sha256": "733a23f84e62950d7037e779e56959499f38945becaa8d8139fb31f392c62110",
+      "commit": "ab4d15853b7460b87b9ea410e2060f2c1f4cc4f5",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/ir_ids.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/lowlat_cal/run_info.json",
+      "via": "folder of the file",
+      "sha256": "733a23f84e62950d7037e779e56959499f38945becaa8d8139fb31f392c62110",
+      "commit": "ab4d15853b7460b87b9ea410e2060f2c1f4cc4f5",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/chance_counts.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/run_info.json",
+      "via": "folder of the file",
+      "sha256": "834545e2895eff0b3d3259cb596a735e107190c56879a59ecd62a0acf3190a75",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/chance_summary.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/lowlat_cal/report/run_info.json",
+      "via": "folder of the file",
+      "sha256": "834545e2895eff0b3d3259cb596a735e107190c56879a59ecd62a0acf3190a75",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "stopped": false,
+    "stop": []
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "commit": "ab4d15853b7460b87b9ea410e2060f2c1f4cc4f5",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T20:06:47Z",
+  "finished_utc": "2026-12-17T20:12:59Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../lowlat_qso/rless_third/regions_third.csv",
+      "kind": "file",
+      "sha256": "3009d00b639c969f8b172335c6db51931c2ff9d073995b941d5dae0f49884355",
+      "size": 4834
+    }
+  ],
+  "argv": [
+    "n1_post_hoc.py",
+    "run",
+    "--set",
+    "rless_third",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/rless_raw2",
+    "--regions",
+    "../lowlat_qso/rless_third/regions_third.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_value/value_ab4d158/rless_third",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_val_scr/a",
+    "--jobs",
+    "4",
+    "--selection",
+    "rless_third: \ud314 A 60\uac1c\ub294 r \ub300\uc5ed\uc774 \uc5c6\ub294 LS DR10 \ube0c\ub9ad \ud480(13,952\uac1c)\uc5d0\uc11c \uc2dc\ub4dc 20261130\uc73c\ub85c \ubf51\uc558\uace0(\uc55e\uc120 \ub450 \ud45c\ubcf8\uc758 240\uac1c \ube0c\ub9ad \uc81c\uc678, \uaddc\uce59\uc0c1 |b|>20\u00b0, 9\uac1c\ub294 Dec<-30\u00b0\ub77c PS1 \uc5c6\uc74c), \ud314 B 60\uac1c\ub294 \uac01 A \ube0c\ub9ad\uc5d0\uc11c \uac00\uc7a5 \uac00\uae4c\uc6b4 \uc544\uc9c1 \uc548 \uc4f4 griz \ube0c\ub9ad(zero_frac_r<0.05, \uc5b4\ub290 r \uc5c6\ub294 \ube0c\ub9ad\uc5d0\uc11c\ub3c4 0.3\u00b0 \uc774\uc0c1). \ube0c\ub9ad\ub9c8\ub2e4 \ubc18\uacbd 4' \uc6d0\ubfd4 \ud558\ub098, \uc218\uc9d1\uc740 \ube14\ub77c\uc778\ub4dc(\ubd84\uad11 \uc218\uc9d1\uae30 \uc5c6\uc74c). \ucd9c\ucc98: PREREG_RLESS_THIRD_2026-11-30.md"
+  ],
+  "python": "3.13.18",
+  "note": "N1 post-hoc sensitivities, set rless_third: stage 1 of the real raw folder and of five shifted copies per cone, offline (post hoc)",
+  "input_runs": [
+    {
+      "path": "../lowlat_qso/rless_third/regions_third.csv",
+      "run_info": "../lowlat_qso/rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "2fe1cbef62c997e46d164f5a0dba23ecc0055e00061a4e4c37241f53e26b2b3b",
+      "commit": "15b091df90a61ba98409236aa873380daefbd7dc",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "tool_sha256": {
+      "n1_post_lib.py": "4e21d314ba31feb76a069ba1a0c10fbf488b330799676d1a0fb7e9d4b50ed9b7",
+      "n1_post_hoc.py": "5ed7850eb639997c2c6064058e8710ef784f3e489d69a99f53b852b00bd02b88",
+      "n1_chance_lib.py": "22e779306dc40ab59d44a747b3f5cbd2b8398bd9ffd75c1d7500371a587dff7a",
+      "n1_chance_match.py": "e8d97b6f20d66aaddae8a4befc6132f55d1059c5ca98a6a6a33f3d2483c53ebb",
+      "_child_stage1.py": "ff15755468bf0d92ccbc8295448b671b9ad785056434671d7792eeaa32602fdd"
+    },
+    "n_cones": 120,
+    "sent_total": 0
+  }
+}

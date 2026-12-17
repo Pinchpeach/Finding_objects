@@ -1,0 +1,25 @@
+arm,scope,anchors,n,n_sigma_missing,sigma_arcsec_q10,sigma_arcsec_q50,sigma_arcsec_q90,mag_column,n_mag_missing,mag_q10,mag_q50,mag_q90
+arm A,all,real,3409,0,0.5,0.5,0.5,,,,,
+arm A,all,shifted 1' runs pooled,41403,0,0.09,0.5,0.5,,,,,
+arm A,all,"shifted 1' runs pooled, same detection",12240,0,0.5,0.5,0.5,,,,,
+arm A,all,"shifted 1' runs pooled, same detection, real anchor in the real edge",10667,0,0.5,0.5,0.5,,,,,
+arm A,anchor=AllWISE,real,3374,0,0.5,0.5,0.5,W1mag,0.0,16.2437,17.171,17.622
+arm A,anchor=AllWISE,shifted 1' runs pooled,33367,0,0.5,0.5,0.5,W1mag,0.0,14.79,16.73,17.527
+arm A,anchor=AllWISE,"shifted 1' runs pooled, same detection",12112,0,0.5,0.5,0.5,W1mag,0.0,16.2512,17.177,17.622
+arm A,anchor=AllWISE,"shifted 1' runs pooled, same detection, real anchor in the real edge",10556,0,0.5,0.5,0.5,W1mag,0.0,16.241,17.177,17.6235
+arm A,anchor=2MASS PSC,real,35,0,0.124,0.25,0.36,Kmag,0.0,14.376,15.596,16.2654
+arm A,anchor=2MASS PSC,shifted 1' runs pooled,8036,0,0.06,0.09,0.28,Kmag,0.0,12.817,15.006499999999999,15.804
+arm A,anchor=2MASS PSC,"shifted 1' runs pooled, same detection",128,0,0.12,0.245,0.3319999999999999,Kmag,0.0,14.305,15.504,16.161
+arm A,anchor=2MASS PSC,"shifted 1' runs pooled, same detection, real anchor in the real edge",111,0,0.12,0.25,0.36,Kmag,0.0,14.374,15.504,16.161
+arm B,all,real,3635,0,0.5,0.5,0.5,,,,,
+arm B,all,shifted 1' runs pooled,41963,0,0.09,0.5,0.5,,,,,
+arm B,all,"shifted 1' runs pooled, same detection",12757,0,0.5,0.5,0.5,,,,,
+arm B,all,"shifted 1' runs pooled, same detection, real anchor in the real edge",11198,0,0.5,0.5,0.5,,,,,
+arm B,anchor=AllWISE,real,3593,0,0.5,0.5,0.5,W1mag,0.0,16.224,17.136,17.616
+arm B,anchor=AllWISE,shifted 1' runs pooled,33847,0,0.5,0.5,0.5,W1mag,0.0,14.7906,16.706,17.52
+arm B,anchor=AllWISE,"shifted 1' runs pooled, same detection",12611,0,0.5,0.5,0.5,W1mag,0.0,16.211,17.136,17.617
+arm B,anchor=AllWISE,"shifted 1' runs pooled, same detection, real anchor in the real edge",11063,0,0.5,0.5,0.5,W1mag,0.0,16.2152,17.136,17.616
+arm B,anchor=2MASS PSC,real,42,0,0.08300000000000002,0.2,0.28,Kmag,0.0,14.4472,15.3955,16.4086
+arm B,anchor=2MASS PSC,shifted 1' runs pooled,8116,0,0.06,0.08,0.27,Kmag,0.0,12.839,15.009,15.802
+arm B,anchor=2MASS PSC,"shifted 1' runs pooled, same detection",146,0,0.08,0.2,0.31,Kmag,0.0,14.43,15.427,16.518
+arm B,anchor=2MASS PSC,"shifted 1' runs pooled, same detection, real anchor in the real edge",135,0,0.09200000000000001,0.2,0.3040000000000004,Kmag,0.0,14.602,15.41,16.474800000000002

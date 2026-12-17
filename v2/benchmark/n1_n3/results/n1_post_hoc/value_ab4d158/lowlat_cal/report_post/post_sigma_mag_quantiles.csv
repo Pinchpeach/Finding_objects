@@ -1,0 +1,37 @@
+arm,scope,anchors,n,n_sigma_missing,sigma_arcsec_q10,sigma_arcsec_q50,sigma_arcsec_q90,mag_column,n_mag_missing,mag_q10,mag_q50,mag_q90
+all cones,all,real,2607,0,0.5,0.5,0.5,,,,,
+all cones,all,shifted 1' runs pooled,114423,0,0.07,0.5,0.5,,,,,
+all cones,all,"shifted 1' runs pooled, same detection",8605,0,0.5,0.5,0.5,,,,,
+all cones,all,"shifted 1' runs pooled, same detection, real anchor in the real edge",7164,0,0.5,0.5,0.5,,,,,
+all cones,anchor=AllWISE,real,2466,0,0.5,0.5,0.5,W1mag,1.0,15.146,16.783,17.6142
+all cones,anchor=AllWISE,shifted 1' runs pooled,64527,0,0.5,0.5,0.5,W1mag,3.0,13.407,15.691,17.2
+all cones,anchor=AllWISE,"shifted 1' runs pooled, same detection",8091,0,0.5,0.5,0.5,W1mag,3.0,15.212,16.83,17.616
+all cones,anchor=AllWISE,"shifted 1' runs pooled, same detection, real anchor in the real edge",6745,0,0.5,0.5,0.5,W1mag,3.0,15.182,16.812,17.6179
+all cones,anchor=2MASS PSC,real,141,0,0.11,0.23,0.36,Kmag,0.0,14.517,15.435,16.039
+all cones,anchor=2MASS PSC,shifted 1' runs pooled,49896,0,0.06,0.09,0.27,Kmag,0.0,13.052,15.054,15.856
+all cones,anchor=2MASS PSC,"shifted 1' runs pooled, same detection",514,0,0.11,0.23,0.36,Kmag,0.0,14.5383,15.463000000000001,16.043
+all cones,anchor=2MASS PSC,"shifted 1' runs pooled, same detection, real anchor in the real edge",419,0,0.11,0.23,0.36,Kmag,0.0,14.5062,15.449,16.043
+cones with LS rows,all,real,345,0,0.5,0.5,0.5,,,,,
+cones with LS rows,all,shifted 1' runs pooled,9513,0,0.07,0.5,0.5,,,,,
+cones with LS rows,all,"shifted 1' runs pooled, same detection",1102,0,0.5,0.5,0.5,,,,,
+cones with LS rows,all,"shifted 1' runs pooled, same detection, real anchor in the real edge",941,0,0.5,0.5,0.5,,,,,
+cones with LS rows,anchor=AllWISE,real,337,0,0.5,0.5,0.5,W1mag,0.0,15.976600000000001,17.133,17.75
+cones with LS rows,anchor=AllWISE,shifted 1' runs pooled,6491,0,0.5,0.5,0.5,W1mag,0.0,14.23,16.354,17.488
+cones with LS rows,anchor=AllWISE,"shifted 1' runs pooled, same detection",1076,0,0.5,0.5,0.5,W1mag,0.0,16.002,17.121499999999997,17.7545
+cones with LS rows,anchor=AllWISE,"shifted 1' runs pooled, same detection, real anchor in the real edge",917,0,0.5,0.5,0.5,W1mag,0.0,15.967,17.131,17.782
+cones with LS rows,anchor=2MASS PSC,real,8,0,0.17500000000000002,0.29000000000000004,0.36,Kmag,0.0,15.3917,15.6685,16.3795
+cones with LS rows,anchor=2MASS PSC,shifted 1' runs pooled,3022,0,0.06,0.11,0.28,Kmag,0.0,13.142,15.165,15.931500000000002
+cones with LS rows,anchor=2MASS PSC,"shifted 1' runs pooled, same detection",26,0,0.195,0.33,0.36,Kmag,0.0,15.307,15.795,17.237
+cones with LS rows,anchor=2MASS PSC,"shifted 1' runs pooled, same detection, real anchor in the real edge",24,0,0.202,0.335,0.36,Kmag,0.0,15.307,15.6685,17.237
+cones without LS rows,all,real,2262,0,0.5,0.5,0.5,,,,,
+cones without LS rows,all,shifted 1' runs pooled,104910,0,0.07,0.5,0.5,,,,,
+cones without LS rows,all,"shifted 1' runs pooled, same detection",7503,0,0.5,0.5,0.5,,,,,
+cones without LS rows,all,"shifted 1' runs pooled, same detection, real anchor in the real edge",6223,0,0.5,0.5,0.5,,,,,
+cones without LS rows,anchor=AllWISE,real,2129,0,0.5,0.5,0.5,W1mag,1.0,15.0601,16.7225,17.5793
+cones without LS rows,anchor=AllWISE,shifted 1' runs pooled,58036,0,0.5,0.5,0.5,W1mag,3.0,13.330200000000001,15.624,17.145
+cones without LS rows,anchor=AllWISE,"shifted 1' runs pooled, same detection",7015,0,0.5,0.5,0.5,W1mag,3.0,15.134,16.77,17.586
+cones without LS rows,anchor=AllWISE,"shifted 1' runs pooled, same detection, real anchor in the real edge",5828,0,0.5,0.5,0.5,W1mag,3.0,15.1122,16.752,17.589
+cones without LS rows,anchor=2MASS PSC,real,133,0,0.11,0.22,0.36,Kmag,0.0,14.473799999999999,15.429,16.032400000000003
+cones without LS rows,anchor=2MASS PSC,shifted 1' runs pooled,46874,0,0.06,0.09,0.27,Kmag,0.0,13.0463,15.049,15.852
+cones without LS rows,anchor=2MASS PSC,"shifted 1' runs pooled, same detection",488,0,0.10700000000000003,0.23,0.36,Kmag,0.0,14.488,15.461,16.043
+cones without LS rows,anchor=2MASS PSC,"shifted 1' runs pooled, same detection, real anchor in the real edge",395,0,0.11,0.23,0.36,Kmag,0.0,14.463,15.435,16.043

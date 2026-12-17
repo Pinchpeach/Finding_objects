@@ -1,0 +1,12 @@
+{
+ "any_stopped": false,
+ "cap_values": [
+  1
+ ],
+ "n_cap_records": 1014,
+ "n_runs_expected": 1014,
+ "network_interfaces": [
+  "lo"
+ ],
+ "sent_total": 0
+}

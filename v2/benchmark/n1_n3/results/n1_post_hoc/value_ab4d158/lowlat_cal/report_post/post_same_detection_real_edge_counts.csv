@@ -1,0 +1,253 @@
+arm,scope,run,A,S_in,S_out,A_with_out,S_out_LS,S_out_SDSS,S_out_PS1,A_with_out_LS,A_with_out_SDSS,A_with_out_PS1,A_free_LS,A_free_SDSS,A_free_PS1,A_out_multi,slot_multi_rows
+all cones,all,real,2607,151,50,49,21,27,2,21,27,2,2497,2566,2607,1,0
+all cones,all,sh1_aw_N_tm_S,1809,4,19,19,4,14,1,4,14,1,1807,1807,1809,0,0
+all cones,all,sh1_aw_S_tm_N,1755,6,29,27,6,23,0,6,23,0,1752,1752,1755,2,0
+all cones,all,sh1_aw_E_tm_W,1802,11,26,24,10,16,0,10,16,0,1793,1800,1802,2,0
+all cones,all,sh1_aw_W_tm_E,1798,11,25,24,10,15,0,10,15,0,1792,1794,1797,1,0
+all cones,all,sh2_aw_N_tm_S,1219,11,11,11,4,7,0,4,7,0,1212,1215,1219,0,0
+all cones,anchor=AllWISE,real,2466,150,48,47,21,27,0,21,27,0,2356,2426,2466,1,0
+all cones,anchor=AllWISE,sh1_aw_N_tm_S,1700,4,18,18,4,14,0,4,14,0,1698,1698,1700,0,0
+all cones,anchor=AllWISE,sh1_aw_S_tm_N,1651,6,28,26,6,22,0,6,22,0,1648,1648,1651,2,0
+all cones,anchor=AllWISE,sh1_aw_E_tm_W,1692,11,25,23,10,15,0,10,15,0,1683,1690,1692,2,0
+all cones,anchor=AllWISE,sh1_aw_W_tm_E,1702,11,24,23,10,14,0,10,14,0,1696,1698,1701,1,0
+all cones,anchor=AllWISE,sh2_aw_N_tm_S,1142,11,11,11,4,7,0,4,7,0,1135,1138,1142,0,0
+all cones,anchor=2MASS PSC,real,141,1,2,2,0,0,2,0,0,2,141,140,141,0,0
+all cones,anchor=2MASS PSC,sh1_aw_N_tm_S,109,0,1,1,0,0,1,0,0,1,109,109,109,0,0
+all cones,anchor=2MASS PSC,sh1_aw_S_tm_N,104,0,1,1,0,1,0,0,1,0,104,104,104,0,0
+all cones,anchor=2MASS PSC,sh1_aw_E_tm_W,110,0,1,1,0,1,0,0,1,0,110,110,110,0,0
+all cones,anchor=2MASS PSC,sh1_aw_W_tm_E,96,0,1,1,0,1,0,0,1,0,96,96,96,0,0
+all cones,anchor=2MASS PSC,sh2_aw_N_tm_S,77,0,0,0,0,0,0,0,0,0,77,77,77,0,0
+all cones,type_group=PSF/REX,real,2607,95,20,20,20,0,0,20,0,0,2497,2566,2607,0,0
+all cones,type_group=PSF/REX,sh1_aw_N_tm_S,1809,2,4,4,4,0,0,4,0,0,1807,1807,1809,0,0
+all cones,type_group=PSF/REX,sh1_aw_S_tm_N,1755,3,6,6,6,0,0,6,0,0,1752,1752,1755,0,0
+all cones,type_group=PSF/REX,sh1_aw_E_tm_W,1802,8,9,9,9,0,0,9,0,0,1793,1800,1802,0,0
+all cones,type_group=PSF/REX,sh1_aw_W_tm_E,1798,6,10,10,10,0,0,10,0,0,1792,1794,1797,0,0
+all cones,type_group=PSF/REX,sh2_aw_N_tm_S,1219,7,4,4,4,0,0,4,0,0,1212,1215,1219,0,0
+all cones,type_group=EXP/DEV/SER,real,2607,15,1,1,1,0,0,1,0,0,2497,2566,2607,0,0
+all cones,type_group=EXP/DEV/SER,sh1_aw_N_tm_S,1809,0,0,0,0,0,0,0,0,0,1807,1807,1809,0,0
+all cones,type_group=EXP/DEV/SER,sh1_aw_S_tm_N,1755,0,0,0,0,0,0,0,0,0,1752,1752,1755,0,0
+all cones,type_group=EXP/DEV/SER,sh1_aw_E_tm_W,1802,1,1,1,1,0,0,1,0,0,1793,1800,1802,0,0
+all cones,type_group=EXP/DEV/SER,sh1_aw_W_tm_E,1798,0,0,0,0,0,0,0,0,0,1792,1794,1797,0,0
+all cones,type_group=EXP/DEV/SER,sh2_aw_N_tm_S,1219,0,0,0,0,0,0,0,0,0,1212,1215,1219,0,0
+all cones,type_group=other,real,2607,0,0,0,0,0,0,0,0,0,2497,2566,2607,0,0
+all cones,type_group=other,sh1_aw_N_tm_S,1809,0,0,0,0,0,0,0,0,0,1807,1807,1809,0,0
+all cones,type_group=other,sh1_aw_S_tm_N,1755,0,0,0,0,0,0,0,0,0,1752,1752,1755,0,0
+all cones,type_group=other,sh1_aw_E_tm_W,1802,0,0,0,0,0,0,0,0,0,1793,1800,1802,0,0
+all cones,type_group=other,sh1_aw_W_tm_E,1798,0,0,0,0,0,0,0,0,0,1792,1794,1797,0,0
+all cones,type_group=other,sh2_aw_N_tm_S,1219,0,0,0,0,0,0,0,0,0,1212,1215,1219,0,0
+all cones,type_group=not LS,real,2607,41,29,29,0,27,2,0,27,2,2497,2566,2607,0,0
+all cones,type_group=not LS,sh1_aw_N_tm_S,1809,2,15,15,0,14,1,0,14,1,1807,1807,1809,0,0
+all cones,type_group=not LS,sh1_aw_S_tm_N,1755,3,23,23,0,23,0,0,23,0,1752,1752,1755,0,0
+all cones,type_group=not LS,sh1_aw_E_tm_W,1802,2,16,16,0,16,0,0,16,0,1793,1800,1802,0,0
+all cones,type_group=not LS,sh1_aw_W_tm_E,1798,5,15,15,0,15,0,0,15,0,1792,1794,1797,0,0
+all cones,type_group=not LS,sh2_aw_N_tm_S,1219,4,7,7,0,7,0,0,7,0,1212,1215,1219,0,0
+all cones,r_stratum=r<22,real,2607,4,0,0,0,0,0,0,0,0,2497,2566,2607,0,0
+all cones,r_stratum=r<22,sh1_aw_N_tm_S,1809,0,0,0,0,0,0,0,0,0,1807,1807,1809,0,0
+all cones,r_stratum=r<22,sh1_aw_S_tm_N,1755,0,0,0,0,0,0,0,0,0,1752,1752,1755,0,0
+all cones,r_stratum=r<22,sh1_aw_E_tm_W,1802,0,2,2,2,0,0,2,0,0,1793,1800,1802,0,0
+all cones,r_stratum=r<22,sh1_aw_W_tm_E,1798,0,0,0,0,0,0,0,0,0,1792,1794,1797,0,0
+all cones,r_stratum=r<22,sh2_aw_N_tm_S,1219,0,0,0,0,0,0,0,0,0,1212,1215,1219,0,0
+all cones,r_stratum=r>=22,real,2607,66,14,14,14,0,0,14,0,0,2497,2566,2607,0,0
+all cones,r_stratum=r>=22,sh1_aw_N_tm_S,1809,2,1,1,1,0,0,1,0,0,1807,1807,1809,0,0
+all cones,r_stratum=r>=22,sh1_aw_S_tm_N,1755,3,3,3,3,0,0,3,0,0,1752,1752,1755,0,0
+all cones,r_stratum=r>=22,sh1_aw_E_tm_W,1802,6,8,8,8,0,0,8,0,0,1793,1800,1802,0,0
+all cones,r_stratum=r>=22,sh1_aw_W_tm_E,1798,2,9,9,9,0,0,9,0,0,1792,1794,1797,0,0
+all cones,r_stratum=r>=22,sh2_aw_N_tm_S,1219,5,4,4,4,0,0,4,0,0,1212,1215,1219,0,0
+all cones,r_stratum=none,real,2607,40,7,7,7,0,0,7,0,0,2497,2566,2607,0,0
+all cones,r_stratum=none,sh1_aw_N_tm_S,1809,0,3,3,3,0,0,3,0,0,1807,1807,1809,0,0
+all cones,r_stratum=none,sh1_aw_S_tm_N,1755,0,3,3,3,0,0,3,0,0,1752,1752,1755,0,0
+all cones,r_stratum=none,sh1_aw_E_tm_W,1802,3,0,0,0,0,0,0,0,0,1793,1800,1802,0,0
+all cones,r_stratum=none,sh1_aw_W_tm_E,1798,4,1,1,1,0,0,1,0,0,1792,1794,1797,0,0
+all cones,r_stratum=none,sh2_aw_N_tm_S,1219,2,0,0,0,0,0,0,0,0,1212,1215,1219,0,0
+all cones,r_stratum=not LS,real,2607,41,29,29,0,27,2,0,27,2,2497,2566,2607,0,0
+all cones,r_stratum=not LS,sh1_aw_N_tm_S,1809,2,15,15,0,14,1,0,14,1,1807,1807,1809,0,0
+all cones,r_stratum=not LS,sh1_aw_S_tm_N,1755,3,23,23,0,23,0,0,23,0,1752,1752,1755,0,0
+all cones,r_stratum=not LS,sh1_aw_E_tm_W,1802,2,16,16,0,16,0,0,16,0,1793,1800,1802,0,0
+all cones,r_stratum=not LS,sh1_aw_W_tm_E,1798,5,15,15,0,15,0,0,15,0,1792,1794,1797,0,0
+all cones,r_stratum=not LS,sh2_aw_N_tm_S,1219,4,7,7,0,7,0,0,7,0,1212,1215,1219,0,0
+all cones,opt_catalog=LS,real,2607,110,21,21,21,0,0,21,0,0,2497,2566,2607,0,0
+all cones,opt_catalog=LS,sh1_aw_N_tm_S,1809,2,4,4,4,0,0,4,0,0,1807,1807,1809,0,0
+all cones,opt_catalog=LS,sh1_aw_S_tm_N,1755,3,6,6,6,0,0,6,0,0,1752,1752,1755,0,0
+all cones,opt_catalog=LS,sh1_aw_E_tm_W,1802,9,10,10,10,0,0,10,0,0,1793,1800,1802,0,0
+all cones,opt_catalog=LS,sh1_aw_W_tm_E,1798,6,10,10,10,0,0,10,0,0,1792,1794,1797,0,0
+all cones,opt_catalog=LS,sh2_aw_N_tm_S,1219,7,4,4,4,0,0,4,0,0,1212,1215,1219,0,0
+all cones,opt_catalog=SDSS,real,2607,41,27,27,0,27,0,0,27,0,2497,2566,2607,0,0
+all cones,opt_catalog=SDSS,sh1_aw_N_tm_S,1809,2,14,14,0,14,0,0,14,0,1807,1807,1809,0,0
+all cones,opt_catalog=SDSS,sh1_aw_S_tm_N,1755,3,23,23,0,23,0,0,23,0,1752,1752,1755,0,0
+all cones,opt_catalog=SDSS,sh1_aw_E_tm_W,1802,2,16,16,0,16,0,0,16,0,1793,1800,1802,0,0
+all cones,opt_catalog=SDSS,sh1_aw_W_tm_E,1798,4,15,15,0,15,0,0,15,0,1792,1794,1797,0,0
+all cones,opt_catalog=SDSS,sh2_aw_N_tm_S,1219,4,7,7,0,7,0,0,7,0,1212,1215,1219,0,0
+all cones,opt_catalog=PS1,real,2607,0,2,2,0,0,2,0,0,2,2497,2566,2607,0,0
+all cones,opt_catalog=PS1,sh1_aw_N_tm_S,1809,0,1,1,0,0,1,0,0,1,1807,1807,1809,0,0
+all cones,opt_catalog=PS1,sh1_aw_S_tm_N,1755,0,0,0,0,0,0,0,0,0,1752,1752,1755,0,0
+all cones,opt_catalog=PS1,sh1_aw_E_tm_W,1802,0,0,0,0,0,0,0,0,0,1793,1800,1802,0,0
+all cones,opt_catalog=PS1,sh1_aw_W_tm_E,1798,1,0,0,0,0,0,0,0,0,1792,1794,1797,0,0
+all cones,opt_catalog=PS1,sh2_aw_N_tm_S,1219,0,0,0,0,0,0,0,0,0,1212,1215,1219,0,0
+cones with LS rows,all,real,345,116,23,22,21,2,0,21,2,0,235,339,345,1,0
+cones with LS rows,all,sh1_aw_N_tm_S,221,2,5,5,4,1,0,4,1,0,219,221,221,0,0
+cones with LS rows,all,sh1_aw_S_tm_N,230,3,8,6,6,2,0,6,2,0,227,230,230,2,0
+cones with LS rows,all,sh1_aw_E_tm_W,253,9,12,10,10,2,0,10,2,0,244,253,253,2,0
+cones with LS rows,all,sh1_aw_W_tm_E,237,6,11,10,10,1,0,10,1,0,231,237,237,1,0
+cones with LS rows,all,sh2_aw_N_tm_S,154,8,4,4,4,0,0,4,0,0,147,153,154,0,0
+cones with LS rows,anchor=AllWISE,real,337,116,23,22,21,2,0,21,2,0,227,331,337,1,0
+cones with LS rows,anchor=AllWISE,sh1_aw_N_tm_S,216,2,5,5,4,1,0,4,1,0,214,216,216,0,0
+cones with LS rows,anchor=AllWISE,sh1_aw_S_tm_N,224,3,8,6,6,2,0,6,2,0,221,224,224,2,0
+cones with LS rows,anchor=AllWISE,sh1_aw_E_tm_W,246,9,12,10,10,2,0,10,2,0,237,246,246,2,0
+cones with LS rows,anchor=AllWISE,sh1_aw_W_tm_E,231,6,11,10,10,1,0,10,1,0,225,231,231,1,0
+cones with LS rows,anchor=AllWISE,sh2_aw_N_tm_S,151,8,4,4,4,0,0,4,0,0,144,150,151,0,0
+cones with LS rows,anchor=2MASS PSC,real,8,0,0,0,0,0,0,0,0,0,8,8,8,0,0
+cones with LS rows,anchor=2MASS PSC,sh1_aw_N_tm_S,5,0,0,0,0,0,0,0,0,0,5,5,5,0,0
+cones with LS rows,anchor=2MASS PSC,sh1_aw_S_tm_N,6,0,0,0,0,0,0,0,0,0,6,6,6,0,0
+cones with LS rows,anchor=2MASS PSC,sh1_aw_E_tm_W,7,0,0,0,0,0,0,0,0,0,7,7,7,0,0
+cones with LS rows,anchor=2MASS PSC,sh1_aw_W_tm_E,6,0,0,0,0,0,0,0,0,0,6,6,6,0,0
+cones with LS rows,anchor=2MASS PSC,sh2_aw_N_tm_S,3,0,0,0,0,0,0,0,0,0,3,3,3,0,0
+cones with LS rows,type_group=PSF/REX,real,345,95,20,20,20,0,0,20,0,0,235,339,345,0,0
+cones with LS rows,type_group=PSF/REX,sh1_aw_N_tm_S,221,2,4,4,4,0,0,4,0,0,219,221,221,0,0
+cones with LS rows,type_group=PSF/REX,sh1_aw_S_tm_N,230,3,6,6,6,0,0,6,0,0,227,230,230,0,0
+cones with LS rows,type_group=PSF/REX,sh1_aw_E_tm_W,253,8,9,9,9,0,0,9,0,0,244,253,253,0,0
+cones with LS rows,type_group=PSF/REX,sh1_aw_W_tm_E,237,6,10,10,10,0,0,10,0,0,231,237,237,0,0
+cones with LS rows,type_group=PSF/REX,sh2_aw_N_tm_S,154,7,4,4,4,0,0,4,0,0,147,153,154,0,0
+cones with LS rows,type_group=EXP/DEV/SER,real,345,15,1,1,1,0,0,1,0,0,235,339,345,0,0
+cones with LS rows,type_group=EXP/DEV/SER,sh1_aw_N_tm_S,221,0,0,0,0,0,0,0,0,0,219,221,221,0,0
+cones with LS rows,type_group=EXP/DEV/SER,sh1_aw_S_tm_N,230,0,0,0,0,0,0,0,0,0,227,230,230,0,0
+cones with LS rows,type_group=EXP/DEV/SER,sh1_aw_E_tm_W,253,1,1,1,1,0,0,1,0,0,244,253,253,0,0
+cones with LS rows,type_group=EXP/DEV/SER,sh1_aw_W_tm_E,237,0,0,0,0,0,0,0,0,0,231,237,237,0,0
+cones with LS rows,type_group=EXP/DEV/SER,sh2_aw_N_tm_S,154,0,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,type_group=other,real,345,0,0,0,0,0,0,0,0,0,235,339,345,0,0
+cones with LS rows,type_group=other,sh1_aw_N_tm_S,221,0,0,0,0,0,0,0,0,0,219,221,221,0,0
+cones with LS rows,type_group=other,sh1_aw_S_tm_N,230,0,0,0,0,0,0,0,0,0,227,230,230,0,0
+cones with LS rows,type_group=other,sh1_aw_E_tm_W,253,0,0,0,0,0,0,0,0,0,244,253,253,0,0
+cones with LS rows,type_group=other,sh1_aw_W_tm_E,237,0,0,0,0,0,0,0,0,0,231,237,237,0,0
+cones with LS rows,type_group=other,sh2_aw_N_tm_S,154,0,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,type_group=not LS,real,345,6,2,2,0,2,0,0,2,0,235,339,345,0,0
+cones with LS rows,type_group=not LS,sh1_aw_N_tm_S,221,0,1,1,0,1,0,0,1,0,219,221,221,0,0
+cones with LS rows,type_group=not LS,sh1_aw_S_tm_N,230,0,2,2,0,2,0,0,2,0,227,230,230,0,0
+cones with LS rows,type_group=not LS,sh1_aw_E_tm_W,253,0,2,2,0,2,0,0,2,0,244,253,253,0,0
+cones with LS rows,type_group=not LS,sh1_aw_W_tm_E,237,0,1,1,0,1,0,0,1,0,231,237,237,0,0
+cones with LS rows,type_group=not LS,sh2_aw_N_tm_S,154,1,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,r_stratum=r<22,real,345,4,0,0,0,0,0,0,0,0,235,339,345,0,0
+cones with LS rows,r_stratum=r<22,sh1_aw_N_tm_S,221,0,0,0,0,0,0,0,0,0,219,221,221,0,0
+cones with LS rows,r_stratum=r<22,sh1_aw_S_tm_N,230,0,0,0,0,0,0,0,0,0,227,230,230,0,0
+cones with LS rows,r_stratum=r<22,sh1_aw_E_tm_W,253,0,2,2,2,0,0,2,0,0,244,253,253,0,0
+cones with LS rows,r_stratum=r<22,sh1_aw_W_tm_E,237,0,0,0,0,0,0,0,0,0,231,237,237,0,0
+cones with LS rows,r_stratum=r<22,sh2_aw_N_tm_S,154,0,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,r_stratum=r>=22,real,345,66,14,14,14,0,0,14,0,0,235,339,345,0,0
+cones with LS rows,r_stratum=r>=22,sh1_aw_N_tm_S,221,2,1,1,1,0,0,1,0,0,219,221,221,0,0
+cones with LS rows,r_stratum=r>=22,sh1_aw_S_tm_N,230,3,3,3,3,0,0,3,0,0,227,230,230,0,0
+cones with LS rows,r_stratum=r>=22,sh1_aw_E_tm_W,253,6,8,8,8,0,0,8,0,0,244,253,253,0,0
+cones with LS rows,r_stratum=r>=22,sh1_aw_W_tm_E,237,2,9,9,9,0,0,9,0,0,231,237,237,0,0
+cones with LS rows,r_stratum=r>=22,sh2_aw_N_tm_S,154,5,4,4,4,0,0,4,0,0,147,153,154,0,0
+cones with LS rows,r_stratum=none,real,345,40,7,7,7,0,0,7,0,0,235,339,345,0,0
+cones with LS rows,r_stratum=none,sh1_aw_N_tm_S,221,0,3,3,3,0,0,3,0,0,219,221,221,0,0
+cones with LS rows,r_stratum=none,sh1_aw_S_tm_N,230,0,3,3,3,0,0,3,0,0,227,230,230,0,0
+cones with LS rows,r_stratum=none,sh1_aw_E_tm_W,253,3,0,0,0,0,0,0,0,0,244,253,253,0,0
+cones with LS rows,r_stratum=none,sh1_aw_W_tm_E,237,4,1,1,1,0,0,1,0,0,231,237,237,0,0
+cones with LS rows,r_stratum=none,sh2_aw_N_tm_S,154,2,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,r_stratum=not LS,real,345,6,2,2,0,2,0,0,2,0,235,339,345,0,0
+cones with LS rows,r_stratum=not LS,sh1_aw_N_tm_S,221,0,1,1,0,1,0,0,1,0,219,221,221,0,0
+cones with LS rows,r_stratum=not LS,sh1_aw_S_tm_N,230,0,2,2,0,2,0,0,2,0,227,230,230,0,0
+cones with LS rows,r_stratum=not LS,sh1_aw_E_tm_W,253,0,2,2,0,2,0,0,2,0,244,253,253,0,0
+cones with LS rows,r_stratum=not LS,sh1_aw_W_tm_E,237,0,1,1,0,1,0,0,1,0,231,237,237,0,0
+cones with LS rows,r_stratum=not LS,sh2_aw_N_tm_S,154,1,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,opt_catalog=LS,real,345,110,21,21,21,0,0,21,0,0,235,339,345,0,0
+cones with LS rows,opt_catalog=LS,sh1_aw_N_tm_S,221,2,4,4,4,0,0,4,0,0,219,221,221,0,0
+cones with LS rows,opt_catalog=LS,sh1_aw_S_tm_N,230,3,6,6,6,0,0,6,0,0,227,230,230,0,0
+cones with LS rows,opt_catalog=LS,sh1_aw_E_tm_W,253,9,10,10,10,0,0,10,0,0,244,253,253,0,0
+cones with LS rows,opt_catalog=LS,sh1_aw_W_tm_E,237,6,10,10,10,0,0,10,0,0,231,237,237,0,0
+cones with LS rows,opt_catalog=LS,sh2_aw_N_tm_S,154,7,4,4,4,0,0,4,0,0,147,153,154,0,0
+cones with LS rows,opt_catalog=SDSS,real,345,6,2,2,0,2,0,0,2,0,235,339,345,0,0
+cones with LS rows,opt_catalog=SDSS,sh1_aw_N_tm_S,221,0,1,1,0,1,0,0,1,0,219,221,221,0,0
+cones with LS rows,opt_catalog=SDSS,sh1_aw_S_tm_N,230,0,2,2,0,2,0,0,2,0,227,230,230,0,0
+cones with LS rows,opt_catalog=SDSS,sh1_aw_E_tm_W,253,0,2,2,0,2,0,0,2,0,244,253,253,0,0
+cones with LS rows,opt_catalog=SDSS,sh1_aw_W_tm_E,237,0,1,1,0,1,0,0,1,0,231,237,237,0,0
+cones with LS rows,opt_catalog=SDSS,sh2_aw_N_tm_S,154,1,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones with LS rows,opt_catalog=PS1,real,345,0,0,0,0,0,0,0,0,0,235,339,345,0,0
+cones with LS rows,opt_catalog=PS1,sh1_aw_N_tm_S,221,0,0,0,0,0,0,0,0,0,219,221,221,0,0
+cones with LS rows,opt_catalog=PS1,sh1_aw_S_tm_N,230,0,0,0,0,0,0,0,0,0,227,230,230,0,0
+cones with LS rows,opt_catalog=PS1,sh1_aw_E_tm_W,253,0,0,0,0,0,0,0,0,0,244,253,253,0,0
+cones with LS rows,opt_catalog=PS1,sh1_aw_W_tm_E,237,0,0,0,0,0,0,0,0,0,231,237,237,0,0
+cones with LS rows,opt_catalog=PS1,sh2_aw_N_tm_S,154,0,0,0,0,0,0,0,0,0,147,153,154,0,0
+cones without LS rows,all,real,2262,35,27,27,0,25,2,0,25,2,2262,2227,2262,0,0
+cones without LS rows,all,sh1_aw_N_tm_S,1588,2,14,14,0,13,1,0,13,1,1588,1586,1588,0,0
+cones without LS rows,all,sh1_aw_S_tm_N,1525,3,21,21,0,21,0,0,21,0,1525,1522,1525,0,0
+cones without LS rows,all,sh1_aw_E_tm_W,1549,2,14,14,0,14,0,0,14,0,1549,1547,1549,0,0
+cones without LS rows,all,sh1_aw_W_tm_E,1561,5,14,14,0,14,0,0,14,0,1561,1557,1560,0,0
+cones without LS rows,all,sh2_aw_N_tm_S,1065,3,7,7,0,7,0,0,7,0,1065,1062,1065,0,0
+cones without LS rows,anchor=AllWISE,real,2129,34,25,25,0,25,0,0,25,0,2129,2095,2129,0,0
+cones without LS rows,anchor=AllWISE,sh1_aw_N_tm_S,1484,2,13,13,0,13,0,0,13,0,1484,1482,1484,0,0
+cones without LS rows,anchor=AllWISE,sh1_aw_S_tm_N,1427,3,20,20,0,20,0,0,20,0,1427,1424,1427,0,0
+cones without LS rows,anchor=AllWISE,sh1_aw_E_tm_W,1446,2,13,13,0,13,0,0,13,0,1446,1444,1446,0,0
+cones without LS rows,anchor=AllWISE,sh1_aw_W_tm_E,1471,5,13,13,0,13,0,0,13,0,1471,1467,1470,0,0
+cones without LS rows,anchor=AllWISE,sh2_aw_N_tm_S,991,3,7,7,0,7,0,0,7,0,991,988,991,0,0
+cones without LS rows,anchor=2MASS PSC,real,133,1,2,2,0,0,2,0,0,2,133,132,133,0,0
+cones without LS rows,anchor=2MASS PSC,sh1_aw_N_tm_S,104,0,1,1,0,0,1,0,0,1,104,104,104,0,0
+cones without LS rows,anchor=2MASS PSC,sh1_aw_S_tm_N,98,0,1,1,0,1,0,0,1,0,98,98,98,0,0
+cones without LS rows,anchor=2MASS PSC,sh1_aw_E_tm_W,103,0,1,1,0,1,0,0,1,0,103,103,103,0,0
+cones without LS rows,anchor=2MASS PSC,sh1_aw_W_tm_E,90,0,1,1,0,1,0,0,1,0,90,90,90,0,0
+cones without LS rows,anchor=2MASS PSC,sh2_aw_N_tm_S,74,0,0,0,0,0,0,0,0,0,74,74,74,0,0
+cones without LS rows,type_group=PSF/REX,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,type_group=PSF/REX,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,type_group=PSF/REX,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,type_group=PSF/REX,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,type_group=PSF/REX,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,type_group=PSF/REX,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,type_group=EXP/DEV/SER,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,type_group=EXP/DEV/SER,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,type_group=EXP/DEV/SER,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,type_group=EXP/DEV/SER,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,type_group=EXP/DEV/SER,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,type_group=EXP/DEV/SER,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,type_group=other,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,type_group=other,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,type_group=other,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,type_group=other,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,type_group=other,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,type_group=other,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,type_group=not LS,real,2262,35,27,27,0,25,2,0,25,2,2262,2227,2262,0,0
+cones without LS rows,type_group=not LS,sh1_aw_N_tm_S,1588,2,14,14,0,13,1,0,13,1,1588,1586,1588,0,0
+cones without LS rows,type_group=not LS,sh1_aw_S_tm_N,1525,3,21,21,0,21,0,0,21,0,1525,1522,1525,0,0
+cones without LS rows,type_group=not LS,sh1_aw_E_tm_W,1549,2,14,14,0,14,0,0,14,0,1549,1547,1549,0,0
+cones without LS rows,type_group=not LS,sh1_aw_W_tm_E,1561,5,14,14,0,14,0,0,14,0,1561,1557,1560,0,0
+cones without LS rows,type_group=not LS,sh2_aw_N_tm_S,1065,3,7,7,0,7,0,0,7,0,1065,1062,1065,0,0
+cones without LS rows,r_stratum=r<22,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,r_stratum=r<22,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,r_stratum=r<22,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,r_stratum=r<22,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,r_stratum=r<22,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,r_stratum=r<22,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,r_stratum=r>=22,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,r_stratum=r>=22,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,r_stratum=r>=22,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,r_stratum=r>=22,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,r_stratum=r>=22,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,r_stratum=r>=22,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,r_stratum=none,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,r_stratum=none,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,r_stratum=none,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,r_stratum=none,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,r_stratum=none,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,r_stratum=none,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,r_stratum=not LS,real,2262,35,27,27,0,25,2,0,25,2,2262,2227,2262,0,0
+cones without LS rows,r_stratum=not LS,sh1_aw_N_tm_S,1588,2,14,14,0,13,1,0,13,1,1588,1586,1588,0,0
+cones without LS rows,r_stratum=not LS,sh1_aw_S_tm_N,1525,3,21,21,0,21,0,0,21,0,1525,1522,1525,0,0
+cones without LS rows,r_stratum=not LS,sh1_aw_E_tm_W,1549,2,14,14,0,14,0,0,14,0,1549,1547,1549,0,0
+cones without LS rows,r_stratum=not LS,sh1_aw_W_tm_E,1561,5,14,14,0,14,0,0,14,0,1561,1557,1560,0,0
+cones without LS rows,r_stratum=not LS,sh2_aw_N_tm_S,1065,3,7,7,0,7,0,0,7,0,1065,1062,1065,0,0
+cones without LS rows,opt_catalog=LS,real,2262,0,0,0,0,0,0,0,0,0,2262,2227,2262,0,0
+cones without LS rows,opt_catalog=LS,sh1_aw_N_tm_S,1588,0,0,0,0,0,0,0,0,0,1588,1586,1588,0,0
+cones without LS rows,opt_catalog=LS,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,opt_catalog=LS,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,opt_catalog=LS,sh1_aw_W_tm_E,1561,0,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,opt_catalog=LS,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
+cones without LS rows,opt_catalog=SDSS,real,2262,35,25,25,0,25,0,0,25,0,2262,2227,2262,0,0
+cones without LS rows,opt_catalog=SDSS,sh1_aw_N_tm_S,1588,2,13,13,0,13,0,0,13,0,1588,1586,1588,0,0
+cones without LS rows,opt_catalog=SDSS,sh1_aw_S_tm_N,1525,3,21,21,0,21,0,0,21,0,1525,1522,1525,0,0
+cones without LS rows,opt_catalog=SDSS,sh1_aw_E_tm_W,1549,2,14,14,0,14,0,0,14,0,1549,1547,1549,0,0
+cones without LS rows,opt_catalog=SDSS,sh1_aw_W_tm_E,1561,4,14,14,0,14,0,0,14,0,1561,1557,1560,0,0
+cones without LS rows,opt_catalog=SDSS,sh2_aw_N_tm_S,1065,3,7,7,0,7,0,0,7,0,1065,1062,1065,0,0
+cones without LS rows,opt_catalog=PS1,real,2262,0,2,2,0,0,2,0,0,2,2262,2227,2262,0,0
+cones without LS rows,opt_catalog=PS1,sh1_aw_N_tm_S,1588,0,1,1,0,0,1,0,0,1,1588,1586,1588,0,0
+cones without LS rows,opt_catalog=PS1,sh1_aw_S_tm_N,1525,0,0,0,0,0,0,0,0,0,1525,1522,1525,0,0
+cones without LS rows,opt_catalog=PS1,sh1_aw_E_tm_W,1549,0,0,0,0,0,0,0,0,0,1549,1547,1549,0,0
+cones without LS rows,opt_catalog=PS1,sh1_aw_W_tm_E,1561,1,0,0,0,0,0,0,0,0,1561,1557,1560,0,0
+cones without LS rows,opt_catalog=PS1,sh2_aw_N_tm_S,1065,0,0,0,0,0,0,0,0,0,1065,1062,1065,0,0
