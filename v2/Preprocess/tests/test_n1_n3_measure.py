@@ -768,3 +768,13 @@ def test_ab_n3_counts_the_letters_by_band_reads_only_the_table_and_records_what_
     got = {i["path"]: i["sha256"] for i in info["inputs"]}
     want = {str(root / f / "objects.csv.gz"): hashlib.sha256((root / f / "objects.csv.gz").read_bytes()).hexdigest() for f in ("f1", "f2")}
     assert got == want  # the files that were opened, with their SHA-256 (not the unread f3, not the truth file)
+
+
+def test_a_cone_list_is_read_by_the_four_columns_the_tool_needs_only(tmp_path):
+    """The lowlat_cal list has columns that say what each cone is centred on (kind, z, imag, stratum): they are not read, not even into memory."""
+    f = tmp_path / "list.csv"
+    pd.DataFrame({"name": ["a", "b"], "stratum": ["b0-5", "b5-10"], "kind": ["qso", "star"], "ra": [1.0, 2.0], "dec": [3.0, 4.0], "z": [2.1, 0.0], "imag": [18.0, 17.0]}).to_csv(f, index=False)
+    t = M.load_regions(f, 3.0)
+    assert sorted(t.columns) == ["dec", "name", "r", "ra"] and list(t.r) == [3.0, 3.0]
+    pd.DataFrame({"name": ["a"], "ra": [1.0], "dec": [3.0], "r": [4.0], "kind": ["qso"]}).to_csv(f, index=False)
+    assert M.load_regions(f, 3.0).r.tolist() == [4.0]  # a list that has its own radius keeps it

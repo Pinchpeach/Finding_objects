@@ -92,6 +92,8 @@ MUTANTS = [
     ("M73", "n1n3_measure.py", "        q = q[q.str.len() >= 3]\n        row = dict(field=fdir.name", "        q = q[q.str.len() >= 2]\n        row = dict(field=fdir.name", 1, "sets A/B: a two-letter value is taken for a PSC row"),
     ("M74", "n1n3_measure.py", "            letters = q.str[i]\n            for s in L.QFLG_STATES:\n                row[f\"n_{b}_{s}\"]", "            letters = q.str[0]\n            for s in L.QFLG_STATES:\n                row[f\"n_{b}_{s}\"]", 1, "sets A/B: every band reads the first letter"),
     ("M75", "n1n3_measure.py", "        row[\"n_any_u\"] = int((q.str[:3].str.contains(\"U\")).sum())", "        row[\"n_any_u\"] = int((q.str[:1].str.contains(\"U\")).sum())", 1, "sets A/B: the 'any band U' count looks at the J letter only"),
+    ("M76", "n1n3_measure.py", "    t = pd.read_csv(path, usecols=lambda c: c in REGION_COLUMNS)", "    t = pd.read_csv(path)", 1, "the cone list is read with all its columns (kind, z, imag, stratum of lowlat_cal)"),
+    ("M77", "n1n3_measure.py", 'REGION_COLUMNS = ("name", "ra", "dec", "r")', 'REGION_COLUMNS = ("name", "ra", "dec", "r", "kind")', 1, "the list of columns that are read has a label column in it"),
     ("M40", "n1n3_replay.py", '("sub", "agb_features", K_KEYS): ("subclass:1040", "K")', '("sub", "agb_features", K_KEYS): ("subclass:1040", "J")', 1, "line 1040 attributed to band J"),
     ("M41", "n1n3_replay.py", 'any(t.get("tag") == "RED_CLUMP" for t in tags)', 'any(t.get("tag") == "RED_CLUMP2" for t in tags)', 1, "the fired test of line 873"),
     ("M42", "n1n3_replay.py", 'if site == "subclass:1107" and self.ctx == "physical":', 'if site == "subclass:1107" and self.ctx == "never":', 1, "the physical axis' abs_mags call is not its own site"),

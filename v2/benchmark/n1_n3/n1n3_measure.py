@@ -511,8 +511,11 @@ def selection_line(set_name: str, regions: pd.DataFrame, text: str) -> str:
             f"area {area:.3f} deg^2 (sum of pi r^2, overlaps not subtracted)")
 
 
+REGION_COLUMNS = ("name", "ra", "dec", "r")  # the only columns of a cone list this tool reads (the lowlat_cal list has kind / z / imag / stratum columns that stay unread)
+
+
 def load_regions(path: Path, radius: float | None) -> pd.DataFrame:
-    t = pd.read_csv(path)
+    t = pd.read_csv(path, usecols=lambda c: c in REGION_COLUMNS)
     if "r" not in t.columns:
         t["r"] = radius if radius is not None else 3.0
     return t
