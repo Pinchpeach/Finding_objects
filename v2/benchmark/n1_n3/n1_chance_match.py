@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""N1 chance-match measurement, offline.  Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` (research-direction branch, 5th edition ``294090f``); how it is read: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md``.
+"""N1 chance-match measurement, offline.  Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` (research-direction branch, 8th edition: file blob ``996cf94c``, branch commit ``ad6a8f0``); how it is read: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md``.
 
     unshare -n python n1_chance_match.py run --set rless_third --raw-root DIR --regions regions_third.csv --out OUT --scratch SCR [--jobs 4]
     python n1_chance_match.py report --set rless_third --out OUT [--earlier-cones results/rless_third/cones.csv]
@@ -190,7 +190,7 @@ def edge_pairs(anchors: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
 
 
 def run_vec(table: pd.DataFrame, cones: list) -> np.ndarray:
-    return table.reindex(cones).fillna(0)[list(C.CELL_COLS)].to_numpy(dtype=float)
+    return table.reindex(cones).fillna(0)[list(C.ALL_COLS)].to_numpy(dtype=float)
 
 
 def build_report(anchors: pd.DataFrame, pairs: pd.DataFrame, cones: pd.DataFrame, objects: pd.DataFrame, set_name: str, n_boot: int = 2000) -> dict:
@@ -210,22 +210,26 @@ def build_report(anchors: pd.DataFrame, pairs: pd.DataFrame, cones: pd.DataFrame
         for scope_name, scope in SCOPES:
             tabs = {run: C.cell_table(a_arm[a_arm.run == run], p_arm[p_arm.run == run], scope) for run in ALL_RUNS}
             tabs_sens = {run: C.cell_table(a_arm[a_arm.run == run], p_arm[p_arm.run == run], scope, drop_psf_in_anchors=True) for run in ALL_RUNS if run != "real"}
-            tot = {run: {c: int(t[c].sum()) for c in C.CELL_COLS} for run, t in tabs.items()}
+            tot = {run: {c: int(t[c].sum()) for c in C.ALL_COLS} for run, t in tabs.items()}
             for run in ALL_RUNS:
                 counts_rows.append(dict(arm=arm, scope=scope_name, run=run, **tot[run]))
             real = tot["real"]
             fs = {run: C.f_values(tot[run], real) for run in C.RUNS}
             main = [fs[r] for r in C.MAIN_RUNS]
-            sens = {run: C.f_values({c: int(t[c].sum()) for c in C.CELL_COLS}, real) for run, t in tabs_sens.items()}
+            sens = {run: C.f_values({c: int(t[c].sum()) for c in C.ALL_COLS}, real) for run, t in tabs_sens.items()}
             ci = C.bootstrap_ci(run_vec(tabs["real"], names), [run_vec(tabs[r], names) for r in C.MAIN_RUNS], n_boot=n_boot)
-            row = dict(arm=arm, scope=scope_name, n_cones=len(names), A_real=real["A"], M_in=real["S_in"], M_out=real["S_out"], A_with_out_real=real["A_with_out"])
-            for k in ("f_in", "f_out", "f_out_anchor"):
+            row = dict(arm=arm, scope=scope_name, n_cones=len(names), A_real=real["A"], M_in=real["S_in"], M_out=real["S_out"], A_with_out_real=real["A_with_out"],
+                       **{f"A_free_{c}_real": real[f"A_free_{c}"] for c in C.OPT_CATALOGS})  # fmt: skip
+            for k in C.ESTIMATORS:
                 vals = [m[k] for m in main]
                 row.update({f"{k}_mean": float(np.nanmean(vals)) if np.isfinite(vals).any() else float("nan"), f"{k}_min": float(np.nanmin(vals)) if np.isfinite(vals).any() else float("nan"),
                             f"{k}_max": float(np.nanmax(vals)) if np.isfinite(vals).any() else float("nan"), f"{k}_ci_lo": ci[k]["lo"], f"{k}_ci_hi": ci[k]["hi"], f"{k}_boot_n_undefined": ci[k]["n_nan"]})  # fmt: skip
-            row["f_in_2arcmin"], row["f_out_2arcmin"], row["f_out_anchor_2arcmin"] = (fs[C.SENS_RUN][k] for k in ("f_in", "f_out", "f_out_anchor"))
-            sv = [sens[r]["f_out"] for r in C.MAIN_RUNS]
-            row["f_out_mean_no_psf_in_anchors"] = float(np.nanmean(sv)) if np.isfinite(sv).any() else float("nan")
+            row.update({f"{k}_2arcmin": fs[C.SENS_RUN][k] for k in C.ESTIMATORS})
+            for k in ("f_out", "f_out_star"):  # the sensitivity of the definition (shifted anchors with an LS PSF row inside the cut left out; the real run is not changed)
+                sv = [sens[r][k] for r in C.MAIN_RUNS]
+                row[f"{k}_mean_no_psf_in_anchors"] = float(np.nanmean(sv)) if np.isfinite(sv).any() else float("nan")
+            ev = [C.slot_expected(tot[r], real) for r in C.MAIN_RUNS]  # E_out of the slot correction, per main run, then the mean (the numerator of f_out_star_mean)
+            row["E_out_star_mean_main"] = float(np.nanmean(ev)) if np.isfinite(ev).any() else float("nan")
             row["A_shift_mean_main"] = float(np.mean([tot[r]["A"] for r in C.MAIN_RUNS]))
             row["A_shift_mean_main_no_psf_in"] = float(np.mean([int(tabs_sens[r]["A"].sum()) for r in C.MAIN_RUNS]))
             summary_rows.append(row)

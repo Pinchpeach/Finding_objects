@@ -1,6 +1,7 @@
 """N1 chance-match measurement (how much of the out-of-cut pairs on the anchor path is chance): the counting functions.
 
-Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` on the research-direction branch (5th edition, ``294090f``); how this tool reads it: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md`` next to this file.
+Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` on the research-direction branch (8th edition: file blob ``996cf94c``, branch commit ``ad6a8f0``; the slot correction is its section 1.2a); how this tool
+reads it: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md`` next to this file.
 Everything here is a pure function of small tables or files given to it (no network, no pipeline call), so the synthetic tests in ``Preprocess/tests/test_n1_chance_match.py`` can check each count
 against a hand-made answer.  The pipeline stays unchanged and is run by ``n1_chance_match.py``.
 
@@ -223,15 +224,27 @@ def scope_mask(df: pd.DataFrame, scope: dict) -> pd.Series:
 
 
 CELL_COLS = ("A", "S_in", "S_out", "A_with_out")
+# The slot correction (7th / 8th edition of the definition, section 1.2a; request of the evaluation session, 2026-12-17, before any value).  One stage-1 group takes ONE row per non-annotation
+# catalogue: a detection whose catalogue the group already holds is not added (``Preprocess/01_source_association.py`` line 497, ``det["catalog"] in group["catalogs"]`` -> ``continue``).  So in
+# the real run an anchor that already holds an in-cut row of catalogue c cannot also hold a chance row of c, while in a shifted run the slot is always free: the per-anchor chance rate of the shifted
+# runs is higher than the one the real anchors can show, and f_out (which divides by all real anchors) is biased upward.  The corrected estimator counts, per catalogue c, only the real anchors whose
+# slot of c is free (``A_free_c``: no matched in-cut row of c).  c runs over the three optical catalogues of the definition (the ``opt_catalog`` labels of ``add_row_strata``).
+OPT_CATALOGS = ("LS", "SDSS", "PS1")
+SLOT_COLS = tuple(f"{k}_{c}" for k in ("S_out", "A_with_out", "A_free") for c in OPT_CATALOGS)  # per catalogue: out pairs, anchors with an out pair of c, anchors whose slot of c holds no in-cut row
+ALL_COLS = CELL_COLS + SLOT_COLS  # the columns of ``cell_table`` and the width of the arrays of ``bootstrap_ci``
+ESTIMATORS = ("f_in", "f_out", "f_out_anchor", "f_out_star", "f_out_anchor_star")  # the star ones are the slot-corrected f_out (per pair) and f_out_anchor (per anchor with an out pair); f_in has no star (see ``f_values``)
 
 
 def cell_table(anchors: pd.DataFrame, pairs: pd.DataFrame, scope: dict, drop_psf_in_anchors: bool = False) -> pd.DataFrame:
-    """Per cone the counts one f needs from ONE run (``anchors`` = ``per_anchor`` rows, ``pairs`` = ``pair_frame`` rows, both with a ``cone`` column; ``object_id`` is only unique inside a cone):
-    ``A`` anchors inside the edge, ``S_in`` / ``S_out`` pair rows of those anchors (inside / outside the cut), ``A_with_out`` anchors with at least one out pair.
+    """Per cone the counts the f's need from ONE run (``anchors`` = ``per_anchor`` rows, ``pairs`` = ``pair_frame`` rows, both with a ``cone`` column; ``object_id`` is only unique inside a cone):
+    ``A`` anchors inside the edge, ``S_in`` / ``S_out`` pair rows of those anchors (inside / outside the cut), ``A_with_out`` anchors with at least one out pair; and, per optical catalogue c (``SLOT_COLS``):
+    ``S_out_c`` out pairs of c, ``A_with_out_c`` anchors with an out pair of c, ``A_free_c`` anchors without a matched IN-cut row of c (the free slots of the slot correction).
 
     ``scope``: key ``anchor`` restricts the anchors AND the pairs to that anchor catalogue; keys ``type_group`` / ``r_stratum`` / ``opt_catalog`` restrict the pairs only (the anchor count stays the
-    whole set of anchors: the definition's A is the number of anchors, not of anchors of a stratum).  ``drop_psf_in_anchors``: the sensitivity of the definition (anchors that have a PSF LS row
-    inside the cut are left out, with their pairs)."""
+    whole set of anchors: the definition's A is the number of anchors, not of anchors of a stratum; likewise ``A_free_c`` is counted over the anchors of the anchor scope with ALL their in-cut rows,
+    whatever the stratum: a slot is taken by a row of any stratum).  ``drop_psf_in_anchors``: the sensitivity of the definition (anchors that have a PSF LS row inside the cut are left out, with their pairs)."""
+    if not pairs.opt_catalog.isin(OPT_CATALOGS).all():  # a pair of another catalogue would drop out of the per-catalogue sums without a trace
+        raise ValueError(f"pair rows with an optical catalogue outside {OPT_CATALOGS}: {sorted(set(pairs.opt_catalog[~pairs.opt_catalog.isin(OPT_CATALOGS)].astype(str)))}")
     a_scope = {k: v for k, v in scope.items() if k == "anchor"}
     a = anchors[scope_mask(anchors, a_scope) & anchors.in_edge.astype(bool)]
     if drop_psf_in_anchors:
@@ -239,47 +252,91 @@ def cell_table(anchors: pd.DataFrame, pairs: pd.DataFrame, scope: dict, drop_psf
     keys = a[["cone", "object_id"]]
     p = pairs[scope_mask(pairs, scope)].merge(keys, on=["cone", "object_id"], how="inner")
     out = p.out.astype(bool)
-    t = pd.DataFrame({"A": a.groupby("cone").size(), "S_in": p[~out].groupby("cone").size(), "S_out": p[out].groupby("cone").size(), "A_with_out": p[out].groupby("cone").object_id.nunique()})
-    return t.reindex(sorted(set(anchors.cone) | set(pairs.cone))).fillna(0).astype(int)[list(CELL_COLS)]
+    held = pairs[scope_mask(pairs, a_scope)].merge(keys, on=["cone", "object_id"], how="inner")
+    held = held[~held.out.astype(bool)]  # the in-cut rows: each holds the slot of its catalogue in its group
+    cols = {"A": a.groupby("cone").size(), "S_in": p[~out].groupby("cone").size(), "S_out": p[out].groupby("cone").size(), "A_with_out": p[out].groupby("cone").object_id.nunique()}
+    for c in OPT_CATALOGS:
+        cols[f"S_out_{c}"] = p[out & (p.opt_catalog == c)].groupby("cone").size()
+        cols[f"A_with_out_{c}"] = p[out & (p.opt_catalog == c)].groupby("cone").object_id.nunique()
+        cols[f"_held_{c}"] = held[held.opt_catalog == c].groupby("cone").object_id.nunique()
+    t = pd.DataFrame(cols).reindex(sorted(set(anchors.cone) | set(pairs.cone))).fillna(0).astype(int)
+    for c in OPT_CATALOGS:
+        t[f"A_free_{c}"] = t.A - t.pop(f"_held_{c}")
+    return t[list(ALL_COLS)]
 
 
 def cell_counts(anchors: pd.DataFrame, pairs: pd.DataFrame, scope: dict, drop_psf_in_anchors: bool = False) -> dict:
     """The sums of ``cell_table`` over cones."""
     t = cell_table(anchors, pairs, scope, drop_psf_in_anchors)
-    return {c: int(t[c].sum()) for c in CELL_COLS}
+    return {c: int(t[c].sum()) for c in ALL_COLS}
+
+
+def slot_expected(shift: dict, real: dict, num: str = "S_out") -> float:
+    """E = sum over the optical catalogues c of ``(shift[num_c] / shift[A]) * real[A_free_c]``: the number of chance out-of-cut rows (``num`` = ``S_out``) or of anchors with a chance out-of-cut row
+    (``num`` = ``A_with_out``) that the shifted runs' per-anchor rate gives on the real anchors whose slot of c is free.  Summed catalogue by catalogue (the slots of LS, SDSS and PS1 are separate);
+    NaN when the shifted run has no anchor.  (Definition 1.2a, 8th edition.)  For ``A_with_out`` the sum over c counts an anchor with out pairs of two catalogues twice (a small excess, not measured)."""
+    if not shift["A"]:
+        return float("nan")
+    return float(sum(shift[f"{num}_{c}"] / shift["A"] * real[f"A_free_{c}"] for c in OPT_CATALOGS))
+
+
+def slot_ratio(shift: dict, real: dict, num: str = "S_out") -> float:
+    """``slot_expected / real[num]``: the slot-corrected f_out* (``num`` = ``S_out``: M_out in the denominator) or f_out_anchor* (``num`` = ``A_with_out``).  NaN when a denominator is zero."""
+    e = slot_expected(shift, real, num)
+    if not real[num] or math.isnan(e):
+        return float("nan")
+    return e / real[num]
 
 
 def f_values(shift: dict, real: dict) -> dict:
-    """The three ratios of the definition from the counts of a shifted run (``S_in``, ``S_out``, ``A``, ``A_with_out``) and of the real run (the same keys, its pairs are M).
-    ``f_in`` and ``f_out`` per anchor (S / A_shift) / (M / A_real); ``f_out_anchor`` the same with 'anchors that have an out pair' in place of pair rows (the per-object unit at stage-1 group level)."""
+    """The ratios of the definition from the counts (``ALL_COLS`` keys) of a shifted run and of the real run (its pairs are M).
+    ``f_in`` and ``f_out`` per anchor (S / A_shift) / (M / A_real); ``f_out_anchor`` the same with 'anchors that have an out pair' in place of pair rows (the per-object unit at stage-1 group level).
+    ``f_out_star`` / ``f_out_anchor_star``: the slot-corrected versions (``slot_ratio``; A_real is replaced by the free slots per catalogue); the reading rule of the definition uses ``f_out_star``.
+    There is no ``f_in_star``: ``A_free_c`` is defined by the ABSENCE of an in-cut row of c, so the in-cut pairs of the real run in the free slots are zero by construction and the same correction has no meaning."""
     return dict(
         f_in=ratio(shift["S_in"], shift["A"], real["S_in"], real["A"]),
         f_out=ratio(shift["S_out"], shift["A"], real["S_out"], real["A"]),
         f_out_anchor=ratio(shift["A_with_out"], shift["A"], real["A_with_out"], real["A"]),
+        f_out_star=slot_ratio(shift, real, "S_out"),
+        f_out_anchor_star=slot_ratio(shift, real, "A_with_out"),
     )
 
 
 def bootstrap_ci(real: np.ndarray, shifts: list, n_boot: int = 2000, seed: int = 20261217, level: float = 95.0) -> dict:
-    """Cone bootstrap of the f's.  ``real`` = array (n_cones, 4) of ``CELL_COLS`` of the real run; ``shifts`` = list of such arrays, one per shifted run of the MAIN set (the same cone order).
-    Each resample draws cones with replacement (the same cones for the real run and every shifted run), sums the four columns and computes the f's per run, then the mean over runs (the
-    reported estimate is the mean over the main runs).  Returns ``{f_in|f_out|f_out_anchor: {lo, hi, n_nan}}``, percentile interval over the resamples that have a defined value."""
+    """Cone bootstrap of the f's.  ``real`` = array (n_cones, len(ALL_COLS)) of ``ALL_COLS`` of the real run; ``shifts`` = list of such arrays, one per shifted run of the MAIN set (the same cone order).
+    Each resample draws cones with replacement (the same cones for the real run and every shifted run), sums the columns and computes the f's per run, then the mean over runs (the
+    reported estimate is the mean over the main runs).  Returns ``{f_in|f_out|f_out_anchor|f_out_star|f_out_anchor_star: {lo, hi, n_nan}}``, percentile interval over the resamples that have a defined value."""
+    for x in (real, *shifts):
+        if x.ndim != 2 or x.shape[1] != len(ALL_COLS):
+            raise ValueError(f"the cell arrays need {len(ALL_COLS)} columns ({ALL_COLS}); got shape {x.shape}")
     n = real.shape[0]
     if n == 0:
-        return {k: dict(lo=float("nan"), hi=float("nan"), n_nan=n_boot) for k in ("f_in", "f_out", "f_out_anchor")}
+        return {k: dict(lo=float("nan"), hi=float("nan"), n_nan=n_boot) for k in ESTIMATORS}
+    ix = {c: i for i, c in enumerate(ALL_COLS)}
     rng = np.random.default_rng(seed)
     w = rng.multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(float)  # (B, n) counts of each cone
     rt = w @ real.astype(float)
     ts = [w @ s.astype(float) for s in shifts]
 
-    def ratio_v(sn, an, rn, ar):
+    def ratio_v(t, col):
+        sn, an, rn, ar = t[:, ix[col]], t[:, ix["A"]], rt[:, ix[col]], rt[:, ix["A"]]
         with np.errstate(divide="ignore", invalid="ignore"):
             v = (sn / an) / (rn / ar)
         return np.where((an > 0) & (ar > 0) & (rn > 0), v, np.nan)
 
+    def slot_v(t, num):
+        an, rn = t[:, ix["A"]], rt[:, ix[num]]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            e = sum(t[:, ix[f"{num}_{c}"]] / an * rt[:, ix[f"A_free_{c}"]] for c in OPT_CATALOGS)
+            v = e / rn
+        return np.where((an > 0) & (rn > 0), v, np.nan)
+
+    per_estimator = dict(f_in=lambda t: ratio_v(t, "S_in"), f_out=lambda t: ratio_v(t, "S_out"), f_out_anchor=lambda t: ratio_v(t, "A_with_out"),
+                         f_out_star=lambda t: slot_v(t, "S_out"), f_out_anchor_star=lambda t: slot_v(t, "A_with_out"))  # fmt: skip
     res = {}
     lo_q, hi_q = (100.0 - level) / 2.0, 100.0 - (100.0 - level) / 2.0
-    for name, (si, ri) in dict(f_in=(1, 1), f_out=(2, 2), f_out_anchor=(3, 3)).items():
-        per_run = np.stack([ratio_v(t[:, si], t[:, 0], rt[:, ri], rt[:, 0]) for t in ts], axis=1)  # (B, runs)
+    for name in ESTIMATORS:
+        per_run = np.stack([per_estimator[name](t) for t in ts], axis=1)  # (B, runs)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)  # a resample in which no run has a defined f: mean of an empty slice, NaN by intention
             m = np.nanmean(per_run, axis=1) if len(ts) else np.full(n_boot, np.nan)
