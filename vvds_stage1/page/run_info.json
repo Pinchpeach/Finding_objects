@@ -5,7 +5,7 @@
   "dirty": false,
   "dirty_files": 0,
   "env": {
-    "V2_HTTP_CAP": "6",
+    "V2_HTTP_CAP": "5",
     "V2_HTTP_CAP_FILE": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_vvds/vvds_stage1/page/http_cap.jsonl"
   },
   "effective": {
@@ -27,12 +27,12 @@
     "LOWLAT_QSO_ABSB": 20.0,
     "LS_BANDS": [],
     "C1B": true,
-    "HTTP_CAP": 6,
+    "HTTP_CAP": 5,
     "GAIA_RELEASE": "DR3"
   },
   "effective_scope": "process",
-  "started_utc": "2026-12-17T08:12:26Z",
-  "finished_utc": "2026-12-17T08:12:26Z",
+  "started_utc": "2026-12-17T08:18:00Z",
+  "finished_utc": "2026-12-17T08:18:00Z",
   "status": "failed",
   "inputs": [],
   "argv": [
@@ -44,12 +44,49 @@
     "/home/user/Finding_objects"
   ],
   "python": "3.13.18",
-  "note": "VVDS stage 1 `page`; budget 6 requests, host cesam.lam.fr; STOP network: ReadTimeout",
+  "note": "VVDS stage 1 `page`; budget 6 requests, host cesam.lam.fr; STOP network: ConnectionError",
   "input_runs": [],
   "extra": {
-    "ledger_sent": 1,
+    "ledger_sent": 2,
     "urls": [],
-    "tool_sha256": "1a0f8bf71df09c12966c85d4adb123e605acbf1284d30e081912aa1e7a5f991f",
+    "tool_sha256": "c62e6f2196a74315ba35806030f24c3e9854fd3acc132eca0aa7443b750fa562",
     "throttle_sha256": "f2b15f08c7f0f131e92496b5db0dc06b1eab75c8910645852fdbcaaeda9ff56d"
-  }
+  },
+  "previous": [
+    {
+      "commit": "b571dc31a846585b78016456fc6a1e01bb74fabe",
+      "dirty": false,
+      "env": {
+        "V2_HTTP_CAP": "6",
+        "V2_HTTP_CAP_FILE": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/wt_vvds/vvds_stage1/page/http_cap.jsonl"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 6,
+        "GAIA_RELEASE": "DR3"
+      },
+      "started_utc": "2026-12-17T08:12:26Z",
+      "finished_utc": "2026-12-17T08:12:26Z",
+      "status": "failed",
+      "note": "VVDS stage 1 `page`; budget 6 requests, host cesam.lam.fr; STOP network: ReadTimeout"
+    }
+  ],
+  "mixed": true
 }

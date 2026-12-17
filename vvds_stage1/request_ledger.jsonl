@@ -1,3 +1,6 @@
 {"event": "send", "method": "GET", "n": 1, "phase": "page", "url": "https://cesam.lam.fr/vvdspub/vvds_download.php", "utc": "2026-12-17T08:12:11Z"}
 {"error": "ReadTimeout", "event": "recv", "n": 1, "utc": "2026-12-17T08:12:26Z"}
 {"detail": "ReadTimeout", "event": "stop", "phase": "page", "reason": "network", "utc": "2026-12-17T08:12:26Z"}
+{"event": "send", "method": "GET", "n": 2, "phase": "page", "url": "https://cesam.lam.fr/vvdspub/vvds_download.php", "utc": "2026-12-17T08:17:41Z"}
+{"error": "ConnectionError", "event": "recv", "n": 2, "utc": "2026-12-17T08:17:59Z"}
+{"detail": "ConnectionError", "event": "stop", "phase": "page", "reason": "network", "utc": "2026-12-17T08:17:59Z"}

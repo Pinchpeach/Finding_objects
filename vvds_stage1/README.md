@@ -46,3 +46,6 @@ column-allow-list reader written after the file list is confirmed.  Do not `cat`
 | # | UTC | what | result |
 |---|---|---|---|
 | 1 | 08:12:11Z | `GET /vvdspub/vvds_download.php` (timeouts 10/60) | ReadTimeout after 15 s (3-5 s of that is the throttle pause); nothing received |
+| 2 | 08:17:41Z | same URL, timeouts 75/120 (the one retry the plan allowed) | `ConnectionError` after 18 s (3-5 s of that is the throttle pause); harness line: `[agent-proxy] cesam.lam.fr:443 - ws_closed_mid_exchange (the tunnel to the egress proxy closed before the exchange completed)`; no HTTP status; nothing received |
+
+Ledger after request 2: 2 of 6 sent, 4 left.  Per the evaluation session's rule, nothing more is sent after a failed retry; the next step is a decision by the sessions / the user.
