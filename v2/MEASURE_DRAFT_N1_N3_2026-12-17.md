@@ -18,12 +18,12 @@
 실제 영역에서 이 경로로 묶인 천체가 얼마나 되는지, 그 가운데 컷이 걸렸다면 떨어졌을 것이 얼마인지.
 
 ### 측정
-- **자료**: 저장된 독립 영역(세트 A 197 + 세트 B 185; 원자료는 `validation-data`)의 연관 결과 표. 새 수집 없음. 재실행이 필요하면 저장된 원자료로 단계 1만 다시 돌린다.
+- **자료**: 저장된 독립 영역(세트 A 197 + 세트 B 185; 원자료는 `validation-data`)의 연관 결과 표. 새 수집 없음. 재실행이 필요하면 저장된 원자료로 단계 1만 다시 돌린다. **그때는 요청 0건을 증명한다**: 네트워크를 닫고(E7b 오프라인 검사와 같은 방식) `V2_HTTP_CAP`의 기록에 sent = 0을 남긴다.
 - **정의**
   - 묶음의 앵커: `object_anchor_catalog`(`:689`).
-  - 대상 묶음 G_A: 앵커가 `AllWISE` 또는 `2MASS PSC`이고 Gaia 행이 없는 묶음.
+  - 대상 묶음 G_A: 앵커가 `AllWISE` 또는 `2MASS PSC`인 묶음. Gaia 행이 있는 묶음(고유운동 없는 2-모수 해는 앵커 순서가 AllWISE와 같은 단이라 함께 있을 수 있다)은 **하위 집합으로 따로** 보고한다.
   - 대상 짝 M: G_A 안에서 `association_status == matched`인 광학 행(LS DR10, SDSS, PS1).
-  - **컷 밖 짝 M_out**: M 가운데 `normalized_separation`이 **AllWISE(앵커가 2MASS면 2MASS)의 `max_nsep` 값**을 넘는 것. (대칭 가정: 짝의 정규화 거리는 누가 앵커든 같은 양이므로 같은 문턱을 적용한다. 이 가정이 코드의 정규화 정의와 맞는지 작업 세션이 먼저 확인하고, 다르면 정의를 고쳐 값 전에 알린다.)
+  - **컷 밖 짝 M_out**: M 가운데 `normalized_separation`이 **AllWISE(앵커가 2MASS면 2MASS)의 `max_nsep` 값**을 넘는 것. 문턱의 키와 값은 `AllWISE` 1.75, `2MASS PSC` 2.5다(`01_source_association.py:289`의 주석과 `assoc_max_nsep.csv`; 평가 세션 확인). 대칭 가정은 코드와 맞다: `association_model.assess_pair`의 정규화 거리는 sep / max(hypot(σa, σb), 0.05)라 두 쪽을 바꿔도 같고, G_A 안의 LS 행에는 고유운동이 없다(평가 세션이 main에서 확인).
 - **보고**
   1. 전체 최종 천체 가운데 G_A의 비율(영역별, |b| 층별: < 20°, 20–40°, ≥ 40°).
   2. M 가운데 M_out의 비율과 수, 정규화 거리와 각거리(″)의 분포(분위수).
@@ -52,6 +52,8 @@
 - 표지 없이 등급을 읽는 판정(내가 `grep`으로 확인한 전부):
   - `Classifier/subclass.py:873`(Ks), `:1030–1031`, `:1039–1040`(J − K), `:1107`(Ks): 원 열 `2mass_psc__Jmag`·`Kmag`(없으면 `allwise__*`)를 직접 읽는다.
   - `Classifier/axes/phenomenon.py:249`: `std_mag__2mass_*`를 읽어 PN 적외선 색(J − H 등)에 쓴다.
+- **대체 경로**: `subclass.py`의 읽기는 `2mass_psc__*mag`가 없으면 `allwise__Jmag`·`Kmag`(AllWISE 행에 딸린 2MASS 값)로 넘어간다. 그 행에는 2MASS `Qflg`가 없을 수 있다. 이 경로의 상한 정의는 "AllWISE의 `e_Jmag`·`e_Kmag`가 비어 있음"으로 따로 두고, 행 수를 2MASS PSC 경로와 나눠 보고한다(평가 세션 지적).
+- 순서에만 쓰이는 곳(측정하지 않음, 빠짐없이 적기 위해): `association_model.py:243`의 `TIE_BAND["2MASS PSC"] = Kmag`는 위치 오차가 같은 2MASS 검출끼리의 순서를 정한다. 판정은 아니지만 상한 Ks가 순서를 바꿀 수 있다.
 - AllWISE 상한값(C13)과 같은 종류의 결함이다. 2MASS `Qflg`의 U는 "검출되지 않아 95 % 상한을 적음"이고 그 밴드의 오차는 비어 있다(2MASS Explanatory Supplement의 정의; 원문 쪽 확인은 조사 세션에 요청할 것 ✗).
 
 ### 측정
@@ -82,3 +84,6 @@
 - 결과 폴더에는 `run_info.json`을 남긴다.
 - 정답과 라벨을 맞춰 보는 셈은 이 측정에 없다. 세트 A/B는 개발 세트이지만, 수정안의 판정에 쓸 여지를 남기기 위해 맞고 틀림을 보지 않는다.
 - 두 측정은 서로 독립이라 따로 실행해도 된다. 급하지 않으며 E7b·bngp 대기 순서를 바꾸지 않는다.
+
+## 판 이력
+- 1판(2026-12-17, `96f8d1ac`). 2판(2026-12-17): 평가 세션 검토 반영(N1의 키·값과 대칭 확인, Gaia 2-모수 해 묶음을 하위 집합으로, 재실행 때 요청 0건 증명; N3의 AllWISE 대체 경로와 순서용 Ks). 평가 세션이 "반영 뒤 작업 세션에 넘겨도 된다"고 했다.
