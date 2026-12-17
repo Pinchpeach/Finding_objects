@@ -1,0 +1,194 @@
+"""Mutation check of the N1 chance-match tool: does ``test_n1_chance_match.py`` catch a deliberately wrong tool?
+
+Same method and rules as ``mutation_check.py`` (the first N1 / N3 tool): every mutant is a one-place change a careless edit could make (a ``<=`` that becomes ``<``, a position angle swapped between the two
+catalogues, a column left out of a count, a record check weakened, ...).  Each is applied to a COPY of the tool (never to the checkout), the test file is run on the copy, and the mutant counts as *killed* if
+a test fails.  A survivor is either fixed with a new test or written down as an equivalent change (one that cannot change any count) with the reason.  The checkout's tool files are hashed before and after
+and must be identical; the copy is made under ``--scratch``; bytecode is not written; the cache provider is off.
+
+Usage:  python benchmark/n1_n3/mutation_check_chance.py --scratch DIR [--out result.json]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import mutation_check as MC  # the tree copy and the hash helper of the first tool's check (same folder)
+
+HERE = MC.HERE
+sys.path.insert(0, str(HERE.parent))
+import run_info as RI  # noqa: E402  the record of what a result file was made with (benchmark/run_info.py)
+
+TOOL_FILES = ["n1_chance_lib.py", "n1_chance_match.py", "_child_stage1.py"]
+TEST = "Preprocess/tests/test_n1_chance_match.py"
+LIB, MAT, CH = "n1_chance_lib.py", "n1_chance_match.py", "_child_stage1.py"
+
+# (id, file, old text, new text, how many times ``old`` must occur, what the change breaks)
+MUTANTS = [
+    # --- the sky ---
+    ("C01", LIB, "    if arcsec == 0:  # a zero displacement", "    if False:  # a zero displacement", 1, "a zero shift is no longer the exact identity"),
+    ("C02", LIB, "np.cos(d) * math.sin(delta) * math.cos(theta)", "np.cos(d) * math.sin(delta) * math.sin(theta)", 1, "north / south displacement uses the wrong trigonometric function of the position angle"),
+    ("C03", LIB, "a2 = a + np.arctan2(", "a2 = a - np.arctan2(", 1, "east is west"),
+    ("C04", LIB, "return np.degrees(a2) % 360.0, np.degrees(d2)", "return np.degrees(a2), np.degrees(d2)", 1, "right ascension is not wrapped into [0, 360)"),
+    ("C05", LIB, "np.sqrt(np.clip(h, 0.0, 1.0)))) * 3600.0", "np.sqrt(np.clip(h, 0.0, 1.0)))) * 60.0", 1, "separation in arcminutes called arcseconds"),
+    ("C06", LIB, "np.cos(d1) * np.cos(d2) * np.sin((a2 - a1) / 2) ** 2", "np.cos(d1) * np.sin((a2 - a1) / 2) ** 2", 1, "the haversine term of the right-ascension difference loses cos(dec2)"),
+    # --- the shifted raw folder ---
+    ("C07", LIB, "arcsec = arcmin * 60.0", "arcsec = arcmin * 30.0", 1, "a 1' shift is 30''"),
+    ("C08", LIB, "for cat, pa in ((AW, pa_allwise), (TM, pa_2mass)):", "for cat, pa in ((AW, pa_2mass), (TM, pa_allwise)):", 1, "the two catalogues take each other's direction"),
+    ("C09", LIB, '        if f.suffix != ".csv":\n            os.symlink', '        if False:\n            os.symlink', 1, "a file that is not a table goes through the table reader"),
+    ("C10", LIB, "        if not (cats & set(ANCHORS)):\n            os.symlink(f.resolve(), target)\n            continue", "        if not cats:\n            os.symlink(f.resolve(), target)\n            continue", 1, "a table without an AllWISE / 2MASS row is rewritten instead of linked"),
+    ("C11", LIB, '(("ra", "dec"), ("RAJ2000", "DEJ2000"), ("RA_pm", "DE_pm"))', '(("ra", "dec"),)', 1, "the native position copies are not moved with the main position"),
+    ("C12", LIB, "ok = sel & np.isfinite(ra) & np.isfinite(dec)", "ok = sel", 1, "a row without a usable position is 'moved' to nan"),
+    ("C13", LIB, "if (ra_c, dec_c) == POSITION_PAIRS[0]:", "if True:", 1, "a row is counted once per position pair that it has"),
+    ("C14", LIB, 'if t in ("PSF", "REX"):', 'if t in ("PSF",):', 1, "REX is not a compact type"),
+    ("C15", LIB, 'if t in ("EXP", "DEV", "SER"):', 'if t in ("EXP", "DEV"):', 1, "SER is not an extended type"),
+    ("C16", LIB, "if not np.isfinite(f) or f <= 0.0:", "if not np.isfinite(f) or f < 0.0:", 1, "a zero flux gets a magnitude (the logarithm of zero)"),
+    ("C17", LIB, "< 22.0 else R_FAINT", "< 23.0 else R_FAINT", 1, "the r stratum edge"),
+    ("C18", LIB, "22.5 - 2.5 * math.log10(f) < 22.0", "22.5 + 2.5 * math.log10(f) < 22.0", 1, "the magnitude has the wrong sign"),
+    ("C19", LIB, '.rename(columns={"type": "ls_type", "flux_r": "ls_flux_r"}).drop_duplicates("catalog_object_id")', '.rename(columns={"type": "ls_type", "flux_r": "ls_flux_r"})', 1, "an LS id that occurs twice multiplies its pair rows"),
+    ("C20", LIB, 'is_ls = p.catalog == "DESI Legacy Surveys DR10"', 'is_ls = p.catalog != "DESI Legacy Surveys DR10"', 1, "LS rows are the other rows"),
+    ("C21", LIB, '"SDSS DR18 PhotoObj": "SDSS", "Pan-STARRS1 DR2 MeanObject": "PS1"', '"SDSS DR18 PhotoObj": "PS1", "Pan-STARRS1 DR2 MeanObject": "SDSS"', 1, "SDSS and PS1 rows swap labels"),
+    # --- anchors and pairs ---
+    ("C22", LIB, "a[\"in_edge\"] = a.sep_centre_arcsec <= (radius_arcmin * 60.0 - edge_arcsec)", "a[\"in_edge\"] = a.sep_centre_arcsec <= (radius_arcmin * 60.0)", 1, "the edge band is not removed"),
+    ("C23", LIB, 'a = groups[groups.anchor.isin(ANCHORS)][["object_id", "anchor"]]', 'a = groups[groups.anchor.isin((AW,))][["object_id", "anchor"]]', 1, "2MASS-anchored groups are not anchors"),
+    ("C24", LIB, 'p = pairs.assign(_psf_in=(pairs.ls_type == "PSF") & ~pairs.out)', 'p = pairs.assign(_psf_in=(pairs.ls_type == "PSF"))', 1, "a PSF row outside the cut counts as a PSF row inside"),
+    ("C25", LIB, 'has_psf_in=("_psf_in", "any")', 'has_psf_in=("_psf_in", "all")', 1, "an anchor with one PSF row among several is not a PSF-in anchor"),
+    ("C26", LIB, "if not a_num or not a_den or not den:", "if not a_num or not a_den:", 1, "a real run without pairs divides by zero"),
+    ("C27", LIB, "return (num / a_num) / (den / a_den)", "return (num / a_num) / (den / a_num)", 1, "the real run is normalised by the shifted run's anchor count"),
+    ("C28", LIB, "qs=(0, 5, 25, 50, 75, 95, 100)", "qs=(0, 5, 25, 50, 75, 90, 100)", 1, "a quantile of the report"),
+    ("C29", LIB, "m &= (df[k] == v) if k in df.columns else False", "m &= (df[k] == v) if k in df.columns else True", 1, "a scope on a column that does not exist is every row"),
+    ("C30", LIB, 'a_scope = {k: v for k, v in scope.items() if k == "anchor"}', 'a_scope = {k: v for k, v in scope.items() if k != "anchor"}', 1, "the anchor scope restricts the pairs only (and the others the anchors)"),
+    ("C31", LIB, "a = anchors[scope_mask(anchors, a_scope) & anchors.in_edge.astype(bool)]", "a = anchors[scope_mask(anchors, a_scope)]", 1, "the edge rule is not applied"),
+    ("C32", LIB, "a = a[~a.has_psf_in.astype(bool)]", "a = a[a.has_psf_in.astype(bool)]", 1, "the sensitivity keeps the anchors it should drop"),
+    ("C33", LIB, 'merge(keys, on=["cone", "object_id"], how="inner")', 'merge(keys, on=["object_id"], how="inner")', 1, "object ids of different cones are mixed"),
+    ("C34", LIB, '"A_with_out": p[out].groupby("cone").object_id.nunique()', '"A_with_out": p[out].groupby("cone").size()', 1, "anchors with an out pair counted as out pairs"),
+    ("C35", LIB, '"S_in": p[~out].groupby("cone").size()', '"S_in": p[out].groupby("cone").size()', 1, "pairs inside the cut counted as outside"),
+    ("C36", LIB, 'f_out_anchor=ratio(shift["A_with_out"], shift["A"], real["A_with_out"], real["A"])', 'f_out_anchor=ratio(shift["S_out"], shift["A"], real["S_out"], real["A"])', 1, "the per-object ratio is the per-pair ratio"),
+    ("C37", LIB, "def bootstrap_ci(real: np.ndarray, shifts: list, n_boot: int = 2000, seed: int = 20261217, level: float = 95.0)", "def bootstrap_ci(real: np.ndarray, shifts: list, n_boot: int = 2000, seed: int = 20261218, level: float = 95.0)", 1, "the seed fixed by the definition"),
+    ("C38", LIB, "w = rng.multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(float)", "w = rng.multinomial(n - 1, np.full(n, 1.0 / n), size=n_boot).astype(float)", 1, "a resample has one cone fewer"),
+    ("C39", LIB, "return np.where((an > 0) & (ar > 0) & (rn > 0), v, np.nan)", "return np.where((an > 0) & (ar > 0), v, np.nan)", 1, "a resample without real pairs gives an infinite ratio"),
+    ("C40", LIB, "f_out=(2, 2), f_out_anchor=(3, 3))", "f_out=(1, 2), f_out_anchor=(3, 3))", 1, "f_out reads the shifted run's S_in"),
+    ("C41", LIB, "lo_q, hi_q = (100.0 - level) / 2.0, 100.0 - (100.0 - level) / 2.0", "lo_q, hi_q = (100.0 - level), level", 1, "a 95 % interval is [5, 95]"),
+    ("C42", LIB, "m = np.nanmean(per_run, axis=1) if len(ts) else np.full(n_boot, np.nan)", "m = np.nanmedian(per_run, axis=1) if len(ts) else np.full(n_boot, np.nan)", 1, "the bootstrap estimate is a median over the runs, the report's estimate a mean"),
+    ("C43", LIB, "EDGE_ARCSEC = 30.0", "EDGE_ARCSEC = 20.0", 1, "the edge band of the definition"),
+    ("C44", LIB, '"sh1_aw_E_tm_W": (1.0, 90.0, 270.0)', '"sh1_aw_E_tm_W": (1.0, 90.0, 90.0)', 1, "2MASS moves with AllWISE in the east run"),
+    ("C45", LIB, '"sh2_aw_N_tm_S": (2.0, 0.0, 180.0)', '"sh2_aw_N_tm_S": (2.0, 0.0, 0.0)', 1, "2MASS moves with AllWISE in the 2' run"),
+    ("C46", LIB, '"sh1_aw_S_tm_N": (1.0, 180.0, 0.0)', '"sh1_aw_S_tm_N": (1.0, 0.0, 180.0)', 1, "the south run is the north run"),
+    ("C47", LIB, 'MAIN_RUNS = ("sh1_aw_N_tm_S", "sh1_aw_S_tm_N", "sh1_aw_E_tm_W", "sh1_aw_W_tm_E")', 'MAIN_RUNS = ("sh1_aw_N_tm_S", "sh1_aw_S_tm_N", "sh1_aw_E_tm_W")', 1, "the main runs lose the west run"),
+    # --- the tool ---
+    ("T01", MAT, "    if len(lines) != n_before + 1:\n        raise M.RunStopped(f\"the stage-1 run", "    if len(lines) < n_before:\n        raise M.RunStopped(f\"the stage-1 run", 1, "a stage-1 run without its cap record passes"),
+    ("T02", MAT, 'if rec.get("cap") != 1 or rec.get("sent") != 0 or rec.get("stopped"):\n        raise M.RunStopped(f"the stage-1 run', 'if rec.get("cap") != 1 or rec.get("stopped"):\n        raise M.RunStopped(f"the stage-1 run', 1, "a stage-1 run that sent requests passes as offline"),
+    ("T03", MAT, 'if rec.get("cap") != 1 or rec.get("sent") != 0 or rec.get("stopped"):\n        raise M.RunStopped(f"the stage-1 run', 'if rec.get("sent") != 0 or rec.get("stopped"):\n        raise M.RunStopped(f"the stage-1 run', 1, "a stage-1 run without the request cap passes"),
+    ("T04", MAT, 'if rec.get("cap") != 1 or rec.get("sent") != 0 or rec.get("stopped"):\n        raise M.RunStopped(f"the stage-1 run', 'if rec.get("cap") != 1 or rec.get("sent") != 0:\n        raise M.RunStopped(f"the stage-1 run', 1, "a stopped stage-1 run passes"),
+    ("T05", MAT, "    if r.returncode:\n        raise RuntimeError(f\"stage 1 failed", "    if False:\n        raise RuntimeError(f\"stage 1 failed", 1, "a failed stage-1 child is not reported"),
+    ("T06", MAT, "        if cone.startswith(prefix):\n            return arm", "        if not cone.startswith(prefix):\n            return arm", 1, "a cone is put in the other arm"),
+    ("T07", MAT, "    if abs(float(sj[\"ra\"]) - job[\"ra\"]) > 1e-6 or", "    if False or", 1, "a cone list that disagrees with search.json in right ascension is not caught"),
+    ("T08", MAT, 'abs(float(sj["dec"]) - job["dec"]) > 1e-6 or', "False or", 1, "...in declination"),
+    ("T09", MAT, 'abs(float(sj["radius_arcmin"]) - job["radius"]) > 1e-9:', "False:", 1, "...in radius"),
+    ("T10", MAT, "        shift_info[run] = C.shift_raw_folder(raw_dir, rawc, arcmin, pa_aw, pa_tm)", "        shift_info[run] = C.shift_raw_folder(raw_dir, rawc, arcmin, pa_tm, pa_aw)", 1, "the shifted raw copy moves the catalogues the wrong way round"),
+    ("T11", MAT, "        count(run, M.read_assoc(scratch / run))\n        shutil.rmtree(scratch / run)", "        count(run, M.read_assoc(wb))\n        shutil.rmtree(scratch / run)", 1, "a shifted run is counted from the real run's table"),
+    ("T12", MAT, '        anchors_out.append(C.per_anchor(anchors, pairs).assign(run=run, cone=name))', '        anchors_out.append(C.per_anchor(anchors, pairs).assign(run="real", cone=name))', 1, "every run is stored under the real run's name"),
+    ("T13", MAT, "    shutil.rmtree(scratch, ignore_errors=True)\n    cone_row = dict(", "    cone_row = dict(", 1, "the cone's work folder stays on the disk"),
+    ("T14", MAT, "in_ga=o.anchor.isin(L.ANCHOR_CATALOGS), has_m_out=o.object_id.isin(m_out_ids)))", "in_ga=o.anchor.isin(L.ANCHOR_CATALOGS), has_m_out=~o.object_id.isin(m_out_ids)))", 1, "the baseline table's M_out flag is inverted"),
+    ("T15", MAT, 'm_out_ids = set(m_all[m_all.out].object_id)', 'm_out_ids = set(m_all.object_id)', 1, "every object with a pair has an M_out pair"),
+    ("T16", MAT, "    if not jobs:\n        raise M.RunStopped(", "    if False:\n        raise M.RunStopped(", 1, "an empty cone list gives a crash that says nothing"),
+    ("T17", MAT, "    n_runs_expected = len(results) * (1 + len(C.RUNS))", "    n_runs_expected = len(results) * len(C.RUNS)", 1, "the expected number of runs forgets the real run"),
+    ("T18", MAT, 'sent_total=int(sum(c.get("sent", 0) for c in caps))', "sent_total=0", 2, "the proof's sent total is not summed (the run's proof and the check's)"),
+    ("T19", MAT, 'return 0 if proof["sent_total"] == 0 and proof["n_cap_records"] == n_runs_expected else 1', "return 0", 1, "the command succeeds whatever the proof says"),
+    ("T20", MAT, '    if a.only:\n        regions = regions[regions.name.isin(a.only)]', '    if a.only:\n        regions = regions[~regions.name.isin(a.only)]', 1, "--only drops the named cones"),
+    ("T22", MAT, "    keys = anchors[anchors.in_edge.astype(bool)][[\"cone\", \"run\", \"object_id\"]]", "    keys = anchors[[\"cone\", \"run\", \"object_id\"]]", 1, "the quantile tables ignore the edge rule"),
+    ("T23", MAT, 'names = sorted(c for c in cones.cone if c.startswith(prefix))\n        if not names:', 'names = sorted(c for c in cones.cone)\n        if not names:', 1, "every arm contains every cone"),
+    ("T24", MAT, "ci = C.bootstrap_ci(run_vec(tabs[\"real\"], names), [run_vec(tabs[r], names) for r in C.MAIN_RUNS], n_boot=n_boot)", "ci = C.bootstrap_ci(run_vec(tabs[\"real\"], names), [run_vec(tabs[r], names) for r in C.MAIN_RUNS], n_boot=200)", 1, "the bootstrap ignores --n-boot"),
+    ("T25", MAT, "main = [fs[r] for r in C.MAIN_RUNS]", "main = [fs[r] for r in C.RUNS]", 1, "the estimate is a mean over the five runs, the 2' run included"),
+    ("T26", MAT, 'row["f_in_2arcmin"], row["f_out_2arcmin"], row["f_out_anchor_2arcmin"] = (fs[C.SENS_RUN][k] for k in ("f_in", "f_out", "f_out_anchor"))', 'row["f_in_2arcmin"], row["f_out_2arcmin"], row["f_out_anchor_2arcmin"] = (fs[C.MAIN_RUNS[0]][k] for k in ("f_in", "f_out", "f_out_anchor"))', 1, "the 2' columns are the first 1' run"),
+    ("T27", MAT, "tabs_sens = {run: C.cell_table(a_arm[a_arm.run == run], p_arm[p_arm.run == run], scope, drop_psf_in_anchors=True) for run in ALL_RUNS if run != \"real\"}", "tabs_sens = {run: C.cell_table(a_arm[a_arm.run == run], p_arm[p_arm.run == run], scope, drop_psf_in_anchors=False) for run in ALL_RUNS if run != \"real\"}", 1, "the 'no PSF in the cut' sensitivity drops nothing"),
+    ("T28", MAT, 'row["A_shift_mean_main"] = float(np.mean([tot[r]["A"] for r in C.MAIN_RUNS]))', 'row["A_shift_mean_main"] = float(np.mean([tot[r]["A"] for r in C.RUNS]))', 1, "the mean shifted anchor count includes the 2' run"),
+    ("T29", MAT, 'cols = ["n_objects", "n_ga", "n_m", "n_m_out", "n_objects_with_m_out"]', 'cols = ["n_objects", "n_ga", "n_m", "n_m_out"]', 1, "the identity with the first N1 measurement forgets the per-object M_out count"),
+    ("T30", MAT, 'identical=bool(len(both) == len(cones) == len(earlier) and not any(diff.values())))', 'identical=bool(not any(diff.values())))', 1, "a different number of cones is called identical"),
+    ("T31", MAT, "    r[\"ok\"] = bool(r[\"pipeline_vs_stage1\"][\"identical\"] and r[\"stage1_twice\"][\"identical\"] and r[\"stage1_vs_zero_shift_copy\"][\"identical\"] and r[\"n_moved_by_1arcmin\"] == r[\"n_rows_in_raw\"])", "    r[\"ok\"] = bool(r[\"stage1_twice\"][\"identical\"] and r[\"stage1_vs_zero_shift_copy\"][\"identical\"] and r[\"n_moved_by_1arcmin\"] == r[\"n_rows_in_raw\"])", 1, "the check does not compare stage 1 alone with stage 1 of the pipeline"),
+    ("T32", MAT, "info0 = C.shift_raw_folder(raw_dir, scratch / n / \"zero\" / \"raw\", 0.0, 0.0, 180.0)", "info0 = C.shift_raw_folder(raw_dir, scratch / n / \"zero\" / \"raw\", 1.0, 0.0, 180.0)", 1, "the 'zero shift' copy of the check is a 1' shift"),
+    ("T33", MAT, 'all_ok=all(r["ok"] for r in rows)', "all_ok=True", 1, "the check's summary says ok whatever a cone says"),
+    ("T34", MAT, 'return 0 if res["all_ok"] and res["sent_total"] == 0 else 1', "return 0", 1, "the check command succeeds whatever it found"),
+    # --- the child wrapper ---
+    ("W01", CH, "throttle._cap_write_summary()  # the line the os._exit below would skip", "pass  # the line the os._exit below would skip", 1, "the stage-1 child leaves no request-cap record"),
+    ("W02", CH, "throttle.install()", "pass", 1, "the request counter is not installed in the stage-1 child"),
+    ("W03", CH, "stage1.run(raw, out)", "pass", 1, "the stage-1 child does not run stage 1"),
+]
+
+
+# Survivors that are equivalent changes (no count, interval or proof can differ), with the reason.  A survivor NOT listed here fails the check.
+EQUIVALENT = {
+    "C39": "the guard on a real run without pairs (rn > 0) is redundant: a resample without real pairs gives inf or nan for every run (the real run is common to all runs), the mean over runs is then inf or nan, "
+    "and bootstrap_ci keeps only finite means (np.isfinite) and counts the others in n_nan; with or without the guard the same resamples are dropped and counted",
+}
+
+
+def run_tests(tree: Path) -> tuple[int, str]:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("V2_")}
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", TEST], cwd=tree, env=env, capture_output=True, text=True)
+    tail = [ln for ln in (r.stdout + r.stderr).strip().splitlines() if ln.strip()]
+    return r.returncode, (tail[-1] if tail else "")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scratch", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--only", nargs="*", help="mutant ids to run (default: all)")
+    a = ap.parse_args()
+    t0 = RI.start()
+    before = {f: MC.sha(HERE / f) for f in TOOL_FILES + ["mutation_check_chance.py"]}
+    tree = Path(a.scratch) / "mut_tree"
+    MC.make_tree(tree)
+    tool = tree / "benchmark" / "n1_n3"
+    rc, last = run_tests(tree)
+    print(f"unmutated copy: exit {rc}  {last}")
+    if rc:
+        print("the tests fail on the unmutated copy: no mutation result is meaningful")
+        return 2
+    results = []
+    for mid, fname, old, new, count, why in MUTANTS:
+        if a.only and mid not in a.only:
+            continue
+        p = tool / fname
+        orig = p.read_text(encoding="utf-8")
+        if orig.count(old) != count:
+            results.append(dict(id=mid, file=fname, status="NOT_APPLIED", why=why, detail=f"old text occurs {orig.count(old)} times, expected {count}"))
+            print(f"{mid} NOT APPLIED  ({orig.count(old)} occurrences)  {why}")
+            continue
+        p.write_text(orig.replace(old, new), encoding="utf-8")
+        try:
+            rc, last = run_tests(tree)
+        finally:
+            p.write_text(orig, encoding="utf-8")
+        status = "killed" if rc else "SURVIVED"
+        results.append(dict(id=mid, file=fname, status=status, why=why, test_tail=last))
+        print(f"{mid} {status:8s} {fname:20s} {why}  | {last}", flush=True)
+    rc, last = run_tests(tree)
+    print(f"restored copy: exit {rc}  {last}")
+    after = {f: MC.sha(HERE / f) for f in TOOL_FILES + ["mutation_check_chance.py"]}
+    assert before == after, "the checkout's tool files changed during the mutation run"
+    n_k = sum(r["status"] == "killed" for r in results)
+    n_s = sum(r["status"] == "SURVIVED" for r in results)
+    n_n = sum(r["status"] == "NOT_APPLIED" for r in results)
+    for r in results:
+        if r["status"] == "SURVIVED" and r["id"] in EQUIVALENT:
+            r["status"], r["equivalent_because"] = "equivalent", EQUIVALENT[r["id"]]
+    n_e = sum(r["status"] == "equivalent" for r in results)
+    n_s -= n_e
+    print(f"mutants {len(results)}: killed {n_k}, equivalent (documented) {n_e}, survived {n_s}, not applied {n_n}; checkout tool files unchanged (sha-256 before == after)")
+    if a.out:
+        Path(a.out).write_text(json.dumps(dict(results=results, killed=n_k, equivalent=n_e, survived=n_s, not_applied=n_n, equivalent_reasons=EQUIVALENT, tool_sha256=before), indent=1, ensure_ascii=False))
+        RI.write(a.out, inputs=[HERE / f for f in TOOL_FILES + ["mutation_check_chance.py"]] + [HERE.parent.parent / TEST], t0=t0,
+                 note=f"mutation check of the N1 chance-match tool: {len(results)} mutants, killed {n_k}, equivalent {n_e}, survived {n_s}, not applied {n_n}",
+                 env={}, replace_env=True)  # the copy's tests run without V2_* variables (run_tests)
+    return 0 if (n_s == 0 and n_n == 0) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
