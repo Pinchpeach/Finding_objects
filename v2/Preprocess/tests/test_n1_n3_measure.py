@@ -739,7 +739,7 @@ def test_the_n1_counterfactual_removes_its_work_folder_when_it_has_read_it(tmp_p
 
 # ---- sets A / B: the letters of the stored final tables ------------------------------------------------------------------------------------------------------------------------------------------
 def test_ab_n3_counts_the_letters_by_band_reads_only_the_table_and_records_what_it_read(tmp_path):
-    """Field f1: PSC flags UUA, AEX, AAA and FFE, one non-PSC value ('AB', two letters) and an empty cell; f2 has no Qflg column (skipped, but opened); f3 has no table (not read);
+    """Field f1: PSC flags UUA, AEX, AAA, FFE and AAU, one non-PSC value ('AB', two letters) and an empty cell; f2 has no Qflg column (skipped, but opened); f3 has no table (not read);
     a ``truth`` folder inside f1 holds a file that is not a table (any read of it would fail)."""
     import argparse
     import hashlib
@@ -748,7 +748,7 @@ def test_ab_n3_counts_the_letters_by_band_reads_only_the_table_and_records_what_
     (root / "f1" / "truth").mkdir(parents=True)
     (root / "f1" / "truth" / "objects.csv.gz").write_bytes(b"not a table")
     (root / "f3").mkdir()
-    pd.DataFrame({"2mass_psc__Qflg": ["UUA", "AEX", "AAA", "FFE", "AB", None], "other": range(6)}).to_csv(root / "f1" / "objects.csv.gz", index=False)
+    pd.DataFrame({"2mass_psc__Qflg": ["UUA", "AEX", "AAA", "FFE", "AAU", "AB", None], "other": range(7)}).to_csv(root / "f1" / "objects.csv.gz", index=False)
     (root / "f2").mkdir()
     pd.DataFrame({"other": [1, 2]}).to_csv(root / "f2" / "objects.csv.gz", index=False)
     out = tmp_path / "out"
@@ -756,14 +756,14 @@ def test_ab_n3_counts_the_letters_by_band_reads_only_the_table_and_records_what_
     by = pd.read_csv(out / "n3_report1_ab_by_field.csv").set_index("field")
     assert list(by.index) == ["f1"]  # f2 has no flag column
     r = by.loc["f1"]
-    assert (r.n_objects, r.n_psc_rows) == (6, 4)
-    assert [int(r[f"n_{b}_U"]) for b in "JHK"] == [1, 1, 0]
+    assert (r.n_objects, r.n_psc_rows) == (7, 5)
+    assert [int(r[f"n_{b}_U"]) for b in "JHK"] == [1, 1, 1]
     assert [int(r[f"n_{b}_X"]) for b in "JHK"] == [0, 0, 1]
     assert [int(r[f"n_{b}_F"]) for b in "JHK"] == [1, 1, 0]
     assert [int(r[f"n_{b}_E"]) for b in "JHK"] == [0, 1, 1]
-    assert r.n_any_u == 1
+    assert r.n_any_u == 2  # UUA and AAU (the second has its upper limit in K only)
     tot = pd.read_csv(out / "n3_report1_ab_total.csv", index_col=0)["total"]
-    assert tot["n_psc_rows"] == 4 and tot["n_J_U"] == 1
+    assert tot["n_psc_rows"] == 5 and tot["n_J_U"] == 1
     info = json.loads((out / "run_info.json").read_text())
     got = {i["path"]: i["sha256"] for i in info["inputs"]}
     want = {str(root / f / "objects.csv.gz"): hashlib.sha256((root / f / "objects.csv.gz").read_bytes()).hexdigest() for f in ("f1", "f2")}
