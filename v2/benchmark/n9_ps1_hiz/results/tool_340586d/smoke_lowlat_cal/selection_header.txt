@@ -1,0 +1,1 @@
+lowlat_cal: smoke run: two cones, files not read | cones 2, radius 3 arcmin, |b| of the cone centres 3.3-18.4 deg, area 0.016 deg^2 (sum of pi r^2, overlaps not subtracted)

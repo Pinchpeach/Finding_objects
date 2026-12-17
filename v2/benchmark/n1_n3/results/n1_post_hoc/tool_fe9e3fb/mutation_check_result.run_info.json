@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "commit": "fe9e3fb29b562e675f6d28cd355b769fdbfe9573",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T19:20:56Z",
+  "finished_utc": "2026-12-17T19:51:39Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/n1_post_lib.py",
+      "kind": "file",
+      "sha256": "4e21d314ba31feb76a069ba1a0c10fbf488b330799676d1a0fb7e9d4b50ed9b7",
+      "size": 16522
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/n1_post_hoc.py",
+      "kind": "file",
+      "sha256": "5ed7850eb639997c2c6064058e8710ef784f3e489d69a99f53b852b00bd02b88",
+      "size": 24164
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/mutation_check_post.py",
+      "kind": "file",
+      "sha256": "3107d0ac421c2ad386ef8a5ba72976bc4209a4fa01e676190de874f922bf9b92",
+      "size": 26569
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/Preprocess/tests/test_n1_post_hoc.py",
+      "kind": "file",
+      "sha256": "2fbdcabb350d0b19ec68c74c64f477047e8d5966f35efd6d1a490b18136a313b",
+      "size": 55067
+    }
+  ],
+  "argv": [
+    "mutation_check_post.py",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_mut2",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/post_out/tool_fe9e3fb/mutation_check_result.json"
+  ],
+  "python": "3.13.18",
+  "note": "mutation check of the N1 post-hoc sensitivities tool: 104 mutants, killed 100, equivalent 4, survived 0, not applied 0",
+  "input_runs": []
+}

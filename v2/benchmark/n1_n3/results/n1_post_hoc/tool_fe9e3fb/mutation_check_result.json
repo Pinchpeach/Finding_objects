@@ -1,0 +1,751 @@
+{
+ "results": [
+  {
+   "id": "P01",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "sigma is read from another column of the stage-1 table",
+   "test_tail": "1 failed in 0.75s"
+  },
+  {
+   "id": "P02",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the 2MASS magnitude is looked for in a W1 column",
+   "test_tail": "1 failed, 6 passed in 0.77s"
+  },
+  {
+   "id": "P03",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the AllWISE magnitude is read from a Ks column",
+   "test_tail": "1 failed, 6 passed in 0.77s"
+  },
+  {
+   "id": "P04",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the quantiles of the definition",
+   "test_tail": "1 failed, 17 passed in 2.20s"
+  },
+  {
+   "id": "P05",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the second reading of (ii) is not made",
+   "test_tail": "1 failed, 16 passed in 2.27s"
+  },
+  {
+   "id": "P06",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a group anchored on an optical row has an 'anchor row' too",
+   "test_tail": "1 failed, 1 passed in 0.69s"
+  },
+  {
+   "id": "P07",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "of two rows of the anchor catalogue the last is taken",
+   "test_tail": "1 failed, 3 passed in 0.68s"
+  },
+  {
+   "id": "P08",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a row 0.4'' from the anchor position is the anchor",
+   "test_tail": "1 failed, 3 passed in 0.65s"
+  },
+  {
+   "id": "P09",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a row is at the anchor position when EITHER coordinate agrees",
+   "test_tail": "1 failed, 3 passed in 0.61s"
+  },
+  {
+   "id": "P10",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a group without an anchor row counts one",
+   "test_tail": "1 failed, 4 passed in 0.66s"
+  },
+  {
+   "id": "P11",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a group without an anchor row is 'at the position'",
+   "test_tail": "1 failed, 4 passed in 0.67s"
+  },
+  {
+   "id": "P12",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a group without any anchor row is not counted by the premise",
+   "test_tail": "1 failed, 4 passed in 0.68s"
+  },
+  {
+   "id": "P13",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the premise counts the rows that ARE at the position",
+   "test_tail": "1 failed, 3 passed in 0.80s"
+  },
+  {
+   "id": "P14",
+   "file": "n1_post_lib.py",
+   "status": "equivalent",
+   "why": "a group is lost when it has no row count",
+   "test_tail": "57 passed in 59.12s",
+   "equivalent_because": "``n`` and ``first`` are built from the same anchor rows, so every group that has an anchor row also has a row count; the left merge loses no group an inner merge would keep"
+  },
+  {
+   "id": "P15",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "an empty raw id is not the row number (the row check fails for such rows)",
+   "test_tail": "1 failed, 5 passed in 0.77s"
+  },
+  {
+   "id": "P16",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the raw id is not stripped before it is compared",
+   "test_tail": "1 failed, 5 passed in 0.77s"
+  },
+  {
+   "id": "P17",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the raw row 0 is not a row",
+   "test_tail": "1 failed, 6 passed in 0.81s"
+  },
+  {
+   "id": "P18",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the row one past the end of the raw table is read",
+   "test_tail": "1 failed, 7 passed in 0.78s"
+  },
+  {
+   "id": "P19",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the raw row is the anchor's when its id DIFFERS",
+   "test_tail": "1 failed, 6 passed in 0.80s"
+  },
+  {
+   "id": "P20",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a row that could not be read is 'the anchor's row'",
+   "test_tail": "1 failed, 7 passed in 0.83s"
+  },
+  {
+   "id": "P21",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a raw table without the magnitude column raises",
+   "test_tail": "1 failed, 8 passed in 1.09s"
+  },
+  {
+   "id": "P22",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the Ks column of the 2MASS table is not read",
+   "test_tail": "1 failed, 6 passed in 0.75s"
+  },
+  {
+   "id": "P23",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the premise counts the rows that ARE the anchor's",
+   "test_tail": "1 failed, 6 passed in 0.92s"
+  },
+  {
+   "id": "P24",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the id digest depends on the row order",
+   "test_tail": "1 failed, 11 passed in 0.95s"
+  },
+  {
+   "id": "P25",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the id digest is made another way",
+   "test_tail": "1 failed, 11 passed in 1.02s"
+  },
+  {
+   "id": "P26",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "two sets of the same size are equal",
+   "test_tail": "1 failed, 12 passed in 1.07s"
+  },
+  {
+   "id": "P27",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the count is not compared (the digest covers it)",
+   "test_tail": "1 failed, 28 passed in 4.62s"
+  },
+  {
+   "id": "P28",
+   "file": "n1_post_lib.py",
+   "status": "equivalent",
+   "why": "a row without a run is only 'not equal' by its missing numbers",
+   "test_tail": "57 passed in 56.32s",
+   "equivalent_because": "a row without a run record has NaN in ``n_run``, so ``n_real == n_run`` is already False for it; the explicit ``t.run.notna()`` guard adds nothing"
+  },
+  {
+   "id": "P29",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a run without a real record, or a real record without runs, drops out of the table",
+   "test_tail": "1 failed, 13 passed in 0.96s"
+  },
+  {
+   "id": "P30",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the shifted runs are compared with each other",
+   "test_tail": "1 failed, 12 passed in 1.16s"
+  },
+  {
+   "id": "P31",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the real run is compared with itself",
+   "test_tail": "1 failed, 12 passed in 1.19s"
+  },
+  {
+   "id": "P32",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the second reading does not ask for the real edge",
+   "test_tail": "1 failed, 14 passed in 1.42s"
+  },
+  {
+   "id": "P33",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a real anchor outside the real edge is cut from the real side of the second reading",
+   "test_tail": "1 failed, 14 passed in 1.25s"
+  },
+  {
+   "id": "P34",
+   "file": "n1_post_lib.py",
+   "status": "equivalent",
+   "why": "the real rows of the first reading come from the match (no change: real rows are in the key)",
+   "test_tail": "57 passed in 61.60s (0:01:01)",
+   "equivalent_because": "the real rows are the key of the match (``key_all`` is built from them), so they are in it whether or not ``is_real`` is OR-ed in; the guard of the first reading is redundant (the second reading needs it: P33)"
+  },
+  {
+   "id": "P35",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "detections are matched across cones",
+   "test_tail": "1 failed, 15 passed in 1.95s"
+  },
+  {
+   "id": "P36",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "detections are matched across catalogues",
+   "test_tail": "1 failed, 15 passed in 1.53s"
+  },
+  {
+   "id": "P37",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the shifted anchors are matched against themselves",
+   "test_tail": "1 failed, 14 passed in 1.31s"
+  },
+  {
+   "id": "P38",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the subset keeps the anchors it should cut",
+   "test_tail": "1 failed, 16 passed in 1.87s"
+  },
+  {
+   "id": "P39",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "an unknown variant is not refused",
+   "test_tail": "1 failed, 16 passed in 1.88s"
+  },
+  {
+   "id": "P40",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "anchors outside the edge rule are in the quantiles",
+   "test_tail": "1 failed, 17 passed in 2.13s"
+  },
+  {
+   "id": "P41",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the quantiles of an arm include the other arm's cones",
+   "test_tail": "1 failed, 18 passed in 2.45s"
+  },
+  {
+   "id": "P42",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the 2' run is pooled with the 1' runs",
+   "test_tail": "1 failed, 17 passed in 2.01s"
+  },
+  {
+   "id": "P43",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the 'real' anchors are the shifted ones",
+   "test_tail": "1 failed, 17 passed in 2.08s"
+  },
+  {
+   "id": "P44",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the first reading uses the second reading's flag",
+   "test_tail": "1 failed, 17 passed in 2.23s"
+  },
+  {
+   "id": "P45",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the second reading uses the first reading's flag",
+   "test_tail": "1 failed, 17 passed in 2.03s"
+  },
+  {
+   "id": "P46",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the scope 'all' gets a magnitude of one band",
+   "test_tail": "1 failed, 17 passed in 1.90s"
+  },
+  {
+   "id": "P47",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the magnitude quantiles are those of sigma",
+   "test_tail": "1 failed, 17 passed in 1.90s"
+  },
+  {
+   "id": "P48",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the sigma quantiles are those of the magnitude",
+   "test_tail": "1 failed, 17 passed in 1.94s"
+  },
+  {
+   "id": "P49",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the 10 % quantile is the 90 % one",
+   "test_tail": "1 failed, 17 passed in 1.99s"
+  },
+  {
+   "id": "P50",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a missing value makes every quantile NaN",
+   "test_tail": "1 failed, 19 passed in 2.57s"
+  },
+  {
+   "id": "P51",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the number of missing sigmas is the number of present ones",
+   "test_tail": "1 failed, 19 passed in 2.67s"
+  },
+  {
+   "id": "P52",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "the default comparison is not exact",
+   "test_tail": "1 failed, 20 passed in 2.82s"
+  },
+  {
+   "id": "P53",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "NaN is different from NaN",
+   "test_tail": "1 failed, 20 passed in 2.66s"
+  },
+  {
+   "id": "P54",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a column with several differing cells counts one",
+   "test_tail": "1 failed, 20 passed in 2.86s"
+  },
+  {
+   "id": "P55",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a row only the new table has does not break identity",
+   "test_tail": "1 failed, 20 passed in 2.90s"
+  },
+  {
+   "id": "P56",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a row only the earlier table has does not break identity",
+   "test_tail": "1 failed, 20 passed in 3.22s"
+  },
+  {
+   "id": "P57",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "a column the new table lacks does not break identity",
+   "test_tail": "1 failed, 20 passed in 3.37s"
+  },
+  {
+   "id": "P58",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "rows only one side has are not seen",
+   "test_tail": "1 failed, 20 passed in 2.77s"
+  },
+  {
+   "id": "P59",
+   "file": "n1_post_lib.py",
+   "status": "killed",
+   "why": "cells of a missing column are counted as compared",
+   "test_tail": "1 failed, 20 passed in 2.58s"
+  },
+  {
+   "id": "H01",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "sigma is not read from the stage-1 table",
+   "test_tail": "1 failed, 21 passed in 3.33s"
+  },
+  {
+   "id": "H02",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the raw row number of the anchor is not read",
+   "test_tail": "1 failed, 21 passed in 3.30s"
+  },
+  {
+   "id": "H03",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the real run is labelled as another run",
+   "test_tail": "1 failed, 21 passed in 2.70s"
+  },
+  {
+   "id": "H04",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the two catalogues take each other's direction",
+   "test_tail": "1 failed, 21 passed in 2.88s"
+  },
+  {
+   "id": "H05",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "every cone has LS rows",
+   "test_tail": "1 failed, 22 passed in 3.35s"
+  },
+  {
+   "id": "H06",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a cone list with another radius than the raw folder is accepted",
+   "test_tail": "1 failed, 25 passed in 3.33s"
+  },
+  {
+   "id": "H07",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a cone list with another RA than the raw folder is accepted",
+   "test_tail": "1 failed, 23 passed in 3.64s"
+  },
+  {
+   "id": "H08",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a cone list with another Dec than the raw folder is accepted",
+   "test_tail": "1 failed, 24 passed in 3.32s"
+  },
+  {
+   "id": "H09",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the anchors have no magnitude",
+   "test_tail": "1 failed, 21 passed in 3.03s"
+  },
+  {
+   "id": "H10",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the cones are written in the order the workers finished",
+   "test_tail": "1 failed, 42 passed in 50.64s"
+  },
+  {
+   "id": "H11",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the number of expected request records is one per cone",
+   "test_tail": "1 failed, 41 passed in 45.26s"
+  },
+  {
+   "id": "H12",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a run that sent a request is a success while the record count is right",
+   "test_tail": "1 failed, 44 passed in 50.86s"
+  },
+  {
+   "id": "H13",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "sent requests are not an error",
+   "test_tail": "1 failed, 44 passed in 51.76s"
+  },
+  {
+   "id": "H14",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a missing request record is not an error",
+   "test_tail": "1 failed, 45 passed in 49.83s"
+  },
+  {
+   "id": "H15",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the record says the request cap was 0",
+   "test_tail": "1 failed, 41 passed in 50.96s"
+  },
+  {
+   "id": "H16",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the hashes of this tool's own files are not recorded",
+   "test_tail": "1 failed, 41 passed in 51.06s"
+  },
+  {
+   "id": "H17",
+   "file": "n1_post_hoc.py",
+   "status": "equivalent",
+   "why": "one job runs in a process pool (no change in the output)",
+   "test_tail": "57 passed in 57.32s",
+   "equivalent_because": "a pool of one worker runs the same jobs as the in-process loop and the results are sorted afterwards, so the files are the same; only the progress lines differ"
+  },
+  {
+   "id": "H18",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "one id record per cone and run is expected",
+   "test_tail": "1 failed, 26 passed in 4.14s"
+  },
+  {
+   "id": "H19",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the number of unequal id sets is the number of equal ones",
+   "test_tail": "1 failed, 26 passed in 3.58s"
+  },
+  {
+   "id": "H20",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "missing id records do not stop",
+   "test_tail": "1 failed, 29 passed in 5.06s"
+  },
+  {
+   "id": "H21",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "unequal id sets do not stop",
+   "test_tail": "1 failed, 27 passed in 4.03s"
+  },
+  {
+   "id": "H22",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a group without exactly one anchor row does not stop",
+   "test_tail": "1 failed, 30 passed in 5.31s"
+  },
+  {
+   "id": "H23",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "an anchor row off the anchor position does not stop",
+   "test_tail": "1 failed, 31 passed in 5.74s"
+  },
+  {
+   "id": "H24",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a magnitude read from another row does not stop",
+   "test_tail": "1 failed, 32 passed in 6.16s"
+  },
+  {
+   "id": "H25",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the share kept is the inverse",
+   "test_tail": "1 failed, 33 passed in 29.41s"
+  },
+  {
+   "id": "H26",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the retained table counts a restricted scope",
+   "test_tail": "1 failed, 33 passed, 1 warning in 30.19s"
+  },
+  {
+   "id": "H27",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the counts are compared without the scope in the key",
+   "test_tail": "1 failed, 33 passed in 17.79s"
+  },
+  {
+   "id": "H28",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a counts table that does not reproduce does not stop",
+   "test_tail": "1 failed, 36 passed in 39.76s"
+  },
+  {
+   "id": "H29",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "only the first reading of (ii) is made",
+   "test_tail": "1 failed, 33 passed in 23.69s"
+  },
+  {
+   "id": "H30",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the sensitivity counts the whole anchor table",
+   "test_tail": "1 failed, 33 passed in 23.98s"
+  },
+  {
+   "id": "H31",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "an arm without cones gets (empty) quantile rows",
+   "test_tail": "1 failed, 34 passed in 42.55s"
+  },
+  {
+   "id": "H32",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a stopped report has the exit status of a failed run",
+   "test_tail": "1 failed, 39 passed in 44.58s"
+  },
+  {
+   "id": "H33",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a stopped report writes no stop file and exits 0",
+   "test_tail": "1 failed, 39 passed in 44.92s"
+  },
+  {
+   "id": "H34",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "only one table is written",
+   "test_tail": "1 failed, 38 passed in 45.54s"
+  },
+  {
+   "id": "H35",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "no cone checked is a pass",
+   "test_tail": "1 failed, 47 passed in 50.16s"
+  },
+  {
+   "id": "H36",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a failed cone is not a failed check",
+   "test_tail": "1 failed, 47 passed in 51.81s"
+  },
+  {
+   "id": "H37",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "sent requests do not fail the check",
+   "test_tail": "1 failed, 47 passed in 52.50s"
+  },
+  {
+   "id": "H38",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a stopped run does not fail the check",
+   "test_tail": "1 failed, 47 passed in 52.81s"
+  },
+  {
+   "id": "H39",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "no request record is a pass",
+   "test_tail": "1 failed, 47 passed in 52.24s"
+  },
+  {
+   "id": "H40",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a cone without any anchor passes the check",
+   "test_tail": "1 failed, 49 passed in 53.81s"
+  },
+  {
+   "id": "H41",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "a check with missing id records passes",
+   "test_tail": "1 failed, 50 passed in 54.91s"
+  },
+  {
+   "id": "H42",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the zero-shift copy's anchor count is not compared",
+   "test_tail": "1 failed, 48 passed in 57.34s"
+  },
+  {
+   "id": "H43",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the zero-shift anchors that ARE the same detection are counted as wrong",
+   "test_tail": "1 failed, 48 passed in 55.74s"
+  },
+  {
+   "id": "H44",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the number of differing id sets is the number of equal ones",
+   "test_tail": "1 failed, 48 passed in 58.98s"
+  },
+  {
+   "id": "H45",
+   "file": "n1_post_hoc.py",
+   "status": "killed",
+   "why": "the determinism of stage 1 is not checked",
+   "test_tail": "1 failed, 51 passed in 55.18s"
+  }
+ ],
+ "killed": 100,
+ "equivalent": 4,
+ "survived": 0,
+ "not_applied": 0,
+ "equivalent_reasons": {
+  "P14": "``n`` and ``first`` are built from the same anchor rows, so every group that has an anchor row also has a row count; the left merge loses no group an inner merge would keep",
+  "P28": "a row without a run record has NaN in ``n_run``, so ``n_real == n_run`` is already False for it; the explicit ``t.run.notna()`` guard adds nothing",
+  "P34": "the real rows are the key of the match (``key_all`` is built from them), so they are in it whether or not ``is_real`` is OR-ed in; the guard of the first reading is redundant (the second reading needs it: P33)",
+  "H17": "a pool of one worker runs the same jobs as the in-process loop and the results are sorted afterwards, so the files are the same; only the progress lines differ"
+ },
+ "tool_sha256": {
+  "n1_post_lib.py": "4e21d314ba31feb76a069ba1a0c10fbf488b330799676d1a0fb7e9d4b50ed9b7",
+  "n1_post_hoc.py": "5ed7850eb639997c2c6064058e8710ef784f3e489d69a99f53b852b00bd02b88",
+  "mutation_check_post.py": "3107d0ac421c2ad386ef8a5ba72976bc4209a4fa01e676190de874f922bf9b92"
+ }
+}

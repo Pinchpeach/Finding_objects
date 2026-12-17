@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "commit": "fe9e3fb29b562e675f6d28cd355b769fdbfe9573",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T19:21:08Z",
+  "finished_utc": "2026-12-17T19:21:34Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../lowlat_qso/rless_third/regions_third.csv",
+      "kind": "file",
+      "sha256": "3009d00b639c969f8b172335c6db51931c2ff9d073995b941d5dae0f49884355",
+      "size": 4834
+    }
+  ],
+  "argv": [
+    "n9_measure.py",
+    "check",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/rless_raw2",
+    "--regions",
+    "../lowlat_qso/rless_third/regions_third.csv",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/n9_out/tool_340586d/identity_check_rless_third",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/n9_chk_scr",
+    "--cones",
+    "tA_0006m167",
+    "tB_0019m157"
+  ],
+  "python": "3.13.18",
+  "note": "N9 identity check against the full pipeline (stage 3 columns, stage 4 hits, LS link)",
+  "input_runs": [
+    {
+      "path": "../lowlat_qso/rless_third/regions_third.csv",
+      "run_info": "../lowlat_qso/rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "2fe1cbef62c997e46d164f5a0dba23ecc0055e00061a4e4c37241f53e26b2b3b",
+      "commit": "15b091df90a61ba98409236aa873380daefbd7dc",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "tool_sha256": {
+      "n9_lib.py": "e0b56ea058fbc9e21fab0a3d6d40ffa301ea20b6f21ab0cc1f445e10c77cea29",
+      "n9_measure.py": "7543c2ea5a8756f4cc751270b023131c7f8b8b533d1dc33841c504b1694c35ae"
+    },
+    "all_ok": true
+  }
+}

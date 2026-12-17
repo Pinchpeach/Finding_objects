@@ -1,0 +1,47 @@
+{
+ "all_ok": true,
+ "cones": [
+  {
+   "cone": "lq3_000",
+   "mismatch_ei": 0,
+   "mismatch_er": 0,
+   "mismatch_gr": 0,
+   "mismatch_hit_c1": 0,
+   "mismatch_imag": 0,
+   "mismatch_iz": 0,
+   "mismatch_pk": 0,
+   "mismatch_ri": 0,
+   "mismatch_t_g": 0,
+   "n_in_pipeline_features": 765,
+   "n_not_in_pipeline_features": 0,
+   "n_ps1_rows": 765,
+   "n_zero_association_confidence": 0,
+   "raw_columns_ok": true,
+   "stage1_identical": true
+  },
+  {
+   "cone": "lc_018",
+   "mismatch_ei": 0,
+   "mismatch_er": 0,
+   "mismatch_gr": 0,
+   "mismatch_hit_c1": 0,
+   "mismatch_imag": 0,
+   "mismatch_iz": 0,
+   "mismatch_pk": 0,
+   "mismatch_ri": 0,
+   "mismatch_t_g": 0,
+   "n_in_pipeline_features": 361,
+   "n_not_in_pipeline_features": 0,
+   "n_ps1_rows": 361,
+   "n_zero_association_confidence": 0,
+   "raw_columns_ok": true,
+   "stage1_identical": true
+  }
+ ],
+ "mismatching_columns": [],
+ "offline_proof": {
+  "any_stopped": false,
+  "n_cap_records": 4,
+  "sent_total": 0
+ }
+}

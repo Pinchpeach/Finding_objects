@@ -1,0 +1,247 @@
+{
+ "note": "facts of the smoke run read from file names, column names and row counts only; objects.csv.gz was only counted and the report tables only had their header read (this script prints no flag or sum of flags)",
+ "sets": {
+  "rless_third": {
+   "cones": [
+    "tA_0006m167",
+    "tB_0019m157"
+   ],
+   "files": {
+    "cones.csv": 392,
+    "objects.csv.gz": 5711,
+    "offline_proof.json": 148,
+    "run_info.json": 2715,
+    "selection_header.txt": 175
+   },
+   "report_files": [
+    "fire_common.csv",
+    "fire_counts.csv",
+    "fire_ebv.csv",
+    "fire_sensitivities.csv",
+    "link_facts.json",
+    "run_info.json"
+   ],
+   "report_headers": {
+    "fire_common.csv": [
+     "scope",
+     "n_common",
+     "fire_c1",
+     "fire_c2",
+     "fire_c3",
+     "fire_c0"
+    ],
+    "fire_counts.csv": [
+     "scope",
+     "cut",
+     "n_cones",
+     "n_ps1_rows",
+     "n_ps1_not_in_assoc",
+     "n_inputs",
+     "n_fire",
+     "note"
+    ],
+    "fire_ebv.csv": [
+     "scope",
+     "n_ps1_rows",
+     "n_ps1_not_in_assoc",
+     "n_inputs_c1",
+     "n_with_ebv",
+     "share_without_ebv",
+     "note"
+    ],
+    "fire_sensitivities.csv": [
+     "scope",
+     "sensitivity",
+     "cut",
+     "n_inputs",
+     "n_fire_main",
+     "n_fire_sensitivity",
+     "same"
+    ]
+   },
+   "cones_columns": [
+    "cone",
+    "arm",
+    "ra",
+    "dec",
+    "radius_arcmin",
+    "n_ps1_rows",
+    "n_ps1_objid_duplicated",
+    "n_ls_rows",
+    "has_ls_rows",
+    "n_centre_excluded",
+    "n_ps1_not_in_assoc_counted",
+    "seconds_stage1",
+    "n_ps1_not_in_assoc",
+    "n_groups_multi_ls",
+    "n_ps1_with_ls_group"
+   ],
+   "objects_columns": [
+    "catalog_object_id",
+    "in_c0",
+    "in_c1",
+    "in_c2",
+    "in_c3",
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c2_quad",
+    "c3_quad",
+    "c3_rg3237",
+    "c3_idered",
+    "cone"
+   ],
+   "objects_rows": 738,
+   "sum_n_ps1_rows": 738,
+   "n_centre_excluded": [
+    0,
+    0
+   ],
+   "rows_equal_ps1_rows_minus_excluded": true,
+   "has_ls_rows": [
+    true,
+    true
+   ],
+   "n_groups_multi_ls": 0,
+   "offline_proof": {
+    "any_stopped": false,
+    "cap_values": [
+     1
+    ],
+    "n_cap_records": 2,
+    "n_runs_expected": 2,
+    "network_interfaces": [
+     "lo"
+    ],
+    "sent_total": 0
+   },
+   "run_info": {
+    "commit": "fe9e3fb29b562e675f6d28cd355b769fdbfe9573",
+    "dirty": false,
+    "status": "ok"
+   }
+  },
+  "lowlat_cal": {
+   "cones": [
+    "lc_000",
+    "lq3_000"
+   ],
+   "files": {
+    "cones.csv": 371,
+    "objects.csv.gz": 12502,
+    "offline_proof.json": 148,
+    "run_info.json": 2078,
+    "selection_header.txt": 173
+   },
+   "report_files": [
+    "fire_common.csv",
+    "fire_counts.csv",
+    "fire_ebv.csv",
+    "fire_sensitivities.csv",
+    "link_facts.json",
+    "run_info.json"
+   ],
+   "report_headers": {
+    "fire_common.csv": [
+     "scope",
+     "n_common",
+     "fire_c1",
+     "fire_c2",
+     "fire_c3",
+     "fire_c0"
+    ],
+    "fire_counts.csv": [
+     "scope",
+     "cut",
+     "n_cones",
+     "n_ps1_rows",
+     "n_ps1_not_in_assoc",
+     "n_inputs",
+     "n_fire",
+     "note"
+    ],
+    "fire_ebv.csv": [
+     "scope",
+     "n_ps1_rows",
+     "n_ps1_not_in_assoc",
+     "n_inputs_c1",
+     "n_with_ebv",
+     "share_without_ebv",
+     "note"
+    ],
+    "fire_sensitivities.csv": [
+     "scope",
+     "sensitivity",
+     "cut",
+     "n_inputs",
+     "n_fire_main",
+     "n_fire_sensitivity",
+     "same"
+    ]
+   },
+   "cones_columns": [
+    "cone",
+    "arm",
+    "ra",
+    "dec",
+    "radius_arcmin",
+    "n_ps1_rows",
+    "n_ps1_objid_duplicated",
+    "n_ls_rows",
+    "has_ls_rows",
+    "n_centre_excluded",
+    "n_ps1_not_in_assoc_counted",
+    "seconds_stage1",
+    "n_ps1_not_in_assoc",
+    "n_groups_multi_ls",
+    "n_ps1_with_ls_group"
+   ],
+   "objects_columns": [
+    "catalog_object_id",
+    "in_c0",
+    "in_c1",
+    "in_c2",
+    "in_c3",
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c2_quad",
+    "c3_quad",
+    "c3_rg3237",
+    "c3_idered",
+    "cone"
+   ],
+   "objects_rows": 1715,
+   "sum_n_ps1_rows": 1717,
+   "n_centre_excluded": [
+    1,
+    1
+   ],
+   "rows_equal_ps1_rows_minus_excluded": true,
+   "has_ls_rows": [
+    false,
+    true
+   ],
+   "n_groups_multi_ls": 0,
+   "offline_proof": {
+    "any_stopped": false,
+    "cap_values": [
+     1
+    ],
+    "n_cap_records": 2,
+    "n_runs_expected": 2,
+    "network_interfaces": [
+     "lo"
+    ],
+    "sent_total": 0
+   },
+   "run_info": {
+    "commit": "fe9e3fb29b562e675f6d28cd355b769fdbfe9573",
+    "dirty": false,
+    "status": "ok"
+   }
+  }
+ }
+}

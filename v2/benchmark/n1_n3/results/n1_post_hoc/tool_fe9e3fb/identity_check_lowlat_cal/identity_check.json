@@ -1,0 +1,36 @@
+{
+ "all_ok": true,
+ "cones": [
+  {
+   "cone": "lc_018",
+   "n_anchor_not_at_position": 0,
+   "n_anchor_rows_not_one": 0,
+   "n_anchor_table_rows_differing_twice": 0,
+   "n_anchors": 36,
+   "n_ir_id_comparisons": 12,
+   "n_ir_id_sets_differing": 0,
+   "n_mag_row_not_anchor": 0,
+   "n_zero_shift_anchor_count_differs": 0,
+   "n_zero_shift_anchors_not_same_detection": 0,
+   "ok": true
+  },
+  {
+   "cone": "lq3_000",
+   "n_anchor_not_at_position": 0,
+   "n_anchor_rows_not_one": 0,
+   "n_anchor_table_rows_differing_twice": 0,
+   "n_anchors": 26,
+   "n_ir_id_comparisons": 12,
+   "n_ir_id_sets_differing": 0,
+   "n_mag_row_not_anchor": 0,
+   "n_zero_shift_anchor_count_differs": 0,
+   "n_zero_shift_anchors_not_same_detection": 0,
+   "ok": true
+  }
+ ],
+ "offline_proof": {
+  "any_stopped": false,
+  "n_cap_records": 16,
+  "sent_total": 0
+ }
+}
