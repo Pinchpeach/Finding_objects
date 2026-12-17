@@ -1,0 +1,5 @@
+group,n_train,n_with_ps1_row,n_inputs_c0,n_inputs_c1,n_ebv,n_inputs_c3
+QSO z<=3.5,1962,1961,1954,1954,1954,1954
+QSO z>3.5,22,21,19,19,19,19
+STAR,1990,1970,1909,1909,1905,1905
+GALAXY,1977,1976,1937,1937,1937,1937

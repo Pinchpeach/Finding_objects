@@ -1,0 +1,17 @@
+sensitivity,cut,group,n_inputs,n_pass_main,n_pass_sensitivity,same,changed_objects
+quad,na,QSO z<=3.5,1903,0,0,True,0
+quad,na,QSO 3.5<z<=4.5,37,11,11,True,0
+quad,na,STAR,1968,0,0,True,0
+quad,na,GALAXY,1263,0,0,True,0
+quad,da,QSO z<=3.5,1903,0,0,True,0
+quad,da,QSO 3.5<z<=4.5,37,10,10,True,0
+quad,da,STAR,1968,0,0,True,0
+quad,da,GALAXY,1263,0,0,True,0
+rg3237,da,QSO z<=3.5,1903,0,0,True,0
+rg3237,da,QSO 3.5<z<=4.5,37,10,10,True,0
+rg3237,da,STAR,1968,0,0,True,0
+rg3237,da,GALAXY,1263,0,0,True,0
+idered,da,QSO z<=3.5,1903,0,0,True,0
+idered,da,QSO 3.5<z<=4.5,37,10,11,False,1
+idered,da,STAR,1968,0,0,True,0
+idered,da,GALAXY,1263,0,0,True,0

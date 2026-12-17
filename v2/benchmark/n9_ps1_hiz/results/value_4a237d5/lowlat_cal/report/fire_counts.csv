@@ -1,0 +1,13 @@
+scope,cut,n_cones,n_ps1_rows,n_ps1_not_in_assoc,n_inputs,n_fire,note
+all cones,ka0,169,148740,0,62474.0,15.0,c3 only in the 17/169 cones with LS rows
+all cones,ka,169,148740,0,62474.0,5.0,c3 only in the 17/169 cones with LS rows
+all cones,na,169,148740,0,62474.0,5.0,c3 only in the 17/169 cones with LS rows
+all cones,da,169,148740,0,,,c3 only in the 17/169 cones with LS rows
+cones with LS rows (17/169 원뿔),ka0,17,11976,0,4313.0,2.0,
+cones with LS rows (17/169 원뿔),ka,17,11976,0,4313.0,0.0,
+cones with LS rows (17/169 원뿔),na,17,11976,0,4313.0,0.0,
+cones with LS rows (17/169 원뿔),da,17,11976,0,3708.0,0.0,
+cones without LS rows (152/169 원뿔),ka0,152,136764,0,58161.0,13.0,no LS row: c3 not evaluated
+cones without LS rows (152/169 원뿔),ka,152,136764,0,58161.0,5.0,no LS row: c3 not evaluated
+cones without LS rows (152/169 원뿔),na,152,136764,0,58161.0,5.0,no LS row: c3 not evaluated
+cones without LS rows (152/169 원뿔),da,152,136764,0,,,no LS row: c3 not evaluated

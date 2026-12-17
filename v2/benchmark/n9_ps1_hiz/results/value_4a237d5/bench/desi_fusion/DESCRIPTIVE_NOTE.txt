@@ -1,0 +1,4 @@
+desi_fusion table: descriptive only.  No prediction of the definition (P1-P3) is about it.  It is a stratified sample (classes x r bins x RA windows of build_desi_truth.py), not natural ratios.
+A pass share here is the share of the objects of this sample that a cut passes: it is not a completeness.
+Whether the DESI QSO target selection is independent of the PS1 g-r-i colours is not confirmed.
+Kept apart from the SDSS table: nothing here is pooled with it; the number of objects found in both samples is in overlap.json.  desi_external is not opened.

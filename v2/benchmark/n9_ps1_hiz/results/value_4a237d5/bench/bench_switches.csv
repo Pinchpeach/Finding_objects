@@ -1,0 +1,9 @@
+group,from_cut,to_cut,n_both_inputs,n_pass_from,n_pass_to,gain,loss,net,indistinct
+QSO z<=3.5,ka,na,1954,0,0,0,0,0,True
+QSO z>3.5,ka,na,19,5,7,3,1,2,True
+STAR,ka,na,1909,1,1,0,0,0,True
+GALAXY,ka,na,1937,0,0,0,0,0,True
+QSO z<=3.5,na,da,1954,0,0,0,0,0,True
+QSO z>3.5,na,da,19,7,6,0,1,-1,True
+STAR,na,da,1905,1,1,0,0,0,True
+GALAXY,na,da,1937,0,0,0,0,0,True

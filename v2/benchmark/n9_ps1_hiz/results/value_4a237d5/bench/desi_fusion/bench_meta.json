@@ -1,0 +1,10 @@
+{
+ "files": {
+  "desi_legacy_trd": "6b72210ae1b820eb7bc0cb01b662d4b8d44e705b909ac91e62400945d690a45a",
+  "panstarrs1_trd": "b5684416aedd2f42ad9a6cf74ed3a78a6f22f9a19921aedcc2bd4fbfbd254107",
+  "truth": "e377f6dbba4655b66dc5641680062a0822812595bf77ca809ad1c3abb9676a91"
+ },
+ "n_rows": 8257,
+ "n_with_ls_transmission": 8249,
+ "n_with_ps1_row": 7562
+}

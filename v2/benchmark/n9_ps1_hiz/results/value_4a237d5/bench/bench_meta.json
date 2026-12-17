@@ -1,0 +1,15 @@
+{
+ "files": {
+  "desi_legacy_trd": "96ba0d14a6a135c44d6d4550fa6fbe42e1ce41a662eeeb955ffc75839366d124",
+  "panstarrs1_trd": "09b3ce96630dc668b2551c9aba2544bd4b2d95a8bf12ce934ef4106377a2f2c9",
+  "truth": "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9"
+ },
+ "n_train": 5951,
+ "n_with_ls_transmission": 5916,
+ "n_with_ps1_row": 5928,
+ "split_counts": {
+  "calibration": 2057,
+  "test": 1991,
+  "train": 5951
+ }
+}

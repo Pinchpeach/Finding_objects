@@ -1,0 +1,9 @@
+scope,cut,n_cones,n_ps1_rows,n_ps1_not_in_assoc,n_inputs,n_fire,note
+arm A,ka0,60,34817,0,9160,2,
+arm A,ka,60,34817,0,9160,1,
+arm A,na,60,34817,0,9160,1,
+arm A,da,60,34817,0,8963,1,
+arm B,ka0,60,33821,0,8819,1,
+arm B,ka,60,33821,0,8819,1,
+arm B,na,60,33821,0,8819,1,
+arm B,da,60,33821,0,8723,0,

@@ -1,0 +1,4 @@
+scope,n_ps1_rows,n_ps1_not_in_assoc,n_inputs_c1,n_with_ebv,share_without_ebv,note
+all cones,148740,0,62474,3708,0.9406473092806608,c3 only in the 17/169 cones with LS rows
+cones with LS rows (17/169 원뿔),11976,0,4313,3708,0.14027359146765594,
+cones without LS rows (152/169 원뿔),136764,0,58161,0,1.0,no LS row: c3 not evaluated

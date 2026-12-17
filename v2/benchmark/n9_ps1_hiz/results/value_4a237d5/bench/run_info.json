@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "commit": "4a237d55827df2961ee8ddfd4d0ae076bafea5e1",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-17T20:01:00Z",
+  "finished_utc": "2026-12-17T20:01:02Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../truth_data/ground_truth.csv",
+      "kind": "file",
+      "sha256": "51f0d40ee5f9bb3ccdf473bbf72e537f4c70e9cf6eba28891509f56ad19dd1d9",
+      "size": 1843651
+    },
+    {
+      "path": "../catalog_features/panstarrs1_trd.csv.gz",
+      "kind": "file",
+      "sha256": "09b3ce96630dc668b2551c9aba2544bd4b2d95a8bf12ce934ef4106377a2f2c9",
+      "size": 3479397
+    },
+    {
+      "path": "../catalog_features/desi_legacy_trd.csv.gz",
+      "kind": "file",
+      "sha256": "96ba0d14a6a135c44d6d4550fa6fbe42e1ce41a662eeeb955ffc75839366d124",
+      "size": 1889935
+    },
+    {
+      "path": "../desi_fusion/truth.csv",
+      "kind": "file",
+      "sha256": "e377f6dbba4655b66dc5641680062a0822812595bf77ca809ad1c3abb9676a91",
+      "size": 1328168
+    },
+    {
+      "path": "../desi_fusion/catalog_features/panstarrs1_trd.csv.gz",
+      "kind": "file",
+      "sha256": "b5684416aedd2f42ad9a6cf74ed3a78a6f22f9a19921aedcc2bd4fbfbd254107",
+      "size": 2425862
+    },
+    {
+      "path": "../desi_fusion/catalog_features/desi_legacy_trd.csv.gz",
+      "kind": "file",
+      "sha256": "6b72210ae1b820eb7bc0cb01b662d4b8d44e705b909ac91e62400945d690a45a",
+      "size": 1719007
+    }
+  ],
+  "argv": [
+    "n9_measure.py",
+    "bench",
+    "--truth",
+    "../truth_data/ground_truth.csv",
+    "--features",
+    "../catalog_features",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/n9_value/value_4a237d5/bench",
+    "--desi-fusion",
+    "../desi_fusion"
+  ],
+  "python": "3.13.18",
+  "note": "N9 bench: PS1-QSO-HIZ-001 four cuts on the TRAIN split of the SDSS benchmark (+ the desi_fusion table apart)",
+  "input_runs": [],
+  "extra": {
+    "tool_sha256": {
+      "n9_lib.py": "e0b56ea058fbc9e21fab0a3d6d40ffa301ea20b6f21ab0cc1f445e10c77cea29",
+      "n9_measure.py": "7543c2ea5a8756f4cc751270b023131c7f8b8b533d1dc33841c504b1694c35ae"
+    },
+    "n_train": 5951,
+    "n_desi_fusion": 8257
+  }
+}

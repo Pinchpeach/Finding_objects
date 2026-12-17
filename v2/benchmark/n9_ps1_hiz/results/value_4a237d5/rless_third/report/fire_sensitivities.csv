@@ -1,0 +1,9 @@
+scope,sensitivity,cut,n_inputs,n_fire_main,n_fire_sensitivity,same
+arm A,quad,na,9160,1,1,True
+arm A,quad,da,8963,1,1,True
+arm A,rg3237,da,8963,1,1,True
+arm A,idered,da,8963,1,1,True
+arm B,quad,na,8819,1,1,True
+arm B,quad,da,8723,0,0,True
+arm B,rg3237,da,8723,0,0,True
+arm B,idered,da,8723,0,0,True

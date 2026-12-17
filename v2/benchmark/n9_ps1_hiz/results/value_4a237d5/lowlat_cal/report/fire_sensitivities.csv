@@ -1,0 +1,7 @@
+scope,sensitivity,cut,n_inputs,n_fire_main,n_fire_sensitivity,same
+all cones,quad,na,62474,5,5,True
+cones with LS rows (17/169 원뿔),quad,na,4313,0,0,True
+cones with LS rows (17/169 원뿔),quad,da,3708,0,0,True
+cones with LS rows (17/169 원뿔),rg3237,da,3708,0,0,True
+cones with LS rows (17/169 원뿔),idered,da,3708,0,0,True
+cones without LS rows (152/169 원뿔),quad,na,58161,5,5,True
