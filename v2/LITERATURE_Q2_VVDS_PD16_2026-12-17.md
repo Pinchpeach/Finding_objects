@@ -153,3 +153,95 @@
 5. PD16 Table 2 칸별 ± 값과 "넓은 선 QSO" 여부.
 6. HSC·KiDS·Hall 등 Q′3 선례의 원문 확인 (지금은 검색 요약).
 7. 측광 QSO 목록에 대한 개수 대조 **순도 추정** 사례를 직접 찾지 못함 (선례는 대부분 선택 효율·오염 보정에 쓰임).
+
+---
+
+## §5. 요청 Q″ — VVDS 열 규약 (2026-12-17 추가)
+
+요청 원문: "조사 요청 Q″ (VVDS 열 규약; 1단계 요약 스크립트의 금지 열 목록이 여기에 달려 있어 우선). v2/LITERATURE_Q2_VVDS_PD16_2026-12-17.md 에 덧붙여 달라. 원문 문장과 절·표 번호로."
+
+표기: ✔원문 = 본문 직접 확인 / ✔초록 = 초록만 / 2차 = 검색 요약 / ✗미확인 = 본문에서 확인 못 함.
+사용 텍스트: `1307.0545` = Le Fèvre+2013 최종 릴리스(VVDS final data release), `astro-ph/0409133` = Le Fèvre+2005 (VVDS 초기 논문).
+
+### Q″-1. zflag 규약
+
+| 항목 | 확인 내용 | 표시 |
+|---|---|---|
+| 기본 flag 목록 0,1,2,3,4,9 | 2013 §3.4 ("flag may take the following values") | ✔원문 |
+| 첫 자리 "1" = 넓은 방출선(broad-line AGN) | 2013 §3.4: "The first digit can be '1' indicating that at least one emission line is broad" | ✔원문 |
+| 첫 자리 "2" = 주 표적 아님, 우연히 슬릿에 들어옴 | 2013 §3.4: "…'2' if the object is not the primary target in the slit but happens to fall in the slit of a primary target by chance projection" | ✔원문 |
+| broad-line 플래그 11,12,13,14,19 | 2005 §6.5 | ✔원문 |
+| 두 번째 천체(같은 슬릿) 플래그 20–24, 29 | 2005 §6.5: "classified with a '2' added in front of the flag, leading to flags 20, 21, 22, 23, 24, 29" | ✔원문 |
+| 2XX 이외 접두 규약 | 본문에서 발견하지 못함 | ✗미확인 |
+| 측정 신뢰도 (flag 1: 48%, 2: 84%, 3: 98%, 4: 100%, 9: 72%) | 2013 신뢰도 절 "We find the following probabilities…" | ✔원문 |
+| 2005 flag 신뢰도 (1: 약 48–58%, 2: 약 81–84%, 3: 91–97%, 4: 약 99%) | 2005 §6.5 | ✔원문 (범위 표기는 원문 그대로) |
+| 2013 "flag 1" 정의 50–75% vs 측정 48% 불일치 | §3.4 정의표와 측정값이 다름 (이전 노트에 기록) | ✔원문 (둘 다 원문) |
+| Gavignaud+2006 (astro-ph/0606060)의 2X 규약 | 본문 미판독; 검색 요약에도 없음 | ✗미확인 |
+
+**금지 열 판단에 쓸 수 있는 점**: 첫 자리 1은 "broad-line AGN", 2는 "슬릿 내 2차 천체" 의미이므로, 두 값 모두 *별·은하 분류*가 아니라 *분광 관측 조건*을 뜻한다. 2005 §6.5가 "no attempt has been made to separate starburst galaxies from type 2, narrow line AGN"이라고 명시하므로 **좁은 방출선 type-2 AGN은 은하 쪽에 남아 있고 flag 1X로 표시되지 않는다**(✔원문).
+
+### Q″-2. 별(star)의 표시 방법
+
+| 항목 | 확인 내용 | 표시 |
+|---|---|---|
+| 별 분광 존재 | 2013 §1·§8: "12 430 Galactic stars have an observed spectrum" / "The photometric data and spectra of 12 430 Galactic stars are also available on this data release" | ✔원문 |
+| 별을 사전에 제외하지 않은 이유 | 2013: "deliberate absence of photometric star-galaxy separation ahead of the spectroscopic observations to avoid removing compact extragalactic objects" | ✔원문 |
+| 별 비율 | 2013: wide 34%, deep 8.2%, UD 3.2% | ✔원문 |
+| 2005: 별은 분광 단계에서 식별 | "no star/galaxy selection is done a priori before spectroscopy… they have to be identified in the redshift measurement process" | ✔원문 |
+| 별의 z 값(z=0 등), 별 전용 flag 값, 별 전용 열 | 본문에 명시 없음. 2013 DB 열 목록(§8)에도 별 전용 열 없음 | ✗미확인 |
+
+**중요한 불일치**: 2013 본문은 별 12,430개만 명시한다. 필드별 비율(34%, 8.2%, 3.2%)로 역산하면 약 9,746개가 나와 12,430과 맞지 않는다(✗ 원인 미확인; 샘플 크기·면적 가중 차이일 가능성, 그 이상은 판단 불가). **별 식별을 이 비율에 기대지 말 것.**
+
+### Q″-3. TSR / SSR / PSR 정의
+
+| 항목 | 확인 내용 | 표시 |
+|---|---|---|
+| DB 열 목록 (TSR, SSR, PSR 가중치 포함) | 2013 §8 "The main parameters available on the database are as follows" | ✔원문 |
+| TSR = N_target / N_phot^parent | 2013 §5.2 | ✔원문 (정의식) |
+| TSR는 등급에 무관 | 2013: "does not depend on the magnitude" | ✔원문 |
+| **TSR는 Deep에서 일정하지 않음 (크기 의존)** | 2013: "not strictly constant" (표적 선택이 작은 천체를 선호), "TSR depends on the x-radius of the objects, the projection of the angular size on the slit" | ✔원문 |
+| SSR = N_spec / N_target, 등급·적색편이 함수 | 2013 §5.2 "function of both the selection magnitude and redshift" | ✔원문 |
+| SSR 수치 (밝은 쪽 ≈1 → 어두운 쪽 ≈0.8, z≤1.2; z>2에서 0.8–1) | 2013 SSR 절 (이전 메모 기록) | ✔원문 (수치는 본문 기록) |
+| PSR = N_phot^parent / N_phot^full, UD에만 적용 | 2013: w_PSR=1 for Wide/Deep | ✔원문 |
+| 각 열이 flag·type·등급에 따라 어떻게 채워지는지 | 본문에 열 단위 설명 없음 | ✗미확인 |
+
+**정정 (Q′ 답변 대비)**: 직전 Q′ 답변은 TSR를 "등급 무관 상수"로 적었다. Q″ 대조 결과 TSR는 **Deep에서 등급 무관이라고 하지만 엄밀한 상수는 아니고 천체 크기(x-radius, 슬릿 투영 각 크기)에 의존**한다(✔원문). 해당 문장을 "상수"로 쓰지 말 것.
+
+### Q″-4. 배포 형식·접근
+
+| 항목 | 확인 내용 | 표시 |
+|---|---|---|
+| 공개 위치 | 2013 §8: "All the VVDS data can be queried on http://cesam.lam.fr/vvds" | ✔원문 |
+| 형식 | 2013 §8: "Spectra and images can be retreived in FITS format" | ✔원문 |
+| 쿼리 방식 | 2013 §8: 고수준 인터페이스 또는 SQL 명령 | ✔원문 |
+| 필드별 파일 vs 유형별 파일 | 본문 미기재 | ✗미확인 |
+| 로그인/폼 요구 | 본문에 언급 없음 | ✗미확인 (원문 기준 "없음"을 입증하지 못함) |
+| VizieR 테이블 번호 | 2005·2013 본문 어디에도 없음. **이 세션은 vizier.* 및 아카이브 조회를 하지 않는다(제약)** → 확인 불가 | ✗미확인 (조회 제외) |
+
+### Q″-5. 좁은 방출선 type-2 AGN 분류
+Q″-1에 포함. 요약: 2005 §6.5 ✔원문 — 별도 분리 시도 없음 → 은하 클래스에 포함.
+
+### Q″-6. CFH12K 측광 astrometry 정확도·권장 매칭 반경
+
+| 항목 | 확인 내용 | 표시 |
+|---|---|---|
+| CFH12K 이미징 개요 | Le Fèvre+2004 (A&A, aa4105): 4개 필드 > 17 deg², B,V,R,I; 표적 선택용 | 2차 (검색 요약) |
+| 측광·astrometry 상세 | Le Fèvre+2004에서 companion 논문(McCracken+2003, astro-ph/0306254; Gwyn+2004 준비 중)을 참조 | 2차 (검색 요약) |
+| 0226-04 deep 필드 측광 카탈로그 | McCracken+2003 초록: 측광 카탈로그 생성·신뢰도 기술 | ✔초록 |
+| astrometric 정확도 수치 (arcsec) | 검색 요약·초록 모두 수치 없음; 본문 미판독 | ✗미확인 |
+| 권장 매칭 반경 | 찾지 못함 | ✗미확인 |
+
+다음 단계(요청이 있을 때): astro-ph/0306254 본문 §astrometry 절을 읽어 수치 확인.
+
+### Q″ 요약 (열 규약 관점, 1단계 요약 스크립트용)
+
+- **금지 열 목록에 넣을 값**: flag 1X (broad-line AGN; 2005 11–14, 19), flag 2X (슬릿 내 2차 천체; 2005 20–24, 29). 1X/2X를 "별·은하 판별"로 쓰면 안 된다.
+- **별 관련 열**: 별은 별도 flag·z=0 규약이 본문에 없으므로(✗), 별 판별 규칙을 이 문서에서 가정하지 말고 공개 데이터 열 설명을 직접 확인해야 한다.
+- **TSR/SSR/PSR**: 가중치로만 사용. TSR는 크기 의존(정정 반영). PSR는 UD 전용.
+- **미확인 항목**: 2X 외 접두 규약, 별 z/flag 값, 열 단위 채움 규칙, 배포 단위, 로그인 요구, VizieR 번호, CFH12K 정확도·매칭 반경.
+
+### 출처
+- 1307.0545 (Le Fèvre+2013, arXiv, 최종 릴리스) — §3.4, §3.5 근방 신뢰도, §5.2 TSR/SSR/PSR, §8 데이터 릴리스.
+- astro-ph/0409133 (Le Fèvre+2005) — §6.5 flag 규약, 별 식별 서술.
+- astro-ph/0306254 (McCracken+2003 초록; 본문 미판독), Le Fèvre+2004 (aa4105; 검색 요약만).
+- Gavignaud+2006 (astro-ph/0606060) — 본문 미판독.
