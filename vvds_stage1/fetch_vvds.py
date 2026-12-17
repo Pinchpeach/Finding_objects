@@ -58,7 +58,10 @@ BUDGET = 6
 MAX_BYTES = 50 * 1024 * 1024
 MAX_HOPS = 3
 REDIRECT_STATUS = (301, 302, 303, 307, 308)
-TIMEOUT_S = (10, 60)
+# (connect, read) seconds.  The first request of 2026-12-17 ended in a ReadTimeout after ~11 s of waiting behind the agent proxy.  /root/.ccr/README.md: the proxy can
+# hold a connection for about a minute before it refuses it (429/503), so a client with a shorter limit of its own sees only a timeout.  The connect limit is therefore
+# 75 s (longer than the proxy's hold: a failure then shows the proxy's status or reason), the read limit 120 s, for the one retry the budget allows.
+TIMEOUT_S = (75, 120)
 HERE = Path(__file__).resolve().parent
 DEFAULT_REPO = Path(os.environ.get("VVDS_REPO", "/home/user/Finding_objects"))
 MANIFEST_FIELDS = ["phase", "name", "url", "bytes", "kind", "sha256_received", "sha256_stored", "stored_as", "utc"]

@@ -40,6 +40,7 @@ MUTANTS = [
     ("backstop one above the ledger", "cap = ledger.remaining()", "cap = ledger.remaining() + 1"),
     ("duplicate URLs allowed", "if len(set(urls)) != len(urls):", "if False:"),
     ("empty plan allowed", "if not urls:", "if False:"),
+    ("connect limit back to the first run's 10 s", "TIMEOUT_S = (75, 120)", "TIMEOUT_S = (10, 120)"),
     ("extra header sent", "resp = session.get(url, stream=True,", 'resp = session.get(url, headers={"From": "x"}, stream=True,'),
 ]
 

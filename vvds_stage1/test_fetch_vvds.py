@@ -177,6 +177,7 @@ def test_check_url_accepts(url):
 
 def test_defaults_are_the_approved_ones():
     assert (F.ALLOWED_HOST, F.BUDGET, F.MAX_BYTES) == ("cesam.lam.fr", 6, 50 * 1024 * 1024)
+    assert F.TIMEOUT_S == (75, 120)  # the retry's limits: connect longer than the ~60 s the proxy may hold a connection (the first run used 10 s and saw only a timeout)
     assert F.PAGE_URL.startswith("https://cesam.lam.fr/")
     r = F.Rules()
     assert (r.allow_host, r.allow_schemes, r.budget) == ("cesam.lam.fr", ("https",), 6)

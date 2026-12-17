@@ -35,8 +35,14 @@ column-allow-list reader written after the file list is confirmed.  Do not `cat`
     PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider test_fetch_vvds.py
     python3 mutation_check.py            # child processes get a dead proxy: no mutant can reach the real host
 
-## Checks run before the first request (2026-12-17)
+## Checks run before each request (2026-12-17)
 
 * `pytest`: 34 passed (host/scheme/port/credentials rules, ledger, redirects hop by hop, HTML is not a file, declared and counted size limits, gzip-only storage,
-  no partial download, the 7th request never reaches the server, default headers only, `V2_HTTP_CAP` backstop ends the process with exit 87 after exactly 2 requests).
-* `mutation_check.py`: 20 mutants, 20 killed, 0 survived, original MD5 unchanged.
+  no partial download, the 7th request never reaches the server, default headers only, the timeouts, `V2_HTTP_CAP` backstop ends the process with exit 87 after exactly 2 requests).
+* `mutation_check.py`: 21 mutants, 21 killed, 0 survived, original MD5 unchanged.  (Before the first request: 20 mutants, 34 tests, timeouts (10, 60).)
+
+## Request log
+
+| # | UTC | what | result |
+|---|---|---|---|
+| 1 | 08:12:11Z | `GET /vvdspub/vvds_download.php` (timeouts 10/60) | ReadTimeout after 15 s (3-5 s of that is the throttle pause); nothing received |
