@@ -1,0 +1,6 @@
+cones with a raw PS1 table: 169 of 169; without: 0; cones with no PS1 row: 0
+nearest-row separation (arcsec): {'<0.1': 128, '0.1-0.5': 39, '0.5-1': 2, '1-2': 0, '2-3': 0, '3-10': 0, '>10': 0}
+rows within 0.5 arcsec of the centre: total 167; rows per cone {0: 2, 1: 167}
+rows within 1 arcsec of the centre: total 170; rows per cone {1: 168, 2: 1}
+rows within 2 arcsec of the centre: total 205; rows per cone {1: 138, 2: 27, 3: 3, 4: 1}
+rows in the 1-2 arcsec ring: observed 35; expected if each cone's 148910 rows were spread uniformly: 13.8

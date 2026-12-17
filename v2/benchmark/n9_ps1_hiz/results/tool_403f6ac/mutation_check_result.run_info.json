@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "commit": "403f6acc80fb972d229b86110e624004d428f5f7",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T17:45:32Z",
+  "finished_utc": "2026-12-17T17:54:16Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n9_ps1_hiz/n9_lib.py",
+      "kind": "file",
+      "sha256": "138b1229407e973f41b98e7ca3fc55c684fa92c6b133d792b491febcab6836eb",
+      "size": 13906
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n9_ps1_hiz/n9_measure.py",
+      "kind": "file",
+      "sha256": "a45d01f05eea74ebb2ee73431724f5e808d41e0a887d40f58047847ab49ac25d",
+      "size": 34623
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n9_ps1_hiz/mutation_check_n9.py",
+      "kind": "file",
+      "sha256": "a138d15cbd8251bc5e984b8721bb5b2d5442ac53a31bc692bd39bdfe4d6693ee",
+      "size": 43464
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/Preprocess/tests/test_n9_ps1_hiz.py",
+      "kind": "file",
+      "sha256": "4d94bb6d5d69ae3435a5d058b4efbee00bd6c812e22ff88101f6938c4d3069e8",
+      "size": 57315
+    }
+  ],
+  "argv": [
+    "mutation_check_n9.py",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/n9_mut",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/n9_out/tool_403f6ac/mutation_check_result.json"
+  ],
+  "python": "3.13.18",
+  "note": "mutation check of the N9 tool: 208 mutants, killed 203, equivalent 5, survived 0, not applied 0",
+  "input_runs": []
+}

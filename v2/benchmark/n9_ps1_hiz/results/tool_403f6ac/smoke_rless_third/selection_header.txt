@@ -1,0 +1,1 @@
+rless_third: smoke run: two cones, files not read | cones 2, radius 4 arcmin, |b| of the cone centres 74.7-74.8 deg, area 0.028 deg^2 (sum of pi r^2, overlaps not subtracted)

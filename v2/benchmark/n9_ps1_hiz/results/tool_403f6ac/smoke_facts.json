@@ -1,0 +1,169 @@
+{
+ "note": "facts of the smoke run read from file names, column names and row counts only; objects.csv.gz and the report tables were not opened by hand (this script counts rows and reads cone columns, it prints no flag or sum of flags)",
+ "sets": {
+  "rless_third": {
+   "cones": [
+    "tA_0006m167",
+    "tB_0019m157"
+   ],
+   "files": {
+    "cones.csv": 361,
+    "objects.csv.gz": 5711,
+    "offline_proof.json": 148,
+    "run_info.json": 2715,
+    "selection_header.txt": 175
+   },
+   "report_files": [
+    "fire_common.csv",
+    "fire_counts.csv",
+    "fire_ebv.csv",
+    "fire_sensitivities.csv",
+    "link_facts.json",
+    "run_info.json"
+   ],
+   "cones_columns": [
+    "cone",
+    "arm",
+    "ra",
+    "dec",
+    "radius_arcmin",
+    "n_ps1_rows",
+    "n_ps1_objid_duplicated",
+    "n_ls_rows",
+    "has_ls_rows",
+    "n_centre_excluded",
+    "seconds_stage1",
+    "n_ps1_not_in_assoc",
+    "n_groups_multi_ls",
+    "n_ps1_with_ls_group"
+   ],
+   "objects_columns": [
+    "catalog_object_id",
+    "in_c0",
+    "in_c1",
+    "in_c2",
+    "in_c3",
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c2_quad",
+    "c3_quad",
+    "c3_rg3237",
+    "c3_idered",
+    "cone"
+   ],
+   "objects_rows": 738,
+   "sum_n_ps1_rows": 738,
+   "n_centre_excluded": [
+    0,
+    0
+   ],
+   "rows_equal_ps1_rows_minus_excluded": true,
+   "has_ls_rows": [
+    true,
+    true
+   ],
+   "n_groups_multi_ls": 0,
+   "offline_proof": {
+    "any_stopped": false,
+    "cap_values": [
+     1
+    ],
+    "n_cap_records": 2,
+    "n_runs_expected": 2,
+    "network_interfaces": [
+     "lo"
+    ],
+    "sent_total": 0
+   },
+   "run_info": {
+    "commit": "403f6acc80fb972d229b86110e624004d428f5f7",
+    "dirty": false,
+    "status": "ok"
+   }
+  },
+  "lowlat_cal": {
+   "cones": [
+    "lc_000",
+    "lq3_000"
+   ],
+   "files": {
+    "cones.csv": 341,
+    "objects.csv.gz": 12502,
+    "offline_proof.json": 148,
+    "run_info.json": 2078,
+    "selection_header.txt": 173
+   },
+   "report_files": [
+    "fire_common.csv",
+    "fire_counts.csv",
+    "fire_ebv.csv",
+    "fire_sensitivities.csv",
+    "link_facts.json",
+    "run_info.json"
+   ],
+   "cones_columns": [
+    "cone",
+    "arm",
+    "ra",
+    "dec",
+    "radius_arcmin",
+    "n_ps1_rows",
+    "n_ps1_objid_duplicated",
+    "n_ls_rows",
+    "has_ls_rows",
+    "n_centre_excluded",
+    "seconds_stage1",
+    "n_ps1_not_in_assoc",
+    "n_groups_multi_ls",
+    "n_ps1_with_ls_group"
+   ],
+   "objects_columns": [
+    "catalog_object_id",
+    "in_c0",
+    "in_c1",
+    "in_c2",
+    "in_c3",
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c2_quad",
+    "c3_quad",
+    "c3_rg3237",
+    "c3_idered",
+    "cone"
+   ],
+   "objects_rows": 1715,
+   "sum_n_ps1_rows": 1717,
+   "n_centre_excluded": [
+    1,
+    1
+   ],
+   "rows_equal_ps1_rows_minus_excluded": true,
+   "has_ls_rows": [
+    false,
+    true
+   ],
+   "n_groups_multi_ls": 0,
+   "offline_proof": {
+    "any_stopped": false,
+    "cap_values": [
+     1
+    ],
+    "n_cap_records": 2,
+    "n_runs_expected": 2,
+    "network_interfaces": [
+     "lo"
+    ],
+    "sent_total": 0
+   },
+   "run_info": {
+    "commit": "403f6acc80fb972d229b86110e624004d428f5f7",
+    "dirty": false,
+    "status": "ok"
+   }
+  }
+ }
+}

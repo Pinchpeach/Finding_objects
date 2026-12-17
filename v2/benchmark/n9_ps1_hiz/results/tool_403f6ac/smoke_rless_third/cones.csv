@@ -1,0 +1,3 @@
+cone,arm,ra,dec,radius_arcmin,n_ps1_rows,n_ps1_objid_duplicated,n_ls_rows,has_ls_rows,n_centre_excluded,seconds_stage1,n_ps1_not_in_assoc,n_groups_multi_ls,n_ps1_with_ls_group
+tA_0006m167,arm A,0.6521739130434783,-16.75,4.0,370,0,828,True,0,0.8058071136474609,0,0,207
+tB_0019m157,arm B,1.9452449567723344,-15.75,4.0,368,0,1657,True,0,0.9352383613586426,0,0,237

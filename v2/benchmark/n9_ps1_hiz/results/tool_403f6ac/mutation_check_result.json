@@ -1,0 +1,1481 @@
+{
+ "results": [
+  {
+   "id": "N01",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the g-r floor of the rule",
+   "test_tail": "1 failed, 10 passed in 1.22s"
+  },
+  {
+   "id": "N02",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the g-r value above which the r-i condition is dropped",
+   "test_tail": "1 failed, 29 passed in 1.62s"
+  },
+  {
+   "id": "N03",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the intercept of the r-i line",
+   "test_tail": "1 failed, 3 passed in 0.82s"
+  },
+  {
+   "id": "N04",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the slope of the r-i line",
+   "test_tail": "1 failed, 1 passed in 0.70s"
+  },
+  {
+   "id": "N05",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the g-r pivot of the r-i line",
+   "test_tail": "1 failed, 2 passed in 0.74s"
+  },
+  {
+   "id": "N06",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the i-z ceiling",
+   "test_tail": "1 failed, 5 passed in 1.06s"
+  },
+  {
+   "id": "N07",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the PSF error limit",
+   "test_tail": "1 failed, 1 passed in 0.64s"
+  },
+  {
+   "id": "N08",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the PSF - Kron limit",
+   "test_tail": "1 failed, 2 passed in 0.81s"
+  },
+  {
+   "id": "N09",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the bright limit of the i window",
+   "test_tail": "1 failed, 1 passed in 0.62s"
+  },
+  {
+   "id": "N10",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the faint limit of the i window",
+   "test_tail": "1 failed, 5 passed in 0.97s"
+  },
+  {
+   "id": "N11",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "g-r > 1.0 becomes >=",
+   "test_tail": "1 failed, 5 passed in 1.17s"
+  },
+  {
+   "id": "N12",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the r-i line OR the red end becomes AND",
+   "test_tail": "1 failed, 1 passed in 0.66s"
+  },
+  {
+   "id": "N13",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "r-i < line becomes <=",
+   "test_tail": "1 failed, 29 passed in 1.81s"
+  },
+  {
+   "id": "N14",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "i-z < 0.25 becomes <=",
+   "test_tail": "1 failed, 5 passed in 1.17s"
+  },
+  {
+   "id": "N15",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "g-r > 2.26 becomes >=",
+   "test_tail": "1 failed, 29 passed in 1.70s"
+  },
+  {
+   "id": "N16",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "15.0 < i becomes 15.0 <= i",
+   "test_tail": "1 failed, 1 passed in 0.60s"
+  },
+  {
+   "id": "N17",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "i <= 20.2 becomes i < 20.2",
+   "test_tail": "1 failed, 2 passed in 0.78s"
+  },
+  {
+   "id": "N18",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "r error < 0.2 becomes <=",
+   "test_tail": "1 failed, 30 passed in 1.66s"
+  },
+  {
+   "id": "N19",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "i error < 0.2 becomes <=",
+   "test_tail": "1 failed, 30 passed in 1.64s"
+  },
+  {
+   "id": "N20",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "PSF - Kron < 0.05 becomes <=",
+   "test_tail": "1 failed, 30 passed in 1.56s"
+  },
+  {
+   "id": "N21",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the r error condition is dropped",
+   "test_tail": "1 failed, 1 passed in 0.63s"
+  },
+  {
+   "id": "N22",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the i error condition is dropped",
+   "test_tail": "1 failed, 1 passed in 0.65s"
+  },
+  {
+   "id": "N23",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the PSF - Kron condition is dropped",
+   "test_tail": "1 failed, 1 passed in 0.62s"
+  },
+  {
+   "id": "N24",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "PS1's -999 missing value is a magnitude",
+   "test_tail": "1 failed in 0.58s"
+  },
+  {
+   "id": "N25",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the upper validity bound of a magnitude",
+   "test_tail": "1 failed, 31 passed in 1.76s"
+  },
+  {
+   "id": "N26",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a -999 error is an error",
+   "test_tail": "1 failed in 0.58s"
+  },
+  {
+   "id": "N27",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the upper validity bound of an error",
+   "test_tail": "1 failed, 5 passed in 1.28s"
+  },
+  {
+   "id": "N28",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a zero magnitude is valid",
+   "test_tail": "1 failed in 0.54s"
+  },
+  {
+   "id": "N29",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a zero error is valid",
+   "test_tail": "1 failed, 31 passed in 1.67s"
+  },
+  {
+   "id": "N30",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a -999 Kron magnitude goes into PSF - Kron",
+   "test_tail": "1 failed in 0.52s"
+  },
+  {
+   "id": "N31",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "PSF - Kron uses the g PSF magnitude",
+   "test_tail": "1 failed in 0.60s"
+  },
+  {
+   "id": "N32",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the r error column is the i error column",
+   "test_tail": "1 failed in 0.55s"
+  },
+  {
+   "id": "N33",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the i error column is the r error column",
+   "test_tail": "1 failed in 0.61s"
+  },
+  {
+   "id": "N34",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "g-r with the wrong sign",
+   "test_tail": "1 failed in 0.59s"
+  },
+  {
+   "id": "N35",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "r-i with the wrong sign",
+   "test_tail": "1 failed in 0.57s"
+  },
+  {
+   "id": "N36",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "i-z with the wrong sign",
+   "test_tail": "1 failed in 0.64s"
+  },
+  {
+   "id": "N37",
+   "file": "n9_lib.py",
+   "status": "equivalent",
+   "why": "an infinite i magnitude counts as a present input",
+   "test_tail": "57 passed in 5.30s",
+   "equivalent_because": "``p['imag']`` is the raw iMeanPSFMag; a non-finite value is also masked in ``p['i']`` (``valid_mag`` keeps only 0 < m < 40), so a row with a non-finite imag already lacks the six colour inputs that ``in_c1`` requires first; with ``prepare`` as the only producer of ``p`` no input differs"
+  },
+  {
+   "id": "N38",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the magnitudes are not masked",
+   "test_tail": "1 failed in 0.55s"
+  },
+  {
+   "id": "N39",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the g slope has two digits swapped",
+   "test_tail": "1 failed, 6 passed in 1.23s"
+  },
+  {
+   "id": "N40",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the g offset has two digits swapped",
+   "test_tail": "1 failed, 6 passed in 1.24s"
+  },
+  {
+   "id": "N41",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the r offset loses its sign",
+   "test_tail": "1 failed, 6 passed in 1.27s"
+  },
+  {
+   "id": "N42",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the r slope is ten times too large",
+   "test_tail": "1 failed, 6 passed in 1.19s"
+  },
+  {
+   "id": "N43",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the i offset loses its sign",
+   "test_tail": "1 failed, 6 passed in 1.16s"
+  },
+  {
+   "id": "N44",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the i slope is ten times too small",
+   "test_tail": "1 failed, 6 passed in 1.23s"
+  },
+  {
+   "id": "N45",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the z slope loses its sign",
+   "test_tail": "1 failed, 6 passed in 1.18s"
+  },
+  {
+   "id": "N46",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the z offset has two digits swapped",
+   "test_tail": "1 failed, 6 passed in 1.15s"
+  },
+  {
+   "id": "N47",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the quadratic term is ten times too small",
+   "test_tail": "1 failed, 7 passed in 1.13s"
+  },
+  {
+   "id": "N48",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the quadratic fit's slope has two digits swapped",
+   "test_tail": "1 failed, 7 passed in 1.15s"
+  },
+  {
+   "id": "N49",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the quadratic term is linear",
+   "test_tail": "1 failed, 7 passed in 1.14s"
+  },
+  {
+   "id": "N50",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the g-r shift has the wrong sign",
+   "test_tail": "1 failed, 6 passed in 1.13s"
+  },
+  {
+   "id": "N51",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the r-i shift has the wrong sign",
+   "test_tail": "1 failed, 6 passed in 1.19s"
+  },
+  {
+   "id": "N52",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the i-z shift has the wrong sign",
+   "test_tail": "1 failed, 6 passed in 1.19s"
+  },
+  {
+   "id": "N53",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the two g models are swapped",
+   "test_tail": "1 failed, 6 passed in 1.18s"
+  },
+  {
+   "id": "N54",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "an unknown g model is not refused",
+   "test_tail": "1 failed, 7 passed in 1.14s"
+  },
+  {
+   "id": "N55",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the shifts are functions of r-i, not of g-r",
+   "test_tail": "1 failed, 6 passed in 1.17s"
+  },
+  {
+   "id": "N56",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "R_g of the Legacy Surveys has two digits swapped",
+   "test_tail": "1 failed, 33 passed in 1.93s"
+  },
+  {
+   "id": "N57",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "E(B-V) has the wrong sign",
+   "test_tail": "1 failed, 8 passed in 1.21s"
+  },
+  {
+   "id": "N58",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the natural logarithm for the decimal one",
+   "test_tail": "1 failed, 8 passed in 1.26s"
+  },
+  {
+   "id": "N59",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "no division by R_g",
+   "test_tail": "1 failed, 8 passed in 1.16s"
+  },
+  {
+   "id": "N60",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a zero transmission is valid (infinite E(B-V))",
+   "test_tail": "1 failed, 8 passed in 1.34s"
+  },
+  {
+   "id": "N61",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a transmission of exactly 1 (no extinction) is invalid",
+   "test_tail": "1 failed, 8 passed in 1.38s"
+  },
+  {
+   "id": "N62",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a transmission above 1 gives a negative E(B-V)",
+   "test_tail": "1 failed, 8 passed in 1.26s"
+  },
+  {
+   "id": "N63",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "R_g of PS1 has two digits swapped",
+   "test_tail": "1 failed, 9 passed in 1.18s"
+  },
+  {
+   "id": "N64",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "R_r of PS1 has two digits swapped",
+   "test_tail": "1 failed, 9 passed in 1.21s"
+  },
+  {
+   "id": "N65",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "R_i of PS1 has two digits swapped",
+   "test_tail": "1 failed, 9 passed in 1.28s"
+  },
+  {
+   "id": "N66",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "R_z of PS1 has two digits swapped",
+   "test_tail": "1 failed, 9 passed in 1.42s"
+  },
+  {
+   "id": "N67",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the magnitudes are reddened instead of dereddened",
+   "test_tail": "1 failed, 9 passed in 1.39s"
+  },
+  {
+   "id": "N68",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the dereddened r-i has the wrong sign",
+   "test_tail": "1 failed, 33 passed in 1.86s"
+  },
+  {
+   "id": "N69",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the sensitivity's R_g has two digits swapped",
+   "test_tail": "1 failed, 33 passed in 2.04s"
+  },
+  {
+   "id": "N70",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c0 needs an i magnitude",
+   "test_tail": "1 failed, 32 passed in 2.13s"
+  },
+  {
+   "id": "N71",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c1 does not need an i magnitude",
+   "test_tail": "1 failed, 32 passed in 1.97s"
+  },
+  {
+   "id": "N72",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c2 does not need an i magnitude",
+   "test_tail": "1 failed, 32 passed in 2.03s"
+  },
+  {
+   "id": "N73",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c0 loses the error and compactness conditions",
+   "test_tail": "1 failed, 1 passed in 0.64s"
+  },
+  {
+   "id": "N74",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c1 loses the i window",
+   "test_tail": "1 failed, 1 passed in 0.60s"
+  },
+  {
+   "id": "N75",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c1 loses the error and compactness conditions",
+   "test_tail": "1 failed, 1 passed in 0.75s"
+  },
+  {
+   "id": "N76",
+   "file": "n9_lib.py",
+   "status": "equivalent",
+   "why": "c1 does not require its inputs",
+   "test_tail": "57 passed in 5.20s",
+   "equivalent_because": "removing ``in_c1`` from the c1 conjunction: without an i magnitude ``in_window`` is False (NaN comparisons are False) and a NaN in any of the six inputs makes ``small`` or ``colour_cut`` False, so the remaining conjunction already implies ``in_c1``"
+  },
+  {
+   "id": "N77",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c2 does not move the colours",
+   "test_tail": "1 failed, 10 passed in 1.29s"
+  },
+  {
+   "id": "N78",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c2 loses the i window",
+   "test_tail": "1 failed, 55 passed in 4.97s"
+  },
+  {
+   "id": "N79",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c2 loses the error and compactness conditions",
+   "test_tail": "1 failed, 30 passed in 1.72s"
+  },
+  {
+   "id": "N80",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c2 ignores the g model of the sensitivity",
+   "test_tail": "1 failed, 35 passed in 1.92s"
+  },
+  {
+   "id": "N81",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c3 ignores the g model of the sensitivity",
+   "test_tail": "1 failed, 35 passed in 1.80s"
+  },
+  {
+   "id": "N82",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c3 moves the observed colours, not the dereddened ones",
+   "test_tail": "1 failed, 10 passed in 1.34s"
+  },
+  {
+   "id": "N83",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c3 does not move the dereddened colours",
+   "test_tail": "1 failed, 35 passed in 2.05s"
+  },
+  {
+   "id": "N84",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the sensitivity's limit on the dereddened i is not used",
+   "test_tail": "1 failed, 37 passed in 2.23s"
+  },
+  {
+   "id": "N85",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c3 loses the i window",
+   "test_tail": "1 failed, 37 passed in 2.11s"
+  },
+  {
+   "id": "N86",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c3 loses the error and compactness conditions",
+   "test_tail": "1 failed, 30 passed in 1.57s"
+  },
+  {
+   "id": "N87",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "c3's inputs do not require the i magnitude",
+   "test_tail": "1 failed, 32 passed in 2.12s"
+  },
+  {
+   "id": "N88",
+   "file": "n9_lib.py",
+   "status": "equivalent",
+   "why": "c3's inputs do not name the E(B-V) (the dereddened colours are NaN without it)",
+   "test_tail": "57 passed in 5.28s",
+   "equivalent_because": "removing ``ebv.notna()`` from ``in_c3``: a NaN E(B-V) makes every dereddened magnitude (``p - R * NaN``) and so the three dereddened colours NaN, which the next term of the same conjunction already tests"
+  },
+  {
+   "id": "N89",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the two limits of the sensitivity are swapped",
+   "test_tail": "1 failed, 37 passed in 2.41s"
+  },
+  {
+   "id": "N90",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the dereddened i uses R_r",
+   "test_tail": "1 failed, 37 passed in 2.38s"
+  },
+  {
+   "id": "N91",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "an unknown limit mode is not refused",
+   "test_tail": "1 failed, 12 passed in 1.44s"
+  },
+  {
+   "id": "N92",
+   "file": "n9_lib.py",
+   "status": "equivalent",
+   "why": "the E(B-V) is not aligned to the rows",
+   "test_tail": "57 passed in 4.98s",
+   "equivalent_because": "``ebv.reindex(p.index)``: every operation that uses ``ebv`` afterwards (arithmetic with the rows' magnitudes, ``&`` of boolean series, assignment into ``out``) aligns on the index by itself, so a differently ordered ebv, or one with a label that is not a row, gives the same result without the line (the test ``test_ebv_is_aligned_to_the_rows_by_index`` runs both cases); it states the alignment explicitly"
+  },
+  {
+   "id": "N93",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "no E(B-V) series (None) is not handled",
+   "test_tail": "1 failed, 1 passed in 0.88s"
+  },
+  {
+   "id": "N94",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the 90 % quantile for the 95 % one",
+   "test_tail": "1 failed, 13 passed in 1.71s"
+  },
+  {
+   "id": "N95",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the Wilson denominator",
+   "test_tail": "1 failed, 13 passed in 1.70s"
+  },
+  {
+   "id": "N96",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the Wilson centre",
+   "test_tail": "1 failed, 13 passed in 1.66s"
+  },
+  {
+   "id": "N97",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the Wilson half width",
+   "test_tail": "1 failed, 13 passed in 1.60s"
+  },
+  {
+   "id": "N98",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the interval leaves [0, 1]",
+   "test_tail": "1 failed, 40 passed in 2.29s"
+  },
+  {
+   "id": "N99",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "an empty sample divides by zero",
+   "test_tail": "1 failed, 13 passed in 1.58s"
+  },
+  {
+   "id": "N100",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the QSO split redshift",
+   "test_tail": "1 failed, 14 passed in 1.39s"
+  },
+  {
+   "id": "N101",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "z = 3.5 is a high-z quasar",
+   "test_tail": "1 failed, 14 passed in 1.42s"
+  },
+  {
+   "id": "N102",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a QSO without a finite redshift is a low-z QSO",
+   "test_tail": "1 failed, 14 passed in 1.31s"
+  },
+  {
+   "id": "N103",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the class name is case sensitive",
+   "test_tail": "1 failed, 14 passed in 1.58s"
+  },
+  {
+   "id": "N104",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "GALAXY is not a group of its own",
+   "test_tail": "1 failed, 14 passed in 1.27s"
+  },
+  {
+   "id": "N105",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a QSO with an unreadable redshift is a low-z QSO",
+   "test_tail": "1 failed, 14 passed in 1.36s"
+  },
+  {
+   "id": "N106",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the report order of the groups",
+   "test_tail": "1 failed, 41 passed in 2.06s"
+  },
+  {
+   "id": "N107",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "an unexpected class is dropped from the report",
+   "test_tail": "1 failed, 14 passed in 1.36s"
+  },
+  {
+   "id": "N108",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the denominator is all objects, not those with inputs",
+   "test_tail": "1 failed, 15 passed in 1.38s"
+  },
+  {
+   "id": "N109",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the pass count is the input count",
+   "test_tail": "1 failed, 15 passed in 1.37s"
+  },
+  {
+   "id": "N110",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the share is of all objects",
+   "test_tail": "1 failed, 15 passed in 1.37s"
+  },
+  {
+   "id": "N111",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a switch is counted for objects that have only one cut's inputs",
+   "test_tail": "1 failed, 42 passed in 2.12s"
+  },
+  {
+   "id": "N112",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "gain and loss are swapped",
+   "test_tail": "1 failed, 16 passed in 1.26s"
+  },
+  {
+   "id": "N113",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "net is a sum",
+   "test_tail": "1 failed, 16 passed in 1.35s"
+  },
+  {
+   "id": "N114",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "3 objects are distinguishable",
+   "test_tail": "1 failed, 16 passed in 1.29s"
+  },
+  {
+   "id": "N115",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "a large loss is called indistinct",
+   "test_tail": "1 failed, 43 passed in 2.14s"
+  },
+  {
+   "id": "N116",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the threshold of the indistinct flag",
+   "test_tail": "1 failed, 43 passed in 2.23s"
+  },
+  {
+   "id": "N117",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the second switch is c1 to c3",
+   "test_tail": "1 failed, 42 passed in 2.59s"
+  },
+  {
+   "id": "N118",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the quadratic sensitivity skips c3",
+   "test_tail": "1 failed, 12 passed in 1.51s"
+  },
+  {
+   "id": "N119",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the R_g sensitivity uses the main R_g",
+   "test_tail": "1 failed, 38 passed in 2.51s"
+  },
+  {
+   "id": "N120",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the quadratic sensitivity uses the linear fit",
+   "test_tail": "1 failed, 38 passed in 2.20s"
+  },
+  {
+   "id": "N121",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the limit sensitivity uses the observed i",
+   "test_tail": "1 failed, 37 passed in 2.05s"
+  },
+  {
+   "id": "N122",
+   "file": "n9_lib.py",
+   "status": "killed",
+   "why": "the main cuts use the sensitivity's R_g",
+   "test_tail": "1 failed, 10 passed in 1.21s"
+  },
+  {
+   "id": "N123",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "desi_external is not refused",
+   "test_tail": "1 failed, 17 passed in 1.41s"
+  },
+  {
+   "id": "N124",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the confirmation split is not refused",
+   "test_tail": "1 failed, 18 passed in 1.50s"
+  },
+  {
+   "id": "N125",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "pn_truth is not refused",
+   "test_tail": "1 failed, 19 passed in 1.29s"
+  },
+  {
+   "id": "N126",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the COSMOS raw data are not refused",
+   "test_tail": "1 failed, 20 passed in 1.32s"
+  },
+  {
+   "id": "N127",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the refusal is case sensitive",
+   "test_tail": "1 failed, 17 passed in 1.29s"
+  },
+  {
+   "id": "N128",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "nothing is refused",
+   "test_tail": "1 failed, 17 passed in 1.42s"
+  },
+  {
+   "id": "N129",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "calibration rows are kept",
+   "test_tail": "1 failed, 21 passed in 1.87s"
+  },
+  {
+   "id": "N130",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the test rows are kept",
+   "test_tail": "1 failed, 21 passed in 1.82s"
+  },
+  {
+   "id": "N131",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the guard only refuses test ids, not calibration ones",
+   "test_tail": "1 failed, 44 passed in 3.18s"
+  },
+  {
+   "id": "N132",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the feature rows of the other splits are read into the table",
+   "test_tail": "1 failed, 45 passed in 2.54s"
+  },
+  {
+   "id": "N133",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a duplicated truth id does not stop the tool",
+   "test_tail": "1 failed, 45 passed in 2.70s"
+  },
+  {
+   "id": "N134",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a duplicated feature id does not stop the tool",
+   "test_tail": "1 failed, 22 passed in 1.88s"
+  },
+  {
+   "id": "N135",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a disagreeing truth class does not stop the tool",
+   "test_tail": "1 failed, 22 passed in 1.53s"
+  },
+  {
+   "id": "N136",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "every object has a PS1 row",
+   "test_tail": "1 failed, 46 passed in 2.34s"
+  },
+  {
+   "id": "N137",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the redshift belongs to another object",
+   "test_tail": "1 failed, 46 passed in 2.55s"
+  },
+  {
+   "id": "N138",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "no LS transmission is joined",
+   "test_tail": "1 failed, 21 passed in 1.50s"
+  },
+  {
+   "id": "N139",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the PS1 rows of the stage-1 table are the LS rows",
+   "test_tail": "1 failed, 25 passed in 1.95s"
+  },
+  {
+   "id": "N140",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the LS rows of the stage-1 table are the PS1 rows",
+   "test_tail": "1 failed, 25 passed in 1.83s"
+  },
+  {
+   "id": "N141",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a group with two LS rows is not counted",
+   "test_tail": "1 failed, 25 passed in 1.95s"
+  },
+  {
+   "id": "N142",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a group with two LS rows multiplies its PS1 rows",
+   "test_tail": "1 failed, 25 passed in 1.78s"
+  },
+  {
+   "id": "N143",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a PS1 row without a group is dropped",
+   "test_tail": "1 failed, 25 passed in 1.92s"
+  },
+  {
+   "id": "N144",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a PS1 row whose group has no LS row is dropped",
+   "test_tail": "1 failed, 25 passed in 1.79s"
+  },
+  {
+   "id": "N145",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a PS1 row whose LS row has no transmission is dropped",
+   "test_tail": "1 failed, 25 passed in 1.87s"
+  },
+  {
+   "id": "N146",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the count of rows without a group counts the others",
+   "test_tail": "1 failed, 25 passed in 1.60s"
+  },
+  {
+   "id": "N147",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the count of rows with an LS group counts the others",
+   "test_tail": "1 failed, 25 passed in 1.49s"
+  },
+  {
+   "id": "N148",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "an LS id that occurs twice multiplies the PS1 rows",
+   "test_tail": "1 failed, 25 passed in 1.57s"
+  },
+  {
+   "id": "N149",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a cone without a PS1 table is not an error",
+   "test_tail": "1 failed, 48 passed in 2.44s"
+  },
+  {
+   "id": "N150",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the PS1 object id is read as a float (loses digits)",
+   "test_tail": "1 failed, 47 passed in 2.36s"
+  },
+  {
+   "id": "N151",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the arm is the end of the name",
+   "test_tail": "1 failed, 28 passed in 1.70s"
+  },
+  {
+   "id": "N152",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the two arms swap names",
+   "test_tail": "1 failed, 28 passed in 1.67s"
+  },
+  {
+   "id": "N153",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the cones with LS rows are the others",
+   "test_tail": "1 failed, 27 passed in 1.65s"
+  },
+  {
+   "id": "N154",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the cones without LS rows are the others",
+   "test_tail": "1 failed, 27 passed in 1.62s"
+  },
+  {
+   "id": "N155",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "c3 is evaluated over all lowlat_cal cones",
+   "test_tail": "1 failed, 27 passed in 1.60s"
+  },
+  {
+   "id": "N156",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "c3 is not evaluated where it can be",
+   "test_tail": "1 failed, 27 passed in 1.72s"
+  },
+  {
+   "id": "N157",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the written fraction has the wrong denominator",
+   "test_tail": "1 failed, 27 passed in 1.70s"
+  },
+  {
+   "id": "N158",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the two arms are pooled",
+   "test_tail": "1 failed, 27 passed in 1.88s"
+  },
+  {
+   "id": "N159",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the PS1 row count is of all cones, not of the scope",
+   "test_tail": "1 failed, 27 passed in 1.65s"
+  },
+  {
+   "id": "N160",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the counts of a scope include the other scopes' cones",
+   "test_tail": "1 failed, 27 passed in 1.66s"
+  },
+  {
+   "id": "N161",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "c3 is counted in a scope where it is not evaluated",
+   "test_tail": "1 failed, 27 passed in 1.64s"
+  },
+  {
+   "id": "N162",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the fire count is the input count",
+   "test_tail": "1 failed, 27 passed in 1.54s"
+  },
+  {
+   "id": "N163",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the input count is the fire count",
+   "test_tail": "1 failed, 27 passed in 1.56s"
+  },
+  {
+   "id": "N164",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the share without E(B-V) is the share with it",
+   "test_tail": "1 failed, 27 passed in 1.52s"
+  },
+  {
+   "id": "N165",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "every row has an E(B-V)",
+   "test_tail": "1 failed, 27 passed in 1.60s"
+  },
+  {
+   "id": "N166",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the common subset is all rows",
+   "test_tail": "1 failed, 49 passed in 2.34s"
+  },
+  {
+   "id": "N167",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "c0 in the common table is c1",
+   "test_tail": "1 failed, 49 passed in 2.46s"
+  },
+  {
+   "id": "N168",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "c3 in the common table is c2",
+   "test_tail": "1 failed, 49 passed in 2.34s"
+  },
+  {
+   "id": "N169",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a scope without c3 reports a c3 sensitivity",
+   "test_tail": "1 failed, 49 passed in 2.38s"
+  },
+  {
+   "id": "N170",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a sensitivity count is the main count",
+   "test_tail": "1 failed, 49 passed in 2.26s"
+  },
+  {
+   "id": "N171",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the identity tolerance is a million times larger",
+   "test_tail": "1 failed, 26 passed in 1.57s"
+  },
+  {
+   "id": "N172",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "NaN against NaN is a mismatch",
+   "test_tail": "1 failed, 26 passed in 1.59s"
+  },
+  {
+   "id": "N173",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a NaN against a number is the same",
+   "test_tail": "1 failed, 26 passed in 1.59s"
+  },
+  {
+   "id": "N174",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "an item of the rule with another class is a hit",
+   "test_tail": "1 failed, 26 passed in 1.54s"
+  },
+  {
+   "id": "N175",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a zero association confidence does not silence the hit",
+   "test_tail": "1 failed, 51 passed in 3.79s"
+  },
+  {
+   "id": "N176",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the stage-4 hit is not compared",
+   "test_tail": "1 failed, 51 passed in 3.49s"
+  },
+  {
+   "id": "N177",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the derived columns are not compared",
+   "test_tail": "1 failed, 51 passed in 3.02s"
+  },
+  {
+   "id": "N178",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the transmission is not compared",
+   "test_tail": "1 failed, 51 passed in 3.47s"
+  },
+  {
+   "id": "N179",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the i magnitude is not compared",
+   "test_tail": "1 failed, 51 passed in 3.60s"
+  },
+  {
+   "id": "N180",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the i error is compared with the r error column",
+   "test_tail": "1 failed in 0.59s"
+  },
+  {
+   "id": "N181",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a mismatch does not fail the check",
+   "test_tail": "1 failed, 52 passed in 4.56s"
+  },
+  {
+   "id": "N182",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a -1 (column missing) is not a failure",
+   "test_tail": "1 failed, 52 passed in 4.62s"
+  },
+  {
+   "id": "N183",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the check's exit status is always 0",
+   "test_tail": "1 failed, 53 passed in 4.72s"
+  },
+  {
+   "id": "N184",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a flag column is not kept",
+   "test_tail": "1 failed, 54 passed in 4.82s"
+  },
+  {
+   "id": "N185",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the cone's cuts get no E(B-V)",
+   "test_tail": "1 failed, 54 passed in 4.51s"
+  },
+  {
+   "id": "N186",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a cone with one LS row has none",
+   "test_tail": "1 failed, 54 passed in 4.62s"
+  },
+  {
+   "id": "N187",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the LS row count is the PS1 row count",
+   "test_tail": "1 failed, 54 passed in 4.57s"
+  },
+  {
+   "id": "N188",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a disagreeing declination is not noticed",
+   "test_tail": "1 failed, 54 passed in 4.79s"
+  },
+  {
+   "id": "N189",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a disagreeing radius is not noticed",
+   "test_tail": "1 failed, 54 passed in 4.90s"
+  },
+  {
+   "id": "N190",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the cone's work folder stays on the disk",
+   "test_tail": "1 failed, 54 passed in 4.71s"
+  },
+  {
+   "id": "N191",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a cone has no arm",
+   "test_tail": "1 failed, 54 passed in 4.73s"
+  },
+  {
+   "id": "N192",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the stage 1 time is not kept",
+   "test_tail": "1 failed, 54 passed in 5.04s"
+  },
+  {
+   "id": "N193",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a report fact is the largest cone's, not the sum",
+   "test_tail": "1 failed, 50 passed in 2.74s"
+  },
+  {
+   "id": "N194",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the duplicate-id fact counts the unique ids",
+   "test_tail": "1 failed, 50 passed in 2.90s"
+  },
+  {
+   "id": "N195",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the check opens a closed raw folder",
+   "test_tail": "1 failed, 53 passed in 4.96s"
+  },
+  {
+   "id": "N196",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a cone that is not in the list is silently left out",
+   "test_tail": "1 failed, 53 passed in 5.26s"
+  },
+  {
+   "id": "N197",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the check runs without an isolated network",
+   "test_tail": "1 failed, 53 passed in 5.18s"
+  },
+  {
+   "id": "N198",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the cone-centre radius",
+   "test_tail": "1 failed, 56 passed in 5.14s"
+  },
+  {
+   "id": "N199",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a row exactly at the radius is not at the centre",
+   "test_tail": "1 failed, 56 passed in 5.23s"
+  },
+  {
+   "id": "N200",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the right-ascension offset is not scaled by cos(dec)",
+   "test_tail": "1 failed, 56 passed in 5.53s"
+  },
+  {
+   "id": "N201",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the right-ascension difference is not wrapped",
+   "test_tail": "1 failed, 56 passed in 5.25s"
+  },
+  {
+   "id": "N202",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a radius of 0 still leaves out the row exactly at the centre",
+   "test_tail": "1 failed, 56 passed in 5.37s"
+  },
+  {
+   "id": "N203",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the row at the cone centre is counted",
+   "test_tail": "1 failed, 54 passed in 6.31s"
+  },
+  {
+   "id": "N204",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the number of rows left out is not kept",
+   "test_tail": "1 failed, 54 passed in 6.07s"
+  },
+  {
+   "id": "N205",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "a job without a radius leaves the centre rows out",
+   "test_tail": "1 failed, 54 passed in 5.60s"
+  },
+  {
+   "id": "N206",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the PS1 row count includes the rows left out",
+   "test_tail": "1 failed, 50 passed in 3.33s"
+  },
+  {
+   "id": "N207",
+   "file": "n9_measure.py",
+   "status": "killed",
+   "why": "the report does not say how many rows were left out",
+   "test_tail": "1 failed, 50 passed in 3.03s"
+  },
+  {
+   "id": "N208",
+   "file": "n9_measure.py",
+   "status": "equivalent",
+   "why": "the fire run counts the cone centre (not run by the unit tests: see EQUIVALENT)",
+   "test_tail": "57 passed in 5.24s",
+   "equivalent_because": "``cmd_fire`` (process pool, isolated network, the stage-1 child process) is not run by the unit tests: this one-line choice of the radius is seen in the offline smoke run of the clean tree (``cones.csv`` has the number of rows left out; the definition document says what it must be)"
+  }
+ ],
+ "killed": 203,
+ "equivalent": 5,
+ "survived": 0,
+ "not_applied": 0,
+ "equivalent_reasons": {
+  "N37": "``p['imag']`` is the raw iMeanPSFMag; a non-finite value is also masked in ``p['i']`` (``valid_mag`` keeps only 0 < m < 40), so a row with a non-finite imag already lacks the six colour inputs that ``in_c1`` requires first; with ``prepare`` as the only producer of ``p`` no input differs",
+  "N76": "removing ``in_c1`` from the c1 conjunction: without an i magnitude ``in_window`` is False (NaN comparisons are False) and a NaN in any of the six inputs makes ``small`` or ``colour_cut`` False, so the remaining conjunction already implies ``in_c1``",
+  "N88": "removing ``ebv.notna()`` from ``in_c3``: a NaN E(B-V) makes every dereddened magnitude (``p - R * NaN``) and so the three dereddened colours NaN, which the next term of the same conjunction already tests",
+  "N92": "``ebv.reindex(p.index)``: every operation that uses ``ebv`` afterwards (arithmetic with the rows' magnitudes, ``&`` of boolean series, assignment into ``out``) aligns on the index by itself, so a differently ordered ebv, or one with a label that is not a row, gives the same result without the line (the test ``test_ebv_is_aligned_to_the_rows_by_index`` runs both cases); it states the alignment explicitly",
+  "N208": "``cmd_fire`` (process pool, isolated network, the stage-1 child process) is not run by the unit tests: this one-line choice of the radius is seen in the offline smoke run of the clean tree (``cones.csv`` has the number of rows left out; the definition document says what it must be)"
+ },
+ "tool_sha256": {
+  "n9_lib.py": "138b1229407e973f41b98e7ca3fc55c684fa92c6b133d792b491febcab6836eb",
+  "n9_measure.py": "a45d01f05eea74ebb2ee73431724f5e808d41e0a887d40f58047847ab49ac25d",
+  "mutation_check_n9.py": "a138d15cbd8251bc5e984b8721bb5b2d5442ac53a31bc692bd39bdfe4d6693ee"
+ }
+}
