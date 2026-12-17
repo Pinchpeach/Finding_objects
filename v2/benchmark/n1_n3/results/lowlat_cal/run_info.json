@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "commit": "27d8295c7cdb6818195ad003711039ac0a9d76d7",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T10:28:36Z",
+  "finished_utc": "2026-12-17T10:45:53Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/lowlat_qso/fields_lowlat.csv",
+      "kind": "file",
+      "sha256": "8b0f52e28ea3819fd6a9ea97ab922c305acd2a404c5dcc8df9981337a7e4d0d7",
+      "size": 16436
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/dl_ll/lowlat_cal_raw.tar.gz",
+      "kind": "file",
+      "sha256": "fc2db01f2981a76318a95bf4ca7ef2705abb2d7d71dbb79fa19bd546376bed6c",
+      "size": 56330392
+    }
+  ],
+  "argv": [
+    "benchmark/n1_n3/n1n3_measure.py",
+    "run",
+    "--set",
+    "lowlat_cal",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/lowlat_cal_raw",
+    "--regions",
+    "benchmark/lowlat_qso/fields_lowlat.csv",
+    "--radius",
+    "3",
+    "--centre",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_lowlat_cal",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/scratch_lowlat_cal",
+    "--jobs",
+    "3",
+    "--selection",
+    "\ubb38\ud5cc\uc758 \ub450 \ud018\uc774\uc0ac \ud45c\ubcf8(Huo, Fu)\uc5d0\uc11c |b| \ub124 \uce35(<5\u00b0: 20, 5\u201310\u00b0: 50, 10\u201315\u00b0: 40, 15\u201320\u00b0: 40)\uc73c\ub85c 150\uac1c\ub97c \uce78(\ud45c\ubcf8 \u00d7 l \uad6c\uac04 \u00d7 E(B\u2212V) \uad6c\uac04) \ub3cc\ub824 \ubf51\uace0(\uc11c\ub85c 6\u2032 \uc774\uc0c1) \uac70\uae30\uc5d0 Fu\uc758 \ubcc4\u00b7\uc740\ud558 19\uac1c\ub97c \ub354\ud55c 169\uac1c \uc6d0\ubfd4, \ubc18\uacbd 3\u2032, \uc911\uc2ec\uc740 \uadf8 \ucc9c\uccb4\ub4e4\uc774\ub2e4. \ud018\uc774\uc0ac\uac00 \uc911\uc2ec\uc778 \uc6d0\ubfd4\uc744 \ubaa9\uc801\uc73c\ub85c \uace8\ub790\uace0 \ud45c\ubcf8\uc774 PS1+AllWISE\ub85c \uc120\ud0dd\ub41c \ubc1d\uc740 \ud018\uc774\uc0ac\ub77c \uc801\uc678\uc120 \uc575\ucee4\uc640 2MASS\uac00 \ub9ce\uc744 \uc218 \uc788\ub294 \ubc29\ud5a5\uc73c\ub85c \uce58\uc6b0\uccd0 \uc788\ub2e4. \uc218\uc9d1 2026-11-27, \ube14\ub77c\uc778\ub4dc. \ucd9c\ucc98: LOWLAT_QSO.md \u00a72",
+    "--raw-tar",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/dl_ll/lowlat_cal_raw.tar.gz"
+  ],
+  "python": "3.13.18",
+  "note": "N1/N3 measurement, set lowlat_cal, baseline + N3 counterfactual, offline",
+  "input_runs": [],
+  "extra": {
+    "tool_sha256": "579b980762bc358a7833cfa8e4bf1d329d8ba12420000dd98e8d0f5532275172",
+    "n_cones": 169,
+    "sent_total": 0,
+    "network_interfaces": [
+      "lo"
+    ]
+  }
+}

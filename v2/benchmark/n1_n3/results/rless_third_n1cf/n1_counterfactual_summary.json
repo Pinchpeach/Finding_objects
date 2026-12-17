@@ -1,0 +1,134 @@
+{
+ "controls": {
+  "all_identical": true,
+  "cones": [
+   "tA_0745m712",
+   "tA_2428m220",
+   "tA_3006m225"
+  ],
+  "n": 3,
+  "n_cells_different": 0,
+  "tables": {
+   "tA_0745m712": {
+    "classified_objects.csv": {
+     "bytes_identical": true,
+     "columns_with_difference": [],
+     "identical": true,
+     "n_cells_different": 0,
+     "same_columns": true,
+     "shape_a": [
+      2593,
+      1237
+     ],
+     "shape_b": [
+      2593,
+      1237
+     ]
+    },
+    "source_association.csv": {
+     "bytes_identical": true,
+     "columns_with_difference": [],
+     "identical": true,
+     "n_cells_different": 0,
+     "same_columns": true,
+     "shape_a": [
+      5613,
+      46
+     ],
+     "shape_b": [
+      5613,
+      46
+     ]
+    }
+   },
+   "tA_2428m220": {
+    "classified_objects.csv": {
+     "bytes_identical": true,
+     "columns_with_difference": [],
+     "identical": true,
+     "n_cells_different": 0,
+     "same_columns": true,
+     "shape_a": [
+      3712,
+      1206
+     ],
+     "shape_b": [
+      3712,
+      1206
+     ]
+    },
+    "source_association.csv": {
+     "bytes_identical": true,
+     "columns_with_difference": [],
+     "identical": true,
+     "n_cells_different": 0,
+     "same_columns": true,
+     "shape_a": [
+      5412,
+      46
+     ],
+     "shape_b": [
+      5412,
+      46
+     ]
+    }
+   },
+   "tA_3006m225": {
+    "classified_objects.csv": {
+     "bytes_identical": true,
+     "columns_with_difference": [],
+     "identical": true,
+     "n_cells_different": 0,
+     "same_columns": true,
+     "shape_a": [
+      3951,
+      1081
+     ],
+     "shape_b": [
+      3951,
+      1081
+     ]
+    },
+    "source_association.csv": {
+     "bytes_identical": true,
+     "columns_with_difference": [],
+     "identical": true,
+     "n_cells_different": 0,
+     "same_columns": true,
+     "shape_a": [
+      5636,
+      46
+     ],
+     "shape_b": [
+      5636,
+      46
+     ]
+    }
+   }
+  }
+ },
+ "n_anchor_label_changed": 754,
+ "n_anchor_not_found": 0,
+ "n_cones_run": 111,
+ "n_detached_rows": 1103,
+ "n_missing_in_cf": 0,
+ "n_objects_base": 191282,
+ "n_objects_cf": 191978,
+ "n_objects_with_m_out": 1089,
+ "offline": {
+  "any_stopped": false,
+  "cap_values": [
+   1
+  ],
+  "n_cap_records": 117,
+  "n_pipeline_runs_expected": 117,
+  "sent_total": 0
+ },
+ "patch": {
+  "original_sha256": "4c3fba7fcbc75fe5e71e5913daef5998c80b6efba4e6849c9737d9f151fa52fc",
+  "patch_new": "                if det[\"catalog\"] in _MAX_NSEP and result[\"normalized_separation\"] > _MAX_NSEP[det[\"catalog\"]]:\n                    result[\"accepted\"] = False\n                # N1 COUNTERFACTUAL (measurement copy only, not in main): the cut also from the anchor's side, for optical rows\n                _anchor_cat = group[\"anchor\"].get(\"catalog\")\n                if (\n                    det[\"catalog\"] in (\"DESI Legacy Surveys DR10\", \"SDSS DR18 PhotoObj\", \"Pan-STARRS1 DR2 MeanObject\")\n                    and _anchor_cat in _MAX_NSEP\n                    and result[\"normalized_separation\"] is not None\n                    and result[\"normalized_separation\"] > _MAX_NSEP[_anchor_cat]\n                ):\n                    result[\"accepted\"] = False\n",
+  "patch_old": "                if det[\"catalog\"] in _MAX_NSEP and result[\"normalized_separation\"] > _MAX_NSEP[det[\"catalog\"]]:\n                    result[\"accepted\"] = False\n",
+  "patched_file": "Preprocess/01_source_association.py",
+  "patched_sha256": "a5d1ca6505a86603fb5db33428a3bb00f856f38708efd028f456ac95087358c8"
+ }
+}

@@ -1,0 +1,512 @@
+{
+ "results": [
+  {
+   "id": "M01",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "the cut is strict: a pair exactly at the threshold is accepted by stage 1",
+   "test_tail": "1 failed, 4 passed in 0.51s"
+  },
+  {
+   "id": "M02",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "G_A loses the 2MASS-anchored groups",
+   "test_tail": "1 failed, 3 passed in 0.51s"
+  },
+  {
+   "id": "M03",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "SDSS is not counted as an optical row",
+   "test_tail": "1 failed, 3 passed in 0.47s"
+  },
+  {
+   "id": "M04",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "ambiguous_new rows count as matched",
+   "test_tail": "1 failed, 24 passed in 0.68s"
+  },
+  {
+   "id": "M05",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "the |b| = 20 edge goes to the other stratum",
+   "test_tail": "1 failed, 1 passed in 0.47s"
+  },
+  {
+   "id": "M06",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "Qflg letter position off by one",
+   "test_tail": "1 failed, 6 passed in 0.51s"
+  },
+  {
+   "id": "M07",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "AllWISE upper-limit rule inverted",
+   "test_tail": "1 failed, 6 passed in 0.52s"
+  },
+  {
+   "id": "M08",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "AllWISE preferred over PSC (the code reads PSC first)",
+   "test_tail": "1 failed, 25 passed in 0.71s"
+  },
+  {
+   "id": "M09",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "a one-letter flag counts as a PSC row",
+   "test_tail": "1 failed, 26 passed in 0.71s"
+  },
+  {
+   "id": "M10",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "X/F/E counted only where a magnitude exists (X rows have none)",
+   "test_tail": "1 failed, 7 passed in 0.53s"
+  },
+  {
+   "id": "M11",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "the faint-row edge J = 16",
+   "test_tail": "1 failed, 27 passed in 0.70s"
+  },
+  {
+   "id": "M12",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "ids matched without the position check",
+   "test_tail": "1 failed, 9 passed in 0.55s"
+  },
+  {
+   "id": "M13",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "empty cells compare unequal",
+   "test_tail": "1 failed, 11 passed in 0.58s"
+  },
+  {
+   "id": "M14",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "tag removals reported under another label",
+   "test_tail": "1 failed, 10 passed in 0.57s"
+  },
+  {
+   "id": "M15",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "M rows in non-independent objects",
+   "test_tail": "1 failed, 5 passed in 0.53s"
+  },
+  {
+   "id": "M16",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "G_A without Gaia is G_A with Gaia",
+   "test_tail": "1 failed, 5 passed in 0.50s"
+  },
+  {
+   "id": "M17",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "an LS-r stratum edge",
+   "test_tail": "1 failed, 27 passed in 0.68s"
+  },
+  {
+   "id": "M18",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "galactic longitude origin",
+   "test_tail": "1 failed in 0.48s"
+  },
+  {
+   "id": "M19",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "has_gaia inverted",
+   "test_tail": "1 failed, 3 passed in 0.46s"
+  },
+  {
+   "id": "M20",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "transitions keep the unchanged",
+   "test_tail": "1 failed, 10 passed in 0.55s"
+  },
+  {
+   "id": "M21",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "an object changed in ANY column of a group becomes ALL columns",
+   "test_tail": "1 failed, 10 passed in 0.57s"
+  },
+  {
+   "id": "M22",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "a J-bin edge",
+   "test_tail": "1 failed, 8 passed in 0.54s"
+  },
+  {
+   "id": "M23",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "AllWISE-path upper limits inverted",
+   "test_tail": "1 failed, 28 passed in 0.74s"
+  },
+  {
+   "id": "M24",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "the two definitions' disagreement",
+   "test_tail": "1 failed, 7 passed in 0.57s"
+  },
+  {
+   "id": "M25",
+   "file": "n1n3_lib.py",
+   "status": "killed",
+   "why": "matched rows without a separation counted as the others",
+   "test_tail": "1 failed, 5 passed in 0.50s"
+  },
+  {
+   "id": "M26",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the header line's area formula",
+   "test_tail": "1 failed, 36 passed in 0.86s"
+  },
+  {
+   "id": "M30",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the offline guard tolerates an ethernet interface",
+   "test_tail": "1 failed, 13 passed in 0.59s"
+  },
+  {
+   "id": "M31",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the net-dev header is no longer checked",
+   "test_tail": "1 failed, 29 passed in 0.70s"
+  },
+  {
+   "id": "M32",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the counterfactual also blanks X-flag bands",
+   "test_tail": "1 failed, 30 passed in 0.68s"
+  },
+  {
+   "id": "M33",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "AllWISE blanking rule inverted",
+   "test_tail": "1 failed, 12 passed in 0.59s"
+  },
+  {
+   "id": "M34",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the patch applied where its line occurs more than once",
+   "test_tail": "1 failed, 31 passed in 0.71s"
+  },
+  {
+   "id": "M35",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the counterfactual cut is not strict (the stage-1 cut is)",
+   "test_tail": "1 failed, 32 passed in 0.76s"
+  },
+  {
+   "id": "M36",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the cone-centre object is the one with fewest members",
+   "test_tail": "1 failed, 33 passed in 0.85s"
+  },
+  {
+   "id": "M37",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "V2_* variables leak into the pipeline",
+   "test_tail": "1 failed, 34 passed in 0.70s"
+  },
+  {
+   "id": "M38",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the request cap is not 1",
+   "test_tail": "1 failed, 34 passed in 0.73s"
+  },
+  {
+   "id": "M46",
+   "file": "_child_pipeline.py",
+   "status": "killed",
+   "why": "the pipeline's os._exit skips the cap line again",
+   "test_tail": "1 failed, 37 passed in 0.86s"
+  },
+  {
+   "id": "M47",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "a run that tried to send requests passes as offline",
+   "test_tail": "1 failed, 38 passed in 1.00s"
+  },
+  {
+   "id": "M48",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "a run without its cap record passes",
+   "test_tail": "1 failed, 38 passed in 0.88s"
+  },
+  {
+   "id": "M50",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the report-3 tables lose a fixed column",
+   "test_tail": "1 failed, 39 passed in 1.14s"
+  },
+  {
+   "id": "M51",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the PSC-path T count is not restricted to PSC-sourced values",
+   "test_tail": "1 failed, 39 passed in 1.11s"
+  },
+  {
+   "id": "M52",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the expected number of pipeline runs ignores the counterfactual runs",
+   "test_tail": "1 failed, 39 passed in 1.13s"
+  },
+  {
+   "id": "M53",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the proof's sent total is not summed (both the main and the counterfactual proof)",
+   "test_tail": "1 failed, 42 passed in 1.30s"
+  },
+  {
+   "id": "M58",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "rows that stayed with the anchor are counted as detached",
+   "test_tail": "1 failed, 40 passed in 1.19s"
+  },
+  {
+   "id": "M59",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "a row absent from the counterfactual table is not reported",
+   "test_tail": "1 failed, 40 passed in 1.17s"
+  },
+  {
+   "id": "M60",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the anchor-label change inverted",
+   "test_tail": "1 failed, 40 passed in 1.12s"
+  },
+  {
+   "id": "M61",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "a missing anchor detection falls back to some object",
+   "test_tail": "1 failed, 40 passed in 1.12s"
+  },
+  {
+   "id": "M62",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "classes of objects with no detached row are listed",
+   "test_tail": "1 failed, 41 passed in 1.18s"
+  },
+  {
+   "id": "M63",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the counterfactual proof expects no runs",
+   "test_tail": "1 failed, 41 passed in 1.21s"
+  },
+  {
+   "id": "M54",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "objects with M_out counted as M_out rows",
+   "test_tail": "1 failed, 39 passed in 1.19s"
+  },
+  {
+   "id": "M55",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the all-strata row of report 1",
+   "test_tail": "1 failed, 39 passed in 1.21s"
+  },
+  {
+   "id": "M56",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "WISE-AGN-001 counted over all objects, not the M_out ones",
+   "test_tail": "1 failed, 39 passed in 1.23s"
+  },
+  {
+   "id": "M57",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "skipped counterfactual cones counted the wrong way",
+   "test_tail": "1 failed, 39 passed in 1.21s"
+  },
+  {
+   "id": "M64",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "two tables of the same shape are called identical whatever their cells",
+   "test_tail": "1 failed, 44 passed in 1.30s"
+  },
+  {
+   "id": "M65",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the cell comparison reads numbers instead of text",
+   "test_tail": "1 failed, 44 passed in 1.34s"
+  },
+  {
+   "id": "M66",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "a cone with M_out can be a control",
+   "test_tail": "1 failed, 45 passed in 1.39s"
+  },
+  {
+   "id": "M67",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the control compares the checkout run with itself",
+   "test_tail": "1 failed, 46 passed in 1.38s"
+  },
+  {
+   "id": "M68",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "a control with one table different is called identical",
+   "test_tail": "1 failed, 46 passed in 1.39s"
+  },
+  {
+   "id": "M69",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the control's two runs are expected as one",
+   "test_tail": "1 failed, 47 passed in 1.46s"
+  },
+  {
+   "id": "M70",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the summary says all controls are identical whatever they are",
+   "test_tail": "1 failed, 47 passed in 1.44s"
+  },
+  {
+   "id": "M71",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the N1 counterfactual leaves its work folders on the disk",
+   "test_tail": "1 failed, 48 passed in 1.37s"
+  },
+  {
+   "id": "M72",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "sets A/B: the files that were read are not recorded with their SHA-256",
+   "test_tail": "1 failed, 49 passed in 1.75s"
+  },
+  {
+   "id": "M73",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "sets A/B: a two-letter value is taken for a PSC row",
+   "test_tail": "1 failed, 49 passed in 1.72s"
+  },
+  {
+   "id": "M74",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "sets A/B: every band reads the first letter",
+   "test_tail": "1 failed, 49 passed in 1.69s"
+  },
+  {
+   "id": "M75",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "sets A/B: the 'any band U' count looks at the J letter only",
+   "test_tail": "1 failed, 49 passed in 1.76s"
+  },
+  {
+   "id": "M76",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the cone list is read with all its columns (kind, z, imag, stratum of lowlat_cal)",
+   "test_tail": "1 failed, 50 passed in 1.72s"
+  },
+  {
+   "id": "M77",
+   "file": "n1n3_measure.py",
+   "status": "killed",
+   "why": "the list of columns that are read has a label column in it",
+   "test_tail": "1 failed, 50 passed in 1.81s"
+  },
+  {
+   "id": "M40",
+   "file": "n1n3_replay.py",
+   "status": "killed",
+   "why": "line 1040 attributed to band J",
+   "test_tail": "1 failed, 20 passed in 0.66s"
+  },
+  {
+   "id": "M41",
+   "file": "n1n3_replay.py",
+   "status": "killed",
+   "why": "the fired test of line 873",
+   "test_tail": "1 failed, 35 passed in 0.77s"
+  },
+  {
+   "id": "M42",
+   "file": "n1n3_replay.py",
+   "status": "killed",
+   "why": "the physical axis' abs_mags call is not its own site",
+   "test_tail": "1 failed, 20 passed in 0.65s"
+  },
+  {
+   "id": "M43",
+   "file": "n1n3_replay.py",
+   "status": "killed",
+   "why": "the replay never sees an upper limit",
+   "test_tail": "1 failed, 19 passed in 0.65s"
+  },
+  {
+   "id": "M44",
+   "file": "n1n3_replay.py",
+   "status": "killed",
+   "why": "a pin on the wrong line (the pins must refuse a moved line)",
+   "test_tail": "1 failed, 17 passed in 0.62s"
+  }
+ ],
+ "killed": 71,
+ "survived": 0,
+ "not_applied": 0,
+ "tool_sha256": {
+  "n1n3_lib.py": "0f1f842107ee10319e2489fe707f8a3aac68766e0c60f31289f5090e7d5f0de1",
+  "n1n3_replay.py": "238ec35b306d9b5cb8e1086c37098b5f8108ac6d386074d38c5a778ffddaede7",
+  "n1n3_measure.py": "579b980762bc358a7833cfa8e4bf1d329d8ba12420000dd98e8d0f5532275172",
+  "_child_pipeline.py": "d4b30e0ed7d17527890816976055c1bf5b527d240213e71fbc05c4ccb4d2eac8",
+  "identity_check.py": "84dde5cd7c135c606b03da42a8b61df2b543ff87f5833daba1be333db32aee8d",
+  "mutation_check.py": "5d52ce327979dcd2f8476007e7523b8da2832fbf3a99613a5169c95e268c1a79"
+ }
+}

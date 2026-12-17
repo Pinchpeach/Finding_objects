@@ -1,0 +1,3 @@
+b_stratum,has_gaia,n_objects
+20<=|b|<40,False,2124
+|b|>=40,False,6962

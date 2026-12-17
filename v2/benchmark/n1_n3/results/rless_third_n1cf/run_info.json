@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "commit": "0706aa609e4da49e7886fc31dc276fd84f59ed66",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T10:16:53Z",
+  "finished_utc": "2026-12-17T10:25:16Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "benchmark/lowlat_qso/rless_third/regions_third.csv",
+      "kind": "file",
+      "sha256": "3009d00b639c969f8b172335c6db51931c2ff9d073995b941d5dae0f49884355",
+      "size": 4834
+    }
+  ],
+  "argv": [
+    "benchmark/n1_n3/n1n3_measure.py",
+    "n1cf",
+    "--set",
+    "rless_third",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/rless_third_raw",
+    "--regions",
+    "benchmark/lowlat_qso/rless_third/regions_third.csv",
+    "--radius",
+    "4",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/res_rless_third_n1cf",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/scratch_rless_third2",
+    "--jobs",
+    "3",
+    "--controls",
+    "3"
+  ],
+  "python": "3.13.18",
+  "note": "N1 counterfactual (measurement copy of v2 with the anchor-side cut), set rless_third, offline",
+  "input_runs": [
+    {
+      "path": "benchmark/lowlat_qso/rless_third/regions_third.csv",
+      "run_info": "benchmark/lowlat_qso/rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "2fe1cbef62c997e46d164f5a0dba23ecc0055e00061a4e4c37241f53e26b2b3b",
+      "commit": "15b091df90a61ba98409236aa873380daefbd7dc",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "patch_original_sha256": "4c3fba7fcbc75fe5e71e5913daef5998c80b6efba4e6849c9737d9f151fa52fc",
+    "patch_patched_sha256": "a5d1ca6505a86603fb5db33428a3bb00f856f38708efd028f456ac95087358c8",
+    "n_cones_run": 111,
+    "sent_total": 0
+  }
+}

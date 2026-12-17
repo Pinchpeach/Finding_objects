@@ -1,0 +1,29 @@
+{
+ "what": "the first rless_third baseline run (tool before the work-folder cleanup, commit before 0706aa6) against the second (commit 0706aa6, the result kept)",
+ "files": {
+  "cones.csv": "same except columns seconds_baseline",
+  "n1_m_rows.csv.gz": "same (content; gzip header differs)",
+  "n1_report1_anchor_catalog_by_b.csv": "same (bytes)",
+  "n1_report1_ga_share_by_b.csv": "same (bytes)",
+  "n1_report1_ga_share_by_cone.csv": "same (bytes)",
+  "n1_report1_ga_with_gaia_by_b.csv": "same (bytes)",
+  "n1_report2_m_and_m_out.csv": "same (bytes)",
+  "n1_report3_m_out_objects_b_by_r.csv": "same (bytes)",
+  "n1_report3_m_out_objects_ls_type_by_r.csv": "same (bytes)",
+  "n1_report4_m_out_objects_labels.csv": "same (bytes)",
+  "n3_report1_band_rates.csv": "same (bytes)",
+  "n3_report1_by_j_bin.csv": "same (bytes)",
+  "n3_report2_lines.csv": "same (bytes)",
+  "n3_report3_changed_columns.csv": "same (bytes)",
+  "n3_report3_tag_changes.csv": "same (bytes)",
+  "n3_report3_transitions_phenomenon_class.csv": "same (bytes)",
+  "n3_report3_transitions_physical_class.csv": "same (bytes)",
+  "n3_report3_transitions_physical_status.csv": "same (bytes)",
+  "n3_report3_transitions_primary_class.csv": "same (bytes)",
+  "n3_report3_transitions_subclass_code.csv": "same (bytes)",
+  "offline_proof.json": "same (bytes)",
+  "run_info.json": "run record (times, commit): not compared",
+  "selection_header.txt": "different only by the doubled 'rless_third: ' prefix of run 1",
+  "summary.json": "same except meta.selection_line (run 1 had the set name twice in the prefix) and meta.tool_sha256"
+ }
+}

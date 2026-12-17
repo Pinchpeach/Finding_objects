@@ -1,0 +1,9 @@
+site,n_reach,n_reach_T,n_reach_fired,n_reach_T_fired,n_reach_in_mismatched_rows,n_reach_T_fired_changed_by_cf
+subclass:873,100005,4718,114,2,0,2
+subclass:1030,11,0,10,0,0,0
+subclass:1031,11,0,10,0,0,0
+subclass:1039,11,0,7,0,0,0
+subclass:1040,11,0,10,0,0,0
+subclass:1107,5,0,1,0,0,0
+physical:1107,0,0,0,0,0,0
+phenomenon:249,153567,5342,126,51,6,50

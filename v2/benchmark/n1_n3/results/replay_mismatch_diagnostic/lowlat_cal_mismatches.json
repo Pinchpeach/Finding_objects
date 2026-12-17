@@ -1,0 +1,541 @@
+{
+ "mismatches": [
+  {
+   "cone": "lq0_000",
+   "object_id": "OBJ000184",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:M:?",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 759
+  },
+  {
+   "cone": "lq0_015",
+   "object_id": "OBJ000102",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:K:V",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0_TEFF",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 996
+  },
+  {
+   "cone": "lq0_018",
+   "object_id": "OBJ000585",
+   "diff": {
+    "replay_subclass_code": [
+     "None",
+     "SSO"
+    ],
+    "replay_subclass_tags": [
+     "None",
+     ""
+    ],
+    "replay_subclass_rule": [
+     "None",
+     "PS1_SOLSYS"
+    ]
+   },
+   "stored_primary": "UNKNOWN",
+   "n_objects_in_cone": 968
+  },
+  {
+   "cone": "lq1_013",
+   "object_id": "OBJ000406",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:K:?",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1057
+  },
+  {
+   "cone": "lq1_015",
+   "object_id": "OBJ000433",
+   "diff": {
+    "replay_subclass_code": [
+     "None",
+     "SSO"
+    ],
+    "replay_subclass_tags": [
+     "None",
+     ""
+    ],
+    "replay_subclass_rule": [
+     "None",
+     "PS1_SOLSYS"
+    ]
+   },
+   "stored_primary": "UNKNOWN",
+   "n_objects_in_cone": 714
+  },
+  {
+   "cone": "lq1_021",
+   "object_id": "OBJ000725",
+   "diff": {
+    "replay_subclass_code": [
+     "None",
+     "SSO"
+    ],
+    "replay_subclass_tags": [
+     "None",
+     ""
+    ],
+    "replay_subclass_rule": [
+     "None",
+     "SDSS_MOVING"
+    ]
+   },
+   "stored_primary": "UNKNOWN",
+   "n_objects_in_cone": 784
+  },
+  {
+   "cone": "lq1_037",
+   "object_id": "OBJ000220",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:K:?",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 856
+  },
+  {
+   "cone": "lq2_003",
+   "object_id": "OBJ000338",
+   "diff": {
+    "replay_subclass_code": [
+     "None",
+     "SSO"
+    ],
+    "replay_subclass_tags": [
+     "None",
+     ""
+    ],
+    "replay_subclass_rule": [
+     "None",
+     "PS1_SOLSYS"
+    ]
+   },
+   "stored_primary": "UNKNOWN",
+   "n_objects_in_cone": 609
+  },
+  {
+   "cone": "lq2_026",
+   "object_id": "OBJ000115",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "INSUFFICIENT_PHYSICAL_EVIDENCE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 525
+  },
+  {
+   "cone": "lq2_027",
+   "object_id": "OBJ000560",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "INSUFFICIENT_PHYSICAL_EVIDENCE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 640
+  },
+  {
+   "cone": "lq2_035",
+   "object_id": "OBJ000179",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 748
+  },
+  {
+   "cone": "lq2_039",
+   "object_id": "OBJ000133",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:M:?",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 652
+  },
+  {
+   "cone": "lq3_000",
+   "object_id": "OBJ001158",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1160
+  },
+  {
+   "cone": "lq3_000",
+   "object_id": "OBJ001159",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1160
+  },
+  {
+   "cone": "lq3_000",
+   "object_id": "OBJ001160",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1160
+  },
+  {
+   "cone": "lq3_001",
+   "object_id": "OBJ001289",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1292
+  },
+  {
+   "cone": "lq3_007",
+   "object_id": "OBJ001230",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1232
+  },
+  {
+   "cone": "lq3_013",
+   "object_id": "OBJ001135",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1135
+  },
+  {
+   "cone": "lq3_016",
+   "object_id": "OBJ000308",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:K:?",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 2203
+  },
+  {
+   "cone": "lq3_028",
+   "object_id": "OBJ000466",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "INSUFFICIENT_PHYSICAL_EVIDENCE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 521
+  },
+  {
+   "cone": "lq3_030",
+   "object_id": "OBJ000356",
+   "diff": {
+    "replay_subclass_code": [
+     "None",
+     "SSO"
+    ],
+    "replay_subclass_tags": [
+     "None",
+     ""
+    ],
+    "replay_subclass_rule": [
+     "None",
+     "PS1_SOLSYS"
+    ]
+   },
+   "stored_primary": "UNKNOWN",
+   "n_objects_in_cone": 699
+  },
+  {
+   "cone": "lq3_029",
+   "object_id": "OBJ000283",
+   "diff": {
+    "replay_subclass_code": [
+     "None",
+     "SSO"
+    ],
+    "replay_subclass_tags": [
+     "None",
+     ""
+    ],
+    "replay_subclass_rule": [
+     "None",
+     "PS1_SOLSYS"
+    ]
+   },
+   "stored_primary": "UNKNOWN",
+   "n_objects_in_cone": 953
+  },
+  {
+   "cone": "lq3_039",
+   "object_id": "OBJ001172",
+   "diff": {
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "NOT_STELLAR_ROUTE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 1173
+  },
+  {
+   "cone": "lc_010",
+   "object_id": "OBJ000107",
+   "diff": {
+    "replay_subclass_code": [
+     "STAR:K:V",
+     "None"
+    ],
+    "replay_subclass_rule": [
+     "GAIA_BPRP0_TEFF",
+     "None"
+    ],
+    "replay_phenomenon_class": [
+     "UNKNOWN",
+     "None"
+    ],
+    "replay_phenomenon_status": [
+     "NO_VALIDATED_PHENOMENON_EVIDENCE",
+     "None"
+    ],
+    "replay_physical_status": [
+     "STAR_LIKE_NO_VALIDATED_PHYSICAL_STATE",
+     "None"
+    ]
+   },
+   "stored_primary": null,
+   "n_objects_in_cone": 900
+  }
+ ],
+ "errors": []
+}

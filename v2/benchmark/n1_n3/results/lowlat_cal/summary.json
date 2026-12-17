@@ -1,0 +1,102 @@
+{
+ "meta": {
+  "n_cones": 169,
+  "radius_default": 3.0,
+  "selection_line": "lowlat_cal: \ubb38\ud5cc\uc758 \ub450 \ud018\uc774\uc0ac \ud45c\ubcf8(Huo, Fu)\uc5d0\uc11c |b| \ub124 \uce35(<5\u00b0: 20, 5\u201310\u00b0: 50, 10\u201315\u00b0: 40, 15\u201320\u00b0: 40)\uc73c\ub85c 150\uac1c\ub97c \uce78(\ud45c\ubcf8 \u00d7 l \uad6c\uac04 \u00d7 E(B\u2212V) \uad6c\uac04) \ub3cc\ub824 \ubf51\uace0(\uc11c\ub85c 6\u2032 \uc774\uc0c1) \uac70\uae30\uc5d0 Fu\uc758 \ubcc4\u00b7\uc740\ud558 19\uac1c\ub97c \ub354\ud55c 169\uac1c \uc6d0\ubfd4, \ubc18\uacbd 3\u2032, \uc911\uc2ec\uc740 \uadf8 \ucc9c\uccb4\ub4e4\uc774\ub2e4. \ud018\uc774\uc0ac\uac00 \uc911\uc2ec\uc778 \uc6d0\ubfd4\uc744 \ubaa9\uc801\uc73c\ub85c \uace8\ub790\uace0 \ud45c\ubcf8\uc774 PS1+AllWISE\ub85c \uc120\ud0dd\ub41c \ubc1d\uc740 \ud018\uc774\uc0ac\ub77c \uc801\uc678\uc120 \uc575\ucee4\uc640 2MASS\uac00 \ub9ce\uc744 \uc218 \uc788\ub294 \ubc29\ud5a5\uc73c\ub85c \uce58\uc6b0\uccd0 \uc788\ub2e4. \uc218\uc9d1 2026-11-27, \ube14\ub77c\uc778\ub4dc. \ucd9c\ucc98: LOWLAT_QSO.md \u00a72 | cones 169, radius 3 arcmin, |b| of the cone centres 0.1-19.9 deg, area 1.327 deg^2 (sum of pi r^2, overlaps not subtracted)",
+  "set": "lowlat_cal",
+  "thresholds": {
+   "2MASS PSC": 2.5,
+   "AllWISE": 1.75
+  },
+  "tool_sha256": "579b980762bc358a7833cfa8e4bf1d329d8ba12420000dd98e8d0f5532275172"
+ },
+ "n1": {
+  "m_out_cc_allwise_quantiles": {
+   "q000": 0.0,
+   "q005": 0.0,
+   "q025": 0.07,
+   "q050": 0.245,
+   "q075": 0.5775,
+   "q095": 1.0,
+   "q100": 1.0
+  },
+  "n_ga": 3663,
+  "n_m": 288,
+  "n_m_out": 71,
+  "n_m_rows_in_non_top_objects": 3,
+  "n_objects": 160211,
+  "n_objects_with_m_out": 67,
+  "n_with_m_out_and_wise_agn_001": 0,
+  "report5_centre_objects": {
+   "n": 169,
+   "n_in_ga": 0,
+   "n_in_m_out_object": 0
+  },
+  "share_ga": 0.0228635986293076,
+  "share_m_out": 0.2465277777777778,
+  "share_objects_with_m_out": 0.00041819850072716605
+ },
+ "n3": {
+  "n_T_allwise_path": 275,
+  "n_T_any": 5437,
+  "n_T_psc": 5162,
+  "n_objects": 160211,
+  "n_with_any_2mass_value": 21318,
+  "report4_centre_objects": {
+   "n": 169,
+   "n_in_T": 11
+  }
+ },
+ "n3_counterfactual": {
+  "align": {
+   "n_aligned": 161918,
+   "n_base": 163206,
+   "n_cf": 163227,
+   "n_id_moved": 1283,
+   "n_only_base": 5,
+   "n_only_cf": 26
+  },
+  "n_blanked_cells": {
+   "allwise:H": 765,
+   "allwise:J": 115,
+   "allwise:K": 2591,
+   "twomass:H": 1585,
+   "twomass:J": 217,
+   "twomass:K": 4771
+  },
+  "n_cones": 169,
+  "n_cones_run": 169,
+  "n_cones_skipped_nothing_to_blank": 0,
+  "n_objects_changed_by_group": {
+   "compact": 0,
+   "extragalactic": 0,
+   "phenomenon": 50,
+   "physical": 0,
+   "primary": 4,
+   "subclass": 2,
+   "variability": 0
+  }
+ },
+ "n3_faint_rows": {
+  "n_psc_j_gt_16": 8607,
+  "n_psc_j_gt_16_any_u": 4461,
+  "n_psc_rows": 20658
+ },
+ "n3_replay": {
+  "n_objects": 160211,
+  "n_replay_mismatch": 6
+ },
+ "offline_proof": {
+  "any_stopped": false,
+  "by_host": {},
+  "cap_values": [
+   1
+  ],
+  "n_cap_records": 338,
+  "n_pipeline_runs_expected": 338,
+  "network_interfaces": [
+   "lo"
+  ],
+  "sent_total": 0
+ }
+}

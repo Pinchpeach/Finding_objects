@@ -1,0 +1,13 @@
+{
+ "any_stopped": false,
+ "by_host": {},
+ "cap_values": [
+  1
+ ],
+ "n_cap_records": 338,
+ "n_pipeline_runs_expected": 338,
+ "network_interfaces": [
+  "lo"
+ ],
+ "sent_total": 0
+}

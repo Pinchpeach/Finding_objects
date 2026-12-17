@@ -1,0 +1,163 @@
+{
+ "network_interfaces": [
+  "lo"
+ ],
+ "cones": {
+  "tA_0006m167": {
+   "seconds": {
+    "A": 5.946124076843262,
+    "B": 6.0446977615356445,
+    "C": 6.470486402511597
+   },
+   "classified_objects.csv": {
+    "determinism_A_vs_B": {
+     "shape_a": [
+      1017,
+      906
+     ],
+     "shape_b": [
+      1017,
+      906
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    },
+    "identity_A_vs_plain_copy": {
+     "shape_a": [
+      1017,
+      906
+     ],
+     "shape_b": [
+      1017,
+      906
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    }
+   },
+   "source_association.csv": {
+    "determinism_A_vs_B": {
+     "shape_a": [
+      1429,
+      46
+     ],
+     "shape_b": [
+      1429,
+      46
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    },
+    "identity_A_vs_plain_copy": {
+     "shape_a": [
+      1429,
+      46
+     ],
+     "shape_b": [
+      1429,
+      46
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    }
+   },
+   "cap_records": 3,
+   "sent": 0
+  },
+  "tB_0019m157": {
+   "seconds": {
+    "A": 11.434821605682373,
+    "B": 11.480865955352783,
+    "C": 11.38166093826294
+   },
+   "classified_objects.csv": {
+    "determinism_A_vs_B": {
+     "shape_a": [
+      1810,
+      1030
+     ],
+     "shape_b": [
+      1810,
+      1030
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    },
+    "identity_A_vs_plain_copy": {
+     "shape_a": [
+      1810,
+      1030
+     ],
+     "shape_b": [
+      1810,
+      1030
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    }
+   },
+   "source_association.csv": {
+    "determinism_A_vs_B": {
+     "shape_a": [
+      2319,
+      46
+     ],
+     "shape_b": [
+      2319,
+      46
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    },
+    "identity_A_vs_plain_copy": {
+     "shape_a": [
+      2319,
+      46
+     ],
+     "shape_b": [
+      2319,
+      46
+     ],
+     "same_columns": true,
+     "bytes_identical": true,
+     "n_cells_different": 0,
+     "columns_with_difference": [],
+     "identical": true
+    }
+   },
+   "cap_records": 3,
+   "sent": 0
+  }
+ },
+ "copy_excludes": [
+  "benchmark",
+  "app",
+  "document",
+  "__pycache__",
+  "rawdata",
+  "legacy"
+ ],
+ "all_identical": true,
+ "sent_total": 0
+}

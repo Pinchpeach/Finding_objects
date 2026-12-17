@@ -1,0 +1,7 @@
+path,band,n_rows,n_u,n_err_empty,n_x,n_f,n_e,n_u_with_error,n_error_empty_not_u
+psc,J,20658,215,215,0.0,0.0,41.0,0.0,0.0
+psc,H,20658,1577,1577,0.0,0.0,29.0,0.0,0.0
+psc,K,20658,4762,4762,0.0,1.0,9.0,0.0,0.0
+allwise,J,660,11,11,,,,,
+allwise,H,660,94,94,,,,,
+allwise,K,660,250,250,,,,,
