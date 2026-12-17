@@ -624,11 +624,12 @@ def cmd_n1cf(a) -> int:
 def cmd_ab_n3(a) -> int:
     t0 = RI.start()
     root = Path(a.fields_root)
-    rows = []
+    rows, read = [], []
     for fdir in sorted(p for p in root.iterdir() if p.is_dir()):
-        f = fdir / a.table
+        f = fdir / a.table  # only this one file of a field folder is ever opened (a ``truth`` folder next to it is not)
         if not f.exists():
             continue
+        read.append(f)
         t = pd.read_csv(f, usecols=lambda c: c in ("2mass_psc__Qflg", "2mass_psc__Kmag", "2mass_psc__Xflg", "2mass_psc__Cflg"), dtype=str, low_memory=False)
         if "2mass_psc__Qflg" not in t:
             continue
@@ -647,7 +648,7 @@ def cmd_ab_n3(a) -> int:
     d.to_csv(out / "n3_report1_ab_by_field.csv", index=False)
     tot = d.drop(columns=["field"]).sum()
     tot.to_frame("total").to_csv(out / "n3_report1_ab_total.csv")
-    RI.write(out, inputs=[], t0=t0, note=f"N3 report 1 from the Qflg letters of the stored final tables ({a.table}), {len(d)} fields; no error columns exist there, so the error-empty definition cannot be counted")
+    RI.write(out, inputs=read, t0=t0, note=f"N3 report 1 from the Qflg letters of the stored final tables ({a.table}), {len(d)} fields; no error columns exist there, so the error-empty definition cannot be counted")
     print(tot.to_string())
     return 0
 

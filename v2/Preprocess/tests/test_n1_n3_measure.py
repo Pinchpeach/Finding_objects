@@ -735,3 +735,36 @@ def test_the_n1_counterfactual_removes_its_work_folder_when_it_has_read_it(tmp_p
     r = M.measure_n1cf(job)
     assert len(r["rows"]) == 3 and r["n_objects_cf"] == 4 and len(r["caps"]) == 1  # what was read before the folder went
     assert not (tmp_path / "s" / "c0_n1cf").exists()
+
+
+# ---- sets A / B: the letters of the stored final tables ------------------------------------------------------------------------------------------------------------------------------------------
+def test_ab_n3_counts_the_letters_by_band_reads_only_the_table_and_records_what_it_read(tmp_path):
+    """Field f1: PSC flags UUA, AEX, AAA and FFE, one non-PSC value ('AB', two letters) and an empty cell; f2 has no Qflg column (skipped, but opened); f3 has no table (not read);
+    a ``truth`` folder inside f1 holds a file that is not a table (any read of it would fail)."""
+    import argparse
+    import hashlib
+
+    root = tmp_path / "fields"
+    (root / "f1" / "truth").mkdir(parents=True)
+    (root / "f1" / "truth" / "objects.csv.gz").write_bytes(b"not a table")
+    (root / "f3").mkdir()
+    pd.DataFrame({"2mass_psc__Qflg": ["UUA", "AEX", "AAA", "FFE", "AB", None], "other": range(6)}).to_csv(root / "f1" / "objects.csv.gz", index=False)
+    (root / "f2").mkdir()
+    pd.DataFrame({"other": [1, 2]}).to_csv(root / "f2" / "objects.csv.gz", index=False)
+    out = tmp_path / "out"
+    assert M.cmd_ab_n3(argparse.Namespace(fields_root=str(root), table="objects.csv.gz", out=str(out))) == 0
+    by = pd.read_csv(out / "n3_report1_ab_by_field.csv").set_index("field")
+    assert list(by.index) == ["f1"]  # f2 has no flag column
+    r = by.loc["f1"]
+    assert (r.n_objects, r.n_psc_rows) == (6, 4)
+    assert [int(r[f"n_{b}_U"]) for b in "JHK"] == [1, 1, 0]
+    assert [int(r[f"n_{b}_X"]) for b in "JHK"] == [0, 0, 1]
+    assert [int(r[f"n_{b}_F"]) for b in "JHK"] == [1, 1, 0]
+    assert [int(r[f"n_{b}_E"]) for b in "JHK"] == [0, 1, 1]
+    assert r.n_any_u == 1
+    tot = pd.read_csv(out / "n3_report1_ab_total.csv", index_col=0)["total"]
+    assert tot["n_psc_rows"] == 4 and tot["n_J_U"] == 1
+    info = json.loads((out / "run_info.json").read_text())
+    got = {i["path"]: i["sha256"] for i in info["inputs"]}
+    want = {str(root / f / "objects.csv.gz"): hashlib.sha256((root / f / "objects.csv.gz").read_bytes()).hexdigest() for f in ("f1", "f2")}
+    assert got == want  # the files that were opened, with their SHA-256 (not the unread f3, not the truth file)
