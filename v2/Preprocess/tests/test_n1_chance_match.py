@@ -202,9 +202,10 @@ def base(d: dict) -> dict:
     return {k: d[k] for k in C.CELL_COLS}
 
 
-def cells(A, S_in, S_out, A_with_out, out_c=None, with_out_c=None, free=None) -> list:
-    """One cone's cell counts in ``C.ALL_COLS`` order.  Without the per-catalogue arguments every out pair is an LS pair, every anchor with an out pair has it in LS and every slot of every catalogue is free."""
-    d = dict(A=A, S_in=S_in, S_out=S_out, A_with_out=A_with_out)
+def cells(A, S_in, S_out, A_with_out, out_c=None, with_out_c=None, free=None, multi=0, rows=0) -> list:
+    """One cone's cell counts in ``C.ALL_COLS`` order.  Without the per-catalogue arguments every out pair is an LS pair, every anchor with an out pair has it in LS and every slot of every catalogue is free
+    (``free`` = ``{catalogue: free slots}``, the rest are all A).  ``multi`` / ``rows`` are the reported-only ``A_out_multi`` / ``slot_multi_rows``."""
+    d = dict(A=A, S_in=S_in, S_out=S_out, A_with_out=A_with_out, A_out_multi=multi, slot_multi_rows=rows)
     for c in C.OPT_CATALOGS:
         d[f"S_out_{c}"] = (out_c or {"LS": S_out}).get(c, 0)
         d[f"A_with_out_{c}"] = (with_out_c or {"LS": A_with_out}).get(c, 0)
@@ -385,6 +386,57 @@ def test_slot_ratio_sums_the_catalogues_one_by_one_and_is_nan_without_a_denomina
     assert math.isnan(C.f_values(shift, none_out)["f_out_star"]) and math.isnan(C.f_values(shift, none_out)["f_out_anchor_star"])
 
 
+def test_slot_expected_divides_by_the_free_slots_of_the_shifted_run():
+    """9th edition: E = sum over c of S_out,c / A_shift_free,c * A_real_free,c.  A shifted anchor whose slot of c holds an in-cut row cannot take an out-of-cut row of c, so it is not in the denominator."""
+    shift = dict(zip(C.ALL_COLS, cells(100, 20, 14, 12, out_c={"LS": 10, "SDSS": 4}, with_out_c={"LS": 8, "SDSS": 3}, free={"LS": 60, "SDSS": 80})))  # PS1: all 100 free
+    real = dict(zip(C.ALL_COLS, cells(25, 10, 5, 4, free={"LS": 5, "SDSS": 20, "PS1": 25})))
+    assert C.slot_expected(shift, real) == pytest.approx(10 / 60 * 5 + 4 / 80 * 20 + 0 / 100 * 25) and C.slot_expected(shift, real) == pytest.approx(11 / 6)
+    assert C.slot_expected(shift, real, "A_with_out") == pytest.approx(8 / 60 * 5 + 3 / 80 * 20) and C.slot_expected(shift, real, "A_with_out") == pytest.approx(17 / 12)
+    f = C.f_values(shift, real)
+    assert f["f_out_star"] == pytest.approx(11 / 6 / 5) and f["f_out_anchor_star"] == pytest.approx(17 / 12 / 4)
+    # against the A_shift denominator the LS term is larger by 1 / (1 - q_LS) = 100 / 60, the SDSS term by 100 / 80, the PS1 term (q = 0) is the same
+    q = {c: C.in_cut_share(shift, c) for c in C.OPT_CATALOGS}
+    assert q == pytest.approx({"LS": 0.4, "SDSS": 0.2, "PS1": 0.0})
+    assert 10 / 60 * 5 == pytest.approx(10 / 100 * 5 / (1 - q["LS"])) and 4 / 80 * 20 == pytest.approx(4 / 100 * 20 / (1 - q["SDSS"]))
+    # a catalogue without a free slot in the shifted run has no rate: undefined (not zero), even without out pairs; f_out, which divides by all anchors, stays defined
+    dead = dict(zip(C.ALL_COLS, cells(100, 20, 0, 0, free={"SDSS": 0})))
+    assert math.isnan(C.slot_expected(dead, real)) and math.isnan(C.slot_expected(dead, real, "A_with_out")) and math.isnan(C.f_values(dead, real)["f_out_star"]) and C.f_values(dead, real)["f_out"] == 0.0
+
+
+def test_in_cut_share_is_one_minus_the_free_share():
+    c = dict(zip(C.ALL_COLS, cells(100, 0, 0, 0, free={"LS": 70, "SDSS": 100, "PS1": 90})))
+    assert [C.in_cut_share(c, k) for k in C.OPT_CATALOGS] == pytest.approx([0.3, 0.0, 0.1])
+    assert all(math.isnan(C.in_cut_share(dict(zip(C.ALL_COLS, cells(0, 0, 0, 0))), k)) for k in C.OPT_CATALOGS)  # no anchor
+
+
+def test_cell_table_reports_anchors_with_out_pairs_of_several_catalogues_and_rows_per_slot():
+    """Reported-only counts.  ``A_out_multi``: anchors (in the edge and the anchor scope) with out pairs of two or more catalogues, counted once however many; ``slot_multi_rows``: (anchor, catalogue)
+    cases with two or more matched rows (in or out of the cut, any stratum), counted once however many rows."""
+    anchors, pairs = run_tables()
+
+    def counts(extra=(), scope=None):
+        p = pd.concat([pairs, *extra]) if extra else pairs
+        t = C.cell_counts(anchors, p, scope or {})
+        return t["A_out_multi"], t["slot_multi_rows"]
+
+    def clone(det, oid, new_det, **kw):
+        return pairs[pairs.detection_id == det].assign(object_id=oid, detection_id=new_det, **kw)
+
+    assert counts() == (0, 1)  # OBJ6 has L6 (in) and L6b (out): two LS rows; no anchor has out pairs of two catalogues
+    s6 = clone("d_s1", "OBJ6", "d_s6")  # OBJ6 gets an out pair of SDSS beside its LS out pair
+    assert counts([s6]) == (1, 1)
+    p6 = clone("d_p3", "OBJ6", "d_p6", anchor="AllWISE")  # the clone of OBJ3's PS1 row sits on an AllWISE anchor
+    assert counts([s6, p6]) == (1, 1)  # three catalogues: still one anchor
+    p1 = clone("d_p3", "OBJ1", "d_p1", anchor="AllWISE")  # OBJ1: SDSS out (S1) + PS1 out
+    assert counts([s6, p6, p1]) == (2, 1)
+    assert counts([clone("d_l1", "OBJ1", "d_l1b"), clone("d_l1", "OBJ1", "d_l1c")]) == (0, 2)  # three LS rows of OBJ1: one case, plus the one of OBJ6
+    assert counts([clone("d_s1", "OBJ2", "d_s2"), clone("d_l2", "OBJ2", "d_l2b")]) == (0, 1)  # OBJ2 is outside the edge: not counted
+    assert counts([clone("d_s1", "OBJ1", "d_s1b")]) == (0, 2)  # two out pairs of the SAME catalogue make no multi-catalogue anchor, but a second row in the slot
+    assert counts([], {"type_group": C.EXT_GROUP}) == (0, 1)  # the stratum of extended types holds L3 only, and the rows per slot are counted over all rows of the anchors
+    assert counts([s6, p6, p1], {"type_group": C.PSF_GROUP}) == (0, 1)  # the SDSS and PS1 pairs are not LS: the stratum has OBJ6's L6b only; the rows per slot do not depend on the stratum
+    assert counts([s6, p6, p1], {"anchor": "2MASS PSC"}) == (0, 0) and counts([s6, p6, p1], {"anchor": "AllWISE"}) == (2, 1)
+
+
 def test_quantiles():
     q = C.quantiles([1, 2, 3, 4, 5])
     assert q["q0"] == 1 and q["q50"] == 3 and q["q100"] == 5 and q["q25"] == 2
@@ -406,6 +458,7 @@ def random_cells(rs, n, a, s_in, s_out, awo) -> np.ndarray:
     sd, p1 = np.minimum(S_out, draw((0, 2))), np.minimum(S_out, draw((0, 2)))
     cols = dict(A=A, S_in=S_in, S_out=S_out, A_with_out=AWO, S_out_SDSS=sd, S_out_PS1=np.minimum(S_out - sd, p1), A_free_LS=A - draw((0, 3)), A_free_SDSS=A - draw((0, 3)), A_free_PS1=A - draw((0, 3)))
     cols["S_out_LS"] = S_out - cols["S_out_SDSS"] - cols["S_out_PS1"]
+    cols["A_out_multi"], cols["slot_multi_rows"] = np.zeros(n), np.zeros(n)
     for c in C.OPT_CATALOGS:
         cols[f"A_with_out_{c}"] = np.minimum(cols[f"S_out_{c}"], AWO)
     return np.column_stack([cols[c] for c in C.ALL_COLS]).astype(float)
@@ -413,16 +466,21 @@ def random_cells(rs, n, a, s_in, s_out, awo) -> np.ndarray:
 
 def test_bootstrap_ci_is_a_point_when_every_cone_is_alike_and_nan_for_no_cones():
     real = np.array([cells(10, 5, 2, 2, free={"LS": 6, "SDSS": 10, "PS1": 8})] * 6, dtype=float)
-    shift = np.array([cells(20, 4, 4, 3, out_c={"LS": 3, "SDSS": 1}, with_out_c={"LS": 2, "SDSS": 1})] * 6, dtype=float)
+    shift = np.array([cells(20, 4, 4, 3, out_c={"LS": 3, "SDSS": 1}, with_out_c={"LS": 2, "SDSS": 1}, free={"LS": 15, "PS1": 10})] * 6, dtype=float)  # A_shift_free = (15, 20, 10)
     ci = C.bootstrap_ci(real, [shift, shift], n_boot=200)
     f_out = (4 / 20) / (2 / 10)
     assert ci["f_out"]["lo"] == pytest.approx(f_out) and ci["f_out"]["hi"] == pytest.approx(f_out) and ci["f_out"]["n_nan"] == 0
-    assert ci["f_in"]["lo"] == pytest.approx((4 / 20) / (5 / 10))
-    star = (3 / 20 * 6 + 1 / 20 * 10 + 0 / 20 * 8) / 2  # sum over the catalogues of (S_c / A_shift) * A_free_c, over M_out
-    star_anchor = (2 / 20 * 6 + 1 / 20 * 10) / 2
+    assert ci["f_in"]["lo"] == pytest.approx((4 / 20) / (5 / 10))  # f_in and f_out keep A_shift
+    star = (3 / 15 * 6 + 1 / 20 * 10 + 0 / 10 * 8) / 2  # sum over the catalogues of (S_c / A_shift_free_c) * A_real_free_c, over M_out
+    star_anchor = (2 / 15 * 6 + 1 / 20 * 10 + 0 / 10 * 8) / 2
+    assert star == pytest.approx(0.85) and star != pytest.approx((3 / 20 * 6 + 1 / 20 * 10) / 2)  # not the value with the A_shift denominator (0.8)
     assert ci["f_out_star"]["lo"] == pytest.approx(star) and ci["f_out_star"]["hi"] == pytest.approx(star) and ci["f_out_star"]["n_nan"] == 0
     assert ci["f_out_anchor_star"]["lo"] == pytest.approx(star_anchor) and ci["f_out_anchor_star"]["hi"] == pytest.approx(star_anchor)
     assert set(ci) == set(C.ESTIMATORS)
+    dead = shift.copy()
+    dead[:, list(C.ALL_COLS).index("A_free_LS")] = 0  # no shifted anchor with a free LS slot: the rate of LS is undefined, so is f_out_star; f_out (all anchors) is not affected
+    cd = C.bootstrap_ci(real, [dead], n_boot=30)
+    assert cd["f_out_star"]["n_nan"] == 30 and math.isnan(cd["f_out_star"]["lo"]) and cd["f_out_anchor_star"]["n_nan"] == 30 and cd["f_out"]["n_nan"] == 0
     e = C.bootstrap_ci(np.zeros((0, len(C.ALL_COLS))), [np.zeros((0, len(C.ALL_COLS)))], n_boot=10)
     assert set(e) == set(C.ESTIMATORS) and all(math.isnan(e[k]["lo"]) and e[k]["n_nan"] == 10 for k in C.ESTIMATORS)
     with pytest.raises(ValueError, match="columns"):
@@ -437,7 +495,7 @@ def test_bootstrap_ci_brackets_the_estimate_and_is_reproducible():
     ix = {c: i for i, c in enumerate(C.ALL_COLS)}
     est = (shift[:, ix["S_out"]].sum() / shift[:, 0].sum()) / (real[:, ix["S_out"]].sum() / real[:, 0].sum())
     assert ci1["f_out"]["lo"] <= est <= ci1["f_out"]["hi"] and ci1["f_out"]["lo"] < ci1["f_out"]["hi"]
-    est_star = sum(shift[:, ix[f"S_out_{c}"]].sum() / shift[:, 0].sum() * real[:, ix[f"A_free_{c}"]].sum() for c in C.OPT_CATALOGS) / real[:, ix["S_out"]].sum()
+    est_star = sum(shift[:, ix[f"S_out_{c}"]].sum() / shift[:, ix[f"A_free_{c}"]].sum() * real[:, ix[f"A_free_{c}"]].sum() for c in C.OPT_CATALOGS) / real[:, ix["S_out"]].sum()
     assert ci1["f_out_star"]["lo"] <= est_star <= ci1["f_out_star"]["hi"] and ci1["f_out_star"]["lo"] < ci1["f_out_star"]["hi"]
     assert C.bootstrap_ci(real, [shift], n_boot=500, seed=1)["f_out"] != ci1["f_out"]  # the seed is used
 
@@ -494,7 +552,8 @@ def test_build_report_per_arm_values():
 
 def test_build_report_slot_corrected_columns():
     """By hand.  In the real runs the PS1 row of OBJ3 (P3, nsep 2.6 > 2.5, out) is moved inside the cut (2.4): OBJ3 now holds its PS1 slot, A_free is (LS, SDSS, PS1) = (1, 4, 3) and the real M_out is 2 (S1, L6b),
-    the anchors with an out pair 2 (OBJ1, OBJ6).  The shifted runs keep the old table (3 out pairs on 4 anchors, one per catalogue); in arm A their pairs are doubled on the same anchors."""
+    the anchors with an out pair 2 (OBJ1, OBJ6).  The shifted runs keep the old table: 3 out pairs (one per catalogue) on 4 anchors, A_shift_free = (1, 4, 4); in arm A their pairs are doubled on the same anchors.
+    (The fixture's OBJ6 holds two LS rows, L6 in and L6b out, against the premise of one row per catalogue and group: ``slot_multi_rows`` counts it.)"""
     anchors, pairs, cones, objects = report_inputs({"sh2_aw_N_tm_S": 5})
     is_p3 = (pairs.run == "real") & (pairs.detection_id == "d_p3")
     pairs.loc[is_p3, "normalized_separation"] = 2.4
@@ -503,25 +562,52 @@ def test_build_report_slot_corrected_columns():
     s = rep["summary"].set_index(["arm", "scope"])
     a, b = s.loc[("arm A", "all")], s.loc[("arm B", "all")]
     assert [b.A_free_LS_real, b.A_free_SDSS_real, b.A_free_PS1_real] == [1, 4, 3] and b.M_out == 2 and b.A_with_out_real == 2
-    # arm B: E_out = (1/4)*1 + (1/4)*4 + (1/4)*3 = 2, f_out* = 2 / 2 = 1; without the correction f_out = (3/4) / (2/4) = 1.5
-    assert b.E_out_star_mean_main == pytest.approx(2.0) and b.f_out_star_mean == pytest.approx(1.0) and b.f_out_mean == pytest.approx(1.5)
-    assert b.f_out_star_min == pytest.approx(1.0) and b.f_out_star_max == pytest.approx(1.0) and b.f_out_anchor_star_mean == pytest.approx(1.0) and b.f_out_anchor_mean == pytest.approx(1.5)  # (3/4) / (2/4)
-    # arm A: the main runs' pairs are doubled: E_out = 4, f_out* = 2, f_out = 3; the 2' run has them five-fold: f_out* = 5 (a column of its own, not in the mean); the anchors with an out pair are the same anchors: 1.0
-    assert a.E_out_star_mean_main == pytest.approx(4.0) and a.f_out_star_mean == pytest.approx(2.0) and a.f_out_mean == pytest.approx(3.0) and a.f_out_anchor_star_mean == pytest.approx(1.0)
-    assert a.f_out_star_2arcmin == pytest.approx(5.0) and a.f_out_anchor_star_2arcmin == pytest.approx(1.0) and a.f_out_2arcmin == pytest.approx(7.5)
-    # the sensitivity (OBJ1 and OBJ6 out of the shifted runs): 2 anchors, only P3 left: E_out = (1/2) * 3 = 1.5 (arm A 3.0), f_out* = 0.75 (1.5); the uncorrected f_out = (1/2) / (2/4) = 1 (2)
+    # arm B: E_out = (1/1)*1 + (1/4)*4 + (1/4)*3 = 2.75 (rate per FREE shifted slot times the free real slots), f_out* = 2.75 / 2 = 1.375; without the correction f_out = (3/4) / (2/4) = 1.5
+    assert b.E_out_star_mean_main == pytest.approx(2.75) and b.f_out_star_mean == pytest.approx(1.375) and b.f_out_mean == pytest.approx(1.5)
+    assert b.f_out_star_min == pytest.approx(1.375) and b.f_out_star_max == pytest.approx(1.375) and b.f_out_anchor_star_mean == pytest.approx(1.375) and b.f_out_anchor_mean == pytest.approx(1.5)  # (3/4) / (2/4)
+    # arm A: the main runs' pairs are doubled: E_out = 5.5, f_out* = 2.75, f_out = 3; the 2' run has them five-fold: f_out* = 6.875 (a column of its own, not in the mean); the anchors with an out pair are the same
+    # anchors (one per catalogue): E_anchor = 2.75, f_out_anchor* = 1.375 in every run
+    assert a.E_out_star_mean_main == pytest.approx(5.5) and a.f_out_star_mean == pytest.approx(2.75) and a.f_out_mean == pytest.approx(3.0) and a.f_out_anchor_star_mean == pytest.approx(1.375)
+    assert a.f_out_star_2arcmin == pytest.approx(6.875) and a.f_out_anchor_star_2arcmin == pytest.approx(1.375) and a.f_out_2arcmin == pytest.approx(7.5)
+    # the sensitivity (OBJ1 and OBJ6 out of the shifted runs): the anchors OBJ3, OBJ5 are left, only P3 is an out pair: A_shift_free = (1, 2, 2), E_out = (1/2) * 3 = 1.5 (arm A 3.0), f_out* = 0.75 (1.5);
+    # the uncorrected f_out = (1/2) / (2/4) = 1 (2)
     assert b.f_out_star_mean_no_psf_in_anchors == pytest.approx(0.75) and b.f_out_mean_no_psf_in_anchors == pytest.approx(1.0)
     assert a.f_out_star_mean_no_psf_in_anchors == pytest.approx(1.5) and a.f_out_mean_no_psf_in_anchors == pytest.approx(2.0)
-    # strata keep the free slots of all anchors: the PSF/REX stratum has the LS out pair L6b only (the SDSS and PS1 pairs are 'not LS'): E_out = (1/4) * A_free_LS = 0.25 over M_out(stratum) = 1;
-    # the SDSS line: E_out = (1/4) * 4 = 1 over its 1 real out pair
+    # strata keep the free slots of all anchors (the shifted ones too): the PSF/REX stratum has the LS out pair L6b only (the SDSS and PS1 pairs are 'not LS'): E_out = (1/1) * A_real_free_LS(1) = 1 over
+    # M_out(stratum) = 1; the SDSS line: E_out = (1/4) * 4 = 1 over its 1 real out pair
     t = s.loc[("arm B", "type_group=PSF/REX")]
-    assert t.A_free_LS_real == 1 and t.M_out == 1 and t.E_out_star_mean_main == pytest.approx(0.25) and t.f_out_star_mean == pytest.approx(0.25) and t.f_out_mean == pytest.approx(1.0)
+    assert t.A_free_LS_real == 1 and t.M_out == 1 and t.E_out_star_mean_main == pytest.approx(1.0) and t.f_out_star_mean == pytest.approx(1.0) and t.f_out_mean == pytest.approx(1.0)
     d = s.loc[("arm B", "opt_catalog=SDSS")]
     assert d.M_out == 1 and d.E_out_star_mean_main == pytest.approx(1.0) and d.f_out_star_mean == pytest.approx(1.0)
     m = s.loc[("arm B", "anchor=2MASS PSC")]  # the 2MASS anchor OBJ3 alone: A = 1, LS and PS1 slots held (L3 in the cut, P3 now in the cut), SDSS free; it has no out pair in the real run
     assert [m.A_real, m.A_free_LS_real, m.A_free_SDSS_real, m.A_free_PS1_real, m.M_out] == [1, 0, 1, 0, 0] and math.isnan(m.f_out_star_mean)
     assert {f"{k}_ci_lo" for k in C.ESTIMATORS} <= set(rep["summary"].columns) and {f"{k}_boot_n_undefined" for k in C.ESTIMATORS} <= set(rep["summary"].columns)
     assert len(rep["counts"].columns.intersection(C.SLOT_COLS)) == len(C.SLOT_COLS)  # the counts table carries the per-catalogue columns of every run
+    assert len(rep["counts"].columns.intersection(C.EXTRA_COLS)) == len(C.EXTRA_COLS)  # ... and the reported-only ones
+    # q_c = share of the anchors whose slot of c holds an in-cut row: shifted runs (LS: 3 of 4), real run (LS 3 of 4, PS1 1 of 4 after the move)
+    assert [b.q_LS_shift_mean_main, b.q_SDSS_shift_mean_main, b.q_PS1_shift_mean_main] == pytest.approx([0.75, 0.0, 0.0]) and [b.q_LS_real, b.q_SDSS_real, b.q_PS1_real] == pytest.approx([0.75, 0.0, 0.25])
+    # the sizes of the anchor-unit double count and of the premise check: no anchor has out pairs of two catalogues; OBJ6 has two LS rows in the real run (1 case) and in the arm B shifted runs; the doubled
+    # rows of arm A make five (anchor, catalogue) cases (OBJ1: LS, SDSS; OBJ3: LS, PS1; OBJ6: LS), in the 2' run too
+    assert b.A_with_out_shift_mean_main == 3 and b.A_out_multi_real == 0 and b.A_out_multi_shift_mean_main == 0
+    assert (b.slot_multi_rows_real, b.slot_multi_rows_shift_max, a.slot_multi_rows_real, a.slot_multi_rows_shift_max) == (1, 1, 1, 5)
+
+
+def test_the_reported_shifted_columns_follow_the_runs_they_say():
+    """q_c, ``A_with_out`` and ``A_out_multi`` are means over the four MAIN shifted runs (the 2' run is reported apart); the premise check ``slot_multi_rows_shift_max`` is the maximum over ALL shifted
+    runs, the 2' run included.  Only the 2' run of arm B is changed: L1 of OBJ1 is out of the cut (OBJ1 now has out pairs of LS and SDSS and a free LS slot) and OBJ3 gets a second LS row."""
+    anchors, pairs, cones, objects = report_inputs()
+    sens = pairs.run == C.SENS_RUN
+    is_l1 = sens & (pairs.detection_id == "d_l1") & pairs.cone.str.startswith("tB")
+    pairs.loc[is_l1, "normalized_separation"] = 2.0
+    pairs.loc[is_l1, "out"] = True
+    extra = pairs[sens & (pairs.detection_id == "d_l3") & pairs.cone.str.startswith("tB")].assign(detection_id="d_l3b", catalog_object_id="L3b")
+    rep = CM.build_report(anchors, pd.concat([pairs, extra], ignore_index=True), cones, objects, "rless_third", n_boot=20)
+    b = rep["summary"].set_index(["arm", "scope"]).loc[("arm B", "all")]
+    c = rep["counts"]
+    c2 = c[(c.arm == "arm B") & (c.scope == "all") & (c.run == C.SENS_RUN)].iloc[0]
+    assert (c2.A_free_LS, c2.A_out_multi, c2.A_with_out, c2.slot_multi_rows) == (2, 1, 3, 2)  # what the 2' run itself has: LS free at OBJ1 and OBJ5, OBJ1 with out pairs of two catalogues, three anchors with an out pair (OBJ1, OBJ3, OBJ6), two cases with two rows (OBJ3, OBJ6)
+    assert b.q_LS_shift_mean_main == pytest.approx(0.75) and b.A_out_multi_shift_mean_main == 0 and b.A_with_out_shift_mean_main == 3  # the main runs only
+    assert b.slot_multi_rows_real == 1 and b.slot_multi_rows_shift_max == 2  # the largest of all shifted runs, 1' and 2'
 
 
 def test_the_estimate_is_the_mean_over_the_four_main_runs_and_the_2_arcmin_run_is_reported_apart():
@@ -926,11 +1012,11 @@ def test_bootstrap_ci_equals_an_independent_construction_of_the_definition():
             per_run = [((w @ s)[:, ix[col]] / (w @ s)[:, 0]) / (rt[:, ix[col]] / rt[:, 0]) for s in shifts]
             m = np.mean(per_run, axis=0)
             out[name] = (np.percentile(m, 2.5), np.percentile(m, 97.5))
-        for name, num in (("f_out_star", "S_out"), ("f_out_anchor_star", "A_with_out")):  # the slot-corrected ones: catalogue by catalogue (S_c / A_shift) * A_free_c, over the real count
+        for name, num in (("f_out_star", "S_out"), ("f_out_anchor_star", "A_with_out")):  # the slot-corrected ones: catalogue by catalogue (S_c / A_shift_free_c) * A_real_free_c, over the real count
             per_run = []
             for s in shifts:
                 ws = w @ s
-                per_run.append(sum(ws[:, ix[f"{num}_{c}"]] / ws[:, 0] * rt[:, ix[f"A_free_{c}"]] for c in ("LS", "SDSS", "PS1")) / rt[:, ix[num]])
+                per_run.append(sum(ws[:, ix[f"{num}_{c}"]] / ws[:, ix[f"A_free_{c}"]] * rt[:, ix[f"A_free_{c}"]] for c in ("LS", "SDSS", "PS1")) / rt[:, ix[num]])
             m = np.mean(per_run, axis=0)
             out[name] = (np.percentile(m, 2.5), np.percentile(m, 97.5))
         return out

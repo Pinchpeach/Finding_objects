@@ -1,6 +1,6 @@
 """N1 chance-match measurement (how much of the out-of-cut pairs on the anchor path is chance): the counting functions.
 
-Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` on the research-direction branch (8th edition: file blob ``996cf94c``, branch commit ``ad6a8f0``; the slot correction is its section 1.2a); how this tool
+Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` on the research-direction branch (9th edition: file blob ``d2a3fa97``, branch commit ``849d7e2``; the slot correction is its section 1.2a); how this tool
 reads it: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md`` next to this file.
 Everything here is a pure function of small tables or files given to it (no network, no pipeline call), so the synthetic tests in ``Preprocess/tests/test_n1_chance_match.py`` can check each count
 against a hand-made answer.  The pipeline stays unchanged and is run by ``n1_chance_match.py``.
@@ -224,21 +224,27 @@ def scope_mask(df: pd.DataFrame, scope: dict) -> pd.Series:
 
 
 CELL_COLS = ("A", "S_in", "S_out", "A_with_out")
-# The slot correction (7th / 8th edition of the definition, section 1.2a; request of the evaluation session, 2026-12-17, before any value).  One stage-1 group takes ONE row per non-annotation
+# The slot correction (7th to 9th edition of the definition, section 1.2a; request of the evaluation session, 2026-12-17, before any value).  One stage-1 group takes ONE row per non-annotation
 # catalogue: a detection whose catalogue the group already holds is not added (``Preprocess/01_source_association.py`` line 497, ``det["catalog"] in group["catalogs"]`` -> ``continue``).  So in
-# the real run an anchor that already holds an in-cut row of catalogue c cannot also hold a chance row of c, while in a shifted run the slot is always free: the per-anchor chance rate of the shifted
-# runs is higher than the one the real anchors can show, and f_out (which divides by all real anchors) is biased upward.  The corrected estimator counts, per catalogue c, only the real anchors whose
-# slot of c is free (``A_free_c``: no matched in-cut row of c).  c runs over the three optical catalogues of the definition (the ``opt_catalog`` labels of ``add_row_strata``).
+# the real run an anchor that already holds an in-cut row of catalogue c cannot also hold an out-of-cut row of c; in a shifted run an in-cut chance row of c takes the slot just the same.  The two runs
+# hold different shares of their slots (``q_c``, ``in_cut_share``), and dividing by ALL anchors on both sides (f_out) ignores that: it is biased upward when the real run holds the larger share.  The
+# corrected estimator counts the FREE slots on both sides (``A_free_c``: no matched in-cut row of c; 9th edition, symmetric): the rate per free shifted slot times the free real slots.  c runs over the
+# three optical catalogues of the definition (the ``opt_catalog`` labels of ``add_row_strata``).
 OPT_CATALOGS = ("LS", "SDSS", "PS1")
 SLOT_COLS = tuple(f"{k}_{c}" for k in ("S_out", "A_with_out", "A_free") for c in OPT_CATALOGS)  # per catalogue: out pairs, anchors with an out pair of c, anchors whose slot of c holds no in-cut row
-ALL_COLS = CELL_COLS + SLOT_COLS  # the columns of ``cell_table`` and the width of the arrays of ``bootstrap_ci``
+# Counts that are only REPORTED (no estimator uses them; 9th edition, evaluation session's request 2026-12-17): ``A_out_multi`` = anchors with out pairs of two or more optical catalogues (the size of the
+# double count of the per-anchor star estimator, which sums the catalogues); ``slot_multi_rows`` = (anchor, catalogue) cases that hold two or more matched rows of the catalogue, in or out of the cut: the
+# premise of the slot reading ("one row per catalogue per group", ``01_source_association.py`` line 497) predicts 0 in every run, so a non-zero value would be a fact against the reading.
+EXTRA_COLS = ("A_out_multi", "slot_multi_rows")
+ALL_COLS = CELL_COLS + SLOT_COLS + EXTRA_COLS  # the columns of ``cell_table`` and the width of the arrays of ``bootstrap_ci``
 ESTIMATORS = ("f_in", "f_out", "f_out_anchor", "f_out_star", "f_out_anchor_star")  # the star ones are the slot-corrected f_out (per pair) and f_out_anchor (per anchor with an out pair); f_in has no star (see ``f_values``)
 
 
 def cell_table(anchors: pd.DataFrame, pairs: pd.DataFrame, scope: dict, drop_psf_in_anchors: bool = False) -> pd.DataFrame:
     """Per cone the counts the f's need from ONE run (``anchors`` = ``per_anchor`` rows, ``pairs`` = ``pair_frame`` rows, both with a ``cone`` column; ``object_id`` is only unique inside a cone):
-    ``A`` anchors inside the edge, ``S_in`` / ``S_out`` pair rows of those anchors (inside / outside the cut), ``A_with_out`` anchors with at least one out pair; and, per optical catalogue c (``SLOT_COLS``):
-    ``S_out_c`` out pairs of c, ``A_with_out_c`` anchors with an out pair of c, ``A_free_c`` anchors without a matched IN-cut row of c (the free slots of the slot correction).
+    ``A`` anchors inside the edge, ``S_in`` / ``S_out`` pair rows of those anchors (inside / outside the cut), ``A_with_out`` anchors with at least one out pair; per optical catalogue c (``SLOT_COLS``):
+    ``S_out_c`` out pairs of c, ``A_with_out_c`` anchors with an out pair of c, ``A_free_c`` anchors without a matched IN-cut row of c (the free slots of the slot correction); and the reported-only
+    counts of ``EXTRA_COLS`` (``A_out_multi``: anchors with out pairs of two or more catalogues; ``slot_multi_rows``: (anchor, catalogue) cases with two or more matched rows, whatever the cut or the stratum).
 
     ``scope``: key ``anchor`` restricts the anchors AND the pairs to that anchor catalogue; keys ``type_group`` / ``r_stratum`` / ``opt_catalog`` restrict the pairs only (the anchor count stays the
     whole set of anchors: the definition's A is the number of anchors, not of anchors of a stratum; likewise ``A_free_c`` is counted over the anchors of the anchor scope with ALL their in-cut rows,
@@ -252,9 +258,12 @@ def cell_table(anchors: pd.DataFrame, pairs: pd.DataFrame, scope: dict, drop_psf
     keys = a[["cone", "object_id"]]
     p = pairs[scope_mask(pairs, scope)].merge(keys, on=["cone", "object_id"], how="inner")
     out = p.out.astype(bool)
-    held = pairs[scope_mask(pairs, a_scope)].merge(keys, on=["cone", "object_id"], how="inner")
-    held = held[~held.out.astype(bool)]  # the in-cut rows: each holds the slot of its catalogue in its group
-    cols = {"A": a.groupby("cone").size(), "S_in": p[~out].groupby("cone").size(), "S_out": p[out].groupby("cone").size(), "A_with_out": p[out].groupby("cone").object_id.nunique()}
+    every = pairs[scope_mask(pairs, a_scope)].merge(keys, on=["cone", "object_id"], how="inner")  # every matched row of the anchors in the anchor scope, whatever the stratum
+    held = every[~every.out.astype(bool)]  # the in-cut rows: each holds the slot of its catalogue in its group
+    n_cat_out = p[out].groupby(["cone", "object_id"]).opt_catalog.nunique()  # catalogues with an out pair, per anchor
+    n_rows = every.groupby(["cone", "object_id", "opt_catalog"]).size()  # matched rows per (anchor, catalogue)
+    cols = {"A": a.groupby("cone").size(), "S_in": p[~out].groupby("cone").size(), "S_out": p[out].groupby("cone").size(), "A_with_out": p[out].groupby("cone").object_id.nunique(),
+            "A_out_multi": n_cat_out[n_cat_out >= 2].groupby(level="cone").size(), "slot_multi_rows": n_rows[n_rows >= 2].groupby(level="cone").size()}  # fmt: skip
     for c in OPT_CATALOGS:
         cols[f"S_out_{c}"] = p[out & (p.opt_catalog == c)].groupby("cone").size()
         cols[f"A_with_out_{c}"] = p[out & (p.opt_catalog == c)].groupby("cone").object_id.nunique()
@@ -272,12 +281,23 @@ def cell_counts(anchors: pd.DataFrame, pairs: pd.DataFrame, scope: dict, drop_ps
 
 
 def slot_expected(shift: dict, real: dict, num: str = "S_out") -> float:
-    """E = sum over the optical catalogues c of ``(shift[num_c] / shift[A]) * real[A_free_c]``: the number of chance out-of-cut rows (``num`` = ``S_out``) or of anchors with a chance out-of-cut row
-    (``num`` = ``A_with_out``) that the shifted runs' per-anchor rate gives on the real anchors whose slot of c is free.  Summed catalogue by catalogue (the slots of LS, SDSS and PS1 are separate);
-    NaN when the shifted run has no anchor.  (Definition 1.2a, 8th edition.)  For ``A_with_out`` the sum over c counts an anchor with out pairs of two catalogues twice (a small excess, not measured)."""
-    if not shift["A"]:
-        return float("nan")
-    return float(sum(shift[f"{num}_{c}"] / shift["A"] * real[f"A_free_{c}"] for c in OPT_CATALOGS))
+    """E = sum over the optical catalogues c of ``(shift[num_c] / shift[A_free_c]) * real[A_free_c]``: the number of chance out-of-cut rows (``num`` = ``S_out``) or of anchors with a chance out-of-cut
+    row (``num`` = ``A_with_out``) that the per-free-slot rate of the shifted run gives on the real anchors whose slot of c is free.  Both sides count a free slot the same way (no matched in-cut row of
+    c; definition 1.2a, 9th edition): a shifted anchor whose slot of c holds an in-cut chance row cannot take an out-of-cut row of c either, so dividing by all shifted anchors would lower the rate by
+    ``1 - q_c`` (``in_cut_share``).  Summed catalogue by catalogue (the slots of LS, SDSS and PS1 are separate); NaN when the shifted run has no free slot of one of them (the rate is undefined).
+    For ``A_with_out`` the sum over c counts an anchor with out pairs of two catalogues twice (its size is the reported ``A_out_multi``)."""
+    terms = []
+    for c in OPT_CATALOGS:
+        free = shift[f"A_free_{c}"]
+        if not free:
+            return float("nan")
+        terms.append(shift[f"{num}_{c}"] / free * real[f"A_free_{c}"])
+    return float(sum(terms))
+
+
+def in_cut_share(counts: dict, c: str) -> float:
+    """q_c = ``1 - A_free_c / A``: the share of the anchors whose slot of catalogue c holds a matched in-cut row (NaN without anchors).  Reported for the shifted runs (and the real run beside them)."""
+    return float("nan") if not counts["A"] else 1.0 - counts[f"A_free_{c}"] / counts["A"]
 
 
 def slot_ratio(shift: dict, real: dict, num: str = "S_out") -> float:
@@ -291,7 +311,7 @@ def slot_ratio(shift: dict, real: dict, num: str = "S_out") -> float:
 def f_values(shift: dict, real: dict) -> dict:
     """The ratios of the definition from the counts (``ALL_COLS`` keys) of a shifted run and of the real run (its pairs are M).
     ``f_in`` and ``f_out`` per anchor (S / A_shift) / (M / A_real); ``f_out_anchor`` the same with 'anchors that have an out pair' in place of pair rows (the per-object unit at stage-1 group level).
-    ``f_out_star`` / ``f_out_anchor_star``: the slot-corrected versions (``slot_ratio``; A_real is replaced by the free slots per catalogue); the reading rule of the definition uses ``f_out_star``.
+    ``f_out_star`` / ``f_out_anchor_star``: the slot-corrected versions (``slot_ratio``; both A_shift and A_real are replaced by the free slots per catalogue); the reading rule of the definition uses ``f_out_star``.
     There is no ``f_in_star``: ``A_free_c`` is defined by the ABSENCE of an in-cut row of c, so the in-cut pairs of the real run in the free slots are zero by construction and the same correction has no meaning."""
     return dict(
         f_in=ratio(shift["S_in"], shift["A"], real["S_in"], real["A"]),
@@ -325,11 +345,14 @@ def bootstrap_ci(real: np.ndarray, shifts: list, n_boot: int = 2000, seed: int =
         return np.where((an > 0) & (ar > 0) & (rn > 0), v, np.nan)
 
     def slot_v(t, num):
-        an, rn = t[:, ix["A"]], rt[:, ix[num]]
+        rn = rt[:, ix[num]]
+        ok = rn > 0
+        for c in OPT_CATALOGS:
+            ok = ok & (t[:, ix[f"A_free_{c}"]] > 0)
         with np.errstate(divide="ignore", invalid="ignore"):
-            e = sum(t[:, ix[f"{num}_{c}"]] / an * rt[:, ix[f"A_free_{c}"]] for c in OPT_CATALOGS)
+            e = sum(t[:, ix[f"{num}_{c}"]] / t[:, ix[f"A_free_{c}"]] * rt[:, ix[f"A_free_{c}"]] for c in OPT_CATALOGS)
             v = e / rn
-        return np.where((an > 0) & (rn > 0), v, np.nan)
+        return np.where(ok, v, np.nan)
 
     per_estimator = dict(f_in=lambda t: ratio_v(t, "S_in"), f_out=lambda t: ratio_v(t, "S_out"), f_out_anchor=lambda t: ratio_v(t, "A_with_out"),
                          f_out_star=lambda t: slot_v(t, "S_out"), f_out_anchor_star=lambda t: slot_v(t, "A_with_out"))  # fmt: skip

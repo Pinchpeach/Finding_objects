@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""N1 chance-match measurement, offline.  Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` (research-direction branch, 8th edition: file blob ``996cf94c``, branch commit ``ad6a8f0``); how it is read: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md``.
+"""N1 chance-match measurement, offline.  Definition: ``PREREG_DRAFT_N1_CHANCE_MATCH_2026-12-17.md`` (research-direction branch, 9th edition: file blob ``d2a3fa97``, branch commit ``849d7e2``); how it is read: ``OPERATIONAL_DEFINITIONS_N1_CHANCE.md``.
 
     unshare -n python n1_chance_match.py run --set rless_third --raw-root DIR --regions regions_third.csv --out OUT --scratch SCR [--jobs 4]
     python n1_chance_match.py report --set rless_third --out OUT [--earlier-cones results/rless_third/cones.csv]
@@ -231,6 +231,15 @@ def build_report(anchors: pd.DataFrame, pairs: pd.DataFrame, cones: pd.DataFrame
             ev = [C.slot_expected(tot[r], real) for r in C.MAIN_RUNS]  # E_out of the slot correction, per main run, then the mean (the numerator of f_out_star_mean)
             row["E_out_star_mean_main"] = float(np.nanmean(ev)) if np.isfinite(ev).any() else float("nan")
             row["A_shift_mean_main"] = float(np.mean([tot[r]["A"] for r in C.MAIN_RUNS]))
+            for c in C.OPT_CATALOGS:  # q_c: the share of the anchors whose slot of c holds an in-cut row (9th edition): the mean over the main runs, the real run beside it
+                qs = [C.in_cut_share(tot[r], c) for r in C.MAIN_RUNS]
+                row[f"q_{c}_shift_mean_main"] = float(np.nanmean(qs)) if np.isfinite(qs).any() else float("nan")
+                row[f"q_{c}_real"] = C.in_cut_share(real, c)
+            row["A_with_out_shift_mean_main"] = float(np.mean([tot[r]["A_with_out"] for r in C.MAIN_RUNS]))  # beside A_out_multi: the size of the double count of the anchor-unit star estimator
+            row["A_out_multi_real"] = real["A_out_multi"]
+            row["A_out_multi_shift_mean_main"] = float(np.mean([tot[r]["A_out_multi"] for r in C.MAIN_RUNS]))
+            row["slot_multi_rows_real"] = real["slot_multi_rows"]  # the premise check (one row per catalogue and group): 0 expected in every run
+            row["slot_multi_rows_shift_max"] = max(tot[r]["slot_multi_rows"] for r in C.RUNS)
             row["A_shift_mean_main_no_psf_in"] = float(np.mean([int(tabs_sens[r]["A"].sum()) for r in C.MAIN_RUNS]))
             summary_rows.append(row)
     e = edge_pairs(anchors, pairs)
