@@ -715,3 +715,23 @@ def test_write_n1cf_reports_the_controls_and_their_runs(tmp_path):
     assert s["offline"]["n_cap_records"] == 4 and s["offline"]["n_pipeline_runs_expected"] == 4  # two counterfactual runs + two runs of the one control
     s2 = M.write_n1cf(fake_n1cf_results(2), tmp_path / "b", {}, [ok, bad])
     assert s2["controls"]["all_identical"] is False and s2["controls"]["n_cells_different"] == 4 and s2["controls"]["cones"] == ["k0", "k1"] and s2["offline"]["n_pipeline_runs_expected"] == 6
+
+
+def test_the_n1_counterfactual_removes_its_work_folder_when_it_has_read_it(tmp_path, monkeypatch):
+    """A cone's pipeline work folder is tens of MB: the pass over ~100 cones filled the disk when the folders stayed."""
+    assoc, fin, bm, m = n1cf_inputs()
+
+    def run(v2_root, raw_dir, ra, dec, radius, work, cap_file):
+        work.mkdir(parents=True, exist_ok=True)
+        assoc.to_csv(work / "source_association.csv", index=False)
+        fin.to_csv(work / "classified_objects.csv", index=False)
+        with open(cap_file, "a") as f:
+            f.write(json.dumps(dict(cap=1, sent=0, stopped=False)) + "\n")
+        return 0.1
+
+    monkeypatch.setattr(M, "run_pipeline", run)
+    monkeypatch.setattr(M, "find_raw_dir", lambda p: p)
+    job = dict(name="c0", ra=1.0, dec=2.0, radius=4.0, raw=str(tmp_path), scratch=str(tmp_path / "s"), v2_cf=str(tmp_path / "v2_cf"), base_map=dict(bm, top_ids=["O1", "O2", "O3"], n_objects_all=4), m=m)
+    r = M.measure_n1cf(job)
+    assert len(r["rows"]) == 3 and r["n_objects_cf"] == 4 and len(r["caps"]) == 1  # what was read before the folder went
+    assert not (tmp_path / "s" / "c0_n1cf").exists()

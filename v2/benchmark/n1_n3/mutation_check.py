@@ -87,6 +87,7 @@ MUTANTS = [
     ("M68", "n1n3_measure.py", 'identical=all(r["identical"] for r in tables.values())', 'identical=any(r["identical"] for r in tables.values())', 1, "a control with one table different is called identical"),
     ("M69", "n1n3_measure.py", 'n_pipeline_runs_expected=len(results) + 2 * len(controls)', 'n_pipeline_runs_expected=len(results) + len(controls)', 1, "the control's two runs are expected as one"),
     ("M70", "n1n3_measure.py", 'all_identical=all(c["identical"] for c in controls)', 'all_identical=True', 1, "the summary says all controls are identical whatever they are"),
+    ("M71", "n1n3_measure.py", '    shutil.rmtree(scratch, ignore_errors=True)  # a cone\'s work folder is up to ~60 MB', '    pass  # a cone\'s work folder is up to ~60 MB', 1, "the N1 counterfactual leaves its work folders on the disk"),
     ("M40", "n1n3_replay.py", '("sub", "agb_features", K_KEYS): ("subclass:1040", "K")', '("sub", "agb_features", K_KEYS): ("subclass:1040", "J")', 1, "line 1040 attributed to band J"),
     ("M41", "n1n3_replay.py", 'any(t.get("tag") == "RED_CLUMP" for t in tags)', 'any(t.get("tag") == "RED_CLUMP2" for t in tags)', 1, "the fired test of line 873"),
     ("M42", "n1n3_replay.py", 'if site == "subclass:1107" and self.ctx == "physical":', 'if site == "subclass:1107" and self.ctx == "never":', 1, "the physical axis' abs_mags call is not its own site"),

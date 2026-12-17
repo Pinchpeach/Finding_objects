@@ -378,7 +378,9 @@ def measure_n1cf(job: dict) -> dict:
     # objects with no M_out: does the object that holds their anchor row keep its label?
     keep = [o for o in bm["top_ids"] if o not in set(bm["m_out_ids"])]
     # the anchor detections of those objects are not stored (only for M_out objects), so the check is on object counts and on the label mix of all objects
-    return dict(cone=name, rows=rows, n_objects_base=bm["n_objects_all"], n_objects_cf=int(len(fin)), n_top_without_m_out=len(keep), caps=read_cap_lines(cap), seconds=t)
+    res = dict(cone=name, rows=rows, n_objects_base=bm["n_objects_all"], n_objects_cf=int(len(fin)), n_top_without_m_out=len(keep), caps=read_cap_lines(cap), seconds=t)
+    shutil.rmtree(scratch, ignore_errors=True)  # a cone's work folder is up to ~60 MB; the baseline pass removes its own, this one has to as well (111 cones did not fit on the disk)
+    return res
 
 
 # ---- aggregation --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
