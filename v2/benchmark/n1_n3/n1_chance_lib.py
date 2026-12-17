@@ -202,6 +202,18 @@ def quantiles(x, qs=(0, 5, 25, 50, 75, 95, 100)) -> dict:
     return {f"q{q}": float(np.percentile(x, q)) for q in qs}
 
 
+# North Galactic pole in J2000 equatorial coordinates, ESA 1997, The Hipparcos and Tycho Catalogues (ESA SP-1200) vol. 1, sect. 1.5.3: alpha = 192.85948 deg, delta = +27.12825 deg
+# (the pole of the Galactic plane is all that the latitude needs; the values astropy's ``Galactic`` frame uses).  Used only to say how far from the plane the cones of a group lie.
+NGP_RA_DEG, NGP_DEC_DEG = 192.85948, 27.12825
+
+
+def galactic_latitude(ra_deg, dec_deg):
+    """Galactic latitude b (deg) of J2000 equatorial positions: sin b = sin(dec) sin(dec_NGP) + cos(dec) cos(dec_NGP) cos(ra - ra_NGP)."""
+    a, d = np.radians(np.asarray(ra_deg, dtype=float)), np.radians(np.asarray(dec_deg, dtype=float))
+    a0, d0 = math.radians(NGP_RA_DEG), math.radians(NGP_DEC_DEG)
+    return np.degrees(np.arcsin(np.clip(np.sin(d) * math.sin(d0) + np.cos(d) * math.cos(d0) * np.cos(a - a0), -1.0, 1.0)))
+
+
 def scope_mask(df: pd.DataFrame, scope: dict) -> pd.Series:
     """Rows of ``df`` inside a scope ``{column: value}`` (an empty scope is every row); columns missing from ``df`` make the scope empty."""
     m = pd.Series(True, index=df.index)

@@ -43,6 +43,9 @@ import run_info as RI  # noqa: E402
 
 CHILD_STAGE1 = HERE / "_child_stage1.py"
 SET_ARMS = {"rless_third": (("arm A", "tA_"), ("arm B", "tB_")), "lowlat_cal": (("all cones", ""),)}  # name prefixes of the arms (the two sets are reported apart and never pooled)
+# lowlat_cal is also reported for its cones that have Legacy Surveys rows and for those that have none (152 of its 169 LS tables are empty; request of the research-direction and evaluation sessions
+# 2026-12-17, before any value): (arm name, the value ``has_ls_rows`` must have).  The arms above and these are reported apart; a cone is in "all cones" and in one of these.
+SET_SPLITS = {"lowlat_cal": (("cones with LS rows", True), ("cones without LS rows", False))}
 PAIR_KEEP = ["cone", "run", "object_id", "catalog", "anchor", "has_gaia", "normalized_separation", "match_separation_arcsec", "out", "ls_type", "opt_catalog", "type_group", "r_stratum"]
 SCOPES = (
     [("all", {})]
@@ -70,6 +73,16 @@ def run_stage1(v2_root: Path, raw_dir: Path, work: Path, cap_file: Path) -> floa
     if rec.get("cap") != 1 or rec.get("sent") != 0 or rec.get("stopped"):
         raise M.RunStopped(f"the stage-1 run {work} reports cap={rec.get('cap')} sent={rec.get('sent')} stopped={rec.get('stopped')}: not an offline run")
     return time.time() - t0
+
+
+def arm_cones(set_name: str, cones: pd.DataFrame) -> list:
+    """``[(arm, sorted cone names)]`` of a set: the arms by name prefix, then the LS-row split of the sets that have one (needs the ``has_ls_rows`` column of ``cones.csv``)."""
+    out = [(arm, sorted(c for c in cones.cone if c.startswith(prefix))) for arm, prefix in SET_ARMS[set_name]]
+    for arm, flag in SET_SPLITS.get(set_name, ()):
+        if "has_ls_rows" not in cones.columns:
+            raise ValueError(f"the cone table has no has_ls_rows column; the LS-row split of {set_name} cannot be made")
+        out.append((arm, sorted(cones.cone[cones.has_ls_rows.astype(bool) == flag])))
+    return out
 
 
 def arm_of(set_name: str, cone: str) -> str:
@@ -125,7 +138,7 @@ def measure_cone(job: dict) -> dict:
         shutil.rmtree(scratch / run)
     caps = M.read_cap_lines(cap)
     shutil.rmtree(scratch, ignore_errors=True)
-    cone_row = dict(cone=name, arm=arm_of(job["set"], name), ra=ra0, dec=dec0, radius_arcmin=rad, **n1, **{f"seconds_{k}": v for k, v in times.items()},
+    cone_row = dict(cone=name, arm=arm_of(job["set"], name), ra=ra0, dec=dec0, radius_arcmin=rad, n_ls_rows=int(len(ls)), has_ls_rows=bool(len(ls) > 0), **n1, **{f"seconds_{k}": v for k, v in times.items()},
                     **{f"n_moved_allwise_{k}": v["n_moved"][C.AW] for k, v in shift_info.items()}, **{f"n_moved_2mass_{k}": v["n_moved"][C.TM] for k, v in shift_info.items()},
                     **{f"n_unmoved_{k}": v["n_unmoved"] for k, v in shift_info.items()})  # fmt: skip
     return dict(cone=cone_row, anchors=pd.concat(anchors_out, ignore_index=True), pairs=pd.concat(pairs_out, ignore_index=True), objects=o, caps=caps)
@@ -183,10 +196,13 @@ def run_vec(table: pd.DataFrame, cones: list) -> np.ndarray:
 def build_report(anchors: pd.DataFrame, pairs: pd.DataFrame, cones: pd.DataFrame, objects: pd.DataFrame, set_name: str, n_boot: int = 2000) -> dict:
     """The tables of the report as DataFrames (a pure function of the stored small tables; the tests call it on synthetic ones)."""
     counts_rows, summary_rows, quant_rows, edge_rows = [], [], [], []
-    for arm, prefix in SET_ARMS[set_name]:
-        names = sorted(c for c in cones.cone if c.startswith(prefix))
+    arms = arm_cones(set_name, cones)
+    lat_rows = []
+    for arm, names in arms:
         if not names:  # an arm without cones (a smoke run on one cone): nothing to report for it
             continue
+        c_arm = cones[cones.cone.isin(names)]
+        lat_rows.append(dict(arm=arm, n_cones=len(names), **{f"abs_b_deg_{k}": v for k, v in C.quantiles(np.abs(C.galactic_latitude(c_arm.ra, c_arm.dec))).items()}))
         a_arm, p_arm = anchors[anchors.cone.isin(names)], pairs[pairs.cone.isin(names)]
         for run in ALL_RUNS:
             ar = a_arm[a_arm.run == run]
@@ -214,18 +230,18 @@ def build_report(anchors: pd.DataFrame, pairs: pd.DataFrame, cones: pd.DataFrame
             row["A_shift_mean_main_no_psf_in"] = float(np.mean([int(tabs_sens[r]["A"].sum()) for r in C.MAIN_RUNS]))
             summary_rows.append(row)
     e = edge_pairs(anchors, pairs)
-    for arm, prefix in SET_ARMS[set_name]:
-        sel = e[e.cone.str.startswith(prefix)]
-        if sel.empty and not cones.cone.str.startswith(prefix).any():
+    for arm, names in arms:
+        if not names:
             continue
+        sel = e[e.cone.isin(names)]
         for scope_name, scope in (("all", {}),) + tuple((f"anchor={x}", {"anchor": x}) for x in C.ANCHORS):
             s = sel[C.scope_mask(sel, scope) & sel.out.astype(bool)]
             groups = {"real (M_out)": s[s.run == "real"], "shifted 1' runs pooled (S_out)": s[s.run.isin(C.MAIN_RUNS)], "shifted 2' (S_out)": s[s.run == C.SENS_RUN]}
             for g, d in groups.items():
                 quant_rows.append(dict(arm=arm, scope=scope_name, rows=g, n=len(d), **{f"nsep_{k}": v for k, v in C.quantiles(d.normalized_separation).items()}, **{f"sep_arcsec_{k}": v for k, v in C.quantiles(d.match_separation_arcsec).items()}))  # fmt: skip
     base_rows = []
-    for arm, prefix in SET_ARMS[set_name]:
-        ob = objects[objects.cone.str.startswith(prefix)]
+    for arm, names in arms:
+        ob = objects[objects.cone.isin(names)]
         if ob.empty:
             continue
         for label, sub in (("all independent objects", ob), ("objects holding an M_out pair (no edge rule)", ob[ob.has_m_out.astype(bool)])):
@@ -233,7 +249,7 @@ def build_report(anchors: pd.DataFrame, pairs: pd.DataFrame, cones: pd.DataFrame
             g.insert(0, "which", label)
             g.insert(0, "arm", arm)
             base_rows.append(g)
-    return dict(counts=pd.DataFrame(counts_rows), summary=pd.DataFrame(summary_rows), quantiles=pd.DataFrame(quant_rows), edge=pd.DataFrame(edge_rows), baseline_classes=pd.concat(base_rows, ignore_index=True))
+    return dict(counts=pd.DataFrame(counts_rows), summary=pd.DataFrame(summary_rows), quantiles=pd.DataFrame(quant_rows), edge=pd.DataFrame(edge_rows), baseline_classes=pd.concat(base_rows, ignore_index=True), latitude=pd.DataFrame(lat_rows))
 
 
 def identity_against_earlier(cones: pd.DataFrame, earlier: pd.DataFrame) -> dict:

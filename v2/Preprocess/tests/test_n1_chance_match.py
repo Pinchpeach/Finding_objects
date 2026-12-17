@@ -357,7 +357,7 @@ def report_inputs(factors=None):
                 p = pd.concat([p] * (factors or {}).get(run, 2))
             anchors.append(a.assign(run=run))
             pairs.append(p.assign(run=run))
-        cones.append(dict(cone=cone))
+        cones.append(dict(cone=cone, ra=150.0, dec=2.2, n_ls_rows=5, has_ls_rows=True))
         objects.append(pd.DataFrame(dict(cone=cone, object_id=["O1", "O2", "O3"], primary_class=["QSO", "STAR", "QSO"], ls_r_missing=[True, False, False], ls_type=["PSF", "PSF", "EXP"], anchor=["AllWISE", "AllWISE", "2MASS PSC"], in_ga=True, has_m_out=[True, False, True])))
     return pd.concat(anchors, ignore_index=True), pd.concat(pairs, ignore_index=True), pd.DataFrame(cones), pd.concat(objects, ignore_index=True)
 
@@ -423,18 +423,88 @@ def test_build_report_passes_n_boot_and_the_main_runs_to_the_bootstrap(monkeypat
             assert (math.isnan(got) and math.isnan(exp)) or got == pytest.approx(exp, rel=1e-12), (k, end)
 
 
-def test_build_report_set_without_arm_prefix_has_one_arm():
+def test_build_report_set_without_arm_prefix_has_an_arm_with_every_cone():
     anchors, pairs, cones, objects = report_inputs()
     for t in (anchors, pairs, cones, objects):
         t["cone"] = t.cone.str.replace("tA_x", "lc_000").str.replace("tB_y", "lc_001")
     rep = CM.build_report(anchors, pairs, cones, objects, "lowlat_cal", n_boot=20)
-    assert set(rep["summary"].arm) == {"all cones"} and rep["summary"].set_index("scope").loc["all", "n_cones"] == 2
+    allc = rep["summary"][rep["summary"].arm == "all cones"].set_index("scope")
+    assert allc.loc["all", "n_cones"] == 2  # the arm "all cones" has every cone of the set, whatever the LS-row column says (the split arms are the next test)
 
 
 def test_arm_of():
     assert CM.arm_of("rless_third", "tA_0006m167") == "arm A" and CM.arm_of("rless_third", "tB_0019m157") == "arm B" and CM.arm_of("lowlat_cal", "lc_000") == "all cones"
     with pytest.raises(ValueError):
         CM.arm_of("rless_third", "lc_000")
+
+
+def lowlat_cones(flags):
+    """A cones table of a set with the LS-row split: cone name -> has_ls_rows."""
+    return pd.DataFrame([dict(cone=n, ra=150.0, dec=2.2, n_ls_rows=3 if f else 0, has_ls_rows=f) for n, f in flags.items()])
+
+
+def test_arm_cones_split_lowlat_by_ls_rows_and_leave_rless_third_alone():
+    cones = lowlat_cones({"lc_000": True, "lq001": False, "lq002": False, "lq003": True})
+    arms = dict(CM.arm_cones("lowlat_cal", cones))
+    assert list(arms) == ["all cones", "cones with LS rows", "cones without LS rows"]
+    assert arms["all cones"] == ["lc_000", "lq001", "lq002", "lq003"] and arms["cones with LS rows"] == ["lc_000", "lq003"] and arms["cones without LS rows"] == ["lq001", "lq002"]
+    rl = dict(CM.arm_cones("rless_third", pd.DataFrame(dict(cone=["tA_a", "tB_b", "tA_c"], has_ls_rows=[True, True, False]))))
+    assert rl == {"arm A": ["tA_a", "tA_c"], "arm B": ["tB_b"]}  # no split for this set, whatever the column says
+    with pytest.raises(ValueError, match="has_ls_rows"):
+        CM.arm_cones("lowlat_cal", cones.drop(columns="has_ls_rows"))
+    assert dict(CM.arm_cones("lowlat_cal", lowlat_cones({"lc_000": True})))["cones without LS rows"] == []  # an empty arm is an empty list, not an error
+
+
+def test_build_report_lowlat_reports_all_cones_with_ls_rows_and_without_apart():
+    anchors, pairs, cones, objects = report_inputs()
+    for t in (anchors, pairs, cones, objects):
+        t["cone"] = t.cone.str.replace("tA_x", "lc_000").str.replace("tB_y", "lc_001")
+    cones["has_ls_rows"] = [True, False]  # lc_000 has LS rows (its pairs are doubled in the shifted runs), lc_001 has none
+    cones["ra"], cones["dec"] = [192.85948, 266.405], [27.12825, -28.9362]  # the north Galactic pole and the Galactic centre: |b| 90 and 0
+    rep = CM.build_report(anchors, pairs, cones, objects, "lowlat_cal", n_boot=20)
+    s = rep["summary"].set_index(["arm", "scope"])
+    assert set(rep["summary"].arm) == {"all cones", "cones with LS rows", "cones without LS rows"}
+    assert s.loc[("all cones", "all"), "n_cones"] == 2 and s.loc[("cones with LS rows", "all"), "n_cones"] == 1 and s.loc[("cones without LS rows", "all"), "n_cones"] == 1
+    # one cone in each subset: the subset's real counts are that cone's, and the two add up to the whole set's
+    assert s.loc[("cones with LS rows", "all"), "A_real"] + s.loc[("cones without LS rows", "all"), "A_real"] == s.loc[("all cones", "all"), "A_real"] == 8
+    assert s.loc[("cones with LS rows", "all"), "f_out_mean"] == pytest.approx(2.0) and s.loc[("cones without LS rows", "all"), "f_out_mean"] == pytest.approx(1.0)  # the doubled cone alone; the plain cone alone
+    assert set(rep["edge"].arm) == {"all cones", "cones with LS rows", "cones without LS rows"} and set(rep["quantiles"].arm) == set(rep["edge"].arm)
+    b = rep["baseline_classes"]
+    n_all = b[(b.arm == "all cones") & (b.which == "all independent objects")].n_objects.sum()
+    n_with = b[(b.arm == "cones with LS rows") & (b.which == "all independent objects")].n_objects.sum()
+    n_without = b[(b.arm == "cones without LS rows") & (b.which == "all independent objects")].n_objects.sum()
+    assert (n_all, n_with, n_without) == (6, 3, 3)  # three independent objects per cone in the fixture
+    lat = rep["latitude"].set_index("arm")
+    assert lat.loc["all cones", "n_cones"] == 2 and lat.loc["cones with LS rows", "n_cones"] == 1
+    assert lat.loc["cones with LS rows", "abs_b_deg_q50"] == pytest.approx(90.0, abs=1e-3) and lat.loc["cones without LS rows", "abs_b_deg_q50"] == pytest.approx(0.0, abs=0.01)
+    assert lat.loc["all cones", "abs_b_deg_q0"] == pytest.approx(0.0, abs=0.01) and lat.loc["all cones", "abs_b_deg_q100"] == pytest.approx(90.0, abs=1e-3)
+
+
+def test_build_report_latitude_of_the_arms_of_rless_third():
+    anchors, pairs, cones, objects = report_inputs()
+    cones["ra"], cones["dec"] = [192.85948, 12.85948], [27.12825, -27.12825]  # the north and the south Galactic pole: |b| = 90 for both
+    lat = CM.build_report(anchors, pairs, cones, objects, "rless_third", n_boot=20)["latitude"].set_index("arm")
+    assert list(lat.index) == ["arm A", "arm B"] and (lat.n_cones == 1).all() and lat.abs_b_deg_q50.tolist() == pytest.approx([90.0, 90.0], abs=1e-3)  # the sign of b is dropped
+
+
+def test_galactic_latitude_known_positions():
+    ra = np.array([C.NGP_RA_DEG, C.NGP_RA_DEG + 180.0, 266.40499, 86.40499, 10.6847])
+    dec = np.array([C.NGP_DEC_DEG, -C.NGP_DEC_DEG, -28.93617, 28.93617, 41.2688])
+    b = C.galactic_latitude(ra, dec)
+    assert b[0] == pytest.approx(90.0, abs=1e-6) and b[1] == pytest.approx(-90.0, abs=1e-6)  # the poles
+    assert b[2] == pytest.approx(0.0, abs=1e-3) and b[3] == pytest.approx(0.0, abs=1e-3)  # the Galactic centre and anticentre
+    assert b[4] == pytest.approx(-21.57, abs=0.01)  # M 31 (l = 121.17, b = -21.57)
+    assert C.galactic_latitude(10.0, 20.0) == pytest.approx(-C.galactic_latitude(190.0, -20.0))  # the antipode has the opposite latitude
+    assert C.galactic_latitude(np.array([150.0]), np.array([2.2])).shape == (1,) and float(C.galactic_latitude(0.0, 90.0)) == pytest.approx(27.12825, abs=1e-4)  # the north celestial pole lies at b = dec of the north Galactic pole (sin b = sin(90 deg) sin(dec_NGP))
+
+
+def test_measure_cone_with_an_empty_ls_table_has_no_ls_rows(tmp_path, monkeypatch):
+    raw = tiny_cone(tmp_path)
+    ls_file = raw / "desi_legacy_x.csv"
+    ls_file.write_text(",".join(pd.read_csv(ls_file, nrows=0).columns) + "\n")  # the header only, as 152 of the 169 lowlat_cal LS tables
+    stand_in_pipeline(monkeypatch)
+    c = CM.measure_cone(job_for(tmp_path))["cone"]
+    assert c["n_ls_rows"] == 0 and c["has_ls_rows"] is False
 
 
 def test_identity_against_earlier():
@@ -546,6 +616,7 @@ def test_measure_cone_counts_the_real_run_and_the_five_shifted_runs(tmp_path, mo
     assert p[p.run != "real"].empty  # the moved AllWISE rows find no LS row
     ra = a[a.run == "real"].sort_values("sep_centre_arcsec")  # W1 (20'') then W2 (100'')
     assert ra.n_pairs.tolist() == [1, 1] and ra.n_out.tolist() == [1, 0] and ra.has_psf_in.tolist() == [False, True]
+    assert c["n_ls_rows"] == 2 and c["has_ls_rows"] is True  # the tiny cone's LS table has two rows
     assert c["arm"] == "arm A" and c["n_ga"] == 2 and c["n_m"] == 2 and c["n_m_out"] == 1 and c["n_objects_with_m_out"] == 1
     assert all(c[f"n_moved_allwise_{r}"] == 2 and c[f"n_moved_2mass_{r}"] == 0 and c[f"n_unmoved_{r}"] == 0 for r in C.RUNS)
     assert all(c[f"seconds_{r}"] >= 0 for r in C.RUNS) and c["seconds_real_pipeline"] >= 0

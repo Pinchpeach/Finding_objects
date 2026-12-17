@@ -113,6 +113,22 @@ MUTANTS = [
     ("T32", MAT, "info0 = C.shift_raw_folder(raw_dir, scratch / n / \"zero\" / \"raw\", 0.0, 0.0, 180.0)", "info0 = C.shift_raw_folder(raw_dir, scratch / n / \"zero\" / \"raw\", 1.0, 0.0, 180.0)", 1, "the 'zero shift' copy of the check is a 1' shift"),
     ("T33", MAT, 'all_ok=all(r["ok"] for r in rows)', "all_ok=True", 1, "the check's summary says ok whatever a cone says"),
     ("T34", MAT, 'return 0 if res["all_ok"] and res["sent_total"] == 0 else 1', "return 0", 1, "the check command succeeds whatever it found"),
+    # --- the LS-row split of lowlat_cal and the latitude table (added 2026-12-17 before any value) ---
+    ("C48", LIB, "NGP_RA_DEG, NGP_DEC_DEG = 192.85948, 27.12825", "NGP_RA_DEG, NGP_DEC_DEG = 192.0, 27.12825", 1, "the right ascension of the north Galactic pole"),
+    ("C49", LIB, "np.cos(d) * math.cos(d0) * np.cos(a - a0)", "np.cos(d) * math.cos(d0) * np.cos(a + a0)", 1, "the hour-angle term of the Galactic latitude has the wrong sign"),
+    ("C50", LIB, "np.sin(d) * math.sin(d0) + np.cos(d)", "np.sin(d) * math.cos(d0) + np.cos(d)", 1, "the declination term of the Galactic latitude uses the cosine"),
+    ("C51", LIB, "np.cos(a - a0), -1.0, 1.0)))", "np.cos(a - a0), -2.0, 2.0)))", 1, "the Galactic latitude of a pole is not clipped into the range of arcsin"),
+    ("T35", MAT, "out.append((arm, sorted(cones.cone[cones.has_ls_rows.astype(bool) == flag])))", "out.append((arm, sorted(cones.cone[cones.has_ls_rows.astype(bool) != flag])))", 1, "the cones with LS rows are the cones without"),
+    ("T36", MAT, "has_ls_rows=bool(len(ls) > 0)", "has_ls_rows=bool(len(ls) >= 0)", 1, "every cone has LS rows, an empty table too"),
+    ("T37", MAT, 'if "has_ls_rows" not in cones.columns:', "if False:", 1, "a cone table without the LS-row column is split by a KeyError instead of a stated reason"),
+    ("T38", MAT, "np.abs(C.galactic_latitude(c_arm.ra, c_arm.dec))", "C.galactic_latitude(c_arm.ra, c_arm.dec)", 1, "the latitude table keeps the sign of b"),
+    ("T39", MAT, "        c_arm = cones[cones.cone.isin(names)]", "        c_arm = cones", 1, "the latitude of an arm is the latitude of every cone"),
+    ("T40", MAT, "        sel = e[e.cone.isin(names)]", "        sel = e", 1, "the quantile table of an arm uses the pairs of every cone"),
+    ("T41", MAT, "        ob = objects[objects.cone.isin(names)]", "        ob = objects", 1, "the baseline table of an arm counts the objects of every cone"),
+    ("T42", MAT, 'SET_SPLITS = {"lowlat_cal": (("cones with LS rows", True), ("cones without LS rows", False))}', 'SET_SPLITS = {"lowlat_cal": (("cones with LS rows", False), ("cones without LS rows", True))}', 1, "the two LS-row arms swap their names"),
+    ("T43", MAT, "for arm, flag in SET_SPLITS.get(set_name, ()):", 'for arm, flag in SET_SPLITS.get("lowlat_cal", ()):', 1, "rless_third gets the LS-row arms of lowlat_cal"),
+    ("T44", MAT, "n_ls_rows=int(len(ls)),", "n_ls_rows=int(len(ls)) + 1,", 1, "the number of LS rows of a cone is one too many"),
+    ("T45", MAT, 'f"abs_b_deg_{k}"', 'f"abs_b_{k}"', 1, "the latitude columns are named otherwise"),
     # --- the child wrapper ---
     ("W01", CH, "throttle._cap_write_summary()  # the line the os._exit below would skip", "pass  # the line the os._exit below would skip", 1, "the stage-1 child leaves no request-cap record"),
     ("W02", CH, "throttle.install()", "pass", 1, "the request counter is not installed in the stage-1 child"),
@@ -124,6 +140,8 @@ MUTANTS = [
 EQUIVALENT = {
     "C39": "the guard on a real run without pairs (rn > 0) is redundant: a resample without real pairs gives inf or nan for every run (the real run is common to all runs), the mean over runs is then inf or nan, "
     "and bootstrap_ci keeps only finite means (np.isfinite) and counts the others in n_nan; with or without the guard the same resamples are dropped and counted",
+    "C51": "np.clip only guards arcsin against a rounding excess of sin(b) above 1; no input could be found that makes the sum exceed 1 (the north Galactic pole itself, and 2 million random declinations "
+    "within 0.001 deg of it at the pole's right ascension, where sin(b) is largest, gave at most exactly 1.0), so the guard cannot be seen from outside; not proven equivalent for every input",
 }
 
 
