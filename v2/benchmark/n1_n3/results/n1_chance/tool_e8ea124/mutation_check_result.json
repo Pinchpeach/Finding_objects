@@ -1,0 +1,1000 @@
+{
+ "results": [
+  {
+   "id": "C01",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a zero shift is no longer the exact identity",
+   "test_tail": "1 failed, 3 passed in 0.64s"
+  },
+  {
+   "id": "C02",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "north / south displacement uses the wrong trigonometric function of the position angle",
+   "test_tail": "1 failed in 0.63s"
+  },
+  {
+   "id": "C03",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "east is west",
+   "test_tail": "1 failed, 1 passed in 0.63s"
+  },
+  {
+   "id": "C04",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "right ascension is not wrapped into [0, 360)",
+   "test_tail": "1 failed, 2 passed in 0.62s"
+  },
+  {
+   "id": "C05",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "separation in arcminutes called arcseconds",
+   "test_tail": "1 failed, 1 passed in 0.63s"
+  },
+  {
+   "id": "C06",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the haversine term of the right-ascension difference loses cos(dec2)",
+   "test_tail": "1 failed, 1 passed in 0.61s"
+  },
+  {
+   "id": "C07",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a 1' shift is 30''",
+   "test_tail": "1 failed, 5 passed in 0.67s"
+  },
+  {
+   "id": "C08",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the two catalogues take each other's direction",
+   "test_tail": "1 failed, 5 passed in 0.62s"
+  },
+  {
+   "id": "C09",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a file that is not a table goes through the table reader",
+   "test_tail": "1 failed, 5 passed in 0.79s"
+  },
+  {
+   "id": "C10",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a table without an AllWISE / 2MASS row is rewritten instead of linked",
+   "test_tail": "1 failed, 5 passed in 0.64s"
+  },
+  {
+   "id": "C11",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the native position copies are not moved with the main position",
+   "test_tail": "1 failed, 5 passed in 0.64s"
+  },
+  {
+   "id": "C12",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a row without a usable position is 'moved' to nan",
+   "test_tail": "1 failed, 5 passed in 0.66s"
+  },
+  {
+   "id": "C13",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a row is counted once per position pair that it has",
+   "test_tail": "1 failed, 5 passed in 0.65s"
+  },
+  {
+   "id": "C14",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "REX is not a compact type",
+   "test_tail": "1 failed, 9 passed in 0.70s"
+  },
+  {
+   "id": "C15",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "SER is not an extended type",
+   "test_tail": "1 failed, 9 passed in 0.68s"
+  },
+  {
+   "id": "C16",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a zero flux gets a magnitude (the logarithm of zero)",
+   "test_tail": "1 failed, 10 passed in 0.69s"
+  },
+  {
+   "id": "C17",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the r stratum edge",
+   "test_tail": "1 failed, 10 passed in 0.66s"
+  },
+  {
+   "id": "C18",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the magnitude has the wrong sign",
+   "test_tail": "1 failed, 10 passed in 0.66s"
+  },
+  {
+   "id": "C19",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "an LS id that occurs twice multiplies its pair rows",
+   "test_tail": "1 failed, 11 passed in 0.75s"
+  },
+  {
+   "id": "C20",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "LS rows are the other rows",
+   "test_tail": "1 failed, 12 passed in 0.71s"
+  },
+  {
+   "id": "C21",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "SDSS and PS1 rows swap labels",
+   "test_tail": "1 failed, 15 passed in 0.74s"
+  },
+  {
+   "id": "C22",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the edge band is not removed",
+   "test_tail": "1 failed, 13 passed in 0.70s"
+  },
+  {
+   "id": "C23",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "2MASS-anchored groups are not anchors",
+   "test_tail": "1 failed, 13 passed in 0.72s"
+  },
+  {
+   "id": "C24",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a PSF row outside the cut counts as a PSF row inside",
+   "test_tail": "1 failed, 18 passed in 0.85s"
+  },
+  {
+   "id": "C25",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "an anchor with one PSF row among several is not a PSF-in anchor",
+   "test_tail": "1 failed, 17 passed in 0.81s"
+  },
+  {
+   "id": "C26",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a real run without pairs divides by zero",
+   "test_tail": "1 failed, 23 passed in 1.30s"
+  },
+  {
+   "id": "C27",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the real run is normalised by the shifted run's anchor count",
+   "test_tail": "1 failed, 23 passed in 1.24s"
+  },
+  {
+   "id": "C28",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a quantile of the report",
+   "test_tail": "1 failed, 31 passed in 1.81s"
+  },
+  {
+   "id": "C29",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a scope on a column that does not exist is every row",
+   "test_tail": "1 failed, 32 passed in 1.71s"
+  },
+  {
+   "id": "C30",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the anchor scope restricts the pairs only (and the others the anchors)",
+   "test_tail": "1 failed, 19 passed in 0.87s"
+  },
+  {
+   "id": "C31",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the edge rule is not applied",
+   "test_tail": "1 failed, 19 passed in 0.82s"
+  },
+  {
+   "id": "C32",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the sensitivity keeps the anchors it should drop",
+   "test_tail": "1 failed, 20 passed in 1.04s"
+  },
+  {
+   "id": "C33",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "object ids of different cones are mixed",
+   "test_tail": "1 failed, 19 passed in 0.97s"
+  },
+  {
+   "id": "C34",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "anchors with an out pair counted as out pairs",
+   "test_tail": "1 failed, 36 passed in 7.84s"
+  },
+  {
+   "id": "C35",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "pairs inside the cut counted as outside",
+   "test_tail": "1 failed, 19 passed in 0.91s"
+  },
+  {
+   "id": "C36",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the per-object ratio is the per-pair ratio",
+   "test_tail": "1 failed, 36 passed in 7.68s"
+  },
+  {
+   "id": "C37",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the seed fixed by the definition",
+   "test_tail": "1 failed, 61 passed in 79.02s (0:01:19)"
+  },
+  {
+   "id": "C38",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a resample has one cone fewer",
+   "test_tail": "1 failed, 39 passed in 26.65s"
+  },
+  {
+   "id": "C39",
+   "file": "n1_chance_lib.py",
+   "status": "equivalent",
+   "why": "a resample without real pairs gives an infinite ratio",
+   "test_tail": "64 passed in 79.26s (0:01:19)",
+   "equivalent_because": "the guard on a real run without pairs (rn > 0) is redundant: a resample without real pairs gives inf or nan for every run (the real run is common to all runs), the mean over runs is then inf or nan, and bootstrap_ci keeps only finite means (np.isfinite) and counts the others in n_nan; with or without the guard the same resamples are dropped and counted"
+  },
+  {
+   "id": "C40",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "f_out reads the shifted run's S_in",
+   "test_tail": "1 failed, 33 passed in 1.73s"
+  },
+  {
+   "id": "C41",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a 95 % interval is [5, 95]",
+   "test_tail": "1 failed, 61 passed in 79.00s (0:01:19)"
+  },
+  {
+   "id": "C42",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the bootstrap estimate is a median over the runs, the report's estimate a mean",
+   "test_tail": "1 failed, 61 passed in 80.51s (0:01:20)"
+  },
+  {
+   "id": "C43",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the edge band of the definition",
+   "test_tail": "1 failed, 13 passed in 0.76s"
+  },
+  {
+   "id": "C44",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "2MASS moves with AllWISE in the east run",
+   "test_tail": "1 failed, 8 passed in 0.70s"
+  },
+  {
+   "id": "C45",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "2MASS moves with AllWISE in the 2' run",
+   "test_tail": "1 failed, 8 passed in 0.70s"
+  },
+  {
+   "id": "C46",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the south run is the north run",
+   "test_tail": "1 failed, 8 passed in 0.72s"
+  },
+  {
+   "id": "C47",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the main runs lose the west run",
+   "test_tail": "1 failed, 8 passed in 0.71s"
+  },
+  {
+   "id": "T01",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a stage-1 run without its cap record passes",
+   "test_tail": "1 failed, 50 passed in 56.00s"
+  },
+  {
+   "id": "T02",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a stage-1 run that sent requests passes as offline",
+   "test_tail": "1 failed, 50 passed in 57.59s"
+  },
+  {
+   "id": "T03",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a stage-1 run without the request cap passes",
+   "test_tail": "1 failed, 50 passed in 57.15s"
+  },
+  {
+   "id": "T04",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a stopped stage-1 run passes",
+   "test_tail": "1 failed, 50 passed in 58.05s"
+  },
+  {
+   "id": "T05",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a failed stage-1 child is not reported",
+   "test_tail": "1 failed, 51 passed in 56.37s"
+  },
+  {
+   "id": "T06",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a cone is put in the other arm",
+   "test_tail": "1 failed, 42 passed in 39.15s"
+  },
+  {
+   "id": "T07",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a cone list that disagrees with search.json in right ascension is not caught",
+   "test_tail": "1 failed, 54 passed in 61.08s (0:01:01)"
+  },
+  {
+   "id": "T08",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "...in declination",
+   "test_tail": "1 failed, 54 passed in 61.48s (0:01:01)"
+  },
+  {
+   "id": "T09",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "...in radius",
+   "test_tail": "1 failed, 54 passed in 64.68s (0:01:04)"
+  },
+  {
+   "id": "T10",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the shifted raw copy moves the catalogues the wrong way round",
+   "test_tail": "1 failed, 53 passed in 61.42s (0:01:01)"
+  },
+  {
+   "id": "T11",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a shifted run is counted from the real run's table",
+   "test_tail": "1 failed, 53 passed in 63.67s (0:01:03)"
+  },
+  {
+   "id": "T12",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "every run is stored under the real run's name",
+   "test_tail": "1 failed, 53 passed in 62.25s (0:01:02)"
+  },
+  {
+   "id": "T13",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the cone's work folder stays on the disk",
+   "test_tail": "1 failed, 53 passed in 68.71s (0:01:08)"
+  },
+  {
+   "id": "T14",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the baseline table's M_out flag is inverted",
+   "test_tail": "1 failed, 53 passed in 65.46s (0:01:05)"
+  },
+  {
+   "id": "T15",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "every object with a pair has an M_out pair",
+   "test_tail": "1 failed, 53 passed in 69.26s (0:01:09)"
+  },
+  {
+   "id": "T16",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "an empty cone list gives a crash that says nothing",
+   "test_tail": "1 failed, 56 passed in 70.57s (0:01:10)"
+  },
+  {
+   "id": "T17",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the expected number of runs forgets the real run",
+   "test_tail": "1 failed, 55 passed in 64.21s (0:01:04)"
+  },
+  {
+   "id": "T18",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the proof's sent total is not summed (the run's proof and the check's)",
+   "test_tail": "1 failed, 57 passed in 75.78s (0:01:15)"
+  },
+  {
+   "id": "T19",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the command succeeds whatever the proof says",
+   "test_tail": "1 failed, 57 passed in 73.17s (0:01:13)"
+  },
+  {
+   "id": "T20",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "--only drops the named cones",
+   "test_tail": "1 failed, 56 passed in 68.11s (0:01:08)"
+  },
+  {
+   "id": "T22",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the quantile tables ignore the edge rule",
+   "test_tail": "1 failed, 36 passed in 8.39s"
+  },
+  {
+   "id": "T23",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "every arm contains every cone",
+   "test_tail": "1 failed, 36 passed in 9.80s"
+  },
+  {
+   "id": "T24",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the bootstrap ignores --n-boot",
+   "test_tail": "1 failed, 40 passed in 36.50s"
+  },
+  {
+   "id": "T25",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the estimate is a mean over the five runs, the 2' run included",
+   "test_tail": "1 failed, 37 passed in 16.17s"
+  },
+  {
+   "id": "T26",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the 2' columns are the first 1' run",
+   "test_tail": "1 failed, 37 passed in 18.49s"
+  },
+  {
+   "id": "T27",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the 'no PSF in the cut' sensitivity drops nothing",
+   "test_tail": "1 failed, 36 passed in 15.66s"
+  },
+  {
+   "id": "T28",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the mean shifted anchor count includes the 2' run",
+   "test_tail": "1 failed, 39 passed in 27.01s"
+  },
+  {
+   "id": "T29",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the identity with the first N1 measurement forgets the per-object M_out count",
+   "test_tail": "1 failed, 48 passed in 58.99s"
+  },
+  {
+   "id": "T30",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a different number of cones is called identical",
+   "test_tail": "1 failed, 48 passed in 58.20s"
+  },
+  {
+   "id": "T31",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the check does not compare stage 1 alone with stage 1 of the pipeline",
+   "test_tail": "1 failed, 60 passed in 84.64s (0:01:24)"
+  },
+  {
+   "id": "T32",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the 'zero shift' copy of the check is a 1' shift",
+   "test_tail": "1 failed, 59 passed in 80.09s (0:01:20)"
+  },
+  {
+   "id": "T33",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the check's summary says ok whatever a cone says",
+   "test_tail": "1 failed, 60 passed in 81.73s (0:01:21)"
+  },
+  {
+   "id": "T34",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the check command succeeds whatever it found",
+   "test_tail": "1 failed, 60 passed in 82.13s (0:01:22)"
+  },
+  {
+   "id": "C48",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the right ascension of the north Galactic pole",
+   "test_tail": "1 failed, 44 passed in 49.89s"
+  },
+  {
+   "id": "C49",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the hour-angle term of the Galactic latitude has the wrong sign",
+   "test_tail": "1 failed, 44 passed in 47.95s"
+  },
+  {
+   "id": "C50",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the declination term of the Galactic latitude uses the cosine",
+   "test_tail": "1 failed, 44 passed in 48.19s"
+  },
+  {
+   "id": "C51",
+   "file": "n1_chance_lib.py",
+   "status": "equivalent",
+   "why": "the Galactic latitude of a pole is not clipped into the range of arcsin",
+   "test_tail": "64 passed in 83.29s (0:01:23)",
+   "equivalent_because": "np.clip only guards arcsin against a rounding excess of sin(b) above 1; no input could be found that makes the sum exceed 1 (the north Galactic pole itself, and 2 million random declinations within 0.001 deg of it at the pole's right ascension, where sin(b) is largest, gave at most exactly 1.0), so the guard cannot be seen from outside; not proven equivalent for every input"
+  },
+  {
+   "id": "T35",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the cones with LS rows are the cones without",
+   "test_tail": "1 failed, 43 passed in 40.92s"
+  },
+  {
+   "id": "T36",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "every cone has LS rows, an empty table too",
+   "test_tail": "1 failed, 47 passed in 59.00s"
+  },
+  {
+   "id": "T37",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "a cone table without the LS-row column is split by a KeyError instead of a stated reason",
+   "test_tail": "1 failed, 43 passed in 39.49s"
+  },
+  {
+   "id": "T38",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the latitude table keeps the sign of b",
+   "test_tail": "1 failed, 45 passed in 55.86s"
+  },
+  {
+   "id": "T39",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the latitude of an arm is the latitude of every cone",
+   "test_tail": "1 failed, 44 passed in 55.28s"
+  },
+  {
+   "id": "T40",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the quantile table of an arm uses the pairs of every cone",
+   "test_tail": "1 failed, 36 passed in 8.45s"
+  },
+  {
+   "id": "T41",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the baseline table of an arm counts the objects of every cone",
+   "test_tail": "1 failed, 36 passed in 8.14s"
+  },
+  {
+   "id": "T42",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the two LS-row arms swap their names",
+   "test_tail": "1 failed, 43 passed in 41.22s"
+  },
+  {
+   "id": "T43",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "rless_third gets the LS-row arms of lowlat_cal",
+   "test_tail": "1 failed, 36 passed in 12.16s"
+  },
+  {
+   "id": "T44",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the number of LS rows of a cone is one too many",
+   "test_tail": "1 failed, 47 passed in 62.83s (0:01:02)"
+  },
+  {
+   "id": "T45",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the latitude columns are named otherwise",
+   "test_tail": "1 failed, 44 passed in 52.06s"
+  },
+  {
+   "id": "C52",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the rows that hold a slot of one cone are matched to the anchors of other cones",
+   "test_tail": "1 failed, 19 passed in 1.12s"
+  },
+  {
+   "id": "C53",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a stratum restricts the rows that hold the slots (only an anchor's rows of that stratum hold it)",
+   "test_tail": "1 failed, 25 passed in 1.44s"
+  },
+  {
+   "id": "C54",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the out-of-cut rows hold the slots, not the in-cut rows",
+   "test_tail": "1 failed, 22 passed in 1.34s"
+  },
+  {
+   "id": "C55",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the slot of catalogue c is held by the rows of the other catalogues",
+   "test_tail": "1 failed, 22 passed in 1.33s"
+  },
+  {
+   "id": "C56",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the free slots are the held ones",
+   "test_tail": "1 failed, 21 passed in 1.18s"
+  },
+  {
+   "id": "C57",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the per-catalogue out pairs are the in-cut pairs",
+   "test_tail": "1 failed, 25 passed in 1.34s"
+  },
+  {
+   "id": "C58",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the anchors with an out pair of c are counted as out pairs",
+   "test_tail": "1 failed, 37 passed in 14.90s"
+  },
+  {
+   "id": "C59",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a pair of another catalogue drops out of the per-catalogue sums without a word",
+   "test_tail": "1 failed, 26 passed in 1.52s"
+  },
+  {
+   "id": "C60",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the PS1 slots are left out of the correction",
+   "test_tail": "1 failed, 19 passed in 0.87s"
+  },
+  {
+   "id": "C61",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the correction uses all real anchors, as the uncorrected f_out",
+   "test_tail": "1 failed, 27 passed in 1.55s"
+  },
+  {
+   "id": "C62",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the LS free slots stand for every catalogue's (one combined free count instead of one per catalogue)",
+   "test_tail": "1 failed, 27 passed in 1.62s"
+  },
+  {
+   "id": "C63",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a real run without out pairs divides by zero",
+   "test_tail": "1 failed, 27 passed in 1.62s"
+  },
+  {
+   "id": "C64",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "f_out_star is the per-anchor ratio",
+   "test_tail": "1 failed, 27 passed in 1.58s"
+  },
+  {
+   "id": "C65",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "f_out_anchor_star is the per-pair ratio",
+   "test_tail": "1 failed, 27 passed in 1.58s"
+  },
+  {
+   "id": "C66",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the bootstrap of the corrected f uses all real anchors",
+   "test_tail": "1 failed, 33 passed in 1.84s"
+  },
+  {
+   "id": "C67",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "arrays without the per-catalogue columns are accepted by the bootstrap",
+   "test_tail": "1 failed, 33 passed in 1.77s"
+  },
+  {
+   "id": "C68",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the empty bootstrap lacks the corrected estimators",
+   "test_tail": "1 failed, 33 passed in 1.78s"
+  },
+  {
+   "id": "C69",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the bootstrap of the two corrected estimators is swapped",
+   "test_tail": "1 failed, 33 passed in 1.84s"
+  },
+  {
+   "id": "T46",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the expected chance count of the correction includes the 2' run",
+   "test_tail": "1 failed, 37 passed in 14.64s"
+  },
+  {
+   "id": "T47",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the 'no PSF in the cut' sensitivity has no corrected column",
+   "test_tail": "1 failed, 37 passed in 14.74s"
+  },
+  {
+   "id": "T48",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the free slots reported are the anchor count",
+   "test_tail": "1 failed, 37 passed in 14.33s"
+  },
+  {
+   "id": "T49",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the bootstrap gets the four base columns only",
+   "test_tail": "1 failed, 36 passed in 2.39s"
+  },
+  {
+   "id": "T50",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the summary lacks the corrected estimators",
+   "test_tail": "1 failed, 37 passed in 14.74s"
+  },
+  {
+   "id": "C70",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the rate of the shifted runs is divided by all shifted anchors again (8th edition), biased downward by 1 - q_c",
+   "test_tail": "1 failed, 28 passed in 1.58s"
+  },
+  {
+   "id": "C71",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "a catalogue without a free shifted slot divides by zero instead of being undefined",
+   "test_tail": "1 failed, 27 passed in 1.64s"
+  },
+  {
+   "id": "C72",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the bootstrap divides the shifted rate by all anchors",
+   "test_tail": "1 failed, 33 passed in 1.91s"
+  },
+  {
+   "id": "C73",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "q_c is the free share",
+   "test_tail": "1 failed, 28 passed in 1.62s"
+  },
+  {
+   "id": "C74",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "q_c of a run without anchors divides by zero",
+   "test_tail": "1 failed, 29 passed in 1.54s"
+  },
+  {
+   "id": "C75",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "every anchor with an out pair has out pairs of several catalogues",
+   "test_tail": "1 failed, 30 passed in 1.59s"
+  },
+  {
+   "id": "C76",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "anchors with several out pairs of ONE catalogue count as multi-catalogue anchors",
+   "test_tail": "1 failed, 30 passed in 1.85s"
+  },
+  {
+   "id": "C77",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "every (anchor, catalogue) case has two rows",
+   "test_tail": "1 failed, 30 passed in 1.79s"
+  },
+  {
+   "id": "C78",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the rows per slot are counted over the pairs of the stratum only",
+   "test_tail": "1 failed, 30 passed in 1.91s"
+  },
+  {
+   "id": "C79",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the rows per slot are counted over anchors outside the edge and the anchor scope too",
+   "test_tail": "1 failed, 22 passed in 1.39s"
+  },
+  {
+   "id": "C80",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the rows per slot ignore the catalogue",
+   "test_tail": "1 failed, 30 passed in 1.61s"
+  },
+  {
+   "id": "C81",
+   "file": "n1_chance_lib.py",
+   "status": "killed",
+   "why": "the reported-only counts are not in the tables",
+   "test_tail": "1 failed, 30 passed in 1.57s"
+  },
+  {
+   "id": "T51",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "q_c of the real run is the one of a shifted run",
+   "test_tail": "1 failed, 37 passed in 14.58s"
+  },
+  {
+   "id": "T52",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "q_c of the shifted runs includes the 2' run",
+   "test_tail": "1 failed, 38 passed in 21.04s"
+  },
+  {
+   "id": "T53",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the anchors with an out pair of the shifted runs are the multi-catalogue ones",
+   "test_tail": "1 failed, 37 passed in 14.49s"
+  },
+  {
+   "id": "T54",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the real multi-catalogue anchors are all anchors with an out pair",
+   "test_tail": "1 failed, 37 passed in 14.07s"
+  },
+  {
+   "id": "T55",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the multi-catalogue anchors of the shifted runs include the 2' run",
+   "test_tail": "1 failed, 38 passed in 21.58s"
+  },
+  {
+   "id": "T56",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the premise check of the real run reports another column",
+   "test_tail": "1 failed, 37 passed in 13.72s"
+  },
+  {
+   "id": "T57",
+   "file": "n1_chance_match.py",
+   "status": "killed",
+   "why": "the premise check leaves the 2' run out",
+   "test_tail": "1 failed, 38 passed in 20.94s"
+  },
+  {
+   "id": "W01",
+   "file": "_child_stage1.py",
+   "status": "killed",
+   "why": "the stage-1 child leaves no request-cap record",
+   "test_tail": "1 failed, 47 passed in 61.46s (0:01:01)"
+  },
+  {
+   "id": "W02",
+   "file": "_child_stage1.py",
+   "status": "killed",
+   "why": "the request counter is not installed in the stage-1 child",
+   "test_tail": "1 failed, 63 passed in 83.54s (0:01:23)"
+  },
+  {
+   "id": "W03",
+   "file": "_child_stage1.py",
+   "status": "killed",
+   "why": "the stage-1 child does not run stage 1",
+   "test_tail": "1 failed, 47 passed in 58.06s"
+  }
+ ],
+ "killed": 138,
+ "equivalent": 2,
+ "survived": 0,
+ "not_applied": 0,
+ "equivalent_reasons": {
+  "C39": "the guard on a real run without pairs (rn > 0) is redundant: a resample without real pairs gives inf or nan for every run (the real run is common to all runs), the mean over runs is then inf or nan, and bootstrap_ci keeps only finite means (np.isfinite) and counts the others in n_nan; with or without the guard the same resamples are dropped and counted",
+  "C51": "np.clip only guards arcsin against a rounding excess of sin(b) above 1; no input could be found that makes the sum exceed 1 (the north Galactic pole itself, and 2 million random declinations within 0.001 deg of it at the pole's right ascension, where sin(b) is largest, gave at most exactly 1.0), so the guard cannot be seen from outside; not proven equivalent for every input"
+ },
+ "tool_sha256": {
+  "n1_chance_lib.py": "22e779306dc40ab59d44a747b3f5cbd2b8398bd9ffd75c1d7500371a587dff7a",
+  "n1_chance_match.py": "e8d97b6f20d66aaddae8a4befc6132f55d1059c5ca98a6a6a33f3d2483c53ebb",
+  "_child_stage1.py": "ff15755468bf0d92ccbc8295448b671b9ad785056434671d7792eeaa32602fdd",
+  "mutation_check_chance.py": "60679436ad2083997f0ff3ccf751875d62be07d15bfad3b69664ddc1b4b1b5e2"
+ }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "commit": "e8ea124d45c546cda3c469cef711fbc080f69d33",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T15:16:50Z",
+  "finished_utc": "2026-12-17T15:17:09Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../lowlat_qso/fields_lowlat.csv",
+      "kind": "file",
+      "sha256": "8b0f52e28ea3819fd6a9ea97ab922c305acd2a404c5dcc8df9981337a7e4d0d7",
+      "size": 16436
+    }
+  ],
+  "argv": [
+    "n1_chance_match.py",
+    "check",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/lowlat_cal_raw",
+    "--regions",
+    "../lowlat_qso/fields_lowlat.csv",
+    "--radius",
+    "3",
+    "--cones",
+    "lc_000",
+    "lc_001",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/out_clean5/identity_check_lowlat_cal",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/chk_scratch"
+  ],
+  "python": "3.13.18",
+  "note": "N1 chance match: identity checks of the shifted-run machinery (before any value)",
+  "input_runs": [],
+  "extra": {
+    "all_ok": true,
+    "sent_total": 0
+  }
+}

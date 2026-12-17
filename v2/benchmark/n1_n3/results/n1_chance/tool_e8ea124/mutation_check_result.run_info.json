@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "commit": "e8ea124d45c546cda3c469cef711fbc080f69d33",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T15:17:09Z",
+  "finished_utc": "2026-12-17T16:16:24Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/n1_chance_lib.py",
+      "kind": "file",
+      "sha256": "22e779306dc40ab59d44a747b3f5cbd2b8398bd9ffd75c1d7500371a587dff7a",
+      "size": 26355
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/n1_chance_match.py",
+      "kind": "file",
+      "sha256": "e8d97b6f20d66aaddae8a4befc6132f55d1059c5ca98a6a6a33f3d2483c53ebb",
+      "size": 26904
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/_child_stage1.py",
+      "kind": "file",
+      "sha256": "ff15755468bf0d92ccbc8295448b671b9ad785056434671d7792eeaa32602fdd",
+      "size": 1549
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/mutation_check_chance.py",
+      "kind": "file",
+      "sha256": "60679436ad2083997f0ff3ccf751875d62be07d15bfad3b69664ddc1b4b1b5e2",
+      "size": 32841
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/Preprocess/tests/test_n1_chance_match.py",
+      "kind": "file",
+      "sha256": "fc7fb835469dcb49fed87e47b36f5226a65da95d0b10686fa6d39d6df69044bf",
+      "size": 80092
+    }
+  ],
+  "argv": [
+    "mutation_check_chance.py",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/mut_chance_final5",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/out_clean5/mutation_check_result.json"
+  ],
+  "python": "3.13.18",
+  "note": "mutation check of the N1 chance-match tool: 140 mutants, killed 138, equivalent 2, survived 0, not applied 0",
+  "input_runs": []
+}

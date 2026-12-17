@@ -1,0 +1,124 @@
+{
+ "all_ok": true,
+ "any_stopped": false,
+ "cones": [
+  {
+   "cone": "lc_000",
+   "n_moved_by_1arcmin": {
+    "2MASS PSC": 175,
+    "AllWISE": 174
+   },
+   "n_rows_in_raw": {
+    "2MASS PSC": 175,
+    "AllWISE": 174
+   },
+   "ok": true,
+   "pipeline_vs_stage1": {
+    "bytes_identical": true,
+    "columns_with_difference": [],
+    "identical": true,
+    "n_cells_different": 0,
+    "same_columns": true,
+    "shape_a": [
+     1707,
+     46
+    ],
+    "shape_b": [
+     1707,
+     46
+    ]
+   },
+   "stage1_twice": {
+    "bytes_identical": true,
+    "columns_with_difference": [],
+    "identical": true,
+    "n_cells_different": 0,
+    "same_columns": true,
+    "shape_a": [
+     1707,
+     46
+    ],
+    "shape_b": [
+     1707,
+     46
+    ]
+   },
+   "stage1_vs_zero_shift_copy": {
+    "bytes_identical": true,
+    "columns_with_difference": [],
+    "identical": true,
+    "n_cells_different": 0,
+    "same_columns": true,
+    "shape_a": [
+     1707,
+     46
+    ],
+    "shape_b": [
+     1707,
+     46
+    ]
+   },
+   "zero_shift_files_rewritten": 2
+  },
+  {
+   "cone": "lc_001",
+   "n_moved_by_1arcmin": {
+    "2MASS PSC": 141,
+    "AllWISE": 177
+   },
+   "n_rows_in_raw": {
+    "2MASS PSC": 141,
+    "AllWISE": 177
+   },
+   "ok": true,
+   "pipeline_vs_stage1": {
+    "bytes_identical": true,
+    "columns_with_difference": [],
+    "identical": true,
+    "n_cells_different": 0,
+    "same_columns": true,
+    "shape_a": [
+     1376,
+     46
+    ],
+    "shape_b": [
+     1376,
+     46
+    ]
+   },
+   "stage1_twice": {
+    "bytes_identical": true,
+    "columns_with_difference": [],
+    "identical": true,
+    "n_cells_different": 0,
+    "same_columns": true,
+    "shape_a": [
+     1376,
+     46
+    ],
+    "shape_b": [
+     1376,
+     46
+    ]
+   },
+   "stage1_vs_zero_shift_copy": {
+    "bytes_identical": true,
+    "columns_with_difference": [],
+    "identical": true,
+    "n_cells_different": 0,
+    "same_columns": true,
+    "shape_a": [
+     1376,
+     46
+    ],
+    "shape_b": [
+     1376,
+     46
+    ]
+   },
+   "zero_shift_files_rewritten": 2
+  }
+ ],
+ "n_cap_records": 8,
+ "sent_total": 0
+}
