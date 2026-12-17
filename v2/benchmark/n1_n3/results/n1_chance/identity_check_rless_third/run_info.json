@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "commit": "37bbd825ec3bc6d61a8b8395dff4c9f4f1b4e70d",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-17T13:06:37Z",
+  "finished_utc": "2026-12-17T13:07:05Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "../lowlat_qso/rless_third/regions_third.csv",
+      "kind": "file",
+      "sha256": "3009d00b639c969f8b172335c6db51931c2ff9d073995b941d5dae0f49884355",
+      "size": 4834
+    }
+  ],
+  "argv": [
+    "n1_chance_match.py",
+    "check",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/rless_raw2",
+    "--regions",
+    "../lowlat_qso/rless_third/regions_third.csv",
+    "--cones",
+    "tA_0006m167",
+    "tB_0019m157",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/out_clean/identity_check_rless_third",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/n1n3/chk_scratch"
+  ],
+  "python": "3.13.18",
+  "note": "N1 chance match: identity checks of the shifted-run machinery (before any value)",
+  "input_runs": [
+    {
+      "path": "../lowlat_qso/rless_third/regions_third.csv",
+      "run_info": "../lowlat_qso/rless_third/run_info.json",
+      "via": "folder of the file",
+      "sha256": "2fe1cbef62c997e46d164f5a0dba23ecc0055e00061a4e4c37241f53e26b2b3b",
+      "commit": "15b091df90a61ba98409236aa873380daefbd7dc",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "all_ok": true,
+    "sent_total": 0
+  }
+}
