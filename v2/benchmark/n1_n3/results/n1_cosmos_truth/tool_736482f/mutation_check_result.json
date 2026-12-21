@@ -1,0 +1,1249 @@
+{
+ "results": [
+  {
+   "id": "K01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "deep_cosmos_10 is accepted",
+   "test_tail": "1 failed, 13 passed in 0.41s"
+  },
+  {
+   "id": "K02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "deep_cosmos_0 is accepted",
+   "test_tail": "1 failed, 33 passed in 0.42s"
+  },
+  {
+   "id": "K03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "no field number is refused (10-26 included)",
+   "test_tail": "1 failed, 13 passed in 0.44s"
+  },
+  {
+   "id": "K04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a name that is not a field name is not refused as such",
+   "test_tail": "1 failed, 35 passed in 0.48s"
+  },
+  {
+   "id": "K05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a name with a suffix (deep_cosmos_1x) is accepted",
+   "test_tail": "1 failed, 36 passed in 0.44s"
+  },
+  {
+   "id": "K06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "an upper-case name is refused",
+   "test_tail": "1 failed, 9 passed in 0.47s"
+  },
+  {
+   "id": "K07",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a field given twice is accepted",
+   "test_tail": "1 failed, 42 passed in 0.48s"
+  },
+  {
+   "id": "K08",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "an empty field list is accepted",
+   "test_tail": "1 failed, 42 passed in 0.42s"
+  },
+  {
+   "id": "K09",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the calibration split has ten fields",
+   "test_tail": "1 failed, 43 passed in 0.43s"
+  },
+  {
+   "id": "K10",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "deep_cosmos_26 is not on the locked list",
+   "test_tail": "1 failed, 42 passed in 0.48s"
+  },
+  {
+   "id": "K11",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the five-field sensitivity subset holds field 9 instead of 8",
+   "test_tail": "1 failed, 43 passed in 0.45s"
+  },
+  {
+   "id": "K12",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "run takes locked names (it only fails later, after the folders exist)",
+   "test_tail": "1 failed, 102 passed in 1.93s"
+  },
+  {
+   "id": "K13",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "check takes locked names",
+   "test_tail": "1 failed, 114 passed in 13.91s"
+  },
+  {
+   "id": "K14",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "read_field takes a locked name",
+   "test_tail": "1 failed, 99 passed in 1.53s"
+  },
+  {
+   "id": "K15",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a locked field in the flux manifest is accepted",
+   "test_tail": "1 failed, 93 passed in 1.16s"
+  },
+  {
+   "id": "K16",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the report reads a run that contains a locked field",
+   "test_tail": "1 failed, 77 passed in 1.27s"
+  },
+  {
+   "id": "K17",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the refusal check never counts a name that was let through",
+   "test_tail": "1 failed, 118 passed in 11.04s"
+  },
+  {
+   "id": "C01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "Pan-STARRS rows are not in the rule cell",
+   "test_tail": "1 failed, 54 passed in 0.77s"
+  },
+  {
+   "id": "C02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a separation bin edge moves",
+   "test_tail": "1 failed, 62 passed in 1.11s"
+  },
+  {
+   "id": "C03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a separation bin edge moves",
+   "test_tail": "1 failed, 62 passed in 0.97s"
+  },
+  {
+   "id": "C04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the bootstrap seed is not the recorded one",
+   "test_tail": "1 failed, 63 passed in 1.02s"
+  },
+  {
+   "id": "C05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the bootstrap has 1,000 resamples",
+   "test_tail": "1 failed, 63 passed in 0.99s"
+  },
+  {
+   "id": "C06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "other quantiles of the wrong pairs",
+   "test_tail": "1 failed, 63 passed in 0.98s"
+  },
+  {
+   "id": "C07",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a catalogue label changes",
+   "test_tail": "1 failed, 62 passed in 1.02s"
+  },
+  {
+   "id": "T01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "i = 25 is in the reference set",
+   "test_tail": "1 failed, 44 passed in 0.59s"
+  },
+  {
+   "id": "T02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "every truth source is in the reference set",
+   "test_tail": "1 failed, 44 passed in 0.58s"
+  },
+  {
+   "id": "T03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identification radius is 1.2''",
+   "test_tail": "1 failed, 44 passed in 0.69s"
+  },
+  {
+   "id": "T04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identification radius is 0.3''",
+   "test_tail": "1 failed, 44 passed in 0.62s"
+  },
+  {
+   "id": "T05",
+   "file": "n1_cosmos_lib.py",
+   "status": "equivalent",
+   "why": "a position without a source takes the LAST reference source",
+   "test_tail": "124 passed in 13.95s",
+   "equivalent_because": "``np.where(i >= 0, ref_ids[...], -1)`` takes the -1 branch wherever ``i < 0``, so the value ``ref_ids[-1]`` that the mutant reads there is never used; both forms raise IndexError on an empty ``ref_ids`` (and that case is cut off by ``len(ref_ids)`` before this line).  No count, table or exit status can differ."
+  },
+  {
+   "id": "T06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the index in R is returned instead of the truth id",
+   "test_tail": "1 failed, 53 passed in 0.82s"
+  },
+  {
+   "id": "T07",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the ids of R are its running numbers, not the truth ids",
+   "test_tail": "1 failed, 53 passed in 0.81s"
+  },
+  {
+   "id": "T08",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "an anchor without a counterpart has the dominant source 0",
+   "test_tail": "1 failed, 50 passed in 0.67s"
+  },
+  {
+   "id": "T09",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the anchor position is read with the coordinates swapped",
+   "test_tail": "1 failed, 45 passed in 0.72s"
+  },
+  {
+   "id": "T10",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the anchor RA is the first row's own RA",
+   "test_tail": "1 failed, 45 passed in 0.76s"
+  },
+  {
+   "id": "T11",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the anchor Dec is the first row's own Dec",
+   "test_tail": "1 failed, 51 passed in 0.75s"
+  },
+  {
+   "id": "T12",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "2MASS anchors get no expected counterpart",
+   "test_tail": "1 failed, 45 passed in 0.75s"
+  },
+  {
+   "id": "T13",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the PSF width is FWHM / 2",
+   "test_tail": "1 failed, 48 passed in 0.73s"
+  },
+  {
+   "id": "T14",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the weight is not cut at 3 FWHM but at 6",
+   "test_tail": "1 failed, 48 passed in 0.73s"
+  },
+  {
+   "id": "T15",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the Gaussian has the wrong exponent",
+   "test_tail": "1 failed, 48 passed in 0.73s"
+  },
+  {
+   "id": "T16",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a source without a positive flux has a weight (negative fluxes count)",
+   "test_tail": "1 failed, 49 passed in 0.74s"
+  },
+  {
+   "id": "B01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "unmatched rows are the pairs",
+   "test_tail": "1 failed, 53 passed in 0.80s"
+  },
+  {
+   "id": "B02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "Gaia / SGA / Galaxy Zoo rows are not pairs",
+   "test_tail": "1 failed, 53 passed in 0.81s"
+  },
+  {
+   "id": "B03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the groups NOT anchored on an infrared row are used",
+   "test_tail": "1 failed, 53 passed in 0.80s"
+  },
+  {
+   "id": "B04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a pair exactly at the cut is out",
+   "test_tail": "1 failed, 53 passed in 0.74s"
+  },
+  {
+   "id": "B05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the flag of a missing separation is inverted",
+   "test_tail": "1 failed, 55 passed in 0.69s"
+  },
+  {
+   "id": "B06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "every pair is in the rule cell",
+   "test_tail": "1 failed, 54 passed in 0.67s"
+  },
+  {
+   "id": "B07",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "one cut for both anchor catalogues",
+   "test_tail": "1 failed, 53 passed in 0.81s"
+  },
+  {
+   "id": "B08",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identity check compares the descriptive rows with m_rows too",
+   "test_tail": "1 failed, 56 passed in 0.82s"
+  },
+  {
+   "id": "B09",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "differing cells are not counted by the identity check",
+   "test_tail": "1 failed, 56 passed in 0.86s"
+  },
+  {
+   "id": "B10",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "rows only one table has are not counted by the identity check",
+   "test_tail": "1 failed, 56 passed in 0.84s"
+  },
+  {
+   "id": "B11",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identity check does not compare the cut side",
+   "test_tail": "1 failed, 56 passed in 0.89s"
+  },
+  {
+   "id": "B12",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identity check does not compare the object",
+   "test_tail": "1 failed, 56 passed in 0.88s"
+  },
+  {
+   "id": "B13",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identity check does not compare the anchor catalogue",
+   "test_tail": "1 failed, 56 passed in 0.88s"
+  },
+  {
+   "id": "B14",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identity check does not compare the threshold",
+   "test_tail": "1 failed, 56 passed in 0.88s"
+  },
+  {
+   "id": "S01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the LS strata are read for SDSS rows",
+   "test_tail": "1 failed, 62 passed in 1.15s"
+  },
+  {
+   "id": "S02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "pairs without an LS table row are lost",
+   "test_tail": "1 failed, 53 passed in 0.82s"
+  },
+  {
+   "id": "S03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a non-LS row is in the group 'other'",
+   "test_tail": "1 failed, 62 passed in 1.15s"
+  },
+  {
+   "id": "S04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the r stratum is read from the type column",
+   "test_tail": "1 failed, 62 passed in 1.17s"
+  },
+  {
+   "id": "S05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the separation bins are made of the normalised separation",
+   "test_tail": "1 failed, 62 passed in 1.08s"
+  },
+  {
+   "id": "V01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "truth id 0 is 'no truth source'",
+   "test_tail": "1 failed, 53 passed in 0.68s"
+  },
+  {
+   "id": "V02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a pair whose anchor has no expected counterpart is judged",
+   "test_tail": "1 failed, 52 passed in 0.76s"
+  },
+  {
+   "id": "V03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the lenient verdict is the strict one",
+   "test_tail": "1 failed, 52 passed in 0.76s"
+  },
+  {
+   "id": "V04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a pair without a dominant source is judged strictly",
+   "test_tail": "1 failed, 52 passed in 0.76s"
+  },
+  {
+   "id": "V05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the strict verdict is the lenient one",
+   "test_tail": "1 failed, 52 passed in 0.74s"
+  },
+  {
+   "id": "V06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the two verdicts are returned swapped",
+   "test_tail": "1 failed, 52 passed in 0.75s"
+  },
+  {
+   "id": "V07",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "dominant source 0 is 'none'",
+   "test_tail": "1 failed, 53 passed in 0.80s"
+  },
+  {
+   "id": "V08",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the size of the acceptable set is off by one",
+   "test_tail": "1 failed, 45 passed in 0.69s"
+  },
+  {
+   "id": "V09",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the optical row's position is read with the coordinates swapped",
+   "test_tail": "1 failed, 53 passed in 0.78s"
+  },
+  {
+   "id": "V10",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "truth id 0 gets no distances",
+   "test_tail": "1 failed, 61 passed in 1.13s"
+  },
+  {
+   "id": "V11",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "dominant source 0 has no distance",
+   "test_tail": "1 failed, 61 passed in 1.13s"
+  },
+  {
+   "id": "V12",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the distance to the anchor is off by 1''",
+   "test_tail": "1 failed, 61 passed in 1.12s"
+  },
+  {
+   "id": "V13",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the weight ratio is inverted",
+   "test_tail": "1 failed, 61 passed in 1.01s"
+  },
+  {
+   "id": "V14",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the weight ratio is the weight",
+   "test_tail": "1 failed, 61 passed in 0.97s"
+  },
+  {
+   "id": "V15",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the distance from the dominant source is measured from the anchor",
+   "test_tail": "1 failed, 61 passed in 0.98s"
+  },
+  {
+   "id": "A01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a missing Gaia separation counts as a missing rule separation",
+   "test_tail": "1 failed, 59 passed in 0.94s"
+  },
+  {
+   "id": "A02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "every anchor is inside the edge rule",
+   "test_tail": "1 failed, 58 passed in 0.92s"
+  },
+  {
+   "id": "A03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the reference count includes i = 25",
+   "test_tail": "1 failed, 59 passed in 1.05s"
+  },
+  {
+   "id": "A04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the pairs per anchor include the descriptive rows",
+   "test_tail": "1 failed, 60 passed in 1.18s"
+  },
+  {
+   "id": "A05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "an anchor without a pair has one",
+   "test_tail": "1 failed, 59 passed in 1.08s"
+  },
+  {
+   "id": "A06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the identity with m_rows is not computed",
+   "test_tail": "1 failed, 57 passed in 0.83s"
+  },
+  {
+   "id": "N01",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the main scope has anchors outside the edge rule",
+   "test_tail": "1 failed, 64 passed in 1.08s"
+  },
+  {
+   "id": "N02",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the main scope has the descriptive catalogues",
+   "test_tail": "1 failed, 64 passed in 1.07s"
+  },
+  {
+   "id": "N03",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the main scope has pairs without a separation",
+   "test_tail": "1 failed, 55 passed in 0.81s"
+  },
+  {
+   "id": "N04",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the descriptive scope has anchors outside the edge rule",
+   "test_tail": "1 failed, 64 passed in 1.15s"
+  },
+  {
+   "id": "N05",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the descriptive scope has pairs without a separation",
+   "test_tail": "1 failed, 64 passed in 1.16s"
+  },
+  {
+   "id": "N06",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the cut sides are swapped",
+   "test_tail": "1 failed, 65 passed in 1.17s"
+  },
+  {
+   "id": "N07",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "an anchor scope counts the other catalogue",
+   "test_tail": "1 failed, 65 passed in 1.00s"
+  },
+  {
+   "id": "N08",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the anchor counts include the anchors outside the edge rule",
+   "test_tail": "1 failed, 65 passed in 0.99s"
+  },
+  {
+   "id": "N09",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "p has a pseudo-count in the denominator",
+   "test_tail": "1 failed, 67 passed in 1.10s"
+  },
+  {
+   "id": "N10",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a 90 % interval",
+   "test_tail": "1 failed, 70 passed in 1.27s"
+  },
+  {
+   "id": "N11",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "n = 0 divides by zero",
+   "test_tail": "1 failed, 67 passed in 1.23s"
+  },
+  {
+   "id": "N12",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the Wilson interval is not clipped to [0, 1]",
+   "test_tail": "1 failed, 70 passed in 1.25s"
+  },
+  {
+   "id": "N13",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the Wald half width with the Wilson centre",
+   "test_tail": "1 failed, 70 passed in 1.25s"
+  },
+  {
+   "id": "N14",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a resample without a denominator has a ratio",
+   "test_tail": "1 failed, 71 passed, 1 warning in 1.25s"
+  },
+  {
+   "id": "N15",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a one-sided 95 % interval",
+   "test_tail": "1 failed, 72 passed in 1.26s"
+  },
+  {
+   "id": "N16",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "a 90 % bootstrap interval",
+   "test_tail": "1 failed, 72 passed in 1.15s"
+  },
+  {
+   "id": "N17",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the seed is not the one given",
+   "test_tail": "1 failed, 72 passed in 1.21s"
+  },
+  {
+   "id": "N18",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the pooled summary pools every field of the table, not the ones asked for",
+   "test_tail": "1 failed, 74 passed in 1.15s"
+  },
+  {
+   "id": "N19",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "unknown pairs are in the denominator of p",
+   "test_tail": "1 failed, 73 passed in 1.22s"
+  },
+  {
+   "id": "N20",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the 'wider' interval takes the higher lower end",
+   "test_tail": "1 failed, 73 passed in 1.28s"
+  },
+  {
+   "id": "N21",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the 'wider' interval takes the lower upper end",
+   "test_tail": "1 failed, 73 passed in 1.19s"
+  },
+  {
+   "id": "N22",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the bootstrap ratio has the unknown pairs in the denominator",
+   "test_tail": "1 failed, 73 passed in 1.29s"
+  },
+  {
+   "id": "N23",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the unknown share is relative to the known pairs",
+   "test_tail": "1 failed, 73 passed in 1.28s"
+  },
+  {
+   "id": "N24",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the strict rows carry the lenient counts",
+   "test_tail": "1 failed, 67 passed in 1.16s"
+  },
+  {
+   "id": "N25",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the strata scopes are swapped",
+   "test_tail": "1 failed, 68 passed in 1.34s"
+  },
+  {
+   "id": "N26",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "every catalogue is marked as in the rule scope",
+   "test_tail": "1 failed, 68 passed in 1.21s"
+  },
+  {
+   "id": "N27",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the content of the correct pairs is described as the wrong ones",
+   "test_tail": "1 failed, 69 passed in 1.15s"
+  },
+  {
+   "id": "N28",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the sides of the wrong-pair table are swapped",
+   "test_tail": "1 failed, 69 passed in 1.15s"
+  },
+  {
+   "id": "N29",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the value of cutting is read from the in-cut pairs",
+   "test_tail": "1 failed, 67 passed in 1.23s"
+  },
+  {
+   "id": "N30",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "lost and removed are swapped",
+   "test_tail": "1 failed, 67 passed in 1.21s"
+  },
+  {
+   "id": "N31",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the shifted runs of the first measurement are copied as the real one",
+   "test_tail": "1 failed, 75 passed in 1.41s"
+  },
+  {
+   "id": "N32",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "restricted scopes of the first measurement are copied too",
+   "test_tail": "1 failed, 75 passed, 1 warning in 1.29s"
+  },
+  {
+   "id": "N33",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the quantiles of the other arm are copied",
+   "test_tail": "1 failed, 75 passed in 1.27s"
+  },
+  {
+   "id": "N34",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the shifted quantiles are copied as the real ones",
+   "test_tail": "1 failed, 75 passed in 1.19s"
+  },
+  {
+   "id": "N35",
+   "file": "n1_cosmos_lib.py",
+   "status": "killed",
+   "why": "the out share has the out pairs twice in the denominator",
+   "test_tail": "1 failed, 75 passed in 1.18s"
+  },
+  {
+   "id": "I01",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the Ks flux column is not required",
+   "test_tail": "1 failed, 98 passed in 1.27s"
+  },
+  {
+   "id": "I02",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the HSC i column is not required",
+   "test_tail": "1 failed, 98 passed in 1.46s"
+  },
+  {
+   "id": "I03",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the manifest hash has 40 characters",
+   "test_tail": "1 failed, 93 passed in 1.12s"
+  },
+  {
+   "id": "I04",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the flux file passes the manifest when ONE of rows and hash agrees",
+   "test_tail": "1 failed, 98 passed in 1.30s"
+  },
+  {
+   "id": "I05",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "no manifest means the flux file does not match",
+   "test_tail": "1 failed, 94 passed in 1.35s"
+  },
+  {
+   "id": "I06",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a field missing from the manifest is not stopped",
+   "test_tail": "1 failed, 98 passed in 1.28s"
+  },
+  {
+   "id": "I07",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "another RA in search.json is accepted",
+   "test_tail": "1 failed, 95 passed in 1.20s"
+  },
+  {
+   "id": "I08",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "another Dec in search.json is accepted",
+   "test_tail": "1 failed, 96 passed in 1.20s"
+  },
+  {
+   "id": "I09",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "another radius in search.json is accepted",
+   "test_tail": "1 failed, 97 passed in 1.18s"
+  },
+  {
+   "id": "I10",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a flux file of another name is read",
+   "test_tail": "1 failed, 98 passed in 1.19s"
+  },
+  {
+   "id": "I11",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a missing flux file is not a RunStopped",
+   "test_tail": "1 failed, 98 passed in 1.26s"
+  },
+  {
+   "id": "I12",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a flux file that differs from its manifest is read",
+   "test_tail": "1 failed, 98 passed in 1.36s"
+  },
+  {
+   "id": "I13",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the truth table has no distance from the field centre",
+   "test_tail": "1 failed, 94 passed in 1.35s"
+  },
+  {
+   "id": "I14",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the field record says the manifest did not match",
+   "test_tail": "1 failed, 100 passed in 1.46s"
+  },
+  {
+   "id": "I15",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the work folder of a field is left on the disk",
+   "test_tail": "1 failed, 100 passed in 1.43s"
+  },
+  {
+   "id": "R01",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the fields are written in the order they finished",
+   "test_tail": "1 failed, 119 passed in 9.15s"
+  },
+  {
+   "id": "R02",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a sent request OR a missing record is not an error",
+   "test_tail": "1 failed, 103 passed in 2.21s"
+  },
+  {
+   "id": "R03",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "sent requests are not an error",
+   "test_tail": "1 failed, 103 passed in 2.11s"
+  },
+  {
+   "id": "R04",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a missing request record is not an error",
+   "test_tail": "1 failed, 103 passed in 2.52s"
+  },
+  {
+   "id": "R05",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the record says the request cap was off",
+   "test_tail": "1 failed, 101 passed in 1.65s"
+  },
+  {
+   "id": "R06",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the input folders are hashed by listing only",
+   "test_tail": "1 failed, 120 passed in 9.70s"
+  },
+  {
+   "id": "R07",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the hashes of the N1 code the tool imports are not recorded",
+   "test_tail": "1 failed, 101 passed in 1.59s"
+  },
+  {
+   "id": "R08",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "run starts with a network interface",
+   "test_tail": "1 failed, 104 passed in 3.25s"
+  },
+  {
+   "id": "R09",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the hashes of the tool files are not recorded",
+   "test_tail": "1 failed, 101 passed in 1.71s"
+  },
+  {
+   "id": "R10",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the workflow artifact ids of the flux tables are not recorded",
+   "test_tail": "1 failed, 101 passed in 1.88s"
+  },
+  {
+   "id": "R11",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "one job runs in a process pool (no change in the output)",
+   "test_tail": "1 failed, 106 passed in 3.67s"
+  },
+  {
+   "id": "O01",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "sent requests do not stop the report",
+   "test_tail": "1 failed, 78 passed in 1.27s"
+  },
+  {
+   "id": "O02",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a run with fewer records than fields stops only when both counts are wrong",
+   "test_tail": "1 failed, 80 passed in 1.28s"
+  },
+  {
+   "id": "O03",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the number of fields in the table is not compared with the number of records",
+   "test_tail": "1 failed, 81 passed in 1.12s"
+  },
+  {
+   "id": "O04",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a stage-1 run stopped by the cap does not stop the report",
+   "test_tail": "1 failed, 83 passed in 1.27s"
+  },
+  {
+   "id": "O05",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "another request cap does not stop the report",
+   "test_tail": "1 failed, 84 passed in 1.27s"
+  },
+  {
+   "id": "O06",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a missing rule separation does not stop the report",
+   "test_tail": "1 failed, 82 passed in 1.21s"
+  },
+  {
+   "id": "O07",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a pair table that is not m_rows does not stop the report",
+   "test_tail": "1 failed, 87 passed in 1.08s"
+  },
+  {
+   "id": "O08",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a field without any anchor inside the edge does not stop the report",
+   "test_tail": "1 failed, 89 passed in 1.13s"
+  },
+  {
+   "id": "O09",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "an empty reference set does not stop the report",
+   "test_tail": "1 failed, 90 passed in 1.11s"
+  },
+  {
+   "id": "O10",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a flux file that does not match its manifest does not stop the report",
+   "test_tail": "1 failed, 91 passed in 1.08s"
+  },
+  {
+   "id": "O11",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a negative premise count does not stop (no change for counts)",
+   "test_tail": "1 failed, 82 passed in 1.15s"
+  },
+  {
+   "id": "O12",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a stopped report goes on",
+   "test_tail": "1 failed, 109 passed in 6.76s"
+  },
+  {
+   "id": "O13",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a stopped report has the exit status of a failed run",
+   "test_tail": "1 failed, 109 passed in 6.87s"
+  },
+  {
+   "id": "O14",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "an old stop file stays beside the tables of a clean run",
+   "test_tail": "1 failed, 109 passed in 6.74s"
+  },
+  {
+   "id": "O15",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the sensitivity subset is every field",
+   "test_tail": "1 failed, 107 passed in 5.23s"
+  },
+  {
+   "id": "O16",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the nine-field run is not labelled as such",
+   "test_tail": "1 failed, 107 passed in 5.84s"
+  },
+  {
+   "id": "O17",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the catalogue strata have no Gaia / SGA / Galaxy Zoo",
+   "test_tail": "1 failed, 107 passed in 5.95s"
+  },
+  {
+   "id": "O18",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the five-field wrong-pair table uses every field",
+   "test_tail": "1 failed, 107 passed in 5.91s"
+  },
+  {
+   "id": "O19",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the five-field contrast table uses every field",
+   "test_tail": "1 failed, 107 passed in 6.22s"
+  },
+  {
+   "id": "O20",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the report header does not say that no reading rule was applied",
+   "test_tail": "1 failed, 107 passed in 6.15s"
+  },
+  {
+   "id": "D01",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "nothing checked is a pass",
+   "test_tail": "1 failed, 115 passed in 9.03s"
+  },
+  {
+   "id": "D02",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the check expects one stage-1 run per field (it makes two)",
+   "test_tail": "1 failed, 110 passed in 6.85s"
+  },
+  {
+   "id": "D03",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a locked name let through does not fail the check",
+   "test_tail": "1 failed, 115 passed in 8.96s"
+  },
+  {
+   "id": "D04",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a sent request does not fail the check",
+   "test_tail": "1 failed, 112 passed in 8.34s"
+  },
+  {
+   "id": "D05",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the determinism of the pair table is checked the wrong way round",
+   "test_tail": "1 failed, 110 passed in 7.72s"
+  },
+  {
+   "id": "D06",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the determinism of the anchor table is not checked",
+   "test_tail": "1 failed, 122 passed in 10.72s"
+  },
+  {
+   "id": "D07",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the tally is not compared with the number of pairs",
+   "test_tail": "1 failed, 113 passed in 9.57s"
+  },
+  {
+   "id": "D08",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a field without a rule pair passes the check",
+   "test_tail": "1 failed, 112 passed in 8.78s"
+  },
+  {
+   "id": "D09",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the two verdicts may disagree on 'unknown' without notice",
+   "test_tail": "1 failed, 116 passed in 8.62s"
+  },
+  {
+   "id": "D10",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a strict-correct pair that is not lenient-correct passes",
+   "test_tail": "1 failed, 116 passed in 9.29s"
+  },
+  {
+   "id": "D11",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "a strict verdict outside the three words passes",
+   "test_tail": "1 failed, 116 passed in 9.08s"
+  },
+  {
+   "id": "D12",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the synthetic truth is not in the reference set",
+   "test_tail": "1 failed, 116 passed in 8.42s"
+  },
+  {
+   "id": "D13",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the synthetic truth has no IRAC flux",
+   "test_tail": "1 failed, 123 passed in 10.39s"
+  },
+  {
+   "id": "D14",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the synthetic truth has no Ks flux",
+   "test_tail": "1 failed, 123 passed in 10.67s"
+  },
+  {
+   "id": "D15",
+   "file": "n1_cosmos_truth.py",
+   "status": "killed",
+   "why": "the second stage-1 run overwrites the first (determinism cannot be seen)",
+   "test_tail": "1 failed, 110 passed in 7.30s"
+  }
+ ],
+ "killed": 175,
+ "equivalent": 1,
+ "survived": 0,
+ "not_applied": 0,
+ "equivalent_reasons": {
+  "T05": "``np.where(i >= 0, ref_ids[...], -1)`` takes the -1 branch wherever ``i < 0``, so the value ``ref_ids[-1]`` that the mutant reads there is never used; both forms raise IndexError on an empty ``ref_ids`` (and that case is cut off by ``len(ref_ids)`` before this line).  No count, table or exit status can differ."
+ },
+ "tool_sha256": {
+  "n1_cosmos_lib.py": "265478945229dc0d461192326bae4d871b66eda531e75a1b29e1759e6fac6df2",
+  "n1_cosmos_truth.py": "ae2f835d570b768091deb410b27b45e15abcfe16dac7854778a0e6cafaaef202",
+  "mutation_check_cosmos.py": "c804d9fabd986c6815cf138c9800e16ed24f3fca2bd355fcb312153b05ba7421"
+ }
+}

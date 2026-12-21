@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "commit": "736482fd63a0efccdd64fdb34d851e3ff2bbc7f6",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-21T13:14:09Z",
+  "finished_utc": "2026-12-21T13:22:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/n1_cosmos_lib.py",
+      "kind": "file",
+      "sha256": "265478945229dc0d461192326bae4d871b66eda531e75a1b29e1759e6fac6df2",
+      "size": 30069
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/n1_cosmos_truth.py",
+      "kind": "file",
+      "sha256": "ae2f835d570b768091deb410b27b45e15abcfe16dac7854778a0e6cafaaef202",
+      "size": 25352
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/mutation_check_cosmos.py",
+      "kind": "file",
+      "sha256": "c804d9fabd986c6815cf138c9800e16ed24f3fca2bd355fcb312153b05ba7421",
+      "size": 40607
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/Preprocess/tests/test_n1_cosmos_truth.py",
+      "kind": "file",
+      "sha256": "536a84ea3c516bee693773ca1d8ec46feb66d8df18d41fa11c2090fb24e69d24",
+      "size": 63161
+    }
+  ],
+  "argv": [
+    "mutation_check_cosmos.py",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/final/mut_scratch",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/final/mutation_check_result.json"
+  ],
+  "python": "3.13.18",
+  "note": "mutation check of the N1 COSMOS truth-pairs tool: 176 mutants, killed 175, equivalent 1, survived 0, not applied 0",
+  "input_runs": []
+}

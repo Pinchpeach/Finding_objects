@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "commit": "736482fd63a0efccdd64fdb34d851e3ff2bbc7f6",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-21T13:14:18Z",
+  "finished_utc": "2026-12-21T13:15:54Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_1.csv.gz",
+      "kind": "file",
+      "sha256": "106bf998e7a24ccc5ae8180ceab2df1177ff374daf76084063d43d60b4a5a1c9",
+      "size": 428528
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_2.csv.gz",
+      "kind": "file",
+      "sha256": "776baa208945883c7da468992de604d6f68b6ece0d60eb813c3831a1ad6f8737",
+      "size": 456967
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_3.csv.gz",
+      "kind": "file",
+      "sha256": "199126d375a47aae22d8e8d8520792ff71ba9f77b8aedc904546297a832b16dd",
+      "size": 437587
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_4.csv.gz",
+      "kind": "file",
+      "sha256": "8b8e3bce79ce259ad2a75ad84639fd42c1e398db03eb75dda80dcec47cd6235f",
+      "size": 434948
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_5.csv.gz",
+      "kind": "file",
+      "sha256": "62cd72e31cc49909dc49ca7b16b49bef4e6ab7dd0b95c0a7c206a6dd7948bc04",
+      "size": 455627
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_6.csv.gz",
+      "kind": "file",
+      "sha256": "6e75c5c81dc619b1d78cb156302bbbab0f8b26b4c176cb56a5ff79f8894d4c98",
+      "size": 412063
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_7.csv.gz",
+      "kind": "file",
+      "sha256": "f28f2dec9985f6ff55867c73737863907d176c48bb2871585522989ab66fb04e",
+      "size": 444228
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_8.csv.gz",
+      "kind": "file",
+      "sha256": "2531da8198facb0787376755112d6dde1a68910217567c9547c88ebb6f8b4d45",
+      "size": 447619
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_9.csv.gz",
+      "kind": "file",
+      "sha256": "5f6fd23bbdd22771043c9fdb358de0b84ab2ec5db6749aebd8651e15fe99041b",
+      "size": 461788
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_1",
+      "kind": "directory",
+      "sha256": "bf94a156d4184b3ba8c48aa1265a4bd64aa6090b811132439c6e7fa3dec2c2e7",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_2",
+      "kind": "directory",
+      "sha256": "d47cbd1e5d120485197d63959aca42d751f4cd4e1fd4ad9846616a96adb6412f",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_3",
+      "kind": "directory",
+      "sha256": "12784be8ceeb9cd6cb58175e83dea85ec1df76f877fb38445edec9257f5ce324",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_4",
+      "kind": "directory",
+      "sha256": "847f40ad0fdfe3eca07fbd56d2b88e6b95be8183b9dbe275750779c547f2dab5",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_5",
+      "kind": "directory",
+      "sha256": "b559b1f30b2177dfbb566592dba4c2c5a511d2b981f49be3636eb094e2c95261",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_6",
+      "kind": "directory",
+      "sha256": "9b23ed36aecb4776489e4f969c32b9382e4ef0b9937b79f99632f4f51680fc75",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_7",
+      "kind": "directory",
+      "sha256": "706e494b9f01fc69746ea96a9fdf8d7c5b491554f75b49b71fd50822e1665526",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_8",
+      "kind": "directory",
+      "sha256": "ab5ce40ca9d7e76700cc88be9b1f84f613db3c4ab81c598a99b5ebaef4125fd3",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_9",
+      "kind": "directory",
+      "sha256": "2311faeb4f7ae7681efd13d43a0f0eef4f0d925ef0f8d1c626b49f139988bccd",
+      "n_files": 23,
+      "hashed": "relative path, size"
+    }
+  ],
+  "argv": [
+    "n1_cosmos_truth.py",
+    "check",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw",
+    "--flux-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/final/identity_check",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/final/chk_scratch",
+    "--fields",
+    "deep_cosmos_1",
+    "deep_cosmos_2",
+    "deep_cosmos_3",
+    "deep_cosmos_4",
+    "deep_cosmos_5",
+    "deep_cosmos_6",
+    "deep_cosmos_7",
+    "deep_cosmos_8",
+    "deep_cosmos_9",
+    "--flux-manifest",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux_manifest.txt"
+  ],
+  "python": "3.13.18",
+  "note": "N1 COSMOS truth pairs: identity checks of the new machinery (before any value; synthetic truth from the rows' own positions)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_1",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_2",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_3",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_4",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_5",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_6",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_7",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_8",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_9",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ],
+  "extra": {
+    "all_ok": true,
+    "sent_total": 0,
+    "tool_sha256": {
+      "n1_cosmos_lib.py": "265478945229dc0d461192326bae4d871b66eda531e75a1b29e1759e6fac6df2",
+      "n1_cosmos_truth.py": "ae2f835d570b768091deb410b27b45e15abcfe16dac7854778a0e6cafaaef202"
+    }
+  }
+}
