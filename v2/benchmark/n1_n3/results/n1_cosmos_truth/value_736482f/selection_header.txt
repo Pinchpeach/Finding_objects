@@ -1,0 +1,1 @@
+cosmos_truth: deep COSMOS fields 1-9 (the calibration split (A) of association_ambiguity); the confirmation fields 10-26 are locked and never read | cones 9, radius 6 arcmin, |b| of the cone centres 41.8-42.5 deg, area 0.283 deg^2 (sum of pi r^2, overlaps not subtracted)

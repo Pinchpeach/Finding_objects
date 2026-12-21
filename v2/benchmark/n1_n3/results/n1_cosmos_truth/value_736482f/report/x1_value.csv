@@ -1,0 +1,13 @@
+fields_set,anchor_scope,kind,n_out_pairs,correct_pairs_lost,wrong_pairs_removed,unknown_pairs_cut,correct_share_of_known
+fields 1-9,all,lenient,25,10,4,11,0.7142857142857143
+fields 1-9,all,strict,25,6,8,11,0.42857142857142855
+fields 1-9,AllWISE,lenient,25,10,4,11,0.7142857142857143
+fields 1-9,AllWISE,strict,25,6,8,11,0.42857142857142855
+fields 1-9,2MASS PSC,lenient,0,0,0,0,
+fields 1-9,2MASS PSC,strict,0,0,0,0,
+"fields 1,2,4,5,8 (sensitivity)",all,lenient,8,3,2,3,0.6
+"fields 1,2,4,5,8 (sensitivity)",all,strict,8,2,3,3,0.4
+"fields 1,2,4,5,8 (sensitivity)",AllWISE,lenient,8,3,2,3,0.6
+"fields 1,2,4,5,8 (sensitivity)",AllWISE,strict,8,2,3,3,0.4
+"fields 1,2,4,5,8 (sensitivity)",2MASS PSC,lenient,0,0,0,0,
+"fields 1,2,4,5,8 (sensitivity)",2MASS PSC,strict,0,0,0,0,

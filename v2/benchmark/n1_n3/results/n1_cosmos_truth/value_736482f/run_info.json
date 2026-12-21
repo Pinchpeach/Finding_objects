@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "commit": "e09d041e47f184a84e38d21ebce828b3b38442e9",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "PYTHONHASHSEED": "0",
+    "V2_HTTP_CAP": "1"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": 1,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-21T13:27:20Z",
+  "finished_utc": "2026-12-21T13:27:38Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_1.csv.gz",
+      "kind": "file",
+      "sha256": "106bf998e7a24ccc5ae8180ceab2df1177ff374daf76084063d43d60b4a5a1c9",
+      "size": 428528
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_2.csv.gz",
+      "kind": "file",
+      "sha256": "776baa208945883c7da468992de604d6f68b6ece0d60eb813c3831a1ad6f8737",
+      "size": 456967
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_3.csv.gz",
+      "kind": "file",
+      "sha256": "199126d375a47aae22d8e8d8520792ff71ba9f77b8aedc904546297a832b16dd",
+      "size": 437587
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_4.csv.gz",
+      "kind": "file",
+      "sha256": "8b8e3bce79ce259ad2a75ad84639fd42c1e398db03eb75dda80dcec47cd6235f",
+      "size": 434948
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_5.csv.gz",
+      "kind": "file",
+      "sha256": "62cd72e31cc49909dc49ca7b16b49bef4e6ab7dd0b95c0a7c206a6dd7948bc04",
+      "size": 455627
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_6.csv.gz",
+      "kind": "file",
+      "sha256": "6e75c5c81dc619b1d78cb156302bbbab0f8b26b4c176cb56a5ff79f8894d4c98",
+      "size": 412063
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_7.csv.gz",
+      "kind": "file",
+      "sha256": "f28f2dec9985f6ff55867c73737863907d176c48bb2871585522989ab66fb04e",
+      "size": 444228
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_8.csv.gz",
+      "kind": "file",
+      "sha256": "2531da8198facb0787376755112d6dde1a68910217567c9547c88ebb6f8b4d45",
+      "size": 447619
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux/deep_cosmos_9.csv.gz",
+      "kind": "file",
+      "sha256": "5f6fd23bbdd22771043c9fdb358de0b84ab2ec5db6749aebd8651e15fe99041b",
+      "size": 461788
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_1",
+      "kind": "directory",
+      "sha256": "3e69edf022d90394370532c53741a567c6a4a2447064ad64c917cdae04e40f42",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_2",
+      "kind": "directory",
+      "sha256": "226dcbea36b5486254096266fcd1623389a1a43a2a0caac6a095d7a8334ea59b",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_3",
+      "kind": "directory",
+      "sha256": "b0307f513bbede6fb592eb0b89677623e20fd1413a985de707096194b9ee7b06",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_4",
+      "kind": "directory",
+      "sha256": "19a77126d97b7d7ab9665f3eaf91e9fc7efaa1bb23326dfcec605865f43ccad3",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_5",
+      "kind": "directory",
+      "sha256": "c574c4b2fff9de5a1d538a851b2ea050e5434fe28509d6116ad07e7608eb2229",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_6",
+      "kind": "directory",
+      "sha256": "3df2056436c7986019f0a265648796668e42cd05751df1efee5e1f13071c75a6",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_7",
+      "kind": "directory",
+      "sha256": "ef82a7266847229227ff64156cb4644caf729d3f5299c27c655589181232b46a",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_8",
+      "kind": "directory",
+      "sha256": "250be3d6dcb0fceaf1bfa7cb961fd2bfe64f2400afdec01b42c8c71a4cc75777",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_9",
+      "kind": "directory",
+      "sha256": "544a982791be407231f603b5793920aa1ad4b0b038422403b478db4ba47b65a7",
+      "n_files": 23,
+      "hashed": "relative path, size and content"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux_manifest.txt",
+      "kind": "file",
+      "sha256": "9239db3389ecfc4c6fb65516ae7f0fb3dc5010eae19d05c3552859f9bfe61439",
+      "size": 819
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/artifact_manifest.txt",
+      "kind": "file",
+      "sha256": "89e5124cf5e038e3bad172066a6ea67920c7e6785434d3e25559def5e0e2c704",
+      "size": 1116
+    }
+  ],
+  "argv": [
+    "n1_cosmos_truth.py",
+    "run",
+    "--raw-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw",
+    "--flux-root",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT",
+    "--scratch",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/SCR",
+    "--flux-manifest",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/flux_manifest.txt",
+    "--artifact-manifest",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/artifact_manifest.txt",
+    "--jobs",
+    "4"
+  ],
+  "python": "3.13.18",
+  "note": "N1 COSMOS truth pairs: stage 1 of deep_cosmos_1-9 offline, verdicts against the COSMOS2020 flux tables",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_1",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_2",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_3",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_4",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_5",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_6",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_7",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_8",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/cosmos/raw/deep_cosmos_9",
+      "run_info": null,
+      "note": "no run_info.json in this folder: what it was made with is unknown"
+    }
+  ],
+  "extra": {
+    "tool_sha256": {
+      "n1_cosmos_lib.py": "265478945229dc0d461192326bae4d871b66eda531e75a1b29e1759e6fac6df2",
+      "n1_cosmos_truth.py": "ae2f835d570b768091deb410b27b45e15abcfe16dac7854778a0e6cafaaef202",
+      "n1_chance_lib.py": "22e779306dc40ab59d44a747b3f5cbd2b8398bd9ffd75c1d7500371a587dff7a",
+      "n1_chance_match.py": "e8d97b6f20d66aaddae8a4befc6132f55d1059c5ca98a6a6a33f3d2483c53ebb",
+      "_child_stage1.py": "ff15755468bf0d92ccbc8295448b671b9ad785056434671d7792eeaa32602fdd",
+      "n1_post_lib.py": "4e21d314ba31feb76a069ba1a0c10fbf488b330799676d1a0fb7e9d4b50ed9b7",
+      "n1_post_hoc.py": "5ed7850eb639997c2c6064058e8710ef784f3e489d69a99f53b852b00bd02b88",
+      "n1n3_lib.py": "0f1f842107ee10319e2489fe707f8a3aac68766e0c60f31289f5090e7d5f0de1",
+      "n1n3_measure.py": "579b980762bc358a7833cfa8e4bf1d329d8ba12420000dd98e8d0f5532275172"
+    },
+    "measure_association_sha256": "d41d41cc8af736d064be79bb8abe40f908de961883da0eb76b999227256804c3",
+    "fields": [
+      "deep_cosmos_1",
+      "deep_cosmos_2",
+      "deep_cosmos_3",
+      "deep_cosmos_4",
+      "deep_cosmos_5",
+      "deep_cosmos_6",
+      "deep_cosmos_7",
+      "deep_cosmos_8",
+      "deep_cosmos_9"
+    ],
+    "n_fields": 9,
+    "sent_total": 0,
+    "flux_artifacts": [
+      "field 1 artifact 15444950259 zip_sha256 153f7eea97fc37bfccc8e98e4f8988660ccf94cbd9f4d6828e470bfa51909152 zip_bytes 27293348",
+      "field 2 artifact 15445570242 zip_sha256 376e806fea300f5988a577b7aa82cb4277cbf32b4e62c68935df036fa02a55f6 zip_bytes 28066109",
+      "field 3 artifact 15444526438 zip_sha256 9d86297ba57360e86d3620225c7b1e73b7f6b3f2e2af49ee22fdcb3a3ccc0d4d zip_bytes 25737190",
+      "field 4 artifact 15444088215 zip_sha256 fd112bd3fb385c13124b59fec4d4118450aed0a40c5a5ee55c6e60d6bfca9301 zip_bytes 25497207",
+      "field 5 artifact 15445265735 zip_sha256 5da84e93cfb130e37137c83d926766c6dbc3402a4881f916d23fcd5680ff4044 zip_bytes 27668609",
+      "field 6 artifact 15443889919 zip_sha256 ba37dcc6ac33a4023c48e07218d743b0e6d9a9eb8ad978797853ab95384f28f5 zip_bytes 24711942",
+      "field 7 artifact 15443859699 zip_sha256 fdaf536c546e15ba235516f02a3c43e79e84154d6d4d2d00d99ed45a14a6e966 zip_bytes 27309583",
+      "field 8 artifact 15443759314 zip_sha256 e2dfc1264cd71d5cf70ed00245d46bcda76d6d30d879a5e756e95b069c86de1a zip_bytes 28766336",
+      "field 9 artifact 15444178684 zip_sha256 62bf660accf14ca0e75568fb0f13e1bd05673a6747f3d38a88964a4f1f716d95 zip_bytes 28586675"
+    ]
+  }
+}

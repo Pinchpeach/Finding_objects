@@ -1,0 +1,55 @@
+anchor_scope,field,side,n_pairs,n_correct_lenient,n_wrong_lenient,n_unknown_lenient,n_correct_strict,n_wrong_strict,n_unknown_strict,n_anchors
+all,deep_cosmos_1,in,97,89,2,6,84,7,6,118
+all,deep_cosmos_1,out,0,0,0,0,0,0,0,118
+all,deep_cosmos_2,in,106,96,2,8,90,8,8,136
+all,deep_cosmos_2,out,0,0,0,0,0,0,0,136
+all,deep_cosmos_3,in,78,66,4,8,66,4,8,106
+all,deep_cosmos_3,out,4,3,0,1,1,2,1,106
+all,deep_cosmos_4,in,101,93,3,5,90,6,5,135
+all,deep_cosmos_4,out,5,2,1,2,1,2,2,135
+all,deep_cosmos_5,in,117,111,1,5,100,12,5,137
+all,deep_cosmos_5,out,0,0,0,0,0,0,0,137
+all,deep_cosmos_6,in,97,80,2,15,76,6,15,121
+all,deep_cosmos_6,out,4,4,0,0,3,1,0,121
+all,deep_cosmos_7,in,125,115,1,9,106,10,9,141
+all,deep_cosmos_7,out,2,0,1,1,0,1,1,141
+all,deep_cosmos_8,in,112,101,1,10,95,7,10,145
+all,deep_cosmos_8,out,3,1,1,1,1,1,1,145
+all,deep_cosmos_9,in,79,68,2,9,64,6,9,110
+all,deep_cosmos_9,out,7,0,1,6,0,1,6,110
+AllWISE,deep_cosmos_1,in,97,89,2,6,84,7,6,118
+AllWISE,deep_cosmos_1,out,0,0,0,0,0,0,0,118
+AllWISE,deep_cosmos_2,in,106,96,2,8,90,8,8,136
+AllWISE,deep_cosmos_2,out,0,0,0,0,0,0,0,136
+AllWISE,deep_cosmos_3,in,78,66,4,8,66,4,8,106
+AllWISE,deep_cosmos_3,out,4,3,0,1,1,2,1,106
+AllWISE,deep_cosmos_4,in,101,93,3,5,90,6,5,134
+AllWISE,deep_cosmos_4,out,5,2,1,2,1,2,2,134
+AllWISE,deep_cosmos_5,in,116,111,1,4,100,12,4,136
+AllWISE,deep_cosmos_5,out,0,0,0,0,0,0,0,136
+AllWISE,deep_cosmos_6,in,97,80,2,15,76,6,15,121
+AllWISE,deep_cosmos_6,out,4,4,0,0,3,1,0,121
+AllWISE,deep_cosmos_7,in,125,115,1,9,106,10,9,139
+AllWISE,deep_cosmos_7,out,2,0,1,1,0,1,1,139
+AllWISE,deep_cosmos_8,in,112,101,1,10,95,7,10,145
+AllWISE,deep_cosmos_8,out,3,1,1,1,1,1,1,145
+AllWISE,deep_cosmos_9,in,79,68,2,9,64,6,9,110
+AllWISE,deep_cosmos_9,out,7,0,1,6,0,1,6,110
+2MASS PSC,deep_cosmos_1,in,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_1,out,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_2,in,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_2,out,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_3,in,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_3,out,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_4,in,0,0,0,0,0,0,0,1
+2MASS PSC,deep_cosmos_4,out,0,0,0,0,0,0,0,1
+2MASS PSC,deep_cosmos_5,in,1,0,0,1,0,0,1,1
+2MASS PSC,deep_cosmos_5,out,0,0,0,0,0,0,0,1
+2MASS PSC,deep_cosmos_6,in,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_6,out,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_7,in,0,0,0,0,0,0,0,2
+2MASS PSC,deep_cosmos_7,out,0,0,0,0,0,0,0,2
+2MASS PSC,deep_cosmos_8,in,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_8,out,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_9,in,0,0,0,0,0,0,0,0
+2MASS PSC,deep_cosmos_9,out,0,0,0,0,0,0,0,0

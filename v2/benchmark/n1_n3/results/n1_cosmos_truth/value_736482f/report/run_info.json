@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "commit": "e09d041e47f184a84e38d21ebce828b3b38442e9",
+  "branch": "ccr-68f28268-l0opfu",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "pipelines",
+  "started_utc": "2026-12-21T13:28:29Z",
+  "finished_utc": "2026-12-21T13:28:30Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/fields.csv",
+      "kind": "file",
+      "sha256": "4d84b72217f64b53ac29d1ce97ccf8388cfe870d72a14d6e0f49e5343347adb9",
+      "size": 1683
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/anchors.csv.gz",
+      "kind": "file",
+      "sha256": "d621c6feddf44521db7bc901a5b2e8d6cf373aca8a63a49e960ed55508b99941",
+      "size": 58007
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/pairs.csv.gz",
+      "kind": "file",
+      "sha256": "24d66e97ea97579427e8181816da6f23bd5e4cc9430f232aa18de64ca970fb16",
+      "size": 83048
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/offline_proof.json",
+      "kind": "file",
+      "sha256": "2f332c4175ab1bec791284c5872a41a95d7a9f3a7e3991373594d891f6b8746a",
+      "size": 150
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report/chance_counts.csv",
+      "kind": "file",
+      "sha256": "154e207bab87b6bf2a36e888cac17d817a60df6a86c1d103899bc4a3a1cf9a42",
+      "size": 14509
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report/chance_quantiles.csv",
+      "kind": "file",
+      "sha256": "7795cd52d371c4da3325d2ee7b2bbd9e9314707e82c3dfbd750d34a76f84b39e",
+      "size": 5586
+    }
+  ],
+  "argv": [
+    "n1_cosmos_truth.py",
+    "report",
+    "--out",
+    "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT",
+    "--n1-report",
+    "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report"
+  ],
+  "python": "3.13.18",
+  "note": "N1 COSMOS truth pairs report (field bootstrap 2000 resamples, seed 20261221); reads the small tables of the run, no pipeline",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/fields.csv",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/run_info.json",
+      "via": "folder of the file",
+      "sha256": "cb4748af5379118a30131f5d5b5f6c12b0cc8b50af1d47bc27ed4ba246334dbf",
+      "commit": "e09d041e47f184a84e38d21ebce828b3b38442e9",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/anchors.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/run_info.json",
+      "via": "folder of the file",
+      "sha256": "cb4748af5379118a30131f5d5b5f6c12b0cc8b50af1d47bc27ed4ba246334dbf",
+      "commit": "e09d041e47f184a84e38d21ebce828b3b38442e9",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/pairs.csv.gz",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/run_info.json",
+      "via": "folder of the file",
+      "sha256": "cb4748af5379118a30131f5d5b5f6c12b0cc8b50af1d47bc27ed4ba246334dbf",
+      "commit": "e09d041e47f184a84e38d21ebce828b3b38442e9",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/offline_proof.json",
+      "run_info": "/tmp/claude-0/-home-user-Finding-objects/a3b74528-95f4-577f-90ca-1b556d79befc/scratchpad/value/OUT/run_info.json",
+      "via": "folder of the file",
+      "sha256": "cb4748af5379118a30131f5d5b5f6c12b0cc8b50af1d47bc27ed4ba246334dbf",
+      "commit": "e09d041e47f184a84e38d21ebce828b3b38442e9",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_HTTP_CAP": "1"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": 1,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report/chance_counts.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report/run_info.json",
+      "via": "folder of the file",
+      "sha256": "05b8fb6ce770bfc6a9429117c2751f100eba21075541446a281a074395be4eb4",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report/chance_quantiles.csv",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/n1_n3/results/n1_chance/value_5c9dc51/rless_third/report/run_info.json",
+      "via": "folder of the file",
+      "sha256": "05b8fb6ce770bfc6a9429117c2751f100eba21075541446a281a074395be4eb4",
+      "commit": "5c9dc51fede48b16556c5db6586b9ab3ab97b11b",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ],
+  "extra": {
+    "tool_sha256": {
+      "n1_cosmos_lib.py": "265478945229dc0d461192326bae4d871b66eda531e75a1b29e1759e6fac6df2",
+      "n1_cosmos_truth.py": "ae2f835d570b768091deb410b27b45e15abcfe16dac7854778a0e6cafaaef202"
+    }
+  }
+}

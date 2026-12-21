@@ -1,0 +1,3 @@
+cosmos_truth: deep COSMOS fields 1-9 (the calibration split (A) of association_ambiguity); the confirmation fields 10-26 are locked and never read | cones 9, radius 6 arcmin, |b| of the cone centres 41.8-42.5 deg, area 0.283 deg^2 (sum of pi r^2, overlaps not subtracted)
+field bootstrap 2000 resamples, seed 20261221; Wilson 95 %; no reading rule applied
+The values in this folder are the numbers of the N1 COSMOS truth-pairs measurement (fields deep_cosmos_1-9 only).  They are NOT a verdict: the reading rule of the definition (section 6) is applied by the research-direction / evaluation sessions, not by this tool.

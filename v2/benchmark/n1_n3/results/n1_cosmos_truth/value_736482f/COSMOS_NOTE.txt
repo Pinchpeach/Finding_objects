@@ -1,0 +1,1 @@
+The values in this folder are the numbers of the N1 COSMOS truth-pairs measurement (fields deep_cosmos_1-9 only).  They are NOT a verdict: the reading rule of the definition (section 6) is applied by the research-direction / evaluation sessions, not by this tool.

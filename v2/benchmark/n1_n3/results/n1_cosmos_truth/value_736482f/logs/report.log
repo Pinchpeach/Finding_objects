@@ -1,0 +1,6 @@
+report written: counts_by_field n1_contrast n1_contrast_5fields strata_opt_catalog strata_r_stratum strata_sep_bin strata_type_group summary_pooled wrong_content wrong_content_5fields x1_value
+
+real	0m0.997s
+user	0m1.520s
+sys	0m0.174s
+EXIT=0
