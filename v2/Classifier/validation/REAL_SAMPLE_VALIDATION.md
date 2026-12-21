@@ -4,8 +4,8 @@ SIMBAD supplies only validation coordinates/reference type; no SIMBAD row enters
 Transient event rows are associated in a separate entity layer from persistent hosts.
 
 - requested samples: **9**
-- successfully executed: **7/9**
-- blind exact-axis matches: **7/7 (100.0%)**
+- successfully executed: **9/9**
+- blind exact-axis matches: **9/9 (100.0%)**
 
 | sample | axis | expected | blind | status | sep_arcsec |
 |---|---|---|---|---|---:|
@@ -14,9 +14,9 @@ Transient event rows are associated in a separate entity layer from persistent h
 | delta Cep | variability | CEPHEID | CEPHEID | GAIA_DR3_VARIABLE_CANDIDATE | 0.239 |
 | Mira | physical | AGB | AGB | SUH2021_AGB_CATALOG_MATCH | 1.885 |
 | PSR B0531+21 | compact | PULSAR | PULSAR | ATNF_CATALOG_MATCH | 0.197 |
-| M 57 | phenomenon | PN | ERROR | NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds') |  |
+| M 57 | phenomenon | PN | PN | HASH_PN_CATALOG_MATCH | 0.291 |
 | SN 2018fhw | phenomenon | SN | SN | ASASSN_SUPERNOVA_EVENT_MATCH | 2.531 |
-| SN 2011fe | phenomenon | SN | ERROR | NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds') |  |
+| SN 2011fe | phenomenon | SN | SN | ASIAGO_SUPERNOVA_EVENT_MATCH | 0.886 |
 | 3C 273 | extragalactic | AGN | AGN | GAIA_DR3_AGN_CANDIDATE | 0.002 |
 
 ## Scientific measurements and association diagnostics
@@ -53,9 +53,9 @@ Transient event rows are associated in a separate entity layer from persistent h
 
 ### M 57
 
-- measured fields: {}
-- collectors: []
-- candidates: []
+- measured fields: {"ra": 283.39615, "dec": 33.02917, "ref_epoch": 2000.0, "anchor_catalog": "HASH PN Catalog", "entity_kind": "persistent_source"}
+- collectors: [{"collector": "hash_pn", "status": "ok", "rows": 1, "error": ""}, {"collector": "pn_spectroscopy", "status": "ok", "rows": 1, "error": ""}]
+- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.2911284177445165, "catalogs": "HASH PN Catalog", "entity_kind": "persistent_source", "anchor_catalog": "HASH PN Catalog", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "PN"}, {"object_id": "OBJ000002", "sep_arcsec": 9.297463093749375, "catalogs": "Acker PN Spectroscopy", "entity_kind": "persistent_source", "anchor_catalog": "Acker PN Spectroscopy", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "PN"}]
 
 ### SN 2018fhw
 
@@ -65,15 +65,15 @@ Transient event rows are associated in a separate entity layer from persistent h
 
 ### SN 2011fe
 
-- measured fields: {}
-- collectors: []
-- candidates: []
+- measured fields: {"ra": 210.77420833333332, "dec": 54.27372222222222, "ref_epoch": 2000.0, "anchor_catalog": "Asiago Supernova Catalog", "entity_kind": "transient_event", "sn_subtype": "Ia"}
+- collectors: [{"collector": "asiago_supernova", "status": "ok", "rows": 1, "error": ""}]
+- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.885606880440357, "catalogs": "Asiago Supernova Catalog", "entity_kind": "transient_event", "anchor_catalog": "Asiago Supernova Catalog", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "UNKNOWN", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "SN"}]
 
 ### 3C 273
 
 - measured fields: {"ra": 187.2779158387138, "dec": 2.052388668185861, "ref_epoch": 2016.0, "anchor_catalog": "Gaia DR3", "entity_kind": "persistent_source", "parallax": -0.015950290834234743, "parallax_error": 0.020795885, "pmra": -0.022885672495060565, "pmdec": 0.09846797908921764, "ruwe": 1.1057829, "phot_g_mean_mag": 12.8440895, "phot_bp_mean_mag": 12.989387, "phot_rp_mean_mag": 12.495527, "bp_rp": 0.4938593, "teff_gspphot": 9879.593, "logg_gspphot": 2.7659, "mh_gspphot": -2.3554, "best_class_name": "AGN", "best_class_score": 0.18568185, "gaia_dr3__in_vari_long_period_variable": false, "in_vari_long_period_variable": false}
-- collectors: [{"collector": "gaia_dr3", "status": "ok", "rows": 1, "error": ""}, {"collector": "allwise", "status": "ok", "rows": 1, "error": ""}, {"collector": "sdss_dr18", "status": "ok", "rows": 2, "error": ""}, {"collector": "sdss_spectroscopy", "status": "empty", "rows": 0, "error": ""}]
-- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.001619010052797566, "catalogs": "AllWISE|Gaia DR3|SDSS DR18 PhotoObj", "entity_kind": "persistent_source", "anchor_catalog": "Gaia DR3", "association_members": 3.0, "association_confidence_mean": 0.8039952163947017, "proper_motion_propagated_any": true, "primary_class": "STAR", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "UNKNOWN"}, {"object_id": "OBJ000002", "sep_arcsec": 12.468091269210007, "catalogs": "SDSS DR18 PhotoObj", "entity_kind": "persistent_source", "anchor_catalog": "SDSS DR18 PhotoObj", "association_members": 1.0, "association_confidence_mean": 1.0, "proper_motion_propagated_any": false, "primary_class": "GALAXY", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "UNKNOWN"}]
+- collectors: [{"collector": "gaia_dr3", "status": "ok", "rows": 1, "error": ""}, {"collector": "allwise", "status": "ok", "rows": 1, "error": ""}, {"collector": "sdss_dr18", "status": "error", "rows": 0, "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='skyserver.sdss.org', port=443): Max retries exceeded with url: /dr18/en/tools/search/x_results.aspx?cmd=select+%2A+from+dbo.fDocColumns%28%27PhotoObjAll%27%29&format=json&searchtool=SQL (Caused by ConnectTimeoutError(<HTTPSConnection(host='skyserver.sdss.org', port=443) at 0x7f3169ee7290>, 'Connection to skyserver.sdss.org timed out. (connect timeout=60)'))\"))"}, {"collector": "sdss_spectroscopy", "status": "error", "rows": 0, "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='skyserver.sdss.org', port=443): Max retries exceeded with url: /dr18/en/tools/search/x_results.aspx?cmd=select+%2A+from+dbo.fDocColumns%28%27PhotoObjAll%27%29&format=json&searchtool=SQL (Caused by ConnectTimeoutError(<HTTPSConnection(host='skyserver.sdss.org', port=443) at 0x7f3169fa8890>, 'Connection to skyserver.sdss.org timed out. (connect timeout=60)'))\"))"}]
+- candidates: [{"object_id": "OBJ000001", "sep_arcsec": 0.001619010052797566, "catalogs": "AllWISE|Gaia DR3", "entity_kind": "persistent_source", "anchor_catalog": "Gaia DR3", "association_members": 2.0, "association_confidence_mean": 0.706665145985529, "proper_motion_propagated_any": true, "primary_class": "STAR", "physical_class": "UNKNOWN", "variability_class": "UNKNOWN", "compact_class": "UNKNOWN", "phenomenon_class": "UNKNOWN"}]
 
 ## Interpretation
 

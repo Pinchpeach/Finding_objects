@@ -4,22 +4,15 @@
   "baseline_mismatch": null,
   "carried_over": null,
   "changed_objects": 0,
-  "code_compared": "same",
-  "code_compared_carried": {
-    "classes": [
-      "compact|PULSAR",
-      "phenomenon|SN"
-    ],
-    "code_sha256": "af745b442092133414ae70e5eaac0afcacab36f373afe72f1b0a3abd2397fc93",
-    "compared": "different"
-  },
-  "code_sha256": "249396e013ac4206d299406d9b9c0251c15dc521d7aaf7eab8844c4c1f85b1bf",
-  "code_version": "2.68.0",
+  "code_compared": "different",
+  "code_compared_carried": null,
+  "code_sha256": "5fc6023925ea01f994a2231fee4736bd8b02ec19e1eb65fa1c5c638c971ccdb0",
+  "code_version": "2.69.0",
   "compared_rows": 2203,
   "compared_with": {
     "code_sha256": "249396e013ac4206d299406d9b9c0251c15dc521d7aaf7eab8844c4c1f85b1bf",
     "rows": 2203,
-    "source_commit": "f30ec4f458d3ebb12480d6cd2550938e87928a10"
+    "source_commit": "e07b3f07a44d61f705279c8ee46f617e5b221f2d"
   },
   "coverage_baseline": false,
   "coverage_drops": [],
@@ -28,7 +21,7 @@
   "evaluation_error_rows": 0,
   "excluded_classes": [],
   "rows": 2203,
-  "source_commit": "e07b3f07a44d61f705279c8ee46f617e5b221f2d",
+  "source_commit": "e4c9cf15d7252615225debb86bbdaba04329c23a",
   "status": "OK",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"
