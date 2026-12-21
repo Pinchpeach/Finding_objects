@@ -26,6 +26,7 @@ on:
       - '.github/workflows/unit-tests.yml'
       - '.github/scripts/assert_no_skips.py'
       - '.github/scripts/shard_tests.py'
+      - '.github/scripts/build_native.sh'
 
 permissions:
   contents: read

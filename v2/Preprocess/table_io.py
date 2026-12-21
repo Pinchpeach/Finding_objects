@@ -121,3 +121,41 @@ def write_table(df: pd.DataFrame, path) -> str:
                 pass
     df.to_csv(path, index=False)
     return "pandas"
+
+
+_PLAIN_TYPES = frozenset({str, float, int, bool, type(None)})  # values pandas' maybe_box_native returns unchanged
+
+
+def records(df: pd.DataFrame) -> list[dict]:
+    """``df.to_dict("records")``: the same dicts (keys, their order, the values and the values' types), built column by
+    column (2.69.1).  pandas makes a tuple per row (``itertuples``), a dict from it, and then boxes the object and
+    extension columns cell by cell; on a 1,763 x 2,352 classifier table that took 0.9 s, and the Classifier and
+    host_groups build it three times per run.  Here each column is converted once, the way ``itertuples`` reads it
+    (``ndarray.item`` for numpy columns, iteration for extension arrays), and ``maybe_box_native`` runs only on an object or
+    extension column holding something it would change; the compiled module (V2_NATIVE) builds the dicts, reading float64
+    columns straight from their buffers.  Non-unique or no columns: pandas itself."""
+    import numpy as np
+
+    try:
+        from pandas.api.extensions import ExtensionDtype
+        from pandas.core.dtypes.cast import maybe_box_native
+    except ImportError:  # a pandas without these names: its own method
+        return df.to_dict("records")
+    if df.shape[1] == 0 or not df.columns.is_unique:
+        return df.to_dict("records")
+    mod = native_module()
+    native = mod is not None and hasattr(mod, "records")
+    names = df.columns.tolist()
+    cols = []
+    for k, dtype in enumerate(df.dtypes.values):
+        vals = df.iloc[:, k]._values  # what itertuples iterates
+        if native and isinstance(vals, np.ndarray) and vals.dtype == np.float64:
+            cols.append(np.ascontiguousarray(vals))
+            continue
+        lst = vals.tolist() if isinstance(vals, np.ndarray) else list(vals)
+        if (dtype == np.dtype(object) or isinstance(dtype, ExtensionDtype)) and not set(map(type, lst)) <= _PLAIN_TYPES:
+            lst = [maybe_box_native(v) for v in lst]
+        cols.append(lst)
+    if native:
+        return mod.records(names, cols, len(df))
+    return [dict(zip(names, row)) for row in zip(*cols)]

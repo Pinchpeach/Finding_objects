@@ -17,7 +17,10 @@
 use pyo3::buffer::PyBuffer;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyList;
+use pyo3::types::{PyDict, PyList, PyTuple};
+use pyo3::IntoPyObjectExt;
+
+pub mod pair;
 use rayon::prelude::*;
 use std::io::Write as _;
 
@@ -301,11 +304,113 @@ fn format_floats(py: Python<'_>, values: &Bound<'_, PyAny>) -> PyResult<Vec<Stri
         .collect())
 }
 
+/// One column of `records`: float64 values, or the Python objects pandas would put in the dicts (already boxed).
+enum RecordColumn<'py> {
+    Float(Vec<f64>),
+    Objects(Bound<'py, PyList>),
+}
+
+/// `df.to_dict("records")` from columns (`table_io.records`): one dict per row, keys in column order.  A float64 column
+/// is a 1-D buffer and gives Python floats (what `ndarray.item` gives pandas); every other column is a list of the
+/// objects pandas puts in the dicts.  Building the dicts here skips the per-row tuples and the intermediate float lists.
+#[pyfunction]
+fn records<'py>(py: Python<'py>, names: &Bound<'py, PyList>, columns: &Bound<'py, PyList>, n_rows: usize) -> PyResult<Bound<'py, PyList>> {
+    if names.len() != columns.len() {
+        return Err(PyValueError::new_err("one name per column"));
+    }
+    let mut cols = Vec::with_capacity(columns.len());
+    for item in columns.iter() {
+        let col = if let Ok(list) = item.downcast::<PyList>() {
+            RecordColumn::Objects(list.clone())
+        } else {
+            let buf: PyBuffer<f64> = PyBuffer::get(&item)?;
+            if buf.dimensions() != 1 {
+                return Err(PyValueError::new_err("float columns must be 1-D"));
+            }
+            RecordColumn::Float(buf.to_vec(py)?)
+        };
+        let len = match &col {
+            RecordColumn::Float(v) => v.len(),
+            RecordColumn::Objects(l) => l.len(),
+        };
+        if len != n_rows {
+            return Err(PyValueError::new_err("every column must have n_rows values"));
+        }
+        cols.push(col);
+    }
+    let keys: Vec<Bound<'py, PyAny>> = names.iter().collect();
+    let out = PyList::empty(py);
+    for i in 0..n_rows {
+        let row = PyDict::new(py);
+        for (key, col) in keys.iter().zip(&cols) {
+            match col {
+                RecordColumn::Float(v) => row.set_item(key, v[i])?,
+                RecordColumn::Objects(l) => row.set_item(key, l.get_item(i)?)?,
+            }
+        }
+        out.append(row)?;
+    }
+    Ok(out)
+}
+
+/// The values `association_model.assess_pair` reads from one detection, read once (`association_model.pair_inputs`):
+/// (ra, dec, ref_epoch, pmra, pmdec, pmra_error, pmdec_error, poserr_arcsec, psf_fwhm_arcsec, max_radius_arcsec,
+/// no_psf_floor), None where the Python code has None.
+type DetTuple = (f64, f64, Option<f64>, Option<f64>, Option<f64>, Option<f64>, Option<f64>, f64, Option<f64>, f64, bool);
+
+#[pyclass(frozen, module = "fo_native")]
+struct PairInputs {
+    det: pair::Det,
+}
+
+#[pymethods]
+impl PairInputs {
+    #[new]
+    fn new(t: DetTuple) -> Self {
+        let (ra, dec, epoch, pmra, pmdec, pmra_error, pmdec_error, poserr, psf, max_radius, no_psf_floor) = t;
+        PairInputs {
+            det: pair::Det { ra, dec, epoch, pmra, pmdec, pmra_error, pmdec_error, poserr, psf, max_radius, no_psf_floor },
+        }
+    }
+}
+
+/// `assess_pair(a, b, density)` of association_model.py; returns the values of its dict in its key order.
+/// `hypot_version` names CPython's `math.hypot` algorithm to reproduce (311 or 312 for 3.12 and later).
+#[pyfunction]
+#[pyo3(signature = (a, b, density, hypot_version))]
+fn assess_pair<'py>(py: Python<'py>, a: &PairInputs, b: &PairInputs, density: Option<f64>, hypot_version: u32) -> PyResult<Bound<'py, PyTuple>> {
+    let h = match hypot_version {
+        311 => pair::Hypot::Py311,
+        312 => pair::Hypot::Py312,
+        v => return Err(PyValueError::new_err(format!("no copy of the math.hypot algorithm of version {v}"))),
+    };
+    let r = pair::assess_pair(h, &a.det, &b.det, density);
+    let items: [PyObject; 13] = [
+        r.likelihood_ratio.into_py_any(py)?,
+        r.posterior.into_py_any(py)?,
+        r.accepted.into_py_any(py)?,
+        r.separation.into_py_any(py)?,
+        r.comparison_epoch.into_py_any(py)?,
+        r.propagated.into_py_any(py)?,
+        r.direction.into_py_any(py)?,
+        r.sigma.into_py_any(py)?,
+        r.radius.into_py_any(py)?,
+        r.norm.into_py_any(py)?,
+        r.positional.into_py_any(py)?,
+        r.chance.into_py_any(py)?,
+        r.score.into_py_any(py)?,
+    ];
+    PyTuple::new(py, items)
+}
+
 #[pymodule]
 fn fo_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_function(wrap_pyfunction!(write_csv, m)?)?;
     m.add_function(wrap_pyfunction!(format_floats, m)?)?;
+    m.add_function(wrap_pyfunction!(assess_pair, m)?)?;
+    m.add_function(wrap_pyfunction!(records, m)?)?;
+    m.add_class::<PairInputs>()?;
     Ok(())
 }
 
