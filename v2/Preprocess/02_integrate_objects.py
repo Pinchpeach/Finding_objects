@@ -290,7 +290,7 @@ def run(associations, raw_dir, out):
     # magnitudes, mJy, spectroscopic z, ...): std_* columns (units.py).
     df = _units().harmonize(df)
     out.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out, index=False)
+    TABLE_IO.write_table(df, out)  # = df.to_csv(out, index=False), byte for byte (2.69.1)
     print(f"[OK] objects={len(df)} columns={len(df.columns)} -> {out}")
     return out
 

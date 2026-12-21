@@ -49,6 +49,10 @@ jobs:
           python-version: "3.11"
       - name: Install
         run: python -m pip install -r v2/app/requirements.txt -r v2/app/packaging/requirements-build.txt
+      - name: Compiled module (v2/native, Rust)
+        # 2.69.1: the bundle carries fo_native (finding_objects.spec lists it as a hidden import when it is installed); the app falls back to pandas without it.
+        shell: bash
+        run: bash .github/scripts/build_native.sh
       - name: Build
         run: pyinstaller v2/app/packaging/finding_objects.spec --noconfirm --distpath dist --workpath build
       - name: Smoke test (offline)

@@ -22,7 +22,7 @@ def run(inp: Path, out: Path):
     if bad:
         raise ValueError(f"unsupported coarse classes: {bad}")
     out.parent.mkdir(parents=True, exist_ok=True)
-    d.to_csv(out, index=False)
+    TABLE_IO.write_table(d, out)  # = d.to_csv(out, index=False), byte for byte (2.69.1)
     print(f"[OK] prepared {len(d)} rows -> {out}")
     return out
 

@@ -181,7 +181,7 @@ def run(
         coverage = _coverage(work, raw_dir)
         out = _load(V2 / "catalog_coverage.py", "v2_catalog_coverage").annotate(out, coverage)
         out = _load(V2 / "object_position.py", "v2_object_position").apply(out, pd.DataFrame())
-        out.to_csv(work / "classified_objects.csv", index=False)
+        _load(PRE / "table_io.py", "v2_table_io").write_table(out, work / "classified_objects.csv")  # = out.to_csv(..., index=False) (2.69.1)
         _load(V2 / "summary.py", "v2_summary").write(out, work)
         pd.DataFrame(timings).to_csv(work / "pipeline_summary.csv", index=False)
         print("[pipeline] 0 objects: no detections in the search area", flush=True)
@@ -238,7 +238,7 @@ def run(
     # The printed position, last: V2_OBJECT_POSITION=best (default off) shows the most precise member's position instead of the anchor's.  Everything above ran on the anchor
     # position, so labels, probabilities, names, distances and the object set are those of the default run (object_position.py, LITERATURE_OBJECT_POSITION_2026-11-28.md).
     out = _load(V2 / "object_position.py", "v2_object_position").apply(out, assoc)
-    out.to_csv(work / "classified_objects.csv", index=False)
+    table_io.write_table(out, work / "classified_objects.csv")  # = out.to_csv(..., index=False), byte for byte (2.69.1)
     # The columns a user reads first, one row per independent detected object;
     # galaxy parts and NED/SIMBAD-only entries apart (2.54.0, summary.py).
     counts = _load(V2 / "summary.py", "v2_summary").write(out, work)

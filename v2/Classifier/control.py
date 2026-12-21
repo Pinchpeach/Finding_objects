@@ -100,7 +100,7 @@ def run(inp: Path, out: Path):
     # Second stage: literature sub-class per coarse class (needs the physical axis).
     d = load_subclass().annotate(d, rows)
     out.parent.mkdir(parents=True, exist_ok=True)
-    d.to_csv(out, index=False)
+    TABLE_IO.write_table(d, out)  # = d.to_csv(out, index=False), byte for byte (2.69.1)
     print(f"[OK] full classifier rows={len(d)} axes=5 -> {out}")
     return out
 

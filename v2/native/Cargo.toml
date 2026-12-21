@@ -1,0 +1,25 @@
+[package]
+name = "fo_native"
+version = "0.1.0"
+edition = "2021"
+description = "Compiled kernels of the v2 pipeline (CSV writing of the stage tables); every function has a pure-Python reference that it must match byte for byte."
+license = "MIT"
+publish = false
+
+[lib]
+name = "fo_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# abi3-py311: one wheel per OS for every CPython >= 3.11 (the app builds on 3.11, the unit tests run on 3.12).
+pyo3 = { version = "0.23", features = ["abi3-py311"] }
+rayon = "1.10"
+ryu = "1"
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

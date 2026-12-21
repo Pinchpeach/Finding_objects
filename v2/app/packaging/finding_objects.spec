@@ -46,6 +46,14 @@ hiddenimports = (collect_submodules("astroquery", filter=lambda n: ".tests" not 
                  + ["astropy.coordinates", "astropy.units", "astropy.table", "astropy.io.votable",
                     "astropy.io.fits", "astropy.time", "pandas", "numpy", "requests",
                     "html5lib", "bs4", "keyring", "keyring.backends"])
+# 2.69.1: the compiled module of the pipeline (v2/native, Rust; Preprocess/table_io.py imports it at run time by name,
+# which the analysis of the entry script cannot see).  Optional: a build without it falls back to pandas.
+try:
+    import fo_native  # noqa: F401
+
+    hiddenimports.append("fo_native")
+except ImportError:
+    print("finding_objects.spec: fo_native is not installed; the bundle writes its tables with pandas")
 
 a = Analysis(
     [ENTRY],
