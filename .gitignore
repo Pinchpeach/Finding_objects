@@ -11,3 +11,7 @@ data/candidates/*
 !data/candidates/.gitkeep
 results/*
 !results/.gitkeep
+
+# 2.69.1: build output of the compiled module (v2/native; Cargo.lock IS committed for reproducible builds)
+v2/native/target/
+native_wheels/

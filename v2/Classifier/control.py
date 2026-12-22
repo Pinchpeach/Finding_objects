@@ -94,13 +94,13 @@ def run(inp: Path, out: Path):
         raise KeyError("primary_class is required from v2/Preprocess")
     # One dict conversion shared by the legacy branches and the axes; neither
     # reads the other's output columns.
-    rows = d.to_dict("records")
+    rows = TABLE_IO.records(d)  # = d.to_dict("records"), the same dicts, built column by column (2.69.1)
     d = annotate_legacy(d, rows)
     d = load_axes_controller().annotate(d, rows)
     # Second stage: literature sub-class per coarse class (needs the physical axis).
     d = load_subclass().annotate(d, rows)
     out.parent.mkdir(parents=True, exist_ok=True)
-    d.to_csv(out, index=False)
+    TABLE_IO.write_table(d, out)  # = d.to_csv(out, index=False), byte for byte (2.69.1)
     print(f"[OK] full classifier rows={len(d)} axes=5 -> {out}")
     return out
 

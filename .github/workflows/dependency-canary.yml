@@ -40,6 +40,9 @@ jobs:
           sed '/^-c /d' v2/app/requirements.txt > /tmp/requirements-latest.txt
           python -m pip install --upgrade pip
           python -m pip install --upgrade --no-cache-dir -r /tmp/requirements-latest.txt pytest scikit-learn joblib reportlab python-pptx pypdf
+      - name: Compiled module (v2/native, Rust)
+        # 2.69.1: the canary runs the whole test set under assert_no_skips.py, and test_native_csv.py skips without the module
+        run: bash .github/scripts/build_native.sh
       - name: Releases above the bounds of v2/constraints.txt
         run: |
           python - <<'PY'

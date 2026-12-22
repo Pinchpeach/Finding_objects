@@ -147,7 +147,7 @@ def consolidate(df: pd.DataFrame, priority=()) -> pd.DataFrame:
         out["component_role"] = role
         out["n_components"] = 0
         return out
-    rows = out.to_dict("records")
+    rows = _table_io().records(out)  # = out.to_dict("records"), the same dicts, built column by column (2.69.1)
     host_index = {}
     for i, r in enumerate(rows):
         k = _num(r.get("sga_2020__catalog_object_id"))
@@ -690,3 +690,17 @@ def attach_bright_star_artifacts(out: pd.DataFrame) -> pd.DataFrame:
     counts = out.parent_object_id.dropna().value_counts()
     out["n_components"] = out.object_id.map(counts).fillna(0).astype(int)
     return out
+
+
+def _table_io():
+    """Preprocess/table_io.py (``records``), loaded once."""
+    import importlib.util
+    import sys
+
+    m = sys.modules.get("v2_table_io")
+    if m is None or not hasattr(m, "records"):
+        spec = importlib.util.spec_from_file_location("v2_table_io", Path(__file__).resolve().parent / "Preprocess" / "table_io.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        sys.modules["v2_table_io"] = m
+    return m

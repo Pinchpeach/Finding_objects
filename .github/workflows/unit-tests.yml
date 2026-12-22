@@ -26,6 +26,7 @@ on:
       - '.github/workflows/unit-tests.yml'
       - '.github/scripts/assert_no_skips.py'
       - '.github/scripts/shard_tests.py'
+      - '.github/scripts/build_native.sh'
 
 permissions:
   contents: read
@@ -78,6 +79,10 @@ jobs:
         # v2/app/requirements.txt = PySide6, pandas, numpy, scipy, requests, astropy, astroquery, pyvo; the rest is what the three test folders import
         # (scikit-learn: Classifier; reportlab / python-pptx / pypdf: the overview and deck tests of Preprocess run instead of skipping)
         run: python -m pip install --upgrade pip && python -m pip install -r v2/app/requirements.txt pytest scikit-learn reportlab python-pptx pypdf
+      - name: Compiled module (v2/native, Rust)
+        # 2.69.1: test_native_csv.py compares the compiled CSV writer with pandas byte for byte and skips without the module, which assert_no_skips.py turns into a failure.
+        # The Rust toolchain is on the runner image; the build takes about a minute.
+        run: bash .github/scripts/build_native.sh
       - name: Allow the user namespace the C13 read-path test starts (AppArmor)
         # test_the_real_read_path_sees_only_the_loop_back_inside_unshare_n runs the real network-isolation check in a child process that `unshare` puts in a new network namespace.  The runner user is not root,
         # so `unshare -n` is refused and the test tries `unshare -rn` (a user namespace first); since Ubuntu 23.10 AppArmor refuses that namespace to an ordinary user while

@@ -14,7 +14,7 @@ from association_model import (
     ANNOT_ASSOC,
     TYPED_ANNOTATIONS,
     annotation_physical_type,
-    assess_pair,
+    assess_pair, PairAssessor,
     phot_magnitudes,
     phot_prior_enabled,
     phot_weight,
@@ -445,7 +445,7 @@ def run(raw_dir: Path, out: Path):
     # because its filename sorts earlier.
     detections.sort(key=_order_key)
     groups, records = [], []
-    use_phot = phot_prior_enabled()
+    use_phot, assess = phot_prior_enabled(), PairAssessor()  # assess = assess_pair, compiled when fo_native is installed (2.69.1)
     epochs = [float(d["ref_epoch"]) for d in detections if d.get("ref_epoch") is not None]
     # Epoch span from the data (a 1950 catalogue vs Gaia is 66 yr), at least
     # the historical 45 yr.
@@ -501,7 +501,7 @@ def run(raw_dir: Path, out: Path):
                     continue
                 shared_aliases = set(det.get("association_aliases") or ()) & set(group.get("aliases") or ())
                 if shared_aliases:
-                    result = assess_pair(group["anchor"], det, det.get("source_density_arcsec2"))
+                    result = assess(group["anchor"], det, det.get("source_density_arcsec2"))
                     result.update(
                         {
                             "accepted": True,
@@ -515,7 +515,7 @@ def run(raw_dir: Path, out: Path):
                     candidates.append((1.0, 0.0, gi, result))
                     continue
                 density = _pair_density(det, group["anchor"])
-                result = assess_pair(group["anchor"], det, density)
+                result = assess(group["anchor"], det, density)
                 if use_phot and det["catalog"] in det.get("phot", {}):
                     w = phot_weight(det["catalog"], group.get("G"), det["phot"][det["catalog"]])
                     if w != 1.0:
@@ -680,7 +680,7 @@ def run(raw_dir: Path, out: Path):
         # whatever anchor the group had then (e.g. an offset NED position),
         # which left faint Legacy Surveys/DESI members with ~0 confidence.
         if rec["association_method"] == "position_epoch_likelihood" and anchor is not det and rec["phot_weight"] >= 1.0:
-            final = assess_pair(anchor, det, _pair_density(det, anchor))
+            final = assess(anchor, det, _pair_density(det, anchor))
             rec["association_confidence"] = max(rec["association_confidence"] or 0.0, final["association_posterior"])
             rec["final_anchor_separation_arcsec"] = final["separation_arcsec"]
         rec["object_ra"] = anchor["ra"]

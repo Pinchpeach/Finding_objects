@@ -2160,7 +2160,7 @@ def _load(stem):
 def annotate(df: pd.DataFrame, rows=None) -> pd.DataFrame:
     import json
 
-    rows = rows if rows is not None else df.to_dict("records")
+    rows = rows if rows is not None else ROW.load("v2_table_io", ROOT.parent / "Preprocess" / "table_io.py").records(df)  # = df.to_dict("records") (2.69.1)
     # The subclass needs the physical-axis result (WD / giant) of the same row.
     for col in (
         "physical_class",

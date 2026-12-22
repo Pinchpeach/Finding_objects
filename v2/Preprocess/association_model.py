@@ -724,3 +724,133 @@ def phot_weight(catalog: str, g_anchor: float | None, mag: float | None) -> floa
         if lo <= c < hi:
             return w
     return rows[0][2] if c < rows[0][0] else rows[-1][2]
+
+
+# Compiled pair kernel (2.69.1, v2/native/src/pair.rs).  ``assess_pair`` runs ~10^5 times per dense field (163k calls on
+# a 2' COSMOS cone); the Rust copy performs the same IEEE operations in the same order (CPython's own math.hypot and
+# atan2, x**2 through pow(), no fused multiply-add), so every returned value is bit-identical to the function above —
+# Preprocess/tests/test_native_pair.py fuzzes the two against each other and checks whole pipelines byte for byte.
+# Inputs are read once per detection dict (PairAssessor caches them); V2_NATIVE=0 or a missing module falls back to
+# ``assess_pair``.  Python versions whose math.hypot the kernel does not mirror also fall back.
+PAIR_KEYS = (
+    "likelihood_ratio",
+    "association_posterior",
+    "accepted",
+    "separation_arcsec",
+    "comparison_epoch",
+    "proper_motion_propagated",
+    "propagation_direction",
+    "combined_sigma_arcsec",
+    "match_radius_arcsec",
+    "normalized_separation",
+    "positional_likelihood",
+    "chance_probability",
+    "association_score",
+)
+
+
+def _hypot_version() -> int | None:
+    """Which CPython math.hypot the kernel must reproduce: 3.11's Dekker sums, or 3.12/3.13's fma-based one."""
+    import sys
+
+    v = sys.version_info[:2]
+    return 311 if v == (3, 11) else 312 if v in ((3, 12), (3, 13)) else None
+
+
+def pair_inputs(d: Mapping[str, Any]) -> tuple:
+    """Every value of ``d`` that ``assess_pair`` reads, converted the way it converts them (same exceptions)."""
+    return (
+        float(d["ra"]),
+        float(d["dec"]),
+        num(d.get("ref_epoch")),
+        *_pm(d),
+        float(d["poserr_arcsec"]),
+        num(d.get("psf_fwhm_arcsec")),
+        float(d.get("max_radius_arcsec", 5.0)),
+        d.get("catalog") == "AllWISE" and "allwise_raw" in POSERR_NATIVE,
+    )
+
+
+_NATIVE_PAIR: Any = None  # None = not looked up yet; False = absent or failed the self-check; else the module
+
+
+def selfcheck_pairs(n: int = 512) -> list[tuple[dict, dict, float | None]]:
+    """Fixed pairs (Gaia-like anchor, AllWISE-like counterpart; every other one proper-motion propagated) for the self-check."""
+    import random
+
+    rng = random.Random(20261221)
+    out = []
+    for i in range(n):
+        ra, dec = rng.uniform(0.0, 360.0), rng.uniform(-89.9, 89.9)
+        a = {"ra": ra, "dec": dec, "poserr_arcsec": 10 ** rng.uniform(-3.0, 0.5), "catalog": "Gaia DR3"}
+        b = {
+            "ra": ra + rng.gauss(0.0, 2e-4),
+            "dec": dec + rng.gauss(0.0, 2e-4),
+            "poserr_arcsec": 10 ** rng.uniform(-2.0, 0.5),
+            "psf_fwhm_arcsec": rng.uniform(0.5, 7.0),
+            "catalog": "AllWISE",
+        }
+        if i % 2:
+            a.update(ref_epoch=2016.0, pmra=rng.gauss(0.0, 30.0), pmdec=rng.gauss(0.0, 30.0), pmra_error=abs(rng.gauss(0.0, 0.3)), pmdec_error=abs(rng.gauss(0.0, 0.3)))
+            b["ref_epoch"] = rng.uniform(1990.0, 2020.0)
+        out.append((a, b, None if i % 3 == 0 else rng.uniform(1e-4, 0.05)))
+    return out
+
+
+def native_pair_agrees(module) -> bool:
+    """The kernel gives the exact ``assess_pair`` values (repr of a float is unique to its bits) on ``selfcheck_pairs``.
+
+    Linux is checked by the tests; on another system the math library the module calls could differ from Python's, so
+    the first use in a process checks (about 5 ms) and a single differing bit keeps the Python function."""
+    try:
+        assessor = PairAssessor(native=module)
+        return all(repr(assessor(a, b, rho)) == repr(assess_pair(a, b, rho)) for a, b, rho in selfcheck_pairs())
+    except Exception:
+        return False
+
+
+def _native_pair():
+    global _NATIVE_PAIR
+    if os.environ.get("V2_NATIVE", "").strip() == "0" or _hypot_version() is None:
+        return None
+    if _NATIVE_PAIR is None:
+        try:
+            import fo_native
+        except ImportError:
+            fo_native = None
+        _NATIVE_PAIR = fo_native is not None and hasattr(fo_native, "assess_pair") and native_pair_agrees(fo_native) and fo_native
+        if fo_native is not None and not _NATIVE_PAIR:
+            import warnings
+
+            warnings.warn("fo_native.assess_pair differs from association_model.assess_pair here; using the Python function", RuntimeWarning)
+    return _NATIVE_PAIR or None
+
+
+class PairAssessor:
+    """``assess_pair`` with the compiled kernel when it is available; one instance per Stage-1 run.
+
+    The cache maps ``id(d)`` to ``(d, inputs)``: holding ``d`` keeps its id from being reused, and the ``is`` check makes a
+    different dict at a recycled address a miss.  Stage 1 never changes a detection dict after loading it."""
+
+    def __init__(self, native=None):
+        self.native = _native_pair() if native is None else native
+        self.version = _hypot_version()
+        self.cache: dict[int, tuple] = {}
+
+    def _inputs(self, d):
+        hit = self.cache.get(id(d))
+        if hit is not None and hit[0] is d:
+            return hit[1]
+        t = pair_inputs(d)
+        # An infinite RA or Dec makes math.sin raise in assess_pair (the kernel would return NaN): None sends the pair there.
+        made = None if math.isinf(t[0]) or math.isinf(t[1]) else self.native.PairInputs(t)
+        self.cache[id(d)] = (d, made)
+        return made
+
+    def __call__(self, a: Mapping[str, Any], b: Mapping[str, Any], density_arcsec2: float | None = None) -> dict[str, Any]:
+        if self.native is None:
+            return assess_pair(a, b, density_arcsec2)
+        ia, ib = self._inputs(a), self._inputs(b)
+        if ia is None or ib is None:
+            return assess_pair(a, b, density_arcsec2)
+        return dict(zip(PAIR_KEYS, self.native.assess_pair(ia, ib, density_arcsec2, self.version)))

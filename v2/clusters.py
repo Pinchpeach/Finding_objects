@@ -122,11 +122,14 @@ def apply(out: pd.DataFrame, raw_dir) -> pd.DataFrame:
     # Members: a galaxy with a spectroscopic redshift inside r500 of any
     # cluster is a member of the one whose redshift it matches (|dv| <= 2500
     # km/s; nearest in r500 units if several), else a non-member of the nearest.
+    # 2.69.1: _zspec reads only Z_COLUMNS, so it gets those columns of the row, not the whole ~2,400-column row
+    # (out.loc[i] cost ~2.5 ms a galaxy, ~1 s on a dense cone); put() does not write them, so the values are the same.
+    zrows = out.loc[gal, [c for c in Z_COLUMNS if c in out.columns]]
     for k, i in enumerate(gal):
         if i in bcg:
             continue
         inside = np.flatnonzero(scaled[k] <= 1.0)
-        z = _zspec(out.loc[i])
+        z = _zspec(zrows.loc[i])
         if not len(inside) or z is None:
             continue  # no redshift: membership cannot be tested
         dv = C_KMS * np.abs(z - cl.cluster_z.to_numpy()[inside]) / (1 + cl.cluster_z.to_numpy()[inside])

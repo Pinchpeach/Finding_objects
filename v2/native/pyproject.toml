@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fo-native"
+version = "0.1.0"
+description = "Compiled kernels of the Finding_objects v2 pipeline (optional; the pipeline falls back to pandas without it)"
+requires-python = ">=3.11"
+
+[tool.maturin]
+features = ["extension-module"]
+module-name = "fo_native"
