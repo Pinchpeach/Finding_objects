@@ -14,8 +14,8 @@
   "changed_objects": 0,
   "code_compared": "different",
   "code_compared_carried": null,
-  "code_sha256": "3819d988e42d0293d90c683bf9695a2efe552a25af20df3ef764d0e93a075397",
-  "code_version": "2.69.1",
+  "code_sha256": "3f4920555e6ed83671f4b70824add6b9a6634223ad6cbb1266ef9fafb76e523b",
+  "code_version": "2.69.2",
   "compared_rows": 1703,
   "compared_with": {
     "code_sha256": "5fc6023925ea01f994a2231fee4736bd8b02ec19e1eb65fa1c5c638c971ccdb0",
@@ -32,7 +32,7 @@
     "phenomenon|SN"
   ],
   "rows": 1703,
-  "source_commit": "9500e67995ef050d36953b63e397de9f8ee18e8a",
+  "source_commit": "0e70ba4a6636595cb530ae9bff18fdb26a55fe86",
   "status": "OK",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"
