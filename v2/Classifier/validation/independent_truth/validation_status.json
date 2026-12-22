@@ -2,26 +2,37 @@
   "affected_classes": [],
   "archive_error_rows": 0,
   "baseline_mismatch": null,
-  "carried_over": null,
+  "carried_over": {
+    "classes": [
+      "compact|PULSAR",
+      "phenomenon|SN"
+    ],
+    "code_sha256": "5fc6023925ea01f994a2231fee4736bd8b02ec19e1eb65fa1c5c638c971ccdb0",
+    "from_source_commit": "e4c9cf15d7252615225debb86bbdaba04329c23a",
+    "rows": 500
+  },
   "changed_objects": 0,
   "code_compared": "different",
   "code_compared_carried": null,
-  "code_sha256": "5fc6023925ea01f994a2231fee4736bd8b02ec19e1eb65fa1c5c638c971ccdb0",
-  "code_version": "2.69.0",
-  "compared_rows": 2203,
+  "code_sha256": "3819d988e42d0293d90c683bf9695a2efe552a25af20df3ef764d0e93a075397",
+  "code_version": "2.69.1",
+  "compared_rows": 1703,
   "compared_with": {
-    "code_sha256": "249396e013ac4206d299406d9b9c0251c15dc521d7aaf7eab8844c4c1f85b1bf",
-    "rows": 2203,
-    "source_commit": "e07b3f07a44d61f705279c8ee46f617e5b221f2d"
+    "code_sha256": "5fc6023925ea01f994a2231fee4736bd8b02ec19e1eb65fa1c5c638c971ccdb0",
+    "rows": 1703,
+    "source_commit": "e4c9cf15d7252615225debb86bbdaba04329c23a"
   },
   "coverage_baseline": false,
   "coverage_drops": [],
   "drifted_objects": 0,
   "errors_by_collector": {},
   "evaluation_error_rows": 0,
-  "excluded_classes": [],
-  "rows": 2203,
-  "source_commit": "e4c9cf15d7252615225debb86bbdaba04329c23a",
+  "excluded_classes": [
+    "compact|PULSAR",
+    "phenomenon|SN"
+  ],
+  "rows": 1703,
+  "source_commit": "9500e67995ef050d36953b63e397de9f8ee18e8a",
   "status": "OK",
   "truth_list_frozen": true,
   "truth_list_sha256": "15899d4e842f88972904d67f1a2811fddc93e02a48719f73fe0337c5b87f447d"
