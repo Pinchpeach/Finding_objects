@@ -190,3 +190,22 @@ def test_assert_no_skips_fails_when_a_folder_collected_nothing(tmp_path):
     p = _junit(tmp_path, [("v2.Preprocess.tests.test_a", "t1", False)])
     r = _run(p, "Preprocess.tests", "app.tests")
     assert r.returncode == 1 and "no test of app.tests" in r.stdout
+
+
+def test_every_workflow_that_fails_on_a_skip_gives_the_preprocess_tests_what_they_need():
+    """2.69.3: 2.69.0 gave unit-tests.yml and test-preprocess.yml the git history and the user namespace that four tests need, but not
+    dependency-canary.yml, whose next run failed on the four skips.  Any workflow that runs Preprocess/tests under assert_no_skips.py needs both."""
+    found = []
+    for path in sorted(WORKFLOW.parent.glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if "assert_no_skips.py" not in text or "Preprocess/tests" not in _workflow_folders(path):
+            continue
+        for name, job in yaml.safe_load(text)["jobs"].items():
+            steps = job["steps"]
+            if not any("Preprocess/tests" in str(s.get("run", "")) for s in steps):
+                continue
+            found.append(path.name)
+            checkout = [s.get("with") or {} for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+            assert checkout and checkout[0].get("fetch-depth") == 0, f"{path.name} ({name}): the checkout needs fetch-depth: 0"
+            assert any("apparmor_restrict_unprivileged_userns=0" in str(s.get("run", "")) for s in steps), f"{path.name} ({name}): the AppArmor step is missing"
+    assert {"unit-tests.yml", "test-preprocess.yml", "dependency-canary.yml"} <= set(found)

@@ -30,6 +30,11 @@ jobs:
       QT_QPA_PLATFORM: offscreen  # as unit-tests.yml: the runner has no display (V2_CACHE stays unset here: the cache tests need the default)
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 2.69.3: the history without the file contents, as unit-tests.yml since 2.69.0 (the reasons are there): three lock and
+          # post-hoc integrity tests skip in a depth-1 checkout, and assert_no_skips.py fails the run.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -64,6 +69,9 @@ jobs:
                   above.append(f"{req.name} {v}")
           print("above the bounds:", ", ".join(above) or "none")
           PY
+      - name: Allow the user namespace the C13 read-path test starts (AppArmor)
+        # 2.69.3: as unit-tests.yml since 2.69.0; without it the test skips
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "kernel.apparmor_restrict_unprivileged_userns is not available on this runner"
       - name: Qt starts (fail here, not as skipped app tests)
         run: python -c "from PySide6.QtWidgets import QApplication; QApplication([]); print('Qt offscreen ok')"
       - name: Unit tests on the newest releases (the command of CLAUDE.md)
