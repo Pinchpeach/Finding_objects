@@ -291,6 +291,16 @@ _CANDIDATE_DENSITY = os.environ.get("V2_ASSOC_CANDIDATE_DENSITY", "1") == "1"
 # (31,610 truth objects, 9 of them COSMOS deep fields): false AllWISE matches
 # 20.9 -> 5.6 % (set B) and 22.4 -> 7.8 % (COSMOS, not used to calibrate),
 # 2MASS 10.6 -> 4.9 %, truth +8 / -6 (benchmark/experiments/assoc_minp).
+# The cut acts on ONE path only: an AllWISE or 2MASS row that joins a group.  A
+# row of another catalogue that joins a group anchored on an AllWISE or 2MASS
+# row is not cut, nor is a pair joined by a shared identifier, so the 5 % does
+# not hold there: in 120 cones 1,112 of 6,719 optical rows (LS, SDSS, PS1) on
+# such anchors (16.6 %) lie beyond the cut.  Kept on purpose (2.69.2,
+# WORK_REPORT_2026-12-22.md): nothing measured shows that most of these pairs
+# are wrong (27-32 % expected by chance; of 25 in nine COSMOS fields COSMOS2020
+# confirms 10, contradicts 4 and cannot decide 11, or 6 / 8 / 11 if only the
+# dominant source counts), and cutting them too changed the label of 754 of the
+# 1,089 infrared-anchored objects that hold one (QSO 286 -> 130).
 _MAX_NSEP = {}
 if os.environ.get("V2_ASSOC_MAX_NSEP", "1") == "1":
     _f = Path(__file__).with_name("assoc_max_nsep.csv")

@@ -280,3 +280,33 @@ def test_calibrated_separation_cut_rejects_distant_wise_rows(tmp_path, monkeypat
     assert field(3.0) == 2
     monkeypatch.setenv("V2_ASSOC_MAX_NSEP", "0")
     assert field(3.0) == 1
+
+
+def test_separation_cut_acts_only_on_the_infrared_row_that_joins(tmp_path, monkeypatch):
+    """Which row is the anchor decides whether the 2.49.0 cut applies (N1; kept on purpose in 2.69.2, see WORK_REPORT_2026-12-22.md).
+
+    The same Legacy Surveys / AllWISE pair, 2.5'' apart (beyond 1.75 sigma both ways): a precise PSF row is the anchor and the
+    AllWISE row that joins it is cut; an extended (REX) row carries the 0.6'' floor, so AllWISE (0.5'') is the anchor and the
+    optical row that joins it is not.  A symmetric cut would change classifications: it needs a preregistration and approval.
+    """
+    import pandas as pd
+
+    def pair(name, cut, **ls):
+        raw = tmp_path / name
+        raw.mkdir()
+        base = {"dec": 0.0, "query_radius_arcmin": 1.0}
+        pd.DataFrame([{"catalog": "DESI Legacy Surveys DR10", "catalog_object_id": "l1", "ra": 150.0, "flux_r": 2.0, **base, **ls}]).to_csv(raw / "ls.csv", index=False)
+        pd.DataFrame([{"catalog": "AllWISE", "catalog_object_id": "w1", "ra": 150.0 + 2.5 / 3600, "W1mag": 16.0, **base}]).to_csv(raw / "wise.csv", index=False)
+        monkeypatch.setenv("V2_ASSOC_MAX_NSEP", cut)
+        out = tmp_path / f"{name}_out.csv"
+        _stage1().run(raw, out)
+        return pd.read_csv(out).set_index("catalog")
+
+    psf = {"type": "PSF", "ra_ivar": 1e14, "dec_ivar": 1e14}
+    t = pair("optical_anchor", "1", **psf)
+    assert t.object_id.nunique() == 2
+    t = pair("infrared_anchor", "1", type="REX")
+    assert t.object_id.nunique() == 1
+    assert t.association_status["AllWISE"] == "new"  # the anchor
+    assert t.normalized_separation["DESI Legacy Surveys DR10"] > 1.75
+    assert pair("optical_anchor_no_cut", "0", **psf).object_id.nunique() == 1  # it is the cut that separates the first pair
