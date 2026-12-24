@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "commit": "d1f7556a28cddd5722d9d04bc791a06a0cc546d1",
+  "branch": "HEAD",
+  "dirty": true,
+  "dirty_files": 7,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T07:38:02Z",
+  "finished_utc": "2026-12-24T07:39:11Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/rless_confirm/arms.csv",
+      "kind": "file",
+      "sha256": "f4d28c8b532b6ae09c7dc8f653f00ab71898422eeb354fefca4bb6444f3dab0f",
+      "size": 9007
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/no_r_score.py",
+    "density",
+    "--arms",
+    "v2/benchmark/lowlat_qso/rless_confirm/arms.csv",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/g3/rc_score",
+    "--out",
+    "/tmp/claude-0/s/245100448795/scratchpad/g3/out_rc_density"
+  ],
+  "python": "3.13.18",
+  "note": "no_r_score density",
+  "input_runs": [
+    {
+      "path": "v2/benchmark/lowlat_qso/rless_confirm/arms.csv",
+      "run_info": "v2/benchmark/lowlat_qso/rless_confirm/run_info.json",
+      "via": "folder of the file",
+      "sha256": "1610cf611a19186eaeb85f2efe113f6d986dfba9c6df8abf6d2257ef422fe04a",
+      "commit": "4f853a6a90a88652c66dacf59306dab385d9ab1a",
+      "dirty": true,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "legacy",
+        "AMBIG_FIX": [],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "LOWLAT_QSO": [],
+        "LOWLAT_QSO_ABSB": 20.0
+      },
+      "effective_scope": null,
+      "mixed": false
+    }
+  ]
+}
