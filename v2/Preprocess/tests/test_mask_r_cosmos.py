@@ -69,3 +69,11 @@ def test_summary_counts():
     assert (b["m1_pzr_rc"]["lost_type1"], b["m1_pzr_rc"]["gained_type1"], b["m1_pzr_rc"]["lost_goes_to"]) == (1, 1, {"GALAXY": 1})
     assert b["m1_pairs"]["type1"][:2] == [0, 1] and b["m1_pairs"]["not_type1"][:2] == [0, 1] and b["m2_pairs"]["type1"][:2] == [1, 0]
     assert s["all"]["m2_default"]["labels"] == 3 and s["all"]["type1"] == 2 and s["22-23"]["original"]["purity"]["k"] == 0
+
+
+def test_runs_are_paired_by_position_and_labels_on_new_objects_are_counted():
+    a = 1 / 3600
+    o = pd.DataFrame({"ra": [150.0, 150.01, 150.02], "dec": 0.0})
+    x = pd.DataFrame({"ra": [150.01 + 0.2 * a, 150.0 + 0.4 * a, 150.02 + 0.6 * a, 150.0 - 0.1 * a], "dec": 0.0, "primary_class": ["QSO", "STAR", "QSO", "GALAXY"]}, index=[5, 6, 7, 8])
+    lab, new = M.labels_at(o, x)
+    assert list(lab) == ["GALAXY", "QSO", ""] and new == 1

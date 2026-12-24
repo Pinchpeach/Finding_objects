@@ -244,7 +244,7 @@ def compare(d: pd.DataFrame, m: str) -> dict:
         "default_only_ours": b, "default_only_theirs": c, "default_p": exact_mcnemar(b, c),
         "same_n_hits_ours": int((top & t).sum()), "same_n_hits_theirs": int((them & t).sum()),
         "same_n_only_ours": b2, "same_n_only_theirs": c2, "same_n_p": exact_mcnemar(b2, c2),
-        "same_n_goes_past_our_labels": n > int(us.sum()), "purity_difference": round(float(pu - pm), 4),
+        "same_n_goes_past_our_labels": n > int(us.sum()), "purity_difference": round(float(pu - pm), 9),
     }
     if f"has_{m}" in d:
         h = d[f"has_{m}"]

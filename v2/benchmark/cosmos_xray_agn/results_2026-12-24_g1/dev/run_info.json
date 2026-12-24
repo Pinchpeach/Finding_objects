@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "commit": "035a0c838821c36190071e13e3574365a6118423",
+  "commit": "18ab50ab0ded82843cc55922930d8b60c3b15e90",
   "branch": "ccr-26568828-102ory",
   "dirty": true,
-  "dirty_files": 1,
+  "dirty_files": 6,
   "env": {},
   "effective": {
     "POSERR_UNITS": "fixed",
@@ -28,15 +28,15 @@
     "GAIA_RELEASE": "DR3"
   },
   "effective_scope": "process",
-  "started_utc": "2026-12-24T06:14:31Z",
-  "finished_utc": "2026-12-24T06:14:47Z",
+  "started_utc": "2026-12-24T06:45:29Z",
+  "finished_utc": "2026-12-24T06:45:44Z",
   "status": "ok",
   "inputs": [
     {
-      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev",
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2",
       "kind": "directory",
-      "sha256": "2601ab9a30a85e5dad2870aecf16d3712f4064e934a059e8a355c74e09fc0b01",
-      "n_files": 10,
+      "sha256": "fff78d8f723c14077ce61e56344e5790b6f6cbe3a954b861fca8d4325d934cf7",
+      "n_files": 20,
       "hashed": "relative path, size"
     },
     {
@@ -54,8 +54,8 @@
     {
       "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/PREREG_BRIGHT_QSO_PURITY_2026-12-24.md",
       "kind": "file",
-      "sha256": "5880c73865bc03a2c002b1be6768edd1575e7249aa28d68ab357f7e5dd60459d",
-      "size": 12245
+      "sha256": "2daed0b2117ad91c3d4a5b2fdf314524edd5aea8009311c43ca66f5d311ac7e0",
+      "size": 15584
     }
   ],
   "argv": [
@@ -64,19 +64,19 @@
     "--set",
     "dev",
     "--runs",
-    "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev",
+    "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2",
     "--out",
     "v2/benchmark/cosmos_xray_agn/results_2026-12-24_g1/dev"
   ],
   "python": "3.13.18",
-  "note": "score_bright_qso score, set dev, approval: -",
+  "note": "score_bright_qso score, set dev, default, approval: -",
   "input_runs": [
     {
-      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev",
-      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev/run_info.json",
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2",
+      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2/run_info.json",
       "via": "directory",
-      "sha256": "c6d67900f0e064c0e0d6dc579d82038890107b268fe04da00e40c1d3740f00a6",
-      "commit": "035a0c838821c36190071e13e3574365a6118423",
+      "sha256": "8ec644b9e0d587f63dee247cbce821c6ddb6be4f3407e1a40ed9d0a27f1178d1",
+      "commit": "18ab50ab0ded82843cc55922930d8b60c3b15e90",
       "dirty": true,
       "status": "ok",
       "env": {

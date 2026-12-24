@@ -34,6 +34,7 @@ PS1_MAGS = ["rMeanPSFMag", "rMeanPSFMagErr", "rMeanKronMag", "rMeanKronMagErr", 
 PS1_COUNTS = ["nr", "rMeanPSFMagNpt"]
 SDSS_R = ["psfMag_r", "psfMagErr_r", "modelMag_r", "modelMagErr_r", "petroMag_r", "petroMagErr_r"]
 MASKS = ("m1", "m2")
+PAIR_ARCSEC = 0.5
 VARIANTS = {"default": {}, "pzr_rc": {"V2_LS_BANDS": "prior_zr,rchain_clean"}}
 
 
@@ -94,10 +95,21 @@ def run(a) -> None:
     RI.write(a.runs, inputs=[a.tars / f"{f}.tar.gz" for f in centres], t0=t0, note=f"mask_r_cosmos run; variants {VARIANTS}", env=base, replace_env=True)
 
 
-def table(base: Path, runs: Path) -> pd.DataFrame:
-    """One row per independent object of the unmasked run that is a type-1 AGN or a QSO label of any run: bin, truth and the label of every run."""
+def labels_at(o: pd.DataFrame, x: pd.DataFrame) -> tuple[pd.Series, int]:
+    """Class of the object of another run at the position of each object of ``o`` (the nearest within PAIR_ARCSEC, '' without one), and the number of QSO labels
+    of that run that no object of ``o`` takes.  By position, not by ``object_id``: the masked magnitudes change a few associations, and the ids are numbered per run."""
+    out = pd.Series("", index=o.index, dtype=object)
+    m = B.nearest(o, x.ra, x.dec, PAIR_ARCSEC)
+    m = m[~m.dup]
+    out[m.index] = x.primary_class.to_numpy()[m.src.to_numpy(int)]
+    return out, int(x.primary_class.drop(x.index[m.src.to_numpy(int)]).eq("QSO").sum())
+
+
+def table(base: Path, runs: Path) -> tuple[pd.DataFrame, dict]:
+    """One row per independent object of the unmasked run that is a type-1 AGN or a QSO label of any run: bin, truth and the label of every run; and the
+    QSO labels of the masked runs on objects that the unmasked run does not have."""
     t = B.load_truth()
-    rows = []
+    rows, new = [], {}
     for f, c in B.field_centres("dev").items():
         o = B.load_field(base / f / "classified_objects.csv", f, c)
         r = pd.to_numeric(o.std_mag__ls_r, errors="coerce")
@@ -108,15 +120,12 @@ def table(base: Path, runs: Path) -> pd.DataFrame:
             d.loc[k, "truth"] = B.truth_pairs(o[k], t)
         for m in MASKS:
             for v in VARIANTS:
-                x = pd.read_csv(runs / m / v / f / "classified_objects.csv", low_memory=False, usecols=["object_id", "ra", "dec", "primary_class"]).set_index("object_id")
-                x = x.reindex(d.object_id)
-                far = B.MX.sep_arcsec(d.ra.to_numpy(), d.dec.to_numpy(), x.ra.to_numpy(), x.dec.to_numpy()) > 0.5
-                if x.primary_class.isna().any() or far.any():
-                    raise ValueError(f"{f} {m} {v}: {int(x.primary_class.isna().sum())} objects missing, {int(far.sum())} moved: not the same objects")
-                d[f"{m}_{v}"] = x.primary_class.to_numpy()
+                x = B.load_field(runs / m / v / f / "classified_objects.csv", f, c)
+                d[f"{m}_{v}"], n = labels_at(d, x)
+                new[f"{m}_{v}"] = new.get(f"{m}_{v}", 0) + n
         lab = [c for c in d if c == "original" or c.startswith(MASKS)]
         rows.append(d[d.truth.eq("TYPE1") | d[lab].eq("QSO").any(axis=1)])
-    return pd.concat(rows, ignore_index=True)
+    return pd.concat(rows, ignore_index=True), new
 
 
 def summary(d: pd.DataFrame) -> dict:
@@ -139,13 +148,16 @@ def summary(d: pd.DataFrame) -> dict:
 
 def score(a) -> None:
     t0 = RI.start()
-    d = table(a.base, a.runs)
+    d, new = table(a.base, a.runs)
     a.out.mkdir(parents=True, exist_ok=True)
     d.to_csv(a.out / "objects.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
-    res = summary(d)
+    res = summary(d) | {"labels_on_new_objects": new}
     (a.out / "summary.json").write_text(json.dumps(res, indent=1) + "\n")
     RI.write(a.out, inputs=[a.base, a.runs, B.MX.TRUTH], t0=t0, note="mask_r_cosmos score")
+    print("labels on objects the unmasked run does not have:", new)
     for n, b in res.items():
+        if n == "labels_on_new_objects":
+            continue
         print(n, "type1", b["type1"])
         for k, v in b.items():
             if k != "type1":

@@ -355,8 +355,9 @@ def test_the_object_table_keeps_enough_of_our_ranking_for_every_comparison(tmp_p
 
 
 # ------------------------------------------------------------------ the committed result of the opened fields
-def test_the_committed_dev_table_gives_the_committed_dev_metrics():
-    d = S.DATA / "results_2026-12-24_g1" / "dev"
+@pytest.mark.parametrize("which", ["dev", "dev_no_xray"])
+def test_the_committed_dev_table_gives_the_committed_dev_metrics(which):
+    d = S.DATA / "results_2026-12-24_g1" / which
     want = json.loads((d / "metrics.json").read_text())
     got = json.loads(json.dumps(S.metrics(S.read_objects(d / "objects.csv.gz"))))
     assert {k: v for k, v in want.items() if k not in ("set", "variant", "archives_missing")} == got

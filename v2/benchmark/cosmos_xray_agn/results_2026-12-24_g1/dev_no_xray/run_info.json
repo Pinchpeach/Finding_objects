@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "commit": "18ab50ab0ded82843cc55922930d8b60c3b15e90",
+  "branch": "ccr-26568828-102ory",
+  "dirty": true,
+  "dirty_files": 10,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T06:45:45Z",
+  "finished_utc": "2026-12-24T06:45:56Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2_nox",
+      "kind": "directory",
+      "sha256": "6efd92b0429ca917719a86d0d19b6de96ca451468665c61a76ae81f57fc672a4",
+      "n_files": 20,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/chandra_cosmos_legacy_ids.csv.gz",
+      "kind": "file",
+      "sha256": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+      "size": 123018
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/deep_cosmos_fields_2.csv",
+      "kind": "file",
+      "sha256": "94948fbc9cda04696dca5a952a2f0f913809756b43ad4f06b74e6d1ab0e66e79",
+      "size": 933
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/PREREG_BRIGHT_QSO_PURITY_2026-12-24.md",
+      "kind": "file",
+      "sha256": "2daed0b2117ad91c3d4a5b2fdf314524edd5aea8009311c43ca66f5d311ac7e0",
+      "size": 15584
+    }
+  ],
+  "argv": [
+    "v2/benchmark/score_bright_qso.py",
+    "score",
+    "--set",
+    "dev",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2_nox",
+    "--out",
+    "v2/benchmark/cosmos_xray_agn/results_2026-12-24_g1/dev_no_xray"
+  ],
+  "python": "3.13.18",
+  "note": "score_bright_qso score, set dev, no X-ray files, approval: -",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2_nox",
+      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2_nox/run_info.json",
+      "via": "directory",
+      "sha256": "f6dbdd073cf997486a58ce27fe8fe00574ac3132601cca481eebc3ec8be98f12",
+      "commit": "18ab50ab0ded82843cc55922930d8b60c3b15e90",
+      "dirty": true,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ]
+}
