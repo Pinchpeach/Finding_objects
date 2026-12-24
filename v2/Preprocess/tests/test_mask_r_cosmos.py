@@ -77,3 +77,13 @@ def test_runs_are_paired_by_position_and_labels_on_new_objects_are_counted():
     x = pd.DataFrame({"ra": [150.01 + 0.2 * a, 150.0 + 0.4 * a, 150.02 + 0.6 * a, 150.0 - 0.1 * a], "dec": 0.0, "primary_class": ["QSO", "STAR", "QSO", "GALAXY"]}, index=[5, 6, 7, 8])
     lab, new = M.labels_at(o, x)
     assert list(lab) == ["GALAXY", "QSO", ""] and new == 1
+
+
+def test_an_archive_that_was_never_collected_is_skipped_but_two_files_are_not(tmp_path):
+    d = raw(tmp_path)
+    (d / "sdss_dr18_ra1_dec1_r6arcmin.csv").unlink()
+    M.apply_mask(d, "m2")
+    assert not list(d.glob("sdss_dr18*")) and read(d, "panstarrs1")["nr"] == "0" and float(read(d, "desi_legacy")["flux_r"]) == 0
+    (d / "panstarrs1_ra2_dec1_r6arcmin.csv").write_text((d / "panstarrs1_ra1_dec1_r6arcmin.csv").read_text())
+    with pytest.raises(ValueError, match="2 files"):
+        M.apply_mask(d, "m2")

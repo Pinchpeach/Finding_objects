@@ -47,16 +47,19 @@ def _set(path: Path, values: dict) -> None:
 
 
 def apply_mask(raw: Path, mask: str) -> None:
-    def one(prefix: str) -> Path:
+    def one(prefix: str, required: bool = True) -> Path | None:
         f = list(raw.glob(f"{prefix}_ra*.csv"))
+        if not f and not required:
+            return None  # the archive was missing at collection (rB_0367p197 has no SDSS file): no r to hide
         if len(f) != 1:
             raise ValueError(f"{raw}: {len(f)} files {prefix}_ra*.csv")
         return f[0]
 
     _set(one("desi_legacy"), {c: str(v) for c, v in RMC.R_ONLY_MASK.items()})
     if mask == "m2":
-        _set(one("panstarrs1"), {**dict.fromkeys(PS1_MAGS, "-999.0"), **dict.fromkeys(PS1_COUNTS, "0")})
-        _set(one("sdss_dr18"), dict.fromkeys(SDSS_R, ""))
+        for prefix, values in (("panstarrs1", {**dict.fromkeys(PS1_MAGS, "-999.0"), **dict.fromkeys(PS1_COUNTS, "0")}), ("sdss_dr18", dict.fromkeys(SDSS_R, ""))):
+            if (f := one(prefix, required=False)) is not None:
+                _set(f, values)
 
 
 def run(a) -> None:
