@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "commit": "035a0c838821c36190071e13e3574365a6118423",
+  "branch": "ccr-26568828-102ory",
+  "dirty": true,
+  "dirty_files": 1,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T06:14:31Z",
+  "finished_utc": "2026-12-24T06:14:47Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev",
+      "kind": "directory",
+      "sha256": "2601ab9a30a85e5dad2870aecf16d3712f4064e934a059e8a355c74e09fc0b01",
+      "n_files": 10,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/chandra_cosmos_legacy_ids.csv.gz",
+      "kind": "file",
+      "sha256": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+      "size": 123018
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/deep_cosmos_fields_2.csv",
+      "kind": "file",
+      "sha256": "94948fbc9cda04696dca5a952a2f0f913809756b43ad4f06b74e6d1ab0e66e79",
+      "size": 933
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/PREREG_BRIGHT_QSO_PURITY_2026-12-24.md",
+      "kind": "file",
+      "sha256": "5880c73865bc03a2c002b1be6768edd1575e7249aa28d68ab357f7e5dd60459d",
+      "size": 12245
+    }
+  ],
+  "argv": [
+    "v2/benchmark/score_bright_qso.py",
+    "score",
+    "--set",
+    "dev",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev",
+    "--out",
+    "v2/benchmark/cosmos_xray_agn/results_2026-12-24_g1/dev"
+  ],
+  "python": "3.13.18",
+  "note": "score_bright_qso score, set dev, approval: -",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev",
+      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g1/runs_dev/run_info.json",
+      "via": "directory",
+      "sha256": "c6d67900f0e064c0e0d6dc579d82038890107b268fe04da00e40c1d3740f00a6",
+      "commit": "035a0c838821c36190071e13e3574365a6118423",
+      "dirty": true,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ]
+}
