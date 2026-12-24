@@ -35,6 +35,11 @@ def mag(m):
     return 10 ** ((22.5 - m) / 2.5)
 
 
+def wise(w1=np.nan, w2=np.nan, e2=np.nan, n=1):
+    """What ``allwise_photometry`` returns."""
+    return pd.DataFrame({"W1mag": w1, "W2mag": w2, "e_W2mag": e2}, index=range(n), dtype=float)
+
+
 # ------------------------------------------------------------------ truth
 def test_truth_is_matched_at_the_optical_counterpart_not_at_the_xray_position():
     t = truth([(150.0, 2.0, "TYPE1")])
@@ -61,7 +66,7 @@ def test_bins_hold_every_object_once_and_objects_without_r_are_in_the_last():
 
 
 def test_a_field_keeps_independent_objects_inside_the_edge_and_needs_its_columns(tmp_path):
-    row = {c: 1.0 for c in S.LS_NEEDED} | {"object_id": "a", "ra": 150.0, "dec": 2.0, "parent_object_id": None, "primary_class": "QSO", "std_mag__ls_r": 20.0, "p_qso": 0.9}
+    row = {c: 1.0 for c in S.LS_NEEDED} | {"object_id": "a", "ra": 150.0, "dec": 2.0, "parent_object_id": None, "primary_class": "QSO", "std_mag__ls_r": 20.0, "p_qso": 0.9, "run_archives_missing": None}
     rows = [row, row | {"object_id": "child", "parent_object_id": "a"}, row | {"object_id": "in", "dec": 2.0 + 5.74 / 60}, row | {"object_id": "out", "dec": 2.0 + 5.76 / 60}]
     pd.DataFrame(rows).to_csv(tmp_path / "c.csv", index=False)
     assert list(S.load_field(tmp_path / "c.csv", "f", (150.0, 2.0)).object_id) == ["a", "in"]
@@ -74,15 +79,16 @@ def test_a_field_keeps_independent_objects_inside_the_edge_and_needs_its_columns
 def test_dsc_needs_the_quasar_probability_above_the_galaxy_and_above_all_stars_together():
     c = [S.G + x for x in ("quasar", "galaxy", "star", "whitedwarf", "binarystar")]
     o = pd.DataFrame([[0.6, 0.2, 0.1, 0.05, 0.05], [0.4, 0.4, 0.2, 0, 0], [0.4, 0.1, 0.2, 0.1, 0.2], [0.5, 0.1, 0.4, np.nan, np.nan], [np.nan] * 5], columns=c).assign(**{S.L + "type": "PSF"})
-    assert list(S.methods(o).dsc) == [True, False, False, True, False]
+    m = S.methods(o, wise(n=5))
+    assert list(m.dsc) == [True, False, False, True, False] and list(m.has_dsc) == [True] * 4 + [False]
 
 
 def test_the_assef_limit_is_equation_4_and_needs_a_detection_and_a_point_source():
     assert S.assef_cut(pd.Series([10.0, 13.07]), 0.486, 0.092, 13.07).tolist() == [0.486, 0.486]
     assert S.assef_cut(pd.Series([15.07]), 0.486, 0.092, 13.07)[0] == pytest.approx(0.486 * math.exp(0.092 * 4))
-    o = pd.DataFrame({S.A + "W1mag": [13.5, 13.48, 13.5, 13.5, 13.5], S.A + "W2mag": [13.0] * 5, S.A + "e_W2mag": [0.05, 0.05, 0.3, np.nan, 0.05], S.L + "type": ["PSF", "PSF", "PSF", "PSF", "REX"]})
-    m = S.methods(o)
-    assert list(m.assef) == [True, False, False, False, False]
+    o = pd.DataFrame({S.L + "type": ["PSF", "PSF", "PSF", "PSF", "REX"]})
+    m = S.methods(o, wise([13.5, 13.48, 13.5, 13.5, 13.5], [13.0] * 5, [0.05, 0.05, 0.3, np.nan, 0.05], 5))
+    assert list(m.assef) == [True, False, False, False, False] and list(m.has_assef) == [True, True, False, False, True]
     assert not m.assef90.any() and not m.stern.any()  # 0.50 is red enough for neither R90 (0.65) nor Stern (0.8)
 
 
@@ -112,6 +118,21 @@ def test_a_mask_bit_that_is_not_bright_galaxy_or_cluster_does_not_matter():
     assert bool(S.desi_colour(pd.DataFrame([ls_quasar(maskbits=2**8 | 2**9)]))[0])
 
 
+def test_the_allwise_source_is_the_nearest_one_within_two_arcsec_and_goes_to_the_nearer_object():
+    aw = pd.DataFrame({"RAJ2000": [150.0, 150.0 + 60 * AS], "DEJ2000": 0.0, "W1mag": [14.0, 15.0], "W2mag": [13.0, 14.5], "e_W2mag": [0.03, 0.05]})
+    o = pd.DataFrame({"ra": [150.0 + 1.9 * AS, 150.0 - 0.5 * AS, 150.0 + 58.1 * AS, 150.0 + 62.1 * AS], "dec": 0.0}, index=[7, 3, 9, 1])
+    x = S.allwise_photometry(o, aw)
+    assert x.W1mag.tolist()[1:3] == [14.0, 15.0] and x.W1mag.isna().tolist() == [True, False, False, True] and list(x.index) == [7, 3, 9, 1]
+    alone = pd.DataFrame({"ra": [150.0 + 2.5 * AS], "dec": 0.0})
+    assert S.allwise_photometry(alone, aw).W1mag.isna().all()
+    assert S.allwise_photometry(o, aw[:0]).isna().all().all() and S.allwise_photometry(o[:0], aw).empty
+
+
+def test_what_the_desi_cuts_need_is_grz_coverage_and_wise_fluxes():
+    has = [bool(S.methods(pd.DataFrame([ls_quasar(**k)]), wise()).has_desi[0]) for k in ({}, {"nobs_r": 0}, {"flux_ivar_w2": 0.0})]
+    assert has == [True, False, False]
+
+
 # ------------------------------------------------------------------ metrics and rules
 def table(n1, hits, wrong, theirs, extra=0, bin="r<22"):
     """n1 type-1 objects of which the first ``hits`` are ours, ``wrong`` of our labels without truth; ``theirs``: set of indices method X selects."""
@@ -120,6 +141,8 @@ def table(n1, hits, wrong, theirs, extra=0, bin="r<22"):
                       "p_qso": np.linspace(0.99, 0.01, n), "n_chandra_3arcmin": 20})
     for m in S.METHODS:
         d[m] = [i in theirs for i in range(n)]
+    for m in S.JUDGED:
+        d[f"has_{m}"] = True
     return d
 
 
@@ -139,6 +162,7 @@ def test_every_label_without_a_type_1_counterpart_is_wrong_and_duplicates_are_le
     (20, 18, 3, False, True),  # 0.857 but the lower limit is 0.65
     (72, 54, 5, True, True),  # recall exactly 0.75
     (72, 53, 5, True, False),
+    (50, 37, 5, False, False),  # 0.881, lower limit 0.749993: rounding must not make it 0.75
 ])
 def test_rules_1_and_2_at_their_edges(n1, hits, wrong, r1, r2):
     j = S.metrics(table(n1, hits, wrong, set()))["rules"]
@@ -168,6 +192,35 @@ def test_rule_3_better_worse_and_neither():
     assert r3(**loss, same_n_hits_theirs=9) == "no difference shown" and r3(**loss, purity_difference=0.11) == "no difference shown"
     assert r3(**(win | {"default_p": 0.01})) == "no difference shown"
     assert r3(same_n_hits_ours=20, same_n_p=0.001) == "better" and r3(same_n_hits_theirs=20, same_n_p=0.001) == "worse"
+
+
+def test_a_longer_list_of_the_same_quality_does_not_make_up_for_worse_labels():
+    """Found by the review: labels 40/72 against 56/72 were called better because our ranking read to 72 objects was perfect."""
+    loss = {"default_only_ours": 2, "default_only_theirs": 18, "default_p": 0.0004}
+    assert r3(**loss, same_n_hits_ours=72, same_n_hits_theirs=56, same_n_p=3e-5) == "no difference shown"
+    win = {"default_only_ours": 18, "default_only_theirs": 2, "default_p": 0.0004}
+    assert r3(**win, same_n_hits_ours=56, same_n_hits_theirs=72, same_n_p=3e-5) == "no difference shown"
+
+
+def test_a_method_without_data_in_a_field_or_without_a_list_is_not_judged():
+    d = table(72, 60, 4, set(range(20)))
+    d["dsc"] = False
+    d.loc[d.field.eq("f2"), "has_assef"] = False
+    j = S.metrics(d)["rules"]
+    assert j["R3"] == {"dsc": "not judged", "assef": "not judged", "desi": "better"} and not j["R3_better_than_all"]
+
+
+def test_the_comparison_among_objects_that_have_the_data():
+    d = table(10, 8, 0, {0, 1, 9}, extra=2)
+    d["has_dsc"] = [i in (0, 1, 2, 9, 11) for i in range(12)]
+    w = S.compare(d, "dsc")["with_data"]
+    assert {k: w[k] for k in ("type1", "hits_ours", "hits_theirs", "only_ours", "only_theirs")} == {"type1": 4, "hits_ours": 3, "hits_theirs": 3, "only_ours": 1, "only_theirs": 1}
+    assert w["objects_by_field"] == {"f0": 1, "f1": 2, "f2": 1, "f3": 1}
+
+
+def test_verdicts_are_given_for_r_below_22_only():
+    b = S.metrics(pd.concat([table(20, 15, 1, {1, 2}), table(20, 15, 1, {1, 2}, bin="22-23")], ignore_index=True))["bins"]
+    assert all("verdict" in b["r<22"]["methods"][m] for m in S.JUDGED) and not any("verdict" in c for c in b["22-23"]["methods"].values())
 
 
 def test_better_than_all_needs_every_judged_method():
@@ -223,10 +276,82 @@ def test_the_confirmation_set_needs_a_matching_lock_and_an_approval(monkeypatch,
         S.guard("confirm", "someone")
 
 
+def arguments(**kw):
+    return type("A", (), {"out": None, "runs": None, "set": "dev", "approval": "", "no_xray": False, "jobs": 1, "tars": None} | kw)
+
+
+def made(runs, **kw):
+    runs.mkdir(exist_ok=True)
+    (runs / "made_with.json").write_text(json.dumps({"set": "dev", "variant": "default", "classifier_files": S.code_listing(), "clean": True} | kw))
+    return runs
+
+
 def test_a_second_score_into_the_same_directory_is_refused(tmp_path):
     (tmp_path / "metrics.json").write_text("{}")
     with pytest.raises(SystemExit, match="once"):
-        S.score(type("A", (), {"out": tmp_path, "runs": tmp_path, "set": "dev", "approval": ""}))
+        S.score(arguments(out=tmp_path, runs=made(tmp_path / "runs")))
+
+
+def test_the_confirmation_score_has_one_place_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "CONFIRM_OUT", tmp_path / "fixed")
+    runs = made(tmp_path / "runs", set="confirm")
+    with pytest.raises(SystemExit, match="only"):
+        S.score(arguments(set="confirm", out=tmp_path / "elsewhere", runs=runs))
+    (tmp_path / "fixed" / "confirm").mkdir(parents=True)
+    (tmp_path / "fixed" / "confirm" / "metrics.json").write_text("{}")
+    with pytest.raises(SystemExit, match="once"):
+        S.score(arguments(set="confirm", runs=runs))
+
+
+def test_runs_of_another_set_other_code_or_an_unfinished_classification_are_refused(tmp_path):
+    with pytest.raises(SystemExit, match="made_with"):
+        S.check_runs(tmp_path, "dev")
+    assert S.check_runs(made(tmp_path / "a", variant="no X-ray files"), "dev")["variant"] == "no X-ray files"
+    for kw, why in (({"set": "confirm"}, "set"), ({"classifier_files": "old"}, "classifier_files")):
+        with pytest.raises(SystemExit, match=why):
+            S.check_runs(made(tmp_path / "b", **kw), "dev")
+    with pytest.raises(SystemExit, match="uncommitted"):
+        S.check_runs(made(tmp_path / "c", set="confirm", clean=False), "confirm")
+
+
+def test_classification_never_writes_into_a_directory_with_old_runs(tmp_path):
+    (tmp_path / "deep_cosmos_1").mkdir()
+    with pytest.raises(SystemExit, match="not empty"):
+        S.classify(arguments(runs=tmp_path, tars=tmp_path))
+
+
+def test_the_lock_covers_every_file_the_pipeline_loads():
+    text = (V2 / "pipeline.py").read_text()
+    import re
+
+    loaded = set(re.findall(r'_load\(V2 / "(\w+\.py)"', text)) | set(re.findall(r'_load\(PRE / "(\w+\.py)"', text))
+    assert {"host_groups.py", "detection_quality.py", "high_confidence.py", "05_likelihood_vectors.py"} <= loaded
+    assert all(S.is_code(f"v2/{n}") for n in loaded if (V2 / n).exists()) and S.is_code("v2/Preprocess/05_likelihood_vectors.py") and S.is_code("v2/Classifier/control.py")
+    assert not S.is_code("v2/Preprocess/tests/test_x.py") and not S.is_code("v2/CHANGELOG.md") and not S.is_code("v2/Preprocess/notes.md") and not S.is_code("v2/benchmark/run_info.py")
+
+
+def test_a_lock_is_not_renewed(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "LOCK", tmp_path / "lock.json")
+    monkeypatch.setattr(S, "code_is_clean", lambda: True)
+    monkeypatch.setattr(sys, "argv", ["x", "lock"])
+    assert S.main() == 0 and set(json.loads((tmp_path / "lock.json").read_text())["sha256"]) == {"prereg", "tool", "truth_types", "truth", "fields", "blobs", "classifier_files"}
+    with pytest.raises(SystemExit, match="not renewed"):
+        S.main()
+
+
+def test_the_object_table_keeps_enough_of_our_ranking_for_every_comparison(tmp_path, monkeypatch):
+    """Found by the review: unselected objects without truth were dropped before our list was read to the length of another method's."""
+    monkeypatch.setattr(S, "field_centres", lambda which: {"f": (150.0, 2.0)})
+    monkeypatch.setattr(S, "load_truth", lambda: truth([(150.0, 2.0, "TYPE1")]))
+    rows = [ls_quasar(flux_r=mag(22.5), flux_g=mag(22.7), flux_z=mag(22.3), flux_w1=mag(21.0), flux_w2=mag(20.6)) for _ in range(3)] + [ls_quasar(type="REX") for _ in range(6)]
+    d = pd.DataFrame(rows).assign(object_id=[f"o{i}" for i in range(9)], ra=[150.0 + i * 10 * AS for i in range(9)], dec=2.0, parent_object_id=None, primary_class="GALAXY",
+                                  std_mag__ls_r=22.5, p_qso=np.linspace(0.1, 0.9, 9), run_archives_missing=None)
+    (tmp_path / "f").mkdir()
+    d.to_csv(tmp_path / "f" / "classified_objects.csv", index=False)
+    pd.DataFrame(columns=list(S.AW)).to_csv(tmp_path / "f" / "allwise.csv", index=False)
+    t = S.object_table(tmp_path, "dev")
+    assert t.desi.sum() == 3 and set(t.object_id) == {"o0", "o1", "o2", "o6", "o7", "o8"}  # their three (one is the type 1) and our first three
+    assert S.compare(t, "desi")["same_n_hits_ours"] == 0
 
 
 # ------------------------------------------------------------------ the committed result of the opened fields
@@ -234,6 +359,6 @@ def test_the_committed_dev_table_gives_the_committed_dev_metrics():
     d = S.DATA / "results_2026-12-24_g1" / "dev"
     want = json.loads((d / "metrics.json").read_text())
     got = json.loads(json.dumps(S.metrics(S.read_objects(d / "objects.csv.gz"))))
-    assert {k: v for k, v in want.items() if k != "set"} == got
+    assert {k: v for k, v in want.items() if k not in ("set", "variant", "archives_missing")} == got
     b = want["bins"]["r<22"]
     assert (b["labels"], b["purity"]["k"], b["type1"]) == (43, 39, 47)

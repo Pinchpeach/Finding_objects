@@ -9,8 +9,8 @@ lower limit: X-ray-weak quasars count as wrong).
 Two sets of fields.  ``dev`` = deep_cosmos_1-9 (used in development).  ``confirm`` = deep_cosmos_10-26, refused unless the lock file
 matches (pre-registration, this tool, truth, field list, classifier files) and an approval note is given; it is scored once.
 
-    python v2/benchmark/score_bright_qso.py classify --set dev --tars DIR --runs RUNS [--jobs 4] [--xray-off]
-    python v2/benchmark/score_bright_qso.py score    --set dev --runs RUNS --out OUT
+    python v2/benchmark/score_bright_qso.py classify --set dev --tars DIR --runs RUNS [--jobs 4] [--no-xray]
+    python v2/benchmark/score_bright_qso.py score    --set dev --runs RUNS --out OUT         # confirm: fixed output directory
     python v2/benchmark/score_bright_qso.py rescore  --objects OUT/objects.csv.gz        # the same metrics from the committed table
     python v2/benchmark/score_bright_qso.py lock                                          # writes the lock file
 
@@ -20,7 +20,8 @@ Existing methods (the comparison is only as good as its strongest rival, so each
   dsc     Gaia DR3 DSC-Combmod: quasar probability above the galaxy one and above the summed star, white-dwarf and binary one
           (the definition of PREREG_M2_SCORING_2026-12-07 sect. 3.3).
   assef   Legacy Surveys PSF and the 75 %-reliability AllWISE cut of Assef et al. 2018 (ApJS 234, 23; eq. 4: alpha, beta, gamma =
-          0.486, 0.092, 13.07) with W2 S/N > 5.  R75 and not R90: on the dev fields it finds more at the same purity.
+          0.486, 0.092, 13.07) with W2 S/N > 5.  R75 and not R90: on the dev fields it finds more at a similar purity.  The AllWISE source is the
+          nearest one within 2" in the raw file, not the one our association chose: a rival must not lose to our cross-matching.
   desi    the DESI quasar colour cuts on the same Legacy Surveys photometry (desitarget ``isQSO_cuts``/``isQSO_colors``, south; Yeche et al.
           2020, RNAAS 4, 179; Chaussidon et al. 2023, ApJ 944, 107 describe the random forest that replaced them).
 Reported but not judged: ``assef90`` (alpha, beta, gamma = 0.650, 0.153, 13.86) and ``stern`` (PSF and W1-W2 >= 0.8, Stern et al. 2012, no S/N gate).
@@ -53,8 +54,7 @@ DATA = HERE / "cosmos_xray_agn"
 PREREG = DATA / "PREREG_BRIGHT_QSO_PURITY_2026-12-24.md"
 LOCK = DATA / "BRIGHT_QSO_LOCK.json"
 FIELDS_2 = HERE / "deep_cosmos_fields_2.csv"
-RADIUS_ARCMIN, EDGE_ARCMIN, MATCH_ARCSEC = 6.0, 0.25, 1.0
-R_MAX = 22.0
+RADIUS_ARCMIN, EDGE_ARCMIN, MATCH_ARCSEC, ALLWISE_ARCSEC = 6.0, 0.25, 1.0, 2.0
 BINS = {"r<22": (-math.inf, 22.0), "22-23": (22.0, 23.0), "23-24": (23.0, 24.0), "r>=24 or none": (24.0, None)}
 JUDGED = ("dsc", "assef", "desi")
 METHODS = JUDGED + ("assef90", "stern")
@@ -62,12 +62,16 @@ MIN_PURITY, MIN_PURITY_LOW, MIN_RECALL = 0.85, 0.75, 0.75  # R1, R2
 P_MAX, PURITY_MARGIN = 0.01, 0.10  # R3
 SHALLOW_ARCMIN, SHALLOW_MAX = 3.0, 4  # a label with at most 4 Chandra counterparts within 3' (dev median 18)
 BOOT_N, BOOT_SEED = 10_000, 20261224
-G, L, A = "gaia_dr3__classprob_dsc_combmod_", "desi_legacy_surveys_dr10__", "allwise__"
-CORE = ("object_id", "ra", "dec", "parent_object_id", "primary_class", "std_mag__ls_r", "p_qso")
+G, L = "gaia_dr3__classprob_dsc_combmod_", "desi_legacy_surveys_dr10__"
+AW = ("RAJ2000", "DEJ2000", "W1mag", "W2mag", "e_W2mag")  # columns of the raw AllWISE file
+XRAY_FILES = ("chandra", "xmm", "erosita")
+CORE = ("object_id", "ra", "dec", "parent_object_id", "primary_class", "std_mag__ls_r", "p_qso", "run_archives_missing")
 LS_NEEDED = tuple(L + c for c in ("type", "maskbits")) + tuple(
     L + f"{k}_{b}" for b in ("g", "r", "z", "w1", "w2") for k in ("flux", "mw_transmission")
 ) + tuple(L + f"flux_ivar_{b}" for b in ("w1", "w2")) + tuple(L + f"nobs_{b}" for b in ("g", "r", "z"))
-CODE_PATHS = ("v2/Preprocess", "v2/Classifier", "v2/pipeline.py")
+# everything pipeline.py loads (host_groups.py sets the sample, detection_quality.py can change a class); tests and documents do not change a label
+CODE_DIRS = ("v2/Preprocess/", "v2/Classifier/")
+CONFIRM_OUT = DATA / "results_2026-12-24_g1"
 
 # git blob ids of the archives on the validation-data branch (deep_cosmos1/45325505343, deep_cosmos2/45322742717)
 BLOBS = json.loads((DATA / "deep_cosmos_blobs.json").read_text()) if (DATA / "deep_cosmos_blobs.json").exists() else {}
@@ -104,7 +108,7 @@ def load_field(path: Path, field: str, centre: tuple[float, float]) -> pd.DataFr
     missing = [c for c in CORE + LS_NEEDED if c not in head]
     if missing:
         raise ValueError(f"{path}: missing columns {missing}")
-    o = pd.read_csv(path, low_memory=False, usecols=[c for c in head if c in CORE or c in LS_NEEDED or c.startswith((G, A))])
+    o = pd.read_csv(path, low_memory=False, usecols=[c for c in head if c in CORE or c in LS_NEEDED or c.startswith(G)])
     keep = o.parent_object_id.isna() & (MX.sep_arcsec(centre[0], centre[1], o.ra, o.dec) <= (RADIUS_ARCMIN - EDGE_ARCMIN) * 60)
     o = o[keep].reset_index(drop=True)
     o.insert(0, "field", field)
@@ -117,18 +121,33 @@ def in_bin(r: pd.Series, name: str) -> pd.Series:
 
 
 # ------------------------------------------------------------------ truth
-def truth_pairs(o: pd.DataFrame, t: pd.DataFrame) -> pd.Series:
-    """Truth type of the nearest Chandra counterpart within MATCH_ARCSEC, '' without one, 'DUP' for the farther of two objects on one source."""
-    out = pd.Series("", index=o.index, dtype=object)
-    if not len(o) or not len(t):
-        return out
+def nearest(o: pd.DataFrame, ra, dec, radius: float) -> pd.DataFrame:
+    """For the objects with a catalogue source within ``radius`` arcsec: ``src`` = position of the nearest source, ``dup`` = another object is nearer to that source."""
+    if not len(o) or not len(ra):
+        return pd.DataFrame({"src": pd.Series(dtype=int), "sep": pd.Series(dtype=float), "dup": pd.Series(dtype=bool)})
     from astropy import units as u
     from astropy.coordinates import SkyCoord
 
-    i, s, _ = SkyCoord(o.ra.to_numpy() * u.deg, o.dec.to_numpy() * u.deg).match_to_catalog_sky(SkyCoord(t.ra.to_numpy() * u.deg, t.dec.to_numpy() * u.deg))
-    m = pd.DataFrame({"src": i, "sep": s.arcsec, "type": t.ttype.to_numpy()[i]}, index=o.index)
-    m = m[m.sep <= MATCH_ARCSEC].sort_values("sep", kind="stable")
-    out[m.index] = m.type.where(~m.src.duplicated(), "DUP")
+    i, s, _ = SkyCoord(o.ra.to_numpy() * u.deg, o.dec.to_numpy() * u.deg).match_to_catalog_sky(SkyCoord(np.asarray(ra, float) * u.deg, np.asarray(dec, float) * u.deg))
+    m = pd.DataFrame({"src": i, "sep": s.arcsec}, index=o.index)
+    m = m[m.sep <= radius].sort_values("sep", kind="stable")
+    return m.assign(dup=m.src.duplicated())
+
+
+def truth_pairs(o: pd.DataFrame, t: pd.DataFrame) -> pd.Series:
+    """Truth type of the nearest Chandra counterpart within MATCH_ARCSEC, '' without one, 'DUP' for the farther of two objects on one source."""
+    out = pd.Series("", index=o.index, dtype=object)
+    m = nearest(o, t.ra, t.dec, MATCH_ARCSEC)
+    out[m.index] = np.where(m.dup, "DUP", t.ttype.to_numpy()[m.src.to_numpy(int)])
+    return out
+
+
+def allwise_photometry(o: pd.DataFrame, aw: pd.DataFrame) -> pd.DataFrame:
+    """W1, W2 and the W2 error of the nearest raw AllWISE source within ALLWISE_ARCSEC (of two objects on one source, the nearer one gets it)."""
+    out = pd.DataFrame(np.nan, index=o.index, columns=["W1mag", "W2mag", "e_W2mag"])
+    m = nearest(o, aw.RAJ2000, aw.DEJ2000, ALLWISE_ARCSEC)
+    m = m[~m.dup]
+    out.loc[m.index] = aw[list(out)].to_numpy(float)[m.src.to_numpy(int)]
     return out
 
 
@@ -166,18 +185,22 @@ def is_psf(o: pd.DataFrame) -> pd.Series:
     return o[L + "type"].astype("string").str.strip().eq("PSF").fillna(False).astype(bool)
 
 
-def methods(o: pd.DataFrame) -> pd.DataFrame:
-    """One boolean column per existing method; an object without the data a method needs is not selected (a miss)."""
+def methods(o: pd.DataFrame, aw: pd.DataFrame) -> pd.DataFrame:
+    """One boolean column per existing method; an object without the data a method needs is not selected (a miss).  ``has_<method>`` says whether it has the data.
+    ``aw``: ``allwise_photometry`` of the same objects."""
     q, gal = _num(o, G + "quasar"), _num(o, G + "galaxy")
     star = _num(o, G + "star") + _num(o, G + "whitedwarf").fillna(0) + _num(o, G + "binarystar").fillna(0)
-    w1, w2, e2, psf = _num(o, A + "W1mag"), _num(o, A + "W2mag"), _num(o, A + "e_W2mag"), is_psf(o)
-    det = (1.0857 / e2) > 5
+    w1, w2, psf = aw.W1mag, aw.W2mag, is_psf(o)
+    det = (1.0857 / aw.e_W2mag) > 5
     out = {
         "dsc": (q > gal) & (q > star),
         "assef": psf & det & ((w1 - w2) > assef_cut(w2, 0.486, 0.092, 13.07)),
         "desi": desi_colour(o),
         "assef90": psf & det & ((w1 - w2) > assef_cut(w2, 0.650, 0.153, 13.86)),
         "stern": psf & ((w1 - w2) >= 0.8),
+        "has_dsc": q.notna(),
+        "has_assef": det,
+        "has_desi": (pd.concat([_num(o, L + f"nobs_{b}") for b in ("g", "r", "z")], axis=1) > 0).all(axis=1) & (pd.concat([_num(o, L + f"flux_ivar_{b}") for b in ("w1", "w2")], axis=1) > 0).all(axis=1),
     }
     return pd.DataFrame({k: v.fillna(False).astype(bool) for k, v in out.items()}, index=o.index)
 
@@ -194,15 +217,22 @@ def rate(k: int, n: int) -> dict:
     return {"k": int(k), "n": int(n), "value": round(k / n, 4) if n else None, "low": lo if n else None, "high": hi if n else None}
 
 
+def wilson_low(k: int, n: int, z: float = 1.96) -> float:
+    """Lower end of the Wilson interval of ``MX.wilson``, not rounded."""
+    p = k / n
+    return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+
+
 def top_n(d: pd.DataFrame, n: int) -> pd.Series:
-    """The n objects with the highest p_qso (ties: object order in the table), i.e. our list cut to the length of another method's list."""
+    """The n objects with the highest p_qso (ties: object order in the table): our ranking read to the length of another method's list.  Where that list is
+    longer than ours, this goes on past our labels to objects we call something else."""
     s = pd.Series(False, index=d.index)
     s[d.p_qso.fillna(-1.0).sort_values(ascending=False, kind="stable").index[:n]] = True
     return s
 
 
 def compare(d: pd.DataFrame, m: str) -> dict:
-    """Our labels against method ``m``: at our own working point, and with our list cut to the same number of objects."""
+    """Our labels against method ``m``: at our own working point, with our ranking read to the same number of objects, and among the type-1 AGN that have the data ``m`` needs."""
     t, us, them = d.truth.eq("TYPE1"), d.ours, d[m]
     n = int(them.sum())
     top = top_n(d, n)
@@ -214,19 +244,31 @@ def compare(d: pd.DataFrame, m: str) -> dict:
         "default_only_ours": b, "default_only_theirs": c, "default_p": exact_mcnemar(b, c),
         "same_n_hits_ours": int((top & t).sum()), "same_n_hits_theirs": int((them & t).sum()),
         "same_n_only_ours": b2, "same_n_only_theirs": c2, "same_n_p": exact_mcnemar(b2, c2),
-        "purity_difference": round(float(pu - pm), 4),
+        "same_n_goes_past_our_labels": n > int(us.sum()), "purity_difference": round(float(pu - pm), 4),
     }
-    r["verdict"] = verdict_against(r)
+    if f"has_{m}" in d:
+        h = d[f"has_{m}"]
+        b3, c3 = pair(us & h)[0], pair(us)[1]  # what the method selects has its data by definition
+        r["with_data"] = {"type1": int((t & h).sum()), "hits_ours": int((us & t & h).sum()), "hits_theirs": int((them & t).sum()), "only_ours": b3, "only_theirs": c3, "p": exact_mcnemar(b3, c3),
+                          "objects_by_field": {f: int(k) for f, k in h.groupby(d.field, sort=False).sum().items()}}
     return r
 
 
+def verdict(r: dict) -> str:
+    """R3 for one method, or ``not judged`` where the method could not work: no object with its data in some field, or an empty list."""
+    if r["purity"]["n"] == 0 or min(r["with_data"]["objects_by_field"].values()) == 0:
+        return "not judged"
+    return verdict_against(r)
+
+
 def verdict_against(r: dict) -> str:
-    """R3 for one method.  ``better``: more true objects in a list of the same length (p < P_MAX); or more true objects at our working point
-    (p < P_MAX), no fewer at the same length, and a purity not more than PURITY_MARGIN lower.  ``worse`` is the mirror image."""
+    """``better``: more true objects in a list of the same length (p < P_MAX) without being significantly worse at our working point; or more true objects at
+    our working point (p < P_MAX), no fewer at the same length, and a purity not more than PURITY_MARGIN lower.  ``worse`` is the mirror image."""
     b, c, p, h, k, q, dp = (r[x] for x in ("default_only_ours", "default_only_theirs", "default_p", "same_n_hits_ours", "same_n_hits_theirs", "same_n_p", "purity_difference"))
-    if (h > k and q < P_MAX) or (b > c and p < P_MAX and h >= k and dp >= -PURITY_MARGIN):
+    win, loss = b > c and p < P_MAX, b < c and p < P_MAX
+    if (h > k and q < P_MAX and not loss) or (win and h >= k and dp >= -PURITY_MARGIN):
         return "better"
-    if (h < k and q < P_MAX) or (b < c and p < P_MAX and h <= k and dp <= PURITY_MARGIN):
+    if (h < k and q < P_MAX and not win) or (loss and h <= k and dp <= PURITY_MARGIN):
         return "worse"
     return "no difference shown"
 
@@ -249,11 +291,13 @@ def metrics(d: pd.DataFrame) -> dict:
         x = d[d.r_bin.eq(name)]
         t = x.truth.eq("TYPE1")
         k = int((x.ours & t).sum())
-        out["bins"][name] = {"objects": len(x), "type1": int(t.sum()), "labels": int(x.ours.sum()), "purity": rate(k, int(x.ours.sum())), "recall": rate(k, int(t.sum())),
+        out["bins"][name] = {"type1": int(t.sum()), "labels": int(x.ours.sum()), "purity": rate(k, int(x.ours.sum())), "recall": rate(k, int(t.sum())),
                              "labels_by_truth": {a or "no X-ray": int(b) for a, b in x[x.ours].truth.value_counts().sort_index().items()},
                              "methods": {m: compare(x, m) for m in METHODS}}
     x = d[d.r_bin.eq("r<22")]
     t, b = x.truth.eq("TYPE1"), out["bins"]["r<22"]
+    for m in JUDGED:
+        b["methods"][m]["verdict"] = verdict(b["methods"][m])
     graded = x.ours & ~x.truth.isin(["", "TYPE2", "UNKNOWN"])
     deep = x.n_chandra_3arcmin > SHALLOW_MAX
     out["descriptive"] = {
@@ -267,27 +311,33 @@ def metrics(d: pd.DataFrame) -> dict:
 
 
 def judge(b: dict) -> dict:
-    """R1-R3 of the pre-registration, and the sentence that may be written."""
+    """R1-R3 of the pre-registration, from the counts (the printed values are rounded)."""
     p, r = b["purity"], b["recall"]
-    r1 = p["value"] is not None and p["value"] >= MIN_PURITY and p["low"] >= MIN_PURITY_LOW
-    r2 = r["value"] is not None and r["value"] >= MIN_RECALL
+    r1 = p["n"] > 0 and p["k"] / p["n"] >= MIN_PURITY and wilson_low(p["k"], p["n"]) >= MIN_PURITY_LOW
+    r2 = r["n"] > 0 and r["k"] / r["n"] >= MIN_RECALL
     r3 = {m: b["methods"][m]["verdict"] for m in JUDGED}
     return {"R1_purity": bool(r1), "R2_recall": bool(r2), "R3": r3, "R3_better_than_all": all(v == "better" for v in r3.values())}
 
 
 # ------------------------------------------------------------------ lock
+def is_code(path: str) -> bool:
+    return (path.startswith(CODE_DIRS) or (path.startswith("v2/") and path.count("/") == 1 and path.endswith(".py"))) and "/tests/" not in path and not path.endswith(".md")
+
+
 def code_listing(rev: str = "HEAD") -> str:
-    """SHA-256 of ``git ls-tree`` of the classifier files (tests left out: they do not change a label)."""
-    r = subprocess.run(["git", "ls-tree", "-r", rev, "--", *CODE_PATHS], cwd=V2.parent, capture_output=True, text=True, check=True).stdout
-    keep = [x for x in r.splitlines() if "/tests/" not in x and not x.endswith(".md")]
+    """SHA-256 of ``git ls-tree`` of the classifier files."""
+    r = subprocess.run(["git", "ls-tree", "-r", rev, "--", "v2/"], cwd=V2.parent, capture_output=True, text=True, check=True).stdout
+    keep = [x for x in r.splitlines() if is_code(x.split("\t", 1)[1])]
     if not keep:
         raise RuntimeError("no classifier files in the listing")
     return hashlib.sha256("\n".join(keep).encode()).hexdigest()
 
 
 def code_is_clean() -> bool:
-    r = subprocess.run(["git", "status", "--porcelain", "--", *CODE_PATHS, "v2/benchmark/score_bright_qso.py", "v2/benchmark/cosmos_xray_agn"], cwd=V2.parent, capture_output=True, text=True, check=True)
-    return not r.stdout.strip()
+    """No uncommitted or untracked file among the classifier files and the files of this measurement."""
+    r = subprocess.run(["git", "status", "--porcelain", "-uall", "--no-renames", "--", "v2/"], cwd=V2.parent, capture_output=True, text=True, check=True).stdout
+    own = lambda p: p.startswith(("v2/benchmark/cosmos_xray_agn/", "v2/benchmark/score_bright_qso.py", "v2/benchmark/measure_cosmos_xray_agn.py"))  # noqa: E731
+    return not [x for x in r.splitlines() if is_code(x[3:].strip('"')) or own(x[3:].strip('"'))]
 
 
 def current_hashes() -> dict:
@@ -313,23 +363,21 @@ def guard(which: str, approval: str) -> None:
 
 # ------------------------------------------------------------------ commands
 def classify(a) -> None:
-    """Blind classification of the stored raw files with default switches (every V2_* variable of the shell is dropped)."""
+    """Blind classification of the stored raw files with default switches (every V2_* variable of the shell is dropped) into a new directory."""
     from concurrent.futures import ThreadPoolExecutor
 
+    if a.runs.exists() and any(a.runs.iterdir()):
+        raise SystemExit(f"{a.runs} is not empty: old runs are never reused")
     t0 = RI.start()
     env = {k: v for k, v in os.environ.items() if not k.startswith("V2_")} | {"V2_CACHE": "0", "OMP_NUM_THREADS": "1"}
-    if a.xray_off:
-        env["V2_DISABLE_RULES"] = "XRAY-001"
     fields = field_centres(a.set)
     tars = {f: a.tars / f"{f}.tar.gz" for f in fields}
     bad = [f for f, p in tars.items() if not p.exists() or git_blob_id(p) != BLOBS.get(f)]
     if bad:
         raise SystemExit(f"archives missing or not the locked ones: {bad}")
+    made_with = {"set": a.set, "variant": variant(a.no_xray), "classifier_files": code_listing(), "clean": code_is_clean()}
 
     def one(f: str) -> None:
-        dst = a.runs / f / "classified_objects.csv"
-        if dst.exists():
-            return
         with tempfile.TemporaryDirectory(dir=a.runs) as td:
             td = Path(td)
             with tarfile.open(tars[f]) as z:
@@ -337,50 +385,88 @@ def classify(a) -> None:
             raw = [p for p in (td / "x" / "raw").iterdir() if p.is_dir()]
             if len(raw) != 1:
                 raise RuntimeError(f"{f}: {len(raw)} raw directories")
+            (aw,) = raw[0].glob("allwise_ra*.csv")
+            if a.no_xray:
+                for k in XRAY_FILES:
+                    (x,) = raw[0].glob(f"{k}_ra*.csv")
+                    x.unlink()
             ra, dec = fields[f]
             subprocess.run([sys.executable, str(V2 / "pipeline.py"), "--raw-dir", str(raw[0]), "--ra", str(ra), "--dec", str(dec), "--radius", str(RADIUS_ARCMIN), "--work", str(td / "w")],
                            env=env, check=True, timeout=3600, stdout=subprocess.DEVNULL)
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(td / "w" / "classified_objects.csv", dst)
+            dst = a.runs / f
+            dst.mkdir()
+            pd.read_csv(aw, usecols=list(AW)).to_csv(dst / "allwise.csv", index=False)
+            shutil.move(td / "w" / "classified_objects.csv", dst / "classified_objects.csv")
         print(f, flush=True)
 
     a.runs.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
         list(ex.map(one, fields))
-    RI.write(a.runs, inputs=list(tars.values()), t0=t0, note=f"score_bright_qso classify, set {a.set}, approval: {a.approval or '-'}", env=env, replace_env=True)
+    (a.runs / "made_with.json").write_text(json.dumps(made_with, indent=1) + "\n")  # last: a directory without it is not complete
+    RI.write(a.runs, inputs=list(tars.values()), t0=t0, note=f"score_bright_qso classify, set {a.set}, {made_with['variant']}, approval: {a.approval or '-'}", env=env, replace_env=True)
+
+
+def variant(no_xray: bool) -> str:
+    return "no X-ray files" if no_xray else "default"
+
+
+def check_runs(runs: Path, which: str) -> dict:
+    """The record ``classify`` left, if it is complete, for this set, and made by the present classifier files."""
+    f = runs / "made_with.json"
+    if not f.exists():
+        raise SystemExit(f"{runs}: no made_with.json (classification not finished, or not made by this tool)")
+    w = json.loads(f.read_text())
+    bad = [k for k, v in {"set": which, "classifier_files": code_listing()}.items() if w[k] != v] + ([] if w["clean"] or which == "dev" else ["uncommitted changes"])
+    if bad:
+        raise SystemExit(f"{runs}: not usable: {bad}")
+    return w
 
 
 def object_table(runs: Path, which: str) -> pd.DataFrame:
-    """One row per independent object that is r < 22, or labelled QSO, or a type-1 AGN, or selected by a method: all the metrics need."""
+    """One row per independent object that is r < 22, or labelled QSO, or a type-1 AGN, or selected by a method, or high enough in our ranking of its bin to be in
+    a list as long as a method's: all the metrics need."""
     t = load_truth()
     rows = []
     for f, c in field_centres(which).items():
         o = load_field(runs / f / "classified_objects.csv", f, c)
-        m = methods(o)
+        aw = pd.read_csv(runs / f / "allwise.csv")
         r = pd.to_numeric(o.std_mag__ls_r, errors="coerce")
-        d = o[["field", "object_id", "ra", "dec", "p_qso"]].assign(ls_r=r, primary_class=o.primary_class, ours=o.primary_class.eq("QSO"), r_bin="", truth="")
+        d = o[["field", "object_id", "ra", "dec", "p_qso", "run_archives_missing"]].assign(ls_r=r, primary_class=o.primary_class, ours=o.primary_class.eq("QSO"), r_bin="", truth="")
+        m = []
         for name in BINS:
             k = in_bin(r, name)
             d.loc[k, "r_bin"] = name
             d.loc[k, "truth"] = truth_pairs(o[k], t)
-        d = pd.concat([d, m], axis=1)
-        keep = d.r_bin.eq("r<22") | d.ours | d.truth.ne("") | m.any(axis=1)
-        d = d[keep].copy()
-        d["n_chandra_3arcmin"] = chandra_neighbours(d, t)
-        rows.append(d)
-    return pd.concat(rows, ignore_index=True)
+            m.append(methods(o[k], allwise_photometry(o[k], aw)))
+        rows.append(pd.concat([d, pd.concat(m).loc[d.index]], axis=1))
+    d = pd.concat(rows, ignore_index=True)
+    keep = d.r_bin.eq("r<22") | d.ours | d.truth.ne("") | d[list(METHODS)].any(axis=1)
+    for name in BINS:
+        x = d[d.r_bin.eq(name) & d.truth.ne("DUP")]
+        keep |= top_n(x, int(x[list(METHODS)].sum().max())).reindex(d.index, fill_value=False)
+    d = d[keep].reset_index(drop=True)
+    return d.assign(n_chandra_3arcmin=chandra_neighbours(d, t))
 
 
 def score(a) -> None:
+    w = check_runs(a.runs, a.set)
+    if a.set == "confirm":
+        out = CONFIRM_OUT / ("confirm" if w["variant"] == "default" else "confirm_no_xray")
+        if a.out not in (None, out):
+            raise SystemExit(f"the confirmation set is scored into {out} only")
+        a.out = out
+    if a.out is None:
+        raise SystemExit("--out is needed")
     if (a.out / "metrics.json").exists():
         raise SystemExit(f"{a.out} already holds a score; the confirmation set is scored once")
     t0 = RI.start()
     d = object_table(a.runs, a.set)
     a.out.mkdir(parents=True, exist_ok=True)
-    d.to_csv(a.out / "objects.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
+    d.drop(columns="run_archives_missing").to_csv(a.out / "objects.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
     res = metrics(read_objects(a.out / "objects.csv.gz"))
-    (a.out / "metrics.json").write_text(json.dumps({"set": a.set, **res}, indent=1) + "\n")
-    RI.write(a.out, inputs=[a.runs, MX.TRUTH, FIELDS_2, PREREG], t0=t0, note=f"score_bright_qso score, set {a.set}, approval: {a.approval or '-'}")
+    missing = {f: sorted(x.run_archives_missing.dropna().astype(str).unique()) for f, x in d.groupby("field", sort=False)}
+    (a.out / "metrics.json").write_text(json.dumps({"set": a.set, "variant": w["variant"], "archives_missing": {f: v for f, v in missing.items() if v}, **res}, indent=1) + "\n")
+    RI.write(a.out, inputs=[a.runs, MX.TRUTH, FIELDS_2, PREREG], t0=t0, note=f"score_bright_qso score, set {a.set}, {w['variant']}, approval: {a.approval or '-'}")
     print(report(res))
 
 
@@ -396,7 +482,8 @@ def report(res: dict) -> str:
         s.append(f"{n:14s} type1 {b['type1']:3d} labels {b['labels']:3d} hits {b['purity']['k']:3d} purity {b['purity']['value']} [{b['purity']['low']}, {b['purity']['high']}] recall {b['recall']['value']} {b['labels_by_truth']}")
         for m, c in b["methods"].items():
             s.append(f"    {m:8s} {c['purity']['k']:3d}/{c['purity']['n']:3d} purity {c['purity']['value']} recall {c['recall']['value']} | ours/theirs only {c['default_only_ours']}/{c['default_only_theirs']} p {c['default_p']:.2g}"
-                     f" | same N {c['same_n_hits_ours']} vs {c['same_n_hits_theirs']} p {c['same_n_p']:.2g} | {c['verdict']}")
+                     f" | same N {c['same_n_hits_ours']} vs {c['same_n_hits_theirs']} p {c['same_n_p']:.2g}"
+                     + (" | with data {type1}: {hits_ours} vs {hits_theirs} p {p:.2g}".format(**c["with_data"]) if "with_data" in c else "") + (f" | {c['verdict']}" if "verdict" in c else ""))
     return "\n".join(s + [json.dumps(res["rules"]), json.dumps(res["descriptive"])])
 
 
@@ -411,9 +498,9 @@ def main() -> int:
         if name == "classify":
             p.add_argument("--tars", type=Path, required=True)
             p.add_argument("--jobs", type=int, default=4)
-            p.add_argument("--xray-off", action="store_true", help="descriptive variant: V2_DISABLE_RULES=XRAY-001")
+            p.add_argument("--no-xray", action="store_true", help="descriptive variant: the Chandra, XMM and eROSITA files are taken out of the raw data")
         else:
-            p.add_argument("--out", type=Path, required=True)
+            p.add_argument("--out", type=Path, help="dev: a new directory; confirm: fixed, may be left out")
     r = sub.add_parser("rescore")
     r.add_argument("--objects", type=Path, required=True)
     sub.add_parser("lock")
@@ -421,6 +508,8 @@ def main() -> int:
     if a.cmd == "lock":
         if not code_is_clean():
             raise SystemExit("commit the tool and the pre-registration first")
+        if LOCK.exists():
+            raise SystemExit(f"{LOCK} exists: a lock is not renewed")
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=V2.parent, capture_output=True, text=True, check=True).stdout.strip()
         LOCK.write_text(json.dumps({"commit": commit, "sha256": current_hashes()}, indent=1) + "\n")
         print(LOCK)
