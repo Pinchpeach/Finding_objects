@@ -35,7 +35,7 @@ PS1_COUNTS = ["nr", "rMeanPSFMagNpt"]
 SDSS_R = ["psfMag_r", "psfMagErr_r", "modelMag_r", "modelMagErr_r", "petroMag_r", "petroMagErr_r"]
 MASKS = ("m1", "m2")
 PAIR_ARCSEC = 0.5
-VARIANTS = {"default": {}, "pzr_rc": {"V2_LS_BANDS": "prior_zr,rchain_clean"}}
+VARIANTS = {"default": {}, "pzr_rc": {"V2_LS_BANDS": "prior_zr,rchain_clean"}, "nor": {"V2_LS_BANDS": "gbm_no_r"}, "nor_pzr": {"V2_LS_BANDS": "prior_zr,rchain_clean,gbm_no_r"}}
 
 
 def _set(path: Path, values: dict) -> None:

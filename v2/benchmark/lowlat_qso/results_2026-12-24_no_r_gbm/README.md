@@ -76,7 +76,7 @@ r 있는 모델과 r 없는 모델: 정확도 96.00 / 95.84 %, QSO 재현율 94.
 
 ## 4. 다시 만들기
 1. `train_no_r.py --out DIR`(같은 모델이 나온다).
-2. 별도 worktree에 `ls_gbm_no_r.patch`를 적용하고 모델을 `v2/Preprocess/`에 복사한다.
+2. 2.70.0부터는 패치가 필요 없다. 모델이 `v2/Preprocess/ls_gbm_no_r_model.npz`에 있고 `V2_LS_BANDS`의 토큰 `gbm_no_r`로 켠다. 이 폴더의 값은 그 전에 `ls_gbm_no_r.patch`(환경 변수 `V2_LS_GBM_NO_R`)로 냈다. 토큰으로 브릭 10개와 가린 브릭 5개를 네 가지 설정으로 다시 분류해 `classified_objects.csv` 60개가 모두 바이트 단위로 같은 것을 확인했다(2026-12-25).
 3. `mask_r_cosmos.py run/score`(COSMOS), `no_r_runs.py`(원자료: `validation-data`의 `raw_archive/rless_confirm`, `raw_archive/rless_third`), `no_r_score.py spectra/density`.
 
 `run_info.json`에 `dirty: true`로 남은 것은 이 패치를 적용한 worktree에서 돌렸기 때문이다.

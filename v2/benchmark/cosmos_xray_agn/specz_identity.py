@@ -66,10 +66,17 @@ def kind(m: pd.DataFrame) -> str:
     return "STAR" if (z.abs() < STAR_Z).any() else "HIGHZ" if (z >= HIGH_Z).any() else "LOWZ"
 
 
+def conflict(m: pd.DataFrame) -> bool:
+    """Post hoc (seen in the first result): the broad-line measurements disagree with a reliable redshift of the same object, |dz| > 0.01 (1 + z)."""
+    broad = m[m.flag >= 10]
+    z = m.z[m.flag.where(m.flag >= 0, 0) % 10 >= 3]
+    return any((abs(z - b) > 0.01 * (1 + b)).any() for b in broad.z)
+
+
 def identify(o: pd.DataFrame, s: pd.DataFrame, names: dict[int, str]) -> pd.DataFrame:
     m = match(o, s)
     groups = dict(tuple(m.groupby("row")))
-    out = o.assign(specz_kind=[kind(groups.get(i, m.iloc[:0])) for i in o.index], specz_rows="")
+    out = o.assign(specz_kind=[kind(groups.get(i, m.iloc[:0])) for i in o.index], specz_rows="", z_conflict=[conflict(groups.get(i, m.iloc[:0])) for i in o.index])
     for i, g in groups.items():
         g = g.sort_values(["flag", "survey"], ascending=[False, True], kind="stable")
         out.loc[i, "specz_rows"] = "; ".join(f"{names.get(x.survey, x.survey)} z={x.z:.4f} flag={x.flag}" for x in g.itertuples())
@@ -85,8 +92,10 @@ def summary(d: pd.DataFrame) -> dict:
     res = {"kinds": {"wrong": table(wrong), "right": table(d.ours & t1), "missed": table(t1 & ~d.ours)},
            "wrong_by_xray_type": {k or "no X-ray": g.specz_kind.value_counts().to_dict() for k, g in d[wrong].groupby("truth")},
            "broad_flag_among_type1": {n: B.rate(int((t1 & d.specz_kind.isin(k)).sum()), int(t1.sum())) for n, k in QSO_KINDS.items()}, "truth": {}}
-    for n, k in {"X-ray type 1 (G1)": (), **{f"X-ray type 1 or broad line, {n}": k for n, k in QSO_KINDS.items()}}.items():
-        t = t1 | d.specz_kind.isin(k)
+    wider = {n: d.specz_kind.isin(k) for n, k in QSO_KINDS.items()}
+    wider["with automatic, redshifts agree (post hoc)"] = wider["with automatic"] & ~d.z_conflict
+    for n, w in {"X-ray type 1 (G1)": t1, **{f"X-ray type 1 or broad line, {n}": w for n, w in wider.items()}}.items():
+        t = t1 | w
         r = {"objects": int(t.sum())}
         for m in METHODS:
             r[m] = {"purity": B.rate(int((d[m] & t).sum()), int(d[m].sum())), "recall": B.rate(int((d[m] & t).sum()), int(t.sum()))}

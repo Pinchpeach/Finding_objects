@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "commit": "082ccbd008f6f8d048d36c535f5e1179a1c59316",
+  "branch": "ccr-26568828-102ory",
+  "dirty": true,
+  "dirty_files": 8,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T23:16:01Z",
+  "finished_utc": "2026-12-24T23:16:12Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/results_2026-12-24_g1/confirm/objects.csv.gz",
+      "kind": "file",
+      "sha256": "c7fac7328d917b97bf3f257eedf83142040e553bdfc15f1347ba3659b928e62c",
+      "size": 340668
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/specz/data/all.fits",
+      "kind": "file",
+      "sha256": "30675493d98014b23900d41fbcdd6157f5fc64962be22755a6077658d3068fd3",
+      "size": 129343680
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/specz/data/surveys.list",
+      "kind": "file",
+      "sha256": "20730205384e2a380d6e87684b030098cd5c681d1e2aec8c5990459700b8a84c",
+      "size": 13977
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/specz_identity.py",
+    "--specz",
+    "/tmp/claude-0/s/245100448795/scratchpad/specz/data/all.fits",
+    "--surveys",
+    "/tmp/claude-0/s/245100448795/scratchpad/specz/data/surveys.list",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/results_2026-12-25_specz"
+  ],
+  "python": "3.13.18",
+  "note": "specz_identity (descriptive; the G1 verdict does not change)",
+  "input_runs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/results_2026-12-24_g1/confirm/objects.csv.gz",
+      "run_info": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/results_2026-12-24_g1/confirm/run_info.json",
+      "via": "folder of the file",
+      "sha256": "7c878f106ffae076c06e15942ad54de4c4788c870d9801b3c153a6c504b58f0b",
+      "commit": "b43f2ea619c0aecb9be24df3d371835b959e7c55",
+      "dirty": false,
+      "status": "ok",
+      "env": {},
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "process",
+      "mixed": false
+    }
+  ]
+}

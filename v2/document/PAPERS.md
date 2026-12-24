@@ -141,6 +141,8 @@ Gaia 데이터 릴리스, Gaia 처리·검증 논문, 측성 품질 기준.
 | Bovy et al. 2011 (XDQSO) | ApJ 729, 141 | — | `Preprocess/color_knn.py` (MAG_DIMS ls_r_mag_scaled)<br>`Preprocess/LITERATURE.md` | 등급에 따라 색 분포·천체 수가 달라지므로 색 kNN에 r 등급 축 추가 |
 | Friedman 2001 (gradient boosting) | Ann. Stat. 29, 1189 | — | `Preprocess/ls_gbm.py`<br>`Preprocess/LITERATURE.md` | LS-GBM-001 그래디언트 부스팅 분류기 |
 | Ke et al. 2017 (LightGBM) | NeurIPS 30 | — | `Preprocess/ls_gbm.py`<br>`Preprocess/LITERATURE.md` | 히스토그램 기반 그래디언트 부스팅 |
+| Saar-Tsechansky & Provost 2007 | JMLR 8, 1623 | — | `Preprocess/ls_gbm.py` (`gbm_no_r`)<br>`benchmark/lowlat_qso/train_no_r.py` | 빠진 특징은 채우기보다 그 특징 없이 학습한 모델이 낫다(요약만 확인) |
+| Khostovan et al. 2025 | ApJS; DOI 10.3847/1538-4365/ae1cb9 | 2503.00120 | `benchmark/cosmos_xray_agn/specz_identity.py` | COSMOS 분광 적색편이 모음 DR1.1: G1에서 틀린 라벨의 정체(서술) |
 | Wilson 1927 (score interval) | JASA 22, 209 | — | `Classifier/calibration/fit_axis_calibration.py (wilson_lower)` | 규칙 정밀도의 95 % 하한 |
 | Ball et al. 2007 | ApJ 663, 774; DOI 10.1086/518362 | — | `Preprocess/color_knn.py`<br>`Preprocess/classification_rules.csv LS-CKNN-001, PS1-CKNN-001` | 색 공간 kNN(사례 기반) 별·은하·QSO 분류 (2.16.0에서 인용 수정) |
 | Chow 1970 | IEEE Trans. Inf. Theory 16, 41; DOI 10.1109/TIT.1970.1054406 | — | `Preprocess/05_likelihood_vectors.py`<br>`LITERATURE_REVIEW_2026-10.md` | 확신도 임계 기권(reject option) |

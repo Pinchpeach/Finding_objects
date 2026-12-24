@@ -1,4 +1,4 @@
-"""Tools of the r-free Legacy Surveys model (PLAN_GBM_NO_R_2026-12-24.md): features without r, the guard of the runner, the counts of the scorer."""
+"""Tools of the r-free Legacy Surveys model (PLAN_GBM_NO_R_2026-12-24.md): features without r, the switch ``V2_LS_BANDS=gbm_no_r``, the counts of the scorer."""
 
 import sys
 from pathlib import Path
@@ -41,13 +41,51 @@ def test_undetected_g_is_missing_not_a_number():
     assert np.isnan(v["g_z"]) and np.isnan(v["g_w1"]) and np.isnan(v["zw1_gz"]) and np.isfinite(v["z_mag"])
 
 
-def test_runner_refuses_a_tree_without_the_switch(monkeypatch, tmp_path):
-    (tmp_path / "Preprocess").mkdir()
-    (tmp_path / "Preprocess" / "ls_gbm.py").write_text("# shipped\n")
-    monkeypatch.setattr(R.M.B, "V2", tmp_path)
-    monkeypatch.setattr(sys, "argv", ["x", "--arms", "a.csv", "--raw", str(tmp_path), "--runs", str(tmp_path / "r")])
-    with pytest.raises(SystemExit, match="V2_LS_GBM_NO_R"):
-        R.main()
+def rows():
+    """r observed; r not observed; the same with g not observed; z not detected; r observed but not detected; no Legacy Surveys row."""
+    no_r = dict(flux_r=0.0, flux_ivar_r=0.0)
+    empty = {c[len(P):]: np.nan for c in frame().columns}
+    return pd.concat([frame(), frame(**no_r), frame(**no_r, flux_g=0.0, flux_ivar_g=0.0), frame(**no_r, flux_z=-1.0), frame(flux_r=-1.0), frame(**empty)], ignore_index=True)
+
+
+def test_switch_gives_evidence_only_where_r_was_not_observed(monkeypatch):
+    d = rows()
+    monkeypatch.delenv("V2_LS_BANDS", raising=False)
+    off = N.ls_gbm.predict_proba(d)
+    monkeypatch.setenv("V2_LS_BANDS", "prior_zr,rchain_clean")
+    np.testing.assert_array_equal(off, N.ls_gbm.predict_proba(d))  # the other tokens do not touch this evidence
+    monkeypatch.setenv("V2_LS_BANDS", "gbm_no_r")
+    on = N.ls_gbm.predict_proba(d)
+    assert np.isfinite(off).all(axis=1).tolist() == [True, False, False, False, False, False]
+    assert np.isfinite(on).all(axis=1).tolist() == [True, True, False, False, False, False]
+    np.testing.assert_array_equal(on[0], off[0])
+    assert on[1].sum() == pytest.approx(1.0)
+
+
+def test_switch_uses_the_model_and_features_of_the_training_tool(monkeypatch):
+    monkeypatch.setenv("V2_LS_BANDS", "gbm_no_r")
+    m = N.ls_gbm.load_model(str(N.ls_gbm.NO_R_MODEL_PATH))
+    assert tuple(str(x) for x in m["features"]) == N.NO_R
+    d = pd.concat([frame(flux_r=0.0, flux_ivar_r=0.0), frame(flux_r=0.0, flux_ivar_r=0.0, flux_g=-1.0, type="REX", shape_r=0.6, shape_r_ivar=50.0)], ignore_index=True)
+    z = N.ls_gbm.raw_scores(N.no_r_features(d), m)  # features written independently in train_no_r.py
+    want = np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)
+    np.testing.assert_allclose(N.ls_gbm.predict_proba(d), want, rtol=1e-12)
+    assert N.ls_gbm.NO_R_MODEL_PATH.read_bytes() == (V2 / "benchmark/lowlat_qso/results_2026-12-24_no_r_gbm/training/ls_gbm_no_r_model.npz").read_bytes()
+
+
+def test_switch_without_its_model_file_stops(monkeypatch, tmp_path):
+    monkeypatch.setenv("V2_LS_BANDS", "gbm_no_r")
+    monkeypatch.setattr(N.ls_gbm, "NO_R_MODEL_PATH", tmp_path / "missing.npz")
+    N.ls_gbm.predict_proba(frame())  # nothing to do: r observed
+    with pytest.raises(FileNotFoundError, match="gbm_no_r"):
+        N.ls_gbm.predict_proba(rows())
+
+
+def test_runners_use_the_same_known_tokens():
+    known = set(N.ls_gbm.LS_BANDS.OPTIONS)
+    for V in (R.VARIANTS, R.M.VARIANTS):
+        assert all(set(e) <= {"V2_LS_BANDS"} and set(e.get("V2_LS_BANDS", "gbm_no_r").split(",")) <= known for e in V.values())
+    assert {k: R.VARIANTS[k] for k in ("pzr_rc", "nor", "nor_pzr")} == {k: R.M.VARIANTS[k] for k in ("pzr_rc", "nor", "nor_pzr")}
 
 
 def test_counts():

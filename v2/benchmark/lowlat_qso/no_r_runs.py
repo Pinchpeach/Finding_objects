@@ -26,9 +26,7 @@ sys.path.insert(0, str(HERE.parent))
 import mask_r_cosmos as M  # noqa: E402
 import run_info as RI  # noqa: E402
 
-SWITCH = "V2_LS_GBM_NO_R"
-PZR = {"V2_LS_BANDS": "prior_zr,rchain_clean"}
-VARIANTS = {"none": {}, "pzr_rc": PZR, "nor": {SWITCH: "on"}, "nor_pzr": PZR | {SWITCH: "on"}}
+VARIANTS = {"none": {}, "pzr_rc": {"V2_LS_BANDS": "prior_zr,rchain_clean"}, "nor": {"V2_LS_BANDS": "gbm_no_r"}, "nor_pzr": {"V2_LS_BANDS": "prior_zr,rchain_clean,gbm_no_r"}}
 RADIUS_ARCMIN = 4.0
 
 
@@ -42,8 +40,6 @@ def main() -> int:
     p.add_argument("--jobs", type=int, default=4)
     a = p.parse_args()
     t0 = RI.start()
-    if SWITCH not in (M.B.V2 / "Preprocess" / "ls_gbm.py").read_text(encoding="utf-8"):
-        raise SystemExit(f"this tree has no {SWITCH}: in a separate worktree apply results_2026-12-24_no_r_gbm/ls_gbm_no_r.patch and copy training/ls_gbm_no_r_model.npz to Preprocess/ (a proposal, not part of the classifier)")
     arms = pd.read_csv(a.arms)
     if a.mask_control:
         arms = arms[arms.arm == "B_control"]

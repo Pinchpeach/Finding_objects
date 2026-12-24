@@ -43,23 +43,29 @@ def test_a_measurement_belongs_to_its_nearest_object_only():
     assert I.identify(o, s, {DEIMOS: "K/H"}).specz_rows.tolist() == ["K/H z=1.0000 flag=4"] * 2
 
 
+@pytest.mark.parametrize("rows, want", [([(2.04, 14), (0.126, 4)], True), ([(2.04, 14), (0.126, 2)], False), ([(1.0, 14), (1.019, 4)], False), ([(1.0, 14), (1.021, 9)], True), ([(0.1, 4), (0.9, 4)], False), ([], False)])
+def test_conflict(rows, want):
+    assert I.conflict(pd.DataFrame(rows, columns=["z", "flag"]).astype({"z": float, "flag": int})) is want
+
+
 def test_the_wider_truth_adds_what_we_missed_too():
     d = pd.DataFrame(
         [("TYPE1", True, True, "BROAD"), ("TYPE1", False, False, "NONE"), ("", True, False, "BROAD_AUTO"), ("TYPE2", True, True, "LOWZ"), ("", False, True, "BROAD"), ("DUP", True, True, "BROAD")],
         columns=["truth", "ours", "dsc", "specz_kind"],
-    ).assign(assef=False, desi=False)
+    ).assign(assef=False, desi=False, z_conflict=[False, False, True, False, False, False])
     s = I.summary(d)
     assert s["kinds"]["wrong"] == dict.fromkeys(I.KINDS, 0) | {"BROAD_AUTO": 1, "LOWZ": 1}
     assert s["wrong_by_xray_type"] == {"no X-ray": {"BROAD_AUTO": 1}, "TYPE2": {"LOWZ": 1}}
-    g, wide, line = s["truth"].values()
+    g, wide, line, agree = s["truth"].values()
     assert (g["objects"], g["ours"]["purity"]["k"], g["ours"]["purity"]["n"], g["ours"]["recall"]["k"]) == (2, 1, 3, 1)
     assert (wide["objects"], wide["ours"]["purity"]["k"], wide["ours"]["recall"]["k"], wide["dsc"]["only_ours"], wide["dsc"]["only_theirs"]) == (4, 2, 2, 1, 1)
     assert (line["objects"], line["ours"]["purity"]["k"], line["dsc"]["purity"]["k"]) == (3, 1, 2)
+    assert (agree["objects"], agree["ours"]["purity"]["k"]) == (3, 1)
     assert s["broad_flag_among_type1"]["with automatic"]["k"] == 1
 
 
 def test_the_committed_table_still_gives_the_g1_counts():
     o = pd.read_csv(I.OBJECTS, keep_default_na=False)
-    d = o[o.r_bin.eq("r<22")].assign(specz_kind="NONE")
+    d = o[o.r_bin.eq("r<22")].assign(specz_kind="NONE", z_conflict=False)
     r = I.summary(d)["truth"]["X-ray type 1 (G1)"]["ours"]
     assert (r["purity"]["k"], r["purity"]["n"], r["recall"]["n"]) == (59, 70, 77)
