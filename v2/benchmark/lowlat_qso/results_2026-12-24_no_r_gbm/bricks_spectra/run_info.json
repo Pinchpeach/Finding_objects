@@ -28,8 +28,8 @@
     "GAIA_RELEASE": "DR3"
   },
   "effective_scope": "process",
-  "started_utc": "2026-12-24T07:38:02Z",
-  "finished_utc": "2026-12-24T07:39:07Z",
+  "started_utc": "2026-12-24T07:46:29Z",
+  "finished_utc": "2026-12-24T07:47:34Z",
   "status": "ok",
   "inputs": [
     {
@@ -46,6 +46,8 @@
     "v2/benchmark/lowlat_qso/rless_confirm/arms.csv",
     "--runs",
     "/tmp/claude-0/s/245100448795/scratchpad/g3/rc_score",
+    "--masked",
+    "/tmp/claude-0/s/245100448795/scratchpad/g3/rc_masked",
     "--out",
     "/tmp/claude-0/s/245100448795/scratchpad/g3/out_rc"
   ],

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Run the r-free LS boosted model (PLAN_GBM_NO_R_2026-12-24.md) on the two stored samples of real r-less Legacy Surveys sky.
 
-    python no_r_runs.py --arms ARMS.csv --raw ROOT --runs DIR [--mask-control] [--variants none pzr_rc nor nor_pzr] [--jobs 4]
+    python no_r_runs.py --arms ARMS.csv --raw ROOT --runs DIR [--mask-control [m1|m2]] [--variants none pzr_rc nor nor_pzr] [--jobs 4]
 
 ``--raw`` holds ``<region>/raw/<cone>/*.csv`` (validation-data, raw_archive/rless_confirm or rless_third).  ``--mask-control`` runs only the bricks with r and hides the
-Legacy Surveys r columns first (``mask_r_cosmos.apply_mask``, m1): the labels with r are then the reference.  One ``classified_objects.csv`` per variant and region is kept.
+Legacy Surveys r columns first (``mask_r_cosmos.apply_mask``; m2: also the r of Pan-STARRS1 and SDSS): the labels with r are then the reference.  One ``classified_objects.csv`` per variant and region is kept.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def main() -> int:
     p.add_argument("--raw", type=Path, required=True)
     p.add_argument("--runs", type=Path, required=True)
     p.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=list(VARIANTS))
-    p.add_argument("--mask-control", action="store_true")
+    p.add_argument("--mask-control", nargs="?", const="m1", choices=M.MASKS)
     p.add_argument("--jobs", type=int, default=4)
     a = p.parse_args()
     t0 = RI.start()
@@ -59,7 +59,7 @@ def main() -> int:
             raw = Path(td) / src.name
             shutil.copytree(src, raw)
             if a.mask_control:
-                M.apply_mask(raw, "m1")
+                M.apply_mask(raw, a.mask_control)
             for v in todo:
                 subprocess.run([sys.executable, str(M.B.V2 / "pipeline.py"), "--raw-dir", str(raw), "--ra", str(r.ra), "--dec", str(r.dec), "--radius", f"{RADIUS_ARCMIN:g}", "--work", str(Path(td) / v)],
                                env=base | VARIANTS[v], check=True, timeout=3600, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
