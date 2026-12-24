@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "commit": "d1f7556a28cddd5722d9d04bc791a06a0cc546d1",
+  "branch": "HEAD",
+  "dirty": true,
+  "dirty_files": 6,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T06:52:23Z",
+  "finished_utc": "2026-12-24T06:52:37Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/wt_g3/v2/benchmark/desi_gbm_truth/train.csv.gz",
+      "kind": "file",
+      "sha256": "00eedf1a542fe5d6583b851c7c88df02ae1099a6ce14190c75f7d42d02236539",
+      "size": 21692144
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/train_no_r.py",
+    "--out",
+    "/tmp/claude-0/s/245100448795/scratchpad/g3/train_out"
+  ],
+  "python": "3.13.18",
+  "note": "train_no_r",
+  "input_runs": []
+}

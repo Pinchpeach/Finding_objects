@@ -1,0 +1,369 @@
+{
+ "kinds": {
+  "wrong": {
+   "BROAD": 0,
+   "BROAD_AUTO": 8,
+   "STAR": 1,
+   "HIGHZ": 0,
+   "LOWZ": 2,
+   "WEAK": 0,
+   "NONE": 0
+  },
+  "right": {
+   "BROAD": 39,
+   "BROAD_AUTO": 20,
+   "STAR": 0,
+   "HIGHZ": 0,
+   "LOWZ": 0,
+   "WEAK": 0,
+   "NONE": 0
+  },
+  "missed": {
+   "BROAD": 11,
+   "BROAD_AUTO": 3,
+   "STAR": 0,
+   "HIGHZ": 0,
+   "LOWZ": 2,
+   "WEAK": 1,
+   "NONE": 1
+  }
+ },
+ "wrong_by_xray_type": {
+  "no X-ray": {
+   "LOWZ": 2,
+   "STAR": 1,
+   "BROAD_AUTO": 1
+  },
+  "STAR": {
+   "BROAD_AUTO": 1
+  },
+  "TYPE2": {
+   "BROAD_AUTO": 5
+  },
+  "UNKNOWN": {
+   "BROAD_AUTO": 1
+  }
+ },
+ "broad_flag_among_type1": {
+  "with automatic": {
+   "k": 73,
+   "n": 77,
+   "value": 0.9481,
+   "low": 0.8739,
+   "high": 0.9796
+  },
+  "line only": {
+   "k": 50,
+   "n": 77,
+   "value": 0.6494,
+   "low": 0.538,
+   "high": 0.7465
+  }
+ },
+ "truth": {
+  "X-ray type 1 (G1)": {
+   "objects": 77,
+   "ours": {
+    "purity": {
+     "k": 59,
+     "n": 70,
+     "value": 0.8429,
+     "low": 0.7401,
+     "high": 0.9099
+    },
+    "recall": {
+     "k": 59,
+     "n": 77,
+     "value": 0.7662,
+     "low": 0.6605,
+     "high": 0.8467
+    }
+   },
+   "dsc": {
+    "purity": {
+     "k": 17,
+     "n": 39,
+     "value": 0.4359,
+     "low": 0.293,
+     "high": 0.5902
+    },
+    "recall": {
+     "k": 17,
+     "n": 77,
+     "value": 0.2208,
+     "low": 0.1427,
+     "high": 0.3254
+    },
+    "only_ours": 42,
+    "only_theirs": 0,
+    "p": 4.547473508864641e-13
+   },
+   "assef": {
+    "purity": {
+     "k": 24,
+     "n": 27,
+     "value": 0.8889,
+     "low": 0.7194,
+     "high": 0.9615
+    },
+    "recall": {
+     "k": 24,
+     "n": 77,
+     "value": 0.3117,
+     "low": 0.2193,
+     "high": 0.422
+    },
+    "only_ours": 35,
+    "only_theirs": 0,
+    "p": 5.820766091346741e-11
+   },
+   "desi": {
+    "purity": {
+     "k": 57,
+     "n": 82,
+     "value": 0.6951,
+     "low": 0.5886,
+     "high": 0.7842
+    },
+    "recall": {
+     "k": 57,
+     "n": 77,
+     "value": 0.7403,
+     "low": 0.6326,
+     "high": 0.8251
+    },
+    "only_ours": 6,
+    "only_theirs": 4,
+    "p": 0.75390625
+   }
+  },
+  "X-ray type 1 or broad line, with automatic": {
+   "objects": 111,
+   "ours": {
+    "purity": {
+     "k": 67,
+     "n": 70,
+     "value": 0.9571,
+     "low": 0.8814,
+     "high": 0.9853
+    },
+    "recall": {
+     "k": 67,
+     "n": 111,
+     "value": 0.6036,
+     "low": 0.5106,
+     "high": 0.6897
+    }
+   },
+   "dsc": {
+    "purity": {
+     "k": 19,
+     "n": 39,
+     "value": 0.4872,
+     "low": 0.3386,
+     "high": 0.638
+    },
+    "recall": {
+     "k": 19,
+     "n": 111,
+     "value": 0.1712,
+     "low": 0.1124,
+     "high": 0.2519
+    },
+    "only_ours": 48,
+    "only_theirs": 0,
+    "p": 7.105427357601002e-15
+   },
+   "assef": {
+    "purity": {
+     "k": 26,
+     "n": 27,
+     "value": 0.963,
+     "low": 0.8172,
+     "high": 0.9934
+    },
+    "recall": {
+     "k": 26,
+     "n": 111,
+     "value": 0.2342,
+     "low": 0.1652,
+     "high": 0.3211
+    },
+    "only_ours": 41,
+    "only_theirs": 0,
+    "p": 9.094947017729282e-13
+   },
+   "desi": {
+    "purity": {
+     "k": 65,
+     "n": 82,
+     "value": 0.7927,
+     "low": 0.6928,
+     "high": 0.8663
+    },
+    "recall": {
+     "k": 65,
+     "n": 111,
+     "value": 0.5856,
+     "low": 0.4926,
+     "high": 0.6729
+    },
+    "only_ours": 9,
+    "only_theirs": 7,
+    "p": 0.803619384765625
+   }
+  },
+  "X-ray type 1 or broad line, line only": {
+   "objects": 79,
+   "ours": {
+    "purity": {
+     "k": 59,
+     "n": 70,
+     "value": 0.8429,
+     "low": 0.7401,
+     "high": 0.9099
+    },
+    "recall": {
+     "k": 59,
+     "n": 79,
+     "value": 0.7468,
+     "low": 0.6411,
+     "high": 0.8297
+    }
+   },
+   "dsc": {
+    "purity": {
+     "k": 17,
+     "n": 39,
+     "value": 0.4359,
+     "low": 0.293,
+     "high": 0.5902
+    },
+    "recall": {
+     "k": 17,
+     "n": 79,
+     "value": 0.2152,
+     "low": 0.1389,
+     "high": 0.3179
+    },
+    "only_ours": 42,
+    "only_theirs": 0,
+    "p": 4.547473508864641e-13
+   },
+   "assef": {
+    "purity": {
+     "k": 24,
+     "n": 27,
+     "value": 0.8889,
+     "low": 0.7194,
+     "high": 0.9615
+    },
+    "recall": {
+     "k": 24,
+     "n": 79,
+     "value": 0.3038,
+     "low": 0.2134,
+     "high": 0.4123
+    },
+    "only_ours": 35,
+    "only_theirs": 0,
+    "p": 5.820766091346741e-11
+   },
+   "desi": {
+    "purity": {
+     "k": 57,
+     "n": 82,
+     "value": 0.6951,
+     "low": 0.5886,
+     "high": 0.7842
+    },
+    "recall": {
+     "k": 57,
+     "n": 79,
+     "value": 0.7215,
+     "low": 0.6142,
+     "high": 0.8083
+    },
+    "only_ours": 6,
+    "only_theirs": 4,
+    "p": 0.75390625
+   }
+  },
+  "X-ray type 1 or broad line, with automatic, redshifts agree (post hoc)": {
+   "objects": 105,
+   "ours": {
+    "purity": {
+     "k": 66,
+     "n": 70,
+     "value": 0.9429,
+     "low": 0.8621,
+     "high": 0.9776
+    },
+    "recall": {
+     "k": 66,
+     "n": 105,
+     "value": 0.6286,
+     "low": 0.5331,
+     "high": 0.7149
+    }
+   },
+   "dsc": {
+    "purity": {
+     "k": 19,
+     "n": 39,
+     "value": 0.4872,
+     "low": 0.3386,
+     "high": 0.638
+    },
+    "recall": {
+     "k": 19,
+     "n": 105,
+     "value": 0.181,
+     "low": 0.119,
+     "high": 0.2654
+    },
+    "only_ours": 47,
+    "only_theirs": 0,
+    "p": 1.4210854715202004e-14
+   },
+   "assef": {
+    "purity": {
+     "k": 26,
+     "n": 27,
+     "value": 0.963,
+     "low": 0.8172,
+     "high": 0.9934
+    },
+    "recall": {
+     "k": 26,
+     "n": 105,
+     "value": 0.2476,
+     "low": 0.1749,
+     "high": 0.3381
+    },
+    "only_ours": 40,
+    "only_theirs": 0,
+    "p": 1.8189894035458565e-12
+   },
+   "desi": {
+    "purity": {
+     "k": 65,
+     "n": 82,
+     "value": 0.7927,
+     "low": 0.6928,
+     "high": 0.8663
+    },
+    "recall": {
+     "k": 65,
+     "n": 105,
+     "value": 0.619,
+     "low": 0.5235,
+     "high": 0.7062
+    },
+    "only_ours": 8,
+    "only_theirs": 7,
+    "p": 1.0
+   }
+  }
+ }
+}

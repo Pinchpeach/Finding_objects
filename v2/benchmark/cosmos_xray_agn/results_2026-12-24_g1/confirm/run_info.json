@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "commit": "b43f2ea619c0aecb9be24df3d371835b959e7c55",
+  "branch": "ccr-26568828-102ory",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T06:57:03Z",
+  "finished_utc": "2026-12-24T06:57:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf",
+      "kind": "directory",
+      "sha256": "565b412d58e87acce26c775ee697245e80b8032fd3e7a927983106f1d13d7f25",
+      "n_files": 36,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/chandra_cosmos_legacy_ids.csv.gz",
+      "kind": "file",
+      "sha256": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+      "size": 123018
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/deep_cosmos_fields_2.csv",
+      "kind": "file",
+      "sha256": "94948fbc9cda04696dca5a952a2f0f913809756b43ad4f06b74e6d1ab0e66e79",
+      "size": 933
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/PREREG_BRIGHT_QSO_PURITY_2026-12-24.md",
+      "kind": "file",
+      "sha256": "2daed0b2117ad91c3d4a5b2fdf314524edd5aea8009311c43ca66f5d311ac7e0",
+      "size": 15584
+    }
+  ],
+  "argv": [
+    "v2/benchmark/score_bright_qso.py",
+    "score",
+    "--set",
+    "confirm",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/g1/conf",
+    "--approval",
+    "user delegation 2026-12-24: \"\uadf8\ub9ac\uace0 \uc5ec\uae30\ub3c4 \uc790\uccb4 \ud310\ub2e8\uc73c\ub85c \ub0b4\uc77c 10\uc2dc\uae4c\uc9c0 \uc9c4\ud589\ud574\"; read by this session as including the announced one-time scoring (pre-registration, approval paragraph)"
+  ],
+  "python": "3.13.18",
+  "note": "score_bright_qso score, set confirm, default, approval: user delegation 2026-12-24: \"\uadf8\ub9ac\uace0 \uc5ec\uae30\ub3c4 \uc790\uccb4 \ud310\ub2e8\uc73c\ub85c \ub0b4\uc77c 10\uc2dc\uae4c\uc9c0 \uc9c4\ud589\ud574\"; read by this session as including the announced one-time scoring (pre-registration, approval paragraph)",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf",
+      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/run_info.json",
+      "via": "directory",
+      "sha256": "9fdaefdd164da88185e28d909b0c280d732b56df995238138868100a81c19fcf",
+      "commit": "b43f2ea619c0aecb9be24df3d371835b959e7c55",
+      "dirty": false,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ]
+}

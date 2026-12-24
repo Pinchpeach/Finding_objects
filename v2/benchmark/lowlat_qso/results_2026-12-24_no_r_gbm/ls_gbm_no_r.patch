@@ -1,0 +1,74 @@
+diff --git a/v2/Preprocess/ls_gbm.py b/v2/Preprocess/ls_gbm.py
+index 85d81c84..b57ceb57 100644
+--- a/v2/Preprocess/ls_gbm.py
++++ b/v2/Preprocess/ls_gbm.py
+@@ -47,6 +47,9 @@ SNR_FEATURES = ("log_snr_g", "log_snr_z", "log_snr_w1", "log_snr_w2")
+ # distance, a linear combination of two inputs, is given explicitly.
+ FIT_FEATURES = ("dchisq_rex_rel_log", "size_sig_log", "zw1_excess")
+ ALL_FEATURES = FEATURES + SNR_FEATURES + FIT_FEATURES
++# The same model without the r band (V2_LS_GBM_NO_R=on): for sky where r was not observed (11.4 % of the southern DR10 area), where the shipped model gives no evidence.
++NO_R_FEATURES = ("z_mag", "g_z", "g_w1", "zw1_gz", "z_w1", "w1_w2", "log_snr_z", *[f"type_{t}" for t in TYPES], "dchisq_rex_rel_log", "size_sig_log")
++NO_R_MODEL_PATH = Path(__file__).resolve().parent / "ls_gbm_no_r_model.npz"
+ 
+ 
+ def _col(df, name):
+@@ -102,11 +105,15 @@ def features(df: pd.DataFrame, prefix: str = P, names=ALL_FEATURES) -> np.ndarra
+         "dchisq_rex_rel_log": np.log10(rel + 1e-4),
+         "size_sig_log": size,
+         "zw1_excess": (mag["z"] - mag["w1"]) - (0.8 * (mag["r"] - mag["z"]) - 0.6),
++        "z_mag": mag["z"],
++        "g_z": mag["g"] - mag["z"],
++        "g_w1": mag["g"] - mag["w1"],
++        "zw1_gz": (mag["z"] - mag["w1"]) - (0.4 * (mag["g"] - mag["z"]) - 0.6),
+     }
+     return np.column_stack([cols[n] for n in names])
+ 
+ 
+-@lru_cache(maxsize=1)
++@lru_cache(maxsize=2)
+ def load_model(path: str = str(MODEL_PATH)):
+     p = Path(path)
+     if not p.exists():
+@@ -181,6 +188,17 @@ def in_domain(df: pd.DataFrame, prefix: str = P, which: str | None = None) -> np
+     return ok
+ 
+ 
++def without_r(df: pd.DataFrame, prefix: str = P) -> np.ndarray:
++    """Rows for the model without r: r not observed, g and z observed, z detected."""
++    iv = {b: _col(df, f"{prefix}flux_ivar_{b}") for b in ("g", "r", "z")}
++    return ~(iv["r"] > 0) & (iv["g"] > 0) & (iv["z"] > 0) & (_col(df, f"{prefix}flux_z") > 0)
++
++
++def _softmax(z: np.ndarray) -> np.ndarray:
++    e = np.exp(z - z.max(axis=1, keepdims=True))
++    return e / e.sum(axis=1, keepdims=True)
++
++
+ def predict_proba(df: pd.DataFrame, prefix: str = P) -> np.ndarray:
+     """(n, 3) STAR/GALAXY/QSO probabilities; NaN rows where there is no LS photometry or no model."""
+     model = load_model()
+@@ -197,6 +215,11 @@ def predict_proba(df: pd.DataFrame, prefix: str = P) -> np.ndarray:
+     # extended Sersic galaxies scored STAR 1.00.  No evidence there.
+     # 2.55.0: also detected in r and z (in_domain above).
+     has &= in_domain(df, prefix)
++    if os.environ.get("V2_LS_GBM_NO_R", "").strip().lower() == "on":
++        w = without_r(df, prefix) & ~has
++        if w.any():
++            m = load_model(str(NO_R_MODEL_PATH))
++            probs[w] = _softmax(raw_scores(features(df, prefix, [str(n) for n in m["features"]])[w], m))
+     if model is None or not has.any():
+         return probs
+     z = raw_scores(X[has], model)
+diff --git a/v2/benchmark/lowlat_qso/mask_r_cosmos.py b/v2/benchmark/lowlat_qso/mask_r_cosmos.py
+index dde74c63..46b527da 100644
+--- a/v2/benchmark/lowlat_qso/mask_r_cosmos.py
++++ b/v2/benchmark/lowlat_qso/mask_r_cosmos.py
+@@ -35,7 +35,7 @@ PS1_COUNTS = ["nr", "rMeanPSFMagNpt"]
+ SDSS_R = ["psfMag_r", "psfMagErr_r", "modelMag_r", "modelMagErr_r", "petroMag_r", "petroMagErr_r"]
+ MASKS = ("m1", "m2")
+ PAIR_ARCSEC = 0.5
+-VARIANTS = {"default": {}, "pzr_rc": {"V2_LS_BANDS": "prior_zr,rchain_clean"}}
++VARIANTS = {"default": {}, "pzr_rc": {"V2_LS_BANDS": "prior_zr,rchain_clean"}, "nor": {"V2_LS_GBM_NO_R": "on"}, "nor_pzr": {"V2_LS_GBM_NO_R": "on", "V2_LS_BANDS": "prior_zr,rchain_clean"}}
+ 
+ 
+ def _set(path: Path, values: dict) -> None:

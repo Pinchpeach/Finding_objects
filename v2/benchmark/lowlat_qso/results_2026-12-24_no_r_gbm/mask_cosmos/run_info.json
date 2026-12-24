@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "commit": "d1f7556a28cddd5722d9d04bc791a06a0cc546d1",
+  "branch": "HEAD",
+  "dirty": true,
+  "dirty_files": 7,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-24T07:42:02Z",
+  "finished_utc": "2026-12-24T07:43:16Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2",
+      "kind": "directory",
+      "sha256": "fff78d8f723c14077ce61e56344e5790b6f6cbe3a954b861fca8d4325d934cf7",
+      "n_files": 20,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g3/mask",
+      "kind": "directory",
+      "sha256": "8bc7e78c04b663bad8ac2be4d723a4222b3330221ddc4a23cd8f3cf523b7c95d",
+      "n_files": 73,
+      "hashed": "relative path, size"
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/wt_g3/v2/benchmark/cosmos_xray_agn/chandra_cosmos_legacy_ids.csv.gz",
+      "kind": "file",
+      "sha256": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+      "size": 123018
+    }
+  ],
+  "argv": [
+    "v2/benchmark/lowlat_qso/mask_r_cosmos.py",
+    "score",
+    "--base",
+    "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/g3/mask",
+    "--out",
+    "/tmp/claude-0/s/245100448795/scratchpad/g3/mask_score"
+  ],
+  "python": "3.13.18",
+  "note": "mask_r_cosmos score",
+  "input_runs": [
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2",
+      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g1/dev2/run_info.json",
+      "via": "directory",
+      "sha256": "8ec644b9e0d587f63dee247cbce821c6ddb6be4f3407e1a40ed9d0a27f1178d1",
+      "commit": "18ab50ab0ded82843cc55922930d8b60c3b15e90",
+      "dirty": true,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g3/mask",
+      "run_info": "/tmp/claude-0/s/245100448795/scratchpad/g3/mask/run_info.json",
+      "via": "directory",
+      "sha256": "dd6a518ba56b88b3b73cfb3aee3a4470e12b5b3db47c723e5fc72a8433b9fbbf",
+      "commit": "d1f7556a28cddd5722d9d04bc791a06a0cc546d1",
+      "dirty": true,
+      "status": "ok",
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "effective_scope": "pipelines",
+      "mixed": false
+    }
+  ]
+}

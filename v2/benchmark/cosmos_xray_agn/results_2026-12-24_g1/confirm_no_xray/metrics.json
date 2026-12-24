@@ -1,0 +1,1076 @@
+{
+ "set": "confirm",
+ "variant": "no X-ray files",
+ "archives_missing": {},
+ "bins": {
+  "r<22": {
+   "type1": 77,
+   "labels": 69,
+   "purity": {
+    "k": 58,
+    "n": 69,
+    "value": 0.8406,
+    "low": 0.7367,
+    "high": 0.9086
+   },
+   "recall": {
+    "k": 58,
+    "n": 77,
+    "value": 0.7532,
+    "low": 0.6465,
+    "high": 0.836
+   },
+   "labels_by_truth": {
+    "no X-ray": 4,
+    "STAR": 1,
+    "TYPE1": 58,
+    "TYPE2": 5,
+    "UNKNOWN": 1
+   },
+   "methods": {
+    "dsc": {
+     "purity": {
+      "k": 17,
+      "n": 39,
+      "value": 0.4359,
+      "low": 0.293,
+      "high": 0.5902
+     },
+     "recall": {
+      "k": 17,
+      "n": 77,
+      "value": 0.2208,
+      "low": 0.1427,
+      "high": 0.3254
+     },
+     "default_only_ours": 41,
+     "default_only_theirs": 0,
+     "default_p": 9.094947017729282e-13,
+     "same_n_hits_ours": 34,
+     "same_n_hits_theirs": 17,
+     "same_n_only_ours": 18,
+     "same_n_only_theirs": 1,
+     "same_n_p": 7.62939453125e-05,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.404682274,
+     "with_data": {
+      "type1": 32,
+      "hits_ours": 29,
+      "hits_theirs": 17,
+      "only_ours": 12,
+      "only_theirs": 0,
+      "p": 0.00048828125,
+      "objects_by_field": {
+       "deep_cosmos_10": 96,
+       "deep_cosmos_11": 106,
+       "deep_cosmos_12": 100,
+       "deep_cosmos_13": 105,
+       "deep_cosmos_14": 99,
+       "deep_cosmos_15": 99,
+       "deep_cosmos_16": 127,
+       "deep_cosmos_17": 112,
+       "deep_cosmos_18": 93,
+       "deep_cosmos_19": 101,
+       "deep_cosmos_20": 120,
+       "deep_cosmos_21": 92,
+       "deep_cosmos_22": 99,
+       "deep_cosmos_23": 124,
+       "deep_cosmos_24": 123,
+       "deep_cosmos_25": 138,
+       "deep_cosmos_26": 116
+      }
+     },
+     "verdict": "better"
+    },
+    "assef": {
+     "purity": {
+      "k": 24,
+      "n": 27,
+      "value": 0.8889,
+      "low": 0.7194,
+      "high": 0.9615
+     },
+     "recall": {
+      "k": 24,
+      "n": 77,
+      "value": 0.3117,
+      "low": 0.2193,
+      "high": 0.422
+     },
+     "default_only_ours": 34,
+     "default_only_theirs": 0,
+     "default_p": 1.1641532182693481e-10,
+     "same_n_hits_ours": 24,
+     "same_n_hits_theirs": 24,
+     "same_n_only_ours": 5,
+     "same_n_only_theirs": 5,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": -0.048309179,
+     "with_data": {
+      "type1": 42,
+      "hits_ours": 36,
+      "hits_theirs": 24,
+      "only_ours": 12,
+      "only_theirs": 0,
+      "p": 0.00048828125,
+      "objects_by_field": {
+       "deep_cosmos_10": 108,
+       "deep_cosmos_11": 102,
+       "deep_cosmos_12": 139,
+       "deep_cosmos_13": 87,
+       "deep_cosmos_14": 97,
+       "deep_cosmos_15": 113,
+       "deep_cosmos_16": 142,
+       "deep_cosmos_17": 119,
+       "deep_cosmos_18": 112,
+       "deep_cosmos_19": 94,
+       "deep_cosmos_20": 124,
+       "deep_cosmos_21": 112,
+       "deep_cosmos_22": 114,
+       "deep_cosmos_23": 128,
+       "deep_cosmos_24": 129,
+       "deep_cosmos_25": 132,
+       "deep_cosmos_26": 120
+      }
+     },
+     "verdict": "better"
+    },
+    "desi": {
+     "purity": {
+      "k": 57,
+      "n": 82,
+      "value": 0.6951,
+      "low": 0.5886,
+      "high": 0.7842
+     },
+     "recall": {
+      "k": 57,
+      "n": 77,
+      "value": 0.7403,
+      "low": 0.6326,
+      "high": 0.8251
+     },
+     "default_only_ours": 5,
+     "default_only_theirs": 4,
+     "default_p": 1.0,
+     "same_n_hits_ours": 62,
+     "same_n_hits_theirs": 57,
+     "same_n_only_ours": 7,
+     "same_n_only_theirs": 2,
+     "same_n_p": 0.1796875,
+     "same_n_goes_past_our_labels": true,
+     "purity_difference": 0.145457759,
+     "with_data": {
+      "type1": 77,
+      "hits_ours": 58,
+      "hits_theirs": 57,
+      "only_ours": 5,
+      "only_theirs": 4,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 361,
+       "deep_cosmos_11": 392,
+       "deep_cosmos_12": 501,
+       "deep_cosmos_13": 335,
+       "deep_cosmos_14": 388,
+       "deep_cosmos_15": 469,
+       "deep_cosmos_16": 486,
+       "deep_cosmos_17": 424,
+       "deep_cosmos_18": 396,
+       "deep_cosmos_19": 384,
+       "deep_cosmos_20": 473,
+       "deep_cosmos_21": 409,
+       "deep_cosmos_22": 419,
+       "deep_cosmos_23": 457,
+       "deep_cosmos_24": 485,
+       "deep_cosmos_25": 442,
+       "deep_cosmos_26": 431
+      }
+     },
+     "verdict": "no difference shown"
+    },
+    "assef90": {
+     "purity": {
+      "k": 21,
+      "n": 23,
+      "value": 0.913,
+      "low": 0.732,
+      "high": 0.9758
+     },
+     "recall": {
+      "k": 21,
+      "n": 77,
+      "value": 0.2727,
+      "low": 0.1858,
+      "high": 0.3812
+     },
+     "default_only_ours": 37,
+     "default_only_theirs": 0,
+     "default_p": 1.4551915228366852e-11,
+     "same_n_hits_ours": 21,
+     "same_n_hits_theirs": 21,
+     "same_n_only_ours": 6,
+     "same_n_only_theirs": 6,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": -0.072463768
+    },
+    "stern": {
+     "purity": {
+      "k": 27,
+      "n": 61,
+      "value": 0.4426,
+      "low": 0.3251,
+      "high": 0.567
+     },
+     "recall": {
+      "k": 27,
+      "n": 77,
+      "value": 0.3506,
+      "low": 0.2535,
+      "high": 0.462
+     },
+     "default_only_ours": 31,
+     "default_only_theirs": 0,
+     "default_p": 9.313225746154785e-10,
+     "same_n_hits_ours": 52,
+     "same_n_hits_theirs": 27,
+     "same_n_only_ours": 26,
+     "same_n_only_theirs": 1,
+     "same_n_p": 4.172325134277344e-07,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.397956759
+    }
+   }
+  },
+  "22-23": {
+   "type1": 48,
+   "labels": 24,
+   "purity": {
+    "k": 16,
+    "n": 24,
+    "value": 0.6667,
+    "low": 0.4671,
+    "high": 0.8203
+   },
+   "recall": {
+    "k": 16,
+    "n": 48,
+    "value": 0.3333,
+    "low": 0.2168,
+    "high": 0.4746
+   },
+   "labels_by_truth": {
+    "no X-ray": 8,
+    "TYPE1": 16
+   },
+   "methods": {
+    "dsc": {
+     "purity": {
+      "k": 0,
+      "n": 0,
+      "value": null,
+      "low": null,
+      "high": null
+     },
+     "recall": {
+      "k": 0,
+      "n": 48,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0741
+     },
+     "default_only_ours": 16,
+     "default_only_theirs": 0,
+     "default_p": 3.0517578125e-05,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.666666667,
+     "with_data": {
+      "type1": 0,
+      "hits_ours": 0,
+      "hits_theirs": 0,
+      "only_ours": 0,
+      "only_theirs": 0,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 0,
+       "deep_cosmos_11": 0,
+       "deep_cosmos_12": 0,
+       "deep_cosmos_13": 0,
+       "deep_cosmos_14": 0,
+       "deep_cosmos_15": 0,
+       "deep_cosmos_16": 0,
+       "deep_cosmos_17": 0,
+       "deep_cosmos_18": 0,
+       "deep_cosmos_19": 0,
+       "deep_cosmos_20": 0,
+       "deep_cosmos_21": 0,
+       "deep_cosmos_22": 0,
+       "deep_cosmos_23": 0,
+       "deep_cosmos_24": 0,
+       "deep_cosmos_25": 0,
+       "deep_cosmos_26": 0
+      }
+     }
+    },
+    "assef": {
+     "purity": {
+      "k": 7,
+      "n": 9,
+      "value": 0.7778,
+      "low": 0.4526,
+      "high": 0.9368
+     },
+     "recall": {
+      "k": 7,
+      "n": 48,
+      "value": 0.1458,
+      "low": 0.0725,
+      "high": 0.2717
+     },
+     "default_only_ours": 9,
+     "default_only_theirs": 0,
+     "default_p": 0.00390625,
+     "same_n_hits_ours": 7,
+     "same_n_hits_theirs": 7,
+     "same_n_only_ours": 4,
+     "same_n_only_theirs": 4,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": -0.111111111,
+     "with_data": {
+      "type1": 18,
+      "hits_ours": 10,
+      "hits_theirs": 7,
+      "only_ours": 3,
+      "only_theirs": 0,
+      "p": 0.25,
+      "objects_by_field": {
+       "deep_cosmos_10": 2,
+       "deep_cosmos_11": 6,
+       "deep_cosmos_12": 4,
+       "deep_cosmos_13": 2,
+       "deep_cosmos_14": 4,
+       "deep_cosmos_15": 1,
+       "deep_cosmos_16": 1,
+       "deep_cosmos_17": 3,
+       "deep_cosmos_18": 4,
+       "deep_cosmos_19": 3,
+       "deep_cosmos_20": 1,
+       "deep_cosmos_21": 0,
+       "deep_cosmos_22": 1,
+       "deep_cosmos_23": 1,
+       "deep_cosmos_24": 5,
+       "deep_cosmos_25": 3,
+       "deep_cosmos_26": 3
+      }
+     }
+    },
+    "desi": {
+     "purity": {
+      "k": 20,
+      "n": 48,
+      "value": 0.4167,
+      "low": 0.2885,
+      "high": 0.5572
+     },
+     "recall": {
+      "k": 20,
+      "n": 48,
+      "value": 0.4167,
+      "low": 0.2885,
+      "high": 0.5572
+     },
+     "default_only_ours": 3,
+     "default_only_theirs": 7,
+     "default_p": 0.34375,
+     "same_n_hits_ours": 25,
+     "same_n_hits_theirs": 20,
+     "same_n_only_ours": 8,
+     "same_n_only_theirs": 3,
+     "same_n_p": 0.2265625,
+     "same_n_goes_past_our_labels": true,
+     "purity_difference": 0.25,
+     "with_data": {
+      "type1": 48,
+      "hits_ours": 16,
+      "hits_theirs": 20,
+      "only_ours": 3,
+      "only_theirs": 7,
+      "p": 0.34375,
+      "objects_by_field": {
+       "deep_cosmos_10": 8,
+       "deep_cosmos_11": 15,
+       "deep_cosmos_12": 12,
+       "deep_cosmos_13": 15,
+       "deep_cosmos_14": 12,
+       "deep_cosmos_15": 17,
+       "deep_cosmos_16": 9,
+       "deep_cosmos_17": 13,
+       "deep_cosmos_18": 7,
+       "deep_cosmos_19": 11,
+       "deep_cosmos_20": 6,
+       "deep_cosmos_21": 9,
+       "deep_cosmos_22": 10,
+       "deep_cosmos_23": 7,
+       "deep_cosmos_24": 12,
+       "deep_cosmos_25": 16,
+       "deep_cosmos_26": 12
+      }
+     }
+    },
+    "assef90": {
+     "purity": {
+      "k": 3,
+      "n": 5,
+      "value": 0.6,
+      "low": 0.2307,
+      "high": 0.8824
+     },
+     "recall": {
+      "k": 3,
+      "n": 48,
+      "value": 0.0625,
+      "low": 0.0215,
+      "high": 0.1684
+     },
+     "default_only_ours": 13,
+     "default_only_theirs": 0,
+     "default_p": 0.000244140625,
+     "same_n_hits_ours": 4,
+     "same_n_hits_theirs": 3,
+     "same_n_only_ours": 3,
+     "same_n_only_theirs": 2,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.066666667
+    },
+    "stern": {
+     "purity": {
+      "k": 10,
+      "n": 27,
+      "value": 0.3704,
+      "low": 0.2153,
+      "high": 0.5577
+     },
+     "recall": {
+      "k": 10,
+      "n": 48,
+      "value": 0.2083,
+      "low": 0.1173,
+      "high": 0.3426
+     },
+     "default_only_ours": 7,
+     "default_only_theirs": 1,
+     "default_p": 0.0703125,
+     "same_n_hits_ours": 18,
+     "same_n_hits_theirs": 10,
+     "same_n_only_ours": 9,
+     "same_n_only_theirs": 1,
+     "same_n_p": 0.021484375,
+     "same_n_goes_past_our_labels": true,
+     "purity_difference": 0.296296296
+    }
+   }
+  },
+  "23-24": {
+   "type1": 32,
+   "labels": 3,
+   "purity": {
+    "k": 2,
+    "n": 3,
+    "value": 0.6667,
+    "low": 0.2077,
+    "high": 0.9385
+   },
+   "recall": {
+    "k": 2,
+    "n": 32,
+    "value": 0.0625,
+    "low": 0.0173,
+    "high": 0.2015
+   },
+   "labels_by_truth": {
+    "no X-ray": 1,
+    "TYPE1": 2
+   },
+   "methods": {
+    "dsc": {
+     "purity": {
+      "k": 0,
+      "n": 0,
+      "value": null,
+      "low": null,
+      "high": null
+     },
+     "recall": {
+      "k": 0,
+      "n": 32,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1072
+     },
+     "default_only_ours": 2,
+     "default_only_theirs": 0,
+     "default_p": 0.5,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.666666667,
+     "with_data": {
+      "type1": 0,
+      "hits_ours": 0,
+      "hits_theirs": 0,
+      "only_ours": 0,
+      "only_theirs": 0,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 0,
+       "deep_cosmos_11": 0,
+       "deep_cosmos_12": 0,
+       "deep_cosmos_13": 0,
+       "deep_cosmos_14": 0,
+       "deep_cosmos_15": 0,
+       "deep_cosmos_16": 0,
+       "deep_cosmos_17": 0,
+       "deep_cosmos_18": 0,
+       "deep_cosmos_19": 0,
+       "deep_cosmos_20": 0,
+       "deep_cosmos_21": 0,
+       "deep_cosmos_22": 0,
+       "deep_cosmos_23": 0,
+       "deep_cosmos_24": 0,
+       "deep_cosmos_25": 0,
+       "deep_cosmos_26": 0
+      }
+     }
+    },
+    "assef": {
+     "purity": {
+      "k": 0,
+      "n": 1,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.7935
+     },
+     "recall": {
+      "k": 0,
+      "n": 32,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1072
+     },
+     "default_only_ours": 2,
+     "default_only_theirs": 0,
+     "default_p": 0.5,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.666666667,
+     "with_data": {
+      "type1": 1,
+      "hits_ours": 0,
+      "hits_theirs": 0,
+      "only_ours": 0,
+      "only_theirs": 0,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 3,
+       "deep_cosmos_11": 0,
+       "deep_cosmos_12": 0,
+       "deep_cosmos_13": 0,
+       "deep_cosmos_14": 4,
+       "deep_cosmos_15": 1,
+       "deep_cosmos_16": 1,
+       "deep_cosmos_17": 1,
+       "deep_cosmos_18": 1,
+       "deep_cosmos_19": 2,
+       "deep_cosmos_20": 0,
+       "deep_cosmos_21": 1,
+       "deep_cosmos_22": 1,
+       "deep_cosmos_23": 2,
+       "deep_cosmos_24": 3,
+       "deep_cosmos_25": 0,
+       "deep_cosmos_26": 1
+      }
+     }
+    },
+    "desi": {
+     "purity": {
+      "k": 0,
+      "n": 0,
+      "value": null,
+      "low": null,
+      "high": null
+     },
+     "recall": {
+      "k": 0,
+      "n": 32,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1072
+     },
+     "default_only_ours": 2,
+     "default_only_theirs": 0,
+     "default_p": 0.5,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.666666667,
+     "with_data": {
+      "type1": 32,
+      "hits_ours": 2,
+      "hits_theirs": 0,
+      "only_ours": 2,
+      "only_theirs": 0,
+      "p": 0.5,
+      "objects_by_field": {
+       "deep_cosmos_10": 11,
+       "deep_cosmos_11": 9,
+       "deep_cosmos_12": 10,
+       "deep_cosmos_13": 10,
+       "deep_cosmos_14": 13,
+       "deep_cosmos_15": 8,
+       "deep_cosmos_16": 12,
+       "deep_cosmos_17": 12,
+       "deep_cosmos_18": 5,
+       "deep_cosmos_19": 15,
+       "deep_cosmos_20": 10,
+       "deep_cosmos_21": 7,
+       "deep_cosmos_22": 11,
+       "deep_cosmos_23": 16,
+       "deep_cosmos_24": 10,
+       "deep_cosmos_25": 13,
+       "deep_cosmos_26": 6
+      }
+     }
+    },
+    "assef90": {
+     "purity": {
+      "k": 0,
+      "n": 1,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.7935
+     },
+     "recall": {
+      "k": 0,
+      "n": 32,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1072
+     },
+     "default_only_ours": 2,
+     "default_only_theirs": 0,
+     "default_p": 0.5,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.666666667
+    },
+    "stern": {
+     "purity": {
+      "k": 0,
+      "n": 14,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.2153
+     },
+     "recall": {
+      "k": 0,
+      "n": 32,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1072
+     },
+     "default_only_ours": 2,
+     "default_only_theirs": 0,
+     "default_p": 0.5,
+     "same_n_hits_ours": 3,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 3,
+     "same_n_only_theirs": 0,
+     "same_n_p": 0.25,
+     "same_n_goes_past_our_labels": true,
+     "purity_difference": 0.666666667
+    }
+   }
+  },
+  "r>=24 or none": {
+   "type1": 25,
+   "labels": 20,
+   "purity": {
+    "k": 0,
+    "n": 20,
+    "value": 0.0,
+    "low": -0.0,
+    "high": 0.1611
+   },
+   "recall": {
+    "k": 0,
+    "n": 25,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.1332
+   },
+   "labels_by_truth": {
+    "no X-ray": 20
+   },
+   "methods": {
+    "dsc": {
+     "purity": {
+      "k": 0,
+      "n": 0,
+      "value": null,
+      "low": null,
+      "high": null
+     },
+     "recall": {
+      "k": 0,
+      "n": 25,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1332
+     },
+     "default_only_ours": 0,
+     "default_only_theirs": 0,
+     "default_p": 1.0,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.0,
+     "with_data": {
+      "type1": 0,
+      "hits_ours": 0,
+      "hits_theirs": 0,
+      "only_ours": 0,
+      "only_theirs": 0,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 0,
+       "deep_cosmos_11": 0,
+       "deep_cosmos_12": 0,
+       "deep_cosmos_13": 0,
+       "deep_cosmos_14": 0,
+       "deep_cosmos_15": 0,
+       "deep_cosmos_16": 0,
+       "deep_cosmos_17": 0,
+       "deep_cosmos_18": 0,
+       "deep_cosmos_19": 0,
+       "deep_cosmos_20": 0,
+       "deep_cosmos_21": 0,
+       "deep_cosmos_22": 0,
+       "deep_cosmos_23": 0,
+       "deep_cosmos_24": 0,
+       "deep_cosmos_25": 0,
+       "deep_cosmos_26": 0
+      }
+     }
+    },
+    "assef": {
+     "purity": {
+      "k": 0,
+      "n": 8,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.3244
+     },
+     "recall": {
+      "k": 0,
+      "n": 25,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1332
+     },
+     "default_only_ours": 0,
+     "default_only_theirs": 0,
+     "default_p": 1.0,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.0,
+     "with_data": {
+      "type1": 3,
+      "hits_ours": 0,
+      "hits_theirs": 0,
+      "only_ours": 0,
+      "only_theirs": 0,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 4,
+       "deep_cosmos_11": 0,
+       "deep_cosmos_12": 1,
+       "deep_cosmos_13": 1,
+       "deep_cosmos_14": 4,
+       "deep_cosmos_15": 4,
+       "deep_cosmos_16": 4,
+       "deep_cosmos_17": 3,
+       "deep_cosmos_18": 0,
+       "deep_cosmos_19": 0,
+       "deep_cosmos_20": 1,
+       "deep_cosmos_21": 2,
+       "deep_cosmos_22": 1,
+       "deep_cosmos_23": 1,
+       "deep_cosmos_24": 2,
+       "deep_cosmos_25": 2,
+       "deep_cosmos_26": 1
+      }
+     }
+    },
+    "desi": {
+     "purity": {
+      "k": 0,
+      "n": 0,
+      "value": null,
+      "low": null,
+      "high": null
+     },
+     "recall": {
+      "k": 0,
+      "n": 25,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1332
+     },
+     "default_only_ours": 0,
+     "default_only_theirs": 0,
+     "default_p": 1.0,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.0,
+     "with_data": {
+      "type1": 20,
+      "hits_ours": 0,
+      "hits_theirs": 0,
+      "only_ours": 0,
+      "only_theirs": 0,
+      "p": 1.0,
+      "objects_by_field": {
+       "deep_cosmos_10": 22,
+       "deep_cosmos_11": 16,
+       "deep_cosmos_12": 17,
+       "deep_cosmos_13": 21,
+       "deep_cosmos_14": 19,
+       "deep_cosmos_15": 17,
+       "deep_cosmos_16": 21,
+       "deep_cosmos_17": 21,
+       "deep_cosmos_18": 16,
+       "deep_cosmos_19": 17,
+       "deep_cosmos_20": 18,
+       "deep_cosmos_21": 18,
+       "deep_cosmos_22": 20,
+       "deep_cosmos_23": 14,
+       "deep_cosmos_24": 14,
+       "deep_cosmos_25": 19,
+       "deep_cosmos_26": 14
+      }
+     }
+    },
+    "assef90": {
+     "purity": {
+      "k": 0,
+      "n": 7,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.3543
+     },
+     "recall": {
+      "k": 0,
+      "n": 25,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1332
+     },
+     "default_only_ours": 0,
+     "default_only_theirs": 0,
+     "default_p": 1.0,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": false,
+     "purity_difference": 0.0
+    },
+    "stern": {
+     "purity": {
+      "k": 0,
+      "n": 75,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0487
+     },
+     "recall": {
+      "k": 0,
+      "n": 25,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.1332
+     },
+     "default_only_ours": 0,
+     "default_only_theirs": 0,
+     "default_p": 1.0,
+     "same_n_hits_ours": 0,
+     "same_n_hits_theirs": 0,
+     "same_n_only_ours": 0,
+     "same_n_only_theirs": 0,
+     "same_n_p": 1.0,
+     "same_n_goes_past_our_labels": true,
+     "purity_difference": 0.0
+    }
+   }
+  }
+ },
+ "duplicates_dropped": 3,
+ "descriptive": {
+  "bootstrap_fields": {
+   "purity": [
+    0.75,
+    0.9167
+   ],
+   "recall": [
+    0.6429,
+    0.8529
+   ]
+  },
+  "purity_without_type2_unknown_unmatched": {
+   "k": 58,
+   "n": 59,
+   "value": 0.9831,
+   "low": 0.91,
+   "high": 0.997
+  },
+  "purity_deep_xray_only": {
+   "k": 58,
+   "n": 69,
+   "value": 0.8406,
+   "low": 0.7367,
+   "high": 0.9086
+  },
+  "by_field": {
+   "deep_cosmos_10": [
+    6,
+    7,
+    7
+   ],
+   "deep_cosmos_11": [
+    1,
+    1,
+    2
+   ],
+   "deep_cosmos_12": [
+    4,
+    4,
+    7
+   ],
+   "deep_cosmos_13": [
+    2,
+    3,
+    2
+   ],
+   "deep_cosmos_14": [
+    3,
+    4,
+    8
+   ],
+   "deep_cosmos_15": [
+    8,
+    8,
+    9
+   ],
+   "deep_cosmos_16": [
+    3,
+    3,
+    5
+   ],
+   "deep_cosmos_17": [
+    3,
+    4,
+    4
+   ],
+   "deep_cosmos_18": [
+    2,
+    4,
+    3
+   ],
+   "deep_cosmos_19": [
+    3,
+    4,
+    4
+   ],
+   "deep_cosmos_20": [
+    3,
+    3,
+    3
+   ],
+   "deep_cosmos_21": [
+    5,
+    5,
+    6
+   ],
+   "deep_cosmos_22": [
+    1,
+    3,
+    2
+   ],
+   "deep_cosmos_23": [
+    4,
+    5,
+    4
+   ],
+   "deep_cosmos_24": [
+    0,
+    0,
+    0
+   ],
+   "deep_cosmos_25": [
+    6,
+    7,
+    7
+   ],
+   "deep_cosmos_26": [
+    4,
+    4,
+    4
+   ]
+  }
+ },
+ "rules": {
+  "R1_purity": false,
+  "R2_recall": true,
+  "R3": {
+   "dsc": "better",
+   "assef": "better",
+   "desi": "no difference shown"
+  },
+  "R3_better_than_all": false
+ }
+}

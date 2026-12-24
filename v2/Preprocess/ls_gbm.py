@@ -14,9 +14,17 @@ Inference needs only numpy: the fitted trees are exported to
 ``ls_gbm_model.npz`` (benchmark/train_ls_gbm.py) and evaluated here, so the
 app does not ship scikit-learn.  Missing features follow the trained
 missing-value direction of each split, as in scikit-learn.
+
+Second model without the r band (``V2_LS_BANDS=gbm_no_r``, 2.70.0, off by
+default): for the rows this model leaves without evidence because r was not
+observed.  A model trained without the missing feature does better than
+filling the feature in (Saar-Tsechansky & Provost 2007, JMLR 8, 1623).  Same
+training rows and settings (benchmark/lowlat_qso/train_no_r.py); measured in
+benchmark/lowlat_qso/results_2026-12-24_no_r_gbm.
 """
 
 from __future__ import annotations
+import importlib.util
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -26,6 +34,10 @@ import pandas as pd
 
 CLASSES = ("STAR", "GALAXY", "QSO")
 MODEL_PATH = Path(__file__).with_name("ls_gbm_model.npz")
+NO_R_MODEL_PATH = Path(__file__).with_name("ls_gbm_no_r_model.npz")
+_lbs = importlib.util.spec_from_file_location("v2_ls_bands_gbm", Path(__file__).resolve().parent / "ls_bands.py")
+LS_BANDS = importlib.util.module_from_spec(_lbs)
+_lbs.loader.exec_module(LS_BANDS)
 P = "desi_legacy_surveys_dr10__"
 BANDS = ("g", "r", "z", "w1", "w2")
 TYPES = ("PSF", "REX", "EXP", "DEV", "SER")
@@ -102,11 +114,16 @@ def features(df: pd.DataFrame, prefix: str = P, names=ALL_FEATURES) -> np.ndarra
         "dchisq_rex_rel_log": np.log10(rel + 1e-4),
         "size_sig_log": size,
         "zw1_excess": (mag["z"] - mag["w1"]) - (0.8 * (mag["r"] - mag["z"]) - 0.6),
+        # only the model without r reads these; zw1_gz is the same locus distance with r-z ~ (g-z)/2
+        "z_mag": mag["z"],
+        "g_z": mag["g"] - mag["z"],
+        "g_w1": mag["g"] - mag["w1"],
+        "zw1_gz": (mag["z"] - mag["w1"]) - (0.4 * (mag["g"] - mag["z"]) - 0.6),
     }
     return np.column_stack([cols[n] for n in names])
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def load_model(path: str = str(MODEL_PATH)):
     p = Path(path)
     if not p.exists():
@@ -181,6 +198,18 @@ def in_domain(df: pd.DataFrame, prefix: str = P, which: str | None = None) -> np
     return ok
 
 
+def without_r(df: pd.DataFrame, prefix: str = P) -> np.ndarray:
+    """Rows for the model without r: r not observed, g and z observed, z detected."""
+    iv = {b: _col(df, f"{prefix}flux_ivar_{b}") for b in ("g", "r", "z")}
+    with np.errstate(invalid="ignore"):
+        return ~(iv["r"] > 0) & (iv["g"] > 0) & (iv["z"] > 0) & (_col(df, f"{prefix}flux_z") > 0)
+
+
+def _softmax(z: np.ndarray) -> np.ndarray:
+    e = np.exp(z - z.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+
 def predict_proba(df: pd.DataFrame, prefix: str = P) -> np.ndarray:
     """(n, 3) STAR/GALAXY/QSO probabilities; NaN rows where there is no LS photometry or no model."""
     model = load_model()
@@ -197,10 +226,14 @@ def predict_proba(df: pd.DataFrame, prefix: str = P) -> np.ndarray:
     # extended Sersic galaxies scored STAR 1.00.  No evidence there.
     # 2.55.0: also detected in r and z (in_domain above).
     has &= in_domain(df, prefix)
+    if "gbm_no_r" in LS_BANDS.options():
+        w = without_r(df, prefix) & ~has  # never a row the model above judges
+        if w.any():
+            no_r = load_model(str(NO_R_MODEL_PATH))
+            if no_r is None:
+                raise FileNotFoundError(f"V2_LS_BANDS=gbm_no_r needs {NO_R_MODEL_PATH}")
+            probs[w] = _softmax(raw_scores(features(df[w], prefix, [str(n) for n in no_r["features"]]), no_r))
     if model is None or not has.any():
         return probs
-    z = raw_scores(X[has], model)
-    z -= z.max(axis=1, keepdims=True)
-    e = np.exp(z)
-    probs[has] = e / e.sum(axis=1, keepdims=True)
+    probs[has] = _softmax(raw_scores(X[has], model))
     return probs

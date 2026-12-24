@@ -237,6 +237,9 @@ quasar targets (Chaussidon et al. 2023, random forest on LS colours).
   to scikit-learn (max |Δp| = 0).
 - Half-light radius, Sersic index and W1 S/N were left out: the preserved
   benchmark features do not carry them, and they added only 0.2 points.
+- A second model without the r band (`ls_gbm_no_r_model.npz`, `V2_LS_BANDS=gbm_no_r`, 2.70.0, off by default)
+  serves rows whose r was not observed.  Training a model on the features that are present does better than
+  filling the missing one in (Saar-Tsechansky & Provost 2007, JMLR 8, 1623; abstract and summary read).
 
 ## Sign-constrained fusion fit (2.11.0)
 

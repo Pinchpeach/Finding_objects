@@ -1,0 +1,9 @@
+arm,variant,cones,objects,qso,qso_z_lt,same_objects,changed,changed_r_observed,r_observed,qso_per_deg2,qso_z_lt_per_deg2
+A_rless,none,60,84978,3024,2457,60,0,0,11685,3609.6,2932.8
+A_rless,pzr_rc,60,84978,224,154,60,26669,0,11685,267.4,183.8
+A_rless,nor,60,84978,1722,1151,60,17683,0,11685,2055.5,1373.9
+A_rless,nor_pzr,60,84978,236,168,60,29718,0,11685,281.7,200.5
+B_control,none,60,111165,427,206,60,0,0,96803,509.7,245.9
+B_control,pzr_rc,60,111165,411,191,60,249,2,96803,490.6,228.0
+B_control,nor,60,111165,419,198,60,108,0,96803,500.1,236.3
+B_control,nor_pzr,60,111165,411,191,60,281,2,96803,490.6,228.0

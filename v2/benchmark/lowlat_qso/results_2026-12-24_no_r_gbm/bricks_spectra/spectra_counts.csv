@@ -1,0 +1,13 @@
+arm,labels,n,right,qso,qso_found,star_called_qso,galaxy_called_qso,star_right,star,galaxy_right,galaxy,reference,reference_found,lost,gained,lost_goes_to
+A_rless,none,256,245,10,3,0,0,190,192,52,54,none,3,0,0,{}
+A_rless,pzr_rc,256,245,10,3,0,0,190,192,52,54,none,3,0,0,{}
+A_rless,nor,256,245,10,3,0,0,190,192,52,54,none,3,0,0,{}
+A_rless,nor_pzr,256,245,10,3,0,0,190,192,52,54,none,3,0,0,{}
+B_control,none,751,717,67,50,0,5,224,226,443,458,none,50,0,0,{}
+B_control,pzr_rc,751,717,67,50,0,5,224,226,443,458,none,50,0,0,{}
+B_control,nor,751,717,67,50,0,5,224,226,443,458,none,50,0,0,{}
+B_control,nor_pzr,751,717,67,50,0,5,224,226,443,458,none,50,0,0,{}
+"B_control, r hidden",masked_none,751,561,67,34,1,28,224,226,303,458,none,50,21,5,"{""STAR"": 17, ""UNKNOWN"": 4}"
+"B_control, r hidden",masked_pzr_rc,751,667,67,29,0,7,223,226,415,458,none,50,22,1,"{""STAR"": 17, ""UNKNOWN"": 4, ""GALAXY"": 1}"
+"B_control, r hidden",masked_nor,751,695,67,58,1,29,224,226,413,458,none,50,2,10,"{""STAR"": 2}"
+"B_control, r hidden",masked_nor_pzr,751,709,67,54,1,15,222,226,433,458,none,50,2,6,"{""STAR"": 2}"

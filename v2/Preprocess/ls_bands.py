@@ -40,6 +40,10 @@ the 46 QSO labels that ``surveys2`` leaves are such rows); at |b| > 45 deg none 
                      flux <= 0, which then keep no prior); ``rsn_limit``: the dereddened 3 sigma upper-limit magnitude for every such object (flux <= 0 included; Lupton, Gunn & Szalay 1999 call the
                      replacement of a flux by an upper limit a loss of information); ``rsn_post``: no magnitude, the prior fraction is the average of ``PI_QSO`` over the posterior of the true flux (Gaussian
                      likelihood of the measured flux, flat prior, true flux > 0; Benitez 2000 Eq. 10 in spirit; flux <= 0 included).  ``LITERATURE_RSN_PRIOR_2026-12-01.md``.
+  gbm_no_r           (2.70.0) a row whose r was NOT OBSERVED but with g and z observed and z detected gets the boosted-tree evidence ``LS-GBM-001`` from a second model trained without r
+                     (``ls_gbm.py``); by default such a row gets none.  Meant to be used with ``prior_zr,rchain_clean``: those two remove the false QSO labels of r-less sky, this one gives back most of the
+                     quasars they lose (real DESI quasars lost with r hidden: 22 of 50 without it, 2 of 50 with it; galaxies called QSO 7 -> 15 of 458).  Exploratory values
+                     (``benchmark/lowlat_qso/results_2026-12-24_no_r_gbm``).  Alone it only halves the QSO label density of r-less sky (2,933 -> 1,374 per deg^2, against 201 with all three).
   zonly_independent  a Legacy Surveys row with no g, r, i observation (z only) is not an independent optical detection: (a) ``lowlat_qso.n_surveys`` does not count it, and (b) the
                      2.55.0 gate of ``detection_quality.flag_ls_z_only`` also holds a z-only row whose r was NOT OBSERVED (``flux_ivar_r = 0``; the gate had asked for ``flux_ivar_r > 0``) and
                      that no survey but Legacy Surveys and AllWISE (whose W1, W2 are the same WISE imaging as the Legacy Surveys forced photometry) sees.
@@ -52,7 +56,7 @@ import os
 import numpy as np
 import pandas as pd
 
-OPTIONS = ("knn_optical", "knn_imaged", "knn_robserved", "prior_z", "prior_z_qso", "prior_z_sg", "zonly_independent", "rchain_clean", "hold_rless", "hold_rless_ls", "prior_zr", "rsn_flux", "rsn_limit", "rsn_post")
+OPTIONS = ("knn_optical", "knn_imaged", "knn_robserved", "prior_z", "prior_z_qso", "prior_z_sg", "zonly_independent", "rchain_clean", "hold_rless", "hold_rless_ls", "prior_zr", "rsn_flux", "rsn_limit", "rsn_post", "gbm_no_r")
 LS = "desi_legacy_surveys_dr10__"
 LS_CATALOG = "DESI Legacy Surveys DR10"
 
