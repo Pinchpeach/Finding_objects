@@ -37,9 +37,6 @@ def read_classified(folder: Path) -> pd.DataFrame:
     return pd.read_csv(folder / "classified_objects.csv", usecols=lambda c: c in COLUMNS, dtype={"object_id": str, "parent_object_id": str}, low_memory=False)
 
 
-D.read_classified = read_classified  # rless_confirm.truth_table and labels_of read through this name
-
-
 def variants(runs: Path) -> list[str]:
     from no_r_runs import VARIANTS
 
@@ -118,6 +115,7 @@ def main() -> int:
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     t0 = RI.start()
+    D.read_classified = read_classified  # rless_confirm.truth_table and labels_of read through this name; set here, not on import, so that other users of D keep theirs
     {"spectra": spectra, "density": density}[a.cmd](a)
     RI.write(a.out, inputs=[a.arms], t0=t0, note=f"no_r_score {a.cmd}")
     return 0

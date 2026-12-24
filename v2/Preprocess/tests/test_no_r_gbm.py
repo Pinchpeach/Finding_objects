@@ -56,3 +56,7 @@ def test_counts():
     assert (a["qso_found"], a["lost"], a["gained"], a["galaxy_called_qso"], a["right"]) == (2, 0, 0, 1, 4)
     assert (b["qso_found"], b["reference_found"], b["lost"], b["gained"], b["star_called_qso"], b["galaxy_called_qso"], b["right"]) == (2, 2, 1, 1, 1, 0, 3)
     assert b["lost_goes_to"] == '{"GALAXY": 1}'
+
+
+def test_import_leaves_the_shared_reader_alone():
+    assert S.D.read_classified is not S.read_classified and S.D.read_classified.__module__ == S.D.__name__
