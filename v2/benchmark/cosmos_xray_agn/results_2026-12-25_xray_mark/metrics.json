@@ -1,0 +1,185 @@
+{
+ "objects": 7251,
+ "galaxies": 4766,
+ "marked": 79,
+ "agn_luminosity": {
+  "k": 63,
+  "n": 70,
+  "value": 0.9,
+  "low": 0.8077,
+  "high": 0.9507
+ },
+ "rules": {
+  "V": true,
+  "R": true,
+  "verdict": "pass"
+ },
+ "descriptive": {
+  "unknown_counted_wrong": {
+   "k": 63,
+   "n": 79,
+   "value": 0.7975,
+   "low": 0.696,
+   "high": 0.8713
+  },
+  "agn_luminosity_0.5-8keV_limit": {
+   "k": 62,
+   "n": 70,
+   "value": 0.8857,
+   "low": 0.7904,
+   "high": 0.9409
+  },
+  "ratio_below_limit": {
+   "k": 2,
+   "n": 21,
+   "value": 0.0952,
+   "low": 0.0265,
+   "high": 0.2891
+  },
+  "wise_mark": {
+   "marked": 9,
+   "also_xray": 6,
+   "agn_luminosity": {
+    "k": 6,
+    "n": 6,
+    "value": 1.0,
+    "low": 0.6097,
+    "high": 1.0
+   }
+  },
+  "xray_types": {
+   "TYPE2": 60,
+   "TYPE1": 10,
+   "none": 8,
+   "STAR": 1
+  },
+  "recovered_among_galaxy_labels": {
+   "A": {
+    "k": 10,
+    "n": 12,
+    "value": 0.8333,
+    "low": 0.552,
+    "high": 0.953
+   },
+   "B": {
+    "k": 18,
+    "n": 31,
+    "value": 0.5806,
+    "low": 0.4077,
+    "high": 0.7358
+   },
+   "broad line without X-ray type 1": {
+    "k": 8,
+    "n": 19,
+    "value": 0.4211,
+    "low": 0.2314,
+    "high": 0.6372
+   }
+  },
+  "log_lx": {
+   "n": 70,
+   "q25": 42.787,
+   "median": 43.132,
+   "q75": 43.661
+  },
+  "z": {
+   "n": 70,
+   "q25": 0.447,
+   "median": 0.588,
+   "q75": 0.726
+  },
+  "r": {
+   "n": 79,
+   "q25": 20.417,
+   "median": 21.349,
+   "q75": 21.635
+  },
+  "by_field": {
+   "deep_cosmos_10": [
+    3,
+    3,
+    3
+   ],
+   "deep_cosmos_11": [
+    5,
+    6,
+    7
+   ],
+   "deep_cosmos_12": [
+    6,
+    6,
+    7
+   ],
+   "deep_cosmos_13": [
+    4,
+    4,
+    6
+   ],
+   "deep_cosmos_14": [
+    9,
+    10,
+    10
+   ],
+   "deep_cosmos_15": [
+    2,
+    2,
+    3
+   ],
+   "deep_cosmos_16": [
+    9,
+    9,
+    10
+   ],
+   "deep_cosmos_17": [
+    3,
+    4,
+    4
+   ],
+   "deep_cosmos_18": [
+    2,
+    3,
+    3
+   ],
+   "deep_cosmos_19": [
+    2,
+    3,
+    4
+   ],
+   "deep_cosmos_20": [
+    1,
+    1,
+    1
+   ],
+   "deep_cosmos_21": [
+    6,
+    6,
+    6
+   ],
+   "deep_cosmos_22": [
+    2,
+    2,
+    3
+   ],
+   "deep_cosmos_23": [
+    1,
+    1,
+    1
+   ],
+   "deep_cosmos_24": [
+    1,
+    1,
+    1
+   ],
+   "deep_cosmos_25": [
+    2,
+    4,
+    5
+   ],
+   "deep_cosmos_26": [
+    5,
+    5,
+    5
+   ]
+  }
+ }
+}
