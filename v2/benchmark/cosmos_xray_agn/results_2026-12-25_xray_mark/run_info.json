@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "commit": "4ddbb8b13ea0812e8ac5e7afba7adabc64b73911",
+  "branch": "ccr-26568828-102ory",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-25T01:07:05Z",
+  "finished_utc": "2026-12-25T01:08:51Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/XRAY_MARK_LOCK.json",
+      "kind": "file",
+      "sha256": "9fbc97862e49a34b5a542498ae76b4e13d3330b6615201cc62d68f64ebac5130",
+      "size": 2676
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/PREREG_XRAY_MARK_2026-12-25.md",
+      "kind": "file",
+      "sha256": "f1b6ce85ad0b73af8676cc529107a99f19b113f107fe52a47e31541cc98e8556",
+      "size": 4476
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/chandra_cosmos_legacy_ids.csv.gz",
+      "kind": "file",
+      "sha256": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+      "size": 123018
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/specz/data/all.fits",
+      "kind": "file",
+      "sha256": "30675493d98014b23900d41fbcdd6157f5fc64962be22755a6077658d3068fd3",
+      "size": 129343680
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/specz/data/surveys.list",
+      "kind": "file",
+      "sha256": "20730205384e2a380d6e87684b030098cd5c681d1e2aec8c5990459700b8a84c",
+      "size": 13977
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_10/classified_objects.csv",
+      "kind": "file",
+      "sha256": "906085700d3802c58df450f5c3b18f0db9c40ebf5a9329381df0d071cf7c6e39",
+      "size": 79818945
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_11/classified_objects.csv",
+      "kind": "file",
+      "sha256": "dc28f2e4e6631755f25465fd954a4c3993e83901ee6d80e59c43fc7896de7f69",
+      "size": 86922096
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_12/classified_objects.csv",
+      "kind": "file",
+      "sha256": "53651b5e8a11528e3fc67d179bfc4f516edcef3d1b314d1027118659c480f878",
+      "size": 94382658
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_13/classified_objects.csv",
+      "kind": "file",
+      "sha256": "5c69c664680341a0939d257ad274c4e72aaaca68129d2ac209c673added94f94",
+      "size": 86776007
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_14/classified_objects.csv",
+      "kind": "file",
+      "sha256": "01f64d5bb7d65daff50fe77ca984892ac2ca5b223380f5eafc95ddfef2476798",
+      "size": 89869043
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_15/classified_objects.csv",
+      "kind": "file",
+      "sha256": "dc2f3be4a624866c70b3daa2fe8b1a98c56b3eae0621f50b30b381a0a86d31c6",
+      "size": 88552821
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_16/classified_objects.csv",
+      "kind": "file",
+      "sha256": "e75fe2162ae650b00ac27529a39fbc5f2d378b4b448c1982b6407a07202f1f06",
+      "size": 92289975
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_17/classified_objects.csv",
+      "kind": "file",
+      "sha256": "bfa8eb7811525d873267995dda890c40547b247056e49e4f0f6cf714aaf7ba29",
+      "size": 90300797
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_18/classified_objects.csv",
+      "kind": "file",
+      "sha256": "65d404f537bf1e2497f840115be22db254740fd1842228a6543b388aa2a190e1",
+      "size": 80092286
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_19/classified_objects.csv",
+      "kind": "file",
+      "sha256": "bde9ec3ee1100f434a05eda2806a2cc89661cd67617d7ef1a7d0697bd193d8cd",
+      "size": 88111808
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_20/classified_objects.csv",
+      "kind": "file",
+      "sha256": "30b1ff3707b52a3bd81815829607484fc668db73cdf956362796c3545ca92912",
+      "size": 89398222
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_21/classified_objects.csv",
+      "kind": "file",
+      "sha256": "18617f23aec1600598dc06e96ff85c8c43a6458047d728d1d9178706046ef009",
+      "size": 88664981
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_22/classified_objects.csv",
+      "kind": "file",
+      "sha256": "d00cddf5487a26ea492051f86056ae497e26d7a0a3d5887de587c33079a74c52",
+      "size": 87602082
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_23/classified_objects.csv",
+      "kind": "file",
+      "sha256": "5fbd2fff1a7e679e694c86083b1b8926e2cb7ff49b284412451a5ad7a405e9c1",
+      "size": 101748762
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_24/classified_objects.csv",
+      "kind": "file",
+      "sha256": "04b13e09dc601863eb81d39024da0058db0da1816e457343b8c11f7334f1dc8a",
+      "size": 94859666
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_25/classified_objects.csv",
+      "kind": "file",
+      "sha256": "6c26bee7d8c0c516d0fe43338a969cfeaefc608e92250297e8626c44e28bda19",
+      "size": 96679415
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/g1/conf/deep_cosmos_26/classified_objects.csv",
+      "kind": "file",
+      "sha256": "0439399ad1b32dfff1aad31b09f1524bb1383fa96810f4b2df7669b9d152172d",
+      "size": 102124395
+    }
+  ],
+  "argv": [
+    "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/confirm_xray_mark.py",
+    "score",
+    "--set",
+    "confirm",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/g1/conf",
+    "--approval",
+    "user 2026-12-25: lock the X-ray mark criterion and run the check on COSMOS 10-26",
+    "--specz",
+    "/tmp/claude-0/s/245100448795/scratchpad/specz/data/all.fits",
+    "--surveys",
+    "/tmp/claude-0/s/245100448795/scratchpad/specz/data/surveys.list"
+  ],
+  "python": "3.13.18",
+  "note": "confirm_xray_mark, set confirm, approval: user 2026-12-25: lock the X-ray mark criterion and run the check on COSMOS 10-26",
+  "input_runs": []
+}

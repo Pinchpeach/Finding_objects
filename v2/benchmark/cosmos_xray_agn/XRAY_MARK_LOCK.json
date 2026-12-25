@@ -1,0 +1,37 @@
+{
+ "made_with": {
+  "set": "confirm",
+  "variant": "default",
+  "classifier_files": "b90dbd57d52bff2057d82576f715d631ddc99936def83c8ad14bbbf8621cdbe7",
+  "clean": true
+ },
+ "sha256": {
+  "prereg": "f1b6ce85ad0b73af8676cc529107a99f19b113f107fe52a47e31541cc98e8556",
+  "tool": "4f7c6338ac3725233f5c5b962a10c55669047df41b9c6197e0cb4aeb4245c5f0",
+  "sample": "855645c6d5a5a54e471a9d030244f7381314a920b43afad7a12199751ecc1dad",
+  "identity": "55291a2fa464b6b999eb0cf4b6dfbdcd227aedc23d287ddcfaade0f1dbb0dad2",
+  "loader": "c005307aeda34f03fdf1cf3be924e40d9822933da67de0d6c7e7180f67993785",
+  "truth_types": "8d5541f57b8b5e585489e0ab0456db4f705e23f567cf40b9b64921ec108f9c2b",
+  "truth": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+  "fields": "94948fbc9cda04696dca5a952a2f0f913809756b43ad4f06b74e6d1ab0e66e79",
+  "specz": "30675493d98014b23900d41fbcdd6157f5fc64962be22755a6077658d3068fd3",
+  "surveys": "20730205384e2a380d6e87684b030098cd5c681d1e2aec8c5990459700b8a84c",
+  "classified deep_cosmos_10": "906085700d3802c58df450f5c3b18f0db9c40ebf5a9329381df0d071cf7c6e39",
+  "classified deep_cosmos_11": "dc28f2e4e6631755f25465fd954a4c3993e83901ee6d80e59c43fc7896de7f69",
+  "classified deep_cosmos_12": "53651b5e8a11528e3fc67d179bfc4f516edcef3d1b314d1027118659c480f878",
+  "classified deep_cosmos_13": "5c69c664680341a0939d257ad274c4e72aaaca68129d2ac209c673added94f94",
+  "classified deep_cosmos_14": "01f64d5bb7d65daff50fe77ca984892ac2ca5b223380f5eafc95ddfef2476798",
+  "classified deep_cosmos_15": "dc2f3be4a624866c70b3daa2fe8b1a98c56b3eae0621f50b30b381a0a86d31c6",
+  "classified deep_cosmos_16": "e75fe2162ae650b00ac27529a39fbc5f2d378b4b448c1982b6407a07202f1f06",
+  "classified deep_cosmos_17": "bfa8eb7811525d873267995dda890c40547b247056e49e4f0f6cf714aaf7ba29",
+  "classified deep_cosmos_18": "65d404f537bf1e2497f840115be22db254740fd1842228a6543b388aa2a190e1",
+  "classified deep_cosmos_19": "bde9ec3ee1100f434a05eda2806a2cc89661cd67617d7ef1a7d0697bd193d8cd",
+  "classified deep_cosmos_20": "30b1ff3707b52a3bd81815829607484fc668db73cdf956362796c3545ca92912",
+  "classified deep_cosmos_21": "18617f23aec1600598dc06e96ff85c8c43a6458047d728d1d9178706046ef009",
+  "classified deep_cosmos_22": "d00cddf5487a26ea492051f86056ae497e26d7a0a3d5887de587c33079a74c52",
+  "classified deep_cosmos_23": "5fbd2fff1a7e679e694c86083b1b8926e2cb7ff49b284412451a5ad7a405e9c1",
+  "classified deep_cosmos_24": "04b13e09dc601863eb81d39024da0058db0da1816e457343b8c11f7334f1dc8a",
+  "classified deep_cosmos_25": "6c26bee7d8c0c516d0fe43338a969cfeaefc608e92250297e8626c44e28bda19",
+  "classified deep_cosmos_26": "0439399ad1b32dfff1aad31b09f1524bb1383fa96810f4b2df7669b9d152172d"
+ }
+}

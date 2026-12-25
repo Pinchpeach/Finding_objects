@@ -1,0 +1,665 @@
+{
+ "objects": 4115,
+ "area_deg2": 0.2597,
+ "truth": {
+  "A": {
+   "objects": 47,
+   "recall": {
+    "k": 39,
+    "n": 47,
+    "value": 0.8298,
+    "low": 0.6986,
+    "high": 0.9111
+   },
+   "missed_as": {
+    "GALAXY": 5,
+    "STAR": 2,
+    "UNKNOWN": 1
+   },
+   "missed_layer": {
+    "evidence": 5,
+    "prior": 2,
+    "rule": 1
+   },
+   "missed_as_galaxy_layer": {
+    "evidence": 3,
+    "prior": 2
+   },
+   "missed_as_galaxy_type": {
+    "REX": 2,
+    "PSF": 2,
+    "SER": 1
+   },
+   "found_type": {
+    "PSF": 36,
+    "SER": 2,
+    "REX": 1
+   }
+  },
+  "B": {
+   "objects": 58,
+   "recall": {
+    "k": 39,
+    "n": 58,
+    "value": 0.6724,
+    "low": 0.5442,
+    "high": 0.7792
+   },
+   "missed_as": {
+    "GALAXY": 16,
+    "STAR": 2,
+    "UNKNOWN": 1
+   },
+   "missed_layer": {
+    "evidence": 16,
+    "prior": 2,
+    "rule": 1
+   },
+   "missed_as_galaxy_layer": {
+    "evidence": 14,
+    "prior": 2
+   },
+   "missed_as_galaxy_type": {
+    "SER": 10,
+    "REX": 4,
+    "PSF": 2
+   },
+   "found_type": {
+    "PSF": 36,
+    "SER": 2,
+    "REX": 1
+   }
+  }
+ },
+ "replacement": {
+  "A": {
+   "shape": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   },
+   "colour": {
+    "k": 4,
+    "n": 5,
+    "value": 0.8,
+    "low": 0.3755,
+    "high": 0.9638
+   },
+   "both": {
+    "k": 5,
+    "n": 5,
+    "value": 1.0,
+    "low": 0.5655,
+    "high": 1.0
+   },
+   "reverse_still_qso": {
+    "k": 5,
+    "n": 36,
+    "value": 0.1389,
+    "low": 0.0608,
+    "high": 0.2866
+   }
+  },
+  "B": {
+   "shape": {
+    "k": 2,
+    "n": 16,
+    "value": 0.125,
+    "low": 0.035,
+    "high": 0.3602
+   },
+   "colour": {
+    "k": 4,
+    "n": 16,
+    "value": 0.25,
+    "low": 0.1018,
+    "high": 0.495
+   },
+   "both": {
+    "k": 16,
+    "n": 16,
+    "value": 1.0,
+    "low": 0.8064,
+    "high": 1.0
+   },
+   "reverse_still_qso": {
+    "k": 5,
+    "n": 36,
+    "value": 0.1389,
+    "low": 0.0608,
+    "high": 0.2866
+   }
+  }
+ },
+ "physics": {
+  "A_found": {
+   "z": {
+    "n": 39,
+    "q25": 1.17,
+    "median": 1.323,
+    "q75": 1.979
+   },
+   "r": {
+    "n": 39,
+    "q25": 20.422,
+    "median": 20.722,
+    "q75": 21.385
+   },
+   "log_lx": {
+    "n": 39,
+    "q25": 44.23,
+    "median": 44.487,
+    "q75": 44.703
+   },
+   "quasar_lx": {
+    "k": 32,
+    "n": 39,
+    "value": 0.8205,
+    "low": 0.6733,
+    "high": 0.9102
+   }
+  },
+  "A_missed_as_galaxy": {
+   "z": {
+    "n": 5,
+    "q25": 0.373,
+    "median": 0.528,
+    "q75": 0.962
+   },
+   "r": {
+    "n": 5,
+    "q25": 20.613,
+    "median": 21.013,
+    "q75": 21.687
+   },
+   "log_lx": {
+    "n": 5,
+    "q25": 43.293,
+    "median": 43.48,
+    "q75": 44.254
+   },
+   "quasar_lx": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   }
+  },
+  "B_found": {
+   "z": {
+    "n": 39,
+    "q25": 1.17,
+    "median": 1.323,
+    "q75": 1.979
+   },
+   "r": {
+    "n": 39,
+    "q25": 20.422,
+    "median": 20.722,
+    "q75": 21.385
+   },
+   "log_lx": {
+    "n": 39,
+    "q25": 44.23,
+    "median": 44.487,
+    "q75": 44.703
+   },
+   "quasar_lx": {
+    "k": 32,
+    "n": 39,
+    "value": 0.8205,
+    "low": 0.6733,
+    "high": 0.9102
+   }
+  },
+  "B_missed_as_galaxy": {
+   "z": {
+    "n": 16,
+    "q25": 0.274,
+    "median": 0.362,
+    "q75": 0.561
+   },
+   "r": {
+    "n": 16,
+    "q25": 19.313,
+    "median": 19.783,
+    "q75": 20.95
+   },
+   "log_lx": {
+    "n": 12,
+    "q25": 43.007,
+    "median": 43.292,
+    "q75": 43.863
+   },
+   "quasar_lx": {
+    "k": 2,
+    "n": 12,
+    "value": 0.1667,
+    "low": 0.047,
+    "high": 0.448
+   }
+  }
+ },
+ "other_galaxies_become_qso_by_shape": {
+  "k": 16,
+  "n": 2750,
+  "value": 0.0058,
+  "low": 0.0036,
+  "high": 0.0094
+ },
+ "marks": {
+  "F1": {
+   "marked": 2,
+   "per_deg2": 7.7,
+   "recovers_A": {
+    "k": 0,
+    "n": 5,
+    "value": 0.0,
+    "low": -0.0,
+    "high": 0.4345
+   },
+   "recovers_B": {
+    "k": 0,
+    "n": 16,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.1936
+   },
+   "purity_B": {
+    "k": 0,
+    "n": 2,
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.6576
+   },
+   "purity_B_or_type2": {
+    "k": 2,
+    "n": 2,
+    "value": 1.0,
+    "low": 0.3424,
+    "high": 1.0
+   }
+  },
+  "F2": {
+   "marked": 10,
+   "per_deg2": 38.5,
+   "recovers_A": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   },
+   "recovers_B": {
+    "k": 2,
+    "n": 16,
+    "value": 0.125,
+    "low": 0.035,
+    "high": 0.3602
+   },
+   "purity_B": {
+    "k": 2,
+    "n": 10,
+    "value": 0.2,
+    "low": 0.0567,
+    "high": 0.5098
+   },
+   "purity_B_or_type2": {
+    "k": 4,
+    "n": 10,
+    "value": 0.4,
+    "low": 0.1682,
+    "high": 0.6873
+   }
+  },
+  "F3": {
+   "marked": 18,
+   "per_deg2": 69.3,
+   "recovers_A": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   },
+   "recovers_B": {
+    "k": 2,
+    "n": 16,
+    "value": 0.125,
+    "low": 0.035,
+    "high": 0.3602
+   },
+   "purity_B": {
+    "k": 2,
+    "n": 18,
+    "value": 0.1111,
+    "low": 0.031,
+    "high": 0.328
+   },
+   "purity_B_or_type2": {
+    "k": 7,
+    "n": 18,
+    "value": 0.3889,
+    "low": 0.203,
+    "high": 0.6138
+   }
+  }
+ },
+ "p_qso_thresholds": {
+  "0.02": {
+   "marked": 45,
+   "per_deg2": 173.3,
+   "recovers_A": {
+    "k": 3,
+    "n": 5,
+    "value": 0.6,
+    "low": 0.2307,
+    "high": 0.8824
+   },
+   "recovers_B": {
+    "k": 7,
+    "n": 16,
+    "value": 0.4375,
+    "low": 0.231,
+    "high": 0.6682
+   },
+   "purity_B": {
+    "k": 7,
+    "n": 45,
+    "value": 0.1556,
+    "low": 0.0775,
+    "high": 0.2878
+   },
+   "purity_B_or_type2": {
+    "k": 15,
+    "n": 45,
+    "value": 0.3333,
+    "low": 0.2136,
+    "high": 0.4793
+   }
+  },
+  "0.05": {
+   "marked": 20,
+   "per_deg2": 77.0,
+   "recovers_A": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   },
+   "recovers_B": {
+    "k": 2,
+    "n": 16,
+    "value": 0.125,
+    "low": 0.035,
+    "high": 0.3602
+   },
+   "purity_B": {
+    "k": 2,
+    "n": 20,
+    "value": 0.1,
+    "low": 0.0279,
+    "high": 0.301
+   },
+   "purity_B_or_type2": {
+    "k": 7,
+    "n": 20,
+    "value": 0.35,
+    "low": 0.1812,
+    "high": 0.5671
+   }
+  },
+  "0.1": {
+   "marked": 10,
+   "per_deg2": 38.5,
+   "recovers_A": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   },
+   "recovers_B": {
+    "k": 2,
+    "n": 16,
+    "value": 0.125,
+    "low": 0.035,
+    "high": 0.3602
+   },
+   "purity_B": {
+    "k": 2,
+    "n": 10,
+    "value": 0.2,
+    "low": 0.0567,
+    "high": 0.5098
+   },
+   "purity_B_or_type2": {
+    "k": 4,
+    "n": 10,
+    "value": 0.4,
+    "low": 0.1682,
+    "high": 0.6873
+   }
+  },
+  "0.2": {
+   "marked": 7,
+   "per_deg2": 27.0,
+   "recovers_A": {
+    "k": 2,
+    "n": 5,
+    "value": 0.4,
+    "low": 0.1176,
+    "high": 0.7693
+   },
+   "recovers_B": {
+    "k": 2,
+    "n": 16,
+    "value": 0.125,
+    "low": 0.035,
+    "high": 0.3602
+   },
+   "purity_B": {
+    "k": 2,
+    "n": 7,
+    "value": 0.2857,
+    "low": 0.0822,
+    "high": 0.6411
+   },
+   "purity_B_or_type2": {
+    "k": 4,
+    "n": 7,
+    "value": 0.5714,
+    "low": 0.2505,
+    "high": 0.8418
+   }
+  },
+  "0.3": {
+   "marked": 3,
+   "per_deg2": 11.6,
+   "recovers_A": {
+    "k": 1,
+    "n": 5,
+    "value": 0.2,
+    "low": 0.0362,
+    "high": 0.6245
+   },
+   "recovers_B": {
+    "k": 1,
+    "n": 16,
+    "value": 0.0625,
+    "low": 0.0111,
+    "high": 0.2833
+   },
+   "purity_B": {
+    "k": 1,
+    "n": 3,
+    "value": 0.3333,
+    "low": 0.0615,
+    "high": 0.7923
+   },
+   "purity_B_or_type2": {
+    "k": 2,
+    "n": 3,
+    "value": 0.6667,
+    "low": 0.2077,
+    "high": 0.9385
+   }
+  }
+ },
+ "training": {
+  "rows": 111493,
+  "extended_among_qso": {
+   "k": 3406,
+   "n": 36623,
+   "value": 0.093,
+   "low": 0.0901,
+   "high": 0.096
+  },
+  "qso_among_extended": {
+   "k": 3406,
+   "n": 32028,
+   "value": 0.1063,
+   "low": 0.103,
+   "high": 0.1098
+  }
+ },
+ "post_hoc": {
+  "F4 X-ray": {
+   "marked": 38,
+   "per_deg2": 146.3,
+   "recovers_A": {
+    "k": 5,
+    "n": 5,
+    "value": 1.0,
+    "low": 0.5655,
+    "high": 1.0
+   },
+   "recovers_B": {
+    "k": 10,
+    "n": 16,
+    "value": 0.625,
+    "low": 0.3864,
+    "high": 0.8152
+   },
+   "purity_B": {
+    "k": 10,
+    "n": 38,
+    "value": 0.2632,
+    "low": 0.1497,
+    "high": 0.4201
+   },
+   "purity_B_or_type2": {
+    "k": 34,
+    "n": 38,
+    "value": 0.8947,
+    "low": 0.7587,
+    "high": 0.9583
+   },
+   "agn_luminosity": {
+    "k": 28,
+    "n": 34,
+    "value": 0.8235,
+    "low": 0.6649,
+    "high": 0.9165
+   },
+   "xray_types": {
+    "TYPE2": 29,
+    "TYPE1": 5,
+    "none": 4
+   }
+  },
+  "F2 or F4": {
+   "marked": 45,
+   "per_deg2": 173.3,
+   "recovers_A": {
+    "k": 5,
+    "n": 5,
+    "value": 1.0,
+    "low": 0.5655,
+    "high": 1.0
+   },
+   "recovers_B": {
+    "k": 10,
+    "n": 16,
+    "value": 0.625,
+    "low": 0.3864,
+    "high": 0.8152
+   },
+   "purity_B": {
+    "k": 10,
+    "n": 45,
+    "value": 0.2222,
+    "low": 0.1254,
+    "high": 0.3627
+   },
+   "purity_B_or_type2": {
+    "k": 35,
+    "n": 45,
+    "value": 0.7778,
+    "low": 0.6373,
+    "high": 0.8746
+   }
+  },
+  "p_qso >= 0.1, any label but QSO": {
+   "marked": 12,
+   "labels": {
+    "GALAXY": 10,
+    "UNKNOWN": 2
+   },
+   "A": 3,
+   "B": 3
+  },
+  "recall_by_lx": {
+   "A": {
+    "<1e43": {
+     "k": 0,
+     "n": 0,
+     "value": null,
+     "low": null,
+     "high": null
+    },
+    "1e43-1e44": {
+     "k": 7,
+     "n": 10,
+     "value": 0.7,
+     "low": 0.3968,
+     "high": 0.8922
+    },
+    ">=1e44": {
+     "k": 32,
+     "n": 37,
+     "value": 0.8649,
+     "low": 0.7202,
+     "high": 0.9409
+    }
+   },
+   "B": {
+    "<1e43": {
+     "k": 0,
+     "n": 3,
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.5615
+    },
+    "1e43-1e44": {
+     "k": 7,
+     "n": 14,
+     "value": 0.5,
+     "low": 0.268,
+     "high": 0.732
+    },
+    ">=1e44": {
+     "k": 32,
+     "n": 37,
+     "value": 0.8649,
+     "low": 0.7202,
+     "high": 0.9409
+    }
+   }
+  }
+ }
+}

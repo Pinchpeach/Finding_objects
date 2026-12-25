@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "commit": "baca4719e3a0745e1418f838858485ba283aef07",
+  "branch": "ccr-26568828-102ory",
+  "dirty": false,
+  "dirty_files": 0,
+  "env": {
+    "V2_CACHE": "0"
+  },
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-25T00:05:40Z",
+  "finished_utc": "2026-12-25T00:08:18Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/desi_gbm_truth/train.csv.gz",
+      "kind": "file",
+      "sha256": "00eedf1a542fe5d6583b851c7c88df02ae1099a6ce14190c75f7d42d02236539",
+      "size": 21692144
+    },
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/chandra_cosmos_legacy_ids.csv.gz",
+      "kind": "file",
+      "sha256": "cd66148e29f87ffc12e9d188bddfff72e6528fd101e39cac426184ac4d7035c0",
+      "size": 123018
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/specz/data/all.fits",
+      "kind": "file",
+      "sha256": "30675493d98014b23900d41fbcdd6157f5fc64962be22755a6077658d3068fd3",
+      "size": 129343680
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/specz/data/surveys.list",
+      "kind": "file",
+      "sha256": "20730205384e2a380d6e87684b030098cd5c681d1e2aec8c5990459700b8a84c",
+      "size": 13977
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_1/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "1f49f7bdc750e83b1f0d8243bedaa65a4d91cfea74cf808ae0dc4e5470ef24f4",
+      "size": 91015325
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_2/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "eb0d992cb34fb53b55e39385f67f9f82ab559d4137a749428e9c4cc917467847",
+      "size": 90483889
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_3/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "e90fd27ddd613c1161b2953c08d53423dda47b10764d26452b3d4dd53bc7de1f",
+      "size": 84294032
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_4/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "443f6ed460af8edab9e4976dc44f3b80a271ef6ff4b175702b332775a022dd54",
+      "size": 84797163
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_5/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "1a8fc6267a5187144484d1a1c02270f00e2d4448d355f3262c1a0a3dbf19f469",
+      "size": 90834912
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_6/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "6cfd3a055cb0061e1e714a85503030dfd7bea4ce415527acacfdf4625b3837d1",
+      "size": 77186957
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_7/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "6ee5ed4d98ae4ec43a7f013540e266382ad4a1a6a0dc177f8acdead9a413df5d",
+      "size": 87387581
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_8/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "e7f2153b7917cd9be932a0d011fc97ac26cb86315de9801c3b475fea57c8f809",
+      "size": 95827906
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/host/f/deep_cosmos_9/w/classified_objects.csv",
+      "kind": "file",
+      "sha256": "750c597c0f2ba2704c96fe249d9df1980fc05cd45f282969e525c54aff316914",
+      "size": 94266034
+    }
+  ],
+  "argv": [
+    "agn_in_galaxy.py",
+    "--runs",
+    "/tmp/claude-0/s/245100448795/scratchpad/host/f",
+    "--specz",
+    "/tmp/claude-0/s/245100448795/scratchpad/specz/data/all.fits",
+    "--surveys",
+    "/tmp/claude-0/s/245100448795/scratchpad/specz/data/surveys.list",
+    "--out",
+    "/home/user/Finding_objects/v2/benchmark/cosmos_xray_agn/results_2026-12-25_agn_in_galaxy"
+  ],
+  "python": "3.13.18",
+  "note": "agn_in_galaxy (exploratory, development fields)",
+  "input_runs": [],
+  "previous": [
+    {
+      "commit": "b235a66597e80e473fb89b0670b148e6cda01f3f",
+      "dirty": false,
+      "env": {
+        "V2_CACHE": "0"
+      },
+      "effective": {
+        "POSERR_UNITS": "fixed",
+        "AMBIG_FIX": [
+          "nearest",
+          "same"
+        ],
+        "POSERR_NATIVE": [],
+        "ANNOT_ASSOC": [],
+        "SPEC_Z": [
+          "ned",
+          "warnings"
+        ],
+        "LOWLAT_QSO": [
+          "lit_keep",
+          "surveys2"
+        ],
+        "LOWLAT_QSO_ABSB": 20.0,
+        "LS_BANDS": [],
+        "C1B": true,
+        "HTTP_CAP": null,
+        "GAIA_RELEASE": "DR3"
+      },
+      "started_utc": "2026-12-25T00:00:04Z",
+      "finished_utc": "2026-12-25T00:02:27Z",
+      "status": "ok",
+      "note": "agn_in_galaxy (exploratory, development fields)"
+    }
+  ],
+  "mixed": true
+}
