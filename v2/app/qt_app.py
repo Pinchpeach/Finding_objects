@@ -794,6 +794,10 @@ class MainWindow(QMainWindow):
         if "separation_arcmin" in cols:  # nearest to the search centre first
             self.table.sortByColumn(cols.index("separation_arcmin"), Qt.AscendingOrder)
         self.table.resizeColumnsToContents()
+        if "secondary_class" in cols:  # few rows have one, mostly beyond the 1000 rows measured by the line above
+            c = cols.index("secondary_class")
+            text = max((self.table.fontMetrics().horizontalAdvance(t) for t in set(self.model.sort_keys(c))), default=0)
+            self.table.setColumnWidth(c, max(self.table.columnWidth(c), text + 12))
         self.detail.show_object(None)
         self.spectrum.set_object(None)
         self._filters_changed()

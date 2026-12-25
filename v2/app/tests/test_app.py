@@ -327,6 +327,97 @@ def test_faint_qso_candidate_does_not_read_like_a_dual_label():
     assert "WISE AGN" in model.data(model.index(0, col), Qt.ToolTipRole)
 
 
+def _also(reasons, classes):
+    """The model of rows with these second readings, and the index of its "Also" column."""
+    import pandas as pd
+    from qt_models import TABLE_COLUMNS, DataFrameModel
+
+    n = len(reasons)
+    df = {
+        "object_id": [f"O{i}" for i in range(n)],
+        "designation": [f"O{i}" for i in range(n)],
+        "primary_class": ["GALAXY"] * n,
+    }
+    df = pd.DataFrame(df | {"secondary_class": classes, "secondary_class_reason": reasons, "p_qso": [0.1] * n})
+    return DataFrameModel(df), [c for c in TABLE_COLUMNS if c in df].index("secondary_class")
+
+
+def test_xray_agn_does_not_read_like_a_quasar():
+    """GALAXY_XRAY_AGN (V2_AGN_HOST=xray) is stored as QSO and shown as "X-ray AGN", in its own colour."""
+    pytest.importorskip("PySide6")
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QApplication
+    from qt_icons import GAL_AGN
+    from qt_models import CLASS_COLORS
+
+    app = QApplication.instance() or QApplication([])
+    model, col = _also(["GALAXY_XRAY_AGN", "GALAXY_WISE_AGN", ""], ["QSO", "QSO", ""])
+    at = lambda i, role: model.data(model.index(i, col), role)
+    assert [at(i, Qt.DisplayRole) for i in range(3)] == ["X-ray AGN", "QSO", ""]
+    assert at(0, Qt.ForegroundRole).name() == GAL_AGN != CLASS_COLORS["QSO"] == at(1, Qt.ForegroundRole).name()
+    assert model.data(model.index(0, col - 1), Qt.ForegroundRole).name() == CLASS_COLORS["GALAXY"]  # Class column
+    assert model.frame().secondary_class[0] == "QSO"  # what Export writes
+    tip = at(0, Qt.ToolTipRole)
+    assert "stays GALAXY" in tip and "usually not a quasar" in tip and "WISE" not in tip and "P(QSO)" not in tip
+
+
+def test_xray_agn_note_states_the_recorded_measurement_and_the_rule():
+    pytest.importorskip("PySide6")
+    import importlib.util
+    import json
+    import pandas as pd
+    from qt_models import SECONDARY_NOTES, SECONDARY_TEXT
+
+    spec = importlib.util.spec_from_file_location("agn_host_for_the_note", V2 / "Preprocess" / "agn_host.py")
+    host = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(host)
+    assert host.GALAXY_XRAY_AGN in SECONDARY_TEXT
+    note = " ".join(SECONDARY_NOTES[host.GALAXY_XRAY_AGN].split())
+    assert f"r < {host.XRAY_MAX_R:g}" in note and f">= {host.XRAY_MIN_RATIO:g} " in note
+    run = V2 / "benchmark" / "cosmos_xray_agn" / "results_2026-12-25_xray_mark"
+    m = json.loads((run / "metrics.json").read_text())["agn_luminosity"]
+    lo, hi = m["low"], m["high"]
+    assert f"of {m['n']} such galaxies" in note
+    assert f"{m['k']} ({100 * m['k'] / m['n']:.0f} %, 95 % interval {100 * lo:.0f}-{100 * hi:.0f} %)" in note
+    o = pd.read_csv(run / "objects.csv")
+    assert f"and {int((o.marked & (o.lx >= 1e44)).sum())} that of a quasar" in note
+
+
+def test_also_column_sorts_as_shown():
+    pytest.importorskip("PySide6")
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QApplication
+    from qt_models import ResultsFilter
+
+    app = QApplication.instance() or QApplication([])
+    why = ["GALAXY_XRAY_AGN", "GALAXY_WISE_AGN", "", "FAINT_QSO_CANDIDATE", "GALAXY_XRAY_AGN", "GALAXY_WISE_AGN"]
+    model, col = _also(why, ["QSO", "QSO", None, "QSO", "QSO", "QSO"])
+    proxy = ResultsFilter()
+    proxy.setSourceModel(model)
+    proxy.sort(col, Qt.AscendingOrder)
+    shown = [proxy.data(proxy.index(i, col), Qt.DisplayRole) for i in range(proxy.rowCount())]
+    assert shown == ["", "QSO", "QSO", "QSO?", "X-ray AGN", "X-ray AGN"]
+
+
+def test_also_column_is_wide_enough_for_a_reading_far_down_the_table(tmp_path, monkeypatch):
+    """Qt measures the first 1000 rows only; in a real field the first X-ray AGN came later and read "X-ray ..."."""
+    pytest.importorskip("PySide6")
+    monkeypatch.setenv("FINDING_OBJECTS_BOOKMARKS", str(tmp_path / "b.json"))
+    import qt_app
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    n = 1500
+    model, _ = _also([""] * (n - 1) + ["GALAXY_XRAY_AGN"], [""] * (n - 1) + ["QSO"])
+    model.frame().assign(separation_arcmin=range(n)).to_csv(tmp_path / "classified_objects.csv", index=False)
+    w = qt_app.MainWindow()
+    assert w.load_results(tmp_path / "classified_objects.csv")
+    c = [w.model.column_name(i) for i in range(w.model.columnCount())].index("secondary_class")
+    last = w.proxy.index(n - 1, c)
+    assert last.data() == "X-ray AGN" and w.table.columnWidth(c) >= w.table.sizeHintForIndex(last).width()
+    w.close()
+
+
 def test_pipeline_on_an_empty_field_returns_no_objects(tmp_path):
     import importlib.util, sys
 

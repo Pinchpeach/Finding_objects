@@ -200,6 +200,7 @@
 - **하는 일:** 라벨이 GALAXY이고 LS r < 22이며 `XRAY-001`의 log(fX/fopt) ≥ −1이면 `secondary_class = QSO`, `secondary_class_reason = GALAXY_XRAY_AGN`. WISE 표시(`GALAXY_WISE_AGN`)가 먼저다. 1차 분류, 확률, 상태는 바뀌지 않는다. 이름이 QSO여도 대부분은 퀘이사 광도가 아닌 AGN이다.
 - **근거:** 모은하가 밝은 AGN은 색도 모양도 은하의 것이라 광학·적외선 증거로 가르기 어렵다(COSMOS 1–9번, `benchmark/cosmos_xray_agn/PROPOSAL_AGN_IN_GALAXY_2026-12-25.md`). 문턱은 문헌값이다(Maccacaro et al. 1988의 비, Xue et al. 2010의 AGN 기준).
 - **확인(사전 등록, COSMOS 10–26번, 1회):** 표시 79개, 광도를 아는 70개 중 63개(90 %, 95 % 구간 81–95 %)가 L_X ≥ 3×10⁴² erg/s. 비가 −1 미만인 X선 짝에서는 21개 중 2개다.
+- **표시(2.72.0):** 앱의 "Also" 열에 "QSO"가 아니라 분홍색 "X-ray AGN"으로 보이고, 툴팁에 규칙과 측정치가 적힌다. 결과 파일의 값은 `QSO` 그대로다.
 - **한계:** Chandra·XMM이 깊게 본 하늘에서만 표시가 붙는다. r ≥ 22와 얕은 X선 자료에서는 재지 않았다.
 
 ## 6. 세부 분류 (`Classifier/subclass.py`)
