@@ -179,7 +179,7 @@ COSMOS 분광 적색편이 모음 DR1.1(Khostovan et al. 2025)과 1″로 맞췄
 
 도구 `benchmark/cosmos_xray_agn/count_xray_independent.py`(시험 3개), 결과 `benchmark/cosmos_xray_agn/results_2026-12-25_xray_independent_count/`.
 
-## 10. 추가: 앱의 천체 찾기 창 (2.73.0 예정)
+## 10. 추가: 앱의 천체 찾기 창 (2.73.0)
 
 사용자 요청: 찾을 천체의 정보를 넣으면 자동으로 찾아 정렬하고 CSV로 저장하는 기능. 입력은 "불러올 천체"와 "불러올 세부 데이터셋" 둘이다. 분류기는 바꾸지 않았다.
 
