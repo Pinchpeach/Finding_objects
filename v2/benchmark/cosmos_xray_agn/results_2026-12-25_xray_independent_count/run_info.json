@@ -1,0 +1,652 @@
+{
+  "schema": 1,
+  "commit": "6e757d7f76a23426a69bb702625e4e54828ab72c",
+  "branch": "ccr-26568828-102ory",
+  "dirty": true,
+  "dirty_files": 2,
+  "env": {},
+  "effective": {
+    "POSERR_UNITS": "fixed",
+    "AMBIG_FIX": [
+      "nearest",
+      "same"
+    ],
+    "POSERR_NATIVE": [],
+    "ANNOT_ASSOC": [],
+    "SPEC_Z": [
+      "ned",
+      "warnings"
+    ],
+    "LOWLAT_QSO": [
+      "lit_keep",
+      "surveys2"
+    ],
+    "LOWLAT_QSO_ABSB": 20.0,
+    "LS_BANDS": [],
+    "C1B": true,
+    "HTTP_CAP": null,
+    "GAIA_RELEASE": "DR3"
+  },
+  "effective_scope": "process",
+  "started_utc": "2026-12-25T06:59:04Z",
+  "finished_utc": "2026-12-25T06:59:25Z",
+  "status": "ok",
+  "inputs": [
+    {
+      "path": "/home/user/Finding_objects/v2/benchmark/VALIDATION_100_FIELDS_2026-10-24.md",
+      "kind": "file",
+      "sha256": "5c4ce303d087d2e2db864bba483212ffb2c99bf6191e671d78c74fa9b3d31ab6",
+      "size": 29950
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/des_060m45/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "be4a460f53e2aef352eed45a5b6098039a16ab83c77ef6076a662dd91c77e5cd",
+      "size": 5667573
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/kep_291p44/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "20128de1d228363e5963da332a19fb65c7c43b78bedbd71d85453e572448662d",
+      "size": 1692316
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_000p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "d0d089b566d004fb5773b2667ef7cc41f5a23585342b44e95afc373096a1d5b9",
+      "size": 5583326
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_000p40/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "62b09cba6d6b4d03e4f604dd7377cff0095167659ace91b94b2087b3d7cd2e4b",
+      "size": 806657
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_000p50/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "4a8759665ea8e5c2bd970f22e52b4c6e2d238067f44d54a1668a20c4f5a08fc6",
+      "size": 1308540
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_009p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "461a94b1df1d93f2d8d70671a10236ee64a001237f676a7da822741ede845106",
+      "size": 2731076
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_015p38/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "c1498199c667b33ee1dd0d07fb134e865aa748f05762316f188fc3380aefbae1",
+      "size": 759224
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_018p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "73b9072ba0bac23df8de660c283c8e7a5e981fc810f81a43e38352fa5c3e4d9e",
+      "size": 2953170
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_045p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "abc64bb05c44d79af99d9e29a24c397ddba740e12e14554b52a6cfdded535ea1",
+      "size": 636295
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_048p50/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "5b64017a8b15054acbcf89c47794891c3f73f884064c61091828916da343236a",
+      "size": 1366747
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_054p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "89de9e6f89fc95666ba1b41250840525bf081f74ccb708a35db4eab55735cb45",
+      "size": 611658
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_060p20/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "19bb48301716b6e10736c2866df1f7704973bdd56577860d136fc8ef77103d56",
+      "size": 681311
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_063p40/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "383f51a2918931301e2e97ff3f58fe264736def2e385511a5a638fb32e28c826",
+      "size": 941556
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_072p20/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "1c9e60adcafeee6fbf85771cffa76b63dd1dc8da2746a9939753474d754e2d3e",
+      "size": 779312
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_084p58/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "5a76b0e0dc207bb882919e064029045f65ab22fb96b153e520453807b4f6907a",
+      "size": 921210
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_090p28/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "d2e2e29e3e1d291d511ad99803141e6fc3985dfa0601dada91b5fccef21a3e21",
+      "size": 1911068
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_090p40/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "e4b2d92c72d01ff9af4358284fee8d6e9361e0f170cd6cd13f77147f6b7a4c53",
+      "size": 1279828
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_100p45/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "a36153bd8343c14de1a0494ac1f02627114f7629bfab7ce14a2995e59c6884cf",
+      "size": 3243878
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_108p58/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "f6671c68328ca17c6a20b22b956d77f5ac6b35dc5279810844e658fa053463a1",
+      "size": 2623170
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_115p25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "0dd821b9451c4a3bf3f553bc359b30481fcb90ce359bfb144df383b6e3a3071b",
+      "size": 4276067
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_126p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "fe61582b0a6a11a5d4b82b2f91a8fcc30693516becd3eef4b5f295ec1f0d423a",
+      "size": 4256437
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_130p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7e8cb47ba2cd7bf9a56796cbaf115eae7e39d8485e9d160285f12048c1b9485c",
+      "size": 3361538
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_135p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "af13c5625b9a72fb3e187e4351430367717e470759af90cd84633e0ca15b6e52",
+      "size": 3666083
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_153p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b87cfd3b382e7179fc05fcabacfc223a3270395034d5c45c9e722b6cf952ff51",
+      "size": 3319543
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_156p50/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7c54a8aa85f8c963b7b0ebdbf2ffef59ccee7b511bc48cc23d775d01aabdd419",
+      "size": 2497507
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_160p40/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "08671baefa734562c93c7588ea7f8b612e4579d666c979b1944ea2985aa9c383",
+      "size": 2124642
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_162p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "efeeca548d651abccb583e8f62177517ada4a08ed02056b80c46808dcd3ce109",
+      "size": 4053590
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_171p20/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7aa7aa0a6dc25339851eb50cc6ffc7a34b4b6170e5c3936927cbfea9e34eeded",
+      "size": 3063479
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_180p20/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "74fc021f9b0d21ec51019a5efff4716643af8ad93cf56941f5487ebf9e527dfd",
+      "size": 3778271
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_180p50/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "41a156977c9bf35f48b61bc75ec88af7424f937163257b9a46aca49028a53612",
+      "size": 2446956
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_189p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "75d70bc2d8394d4947f178f10f3df823e1048dc242aef1cbf31323f52eeb7a14",
+      "size": 5428956
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_198p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "e8848bf8fff37abf9d3b3fe8f048981b1b9fa59aa6d06b9419a96100f4c57faa",
+      "size": 3012945
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_200p25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7b34627fed4af5e3198572b7e13df480eca0d08b5b4a3e2be9fee96a31dffa31",
+      "size": 3608034
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_216p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "175df6031fb19af7d13545e68b0e62643a8635f5c34694d1d1acd368a89fd5ce",
+      "size": 3703221
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_240p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "44a4410481c9db365275e999b98105a1835f76f01f1b8fe4598d72218ffb4eb7",
+      "size": 3171828
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_250p10/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "ba2813900e101e55c83ba051476d2c783f944da3b6ad76955ac5f8211fdd5829",
+      "size": 4856227
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_252p40/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "267c87a0911bea146907719f73bc9052f8bc135447f80d144bba48afae8e93cf",
+      "size": 2585005
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_261p20/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "44bbbf291720ae57d9be1f61dee56941be8deef8aaeb2f3050049304eef99915",
+      "size": 4294978
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_261p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "45d16acd824180aa506c32b3344d484e3a44831d1dcefe25b901542cdf372919",
+      "size": 4338900
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_264p50/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "19df3d57b0ca4f95da5645316bf75ef463d3968ca3a3f04bafcbd4331952ca4b",
+      "size": 2538253
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_279p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "9ab175ebb658fdb08490aed1c3af4d4fbecd3d8b8fb1027ceb4c5c5a30b1e996",
+      "size": 1662208
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_330p25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "15e9a046fc85ec6cc3ee4392574e62875b2c49c40f38a5715d9ace3c9fb95231",
+      "size": 3937598
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_342p20/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "4e5a357500e5fe4faf67ed19d059d953f440b0e98d5f832f7ed92ce0b396129b",
+      "size": 3390626
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/lam_351p30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "e33e724420f04604b9c3b272ab8c7249827d93a2814ddfc8137410379079e21f",
+      "size": 3860530
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_150m01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "3e0c5af82a4787014f094e88027a3e6ef5a67c1ff2a00fa8d9b25d0762488f49",
+      "size": 4190665
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_156m04/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "3eab2900ac3e43d0556f1d4c17f861b2a654ce9af55dfb611a8ee6b9058ad77b",
+      "size": 3323131
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_160m02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "ada23a1cdf6575d4517804dd82739bf8aee01d78ec3ee9ffb9f2db1e4b05564e",
+      "size": 3407263
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_163m04/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7f701cabe9d81eba22927521bb1233482a6b53048fdd21ab31905dc8825e1cd0",
+      "size": 3165353
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_165m01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b1ce099f57a7e60e9a9988a8e07533267666f03c2cd6b0e3c19f013c5a625dc4",
+      "size": 4544384
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_170m02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "4b3a4939ccc814fda87864f56a714cd287bda72c843118877fb717f45bd33b70",
+      "size": 3695364
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_175m03/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "74bb2334e3da01b9ed1097424f0131bdf6777f0c5526404fcd69f3eaff76ab2d",
+      "size": 4099358
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_177p02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "d9d2f743afd89825d9efe63ca0eac74ea029ab28bc17cd61dc233e478571b3d7",
+      "size": 4429723
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_180m04/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "904c8c032bbf5f92b4e39c571eaf82273c95f37fa684db62ed100369128fae94",
+      "size": 3371081
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_185m01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "3a3fef2a001a1da70a477c4fc0fd9ee32899aae37f949bf99cab1ab8db3f0b08",
+      "size": 4082349
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_188p02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "99b4863e59f5fb9b7150ddb55c7f056b5679e0ab27231e914f80b8f0c32edad3",
+      "size": 3214708
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_191m02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "a3280c45dc1c71cd74eb2e1b73f766f8421be0c1587d2df4a9a4066ed3d91315",
+      "size": 3164728
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_194m04/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "07d215d1491aa828f326264da23f9d88186049f6058868cb253a2369c2848b28",
+      "size": 5780320
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_195p01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "52d024dd01003154aeff106fab4fe2c7f5464be990b30012be30d6ac60972967",
+      "size": 3858381
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_202m04/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "eb5d039afb7f021f672bc1aa6ad14861b3de8b4f11f77ea3239cb0e016b50e52",
+      "size": 3380932
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_202p02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "5d6465f4f2965f60bcd0a393068e92add5b5dcbd8bbb9d0b570552575b455178",
+      "size": 3871725
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_205m02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "a2ea8dde18d488cb923cbcb399383c3854ec2d253ceb82d315fc94c5140e60ea",
+      "size": 5364879
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_208p02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "677be9923c93049a9cf5718c11dfd871ec9b94de7b1ace8fc5ff43a9ae9980cf",
+      "size": 3608103
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_212m04/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b0b14f7c0f32efc7daacc0125876ef5abc04c1d61d63fa971e4961fa663bd488",
+      "size": 3610737
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_216m02/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "0f84043ac6dff0c7a95e7f9642da11397d17ced6521d4af3f67128b698c335f5",
+      "size": 7125077
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/ngp_220m01/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "98d4ad3449e1f232cf93528a827f2098a7a60c5733ebd01edb013ac90bbc44f0",
+      "size": 7216825
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_010p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "2cec18b6ebc14183bc3a4254b9ff301b0884604f9cb934fc5d99752786a1c5ee",
+      "size": 6044694
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_022p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "6bc8a757357f86017bf4430605b91219b27d148526da7e3aa7852be7e9b4a463",
+      "size": 6651343
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_026p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "a5488ba0611c2502bd94780c19adc87378b1e327e054f689563d4f98fbfba216",
+      "size": 6675815
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_030p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "5f2e997e7cbe7b045a9c4bf8d84e76869e2fa8c97efc973f29fc607d9eb2b1c2",
+      "size": 5844838
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_038p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "30a16fc97f1ab12e52c1d5c8d0e6ee839c96d82fba80babdf2b02ad83ae126ca",
+      "size": 5543390
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_046p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b216524d243c9152dc4a7961a67dc483d3b28a4387bc9d5c5fe072baa716d6f8",
+      "size": 3101467
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_318p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "88ae55234b0ecb60a9da42b822154286ee58f33bb12e987a0734bf4fc186410f",
+      "size": 6203841
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_326p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "0cf49155773fe966d4575f6774df0f1b5989a6273df96eaae6ea14e62729be17",
+      "size": 6391841
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_350p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "a03f165aa61ecd4dcb2e03562ec1b98472dc7803ab8b79188519f449d0044903",
+      "size": 9070554
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/s82_354p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7bf2635549906f5b303bdeaa56fbc37b37faf28f85b4a4e6cf53a2b0d9755e76",
+      "size": 6728569
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_001m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "5baf0228730c1c145352472672b7bc89185707c4d550b47d74b4e185bdee62c8",
+      "size": 3326301
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_001m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b770da3240a231954e2d57bdea796c9d7cfde410e18d54b0503e2401fbc21e96",
+      "size": 3106279
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_005m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "ea9290bb11e4198536b76fb98c8c68050dce22ada5df6bbd930066cb50777ebd",
+      "size": 4174145
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_005m29/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "7a9500a954d02acab1334576ef4ba343cfe03ecb4f2363738705c90faf47624b",
+      "size": 5657886
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_009m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "f434b84845811221699f17715654ddaf4532ad2d4ea139869b026acaf4e53635",
+      "size": 5607627
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_013m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b88c9a519d4409280ec1d9af69e64321b70b4738a55222ef7033270229d162ff",
+      "size": 5010836
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_017m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "239dc011334e5a9bb392090744b9d226f5151db2f39e55019df7d8aa6b15e031",
+      "size": 6637799
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_017m35/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "b7b001fc26b3fed2258a68a55afff0303d3d038900c3a5c73346a165655271b2",
+      "size": 5980204
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_020m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "e6cb449580a066d196385150b45854f93f8c5743a93c5b9b1626265ec953d0ee",
+      "size": 5398098
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_025m35/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "0f048e31d59cd0381ca8517abcea371b37a453ad665aa8de40c8c5f070b906b0",
+      "size": 6075149
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_030m33/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "55d11d5b57d83f3fd11bf883769fd8d24755fecc6314d91704d9618c35bc103b",
+      "size": 5939016
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_040m28/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "4aa040677a0f896b893af903a6d4056dbcb5e0a46e531a45812bc204fc56e56f",
+      "size": 6458666
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_045m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "1990b9656aeb01bf7e8d63125e48a8fcf4b9108745323bb620ede5d3d40c4521",
+      "size": 6286647
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_050m27/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "de9ce3c951eed525ca67b47ffcc862689c8529c137da99775c8adcf5ea3a77af",
+      "size": 5471823
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_053m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "422cf9bf52328252fa17c3fe79878ae1215046b2e287ae6d43e2ccc0023003e4",
+      "size": 5956569
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_053m35/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "686578488ecdc5b1bc6bedef6c8afe4437eec712474772e90a8e4aa0c0745289",
+      "size": 5509940
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_325m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "0eaf2a2159125aee6a582646e1cb4deeffea8f173afb7465c8a1687370b46ccc",
+      "size": 3244127
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_325m35/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "190113fee3de757d4a6cc3b1f36ac27934fcaa02acc9677f6af23b9bda1d3c62",
+      "size": 1529557
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_329m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "25b5ba1fe90fd859d2530a77f21e65192c0b5bfe7745fccb4edf86095df61920",
+      "size": 1877848
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_337m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "ebc878d63c775b14b3e89a27bbaa0e7557562851317cd18f3bb2b6581a663a5b",
+      "size": 2364632
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_340m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "bca32a56ac1cf91171039974654356649b1d6b0e728b11e8c3cb35aa604095eb",
+      "size": 2066818
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_349m25/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "848248310fcd36838fceeb289ee97a08b30ec6f799bf31cb5d2abcf9ba7d27f6",
+      "size": 2468299
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/sgp_350m30/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "1cb27d0282b560d55412dfee46ab99ee6322310e415d76efaad337d021f6f947",
+      "size": 2013093
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/wigz_140p05/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "33b7cd60d3062944e70b3907fdfee856aa4fb3448affd9d1fe9550f4afcf0f2c",
+      "size": 3151713
+    },
+    {
+      "path": "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields/wigz_330p00/objects_blind.csv.gz",
+      "kind": "file",
+      "sha256": "6e8338f41f01cd0a964096bab240bb9b2bcc90496b80d0af603968ab915d6c07",
+      "size": 6438903
+    }
+  ],
+  "argv": [
+    "benchmark/cosmos_xray_agn/count_xray_independent.py",
+    "--root",
+    "/tmp/claude-0/s/245100448795/scratchpad/ind/data/v2/benchmark/independent_fields",
+    "--out",
+    "benchmark/cosmos_xray_agn/results_2026-12-25_xray_independent_count"
+  ],
+  "python": "3.13.18",
+  "note": "count_xray_independent (exploratory)",
+  "input_runs": []
+}

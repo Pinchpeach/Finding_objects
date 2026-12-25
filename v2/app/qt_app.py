@@ -72,8 +72,6 @@ from PySide6.QtCore import (
     QSettings,
     Qt,
     QThreadPool,
-    QRunnable,
-    QObject,
     QTimer,
     Signal,
 )  # noqa: E402
@@ -112,6 +110,8 @@ import object_colour  # noqa: E402
 from app_log import AppLog  # noqa: E402
 from bookmarks import BookmarkStore  # noqa: E402
 from qt_bookmarks import BookmarksPage  # noqa: E402
+from qt_position import NameResolver, parse_coordinates  # noqa: E402
+from qt_finder import FindWindow  # noqa: E402
 
 APP_NAME = f"Finding Objects {version()}"
 RESULT_FILE = "classified_objects.csv"
@@ -127,47 +127,6 @@ SPINS = (
     ("minconf", "sp_minconf", 0.0),
     ("workers", "sp_workers", 6),
 )
-
-
-def parse_coordinates(text: str) -> tuple[float, float] | None:
-    """ICRS (ra, dec) in degrees from typed coordinates, or None if the text is
-    not a coordinate (then it is treated as an object name).  Accepts decimal
-    degrees ("188.4155 +9.1751") and sexagesimal with RA in hours
-    ("12:33:39.7 +09:10:30", "12 33 39.7 +09 10 30", "12h33m39.7s +9d10m30s")."""
-    import re
-
-    t = text.strip().replace(",", " ")
-    t = re.sub(r"[hHdD°:mM'′sS\"″]", " ", t)  # unit marks -> separators
-    if not t or not re.fullmatch(r"[0-9+\-. ]+", t):
-        return None
-    m = re.fullmatch(r"\s*(\S+(?:\s+\S+)*?)\s+([+-]\S*(?:\s+\S+)*)\s*", t)
-    parts = t.split()
-    if len(parts) == 2:
-        ra_f, dec_f = [parts[0]], [parts[1]]
-    elif m:  # split at the signed Dec
-        ra_f, dec_f = m.group(1).split(), m.group(2).split()
-    elif len(parts) == 6:
-        ra_f, dec_f = parts[:3], parts[3:]
-    else:
-        return None
-    try:
-        nums_ra = [float(x) for x in ra_f]
-        nums_dec = [abs(float(x)) for x in dec_f]
-    except ValueError:
-        return None
-    if not (1 <= len(nums_ra) <= 3 and 1 <= len(nums_dec) <= 3):
-        return None
-    sexa = lambda v: v[0] + sum(x / 60 ** (i + 1) for i, x in enumerate(v[1:]))
-    if len(nums_ra) == 1 and len(nums_dec) == 1:  # decimal degrees
-        ra = nums_ra[0]
-    else:
-        if any(x >= 60 for x in nums_ra[1:] + nums_dec[1:]):
-            return None
-        ra = sexa(nums_ra) * 15.0
-    dec = sexa(nums_dec) * (-1 if dec_f[0].startswith("-") else 1)
-    if not (0 <= ra < 360 and -90 <= dec <= 90):
-        return None
-    return ra, dec
 
 
 def _designations():
@@ -218,30 +177,10 @@ def retry_mode(results_dir: Path) -> str | None:
         return None
 
 
-class _NameResolver(QRunnable):
-    """Resolve an object name to ICRS coordinates (CDS Sesame) off the GUI thread."""
-
-    class Signals(QObject):
-        done = Signal(int, float, float, str)
-        failed = Signal(int, str)
-
-    def __init__(self, request: int, name: str):
-        super().__init__()
-        self.request = request
-        self.name = name
-        self.signals = self.Signals()
-
-    def run(self):
-        try:
-            from astropy.coordinates import SkyCoord
-
-            c = SkyCoord.from_name(self.name)
-            self.signals.done.emit(self.request, float(c.icrs.ra.deg), float(c.icrs.dec.deg), self.name)
-        except Exception as exc:  # network / unknown name
-            self.signals.failed.emit(self.request, f"{self.name}: {exc}")
-
-
 class MainWindow(QMainWindow):
+    runFinished = Signal(object, bool)  # results file of the run that ended or None, cancelled by the user (2.73.0)
+    runProgress = Signal(float, str)
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle(APP_NAME)
@@ -260,6 +199,8 @@ class MainWindow(QMainWindow):
         self._lookup_id = 0  # latest name / coordinate request
         self._pending_name: str | None = None
         self.results_path: Path | None = None
+        self._cancelled = False
+        self.finder: FindWindow | None = None  # made when first opened
         self._build_ui()
         self._build_menu()
         self._restore()
@@ -491,6 +432,11 @@ class MainWindow(QMainWindow):
         run_row.addWidget(self.btn_cancel)
         run_row.addWidget(self.btn_log)
         lay.addLayout(run_row)
+        self.btn_find = QPushButton("Find objects…")
+        self.btn_find.setToolTip(
+            "Find objects by class, magnitude, colour, redshift …, sort them and save them as CSV (Ctrl+F)"
+        )
+        lay.addWidget(self.btn_find)
         self.lbl_state = QLabel("")
         self.lbl_state.setWordWrap(True)
         lay.addWidget(self.lbl_state)
@@ -499,6 +445,7 @@ class MainWindow(QMainWindow):
         self.btn_run.clicked.connect(self.start_run)
         self.btn_cancel.clicked.connect(self.cancel_run)
         self.btn_log.clicked.connect(self.show_log)
+        self.btn_find.clicked.connect(self.show_finder)
         self.btn_resolve.clicked.connect(self._resolve_name)
         self.txt_name.returnPressed.connect(self._resolve_name)
         self.rb_sky.toggled.connect(self._mode_changed)
@@ -521,6 +468,7 @@ class MainWindow(QMainWindow):
     def _build_menu(self):
         m = self.menuBar().addMenu("&File")
         self._action(m, "&Open results…", self._open_results, QKeySequence.Open)
+        self._action(m, "&Find objects…", self.show_finder, QKeySequence.Find)
         self._action(m, "&Export table as CSV…", self._export, "Ctrl+E")
         m.addSeparator()
         self._action(m, "&Quit", self.close, QKeySequence.Quit)
@@ -598,7 +546,7 @@ class MainWindow(QMainWindow):
         self._pending_name = name
         self.btn_resolve.setEnabled(False)
         self._status(f"Resolving {name}…")
-        job = _NameResolver(self._lookup_id, name)
+        job = NameResolver(self._lookup_id, name)
         job.signals.done.connect(self._resolved)
         # Bound methods, not lambdas: the runnable's signal object is deleted
         # after run(), and queued calls to a lambda slot were then dropped.
@@ -648,6 +596,11 @@ class MainWindow(QMainWindow):
             if not raw or not Path(raw).is_dir():
                 raise ValueError("Choose a folder of collected catalog CSV files.")
             args += ["--raw-dir", raw] + (area if self.chk_area.isChecked() else [])
+        return args + self._option_args()
+
+    def _option_args(self) -> list[str]:
+        """The classifier options, the same for every way to start a run."""
+        args = []
         if self.sp_minconf.value() > 0:
             args += ["--min-confidence", f"{self.sp_minconf.value():.2f}"]
         if self.chk_prior.isChecked():
@@ -676,15 +629,20 @@ class MainWindow(QMainWindow):
             mode,
             "--workers",
             str(int(self.sp_workers.value())),
-        ]
-        if self.sp_minconf.value() > 0:
-            args += ["--min-confidence", f"{self.sp_minconf.value():.2f}"]
-        if self.chk_prior.isChecked():
-            args.append("--field-prior")
+        ] + self._option_args()
         # collecting=False: the number of archives asked again is read from the worker's "[retry]" line
         self._start(args, collecting=False)
 
+    def busy(self) -> bool:
+        return self.proc is not None and self.proc.state() != QProcess.NotRunning
+
+    def start_search(self, ra: float, dec: float, radius_arcmin: float, work: Path) -> None:
+        """Ask the archives around one position and classify, with the options of this window (Find objects window)."""
+        args = ["--work", str(work), "--ra", f"{ra:.7f}", "--dec", f"{dec:.7f}", "--radius", f"{radius_arcmin:.6f}"]
+        self._start(args + ["--workers", str(int(self.sp_workers.value()))] + self._option_args(), collecting=True)
+
     def _start(self, args: list[str], collecting: bool):
+        self._cancelled = False
         self.work_dir = Path(args[1])
         self.tracker = ProgressTracker(collecting=collecting)
         self.applog.start_run(f"run {APP_NAME}")
@@ -716,6 +674,7 @@ class MainWindow(QMainWindow):
     def cancel_run(self):
         if self.proc and self.proc.state() != QProcess.NotRunning:
             self._log("Cancelled by user.")
+            self._cancelled = True
             self.proc.kill()
 
     def _proc_error(self, error):
@@ -736,6 +695,7 @@ class MainWindow(QMainWindow):
             if msg:
                 self.progress.setValue(int(self.tracker.fraction * 1000))
                 self._status(msg)
+                self.runProgress.emit(self.tracker.fraction, msg)
 
     def _finished(self, code, status):
         self.spectrum.blocked = False
@@ -751,12 +711,15 @@ class MainWindow(QMainWindow):
         self.btn_cancel.setEnabled(False)
         self.progress.setVisible(False)
         failed = self.tracker.failed_archives if self.tracker else []
+        done = None
         if status == QProcess.NormalExit and code == 0 and self.work_dir and (self.work_dir / RESULT_FILE).exists():
-            self.load_results(self.work_dir / RESULT_FILE)
+            if self.load_results(self.work_dir / RESULT_FILE):
+                done = self.results_path
             note = f" — unavailable archives: {', '.join(failed)}" if failed else ""
             self._status(f"Done{note}")
         else:
             self._status("Run failed or was cancelled; see View > Log.")
+        self.runFinished.emit(done, self._cancelled)
 
     # ---------------------------------------------------------- results
     def load_results(self, path: Path) -> bool:
@@ -1015,6 +978,14 @@ class MainWindow(QMainWindow):
                 return
             self._status(f"Exported {len(rows)} rows to {path}")
 
+    def show_finder(self):
+        """Find objects by typed conditions, sort them and save them as CSV (2.73.0)."""
+        if self.finder is None:
+            self.finder = FindWindow(self)
+        self.finder.show()
+        self.finder.raise_()
+        self.finder.activateWindow()
+
     def _about(self):
         QMessageBox.about(
             self,
@@ -1074,6 +1045,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self._save()
+        if self.finder is not None:
+            self.finder.save_settings()
         # A note typed just before closing is still waiting for its debounce timer.
         try:
             self.bookmark_page._save_note()

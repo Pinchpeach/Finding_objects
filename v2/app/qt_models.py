@@ -52,6 +52,9 @@ HEADERS = {
     "ra": "RA",
     "dec": "Dec",
     "catalogs": "Catalogs",
+    # shown in the Find objects list only (qt_finder.py, 2.73.0)
+    "search_target": "Target",
+    "std_z_spec": "Redshift",
 }
 
 
@@ -118,7 +121,8 @@ class DataFrameModel(QAbstractTableModel):
         if df is not None:
             self.set_frame(df)
 
-    def set_frame(self, df: pd.DataFrame) -> None:
+    def set_frame(self, df: pd.DataFrame, extra=()) -> None:
+        """Show ``df``; ``extra``: columns to show after the class (the values a search asked for, qt_finder.py)."""
         self.beginResetModel()
         self._df = df.reset_index(drop=True)
         self._icons = None
@@ -127,6 +131,9 @@ class DataFrameModel(QAbstractTableModel):
         cols = [c for c in TABLE_COLUMNS if c in self._df.columns]
         if "designation" not in cols and "object_id" in self._df.columns:  # very old results only
             cols.insert(0, "object_id")
+        extra = [c for c in dict.fromkeys(extra) if c in self._df.columns and c not in cols]
+        at = cols.index("primary_class") + 1 if "primary_class" in cols else len(cols)
+        cols[at:at] = extra
         self._cols = cols
         self.endResetModel()
 
