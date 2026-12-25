@@ -6,6 +6,7 @@ import math
 import pandas as pd
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt
 from PySide6.QtGui import QColor
+from qt_icons import GAL_AGN
 
 CLASS_COLORS = {"STAR": "#d9822b", "GALAXY": "#2b6cb0", "QSO": "#7b3fb5", "UNKNOWN": "#8a8f98"}
 TABLE_COLUMNS = [
@@ -70,6 +71,9 @@ def literature_only(df: pd.DataFrame) -> pd.Series:
 # What the "Also" column means, by secondary_class_reason (2.58.0 review).  The two 2.46.0 dual readings
 # are the same object read under the other catalogue convention; the faint quasar candidate is a lead, not
 # a class: shown as "QSO?" in grey so it does not read like the dual labels.
+# The X-ray reading (2.71.0, V2_AGN_HOST=xray, off by default) is stored as QSO like the others, but 57 of its
+# 70 checked objects are below quasar luminosity: shown as "X-ray AGN" in the colour of the AGN-host glyph.
+# Numbers: benchmark/cosmos_xray_agn/results_2026-12-25_xray_mark/metrics.json (test_app.py compares them).
 SECONDARY_NOTES = {
     "QSO_RESOLVED_HOST": "Quasar with a resolved host galaxy (Legacy Surveys model): also a galaxy.",
     "GALAXY_WISE_AGN": "Galaxy with WISE AGN colours (Stern 2012 / Assef 2018): also a quasar / AGN.",
@@ -82,8 +86,18 @@ SECONDARY_NOTES = {
         "The truth is X-ray selected, so the purity is a lower bound; a lower threshold gives fewer.\n"
         "Needs a spectrum or X-ray / variability data to confirm."
     ),
+    "GALAXY_XRAY_AGN": (
+        "Galaxy with an active nucleus (AGN) seen in X-rays; the class stays GALAXY and it is usually not a quasar.\n"
+        "Rule: Legacy Surveys r < 22 and log(fX/fopt) >= -1 (ratio of Maccacaro et al. 1988, AGN limit of\n"
+        "Xue et al. 2010; the value of this object is in its evidence list, rule XRAY-001).\n"
+        "Measured in 17 deep COSMOS fields: of 70 such galaxies with a known X-ray luminosity, 63 (90 %, 95 %\n"
+        "interval 81-95 %) reach that of an AGN (3e42 erg/s) and 13 that of a quasar (1e44 erg/s).\n"
+        "Not measured where the X-ray data are shallow. A spectrum is needed to confirm."
+    ),
 }
 CANDIDATE_TEXT = {"FAINT_QSO_CANDIDATE": "QSO?"}
+# What the "Also" column shows instead of the stored class, by reason.
+SECONDARY_TEXT = {**CANDIDATE_TEXT, "GALAXY_XRAY_AGN": "X-ray AGN"}
 
 
 def class_color(name: str) -> QColor:
@@ -146,6 +160,8 @@ class DataFrameModel(QAbstractTableModel):
         keys = self._sort_keys.get(name)
         if keys is None:
             s = self._df[name]
+            if name == "secondary_class" and "secondary_class_reason" in self._df:  # sorted as shown
+                s = self._df["secondary_class_reason"].map(SECONDARY_TEXT).fillna(s)
             num = pd.to_numeric(s, errors="coerce")
             if s.notna().any() and num.notna().sum() == s.notna().sum():
                 keys = num.fillna(-np.inf).to_numpy(float)
@@ -203,8 +219,8 @@ class DataFrameModel(QAbstractTableModel):
             value = value.item()
         reason = self._reason_at(index.row()) if col == "secondary_class" else ""
         if role == Qt.DisplayRole:
-            if reason in CANDIDATE_TEXT and value:
-                return CANDIDATE_TEXT[reason]
+            if reason in SECONDARY_TEXT and value:
+                return SECONDARY_TEXT[reason]
             if isinstance(value, float):
                 if math.isnan(value):
                     # a NED / SIMBAD type without a measurement has no probability (2.54.0)
@@ -213,6 +229,8 @@ class DataFrameModel(QAbstractTableModel):
                     return ""
                 return f"{value:.5f}" if col in ("ra", "dec") else f"{value:.3f}"
             return "" if value is None else str(value)
+        if role == Qt.ForegroundRole and reason == "GALAXY_XRAY_AGN":
+            return QColor(GAL_AGN)
         if role == Qt.ForegroundRole and col in ("primary_class", "secondary_class"):
             return class_color("UNKNOWN" if reason in CANDIDATE_TEXT else value)
         if role == Qt.ToolTipRole and col == "secondary_class" and reason in SECONDARY_NOTES:
