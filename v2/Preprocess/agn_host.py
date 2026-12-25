@@ -26,7 +26,7 @@ and the other reading is reported next to it:
 ``primary_class`` is unchanged, so every accuracy reported elsewhere stays
 strict; the dual label is a separate column.
 
-``V2_AGN_HOST`` is a comma list of optional readings, off by default:
+``V2_AGN_HOST`` (2.71.0) is a comma list of optional readings, off by default:
 
 * ``xray``: GALAXY with an X-ray counterpart of log(fX/fopt) >= -1 (the value
   rule XRAY-001 already computes; Maccacaro et al. 1988, ApJ 326, 680) and

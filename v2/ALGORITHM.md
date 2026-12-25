@@ -195,7 +195,7 @@
 - **고신뢰와의 관계 (2.59.0):** 후보로 표시된 천체에는 측광 고신뢰 GALAXY를 주지 않는다(분광 고신뢰는 유지). 깊은 COSMOS 9개 영역의 r > 22 정답 GALAXY(COSMOS2020 읽기 20,851개)에서 측광 고신뢰가 20,671 → 20,631개로 40개 줄고(은하 39, 별 1), 순도 0.9818은 그대로, 완전도는 0.9733 → 0.9715(−0.18 %p)이다. 확장 정답(Chandra 1형 포함)에서는 50개가 풀리며 그 20 %(10개)가 Chandra 1형이다.
 - **채택하지 않은 것:** 어두운 사전확률에 QSO 몫을 넣는 방안(`V2_FAINT_QSO_SHARE=half`). 시험 영역에서 1형 라벨 재현율을 올리지만(3개 고침) 일반 은하를 같은 수만큼 깨뜨려 순효과가 0이고 ECE가 나빠져 기본으로 쓰지 않는다.
 
-### 은하 속 X선 AGN의 두 번째 해석 (`V2_AGN_HOST=xray`, 기본 꺼짐; `Preprocess/agn_host.py`)
+### 은하 속 X선 AGN의 두 번째 해석 (`V2_AGN_HOST=xray`, 2.71.0, 기본 꺼짐; `Preprocess/agn_host.py`)
 
 - **하는 일:** 라벨이 GALAXY이고 LS r < 22이며 `XRAY-001`의 log(fX/fopt) ≥ −1이면 `secondary_class = QSO`, `secondary_class_reason = GALAXY_XRAY_AGN`. WISE 표시(`GALAXY_WISE_AGN`)가 먼저다. 1차 분류, 확률, 상태는 바뀌지 않는다. 이름이 QSO여도 대부분은 퀘이사 광도가 아닌 AGN이다.
 - **근거:** 모은하가 밝은 AGN은 색도 모양도 은하의 것이라 광학·적외선 증거로 가르기 어렵다(COSMOS 1–9번, `benchmark/cosmos_xray_agn/PROPOSAL_AGN_IN_GALAXY_2026-12-25.md`). 문턱은 문헌값이다(Maccacaro et al. 1988의 비, Xue et al. 2010의 AGN 기준).
