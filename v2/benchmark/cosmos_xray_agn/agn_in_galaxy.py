@@ -58,12 +58,13 @@ def text(path: Path, rows=None) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ sample
-def sample(runs: Path, specz: Path, surveys: Path) -> pd.DataFrame:
-    """Independent objects with r < 22: label, truth A (X-ray type 1) and B (A or a broad line whose redshifts agree), redshift and X-ray flux."""
+def sample(runs: Path, specz: Path, surveys: Path, fields: dict | None = None, sub: str = "w") -> pd.DataFrame:
+    """Independent objects with r < 22: label, truth A (X-ray type 1) and B (A or a broad line whose redshifts agree), redshift and X-ray flux.
+    ``fields``: name -> centre (default the development fields); the final table of a field is RUNS/<field>/<sub>/classified_objects.csv."""
     names = {int(float(x.split()[0])): "/".join(x.split()[1:3]) for x in surveys.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")}
     parts = []
-    for f, c in MX.FIELDS.items():
-        p = runs / f / "w" / "classified_objects.csv"
+    for f, c in (fields or MX.FIELDS).items():
+        p = runs / f / sub / "classified_objects.csv"
         o = B.load_field(p, f, c)
         extra = pd.read_csv(p, low_memory=False, usecols=lambda k: k in KEEP and k not in o.columns or k == "object_id")
         parts.append(o.merge(extra, on="object_id", validate="one_to_one"))
