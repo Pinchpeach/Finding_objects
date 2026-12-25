@@ -233,10 +233,11 @@ class Version:
         self.pre_dir = Path(pre_dir).resolve()
         spec = importlib.util.spec_from_file_location(f"v2_recon_stage5_{tag}", self.pre_dir / "05_likelihood_vectors.py")
         self.s5 = importlib.util.module_from_spec(spec)
-        before = {id(m) for m in live_density_modules(self.pre_dir)}
+        before = live_density_modules(self.pre_dir)  # the modules, not their ids: see DensityInjection.__enter__
         spec.loader.exec_module(self.s5)
         # the copies that THIS load created: a Version only owns these (another Version of the same tree alive in the same process is not "its" copy)
-        self._created = [m for m in live_density_modules(self.pre_dir) if id(m) not in before]
+        known = {id(m) for m in before}
+        self._created = [m for m in live_density_modules(self.pre_dir) if id(m) not in known]
         self.model_path = Path(self.s5.MODEL_PATH)
 
     def copies(self) -> list:
@@ -348,7 +349,9 @@ class DensityInjection:
         self.labels = [lab for lab, _, _ in copies]
         if self.expected is not None and len(copies) != self.expected:
             raise ReconError(f"density injection: {len(copies)} qso_options copies found ({self.labels}), expected {self.expected}")
-        self._live0 = {id(m) for m in live_density_modules(self.version.pre_dir)}
+        # The modules themselves are held until __exit__, not only their ids.  An id is unique only among objects alive at the same time (Python data model: id()); the collector may free
+        # an unreachable copy during the run, a late copy can then get its address, and a list of ids takes it for the old one (2.73.0: CI run 51760977004 missed the late copy this way).
+        self._live0 = live_density_modules(self.version.pre_dir)
         self._saved = []
         for label, mod, fname in copies:
             if label in self.skip:
@@ -400,9 +403,11 @@ class DensityInjection:
             setattr(mod, fname, orig)
         self._sps.cKDTree = self._tree
         if exc_type is None:
-            late = [m for m in live_density_modules(self.version.pre_dir) if id(m) not in self._live0]
+            known = {id(m) for m in self._live0}
+            late = [m for m in live_density_modules(self.version.pre_dir) if id(m) not in known]
             if late:
                 raise ReconError(f"density injection: {len(late)} qso_options copies were loaded during the run (not swapped)")
+        self._live0 = []
 
     def info(self) -> dict:
         return {"copies": list(self.labels), "skipped": sorted(self.skip), "calls": dict(self.calls), "trees_inside": self.trees_inside,

@@ -10,6 +10,7 @@ import ast
 import builtins
 import csv
 import errno
+import gc
 import gzip
 import hashlib
 import importlib.util
@@ -22,6 +23,7 @@ import socket
 import subprocess
 import sys
 import types
+import weakref
 from pathlib import Path
 
 import numpy as np
@@ -381,6 +383,57 @@ def test_a_copy_loaded_during_the_run_stops_the_run_and_every_patch_is_restored(
     finally:
         V.s5.run = real_run
     assert keep and all(getattr(m, f) is orig for m, f, orig in saved)
+
+
+def _drop_a_version():
+    """A Version nobody holds any more: its copies stay alive as unreachable cycles until the collector runs.  Weak references to them."""
+    before = [weakref.ref(m) for m in L.live_density_modules(PRE)]
+    old = {id(r()) for r in before if r() is not None}
+    v = L.Version("dropped", PRE)
+    return [weakref.ref(m) for _, m, _ in v.copies() if id(m) not in old]
+
+
+def test_a_copy_that_was_alive_at_the_start_of_the_run_keeps_its_address_until_the_end(V, world):
+    """2.73.0 (CI run 51760977004): the start list held ``id()`` numbers only.  The collector freed an unreachable copy during the run, the late copy got its address and was taken for the old one
+    (Python: an id is unique only among objects that exist at the same time).  Whether an address is given again depends on the allocator, so this test asks for the cause: no counted copy may be freed."""
+    ref = world.base[["ra", "dec", "gaia_dr3__phot_g_mean_mag"]]
+    gc.collect()
+    gc.disable()
+    try:
+        dropped = _drop_a_version()
+        assert len(dropped) == 3 and all(r() is not None for r in dropped)
+        with L.DensityInjection(V, ref, expected_copies=3):
+            gc.collect()
+            assert all(r() is not None for r in dropped)  # still there: no new module can get one of these addresses
+        gc.collect()
+        assert all(r() is None for r in dropped)  # and the injection does not keep them after the run
+    finally:
+        gc.enable()
+
+
+def test_a_copy_that_was_alive_before_a_version_was_loaded_keeps_its_address_during_the_load(monkeypatch):
+    """The same for the before / after comparison of ``Version``: a new copy at the address of a freed one would not be counted as this Version's."""
+    real, alive = L.live_density_modules, []
+    gc.collect()
+    gc.disable()
+    try:
+        dropped = _drop_a_version()
+        calls = []
+
+        def scan(root):
+            calls.append(1)
+            if len(calls) == 2:  # the scan after the load
+                gc.collect()
+                alive.extend(r() is not None for r in dropped)
+            return real(root)
+
+        monkeypatch.setattr(L, "live_density_modules", scan)
+        v = L.Version("loaded_after", PRE)
+        assert alive == [True] * 3 and len(v._created) == 3
+        gc.collect()
+        assert all(r() is None for r in dropped)
+    finally:
+        gc.enable()
 
 
 def test_stored_p_is_injected_exactly_used_is_kept_and_csv_keeps_every_bit(V, work):
