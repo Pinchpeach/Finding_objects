@@ -42,6 +42,9 @@ LS_SHAPE = ("type", "sersic", "shape_r", "shape_r_ivar", *(f"dchisq_{k}" for k i
 N_DONORS, MAJORITY, R_MAX, F2_P = 5, 3, 22.0, 0.1
 THRESHOLDS = (0.02, 0.05, 0.1, 0.2, 0.3)
 QUASAR_LX = 1e44  # erg/s, 0.5-10 keV, the customary limit of quasar luminosity in X-rays
+# Post hoc (added after the first result; section 7 of the plan): the X-ray counterpart the pipeline already has.  AGN have log fX/fopt > -1 or L_X >= 3e42 erg/s, which
+# galaxies without an active nucleus rarely reach (Xue et al. 2010, arXiv:1007.1453; Maccacaro et al. 1988 for the ratio XRAY-001 computes).
+AGN_FXFO, AGN_LX = -1.0, 3e42
 KEEP = ("object_id", "primary_class", "secondary_class", "secondary_class_reason", "classification_status", "classification_basis", "evidence_json", "prior_gaia_density",
         *(f"{k}_{c.lower()}" for k in ("p", "likelihood") for c in CLASSES), *(f"p_{c.lower()}_training_prior" for c in CLASSES), "prior_position", "prior_qso_magnitude",
         "prior_qso_veto", "extragalactic_class", "ls_g_r_color", "ls_r_z_color", "ls_z_w1_color", "ls_w1_w2_color", "ps1_i_psf_minus_kron")
@@ -85,7 +88,14 @@ def sample(runs: Path, specz: Path, surveys: Path) -> pd.DataFrame:
     o["lx"] = xray_luminosity(o.fx, o.z)
     o["ls_type"] = o[LS + "type"].astype("string").str.strip().fillna("")
     o["layer"] = layer(o)
+    o["log_fx_fo"] = xray_ratio(o.evidence_json)
     return o
+
+
+def xray_ratio(evidence: pd.Series) -> pd.Series:
+    """log fX/fopt of rule XRAY-001 (NaN without an X-ray counterpart)."""
+    find = lambda e: next((x["value"] for x in json.loads(e) if x.get("class") == "FEATURE:xray_log_fx_fo"), np.nan) if isinstance(e, str) else np.nan  # noqa: E731
+    return evidence.map(find).astype(float)
 
 
 def xray_luminosity(flux: pd.Series, z: pd.Series, gamma: float = 1.8) -> pd.Series:
@@ -314,6 +324,16 @@ def summary(o: pd.DataFrame) -> dict:
     s["marks"] = {k: mark_result(o, v) for k, v in marks(o).items()}
     s["p_qso_thresholds"] = {str(p): mark_result(o, gal & (o.p_qso >= p)) for p in THRESHOLDS}
     s["training"] = training()
+    x = gal & (o.log_fx_fo >= AGN_FXFO)
+    known = x & o.lx.notna()
+    bins = {"<1e43": (0, 1e43), "1e43-1e44": (1e43, 1e44), ">=1e44": (1e44, np.inf)}
+    s["post_hoc"] = {
+        "F4 X-ray": mark_result(o, x) | {"agn_luminosity": B.rate(int((o.lx[known] >= AGN_LX).sum()), int(known.sum())), "xray_types": o.xray[x].replace("", "none").value_counts().to_dict()},
+        "F2 or F4": mark_result(o, x | (gal & (o.p_qso >= F2_P))),
+        "p_qso >= 0.1, any label but QSO": {"marked": int((~qso & (o.p_qso >= F2_P)).sum()), "labels": o.primary_class[~qso & (o.p_qso >= F2_P)].value_counts().to_dict(),
+                                            **{n: int((~qso & (o.p_qso >= F2_P) & o[n]).sum()) for n in "AB"}},
+        "recall_by_lx": {n: {k: B.rate(int((o[n] & qso & o.lx.between(*v, inclusive="left")).sum()), int((o[n] & o.lx.between(*v, inclusive="left")).sum())) for k, v in bins.items()} for n in "AB"},
+    }
     return s
 
 
@@ -332,7 +352,8 @@ def main() -> int:
     (a.out / "summary.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     o = o.drop(columns=[c for c in o if c.startswith((LS, B.G))])
     o[o.B].to_csv(a.out / "objects.csv", index=False)
-    o[(o.F1 | o.F2 | o.F3) & ~o.B].drop(columns="evidence_json").to_csv(a.out / "marks.csv", index=False)
+    o["F4"] = o.primary_class.eq("GALAXY") & (o.log_fx_fo >= AGN_FXFO)
+    o[(o.F1 | o.F2 | o.F3 | o.F4) & ~o.B].drop(columns="evidence_json").to_csv(a.out / "marks.csv", index=False)
     RI.write(a.out, inputs=[TRAIN, MX.TRUTH, a.specz, a.surveys, *(a.runs / f / "w" / "classified_objects.csv" for f in MX.FIELDS)], t0=t0, note="agn_in_galaxy (exploratory, development fields)")
     print(json.dumps(s, indent=1, ensure_ascii=False))
     return 0

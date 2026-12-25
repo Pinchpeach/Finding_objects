@@ -163,6 +163,26 @@ def test_stages_give_a_point_like_quasar_its_label_back():
 
 
 def test_stage5_numbers_are_read_exactly(tmp_path):
-    v = [2.0624347471964564e-10, 8.12773498094335e-06, 0.9649936892226731, 1.4209606493859555e-09, 27718.123456789012, 1 / 3, 12345.678901234567]
-    pd.DataFrame({"object_id": list("abcdefg"), "p_qso": v}).to_csv(tmp_path / "likelihood_vectors.csv", index=False)
+    v = list(np.random.default_rng(1).lognormal(0, 12, 3000))  # the default parser of pandas is off in the last bit for some of these
+    pd.DataFrame({"object_id": range(len(v)), "p_qso": v}).to_csv(tmp_path / "likelihood_vectors.csv", index=False)
     assert list(A.stage5(tmp_path).p_qso) == v
+
+
+def test_xray_ratio_is_read_from_the_evidence():
+    e = pd.Series(['[{"rule_id": "XRAY-001", "class": "FEATURE:xray_detected", "value": 1.0}, {"rule_id": "XRAY-001", "class": "FEATURE:xray_log_fx_fo", "value": -0.4}]', "[]", np.nan])
+    assert A.xray_ratio(e)[0] == -0.4 and A.xray_ratio(e)[1:].isna().all()
+
+
+def test_summary_counts_the_xray_mark_and_the_luminosity_split(monkeypatch):
+    o = objects()
+    o = o.assign(layer="evidence", z=0.5, lx=[1e44, 9.9e43, 2e44, 1e45, np.nan, 5e42, 1e44, 2e42, 5e42, np.nan, np.nan, np.nan], log_fx_fo=[0.0] * 6 + [-1.0, -0.5, 0.2, -1.1, np.nan, 0.3])
+    r = A.plan(o).assign(primary_class="GALAXY")
+    o = o.join(A.votes(r, o))
+    monkeypatch.setattr(A, "training", dict)
+    s = A.summary(o)["post_hoc"]
+    x = s["F4 X-ray"]
+    assert x["marked"] == 4 and (x["recovers_A"]["k"], x["recovers_B"]["k"], x["recovers_B"]["n"]) == (1, 1, 2)
+    assert (x["agn_luminosity"]["k"], x["agn_luminosity"]["n"]) == (2, 3) and x["xray_types"] == {"none": 2, "TYPE1": 1, "TYPE2": 1}
+    assert s["F2 or F4"]["marked"] == 5 and s["F2 or F4"]["recovers_B"]["k"] == 2
+    assert s["p_qso >= 0.1, any label but QSO"] == {"marked": 3, "labels": {"GALAXY": 3}, "A": 1, "B": 2}
+    assert [(v["k"], v["n"]) for v in s["recall_by_lx"]["A"].values()] == [(1, 1), (1, 1), (3, 4)]
