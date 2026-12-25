@@ -121,7 +121,7 @@ python v2/app/packaging/smoke_test.py dist/FindingObjects/FindingObjects   # Win
 - 저장 위치(사용자당 파일 하나): Windows `%LOCALAPPDATA%\FindingObjects\bookmarks.json`, macOS `~/Library/Application Support/FindingObjects/`, Linux `~/.local/share/finding_objects/`. `FINDING_OBJECTS_BOOKMARKS`로 바꿀 수 있습니다.
 - 설계 이유: 임시 파일에 쓴 뒤 교체해 저장 중 종료돼도 파일이 깨지지 않습니다. 읽을 수 없는 파일은 `*.corrupt`로 남기고 빈 목록으로 시작합니다(앱이 멈추지 않게). JSON은 사람이 읽고 옮기기 쉬우며, 북마크 수(수백 개)에서는 매 변경마다 전체를 다시 써도 1 ms 수준입니다. 저장소(`bookmarks.py`)는 Qt를 쓰지 않아 GUI 없이 시험합니다.
 
-## "Also" 열의 이름 (X선 AGN 추가, 2026-12-25; 표시 전용, 결과 파일은 그대로)
+## "Also" 열의 이름 (X선 AGN 추가, 2.72.0; 표시 전용, 결과 파일은 그대로)
 | `secondary_class_reason` | 보이는 이름 | 색 |
 |---|---|---|
 | `QSO_RESOLVED_HOST` | GALAXY | 은하 |

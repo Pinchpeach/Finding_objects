@@ -72,7 +72,7 @@ def literature_only(df: pd.DataFrame) -> pd.Series:
 # are the same object read under the other catalogue convention; the faint quasar candidate is a lead, not
 # a class: shown as "QSO?" in grey so it does not read like the dual labels.
 # The X-ray reading (2.71.0, V2_AGN_HOST=xray, off by default) is stored as QSO like the others, but 57 of its
-# 70 checked objects are below quasar luminosity: shown as "X-ray AGN" in the colour of the AGN-host glyph.
+# 70 checked objects are below quasar luminosity: shown (2.72.0) as "X-ray AGN" in the colour of the AGN-host glyph.
 # Numbers: benchmark/cosmos_xray_agn/results_2026-12-25_xray_mark/metrics.json (test_app.py compares them).
 SECONDARY_NOTES = {
     "QSO_RESOLVED_HOST": "Quasar with a resolved host galaxy (Legacy Surveys model): also a galaxy.",
