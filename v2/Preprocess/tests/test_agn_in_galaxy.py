@@ -160,3 +160,9 @@ def test_stages_give_a_point_like_quasar_its_label_back():
     r = A.classify(pd.DataFrame([base, point]), {"OBJ1": 1234.5})
     assert list(r.object_id) == ["OBJ1", "OBJ1#shape0"] and list(r.prior_gaia_density) == [1234.5, 1234.5]
     assert r.p_galaxy[0] > r.p_galaxy[1]
+
+
+def test_stage5_numbers_are_read_exactly(tmp_path):
+    v = [2.0624347471964564e-10, 8.12773498094335e-06, 0.9649936892226731, 1.4209606493859555e-09, 27718.123456789012, 1 / 3, 12345.678901234567]
+    pd.DataFrame({"object_id": list("abcdefg"), "p_qso": v}).to_csv(tmp_path / "likelihood_vectors.csv", index=False)
+    assert list(A.stage5(tmp_path).p_qso) == v

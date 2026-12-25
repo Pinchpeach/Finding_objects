@@ -200,7 +200,12 @@ def classify(table: pd.DataFrame, density: dict) -> pd.DataFrame:
         s3.run(w / "integrated_objects.csv", PRE / "classification_rules.csv", w / "features.csv")
         s4.run(w / "features.csv", PRE / "classification_rules.csv", w / "evidence.csv")
         s5.run(w / "evidence.csv", w / "likelihood_vectors.csv", s5.MODEL_PATH, None, False)
-        return pd.read_csv(w / "likelihood_vectors.csv", low_memory=False, usecols=lambda c: c in KEEP)
+        return stage5(w)
+
+
+def stage5(work: Path) -> pd.DataFrame:
+    """The stage-5 table with the numbers exactly as written: the default parser of pandas can be off in the last bit, which already changes a probability."""
+    return pd.read_csv(work / "likelihood_vectors.csv", low_memory=False, usecols=lambda c: c in KEEP, float_precision="round_trip")
 
 
 def differences(a: pd.DataFrame, b: pd.DataFrame) -> list[str]:
@@ -222,7 +227,7 @@ def one_field(args) -> tuple[str, pd.DataFrame, list[str]]:
         r = EDITS[j.what](rows[j.target_id], donors[j.donor])
         r["object_id"] = f"{j.target_id}#{j.what}{j.k}"
         new.append(r)
-    before = pd.read_csv(work / "likelihood_vectors.csv", low_memory=False, usecols=lambda c: c in KEEP)
+    before = stage5(work)
     before = before[before.object_id.isin(rows)].reset_index(drop=True)
     after = classify(pd.concat([table, pd.DataFrame(new, columns=table.columns)], ignore_index=True), dict(zip(before.object_id, before.prior_gaia_density)))
     changed = after.object_id.str.contains("#")
