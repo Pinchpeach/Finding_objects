@@ -1,0 +1,30 @@
+{
+ "fields": 100,
+ "galaxies_with_xray": 241,
+ "of_these_r_below_22": 67,
+ "r_22_or_fainter": 168,
+ "no_ls_r": 6,
+ "fields_with_one": 21,
+ "ratio_known": 4,
+ "marks_certain": 1,
+ "ratio_unknown": 63,
+ "marks_at_most": 64,
+ "unknown_marked_if_flux_at_least": {
+  "5e-15": 52,
+  "1e-14": 58,
+  "5e-14": 62
+ },
+ "with_truth": 4,
+ "marks_with_truth": {
+  "GALAXY": 1
+ },
+ "xray": {
+  "Chandra": 7,
+  "Chandra+XMM": 3,
+  "Chandra+eROSITA": 1,
+  "XMM": 48,
+  "eROSITA": 8
+ },
+ "r_below_20": 17,
+ "r_median": 21.01
+}
