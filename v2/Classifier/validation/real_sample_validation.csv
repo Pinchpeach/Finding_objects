@@ -1,4 +1,4 @@
-name,truth_axis,truth_class,resolved_name,ra,dec,truth_otype,truth_sp,nearest_sep_arcsec,primary_class,blind_class,blind_status,error_traceback,blind_match,catalog_assisted_class,catalog_assisted_match,science_json,collector_json,candidate_json
+name,truth_axis,truth_class,resolved_name,ra,dec,truth_otype,truth_sp,nearest_sep_arcsec,primary_class,blind_class,blind_status,error_traceback,blind_match,catalog_assisted_class,catalog_assisted_match,science_json,collector_json,candidate_json,resolve_note
 GD 71,physical,WD,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?GD%2071: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?GD%2071: Request took longer than the allowed 10.0 seconds'),"hon3.11/concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -18,7 +18,7 @@ GD 71,physical,WD,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unab
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?GD%2071: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?GD%2071: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+",False,ERROR,False,{},[],[],
 RR Lyr,variability,RR_LYRAE,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?RR%20Lyr: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?RR%20Lyr: Request took longer than the allowed 10.0 seconds'),"n3.11/concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -38,7 +38,7 @@ RR Lyr,variability,RR_LYRAE,,,,,,,,ERROR,NameResolveError('All Sesame queries fa
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?RR%20Lyr: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?RR%20Lyr: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+",False,ERROR,False,{},[],[],
 delta Cep,variability,CEPHEID,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?delta%20Cep: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?delta%20Cep: Request took longer than the allowed 10.0 seconds'),"concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -58,8 +58,11 @@ delta Cep,variability,CEPHEID,,,,,,,,ERROR,NameResolveError('All Sesame queries 
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?delta%20Cep: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?delta%20Cep: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
-Mira,physical,AGB,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?Mira: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?Mira: Request took longer than the allowed 10.0 seconds'),"ib/python3.11/concurrent/futures/_base.py"", line 401, in __get_result
+",False,ERROR,False,{},[],[],
+Mira,physical,AGB,,,,,,,,ERROR,"NameResolveError(""Unable to find coordinates for name 'Mira' using http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?Mira"")",".11.18/x64/lib/python3.11/concurrent/futures/_base.py"", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
     result = self.fn(*self.args, **self.kwargs)
@@ -73,32 +76,17 @@ Mira,physical,AGB,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unab
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astropy/coordinates/sky_coordinate.py"", line 1864, in from_name
     icrs_coord = get_icrs_coordinates(name, parse, cache=cache)
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astropy/coordinates/name_resolve.py"", line 196, in get_icrs_coordinates
-    raise NameResolveError(
-astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
- https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?Mira: Request took longer than the allowed 10.0 seconds
-http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?Mira: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
-PSR B0531+21,compact,PULSAR,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?PSR%20B0531%2B21: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?PSR%20B0531%2B21: Request took longer than the allowed 10.0 seconds'),"/futures/_base.py"", line 401, in __get_result
-    raise self._exception
-  File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
-    result = self.fn(*self.args, **self.kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File ""/home/runner/work/Finding_objects/Finding_objects/v2/Classifier/validate_real_samples.py"", line 304, in validate_one
-    sample = {**spec, **resolve(spec[""name""])}
-                        ^^^^^^^^^^^^^^^^^^^^^
-  File ""/home/runner/work/Finding_objects/Finding_objects/v2/Classifier/validate_real_samples.py"", line 83, in resolve
-    c = SkyCoord.from_name(name)
-        ^^^^^^^^^^^^^^^^^^^^^^^^
-  File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astropy/coordinates/sky_coordinate.py"", line 1864, in from_name
-    icrs_coord = get_icrs_coordinates(name, parse, cache=cache)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astropy/coordinates/name_resolve.py"", line 196, in get_icrs_coordinates
-    raise NameResolveError(
-astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
- https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?PSR%20B0531%2B21: Request took longer than the allowed 10.0 seconds
-http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?PSR%20B0531%2B21: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+  File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/astropy/coordinates/name_resolve.py"", line 212, in get_icrs_coordinates
+    raise NameResolveError(err)
+astropy.coordinates.name_resolve.NameResolveError: Unable to find coordinates for name 'Mira' using http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?Mira
+",False,ERROR,False,{},[],[],
+PSR B0531+21,compact,PULSAR,PSR B0531+21,83.633107,22.014486,,,0.17383695366664653,UNKNOWN,PULSAR,ATNF_CATALOG_MATCH,,True,PULSAR,True,"{""ra"": 83.63305654, ""dec"": 22.01449797, ""anchor_catalog"": ""ATNF Pulsar Catalog"", ""entity_kind"": ""persistent_source"", ""parallax"": 0.53, ""parallax_error"": 0.06, ""atnf_pulsar_catalog__period"": 0.0333924123, ""period"": 0.0333924123, ""atnf_pulsar_catalog__period_error"": 1.2e-09, ""period_error"": 1.2e-09, ""atnf_pulsar_catalog__ref_period"": ""ljg+15"", ""ref_period"": ""ljg+15"", ""atnf_pulsar_catalog__period_dot"": 4.20972e-13, ""period_dot"": 4.20972e-13, ""atnf_pulsar_catalog__period_dot_error"": 3e-18, ""period_dot_error"": 3e-18, ""atnf_pulsar_catalog__ref_period_dot"": ""ljg+15"", ""ref_period_dot"": ""ljg+15"", ""atnf_pulsar_catalog__period_epoch"": 48442.5, ""period_epoch"": 48442.5, ""atnf_pulsar_catalog__dm"": 56.7712, ""atnf_pulsar_catalog__dm_error"": 0.0003, ""atnf_pulsar_catalog__dm_distance"": 1.311, ""atnf_pulsar_catalog__dm_sin_bii"": -5.72, ""atnf_pulsar_catalog__corr_period_dot"": 4.21e-13, ""corr_period_dot"": 4.21e-13}","[{""collector"": ""atnf_pulsar"", ""status"": ""ok"", ""rows"": 1, ""error"": """"}]","[{""object_id"": ""OBJ000001"", ""sep_arcsec"": 0.17383695366664653, ""catalogs"": ""ATNF Pulsar Catalog"", ""entity_kind"": ""persistent_source"", ""anchor_catalog"": ""ATNF Pulsar Catalog"", ""association_members"": 1.0, ""association_confidence_mean"": 1.0, ""proper_motion_propagated_any"": false, ""primary_class"": ""UNKNOWN"", ""physical_class"": ""UNKNOWN"", ""variability_class"": ""UNKNOWN"", ""compact_class"": ""PULSAR"", ""phenomenon_class"": ""UNKNOWN""}]","votable path failed: DALServiceError: Unable to access the capabilities endpoint at:
+- https://simbad.cds.unistra.fr/simbad/sim-tap/capabilities: 404 Not Found
+- https://simbad.cds.unistra.fr/simbad/capabilities: 404 Not Found
+
+This could mean:
+1. The service URL is incorrect
+2. The service is tempo"
 M 57,phenomenon,PN,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds'),"ython3.11/concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -118,7 +106,7 @@ M 57,phenomenon,PN,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Una
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?M%2057: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+",False,ERROR,False,{},[],[],
 SN 2018fhw,phenomenon,SN,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?SN%202018fhw: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202018fhw: Request took longer than the allowed 10.0 seconds'),"ncurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -138,7 +126,7 @@ SN 2018fhw,phenomenon,SN,,,,,,,,ERROR,NameResolveError('All Sesame queries faile
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?SN%202018fhw: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202018fhw: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+",False,ERROR,False,{},[],[],
 SN 2011fe,phenomenon,SN,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds'),"concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -158,7 +146,7 @@ SN 2011fe,phenomenon,SN,,,,,,,,ERROR,NameResolveError('All Sesame queries failed
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202011fe: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+",False,ERROR,False,{},[],[],
 3C 273,extragalactic,AGN,,,,,,,,ERROR,NameResolveError('All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: \n https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?3C%20273: Request took longer than the allowed 10.0 seconds\nhttp://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?3C%20273: Request took longer than the allowed 10.0 seconds'),"n3.11/concurrent/futures/_base.py"", line 401, in __get_result
     raise self._exception
   File ""/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/concurrent/futures/thread.py"", line 58, in run
@@ -178,4 +166,4 @@ http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?SN%202011fe: Request took l
 astropy.coordinates.name_resolve.NameResolveError: All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: 
  https://cds.unistra.fr/cgi-bin/nph-sesame/SNV?3C%20273: Request took longer than the allowed 10.0 seconds
 http://vizier.cfa.harvard.edu/viz-bin/nph-sesame/SNV?3C%20273: Request took longer than the allowed 10.0 seconds
-",False,ERROR,False,{},[],[]
+",False,ERROR,False,{},[],[],
