@@ -1079,8 +1079,7 @@ def main():
         _worker_stdio()
         import window_check
 
-        code = window_check.main(MainWindow, sys.argv[2:])
-        _load_v2("v2_pipeline", "pipeline.py").exit_now(code)  # the check is written; the windows are not closed, so no setting is saved
+        return window_check.main(MainWindow, sys.argv[2:])
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     w = MainWindow()

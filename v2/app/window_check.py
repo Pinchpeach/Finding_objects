@@ -17,7 +17,7 @@ from pathlib import Path
 CONDITIONS = "GALAXY"
 
 
-def run(app, window_class, results: Path, out: Path) -> dict:
+def run(app, w, results: Path, out: Path) -> dict:
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QMessageBox
 
@@ -27,7 +27,6 @@ def run(app, window_class, results: Path, out: Path) -> dict:
     for kind in ("critical", "warning", "information", "question"):
         setattr(QMessageBox, kind, staticmethod(refuse))
     out.mkdir(parents=True, exist_ok=True)
-    w = window_class()
     w.settings = QSettings(str(out / "settings.ini"), QSettings.Format.IniFormat)
     w.show()
     app.processEvents()
@@ -59,7 +58,11 @@ def main(window_class, argv: list[str]) -> int:
         return 2
     app = QApplication([])
     results, out = Path(argv[0]), Path(argv[1])
-    res = run(app, window_class, results, out)
+    w = window_class()
+    res = run(app, w, results, out)
+    w.close()  # and an end as in qt_app.main: leaving the process with open windows crashed on Windows (0xC0000005 in the first build with this check)
+    w.deleteLater()
+    app.processEvents()
     (out / "window_check.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(f"window check ({res['platform']}): both windows open, {res['n_shown']} objects found and saved")
     return 0
