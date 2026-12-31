@@ -1075,6 +1075,12 @@ def _spin(lo, hi, decimals, suffix):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--window-check":  # self-check of the windows (packaging/smoke_test.py)
+        _worker_stdio()
+        import window_check
+
+        code = window_check.main(MainWindow, sys.argv[2:])
+        _load_v2("v2_pipeline", "pipeline.py").exit_now(code)  # the check is written; the windows are not closed, so no setting is saved
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     w = MainWindow()

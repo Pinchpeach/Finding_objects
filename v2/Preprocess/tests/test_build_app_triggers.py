@@ -42,7 +42,7 @@ def test_the_manual_run_keeps_the_release_input():
 def _steps() -> list[str]:
     """The text of every step of the build job, comments left out (YAML drops them)."""
     data = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    return [yaml.safe_dump(step) for step in data["jobs"]["build"]["steps"]]
+    return [yaml.safe_dump(step, width=10_000) for step in data["jobs"]["build"]["steps"]]
 
 
 def _only(steps: list[str], text: str) -> int:
@@ -65,3 +65,15 @@ def test_a_build_is_uploaded_only_after_the_smoke_test_and_the_native_module_tes
     upload = _only(steps, "actions/upload-artifact")
     assert _only(steps, "pyinstaller v2/app") < _only(steps, "smoke_test.py") < upload
     assert _only(steps, "test_native_pair.py") < upload
+
+
+def test_linux_is_built_in_an_older_system_and_checked_on_others():
+    """2.73.1: built on ubuntu-latest (26.04) the app needed glibc 2.43 and opened no window on Ubuntu 24.04."""
+    jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    linux = [m for m in jobs["build"]["strategy"]["matrix"]["include"] if m["os"] == "ubuntu-latest"]
+    assert linux == [{"os": "ubuntu-latest", "container": "almalinux:9"}]
+    steps = _steps()
+    assert _only(steps, "check_glibc.py dist/FindingObjects --max 2.35") < _only(steps, "actions/upload-artifact")
+    check = yaml.safe_dump(jobs["linux-check"])
+    assert "app_check_on_linux.sh" in check and "ubuntu:22.04" in check
+    assert set(jobs["release"]["needs"]) == {"build", "linux-check"}
