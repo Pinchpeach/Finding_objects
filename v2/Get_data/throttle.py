@@ -631,6 +631,36 @@ def _answer_error(resp) -> str | None:
     return "; ".join(reasons) if reasons else None
 
 
+# ``<INFO name="QUERY_STATUS" value="ERROR">``: the server's own word that the query failed, the attributes in any order.  DALI 1.1 section 4.4
+# (ivoa.net/documents/DALI/20170517): "the job failed to execute, or an error occurred while writing the table data"; in the second case it stands
+# after the table (4.4.2), whose rows may then be only a part.
+_STATUS_ERROR = re.compile(r"""<(?:\w+:)?INFO\b(?=[^>]*\bname=["']QUERY_STATUS["'])(?=[^>]*\bvalue=["']ERROR["'])""", re.I)
+
+
+def _failed_query(resp) -> str | None:
+    """The server's reason when an answer says that its query failed, also with a table (2.74.2), None for every other answer.
+
+    The China-VO mirror answered a Pan-STARRS1 cone (II/349, run 52894273199, 2026-12-31) with a table and ``QUERY_STATUS`` = ``ERROR``, "Error execute
+    query: UPDATE METAstat set nother=nother+1 ...": its own database failed.  The mirrors after it were not asked, because the reason was read only
+    from an answer without a table; ``vizier_status`` then refused the table and the archive was lost.  An ``Error`` INFO without that status is
+    not a failure here either (``vizier_status``)."""
+    if getattr(resp, "status_code", None) != 200:
+        return None
+    try:
+        text = resp.text or ""
+    except Exception:
+        return None
+    if not _STATUS_ERROR.search(text):
+        return None
+    try:
+        from vizier_status import server_error  # also reads the reason in the text of the status INFO, the form of DALI
+
+        said = server_error(text)
+    except ImportError:  # this file loaded by its path, without Get_data on sys.path
+        said = None
+    return _answer_error(resp) or said or "QUERY_STATUS=ERROR"
+
+
 def _error_kind(reason: str) -> str:
     return "not found" if re.search(r"not found", reason, re.I) else "backend"
 
@@ -747,6 +777,7 @@ def _with_mirrors(send):
         # returned as a table-less answer, which astroquery reads as "no rows" (the 2026-11-07 kind of silence).
         lacked = None
         cut = None  # the last answer that stopped before </VOTABLE> or broke off in transfer (2.61.6)
+        withheld = None  # an answer with rows whose query failed (2.74.2): the cone is not empty, whatever a table-less answer says
         retried: set = set()  # mirrors asked again after a database error of their own
         for i, host in enumerate(hosts):
             if i:
@@ -789,8 +820,10 @@ def _with_mirrors(send):
                 cut = last = resp
                 continue
             tableless = _tableless_votable(resp)
-            reason = _answer_error(resp) if tableless else None
-            dropped = _drop_empty_tables(resp) if plain and not tableless and resp.status_code == 200 else 0
+            reason = (_answer_error(resp) if tableless else None) or _failed_query(resp)
+            if reason is not None and not tableless and "<TR" in resp.text.upper():
+                withheld = resp
+            dropped = _drop_empty_tables(resp) if plain and not tableless and reason is None and resp.status_code == 200 else 0
             _log(
                 host,
                 f"{resp.status_code}{' plain' if plain else ''}{' tableless' if tableless else ''}{f' empty {dropped}' if dropped else ''}"
@@ -811,7 +844,8 @@ def _with_mirrors(send):
                 continue
             if reason is not None:
                 # The mirror's database failed (CfA, "no connection": it answers HTTP 200 with a VOTable without a
-                # table) or it does not have the catalogue ("Table or Catalog not found"): neither is an empty cone.
+                # table; China-VO, with one: ``_failed_query``) or it does not have the catalogue ("Table or Catalog
+                # not found"): neither is an empty cone.
                 # A failed database is asked once more first: CfA answers in 0.1-0.5 s, the mirrors after it refuse
                 # or need 8-17 s.
                 if _error_kind(reason) == "backend":
@@ -878,10 +912,12 @@ def _with_mirrors(send):
             raise requests.exceptions.ChunkedEncodingError(
                 f"VizieR: a mirror cut off a VOTable {how} and no mirror gave it whole ({catalog or 'the table'})"
             ) from (cut if isinstance(cut, Exception) else None)
-        if empty is not None:
+        if empty is not None and withheld is None:
             return empty  # a table-less answer without an error that no mirror contradicted (2.47.0)
+        if lacked is None:
+            lacked = withheld
         if lacked is not None:
-            why = _answer_error(lacked) or "no table, and the mirror lacks the catalogue"
+            why = _answer_error(lacked) or _failed_query(lacked) or "no table, and the mirror lacks the catalogue"
             raise RuntimeError(f"VizieR: no mirror gave {catalog or 'the table'}: {why[:160]}")
         if isinstance(last, Exception):
             raise last

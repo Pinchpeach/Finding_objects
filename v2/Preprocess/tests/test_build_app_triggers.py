@@ -9,6 +9,7 @@ Because it runs that rarely, a change that breaks the build stays unseen: 2.69.1
 the next build, by hand at 2.73.0, stopped on it.  So the order of the steps is checked here too.
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -38,6 +39,18 @@ def test_the_manual_run_keeps_the_release_input():
     release = (_triggers()["workflow_dispatch"] or {}).get("inputs", {}).get("release")
     assert release is not None, "workflow_dispatch lost the release input"
     assert release.get("type") == "boolean" and release.get("default") is False
+
+
+def test_macos_is_left_out_only_when_asked_for():
+    """2.74.2.  ``inputs`` is empty for a pushed tag, so the condition must be true only for the ticked box (``skip_macos == false`` is also true for a tag)."""
+    skip = _triggers()["workflow_dispatch"]["inputs"]["skip_macos"]
+    assert skip["type"] == "boolean" and skip["default"] is False
+    matrix = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["build"]["strategy"]["matrix"]
+    m = re.fullmatch(r"\$\{\{ fromJSON\(inputs\.skip_macos && '(\[.*?\])' \|\| '(\[.*?\])'\) \}\}", matrix["os"])
+    assert m, matrix["os"]
+    asked, usual = (json.loads(g) for g in m.groups())
+    assert usual == ["windows-latest", "macos-latest", "ubuntu-latest"]
+    assert asked == ["windows-latest", "ubuntu-latest"]
 
 
 def _steps() -> list[str]:

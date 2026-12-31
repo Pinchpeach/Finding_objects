@@ -1121,3 +1121,100 @@ def test_redirects_everywhere_are_an_error_not_an_empty_cone(method, monkeypatch
     s = _redirecting_session([], answers=())
     with pytest.raises(requests.exceptions.TooManyRedirects):
         _mirrored()(s, method, URL, data=QUERY)
+
+
+# ------------------------------------------------------------------------------------------- 2.74.2: a table whose query failed
+# the China-VO mirror's answer to the Pan-STARRS1 cone of run 52894273199 (2026-12-31): its sentence, with a table
+METASTAT = "Error execute query: UPDATE METAstat set nother=nother+1, tother=852003127 Where phase=1 and catid=2389"
+FAILED_ROWS = ROWS_PLAIN.replace("<RESOURCE>", f'<RESOURCE><INFO name="QUERY_STATUS" value="ERROR"/><INFO name="Error" value="{METASTAT}"/>', 1)
+CHINA_FAILS = {"vizier.cds.unistra.fr": 404, "vizier.cfa.harvard.edu": 503, "vizier.nao.ac.jp": 503, "vizier.iucaa.in": 503}
+
+
+def _ask(answers, seen):
+    return throttle._with_mirrors(_plain_send(answers, seen))(None, "POST", "https://vizier.cds.unistra.fr/viz-bin/votable", data=MINI)
+
+
+AFTER_ROWS = ROWS_PLAIN.replace("</TABLE>", f'</TABLE><INFO name="QUERY_STATUS" value="ERROR"/><INFO name="Error" value="{METASTAT}"/>', 1)  # DALI 1.1, 4.4.2
+
+
+@pytest.mark.parametrize("failed", [FAILED_ROWS, AFTER_ROWS], ids=["before the table", "after the table"])
+def test_a_table_whose_query_failed_is_left_for_the_next_mirror(failed):
+    seen = []
+    good = ROWS_PLAIN.replace("<TD>1</TD>", "<TD>idia</TD>")
+    r = _ask({**CHINA_FAILS, "vizier.china-vo.org": failed, "vizier.idia.ac.za": good}, seen)
+    assert "idia" in r.text and throttle.last_host() == "vizier.idia.ac.za"
+    assert [h for h, _ in seen][-3:] == ["vizier.china-vo.org"] * 2 + ["vizier.idia.ac.za"]  # a failed database is asked once more, as before
+    seen.clear()
+    throttle._preferred.update(host=None, until=0.0)  # another process of the search: it only has the shared memory
+    throttle._unreachable.clear()
+    _ask({"vizier.idia.ac.za": good}, seen)
+    assert [h for h, _ in seen] == ["vizier.idia.ac.za"]
+
+
+def test_a_failed_query_that_passes_when_asked_again_is_taken_from_the_same_mirror():
+    seen = []
+    answers = iter([FAILED_ROWS, ROWS_PLAIN])
+    r = _ask({**CHINA_FAILS, "vizier.china-vo.org": lambda data: next(answers)}, seen)
+    assert "<TR>" in r.text and "METAstat" not in r.text and throttle.last_host() == "vizier.china-vo.org"
+
+
+def test_a_failed_table_everywhere_is_the_servers_error_and_not_its_rows():
+    with pytest.raises(RuntimeError, match="no mirror gave VIII/65/nvss: Error execute query: UPDATE METAstat"):
+        _ask({h: FAILED_ROWS for h in throttle.VIZIER_HOSTS}, [])
+
+
+@pytest.mark.parametrize("china", ["fails twice", "fails, then no answer"])
+def test_rows_of_a_failed_query_are_not_followed_by_an_empty_cone(china):
+    """The last mirror answers without a table and its existence probe fails: alone that is taken as an empty cone, but another mirror had rows."""
+    calls = {"china": 0, "idia": 0}
+
+    def china_vo(data):
+        calls["china"] += 1
+        if china != "fails twice" and calls["china"] == 2:
+            raise __import__("requests").exceptions.ReadTimeout("read timed out")
+        return FAILED_ROWS
+
+    def idia(data):
+        calls["idia"] += 1
+        if calls["idia"] == 2:
+            raise __import__("requests").exceptions.ReadTimeout("read timed out")
+        return "<VOTABLE><RESOURCE></RESOURCE></VOTABLE>"
+
+    with pytest.raises(RuntimeError, match="METAstat"):
+        _ask({**CHINA_FAILS, "vizier.china-vo.org": china_vo, "vizier.idia.ac.za": idia}, [])
+
+
+@pytest.mark.parametrize(
+    "info",
+    [
+        '<INFO name="QUERY_STATUS" value="OK"/>',
+        '<INFO name="QUERY_STATUS" value="OVERFLOW"/>',
+        '<INFO name="Error" value="a note"/>',
+        '<INFO name="QUERY_STATUS" value="OK"/><INFO name="Error" value="ERROR"/>',
+    ],
+)
+def test_a_table_without_a_failed_status_is_returned_at_the_first_request(info):
+    seen = []
+    body = ROWS_PLAIN.replace("<RESOURCE>", "<RESOURCE>" + info, 1).replace("<TD>1</TD>", "<TD>ERROR</TD>")
+    assert _ask({"vizier.cds.unistra.fr": body}, seen).text == body and len(seen) == 1
+
+
+def test_the_failed_status_is_read_in_any_spelling_and_with_the_reason_where_the_server_puts_it():
+    said = throttle._failed_query
+    assert said(_V(ROWS_PLAIN.replace("<RESOURCE>", '<RESOURCE><INFO ID="s" name="QUERY_STATUS" value="ERROR"/>', 1))).startswith("(the answer carries no")
+    assert said(_V(ROWS_PLAIN.replace("<RESOURCE>", "<RESOURCE><INFO value='error' name='QUERY_STATUS'>disk full</INFO>", 1))) == "disk full"
+    assert said(_V(FAILED_ROWS)) == METASTAT
+    assert said(Resp(503)) is None
+
+
+def test_a_reason_in_the_text_of_the_status_is_a_failure_without_a_table_too():
+    """The form of DALI, no ``Error`` INFO: from Strasbourg this was handed on as an answer, from a mirror it was taken for a missing catalogue."""
+    failed = '<VOTABLE><RESOURCE><INFO name="QUERY_STATUS" value="ERROR">disk full</INFO></RESOURCE></VOTABLE>'
+    for host in throttle.VIZIER_HOSTS[:2]:
+        seen = []
+        throttle._preferred.update(host=None, until=0.0)
+        throttle._unreachable.clear()
+        r = _ask({"vizier.cds.unistra.fr": 404, host: failed}, seen)
+        assert "<TR>" in r.text and [h for h, _ in seen].count(host) == 2 and throttle.last_host() != host
+    with pytest.raises(RuntimeError, match="disk full"):
+        _ask({h: failed for h in throttle.VIZIER_HOSTS}, [])
