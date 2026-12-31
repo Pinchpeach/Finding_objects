@@ -4,6 +4,8 @@ name: v2 find-objects live search
 # app build: the tests use a stand-in search or no network, and the development container does not contact the archives.
 # User approval 2026-12-31: one search, NGC 4522, radius 0.5 arcmin.  The two calls after it read what the first one kept
 # and ask no archive.  Nothing is stored: the answer and the state of each collector are in the log.
+# The first run (52890358651) searched nothing: the name lookup of that build found no Sesame server that answers.  So the
+# position is given as coordinates, and the name is looked up once with the corrected list of servers (v2/app/positions.py).
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +15,9 @@ on:
   push:
     branches: [ccr-26568828-102ory]
     paths: [.github/workflows/v2_find_command_live.yml]
+
+env:
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
 
 permissions:
   contents: read
@@ -27,6 +32,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q astropy
+      - name: Look up the name once
+        continue-on-error: true  # the search below does not need it; its result is read in the log
+        run: |
+          cd v2/app && python - <<'PY'
+          import time, positions, astropy
+          t = time.monotonic(); print("astropy", astropy.__version__, "NGC 4522 at", positions.resolve("NGC 4522"), f"after {time.monotonic() - t:.1f} s")
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: FindingObjects-Linux
@@ -38,7 +54,7 @@ jobs:
         shell: bash
         run: |
           code=0; SECONDS=0
-          FindingObjects/find-objects "GALAXY or STAR or QSO" --target "NGC 4522" --radius 0.5 --work /tmp/kept > /tmp/answer.json 2> /tmp/progress.txt || code=$?
+          FindingObjects/find-objects "GALAXY or STAR or QSO" --target "188.4155 +9.1751" --radius 0.5 --work /tmp/kept > /tmp/answer.json 2> /tmp/progress.txt || code=$?
           echo "exit code $code after $SECONDS s"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           tail -c 6000 /tmp/progress.txt
@@ -67,7 +83,7 @@ jobs:
         env:
           FIRST: ${{ steps.search.outputs.code }}
         run: |
-          # a kept search has a folder by target; the copy under the coordinates needs no name lookup, so both calls run without any network
+          # coordinates need no name lookup, so both calls run without any network
           python3 - <<'PY' > /tmp/first.txt
           import json
           s = json.load(open("/tmp/answer.json"))["searches"][0]
@@ -76,7 +92,7 @@ jobs:
           print(s["status"])
           PY
           { read -r where; read -r folder; read -r status; } < /tmp/first.txt
-          cp -r "$folder" "/tmp/kept/${where/ /_}_r0.5arcmin"
+          test -d "/tmp/kept/${where/ /_}_r0.5arcmin"
           offline() { sudo unshare -n timeout 60 FindingObjects/find-objects "$@"; }
           if [ "$status" = complete ]; then
             SECONDS=0; offline "GALAXY or STAR or QSO" --target "$where" --radius 0.5 --work /tmp/kept --reuse 24 > /tmp/again.json
