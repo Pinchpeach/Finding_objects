@@ -1075,6 +1075,11 @@ def _spin(lo, hi, decimals, suffix):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--window-check":  # self-check of the windows (packaging/smoke_test.py)
+        _worker_stdio()
+        import window_check
+
+        return window_check.main(MainWindow, sys.argv[2:])
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     w = MainWindow()
