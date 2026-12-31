@@ -111,6 +111,7 @@ from app_log import AppLog  # noqa: E402
 from bookmarks import BookmarkStore  # noqa: E402
 from qt_bookmarks import BookmarksPage  # noqa: E402
 from qt_position import NameResolver, parse_coordinates  # noqa: E402
+from results_file import read_results  # noqa: E402
 from qt_finder import FindWindow  # noqa: E402
 
 APP_NAME = f"Finding Objects {version()}"
@@ -131,20 +132,6 @@ SPINS = (
 
 def _designations():
     return _load_v2("v2_designations", "designations.py")
-
-
-def read_results(path) -> pd.DataFrame:
-    """The results table with every identifier column as text (2.65.0).  ``pd.read_csv`` without a dtype turned a 64-bit identifier column with a missing value into float64, which
-    loses the last digits (Gaia 3902903753300361600 -> 3.9029037533003617e+18); the table then showed them wrongly and the Export wrote them in that form.  The pipeline's own stages
-    read them as text since 2.23.0 (``Preprocess/table_io.py``, the same identifier list); LAMOST ``ObsID`` is read as text here as well."""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("v2_table_io", V2 / "Preprocess" / "table_io.py")
-    tio = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(tio)
-    head = pd.read_csv(path, nrows=0).columns
-    extra = {c: str for c in head if str(c).split("__")[-1].lower() == "obsid"}
-    return tio.read_table(path, dtype=extra)
 
 
 def coverage_text(results_dir: Path) -> str:

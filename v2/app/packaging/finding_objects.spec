@@ -16,6 +16,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 SPEC_DIR = Path(SPECPATH)
 V2 = SPEC_DIR.parents[1]
 ENTRY = str(V2 / "app" / "qt_app.py")
+COMMAND = str(V2 / "find.py")  # 2.74.0: the command for other programs, a second program in the same folder
 
 # v2 tree as data: only what the app and pipeline read at run time.
 INCLUDE_DIRS = ("app", "Get_data", "Preprocess", "Classifier")
@@ -56,7 +57,7 @@ except ImportError:
     print("finding_objects.spec: fo_native is not installed; the bundle writes its tables with pandas")
 
 a = Analysis(
-    [ENTRY],
+    [ENTRY, COMMAND],
     pathex=[str(V2 / "app"), str(V2)],
     datas=datas,
     hiddenimports=hiddenimports,
@@ -64,13 +65,31 @@ a = Analysis(
     noarchive=False,
 )
 pyz = PYZ(a.pure)
+
+
+def scripts_of(entry):
+    """The start scripts of one of the two programs (PyInstaller's own ones, then its entry)."""
+    other = {Path(p).stem for p in (ENTRY, COMMAND)} - {Path(entry).stem}
+    return [t for t in a.scripts if t[0] not in other]
+
+
 exe = EXE(
     pyz,
-    a.scripts,
+    scripts_of(ENTRY),
     [],
     exclude_binaries=True,
     name="FindingObjects",
     console=False,          # GUI; the --pipeline worker restores stdout itself (qt_app._worker_stdio)
     disable_windowed_traceback=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="FindingObjects")
+# A program of its own and not an option of the app: on Windows a windowed program has no standard output in a command window and the
+# shell does not wait for it.  Both share the libraries in _internal; the second copy of the Python modules costs about 25 MB.
+command = EXE(
+    pyz,
+    scripts_of(COMMAND),
+    [],
+    exclude_binaries=True,
+    name="find-objects",
+    console=True,
+)
+coll = COLLECT(exe, command, a.binaries, a.datas, name="FindingObjects")
