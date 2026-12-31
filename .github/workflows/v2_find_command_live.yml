@@ -1,0 +1,117 @@
+name: v2 find-objects live search
+
+# One real search with the command for other programs (v2/COMMAND_LINE.md): NGC 4522, radius 0.5 arcmin.  The tests use a stand-in search or no
+# network, and the development container does not contact the archives.  Run it only with the user's approval: each run asks the archives once.
+# The two calls after the search read what it kept and run without network.  Nothing is stored: the answer, the state of each collector and the
+# servers that answered are in the log.
+#   2026-12-31, approved: 52890358651 (no Sesame server answered, nothing searched) and 52890911476 (20 of 30 collectors lost to the CDS outage), both
+#   with the packaged Linux app of 2.74.0; then once more with the source of 2.74.1.
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: "Run id of the 'Build desktop app' run whose Linux app is used (empty: the source)"
+        required: false
+        default: ""
+  push:
+    branches: [ccr-26568828-102ory]
+    paths: [.github/workflows/v2_find_command_live.yml]
+
+env:
+  PIP_CONSTRAINT: ${{ github.workspace }}/v2/constraints.txt
+
+permissions:
+  contents: read
+  actions: read  # the artifact of another run
+
+concurrency:
+  group: v2-find-command-live
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: The command from the source
+        if: ${{ !inputs.build_run }}
+        run: |
+          pip install -q -r v2/app/requirements.txt
+          echo "COMMAND=$(which python) v2/find.py" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.build_run }}
+        with:
+          name: FindingObjects-Linux
+          run-id: ${{ inputs.build_run }}
+          github-token: ${{ github.token }}
+      - name: The command of the packaged app
+        if: ${{ inputs.build_run }}
+        run: |
+          unzip -q FindingObjects-Linux.zip
+          echo "COMMAND=FindingObjects/find-objects" >> "$GITHUB_ENV"
+      - name: Search the archives once
+        id: search
+        shell: bash
+        env:
+          V2_HTTP_LOG: "1"
+        run: |
+          code=0; SECONDS=0
+          $COMMAND "GALAXY or STAR or QSO" --target "NGC 4522" --radius 0.5 --work /tmp/kept > /tmp/answer.json 2> /tmp/progress.txt || code=$?
+          echo "exit code $code after $SECONDS s"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          grep -v "^\[http\]" /tmp/progress.txt | tail -c 5000
+          test "$code" = 0 || test "$code" = 3
+      - name: The answer
+        run: |
+          python3 - <<'PY'
+          import json
+          a = json.load(open("/tmp/answer.json"))
+          print(json.dumps({k: v for k, v in a.items() if k != "objects"}, indent=1))
+          for o in a["objects"]:
+              print({k: o.get(k) for k in ("designation", "ra", "dec", "primary_class", "p_star", "p_galaxy", "p_qso", "mag", "mag_band")})
+          PY
+      - name: State of each collector, and who answered
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import csv, glob
+          for p in glob.glob("/tmp/kept/**/collection_summary_*.csv", recursive=True):
+              for r in csv.DictReader(open(p, encoding="utf-8")):
+                  print(f"{r.get('collector', ''):32s} {r.get('status', ''):18s} {r.get('rows', ''):>6s} {r.get('elapsed_seconds', ''):>8s} {(r.get('error') or '')[:160]}")
+          PY
+          echo "--- requests"; grep -a "^\[http\]" /tmp/progress.txt || true
+      - name: The kept search answers without network
+        shell: bash
+        env:
+          FIRST: ${{ steps.search.outputs.code }}
+        run: |
+          python3 - <<'PY' > /tmp/first.txt
+          import json
+          s = json.load(open("/tmp/answer.json"))["searches"][0]
+          print(s["ra"], format(s["dec"], "+"))
+          print(s["results"].rsplit("/", 1)[0])
+          print(s["status"])
+          PY
+          { read -r where; read -r folder; read -r status; } < /tmp/first.txt
+          # a kept search has a folder by target; a copy under the coordinates needs no name lookup, so both calls run without any network
+          copy="/tmp/kept/${where/ /_}_r0.5arcmin"
+          test -d "$copy" || cp -r "$folder" "$copy"
+          offline() { sudo env "PATH=$PATH" "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" unshare -n timeout 60 $COMMAND "$@"; }
+          if [ "$status" = complete ]; then
+            SECONDS=0; offline "GALAXY or STAR or QSO" --target "$where" --radius 0.5 --work /tmp/kept --reuse 24 > /tmp/again.json
+            python3 - <<'PY'
+          import json
+          a, b = (json.load(open(f"/tmp/{n}.json")) for n in ("answer", "again"))
+          names = lambda x: [(o["designation"], o["primary_class"]) for o in x["objects"]]
+          assert b["searches"][0]["reused"] is True and names(a) == names(b)
+          print("reused, same objects:", len(names(b)))
+          PY
+            echo "after $SECONDS s"
+          else
+            echo "the search is '$status': --reuse takes only a complete one, not tried"
+          fi
+          code=0; offline "GALAXY or STAR or QSO" --results "$folder" --dataset "Gaia DR3" --format csv > /tmp/table.csv || code=$?
+          echo "reading the kept results: exit code $code"; cut -c1-200 /tmp/table.csv | sed -n 1,4p; test "$code" = "$FIRST"

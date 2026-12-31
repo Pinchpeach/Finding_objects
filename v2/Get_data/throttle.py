@@ -95,6 +95,7 @@ paid again by every query).
 from __future__ import annotations
 
 import atexit
+import contextlib
 import http.client
 import os
 import random
@@ -122,6 +123,13 @@ MIRROR_STICKY_S = 600.0
 # A mirror not listed takes any size.  Re-measure with the probe (workflow v2_vizier_batch_probe.yml) when a mirror changes.
 VIZIER_MAX_TARGETS = {"vizier.cfa.harvard.edu": 50}
 CONNECT_TIMEOUT_S = 10.0
+# Redirects (2.74.1).  In December 2026 CDS had services offline after a security incident (notice on https://cds.unistra.fr/, 2026-12-07) and sent
+# VizieR requests on to CfA, which redirected them to itself: 20 of the 30 collectors ended with "Exceeded 30 redirects" (search run 52890911476,
+# 2026-12-31) and IDIA was never asked.  Each of them had also sent about 30 requests in a row, because the pause is taken once per request, not per hop.
+# So a mirror that redirects a query (POST) is a failed mirror and the next one is asked with the whole query: ``requests`` follows a 301-303 with a GET
+# without the body, and what comes back then answers no question (from Strasbourg it would even be trusted as an empty cone).  A GET carries its query in
+# the URL and is followed, for at most this many hops (a real redirect needs one or two); more is a failure of the mirror too.
+VIZIER_MAX_REDIRECTS = 5
 # 500 added in 2.44.0: on 2026-10-31 the IDIA mirror, preferred after
 # Strasbourg failed, answered 500 to every query for hours (48 fields lost
 # every VizieR catalogue).
@@ -684,6 +692,20 @@ def distrust_last_mirror() -> str | None:
     return host
 
 
+@contextlib.contextmanager
+def _few_redirects(session):
+    """At most VIZIER_MAX_REDIRECTS hops for the requests of ``session`` inside; its own limit afterwards."""
+    before = getattr(session, "max_redirects", None)
+    if before is None or before <= VIZIER_MAX_REDIRECTS:  # no session (tests), or already strict
+        yield
+        return
+    session.max_redirects = VIZIER_MAX_REDIRECTS
+    try:
+        yield
+    finally:
+        session.max_redirects = before
+
+
 def _with_mirrors(send):
     """requests.Session.request that fails over between VizieR mirrors."""
     from urllib.parse import urlsplit, urlunsplit
@@ -715,6 +737,9 @@ def _with_mirrors(send):
         read = kwargs.get("timeout")
         read = read[1] if isinstance(read, tuple) else read
         kwargs["timeout"] = (CONNECT_TIMEOUT_S, read)
+        posted = str(method).upper() == "POST"
+        if posted:
+            kwargs["allow_redirects"] = False
         last = None
         empty = None
         # 2.60.2 review: answers that say the mirror's database failed or that it lacks the catalogue are never an
@@ -729,13 +754,15 @@ def _with_mirrors(send):
             target = urlunsplit(parts._replace(netloc=parts.netloc.replace(parts.hostname, host)))
             t0 = time.monotonic()
             try:
-                resp = send(self, method, target, *args, **kwargs)
+                with _few_redirects(self):
+                    resp = send(self, method, target, *args, **kwargs)
             except (
                 requests.exceptions.ConnectionError,
                 requests.exceptions.Timeout,
+                requests.exceptions.TooManyRedirects,  # sent round in a circle (2.74.1)
                 requests.exceptions.ChunkedEncodingError,  # the body was cut off in transfer (2.61.6)
                 requests.exceptions.ContentDecodingError,
-            ) as exc:  # refused, DNS, connect/read timeout, broken body
+            ) as exc:  # refused, DNS, connect/read timeout, redirect loop, broken body
                 _log(host, type(exc).__name__, t0)
                 # not connected, or no answer in the 10 s of the client (IUCAA, 2026-11-24: every request, 6 in a
                 # search): the mirror is tried last for MIRROR_STICKY_S, in this process (2.60.2: a timeout too; 2.54.0
@@ -745,6 +772,13 @@ def _with_mirrors(send):
                 last = exc
                 if isinstance(exc, (requests.exceptions.ChunkedEncodingError, requests.exceptions.ContentDecodingError)):
                     cut = exc  # the body broke off in transfer: the same "too long" signal as a cut VOTable (Codex, 2.61.6)
+                continue
+            if posted and 300 <= resp.status_code < 400:  # the query would be lost on the way (2.74.1)
+                _log(host, f"{resp.status_code} redirect", t0)
+                _unreachable[host] = time.monotonic() + MIRROR_STICKY_S
+                _remember(host, False)
+                where = _host_of(getattr(resp, "headers", {}).get("Location"))
+                last = requests.exceptions.TooManyRedirects(f"VizieR: {host} redirects the query to {where}")
                 continue
             if _truncated_votable(resp):  # 200, but the table stops half way: a failure of this mirror (2.61.6)
                 _log(host, f"{resp.status_code} truncated", t0)

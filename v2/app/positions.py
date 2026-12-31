@@ -46,9 +46,22 @@ def parse_coordinates(text: str) -> tuple[float, float] | None:
     return ra, dec
 
 
-def resolve(name: str) -> tuple[float, float]:
-    """ICRS (ra, dec) in degrees of an object name (CDS Sesame).  An unknown name or no network raises."""
-    from astropy.coordinates import SkyCoord
+# The Sesame servers, asked in this order until one answers (2.74.1).  Astropy up to 8.0.3 knows only the first two, and in December 2026
+# neither answered: CDS had taken services offline after a security incident (notice on https://cds.unistra.fr/, 2026-12-07) and sent the
+# request on to CfA, which redirected it to itself.  CDS lists the IDIA server as a Sesame mirror; the same three, in the same order, are
+# astropy's own default since https://github.com/astropy/astropy/pull/21211 (2026-12-30).
+SESAME = (
+    "https://cds.unistra.fr/cgi-bin/nph-sesame/",
+    "https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/",
+    "https://vizier.idia.ac.za/viz-bin/nph-sesame/",
+)
 
+
+def resolve(name: str) -> tuple[float, float]:
+    """ICRS (ra, dec) in degrees of an object name (CDS Sesame or a mirror).  An unknown name or no network raises."""
+    from astropy.coordinates import SkyCoord
+    from astropy.coordinates.name_resolve import sesame_url
+
+    sesame_url.set(list(SESAME))
     c = SkyCoord.from_name(name)
     return float(c.icrs.ra.deg), float(c.icrs.dec.deg)

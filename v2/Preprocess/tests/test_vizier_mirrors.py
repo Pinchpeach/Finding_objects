@@ -1025,3 +1025,99 @@ def test_the_rows_of_a_table_that_refers_to_a_kept_empty_one_are_read_by_astroqu
     throttle._drop_empty_tables(r)
     t = _parse_vizier_votable(r.content)[0]
     assert len(t) == 1 and int(t["Source"][0]) == 3834105382310810752
+
+
+# --------------------------------------------------------------------------------------------------------- 2.74.1: redirects
+
+
+def _redirecting_session(asked, answers=("vizier.idia.ac.za",)):
+    """A real ``requests`` session without a network.  As in December 2026, Strasbourg sends every request on to CfA and CfA sends it to itself; the
+    mirrors in ``answers`` give a table and the others refuse.  ``asked`` gets (host, method, body) of every request on the wire."""
+    import io
+
+    import requests
+
+    class Wire(requests.adapters.BaseAdapter):
+        def send(self, request, **_):
+            host = request.url.split("/")[2]
+            asked.append((host, request.method, request.body))
+            r = requests.Response()
+            r.request, r.url, r.raw, r._content = request, request.url, io.BytesIO(b""), b""
+            if host in answers:
+                r.status_code = 200
+                r.headers["Content-Type"] = "text/xml; content=x-votable"
+                r._content = b"<VOTABLE><RESOURCE><TABLE><DATA><TR><TD>1</TD></TR></DATA></TABLE></RESOURCE></VOTABLE>"
+            elif host in ("vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"):
+                r.status_code = 301
+                r.headers["Location"] = "https://vizier.cfa.harvard.edu/" + request.url.split("/", 3)[3]
+            else:
+                raise requests.exceptions.ConnectionError("refused")
+            return r
+
+        def close(self):
+            pass
+
+    s = requests.Session()
+    s.trust_env = False
+    s.mount("https://", Wire())
+    return s
+
+
+def _mirrored():
+    """The fail-over around the request of ``requests`` itself, also when a test before this one has installed the layers of a search."""
+    import inspect
+
+    import requests
+
+    return throttle._with_mirrors(inspect.unwrap(requests.Session.request))
+
+
+URL = "https://vizier.cds.unistra.fr/viz-bin/votable"
+QUERY = "-source=II/328/allwise"
+
+
+def test_a_mirror_that_redirects_the_query_is_left_for_the_next_one():
+    asked = []
+    s = _redirecting_session(asked)
+    req = _mirrored()
+    r = req(s, "post", URL, data=QUERY, allow_redirects=True)  # as astroquery asks
+    assert r.status_code == 200 and r.url.startswith("https://vizier.idia.ac.za/")
+    hosts = [h for h, _, _ in asked]
+    assert hosts.count("vizier.cds.unistra.fr") == hosts.count("vizier.cfa.harvard.edu") == 1  # it was 31 requests each
+    assert {(m, b) for _, m, b in asked} == {("POST", QUERY)}
+    asked.clear()
+    throttle._preferred.update(host=None, until=0.0)  # another process of the search: it only has the shared memory
+    throttle._unreachable.clear()
+    req(s, "POST", URL, data="-source=II/246/out")
+    assert [h for h, _, _ in asked] == ["vizier.idia.ac.za"], "the mirrors that failed are asked last by the next collector"
+
+
+def test_a_query_never_loses_its_body_to_a_redirect():
+    """CDS still redirects and CfA answers again: followed, the query would arrive there as a GET without a body."""
+    asked = []
+    s = _redirecting_session(asked, answers=("vizier.cfa.harvard.edu",))
+    r = _mirrored()(s, "POST", URL, data=QUERY)
+    assert r.status_code == 200
+    assert asked == [("vizier.cds.unistra.fr", "POST", QUERY), ("vizier.cfa.harvard.edu", "POST", QUERY)]
+
+
+def test_a_redirect_loop_of_a_get_is_cut_short_and_the_next_mirror_asked():
+    import requests
+
+    asked = []
+    s = _redirecting_session(asked)
+    r = _mirrored()(s, "GET", URL + "?" + QUERY)
+    assert r.url == f"https://vizier.idia.ac.za/viz-bin/votable?{QUERY}"
+    circle = [h for h, _, _ in asked if h in ("vizier.cds.unistra.fr", "vizier.cfa.harvard.edu")]
+    assert len(circle) <= 2 * (throttle.VIZIER_MAX_REDIRECTS + 1)  # it was 31 for Strasbourg alone, and then an error
+    assert s.max_redirects == requests.models.DEFAULT_REDIRECT_LIMIT  # the session's own limit is back
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_redirects_everywhere_are_an_error_not_an_empty_cone(method, monkeypatch):
+    import requests
+
+    monkeypatch.setattr(throttle, "VIZIER_HOSTS", throttle.VIZIER_HOSTS[:2])
+    s = _redirecting_session([], answers=())
+    with pytest.raises(requests.exceptions.TooManyRedirects):
+        _mirrored()(s, method, URL, data=QUERY)
