@@ -1,17 +1,18 @@
 name: v2 find-objects live search
 
-# One real search with the command for other programs (v2/COMMAND_LINE.md, 2.74.0), run from the packaged Linux app of an
-# app build: the tests use a stand-in search or no network, and the development container does not contact the archives.
-# User approval 2026-12-31: one search, NGC 4522, radius 0.5 arcmin.  The two calls after it read what the first one kept
-# and ask no archive.  Nothing is stored: the answer and the state of each collector are in the log.
-# The first run (52890358651) searched nothing: the name lookup of that build found no Sesame server that answers.  So the
-# position is given as coordinates, and the name is looked up once with the corrected list of servers (v2/app/positions.py).
+# One real search with the command for other programs (v2/COMMAND_LINE.md): NGC 4522, radius 0.5 arcmin.  The tests use a stand-in search or no
+# network, and the development container does not contact the archives.  Run it only with the user's approval: each run asks the archives once.
+# The two calls after the search read what it kept and run without network.  Nothing is stored: the answer, the state of each collector and the
+# servers that answered are in the log.
+#   2026-12-31, approved: 52890358651 (no Sesame server answered, nothing searched) and 52890911476 (20 of 30 collectors lost to the CDS outage), both
+#   with the packaged Linux app of 2.74.0; then once more with the source of 2.74.1.
 on:
   workflow_dispatch:
     inputs:
       build_run:
-        description: "Run id of the 'Build desktop app' run whose Linux app is used"
-        required: true
+        description: "Run id of the 'Build desktop app' run whose Linux app is used (empty: the source)"
+        required: false
+        default: ""
   push:
     branches: [ccr-26568828-102ory]
     paths: [.github/workflows/v2_find_command_live.yml]
@@ -35,29 +36,33 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -q astropy
-      - name: Look up the name once
-        continue-on-error: true  # the search below does not need it; its result is read in the log
+      - name: The command from the source
+        if: ${{ !inputs.build_run }}
         run: |
-          cd v2/app && python - <<'PY'
-          import time, positions, astropy
-          t = time.monotonic(); print("astropy", astropy.__version__, "NGC 4522 at", positions.resolve("NGC 4522"), f"after {time.monotonic() - t:.1f} s")
-          PY
+          pip install -q -r v2/app/requirements.txt
+          echo "COMMAND=$(which python) v2/find.py" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.build_run }}
         with:
           name: FindingObjects-Linux
-          run-id: ${{ inputs.build_run || '52872280972' }}
+          run-id: ${{ inputs.build_run }}
           github-token: ${{ github.token }}
-      - run: unzip -q FindingObjects-Linux.zip && ls -l FindingObjects
+      - name: The command of the packaged app
+        if: ${{ inputs.build_run }}
+        run: |
+          unzip -q FindingObjects-Linux.zip
+          echo "COMMAND=FindingObjects/find-objects" >> "$GITHUB_ENV"
       - name: Search the archives once
         id: search
         shell: bash
+        env:
+          V2_HTTP_LOG: "1"
         run: |
           code=0; SECONDS=0
-          FindingObjects/find-objects "GALAXY or STAR or QSO" --target "188.4155 +9.1751" --radius 0.5 --work /tmp/kept > /tmp/answer.json 2> /tmp/progress.txt || code=$?
+          $COMMAND "GALAXY or STAR or QSO" --target "NGC 4522" --radius 0.5 --work /tmp/kept > /tmp/answer.json 2> /tmp/progress.txt || code=$?
           echo "exit code $code after $SECONDS s"
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          tail -c 6000 /tmp/progress.txt
+          grep -v "^\[http\]" /tmp/progress.txt | tail -c 5000
           test "$code" = 0 || test "$code" = 3
       - name: The answer
         run: |
@@ -66,24 +71,23 @@ jobs:
           a = json.load(open("/tmp/answer.json"))
           print(json.dumps({k: v for k, v in a.items() if k != "objects"}, indent=1))
           for o in a["objects"]:
-              print({k: o.get(k) for k in ("designation", "ra", "dec", "primary_class", "p_star", "p_galaxy", "p_qso", "mag", "mag_band", "classification_basis")})
+              print({k: o.get(k) for k in ("designation", "ra", "dec", "primary_class", "p_star", "p_galaxy", "p_qso", "mag", "mag_band")})
           PY
-      - name: State of each collector
+      - name: State of each collector, and who answered
         if: always()
         run: |
           python3 - <<'PY'
           import csv, glob
           for p in glob.glob("/tmp/kept/**/collection_summary_*.csv", recursive=True):
-              print(p)
               for r in csv.DictReader(open(p, encoding="utf-8")):
-                  print(f"{r.get('collector', ''):28s} {r.get('status', ''):14s} {r.get('rows', r.get('n_rows', '')):>6s} {r.get('elapsed_seconds', ''):>8s} {(r.get('error') or '')[:160]}")
+                  print(f"{r.get('collector', ''):32s} {r.get('status', ''):18s} {r.get('rows', ''):>6s} {r.get('elapsed_seconds', ''):>8s} {(r.get('error') or '')[:160]}")
           PY
+          echo "--- requests"; grep -a "^\[http\]" /tmp/progress.txt || true
       - name: The kept search answers without network
         shell: bash
         env:
           FIRST: ${{ steps.search.outputs.code }}
         run: |
-          # coordinates need no name lookup, so both calls run without any network
           python3 - <<'PY' > /tmp/first.txt
           import json
           s = json.load(open("/tmp/answer.json"))["searches"][0]
@@ -92,8 +96,10 @@ jobs:
           print(s["status"])
           PY
           { read -r where; read -r folder; read -r status; } < /tmp/first.txt
-          test -d "/tmp/kept/${where/ /_}_r0.5arcmin"
-          offline() { sudo unshare -n timeout 60 FindingObjects/find-objects "$@"; }
+          # a kept search has a folder by target; a copy under the coordinates needs no name lookup, so both calls run without any network
+          copy="/tmp/kept/${where/ /_}_r0.5arcmin"
+          test -d "$copy" || cp -r "$folder" "$copy"
+          offline() { sudo env "PATH=$PATH" "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" unshare -n timeout 60 $COMMAND "$@"; }
           if [ "$status" = complete ]; then
             SECONDS=0; offline "GALAXY or STAR or QSO" --target "$where" --radius 0.5 --work /tmp/kept --reuse 24 > /tmp/again.json
             python3 - <<'PY'
