@@ -155,6 +155,11 @@ python v2/app/packaging/smoke_test.py dist/FindingObjects/FindingObjects   # Win
 - 목록의 천체를 더블클릭하면 메인 창에서 그 결과를 열고 천체를 고른다.
 - 하늘 전체를 조건만으로 찾는 기능은 없다. 외부 목록에 큰 질의가 필요해 따로 설계한다.
 
+## 다른 프로그램이 부르는 명령 (2.74.0)
+`v2/find.py`, 배포 앱에서는 `FindingObjects` 옆의 `find-objects`(Windows는 `find-objects.exe`). 쓰는 법은 `v2/COMMAND_LINE.md`, 설계 이유는 `v2/WORK_REPORT_2026-12-31.md`.
+- 조건 해석, 찾기, 정렬, 저장하는 열은 천체 찾기 창과 같은 코드(`find_objects.py`)다. 창 없이 쓰는 부분을 `positions.py`(좌표와 이름)와 `results_file.py`(결과 읽기)로 옮겼고, 창도 이것을 쓴다.
+- 창이 없는 별도 실행 파일이다. Windows에서 창 프로그램은 명령 창에 글을 쓰지 못하고 셸이 끝나기를 기다리지 않기 때문이다. 라이브러리(`_internal`)는 앱과 함께 쓴다.
+
 ## 겉보기 색과 실제 스펙트럼 (2.65.0; 표시 전용, 분류 출력은 바이트 동일)
 - **하늘 지도 `Colour by`**: 기본은 클래스 색. `Apparent colour (eye)`는 천체의 측광에서 CIE 1931 → sRGB로 만든 색(밝기는 무시, 색만), `Apparent colour (enhanced)`는 Legacy Surveys 뷰어의 g r z 합성. 색을 못 만들면 추측하지 않고 속 빈 점선 글리프. 소광 보정은 기본 꺼짐.
 - **정확도(도움말과 README에도 적음)**: 필터 측광 4점으로 만든 **근사 색**이다. 별의 전형적인 오차는 ΔE*ab ≈ 3(겨우 보이는 정도), M형 별(≈ 8)과 은하(≈ 10)는 더 크다. 이 수치는 **클라우드 컨테이너에서** SDSS 스펙트럼의 색과 비교해 쟀다(별 257개 중앙값 2.79, M형 8.45, 은하 9.59; `benchmark/display_colour/results_container/README.md`). GitHub 러너의 재현 실행(검토 세션)에서 같은 값이 나왔다(M0·M1·M4가 컨테이너와 같다; `benchmark/display_colour/results_actions/README.md`).

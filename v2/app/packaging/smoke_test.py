@@ -7,7 +7,8 @@ reads them; a windowed build starts without stdout) and that the result is
 identical to the same pipeline run from source.  Then the display code
 (``--display-check``) and the windows (``--window-check``, 2.73.1): the build
 opens its main window and the Find objects window and saves what it finds.
-``QT_QPA_PLATFORM`` chooses the display of that last check (default offscreen).
+``QT_QPA_PLATFORM`` chooses the display of that check (default offscreen).
+Last the command for other programs (``find-objects``, 2.74.0) next to the app.
 
     python v2/app/packaging/smoke_test.py dist/FindingObjects/FindingObjects[.exe]
 """
@@ -18,6 +19,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -41,6 +43,32 @@ def window_check(exe: Path, results: Path, out: Path) -> None:
     assert chk["windows"] == [True, True], chk
     assert len(want) > 0 and set(got["designation"]) == set(want["designation"]) and chk["n_shown"] == len(want), "the window found other objects than the source code"
     print(f"OK: window check on {chk['platform']}: {len(got)} objects found and saved, as from source")
+
+
+def command_check(command: Path, results: Path, work: Path) -> None:
+    """The frozen command gives the bytes of the source command, runs as its own search process, and that process ends with the command it belongs to."""
+    ask = ["GALAXY or STAR", "--results", str(results), "--galaxy-parts", "--sort", "G", "--dataset", "Gaia DR3"]
+    for form in ("json", "csv"):
+        run = [
+            subprocess.run([*program, *ask, "--format", form], capture_output=True, timeout=300)
+            for program in ([str(command)], [sys.executable, str(V2 / "find.py")])
+        ]
+        assert run[0].returncode == run[1].returncode == 0, run
+        assert run[0].stdout == run[1].stdout, f"the {form} answer differs from the source run"
+        assert run[0].stdout.count(b"Gaia DR3 ") > 1, f"the {form} answer holds no objects to compare: {run[0].stdout[:2000]}"
+    bad = subprocess.run([str(command), "QSO, z < 2", "--results", str(results)], capture_output=True, timeout=300)
+    assert bad.returncode == 2 and bad.stdout == b"" and b"redshift or zmag" in bad.stderr, bad
+
+    search = [str(command), "--pipeline", "--raw-dir", str(V2 / "rawdata"), "--work"]
+    p = subprocess.run([*search, str(work / "alive")], capture_output=True, timeout=900, env={**os.environ, "FIND_OBJECTS_PARENT": str(os.getpid())})
+    assert p.returncode == 0, p
+    assert (work / "alive" / "classified_objects.csv").read_bytes() == (results / "classified_objects.csv").read_bytes()
+    with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1)"]) as owner:
+        t = time.monotonic()
+        p = subprocess.run([*search, str(work / "ended")], capture_output=True, timeout=900, env={**os.environ, "FIND_OBJECTS_PARENT": str(owner.pid)})
+        seconds = time.monotonic() - t
+    assert p.returncode == 1 and not (work / "ended" / "objects_summary.csv").exists(), f"the search went on without its command: {p}"
+    print(f"OK: find-objects gives the answers of the source run; its search process ended {seconds:.1f} s after a start with a 1 s owner")
 
 
 def main() -> int:
@@ -83,6 +111,7 @@ def main() -> int:
         assert frozen_chk["n_lines"] > 0 and any(frozen_chk["ok"]), frozen_chk
         print(f"OK: display check identical to the source run ({frozen_chk['n_lines']} lines, {sum(frozen_chk['ok'])} colours)")
         window_check(exe, frozen / "classified_objects.csv", Path(tmp) / "window")
+        command_check(exe.with_name("find-objects" + exe.suffix), frozen, Path(tmp) / "command")
     return 0
 
 

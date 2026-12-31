@@ -120,7 +120,7 @@ section(
             [
                 "How to use",
                 "Desktop app for Windows, macOS and Linux (no Python needed) or the command line "
-                "`v2/pipeline.py`, see section 12.",
+                "`v2/pipeline.py`; other programs can call `find-objects` for the objects they want (JSON or CSV). See section 12.",
             ],
             [
                 "Working rules",
@@ -822,6 +822,21 @@ section(
         "`--radius` is in arcminutes. Start with `objects_summary.csv` in the `--work` directory; "
         "`classified_objects.csv` is the full record and `pipeline_summary.csv` has the time of each stage."
     ),
+    P(
+        "**From another program (2.74.0).** One command finds the objects that fulfil typed conditions, around names or coordinates or in earlier results, "
+        "and writes them to standard output as JSON or CSV. It needs no window system. Exit codes tell a complete answer (0) from an unusable request (2) "
+        "and an incomplete answer (3). Full description and examples (Python, PowerShell): [`v2/COMMAND_LINE.md`](v2/COMMAND_LINE.md), in Korean."
+    ),
+    CODE(
+        "# search the sky (needs archive access)\n"
+        'python v2/find.py "QSO, r < 21, P(QSO) > 0.9" --target "NGC 4522" --radius 5\n'
+        "\n"
+        "# look in the results of an earlier search, no archive access\n"
+        'python v2/find.py "GALAXY, W1-W2 > 0.8" --results runs/ngc4522 --format csv --out agn.csv'
+    ),
+    P(
+        "In the packaged app the same command is `find-objects` (`find-objects.exe` on Windows), next to `FindingObjects`; it is in builds from 2.74.0 on."
+    ),
 )
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -842,7 +857,7 @@ section(
                 "`v2/Classifier/`",
                 "sub-classification (`subclass.py`), the five axes, per-axis calibration, high-confidence table",
             ],
-            ["`v2/*.py`", "`pipeline.py` and the post-processing modules"],
+            ["`v2/*.py`", "`pipeline.py`, `find.py` (the command for other programs) and the post-processing modules"],
             ["`v2/app/`", "PySide6 app and PyInstaller packaging"],
             [
                 "`v2/benchmark/`",

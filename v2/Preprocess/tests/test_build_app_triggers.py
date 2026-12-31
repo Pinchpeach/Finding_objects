@@ -9,6 +9,7 @@ Because it runs that rarely, a change that breaks the build stays unseen: 2.69.1
 the next build, by hand at 2.73.0, stopped on it.  So the order of the steps is checked here too.
 """
 
+import re
 from pathlib import Path
 
 import yaml
@@ -76,4 +77,7 @@ def test_linux_is_built_in_an_older_system_and_checked_on_others():
     assert _only(steps, "check_glibc.py dist/FindingObjects --max 2.35") < _only(steps, "actions/upload-artifact")
     check = yaml.safe_dump(jobs["linux-check"])
     assert "app_check_on_linux.sh" in check and "ubuntu:22.04" in check
+    # with pipefail, a reader that stops early (head, grep -q) fails the check now and then through the writer's SIGPIPE (2.74.0)
+    script = (REPO / ".github/scripts/app_check_on_linux.sh").read_text(encoding="utf-8")
+    assert "pipefail" in script and not re.search(r"\|\s*(head|grep -q)", script)
     assert set(jobs["release"]["needs"]) == {"build", "linux-check"}

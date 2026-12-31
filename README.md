@@ -16,7 +16,7 @@ The older material is listed in [section 15](#15-other-documents): the 2.36.1 ov
 | Provenance | Every decision says whether it was copied from a catalogue (`CATALOG`), taken from another survey's classifier (`EXTERNAL_CLASSIFIER`), inferred from measurements by this program (`INFERRED`) or is missing (`NONE`). The accuracy of a look-up is the accuracy of the catalogue it came from. |
 | Sub-classes | Spectral types, white dwarfs, hot subdwarfs, ultracool dwarfs, red giants and AGB stars (carbon or oxygen rich), variable stars, pulsars, AGN and blazars, planetary nebulae, galaxy activity and more, plus five independent axes (physical state, variability, compact objects, extragalactic, phenomena). **Most sub-classes are catalogue look-ups**, see section 6. |
 | Output | `objects_summary.csv` (29 columns to read first, one row per independent detected object), `classified_objects.csv` (the full record; 1,587 and 2,457 columns in the NGC 4522 and COSMOS 2′ test fields at 2.61.4, depending on how many archives cover the field), `literature_only_entries.csv` (objects known only from NED or SIMBAD), stage CSVs, `catalog_coverage.json` and `pipeline_summary.csv`. |
-| How to use | Desktop app for Windows, macOS and Linux (no Python needed) or the command line `v2/pipeline.py`, see section 12. |
+| How to use | Desktop app for Windows, macOS and Linux (no Python needed) or the command line `v2/pipeline.py`; other programs can call `find-objects` for the objects they want (JSON or CSV). See section 12. |
 | Working rules | Every threshold and rule needs a literature basis recorded in a code comment or a `LITERATURE*.md` note. Accuracy and speed are measured together; a change that costs one needs measurements for both. |
 
 ### Defaults changed in 2.64.0
@@ -265,6 +265,18 @@ python v2/pipeline.py --work runs/ngc4522 --retry-failed
 
 `--radius` is in arcminutes. Start with `objects_summary.csv` in the `--work` directory; `classified_objects.csv` is the full record and `pipeline_summary.csv` has the time of each stage.
 
+**From another program (2.74.0).** One command finds the objects that fulfil typed conditions, around names or coordinates or in earlier results, and writes them to standard output as JSON or CSV. It needs no window system. Exit codes tell a complete answer (0) from an unusable request (2) and an incomplete answer (3). Full description and examples (Python, PowerShell): [`v2/COMMAND_LINE.md`](v2/COMMAND_LINE.md), in Korean.
+
+```bash
+# search the sky (needs archive access)
+python v2/find.py "QSO, r < 21, P(QSO) > 0.9" --target "NGC 4522" --radius 5
+
+# look in the results of an earlier search, no archive access
+python v2/find.py "GALAXY, W1-W2 > 0.8" --results runs/ngc4522 --format csv --out agn.csv
+```
+
+In the packaged app the same command is `find-objects` (`find-objects.exe` on Windows), next to `FindingObjects`; it is in builds from 2.74.0 on.
+
 ## 13. Code layout and development
 
 | Location | Role |
@@ -272,7 +284,7 @@ python v2/pipeline.py --work runs/ngc4522 --retry-failed
 | `v2/Get_data/` | the 30 collectors, parallel execution and time limits (`controller.py`), cache, request pause and mirrors (`throttle.py`), footprints (`footprint.py`) |
 | `v2/Preprocess/` | stages 1–5 (association, integration, features, evidence, coarse class), rule table, fusion weights, literature notes |
 | `v2/Classifier/` | sub-classification (`subclass.py`), the five axes, per-axis calibration, high-confidence table |
-| `v2/*.py` | `pipeline.py` and the post-processing modules |
+| `v2/*.py` | `pipeline.py`, `find.py` (the command for other programs) and the post-processing modules |
 | `v2/app/` | PySide6 app and PyInstaller packaging |
 | `v2/benchmark/` | truth sets, preserved catalogue features, evaluation, training, independent-validation and purity scripts |
 | `.github/workflows/` | data collection and validation (manual runs), app build and release |
