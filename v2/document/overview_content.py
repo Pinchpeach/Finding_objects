@@ -24,6 +24,10 @@ PROGRAM_VERSION = "2.64.1"
 DATE = "2026-12-01"
 REPO = "https://github.com/Pinchpeach/Finding_objects"
 RELEASE_URL = f"{REPO}/releases/tag/v{PROGRAM_VERSION}"
+# The newest app download.  2.74.2 has no macOS build and classifies as 2.64.1 does (byte-identical results on the same files, WORK_REPORT_2026-12-31.md
+# section 7), so the text and its figures stay those of PROGRAM_VERSION.
+APP_VERSION = "2.74.2"
+APP_URL = f"{REPO}/releases/tag/v{APP_VERSION}"
 # The 12-slide deck built by build_deck.py from deck_content.py (same program version as this text).
 DECK_STEM = f"PIPELINE_STACK_v{PROGRAM_VERSION}"
 TITLE = "Finding Objects: program overview"
@@ -781,12 +785,18 @@ section(
 section(
     "12. Running it",
     P(
-        f"**Desktop app (no Python needed).** Download the zip for your system from the [release page]({RELEASE_URL}) "
-        f"(or [all releases]({REPO}/releases)), unpack it and run `FindingObjects` (`FindingObjects.exe` on Windows). "
+        f"**Desktop app (no Python needed).** Download the zip for Windows or Linux from the [release page of {APP_VERSION}]({APP_URL}); "
+        f"the latest macOS build is [{PROGRAM_VERSION}]({RELEASE_URL}) ([all releases]({REPO}/releases)). "
+        "Unpack it and run `FindingObjects` (`FindingObjects.exe` on Windows). The Linux app needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12). "
         "Search by object name or coordinates plus a radius, or double-click the map. The app has a sortable and "
         "filterable result table, an object panel with probabilities, evidence, sub-classes and links, a sky map "
         "(high-confidence objects have a gold ring), the archive warning band, bookmarks (Ctrl+D, Ctrl+B) and a log "
-        "(Ctrl+L). Builds are tested offline on all three systems for every release."
+        "(Ctrl+L). Every build is tested offline on its system before a release."
+    ),
+    P(
+        "**Find objects (Ctrl+F, app 2.73.0).** Type conditions such as `QSO, r < 21, P(QSO) > 0.9`; the window sorts the objects that fulfil them "
+        "and saves them as CSV with the columns of the catalogues you choose. It looks in the displayed results or searches around several names or "
+        "coordinates, one after the other. It is not an all-sky search."
     ),
     P(
         "**Apparent colour and real spectrum (app 2.65.0).** The sky map can paint each glyph with the object's apparent "
