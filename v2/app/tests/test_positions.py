@@ -3,6 +3,8 @@ for them, so nothing goes over the network."""
 
 from __future__ import annotations
 
+import http.client
+import inspect
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -20,6 +22,8 @@ ANSWER = b"# NGC 4522\n#=S=Simbad (CDS, via client/server):    1\n%@ 1532\n%J 18
 def server(monkeypatch):
     """``server(answers)``: the URL of a Sesame that answers, or that redirects every request to itself as CfA did in December 2026."""
     monkeypatch.setenv("no_proxy", "127.0.0.1")
+    # a test before this one may have installed the collectors' 3-5 s before every request (Get_data/throttle.py), which the app's process never has
+    monkeypatch.setattr(http.client.HTTPConnection, "request", inspect.unwrap(http.client.HTTPConnection.request))
     running, asked = [], []
 
     def start(answers: bool) -> str:
