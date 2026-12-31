@@ -1,0 +1,95 @@
+name: v2 find-objects live search
+
+# One real search with the command for other programs (v2/COMMAND_LINE.md, 2.74.0), run from the packaged Linux app of an
+# app build: the tests use a stand-in search or no network, and the development container does not contact the archives.
+# User approval 2026-12-31: one search, NGC 4522, radius 0.5 arcmin.  The two calls after it read what the first one kept
+# and ask no archive.  Nothing is stored: the answer and the state of each collector are in the log.
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: "Run id of the 'Build desktop app' run whose Linux app is used"
+        required: true
+  push:
+    branches: [ccr-26568828-102ory]
+    paths: [.github/workflows/v2_find_command_live.yml]
+
+permissions:
+  contents: read
+  actions: read  # the artifact of another run
+
+concurrency:
+  group: v2-find-command-live
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FindingObjects-Linux
+          run-id: ${{ inputs.build_run || '52872280972' }}
+          github-token: ${{ github.token }}
+      - run: unzip -q FindingObjects-Linux.zip && ls -l FindingObjects
+      - name: Search the archives once
+        id: search
+        shell: bash
+        run: |
+          code=0; SECONDS=0
+          FindingObjects/find-objects "GALAXY or STAR or QSO" --target "NGC 4522" --radius 0.5 --work /tmp/kept > /tmp/answer.json 2> /tmp/progress.txt || code=$?
+          echo "exit code $code after $SECONDS s"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          tail -c 6000 /tmp/progress.txt
+          test "$code" = 0 || test "$code" = 3
+      - name: The answer
+        run: |
+          python3 - <<'PY'
+          import json
+          a = json.load(open("/tmp/answer.json"))
+          print(json.dumps({k: v for k, v in a.items() if k != "objects"}, indent=1))
+          for o in a["objects"]:
+              print({k: o.get(k) for k in ("designation", "ra", "dec", "primary_class", "p_star", "p_galaxy", "p_qso", "mag", "mag_band", "classification_basis")})
+          PY
+      - name: State of each collector
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import csv, glob
+          for p in glob.glob("/tmp/kept/**/collection_summary_*.csv", recursive=True):
+              print(p)
+              for r in csv.DictReader(open(p, encoding="utf-8")):
+                  print(f"{r.get('collector', ''):28s} {r.get('status', ''):14s} {r.get('rows', r.get('n_rows', '')):>6s} {r.get('elapsed_seconds', ''):>8s} {(r.get('error') or '')[:160]}")
+          PY
+      - name: The kept search answers without network
+        shell: bash
+        env:
+          FIRST: ${{ steps.search.outputs.code }}
+        run: |
+          # a kept search has a folder by target; the copy under the coordinates needs no name lookup, so both calls run without any network
+          python3 - <<'PY' > /tmp/first.txt
+          import json
+          s = json.load(open("/tmp/answer.json"))["searches"][0]
+          print(s["ra"], format(s["dec"], "+"))
+          print(s["results"].rsplit("/", 1)[0])
+          print(s["status"])
+          PY
+          { read -r where; read -r folder; read -r status; } < /tmp/first.txt
+          cp -r "$folder" "/tmp/kept/${where/ /_}_r0.5arcmin"
+          offline() { sudo unshare -n timeout 60 FindingObjects/find-objects "$@"; }
+          if [ "$status" = complete ]; then
+            SECONDS=0; offline "GALAXY or STAR or QSO" --target "$where" --radius 0.5 --work /tmp/kept --reuse 24 > /tmp/again.json
+            python3 - <<'PY'
+          import json
+          a, b = (json.load(open(f"/tmp/{n}.json")) for n in ("answer", "again"))
+          names = lambda x: [(o["designation"], o["primary_class"]) for o in x["objects"]]
+          assert b["searches"][0]["reused"] is True and names(a) == names(b)
+          print("reused, same objects:", len(names(b)))
+          PY
+            echo "after $SECONDS s"
+          else
+            echo "the search is '$status': --reuse takes only a complete one, not tried"
+          fi
+          code=0; offline "GALAXY or STAR or QSO" --results "$folder" --dataset "Gaia DR3" --format csv > /tmp/table.csv || code=$?
+          echo "reading the kept results: exit code $code"; cut -c1-200 /tmp/table.csv | sed -n 1,4p; test "$code" = "$FIRST"
