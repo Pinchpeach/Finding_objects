@@ -21,6 +21,10 @@ on:
         description: "Publish a GitHub Release v<v2/VERSION> from this commit"
         type: boolean
         default: false
+      skip_macos:
+        description: "Leave the macOS build out (a release then has no macOS zip)"
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -40,7 +44,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # 2.74.2: macOS can be left out by hand (its runners were not available on 2026-12-31).  A tag has no inputs and builds all three.
+        os: ${{ fromJSON(inputs.skip_macos && '["windows-latest", "ubuntu-latest"]' || '["windows-latest", "macos-latest", "ubuntu-latest"]') }}
         include:
           # 2.73.1: Linux is built in an older system than the runner's, because the app runs only where glibc is as new as the build system's (v2/app/packaging/check_glibc.py).
           # A container and not an older runner: GitHub removes the runner images one after another (ubuntu-22.04 on 2027-04-17), and AlmaLinux 9 is older than any of them.
