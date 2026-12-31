@@ -11,7 +11,7 @@ failed=0
 for image in "$@"; do
   echo "== $image"
   # shellcheck disable=SC2086
-  if docker run --rm ${DOCKER_ARGS:-} -v "$app:/app:ro" -v "$raw:/raw:ro" "$image" bash -euc '
+  if docker run --rm ${DOCKER_ARGS:-} -v "$app:/app:ro" -v "$raw:/raw:ro" "$image" bash -euo pipefail -c '
     export DEBIAN_FRONTEND=noninteractive
     { apt-get -q update && apt-get -q -y install --no-install-recommends xvfb xauth libgl1 libegl1 fontconfig fonts-dejavu-core; } > /tmp/apt.log 2>&1 || { tail -5 /tmp/apt.log; exit 1; }
     ldd --version | head -1
